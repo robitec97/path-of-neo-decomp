@@ -287,6 +287,17 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   (`0x002F3288`), projection/frustum planes, random helpers and header
   helpers emitted here. `AnimEd\Camera.cpp` starts at `0x0004CAB7`.
   [findings](findings/SXCamera.md)
+- **AnimEd\FightAI.cpp** (`0x00056CDB`–`0x000629AC`, 83 functions,
+  `src/AnimEd/FightAI.cpp`, `FightAI.h`, `FightTriangle.h`): one file (the
+  globals of the early code and of FightAI interleave): header helpers, a
+  Verlet cloth simulation (hypothesis: Neo's coat), the fight triangle
+  (`FightCom`) and the FightAI class (0x4B4 bytes at actor AI `+0x864`): moods
+  and mood layers, strategies, move sequences, attack reactions, block
+  combos, the update and the "NEWFightAI" creator. Original quirks: the
+  base-mood lookup ignores its argument; AddMoodLayer passes a mood id as a
+  table index; three copy slips in the mood merge; removing the base layer
+  shifts from slot -1 (overwriting the count byte); PickStrategy's
+  16-candidate array has no bound check. [findings](findings/FightAI.md)
 - **AnimEd flight fight** (`0x000629AD`–`0x00066A8A`, 20 functions,
   `src/AnimEd/FlightFight.cpp`; name a hypothesis between FightAI and LTFFile
   in AnimEd's link order): the flying Smith fight (B13_Mega_Smith): repel
@@ -569,6 +580,32 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
 - **fixed** Float-returning stubs could not run (their code page overlapped
   the sentinel mapping), and returned a value chosen by call position only;
   they now return per-seed values, including non-float doubles.
+
+## Coordinator open items (2026-10-13)
+
+Unassigned leftovers next to finished files (claim them with `tools/workqueue.py`):
+
+- `0x000F5967`–`0x000F5A22`: the first four functions of `src/unknown/WadFile.cpp`
+  (its `.rdata`/BSS start right after CDiskManRequestFront's).
+- `0x000F9BBC`–`0x000FA109` ("gooptrs" file) and `0x000FA10A`, `0x000FA134`,
+  `0x000FA16F` (the start of `src/Matrix/Shared/havok/SX2ActorBody.cpp`).
+- `0x00016F5D`–`0x0001B49A`: level scripts after the CChain block, then
+  `Matrix\Scripts\ScriptObjects.cpp`.
+- `0x00066A8B`–: AnimEd `LTFFile.cpp` (starts there, not at `0x00066AC4`),
+  `LipSync.cpp`, `Skeleton.cpp`, then the large AI region (`SX2AI.cpp` ...).
+- `0x00135784`–: SoGlo `SpaceWarps.cpp`, `particleMain.cpp`, then Louie UI.
+- PARTIAL: `CFollowCamera2::Update` `0x00055471` (99.86%),
+  `SX2CharacterController::Move` `0x000FE9E3` (94%).
+- Not real functions in the inventory (jump tables, EH funclets: e.g.
+  `0x0011AEF1`, `0x00115D88`, `0x0011636E`, `0x0011679F`, `0x001169FA`,
+  `0x00172338`): exclude them from scope via `config/function_overrides.tsv`
+  or a non-function list.
+
+Harness requests from agents, not done yet: setting the ST0 value a
+float-returning stub returns (`stub=` sets EAX only); comparing memory at
+call time (a field cleared around a call and restored is not seen);
+`deref=` at an offset inside the pointed-to object; an option to compare
+`execute=` callees without running their whole call tree.
 
 ## Open questions
 

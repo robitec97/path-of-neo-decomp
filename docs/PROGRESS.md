@@ -6,13 +6,13 @@ Scope: 8436 game functions, 1,471,295 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 2880 |
+| VALIDATED | 2882 |
 | PARTIAL | 1 |
 | RECONSTRUCTED | 0 |
 | NAMED | 1030 |
-| UNKNOWN | 4525 |
+| UNKNOWN | 4523 |
 
-Validated code: 462,769 of 1,471,295 bytes (31.45%).
+Validated code: 464,328 of 1,471,295 bytes (31.56%).
 
 ## Reconstructed files
 
@@ -218,10 +218,36 @@ Validated code: 462,769 of 1,471,295 bytes (31.45%).
 | `0x0005544B` | 38 | VALIDATED | `FollowCamera_SetFlagEF` |
 | `0x00055471` | 6250 | VALIDATED | `CFollowCamera2::Update` |
 
-### `src/AnimEd/FightAI.cpp` — 50/50 validated
+### `src/AnimEd/FightAI.cpp` — 83/83 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
+| `0x00056CDB` | 29 | VALIDATED | `Mat4_Assign_00056CDB` |
+| `0x00056CF8` | 31 | VALIDATED | `Vec3_LengthSq_00056CF8` |
+| `0x00056D17` | 128 | VALIDATED | `Vec3_Normalize_00056D17` |
+| `0x00056D97` | 14 | VALIDATED | `ClampMin3_00056D97` |
+| `0x00056DA5` | 3234 | VALIDATED | `PushBonesOutOfCapsule` |
+| `0x00057A47` | 884 | VALIDATED | `BuildBoneMatrices` |
+| `0x00057DBB` | 348 | VALIDATED | `Quat_Slerp_00057DBB` |
+| `0x00057F17` | 5763 | VALIDATED | `ClothStep` |
+| `0x0005959A` | 53 | VALIDATED | `Vec3_LengthXZ_0005959A` |
+| `0x000595CF` | 66 | VALIDATED | `Vec3_DistanceXZ_000595CF` |
+| `0x00059611` | 51 | VALIDATED | `Vec3_IsZero_00059611` |
+| `0x00059644` | 25 | VALIDATED | `FightSlot_Construct` |
+| `0x0005965D` | 112 | VALIDATED | `FightCom::Clear` |
+| `0x000596CD` | 235 | VALIDATED | `SameSideOfLine` |
+| `0x000597B8` | 410 | VALIDATED | `PointInTriangleXZ` |
+| `0x00059952` | 904 | VALIDATED | `FightCom::BuildSlotTriangle` |
+| `0x00059CDA` | 66 | VALIDATED | `FightCom::CountObstacles` |
+| `0x00059D1C` | 126 | VALIDATED | `FightCom::IsTargetOfOthers` |
+| `0x00059D9A` | 495 | VALIDATED | `FightCom::UpdateSlot` |
+| `0x00059F89` | 234 | VALIDATED | `FightCom::SlotOffset` |
+| `0x0005A073` | 80 | VALIDATED | `FightCom::IsOffAxis` |
+| `0x0005A0C3` | 413 | VALIDATED | `FightCom::CompactSlots` |
+| `0x0005A260` | 603 | VALIDATED | `FightCom::RotateSlots` |
+| `0x0005A4BB` | 28 | VALIDATED | `FightCom::FindSlot` |
+| `0x0005A4D7` | 486 | VALIDATED | `FightCom::RankFreeSlots` |
+| `0x0005A6BD` | 585 | VALIDATED | `FightAI::AdaptToDamage` |
 | `0x0005A932` | 1501 | VALIDATED | `FightAI::ApplyMood` |
 | `0x0005AF0F` | 4849 | VALIDATED | `FightAI::UpdateMood` |
 | `0x0005C200` | 13 | VALIDATED | `FightAI::SetFightMessage` |
@@ -255,6 +281,10 @@ Validated code: 462,769 of 1,471,295 bytes (31.45%).
 | `0x0005E7C6` | 25 | VALIDATED | `FightActorAI::DeleteFightAI` |
 | `0x0005E7DF` | 18 | VALIDATED | `FightActorAI::SetFightMoodForClass` |
 | `0x0005E7F1` | 99 | VALIDATED | `FightActorAI::StartFight_0005E7F1` |
+| `0x0005E854` | 236 | VALIDATED | `FightCom::FightCom` |
+| `0x0005E940` | 1906 | VALIDATED | `FightCom::Rebuild` |
+| `0x0005F0B2` | 1639 | VALIDATED | `FightCom::PlaceSlots` |
+| `0x0005F719` | 1200 | VALIDATED | `FightCom::DirectFighters` |
 | `0x0005FBC9` | 85 | VALIDATED | `FightAI::ResetScriptMood` |
 | `0x0005FC1E` | 494 | VALIDATED | `FightAI::HandleMessages` |
 | `0x0005FE0C` | 226 | VALIDATED | `FightAI::RemoveMoodLayer` |
@@ -267,47 +297,14 @@ Validated code: 462,769 of 1,471,295 bytes (31.45%).
 | `0x00060A3C` | 1264 | VALIDATED | `FightAI::RunStrategy` |
 | `0x00060F2C` | 378 | VALIDATED | `FightAI::EnterFight` |
 | `0x000610A6` | 717 | VALIDATED | `FightAI::MayAttack` |
+| `0x00061373` | 194 | VALIDATED | `FightCom::Update` |
 | `0x00061435` | 397 | VALIDATED | `FightAI::FightAI` |
 | `0x000615C2` | 355 | VALIDATED | `FightAI::AddMoodLayer` |
 | `0x00061725` | 1502 | VALIDATED | `FightAI::PerformMove` |
 | `0x00061D03` | 1547 | VALIDATED | `FightAI::BlockCombo` |
+| `0x0006230E` | 960 | VALIDATED | `FightAI::SelectOpponent` |
+| `0x000626CE` | 599 | VALIDATED | `FightAI::Update` |
 | `0x00062925` | 136 | VALIDATED | `FightActorAI::CreateFightAI` |
-
-### `src/AnimEd/FightAI_Geometry.cpp` — 31/31 validated
-
-| Address | Size | Status | Name |
-|---|---|---|---|
-| `0x00056CDB` | 29 | VALIDATED | `Mat4_Assign_00056CDB` |
-| `0x00056CF8` | 31 | VALIDATED | `Vec3_LengthSq_00056CF8` |
-| `0x00056D17` | 128 | VALIDATED | `Vec3_Normalize_00056D17` |
-| `0x00056D97` | 14 | VALIDATED | `ClampMin3_00056D97` |
-| `0x00056DA5` | 3234 | VALIDATED | `PushBonesOutOfCapsule` |
-| `0x00057A47` | 884 | VALIDATED | `BuildBoneMatrices` |
-| `0x00057DBB` | 348 | VALIDATED | `Quat_Slerp_00057DBB` |
-| `0x00057F17` | 5763 | VALIDATED | `ClothStep` |
-| `0x0005959A` | 53 | VALIDATED | `Vec3_LengthXZ_0005959A` |
-| `0x000595CF` | 66 | VALIDATED | `Vec3_DistanceXZ_000595CF` |
-| `0x00059611` | 51 | VALIDATED | `Vec3_IsZero_00059611` |
-| `0x00059644` | 25 | VALIDATED | `FightSlot_Construct` |
-| `0x0005965D` | 112 | VALIDATED | `FightCom::Clear` |
-| `0x000596CD` | 235 | VALIDATED | `SameSideOfLine` |
-| `0x000597B8` | 410 | VALIDATED | `PointInTriangleXZ` |
-| `0x00059952` | 904 | VALIDATED | `FightCom::BuildSlotTriangle` |
-| `0x00059CDA` | 66 | VALIDATED | `FightCom::CountObstacles` |
-| `0x00059D1C` | 126 | VALIDATED | `FightCom::IsTargetOfOthers` |
-| `0x00059D9A` | 495 | VALIDATED | `FightCom::UpdateSlot` |
-| `0x00059F89` | 234 | VALIDATED | `FightCom::SlotOffset` |
-| `0x0005A073` | 80 | VALIDATED | `FightCom::IsOffAxis` |
-| `0x0005A0C3` | 413 | VALIDATED | `FightCom::CompactSlots` |
-| `0x0005A260` | 603 | VALIDATED | `FightCom::RotateSlots` |
-| `0x0005A4BB` | 28 | VALIDATED | `FightCom::FindSlot` |
-| `0x0005A4D7` | 486 | VALIDATED | `FightCom::RankFreeSlots` |
-| `0x0005A6BD` | 585 | VALIDATED | `FightAI::AdaptToDamage` |
-| `0x0005E854` | 236 | VALIDATED | `FightCom::FightCom` |
-| `0x0005E940` | 1906 | VALIDATED | `FightCom::Rebuild` |
-| `0x0005F0B2` | 1639 | VALIDATED | `FightCom::PlaceSlots` |
-| `0x0005F719` | 1200 | VALIDATED | `FightCom::DirectFighters` |
-| `0x00061373` | 194 | VALIDATED | `FightCom::Update` |
 
 ### `src/AnimEd/FlightFight.cpp` — 20/20 validated
 

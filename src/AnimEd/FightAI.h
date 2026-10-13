@@ -1,6 +1,8 @@
 // FightAI.h - the melee fight AI of an actor ("FightAI", 0x4B4 bytes at
-// actor AI +0x864) with its moods, strategies and moves, plus the other code of
-// the same translation unit (functions 0x00056CDB-0x000629AC).
+// actor AI +0x864) with its moods, strategies and moves, and the views of the
+// actor objects it uses. The other types of the same translation unit
+// (functions 0x00056CDB-0x000629AC: cloth simulation, fight triangle FightCom)
+// are in FightTriangle.h.
 //
 // File: Z:\M3\Code\AnimEd\FightAI.cpp (__FILE__ of the allocation in the
 // creator 0x00062925, debug name "NEWFightAI"). The class name follows that
@@ -197,7 +199,8 @@ struct FightActorAI {           // actor+0x178
     u8 m_274[0x290 - 0x274];
     f32 m_290;                  // 0x290: compared with g_fightAI_2CFA58 (15) by ReactToGrapple
     f32 m_294;
-    u8 m_298[0x2B8 - 0x298];
+    u8 m_298[0x2B4 - 0x298];
+    f32 shortStun;              // 0x2B4: "IsShortStunned" while > 0 (gameRimExeAI.h)
     f32 stun;                   // 0x2B8: stunned while > 0 (gameRimExeAI.h)
     u8 m_2BC[0x41C - 0x2BC];
     FightActor* actor;          // 0x41C: the AI's actor
@@ -364,7 +367,7 @@ public:
     void ResetScriptMood(bool update);              // 0x0005FBC9
     void RemoveMoodLayer(s32 id);                   // 0x0005FE0C: -1: all
     void AddMoodLayer(s32 id, bool setHealth);      // 0x000615C2
-    void AdaptToDamage(s32 damageType);             // 0x0005A6BD (FightAI_Geometry part)
+    void AdaptToDamage(s32 damageType);             // 0x0005A6BD: m_damageAdapt grows per damage type
 
     // strategies and moves
     s32 StrategyGroup(const struct FightStrategy* strategy);  // 0x0005CA67
@@ -400,6 +403,8 @@ public:
     bool MayAttack();                               // 0x000610A6: path to the opponent clear, no other attacker busy
     void PerformMove(s32 move, s32 unused);         // 0x00061725: "Actor %d successfully performs ..."
     bool BlockCombo();                              // 0x00061D03: "block combo chain %d executed ..."
+    bool SelectOpponent();                          // 0x0006230E: m_39C / m_3A0; false while others attack
+    void Update(s32 mode);                          // 0x000626CE: once per frame (mode: m_3A8)
 
     FightActorAI* m_owner;      // 0x000
     FightMood* m_baseMood;      // 0x004: entry of the mood table
@@ -443,7 +448,8 @@ public:
     f32 m_damageAdapt[9];
     s8 m_480;
     s8 m_481;
-    u8 m_482[0x484 - 0x482];
+    u8 m_482;                   // 0x482: the short-stun evade was rolled (SelectOpponent)
+    u8 m_483;
     s32 m_484;                  // 0x484: compared with the opponent's animation action id
     s32 m_488;
     f32 m_48C;                  // 0x48C: frame scale summed by HandleMessages

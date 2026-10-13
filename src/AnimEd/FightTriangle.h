@@ -1,9 +1,10 @@
-// FightTriangle.h - the "fight triangle" of an actor (FightAI.cpp): six
+// FightTriangle.h - types of the first part of FightAI.cpp: the cloth (particles,
+// links, spans and collision capsules on the skeleton; 0x00056DA5-0x00057F17,
+// hypothesis: the coat), and the "fight triangle" of an actor (FightCom): six
 // positions around the actor (two triangles of three) that other fighters are
-// placed on, kept on the navigation mesh; plus the types of the geometry
-// helpers at the start of FightAI.cpp (0x00056CDB-0x0005A931).
+// placed on, kept on the navigation mesh.
 //
-// The object is allocated by the actor (0x000B1110, SX2Actor.cpp, 0x200 bytes,
+// FightCom is allocated by the actor (0x000B1110, SX2Actor.cpp, 0x200 bytes,
 // debug name "FightCom", pointer at actor+0x4A8); the class name follows that
 // label. "Resetting fight triangle g:%d" (0x0005E940) names the arrangement.
 // Member names are descriptive; "hypothesis" marks unconfirmed meanings.

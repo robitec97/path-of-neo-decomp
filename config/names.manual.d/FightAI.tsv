@@ -1,0 +1,253 @@
+# Names of src/AnimEd/FightAI.cpp (Z:\M3\Code\AnimEd\FightAI.cpp: __FILE__ of the allocation in 0x00062925, debug label "NEWFightAI"). The FightAI functions are listed here; the first part of the file (header helpers, cloth, fight triangle FightCom) follows below. Names are descriptive unless the evidence quotes a string.
+address	name	kind
+# evidence: copies the merged mood (FightAI+0x10) to the actor's max health, brain (+0x16C) and agent (brain+0x5C) values and agent flags +0x330 unless locked by +0x398
+0x0005A932	FightAI::ApplyMood	function
+# evidence: memcpy of the base mood (+0x4), then every field != -1 of each mood layer (+0x3F8, count +0x3F4) and of the script layer (+0x1D4) overrides the merged mood; HpMax also lowers actor health +0x3C0; ends with 0x0005A932
+0x0005AF0F	FightAI::UpdateMood	function
+# evidence: ORs its argument into +0x440 (gameRimExeAI.h: SetFightMessage bits)
+0x0005C200	FightAI::SetFightMessage	function
+# evidence: mood table entry kind (+0x14) is 0, 6 or 1; used by the base-mood code ('trying to assign mood ID %d to %s as base')
+0x0005C20D	FightAI::IsBaseMood	function
+# evidence: searches the mood table (0x002F3A08, count 0x002F3A0C) for id m_moodType (+0x3A4); the argument is unused
+0x0005C238	FightAI::FindBaseMoodIndex	function
+# evidence: strings "Couldn't find mood for type %d.", "Couldn't assign default mood (%d).", "WARNING: trying to assign mood ID %d to %s as base.", "- Defaulting base."
+0x0005C26A	FightAI::SetBaseMood	function
+# evidence: maps the actor class value (low byte category) to a mood type, then 0x0005C26A; "warning: actorclass of %s is set to none.", "Couldn't assign a base mood for %s. Check the moodsheet (excel)"
+0x0005C35F	FightAI::SetBaseMoodForClass	function
+# evidence: index of the layer with mood id; -2 for the base mood (gameRimExeAI.h: FindMoodLayer)
+0x0005C9E2	FightAI::FindMoodLayer	function
+# evidence: mood table entry by id, index through the out pointer
+0x0005CA20	FightAI::FindMood	function
+# evidence: strategy record +0x15/+0x16 as (a << 16) | b, 0 for type 7, -1 when the side does not match +0x444
+0x0005CA67	FightAI::StrategyGroup	function
+# evidence: mood chance byte per move kind 0, 1, 2, 4, 6, 8, 10-14
+0x0005CAC8	FightAI::MoveMoodChance	function
+# evidence: tests the opponent FightAI's fight message 0x20 and AI flag 0x800, then sets m_49C 4, m_438 1
+0x0005CB37	FightAI::CheckOpponentMessage20	function
+# evidence: kind == 4, 6 or 5 (the aerial moves of 0x00061725)
+0x0005CB94	FightAI::IsMoveKind4To6	function
+# evidence: rand() % n
+0x0005CBB0	FightAI::RandomBelow	function
+# evidence: on the opponent's +0x26C timer: mood chance roll, move 10 + rand() % 3 (evades, 0x00061725); name hypothesis
+0x0005CBBF	FightAI::TryDodge_0005CBBF	function
+# evidence: on the opponent's +0x268 timer twice (m_480): move 1 (grapple) with actor event 0x12, or disarms the player (class 0x2E0005, mood layer 0x50)
+0x0005CD29	FightAI::ReactToGrapple_0005CD29	function
+# evidence: on the opponent's +0x260 timer once per opponent action (m_484 = action id): block (move 0, m_49C 9, counts m_488 'block combo chain') or evade (moves 10-12)
+0x0005D00E	FightAI::ReactToStrike_0005D00E	function
+# evidence: switch over move ids 0-0x43 reading the mood's move records (+0xB4 + 4k), returns a category; called by the fight code
+0x0005D31A	FightAI::GetMoveParams	function
+# evidence: checks 1/2/4 (-1 all): AI timers +0x260-0x270 zero, animation running, m_490 below 0x002CFA54, m_3B0
+0x0005DF94	FightAI::IsBusy	function
+# evidence: clears m_480/m_481/m_484 when the opponent's matching timers changed
+0x0005E086	FightAI::ClearPending	function
+# evidence: strategy kind 0xB..0x26 -> move kind 0..13, -1
+0x0005E13A	FightAI::StrategyToMoveKind	function
+# evidence: strategy kind -> actor flags (0x10000, 0x10400, 0x800, 0x4001, ...), -1
+0x0005E1AC	FightAI::StrategyToActorFlags	function
+# evidence: sets the move (+0x438) to -1 and clears the move state bytes
+0x0005E234	FightAI::ResetMove	function
+# evidence: counts +0x43C down by frame time (0x002EED2C) * 1000 while the AI could act
+0x0005E27A	FightAI::CheckAttackDelay	function
+# evidence: drops the move (+0x438 = -1) unless the AI can act; flag 0x400 drops the strategy
+0x0005E45E	FightAI::CheckMove	function
+# evidence: counts +0x42C up to mood +0x76 * 0.03 while +0x428 > 0; returns true
+0x0005E5A2	FightAI::CountDown428	function
+# evidence: first free slot 1-3 of the opponent's FightCom (actor+0x4A8): agent 0x00099AEB to its position, type 5
+0x0005E5ED	FightAI::GoToFreeSlot	function
+# evidence: ai+0x26C == 0
+0x0005E6AE	FightAI::IsIdle26C	function
+# evidence: animation running with +0x268 below the other timers, linked (+0x680/+0x684) or +0x268 == 0; called by gameRimExeAI.cpp
+0x0005E6D0	FightAI::Fn_0005E6D0	function
+# evidence: player AI +0x1F4 against player flags 8..5 (CSX3Player::IsFlag98Set); called by gameRimExeAI.cpp
+0x0005E740	FightAI::Fn_0005E740	function
+# evidence: operator delete of actor AI +0x864, cleared; called by the creator 0x00062925
+0x0005E7C6	FightActorAI::DeleteFightAI	function
+# evidence: forwards to FightAI 0x0005C35F when actor AI +0x864 is set
+0x0005E7DF	FightActorAI::SetFightMoodForClass	function
+# evidence: sets AI flag 4 and fight message 8 ('entering FightAI' in 0x00060F2C); name hypothesis
+0x0005E7F1	FightActorAI::StartFight_0005E7F1	function
+# evidence: memset(+0x1D4, -1, 0x1C4), sprintf name "ScriptAI", id 0xFFF1, kind 2
+0x0005FBC9	FightAI::ResetScriptMood	function
+# evidence: fight message 1: "Interesting. %d is leaving FightAI."; message 2; hit reactions
+0x0005FC1E	FightAI::HandleMessages	function
+# evidence: removes a mood layer (-1: all, then 0x000857D2 and 0x0005FBC9); gameRimExeAI.h: RemoveMoodLayer
+0x0005FE0C	FightAI::RemoveMoodLayer	function
+# evidence: "Entity ID %d is tring to pick a strategy, but his phase is out of bound (%d)"; strategy table 0x002F3A18
+0x0005FEEE	FightAI::PickStrategy	function
+# evidence: PickStrategy(0xF) while the opponent is stunned; strategy actor flags to actor +0xA0 / AI +0x5E0
+0x0006016D	FightAI::ChooseStrategy	function
+# evidence: random value between mood +0x7A and +0x78 scaled by brain stats 9 / 10 (0x00021E6B)
+0x00060270	FightAI::RandomStatRange	function
+# evidence: "Actor %d decided to do move %d", "Actor %d couldn't pick a move", forced jumpstrike / aerial killing blow messages
+0x00060325	FightAI::DecideMove	function
+# evidence: the floats +0x45C-0x47C (AdaptToDamage) lose mood byte * 0.001 each
+0x00060739	FightAI::DecayDamageAdapt	function
+# evidence: adds the frame scale to +0x490; false for the player, dead (health <= 0) or busy actors
+0x00060932	FightAI::CanFight	function
+# evidence: raises the strategy's actor events +0x17.. one per step (+0x4B1) through 0x00086C6A
+0x00060A3C	FightAI::RunStrategy	function
+# evidence: "WOO-HOO - %d is entering FightAI. Let the ass kicking commence." on fight message 8
+0x00060F2C	FightAI::EnterFight	function
+# evidence: fighters on the opponent's FightCom slots can act, nav path test (0x000A1DDB) / 0x00083602
+0x000610A6	FightAI::MayAttack	function
+# evidence: constructor: called by the creator 0x00062925 after operator new(0x4B4, "Z:\M3\Code\AnimEd\FightAI.cpp")
+0x00061435	FightAI::FightAI	function
+# evidence: "Reached max nr of moods for character", "MOOD: assigning mood %d ...", "MOOD: assigning a BASE mood (%d) to %s ..."
+0x000615C2	FightAI::AddMoodLayer	function
+# evidence: "Actor %d successfully performs strike / grapple / killing blow / jumpstrike / aerial grapple / aerial killing blow / evade"
+0x00061725	FightAI::PerformMove	function
+# evidence: "block combo chain %d executed by EntityID %d (last %d) g:%d"
+0x00061D03	FightAI::BlockCombo	function
+# evidence: sets +0x39C (opponent AI) from brain +0x1B4 / AI +0x660 and counts the other fighters on it
+0x0006230E	FightAI::SelectOpponent	function
+# evidence: calls the other FightAI functions in order; called by actor code (0x0006FB8A)
+0x000626CE	FightAI::Update	function
+# evidence: operator new(0x4B4, "Z:\M3\Code\AnimEd\FightAI.cpp", 0x1501), debug label "NEWFightAI" -> actor AI +0x864
+0x00062925	FightActorAI::CreateFightAI	function
+# evidence: int 60 compared with FightAI+0x434 by 0x00060A3C
+0x002CFA28	g_strategyTimeout_2CFA28	data
+# evidence: 2.0 compared with the failure count +0x4A0 by 0x000610A6
+0x002CFA48	g_slotRetries_2CFA48	data
+# evidence: 65.0 added to FightAI m_3B4[1] for grapple events (0x00060A3C)
+0x002CFA4C	g_strategyGrappleReach_2CFA4C	data
+# evidence: 150.0 stored into the opponent's stun +0x2B8 after the disarm
+0x002CFA50	g_fightAIDisarmStun_2CFA50	data
+# evidence: 5.0 compared with FightAI+0x490 by many FightAI functions
+0x002CFA54	g_fightAI_2CFA54	data
+# evidence: 15.0 compared with the opponent's +0x290 (0x0005CD29)
+0x002CFA58	g_fightAI_2CFA58	data
+# evidence: 800.0 stored into FightAI+0x43C when it is lower (0x000610A6, 0x000626CE)
+0x002CFA5C	g_minAttackDelay_2CFA5C	data
+# evidence: initial FightAI m_3B4[0] (constructor 0x00061435)
+0x002CFA64	g_fightAI3B4_0	data
+# evidence: initial FightAI m_3B4[4]
+0x002CFA68	g_fightAI3B4_4	data
+# evidence: initial FightAI m_3B4[1]
+0x002CFA6C	g_fightAI3B4_1	data
+# evidence: initial FightAI m_3B4[2]
+0x002CFA70	g_fightAI3B4_2	data
+# evidence: initial FightAI m_3B4[11]
+0x002CFA74	g_fightAI3B4_11	data
+# evidence: initial FightAI m_3B4[10]
+0x002CFA78	g_fightAI3B4_10	data
+# evidence: 600.0 compared with the opponent distance (0x00060325, 0x00060A3C)
+0x002CFA7C	g_fightMaxMoveDistance_2CFA7C	data
+# evidence: 0x1C4-byte mood records searched by id (+0x10) in 0x0005C238 / 0x0005CA20
+0x002F3A08	g_moodTable	data
+# evidence: loop bound of the mood table searches
+0x002F3A0C	g_moodCount	data
+# evidence: 0x28-byte strategy records (0x0005FEEE)
+0x002F3A18	g_strategies	data
+# evidence: loop bound of 0x0005FEEE
+0x002F3A1C	g_strategyCount	data
+# evidence: 0x18-byte move sequences indexed by 0x00060325
+0x002F3A20	g_moveSequences	data
+# evidence: bound of the sequence index in 0x00060325
+0x002F3A24	g_moveSequenceCount	data
+# ---- first part: header helpers, cloth simulation, fight triangle (FightCom) ----
+# evidence: 16 fld/fstp float copies, ret 4, returns ecx; called by the fight code (Mat4 assignment)
+0x00056CDB	Mat4_Assign_00056CDB	function
+# evidence: x*x + y*y + z*z of the Vec3 at ecx left in ST0
+0x00056CF8	Vec3_LengthSq_00056CF8	function
+# evidence: divides x, y, z by the length (0x00019E36), (1, 0, 0) for length 0
+0x00056D17	Vec3_Normalize_00056D17	function
+# evidence: *p = 3 when *p < 3
+0x00056D97	ClampMin3_00056D97	function
+# evidence: transforms a group's particles into the frame of the segment start->end (0x00068BB2), tests the spans against end sphere, start sphere and cylinder of radius r, moves both particles out (weights +4/+8 of the 0x18-byte span) and sums the depth
+0x00056DA5	PushBonesOutOfCapsule	function
+# evidence: builds one Mat4 per 0x50-byte link from particle positions (aim/up directions, cross products, normalized with 0x00056D17), identity (0x00068257) when aim or up is 0
+0x00057A47	BuildBoneMatrices	function
+# evidence: quaternion slerp: dot product, acos/sin weights (0x00023F1D, CRT sin), linear below 1e-5, negates the second weight for dot < 0
+0x00057DBB	Quat_Slerp_00057DBB	function
+# evidence: Verlet particles (pos/prev), damping, gravity and wind (0x00136580) from the first group's +0x60-+0x7F (function statics with guard bits at 0x002F3A04), stick/rope constraints (span flags & 7 = 0/1), capsule collision through 0x00056DA5; hypothesis: the coat cloth
+0x00057F17	ClothStep	function
+# evidence: sqrt(x*x + z*z) of the Vec3 at ecx
+0x0005959A	Vec3_LengthXZ_0005959A	function
+# evidence: sqrt(dx*dx + dz*dz) between ecx and the argument
+0x000595CF	Vec3_DistanceXZ_000595CF	function
+# evidence: x, y and z == 0
+0x00059611	Vec3_IsZero_00059611	function
+# evidence: constructs the three Vec3 at +0x16 through the vector constructor iterator; passed by address to the iterator by the FightCom constructor (0x44-byte slots)
+0x00059644	FightSlot_Construct	function
+# evidence: mask bits clear slot fields of the six 0x44-byte slots (-1: memset 0x198)
+0x0005965D	FightCom::Clear	function
+# evidence: sign of the dot product of two cross products (b - a) x (p - a), (b - a) x (q - a)
+0x000596CD	SameSideOfLine	function
+# evidence: three SameSideOfLine tests with y set to 0
+0x000597B8	PointInTriangleXZ	function
+# evidence: corners tri[0..2] of a slot from the actor and slot positions; debug lines with debugsettings+0x1F0
+0x00059952	FightCom::BuildSlotTriangle	function
+# evidence: forwards to the collision world (gamepointers+0x1BC, 0x00104CD8) with mask 0xE
+0x00059CDA	FightCom::CountObstacles	function
+# evidence: walks the actor list for a fighter whose FightAI +0x39C is this actor's AI
+0x00059D1C	FightCom::IsTargetOfOthers	function
+# evidence: nav mesh polygon of the slot (0x000A29C1 on 0x00300830), path test 0x000A1DDB, projection 0x000A07FF, obstacle count every sixth update
+0x00059D9A	FightCom::UpdateSlot	function
+# evidence: rotates (x, z) by sin/cos of 120/-120/180/-60/60 degrees (dynamic initializers 0x00218EAA-0x00218F8B) and scales by 240/340/180
+0x00059F89	FightCom::SlotOffset	function
+# evidence: Vec3_SignedAngleDegrees(+0x1F1, dir) outside +-35 (0x002CFA30)
+0x0005A073	FightCom::IsOffAxis	function
+# evidence: swaps 0x44-byte slots so that slots 0-2 are taken first
+0x0005A0C3	FightCom::CompactSlots	function
+# evidence: permutes the six slots so that the given one becomes slot 0
+0x0005A260	FightCom::RotateSlots	function
+# evidence: index of the slot whose +0x00 equals the argument, -1
+0x0005A4BB	FightCom::FindSlot	function
+# evidence: insertion sort of free valid slots by squared XZ distance, inner before outer, returns the mean
+0x0005A4D7	FightCom::RankFreeSlots	function
+# evidence: called with the damage type next to actor AI +0x868/+0x86C on the AI's FightAI; raises a float at +0x45C.. by a mood byte, capped at 100 minus another (hypothesis: adaptation)
+0x0005A6BD	FightAI::AdaptToDamage	function
+# evidence: called by 0x000B1110 after operator new(0x200) labelled "FightCom"
+0x0005E854	FightCom::FightCom	function
+# evidence: prints "Resetting fight triangle g:%d"; places the slots around the actor towards its target
+0x0005E940	FightCom::Rebuild	function
+# evidence: assigns fighters to slots (slot claims, rankings 0x0005A4D7), FightAI +0x444 slot index
+0x0005F0B2	FightCom::PlaceSlots	function
+# evidence: sends occupants to their slots (agent 0x00099AEB with the slot position), FightAI +0x450 "in place"
+0x0005F719	FightCom::DirectFighters	function
+# evidence: per-update driver: 0x00059D1C, 0x0005E940, every fifth frame 0x0005F0B2 and 0x0005F719, counts slot waits down
+0x00061373	FightCom::Update	function
+# evidence: read only by 0x00059F89 (slot distances by direction)
+0x002CFA0C	g_fightSlotDistNear	data
+0x002CFA10	g_fightSlotDistFar	data
+0x002CFA14	g_fightSlotDistFront	data
+# evidence: read only by 0x0005F719 (int 305 / 80)
+0x002CFA20	g_fightFrontSlotRange	data
+0x002CFA24	g_fightSlotGoalRange	data
+# evidence: 0x0005E940 divides the clock by it (30)
+0x002CFA2C	g_fightAxisCheckFrames	data
+# evidence: 0x0005A073 compares the angle with +-35
+0x002CFA30	g_fightOffAxisDegrees	data
+# evidence: 0x00059952 debug lines (int -40)
+0x002CFA34	g_fightDebugLineShorten	data
+# evidence: 0x00059D9A passes them to 0x00059952 (220 / 550)
+0x002CFA38	g_fightSlotTriWidth	data
+0x002CFA3C	g_fightSlotTriDepth	data
+# evidence: 0x00059D9A stores it into outer slots' wait (10)
+0x002CFA40	g_fightOuterSlotWait	data
+# evidence: 0x00057F17 ground capsule for level 7 load point 0 (500, -1, 25000)
+0x002CF9F4	g_clothGroundHalfLength	data
+0x002CF9F8	g_clothGroundY	data
+0x002CF9FC	g_clothGroundRadius	data
+# evidence: 0x00057F17 function statics (guard word 0x002F3A04)
+0x002F39D0	s_clothWind	data
+0x002F39DC	s_clothWindCopy	data
+0x002F39E8	s_clothBlendScale	data
+0x002F39EC	s_clothBlendBase	data
+0x002F39F0	s_clothGravity	data
+0x002F39FC	s_clothIterations	data
+0x002F3A00	s_clothDamping	data
+0x002F3A04	s_clothInit	data
+# evidence: byte read only by 0x0005E940 (never written; hypothesis: debug switch)
+0x002F3A28	s_fightKeepAxis	data
+# evidence: written by the dynamic initializers 0x00218EAA-0x00218F8B with sin/cos of 60/120/180 degrees, read by 0x00059F89
+0x002F3A30	g_cos60	data
+0x002F3A34	g_sin120	data
+0x002F3A38	g_sin180	data
+0x002F3A3C	g_cosMinus120	data
+0x002F3A40	g_sin60	data
+0x002F3A44	g_sinMinus60	data
+0x002F3A48	g_sinMinus120	data
+0x002F3A4C	g_cosMinus60	data
+0x002F3A50	g_cos180	data
+0x002F3A54	g_cos120	data

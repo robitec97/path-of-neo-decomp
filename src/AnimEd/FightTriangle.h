@@ -36,6 +36,45 @@ struct NavMesh {
     NavPoly* FindPoly_000A29C1(s32 team, Vec3 pos, s32 a3, s32 a4);
 };
 
+// ---- bone frames (0x00057A47) ----------------------------------------------------------------
+// A marker point (0x30 bytes): its position and the y axis of the bone built on it.
+struct FightPoint {
+    Vec3 pos;                       // 0x00
+    u8 m_0C[0x18 - 0x0C];
+    Vec3 m_18;                      // 0x18: y axis of the bone on this point (BuildBoneMatrices)
+    u8 m_24[0x30 - 0x24];
+};
+PON_SIZE(FightPoint, 0x30);
+
+// How a bone's frame is built from the points (0x50 bytes; indices: see BuildBoneMatrices).
+struct FightBoneLink {
+    s32 point;                      // 0x00: the bone's point and matrix (0-based)
+    s32 m_04;
+    s32 aim;                        // 0x08: 1-based; 0: identity
+    s32 aim2;                       // 0x0C: > 0: added direction; < 0: aim from point -aim2 - 1
+    s32 up;                         // 0x10
+    s32 up2;                        // 0x14
+    u8 m_18[0x50 - 0x18];
+};
+PON_SIZE(FightBoneLink, 0x50);
+
+struct FightBoneGroup {             // 0x80 bytes
+    u8 m_00[0x10];
+    s32 count;                      // 0x10
+    FightBoneLink* links;           // 0x14
+    u8 m_18[0x80 - 0x18];
+};
+PON_SIZE(FightBoneGroup, 0x80);
+
+struct FightSkeleton {
+    u8 m_00[0x10];
+    s32 count;                      // 0x10
+    FightBoneGroup* groups;         // 0x14
+};
+
+void BuildBoneMatrices(FightPoint* pts, const FightSkeleton* skel, Mat4* out);    // 0x00057A47
+void __thiscall Vec3_Normalize_00056D17(Vec3* v);
+
 // ---- the fight triangle --------------------------------------------------------------------
 #pragma pack(push, 1)
 

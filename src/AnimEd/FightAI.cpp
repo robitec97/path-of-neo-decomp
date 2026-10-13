@@ -1918,7 +1918,7 @@ PON_FUNC(0x0005CD29) bool FightAI::ReactToGrapple_0005CD29() {
     } else if (m_3A0 != m_owner->actor) {
         return false;
     }
-    if (m_480 >= 2)
+    if (m_480 > 2)
         return false;
     f32 scale = 1.0f;
     if (m_39C->actor->IsPlayer_000AF083() && (m_39C->m_flags5D4 & 0x100))
@@ -2031,7 +2031,7 @@ PON_FUNC(0x0005D00E) bool FightAI::ReactToStrike_0005D00E() {
         m_498 = count;
         if (counted) {
             m_488++;
-            m_454 = m_488 + 1;
+            m_454 = m_488;
         }
         return true;
     }

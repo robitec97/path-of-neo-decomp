@@ -1465,8 +1465,8 @@ PON_FUNC(0x000649CA) bool FlightFight_Move(f32 side, f32 forward, FlightActor* s
 // PON_FIXTURE attacks: poke=0x002F3AC4:{0|1|1} poke=0x002F3AC8:{0|1} poke=0x4C000260:{0|0|0x3F800000}
 // PON_FIXTURE attacks: poke=0x002F3AAC:{0|0|0|0|0x3F000000|0x41F00000} poke=0x002F3AB0:{0|0|0x3F000000|0x41F00000}
 // PON_FIXTURE attacks: poke=0x4A000474:{-1|0|1|2} poke=0x4A00046C:{0|1|2|3}
-// PON_FIXTURE attacks: poke=0x4A000460:{0|1|2|3|4|5|6|6|6|7} poke=0x4A000464:{0|1|2|3|4|5|6|6|-1} poke=0x4A000468:{0|3|6|6|9}
-// PON_FIXTURE attacks: poke=0x002EF598:{0|1|2}
+// PON_FIXTURE attacks: poke=0x4A000460:{0|1|2|3|4|5|5|6|6|6|7} poke=0x4A000464:{0|1|2|3|4|5|6|6|-1} poke=0x4A000468:{0|3|5|6|6|9}
+// PON_FIXTURE attacks: poke=0x002EF598:{0|1|2|0|1|2|3}
 // PON_FIXTURE attacks: stub=0x00062A1A:{0|1} stub=0x000629C6:{0|1} stub=0x00062B2B:{0|1|2|3|4|5|6}
 // PON_FIXTURE attacks: stub=0x001F9A11:{0|49|50|99|1|2|3|4|5|6|7|11}
 // PON_FIXTURE attacks: execute=0x00019E36,0x001F91A8,0x00023E46,0x00112D8F,0x00023F1D,0x001F9E64,0x000832F9

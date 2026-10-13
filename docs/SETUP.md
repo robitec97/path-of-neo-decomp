@@ -58,3 +58,12 @@ Large targets need a longer Ghidra startup deadline than the 330 s default:
 - An MCP response larger than the stdio budget (e.g. `list_names` on this
   binary) fails with `resource_constraint`; use `export_evidence_bundle` or
   narrower queries.
+
+## Git
+
+The project is a git repository (private GitHub remote). Its git directory is
+kept outside the iCloud-synced Desktop, at `~/tools/git/matrix-decompile-v2.git`
+(the project's `.git` is a file pointing there), so iCloud cannot evict or
+duplicate repository internals. `gh` does not follow that pointer; use plain
+`git` for remotes and pushes. Game data (the disc image, `extracted/`) and
+build objects are ignored (`.gitignore`).

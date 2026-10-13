@@ -82,6 +82,11 @@ PON_REF(0x00023ECD, &DebugDraw9_00023ECD);
 void DebugDrawColor_00023ECD(int kind, const Vec3* a, const Vec3* b, const u32* color, f32 size);
 PON_REF(0x00023ECD, &DebugDrawColor_00023ECD);
 
+// Mat4 identity (thiscall, the fight code after this file; Camera.h calls it
+// CFightingCam::InitState_00068257).
+void __thiscall Mat4_SetIdentity_00068257(Mat4* m);
+PON_REF(0x00068257, &Mat4_SetIdentity_00068257);
+
 // Vector distance |a - b| (thiscall, another file), the CRT sqrt's ST0 result.
 x87 __thiscall Vec3_Distance_00011030(const Vec3* a, const Vec3* b);
 PON_REF(0x00011030, &Vec3_Distance_00011030);
@@ -179,6 +184,110 @@ PON_FUNC(0x00056D17) void __thiscall Vec3_Normalize_00056D17(Vec3* v) {
 PON_FUNC(0x00056D97) void ClampMin3_00056D97(s32* value) {
     if (*value < 3)
         *value = 3;
+}
+
+// ==== bone frames ===========================================================================
+// One matrix per bone from marker points: the x axis aims from the bone's point
+// at point `aim` (with `aim2` > 0 the sum of both directions, < 0 from point
+// -aim2 - 1 instead), the y axis is x cross the second direction (`up`, `up2`
+// alike), z = x cross y; the y axis is also stored in the bone point's m_18.
+// Bones without `aim` or `up` get the identity; the translation is the bone's
+// point. Point indices in aim / up are 1-based.
+// "bones": two groups (0x4E000000) of up to three links (0x4E100000, 0x4E200000);
+// points 0-3 at 0x40000100 (0x30 bytes each).
+// PON_FIXTURE bones: poke=0x40100110:{1|1|2|0} poke=0x40100114:0x4E000000
+// PON_FIXTURE bones: poke=0x4E000010:{1|2|3|0} poke=0x4E000014:0x4E100000 poke=0x4E000090:{1|2} poke=0x4E000094:0x4E200000
+// PON_FIXTURE bones: poke=0x4E100000:{0|1|2} poke=0x4E100008:{1|2|3|4|0} poke=0x4E10000C:{0|1|3|-1|-2|-4}
+// PON_FIXTURE bones: poke=0x4E100010:{2|3|4|1|0} poke=0x4E100014:{0|2|4|-1|-3}
+// PON_FIXTURE bones: poke=0x4E100050:{1|3} poke=0x4E100058:{1|2|4} poke=0x4E10005C:{0|2|-3}
+// PON_FIXTURE bones: poke=0x4E100060:{3|4|0} poke=0x4E100064:{0|1|-2}
+// PON_FIXTURE bones: poke=0x4E1000A0:{2|0} poke=0x4E1000A8:{3|1} poke=0x4E1000AC:{0|4|-1} poke=0x4E1000B0:{1|2} poke=0x4E1000B4:{0|3|-4}
+// PON_FIXTURE bones: poke=0x4E200000:{3|0} poke=0x4E200008:{2|4} poke=0x4E20000C:{0|1|-3} poke=0x4E200010:{4|1} poke=0x4E200014:{0|-2|3}
+// PON_FIXTURE bones: poke=0x4E200050:{1|2} poke=0x4E200058:{4|3} poke=0x4E20005C:{0|-1} poke=0x4E200060:{2|3} poke=0x4E200064:{0|1}
+// PON_FIXTURE bones: poke=0x40000100:{0|0x42C80000|0x3F8CCCCD} poke=0x40000104:{0|0x41200000} poke=0x40000108:{0|0xC2480000|0x46000000}
+// PON_FIXTURE bones: poke=0x40000130:{0x42C80000|0x3F800000} poke=0x40000134:{0x42C80000|0} poke=0x40000138:{0|0x42480000}
+// PON_FIXTURE bones: poke=0x40000160:{0|0xC2C80000|0x51000000} poke=0x40000164:{0x43480000|0x3F000000} poke=0x40000168:{0x42C80000|0}
+// PON_FIXTURE bones: poke=0x40000190:{0x41200000|0x3F3504F3} poke=0x40000194:{0|0xC1200000} poke=0x40000198:{0x3F3504F3|0x42C80000|0xD1000000}
+// PON_TEST: args=ptr,ptr,ptr ret=void use=bones seeds=512 execute=0x00056D17,0x00019E36,0x001F91A8
+PON_FUNC(0x00057A47) void BuildBoneMatrices(FightPoint* pts, const FightSkeleton* skel, Mat4* out) {
+    for (s32 g = 0; g < skel->count; g++) {
+        const FightBoneGroup* group = &skel->groups[g];
+        const FightBoneLink* e = group->links;
+        for (s32 k = 0; k < group->count; k++, e++) {
+            Mat4* m = &out[e->point];
+            Vec3* x = (Vec3*)&m->m[0];
+            Vec3* y = (Vec3*)&m->m[4];
+            Vec3* z = (Vec3*)&m->m[8];
+            if (e->aim == 0 || e->up == 0) {
+                Mat4_SetIdentity_00068257(m);
+            } else {
+                m->m[3] = 0.0f;
+                m->m[7] = 0.0f;
+                m->m[11] = 0.0f;
+                m->m[15] = 1.0f;
+                *x = pts[e->aim - 1].pos;
+                if (e->aim2 != 0) {
+                    if (e->aim2 < 0) {
+                        const Vec3* q = &pts[-e->aim2 - 1].pos;
+                        x->x = x->x - q->x;
+                        x->y = x->y - q->y;
+                        x->z = x->z - q->z;
+                        goto aimDone;
+                    }
+                    const Vec3* q = &pts[e->aim2 - 1].pos;
+                    x->x = x->x + q->x;
+                    x->y = q->y + x->y;
+                    x->z = q->z + x->z;
+                    const Vec3* r = &pts[e->point].pos;
+                    x->x = x->x - r->x;
+                    x->y = x->y - r->y;
+                    x->z = x->z - r->z;
+                }
+                {
+                    const Vec3* r = &pts[e->point].pos;
+                    x->x = x->x - r->x;
+                    x->y = x->y - r->y;
+                    x->z = x->z - r->z;
+                }
+            aimDone:
+                *z = pts[e->up - 1].pos;
+                if (e->up2 != 0) {
+                    if (e->up2 < 0) {
+                        const Vec3* q = &pts[-e->up2 - 1].pos;
+                        z->x = z->x - q->x;
+                        z->y = z->y - q->y;
+                        z->z = z->z - q->z;
+                        goto upDone;
+                    }
+                    const Vec3* q = &pts[e->up2 - 1].pos;
+                    z->x = z->x + q->x;
+                    z->y = q->y + z->y;
+                    z->z = q->z + z->z;
+                    const Vec3* r = &pts[e->point].pos;
+                    z->x = z->x - r->x;
+                    z->y = z->y - r->y;
+                    z->z = z->z - r->z;
+                }
+                {
+                    const Vec3* r = &pts[e->point].pos;
+                    z->x = z->x - r->x;
+                    z->y = z->y - r->y;
+                    z->z = z->z - r->z;
+                }
+            upDone:
+                Vec3_Normalize_00056D17(x);
+                y->x = z->z * x->y - FpKeep(z->y * x->z);
+                y->y = z->x * x->z - FpKeep(z->z * x->x);
+                y->z = z->y * x->x - FpKeep(z->x * x->y);
+                Vec3_Normalize_00056D17(y);
+                pts[e->point].m_18 = *y;
+                z->x = y->z * x->y - FpKeep(y->y * x->z);
+                z->y = y->x * x->z - FpKeep(y->z * x->x);
+                z->z = x->x * y->y - FpKeep(y->x * x->y);
+            }
+            *(Vec3*)&m->m[12] = pts[e->point].pos;
+        }
+    }
 }
 
 // ==== quaternion slerp ======================================================================

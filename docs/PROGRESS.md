@@ -6,13 +6,13 @@ Scope: 8436 game functions, 1,471,295 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 2576 |
-| PARTIAL | 6 |
+| VALIDATED | 2577 |
+| PARTIAL | 5 |
 | RECONSTRUCTED | 274 |
 | NAMED | 1034 |
 | UNKNOWN | 4546 |
 
-Validated code: 389,861 of 1,471,295 bytes (26.50%).
+Validated code: 392,891 of 1,471,295 bytes (26.70%).
 
 ## Reconstructed files
 
@@ -297,7 +297,7 @@ Validated code: 389,861 of 1,471,295 bytes (26.50%).
 | `0x0005F719` | 1200 | VALIDATED | `FightCom::DirectFighters` |
 | `0x00061373` | 194 | VALIDATED | `FightCom::Update` |
 
-### `src/AnimEd/FlightFight.cpp` — 17/20 validated
+### `src/AnimEd/FlightFight.cpp` — 18/20 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -318,7 +318,7 @@ Validated code: 389,861 of 1,471,295 bytes (26.50%).
 | `0x00063CEE` | 789 | RECONSTRUCTED | `FlightFight_UpdateLilSmiths` |
 | `0x00064003` | 2503 | PARTIAL | `FlightFight_SmithAttacks` |
 | `0x000649CA` | 3598 | VALIDATED | `FlightFight_Move` |
-| `0x000657D8` | 3030 | PARTIAL | `FlightFight_UpdatePlayer` |
+| `0x000657D8` | 3030 | VALIDATED | `FlightFight_UpdatePlayer` |
 | `0x000663AE` | 1320 | VALIDATED | `FlightFight_UpdateSmith` |
 | `0x000668D6` | 437 | VALIDATED | `FlyActorAI::UpdateFlight` |
 

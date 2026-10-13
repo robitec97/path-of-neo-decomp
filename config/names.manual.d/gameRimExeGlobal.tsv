@@ -1,0 +1,424 @@
+# Names of src/unknown/gameRimExeGlobal.cpp (CGameRimExeGlobal, the RIM global commands); names are descriptive unless noted. Handlers: registered by CGameRimExeGlobal::RegisterFunctions (0x00126FEF) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("GLOBAL"), stores the CGameRimExeGlobal vftable (RTTI 0x002A53F0), sets +4 = 0xE5; new'd as "RimExeGlobal" by SX2Game_CreateRimExecutors (GamePointers +0x414)
+0x00123A3A	CGameRimExeGlobal::CGameRimExeGlobal	function
+# evidence: 0x03: Louie call 0x00145886(params[0]).
+0x00123A58	RimGlb_Louie03	function
+# evidence: 0x04: letterbox on / off.
+0x00123A77	RimGlb_Letterbox	function
+# evidence: 0x27: viewport extras +0x94 call (three floats and an integer).
+0x00123A93	RimGlb_Extras94	function
+# evidence: 0x38: viewport extras +0xB8 call with the colour (params[0..2] as floats, 0).
+0x00123AD0	RimGlb_ExtrasB8	function
+# evidence: 0x28: viewport extras call (four floats, a frame count as float, an integer).
+0x00123B2F	RimGlb_Extras	function
+# evidence: 0x10: letterbox reset (-1), viewport +0x4C4 = params[0] != 0 and the first viewport's height 0.567234 of the screen height. Returns EAX = 1 (no return statement in the original: the value left by the flag store).
+0x00123B78	RimGlb_LetterboxReset	function
+# evidence: 0x05 / 0x0A: controller effect (first argument 0 / 1) on the actor params[1] (none for 0), on = params[0].
+0x00123BC6	RimGlb_Effect05	function
+# evidence: handler of command 0x0a (registered by RegisterFunctions)
+0x00123C19	RimGlb_Effect0A	function
+# evidence: 0x06: controller effect 0x0015DA6D (first argument 0).
+0x00123C6B	RimGlb_Effect06	function
+# evidence: 0x0B: as 0x06 with first argument 1. Original quirk: params[1] is passed three times (params[2] and params[3] are ignored).
+0x00123CA6	RimGlb_Effect0B	function
+# evidence: 0x07: HUD 0x00145DB1 (params[0] != 0) or 0x00145DDF.
+0x00123CDF	RimGlb_Hud07	function
+# evidence: 0x01: time scale params[0] reached over params[3] (seconds, hypothesis).
+0x00123CFE	RimGlb_SetTimeScale	function
+# evidence: 0x09: far clip distance of the current viewport and every listed one.
+0x00123D2F	RimGlb_SetFarClip	function
+# evidence: 0xD7: 0x0003AC87.
+0x00123D61	RimGlb_Fn3AC87	function
+# evidence: 0x0D: HUD 0x00145B7C / 0x00145DBD (params[1]) with params[0], params[2].
+0x00123D69	RimGlb_Hud0D	function
+# evidence: 0x0E: HUD 0x00144F22(params[0..2]).
+0x00123D94	RimGlb_Hud0E	function
+# evidence: 0x90: Louie item params[0]/params[1] gets 0x00139A0F(params[2], 0) (with debug setting +0x2E8 only).
+0x00123DB2	RimGlb_LouieItem	function
+# evidence: 0x14: pause (params[0] != 0) or resume the frame.
+0x00123DFB	RimGlb_PauseFrame	function
+# evidence: 0x17: set 0x002EEBB0.
+0x00123E1F	RimGlb_Set2EEBB0	function
+# evidence: 0x16: whether flag 8 of the object at 0x00310188 is set (int).
+0x00123E28	RimGlb_IsFlag8	function
+# evidence: 0xDE: whether 0x002F16FC is 0x13 (int).
+0x00123E53	RimGlb_Is2F16FC13	function
+# evidence: 0x0F: screen fade (0x0015DB23, first argument 0) from colour params[1..3] to colour params[4..6] (percent) over params[7] frames; 1 frame while the game is paused in NIM mode (GamePointers flag 0x10).
+0x00123E75	RimGlb_Fade	function
+# evidence: 0x11: as 0x0F with first argument 1 and no pause override.
+0x00123F49	RimGlb_Fade1	function
+# evidence: 0x12: obsolete.
+0x00124007	RimGlb_ActivateSectionHack	function
+# evidence: 0x13: turret mode on (params[0] != 0): the actor params[1] becomes the player, the turret camera (12) aims from offset params[2..4]; off: back to the stored player and the follow camera.
+0x00124015	RimGlb_SetTurretMode	function
+# evidence: 0x18: a random float in [0, 1) (kept in GamePointers +0x6B8).
+0x00124145	RimGlb_RandomFloat	function
+# evidence: 0x19: a random integer in [params[0], params[1]] (kept in GamePointers +0x6B4).
+0x0012417F	RimGlb_RandomInt	function
+# evidence: 0x21: the last random integer.
+0x001241BE	RimGlb_LastRandomInt	function
+# evidence: 0x22: the last random float.
+0x001241DD	RimGlb_LastRandomFloat	function
+# evidence: 0x1A: add goal params[0] (kind 0); HUD message 0x6C unless params[1].
+0x001241FC	RimGlb_AddGoal	function
+# evidence: 0x1C: add goal params[0] of kind 1 with value params[1]; message unless params[2].
+0x00124231	RimGlb_AddGoalValue	function
+# evidence: 0x1D: add goal params[0] of kind 2; message unless params[1].
+0x00124267	RimGlb_AddGoal2	function
+# evidence: 0x1B: goal params[0] done.
+0x0012429C	RimGlb_SetGoalDone	function
+# evidence: 0x1E: request level params[0] / load point params[1] (with params[4]: the target is stored and level 0x13 loaded first); refused while a request is active.
+0x001242B7	RimGlb_RequestLoadLevel	function
+# evidence: 0x1F: section params[0] flag 0x80 on / off (params[1]).
+0x00124331	RimGlb_SectionFlag80	function
+# evidence: 0x20: show the score or not.
+0x00124380	RimGlb_EnableScore	function
+# evidence: 0x31: the score (int).
+0x001243A0	RimGlb_GetScore	function
+# evidence: 0x63: add params[0] to the score.
+0x001243BC	RimGlb_AddScore	function
+# evidence: 0x2D: reset the score.
+0x001243D7	RimGlb_ResetScore	function
+# evidence: 0x23: set player bit params[0] of +0x24 (the level save's +0x88 is set when it was set already).
+0x001243E3	RimGlb_SetBit24	function
+# evidence: 0x24: the same for +0x28.
+0x00124424	RimGlb_SetBit28	function
+# evidence: 0x25: player bit params[0] of +0x24 (int).
+0x00124465	RimGlb_IsBit24Set	function
+# evidence: 0x26: player bit params[0] of +0x28 (int).
+0x0012448E	RimGlb_IsBit28Set	function
+# evidence: 0x29: 0x000A5B28 for the player's zone (debug level type 4 only).
+0x001244B7	RimGlb_Fn29	function
+# evidence: 0x2A: set the difficulty (0x002EF598, hypothesis).
+0x00124518	RimGlb_SetDifficulty	function
+# evidence: 0x2B: the difficulty (int).
+0x0012452D	RimGlb_GetDifficulty	function
+# evidence: 0x2C: Louie 0x00145861 on item params[0] (int).
+0x0012454A	RimGlb_LouieItemState	function
+# evidence: 0x2E: count kills or not.
+0x0012458A	RimGlb_CountKills	function
+# evidence: 0x2F: the kills (int).
+0x001245A7	RimGlb_GetKills	function
+# evidence: 0x30: reset the kills.
+0x001245C3	RimGlb_ResetKills	function
+# evidence: 0x32: script objects 0x0001ADE8(params[0], params[1]).
+0x001245CF	RimGlb_Script32	function
+# evidence: 0x33: script objects 0x0001AE11(params[0]) (int).
+0x001245EE	RimGlb_Script33	function
+# evidence: 0x34: sound state params[0], params[1] (third argument 1).
+0x00124618	RimGlb_SetSoundState	function
+# evidence: 0xC8: actor params[0] +0x4E8 = params[1] when in 0..5.
+0x00124635	RimGlb_SetActor4E8	function
+# evidence: 0x68: GamePointers +0x574 bits params[0] on / off (params[1]) while +0x570.
+0x00124679	RimGlb_SetFlags574	function
+# evidence: 0x69: whether any of the bits params[0] of +0x574 is set (int).
+0x001246AD	RimGlb_TestFlags574	function
+# evidence: 0x36: copy the layers of material params[1] (CRC) into material params[0].
+0x001246E3	RimGlb_MaterialReplace	function
+# evidence: 0x37: jump to frame params[0] of the running script (index of the frame that contains it; its flag 2 set).
+0x001247CE	RimGlb_GotoFrame	function
+# evidence: 0x3C: HUD 0x000F88E7(params[0], {params[1], params[2]}).
+0x0012482E	RimGlb_Hud3C	function
+# evidence: 0x3D: HUD 0x000F989D(params[0]).
+0x00124861	RimGlb_Hud3D	function
+# evidence: 0x3E: HUD message params[0] with {params[1], params[2]}.
+0x00124877	RimGlb_HudMessage	function
+# evidence: 0x56: HUD 0x000F95FA(params[0]).
+0x001248AA	RimGlb_Hud56	function
+# evidence: 0x41: Louie HUD 0x000F9529 (debug setting +0x2E8 only).
+0x001248C0	RimGlb_Hud41	function
+# evidence: 0x42: Louie HUD 0x000F967D(params[0], params[1]).
+0x001248E4	RimGlb_Hud42	function
+# evidence: 0x43: Louie HUD 0x000F8D7B.
+0x00124919	RimGlb_Hud43	function
+# evidence: 0x85: Louie 0x00145490(params[0], params[1]) (debug setting +0x2E8 only).
+0x0012493D	RimGlb_Louie85	function
+# evidence: 0x45: Louie 0x00145D62(params[0], params[1]) (debug setting +0x2E8 only).
+0x0012496D	RimGlb_Louie45	function
+# evidence: 0x39: one of twelve flags of the object at 0x00310188 (cases 1-4: either of two fixed flags; 5-12: a flag number from the block at 0x002FBE10 or a default) (int).
+0x0012499D	RimGlb_IsFlagSet39	function
+# evidence: 0x3F: script objects 0x0001B031(params[0], params[1] != 0).
+0x00124B03	RimGlb_Script3F	function
+# evidence: 0x40: script objects 0x0001B056(params[0]) (int).
+0x00124B27	RimGlb_Script40	function
+# evidence: 0x46: script objects 0x0001AE3B(params[0]) (int).
+0x00124B51	RimGlb_Script46	function
+# evidence: 0x47: the frames the player spent in his team (CSX3Player +0x30) (int).
+0x00124B7B	RimGlb_GetTeamFrames	function
+# evidence: 0x49: time since the last kill by the player (params[0]) or of an enemy (int).
+0x00124B97	RimGlb_TimeSinceKill	function
+# evidence: 0x4C: enemies in the player's team (0), team params[1] (1) or all teams (2) (int).
+0x00124BCA	RimGlb_CountEnemies	function
+# evidence: 0x4D: the player's deaths (int).
+0x00124C1F	RimGlb_GetDeaths	function
+# evidence: 0x4E: reset the deaths.
+0x00124C3B	RimGlb_ResetDeaths	function
+# evidence: 0xCE: count a death.
+0x00124C47	RimGlb_AddDeath	function
+# evidence: 0x4F: whether goal params[0] is done (int).
+0x00124C52	RimGlb_IsGoalDone	function
+# evidence: 0x51: whether NIM mode is on (GamePointers flag 0x10) (int).
+0x00124C7B	RimGlb_IsNIMMode	function
+# evidence: 0xCA: 0x002EED58 (byte) (int).
+0x00124C99	RimGlb_Get2EED58	function
+# evidence: 0xCD: 1 unless none of the selected conditions holds: NIM mode (params[0]), 0x002EED58 (params[1]), the player missing or dying (params[2]).
+0x00124CB0	RimGlb_IsBusy	function
+# evidence: 0x52: flight camera time params[0] (debug level type 4 only).
+0x00124D0B	RimGlb_FlightCamTime	function
+# evidence: 0x53: set the debug level type (+0x314).
+0x00124D52	RimGlb_SetLevelType	function
+# evidence: 0x54 / 0x55: obsolete.
+0x00124D6E	RimGlb_SetMaxFocusEnergy	function
+# evidence: handler of command 0x55 (registered by RegisterFunctions)
+0x00124D7C	RimGlb_SetFocusGrowthStage	function
+# evidence: 0x57: GamePointers +0x44C bits params[0] on / off (params[1]).
+0x00124D8A	RimGlb_SetRimFlags	function
+# evidence: 0x58: whether any of the bits params[0] of +0x44C is set (int).
+0x00124DB6	RimGlb_TestRimFlags	function
+# evidence: 0x59: whether bit 0x8000 of +0x44C is set; clears it (int).
+0x00124DE1	RimGlb_TakeRimFlag8000	function
+# evidence: 0x5A: flight camera flag +0xC0.
+0x00124E14	RimGlb_FlightCamC0	function
+# evidence: 0x5B: script objects 0x0001AEA6(params[0], params[1] (bytes), params[2] != 0, params[3]).
+0x00124E52	RimGlb_Script5B	function
+# evidence: 0x5C: script objects 0x0001AE7B(1).
+0x00124E84	RimGlb_Script5C	function
+# evidence: 0x5D: script objects byte +0x80 (int).
+0x00124E95	RimGlb_Script5D	function
+# evidence: 0x5E: script objects 0x0001B06D(params[0], params[1] != 0).
+0x00124EB3	RimGlb_Script5E	function
+# evidence: 0x62: reset GamePointers +0x520-0x5B4 (copies +0x53C to +0x524 and +0x590 to +0x578).
+0x00124ED7	RimGlb_ResetState520	function
+# evidence: 0x5F: script objects 0x0001B092(params[0]) (int).
+0x00124F87	RimGlb_Script5F	function
+# evidence: Critter kind of a script value: 0 -> 0, 1 -> 2, 2 -> 4, 3 -> 3, 4 -> 5, others 0. /GL convention: the argument in ECX; callers keep EDX across it.
+0x00124FB1	Rim_CritterKind	function
+# evidence: 0x60: spawn critter flock params[0] at the script's position (kind params[1], params[2], params[3]); false without a script.
+0x00124FD3	RimGlb_CritterSpawn	function
+# evidence: 0xA5: as 0x60 with trigger params[4] and a speed params[5] (outside [-0.1, 1.1]: 1).
+0x0012503F	RimGlb_CritterSpawnAtTrigger	function
+# evidence: 0x73: critter 0x000BC9A6(params[0]) (false without a script).
+0x00125109	RimGlb_Critter73	function
+# evidence: 0x61: critters params[0] at the script's position within 200 (on: params[1]).
+0x00125132	RimGlb_Critter61	function
+# evidence: 0x76: as 0x61 at trigger params[2] with its radius (not tested for NULL).
+0x0012519B	RimGlb_Critter76	function
+# evidence: 0x6D: critter 0x000BEC1A(params[0], 0x000BB6B5(params[1])).
+0x00125214	RimGlb_Critter6D	function
+# evidence: 0x77: critter 0x000BC9EE(params[0], params[1] != 0).
+0x00125238	RimGlb_Critter77	function
+# evidence: 0x78: critter 0x000BBCA6.
+0x00125257	RimGlb_Critter78	function
+# evidence: Critter calls (params[0], params[1] float). 0x79
+0x0012525F	RimGlb_Critter79	function
+# evidence: 0x7A
+0x0012527D	RimGlb_Critter7A	function
+# evidence: 0x7B: critter 0x000BEC5C(params[0], params[1] * 100, params[2] * 100).
+0x0012529B	RimGlb_Critter7B	function
+# evidence: 0x91: critter 0x000BCADE(params[0], marker params[1]).
+0x001252DA	RimGlb_Critter91	function
+# evidence: 0x99
+0x001252FE	RimGlb_Critter99	function
+# evidence: 0x9A
+0x0012531C	RimGlb_Critter9A	function
+# evidence: 0x9C and 0x9D
+0x0012533A	RimGlb_Critter9C	function
+# evidence: 0xB3
+0x00125358	RimGlb_CritterB3	function
+# evidence: 0xA0
+0x00125376	RimGlb_CritterA0	function
+# evidence: 0xA1: critter 0x000BBD38(kind of params[0], params[1]).
+0x00125394	RimGlb_CritterA1	function
+# evidence: 0xA2: critter 0x000BCAFA(kind of params[0], mode of params[1] (0, 1, 2, 3 -> 4, else 2), params[2], params[3], params[4] float).
+0x001253B4	RimGlb_CritterA2	function
+# evidence: 0xA3: critter 0x000BEC86(kind of params[0], params[1..4]).
+0x00125407	RimGlb_CritterA3	function
+# evidence: 0xA4: critter 0x000BBD4D(kind of params[0]).
+0x00125431	RimGlb_CritterA4	function
+# evidence: 0xB4: critter 0x000BEC37(params[0], params[1], params[2] float).
+0x0012544D	RimGlb_CritterB4	function
+# evidence: 0xA6
+0x0012546F	RimGlb_CritterA6	function
+# evidence: 0xA7
+0x0012548D	RimGlb_CritterA7	function
+# evidence: 0x65: script objects 0x0001B0E5(params[0], params[1]).
+0x001254AB	RimGlb_Script65	function
+# evidence: 0x66: script objects 0x0001B10F(params[0], params[1]).
+0x001254CA	RimGlb_Script66	function
+# evidence: 0x67: script objects 0x0001B161(params[0]) (int).
+0x001254E9	RimGlb_Script67	function
+# evidence: 0x72: script objects 0x0001B139(params[0], params[1]).
+0x00125513	RimGlb_Script72	function
+# evidence: 0x44: set the float at 0x002D085C.
+0x00125532	RimGlb_Set2D085C	function
+# evidence: 0x6A: the player actor's 0x000B2046(params[0] as float).
+0x0012554C	RimGlb_PlayerB2046	function
+# evidence: 0x6C: fade (first argument 0) from black (params[0] != 0: -1) to 0, at once.
+0x00125574	RimGlb_FadeReset	function
+# evidence: 0x6E: the counter at GamePointers +0x470 (int).
+0x001255E3	RimGlb_GetCounter	function
+# evidence: 0x6F: count.
+0x00125602	RimGlb_IncCounter	function
+# evidence: 0x70: clear bits 0x3D8 of +0x520 and the vector +0x530 and +0x560.
+0x00125610	RimGlb_ResetState530	function
+# evidence: 0x80 / 0x82 / 0x83: GamePointers flags 0x100 / 0x200 (set when params[0] is 0) and 0x400 (set when it is not).
+0x00125648	RimGlb_Flag100	function
+# evidence: handler of command 0x82 (registered by RegisterFunctions)
+0x0012566A	RimGlb_Flag200	function
+# evidence: handler of command 0x83 (registered by RegisterFunctions)
+0x0012568C	RimGlb_Flag400	function
+# evidence: 0x71: actor params[0]'s 0x000B0F2A(params[1] float).
+0x001256AE	RimGlb_ActorB0F2A	function
+# evidence: 0x74: script objects 0x0001B017(params[0] != 0).
+0x001256EE	RimGlb_Script74	function
+# evidence: 0xC1: clear flag 0x20 of 0x002EED30 (blackout off).
+0x0012570F	RimGlb_BlackoutOff	function
+# evidence: 0xC2: blackout on (flag 0x20), refused while paused (flag 1).
+0x00125719	RimGlb_BlackoutOn	function
+# evidence: 0x75 / 0x7E: set flag params[0] of the player's flag set +0xAC.
+0x00125739	RimGlb_SetFlagAC	function
+# evidence: 0x7C: checkpoint params[0] / params[1] (level state stored first); HUD message 0x1DFC with params[2].
+0x0012575A	RimGlb_SetCheckpoint	function
+# evidence: 0x7D: the checkpoint (int).
+0x00125799	RimGlb_GetCheckpoint	function
+# evidence: 0x7F / 0xAE: flag params[0] of the player's flag set +0xAC (int).
+0x001257B5	RimGlb_IsFlagAC	function
+# evidence: 0xB9: whether the load point is params[0] (int).
+0x001257E4	RimGlb_IsLoadpoint	function
+# evidence: 0x84: whether the level is params[0] (int).
+0x00125810	RimGlb_IsLevel	function
+# evidence: 0x86: remove the camera actor (dead or dying: removal markers; else its brain's 0x00092583(0x20)). Original quirk: the actor's AI is read before the actor is tested for NULL.
+0x0012583C	RimGlb_RemoveCameraActor	function
+# evidence: 0x87: fade the camera actor to params[0] percent of 128 over params[1] frames.
+0x00125893	RimGlb_FadeCameraActor	function
+# evidence: 0x88 / 0x8A / 0x8C: script objects setters (params[0], params[1] != 0); 0x89 / 0x8B / 0x8D: getters (params[0]) (int).
+0x001258ED	RimGlb_Script88	function
+# evidence: handler of command 0x89 (registered by RegisterFunctions)
+0x00125911	RimGlb_Script89	function
+# evidence: handler of command 0x8a (registered by RegisterFunctions)
+0x0012593B	RimGlb_Script8A	function
+# evidence: handler of command 0x8b (registered by RegisterFunctions)
+0x0012595F	RimGlb_Script8B	function
+# evidence: handler of command 0x8c (registered by RegisterFunctions)
+0x00125989	RimGlb_Script8C	function
+# evidence: handler of command 0x8d (registered by RegisterFunctions)
+0x001259AD	RimGlb_Script8D	function
+# evidence: 0x8E: CSX3Player +0x78 = params[0] != 0.
+0x001259D7	RimGlb_SetPlayer78	function
+# evidence: 0x8F: 0x0003A682(params[0], params[1] float, params[2], params[3] != 0, 0).
+0x001259F4	RimGlb_Fn8F	function
+# evidence: 0x95: one of ten fixed 0x0003A682 sequences (params[0] = 1..10).
+0x00125A20	RimGlb_Preset95	function
+# evidence: Extras +0xC0 / +0xC4 calls (params[0..3], params[4] float, params[5]). 0x96
+0x00125B86	RimGlb_ExtrasC0	function
+# evidence: 0xAD
+0x00125BBF	RimGlb_ExtrasC4	function
+# evidence: 0x92: in NIM mode, the visibility walk follows portals unless params[0] is 0.
+0x00125BF8	RimGlb_NoPortals	function
+# evidence: 0x94: section params[0] flag 0x01 on / off (params[1]).
+0x00125C22	RimGlb_SectionFlag01	function
+# evidence: 0x93: CSX3Player +0x79 = 1.
+0x00125C71	RimGlb_SetPlayer79	function
+# evidence: 0x97: weather system over the triggers of the script's group: started with the number of usable triggers (type 0xC, box or sphere, not off) and params[1..4]; every box / sphere trigger adds its box (spheres: radius, t...
+0x00125C7D	RimGlb_WeatherSystem	function
+# evidence: 0x98: whether the actor params[0] was last hit by damage type 0x30-0x43 of at most 30 (int).
+0x00126088	RimGlb_WasHitByType	function
+# evidence: 0x9B: whether 0x002EEC58 is params[0] (int).
+0x001260E7	RimGlb_Is2EEC58	function
+# evidence: 0x9E: fight stat params[1] of the actor params[0] (byte + float; float 0 without one).
+0x0012610D	RimGlb_GetFightStat	function
+# evidence: 0x9F: whether the actor params[0]'s fight state is params[1] with +0x48C at most 20 (int).
+0x001262F1	RimGlb_IsFightState	function
+# evidence: 0xA8 / 0xA9: set / clear the byte at 0x0031268C.
+0x0012635A	RimGlb_Set31268C	function
+# evidence: handler of command 0xa9 (registered by RegisterFunctions)
+0x00126364	RimGlb_Clear31268C	function
+# evidence: 0xAA: running script flag 0x4000.
+0x0012636E	RimGlb_SetRimFlag4000	function
+# evidence: 0xAB: load the stored level request (0x002EFB54 / 0x002EFB58), then clear it.
+0x0012637A	RimGlb_LoadStoredLevel	function
+# evidence: 0xAC: whether the player actor has misc flag 8 (int).
+0x001263A3	RimGlb_IsPlayerMiscFlag8	function
+# evidence: 0xAF / 0xB0 / 0xB1: player flags +0xC0: set / test (int) / clear.
+0x001263D0	RimGlb_SetFlagC0	function
+# evidence: handler of command 0xb0 (registered by RegisterFunctions)
+0x001263EB	RimGlb_IsFlagC0Set	function
+# evidence: handler of command 0xb1 (registered by RegisterFunctions)
+0x00126414	RimGlb_ClearFlagC0	function
+# evidence: 0xB2: the "rpginterface" object (0x002EEC14) on / off.
+0x0012642F	RimGlb_RpgInterface	function
+# evidence: 0xB5: constraint system params[0] (0x002CF6AC).
+0x00126453	RimGlb_ConstraintSystem	function
+# evidence: 0xB6: constraint system defaults (200, 2.5, 15, 0).
+0x00126487	RimGlb_ConstraintSystemReset	function
+# evidence: 0xB7: constraint system values params[0..3].
+0x001264DA	RimGlb_ConstraintSystemChange	function
+# evidence: 0xB8: whether the box params[0..5] (z negated; in the camera actor's frame when there is one) collides with anything (mask 0xF) (int).
+0x0012655E	RimGlb_AreaCollision	function
+# evidence: 0xBB: whether the game is paused (int).
+0x001266A2	RimGlb_IsPaused	function
+# evidence: 0xBE: whether any of the bits params[0] of GamePointers +0x44C is set (int).
+0x001266B9	RimGlb_TestRimFlags2	function
+# evidence: 0xBA: Louie HUD 0x000F9B16(params[0]) (debug setting +0x2E8; false without HUD).
+0x001266E8	RimGlb_HudBA	function
+# evidence: 0xBC: CSX3Player::Set7A(params[0] != 0).
+0x0012671A	RimGlb_SetPlayer7A	function
+# evidence: 0xBF: ripple effect at BRP params[1] of the actor params[0] about axis params[2] (0: down, 2: diagonal, -1: the BRP's own orientation; others: identity), strengths params[3..7].
+0x0012673A	RimGlb_Ripple3DBRPAxis	function
+# evidence: 0xC0: the resource manager's 0x0014AD60 (int).
+0x00126905	RimGlb_ResourcesC0	function
+# evidence: 0xC9: 1 without Louie or while its +0x5F0 is 0 (int). Returns EAX = 1 (no return statement in the original).
+0x00126925	RimGlb_IsLouieIdle	function
+# evidence: 0xCF / 0xD0: CSX3Player +0x90 (set / int).
+0x0012694D	RimGlb_SetPlayer90	function
+# evidence: handler of command 0xd0 (registered by RegisterFunctions)
+0x0012696D	RimGlb_GetPlayer90	function
+# evidence: 0xD2: player flag params[0] of +0x94 on / off (params[1]).
+0x0012698A	RimGlb_SetFlag94	function
+# evidence: 0xD3: with GamePointers bit 16 of +0x574: 0 for states 2 / 4, 1 for 1 / 5 of +0x460[+0x474]; else -1 (int). Returns EAX = 1.
+0x001269AD	RimGlb_GetState460	function
+# evidence: 0xD4: whether the resource manager's +0x70 has params[0] / params[1] (int).
+0x001269F7	RimGlb_IsResource70	function
+# evidence: 0xD5: GamePointers +0x45C (int).
+0x00126A37	RimGlb_Get45C	function
+# evidence: 0xD6: critter 0x000BC9D2(params[0], params[1] != 0).
+0x00126A56	RimGlb_CritterD6	function
+# evidence: 0xD8: HUD 0x000F87EB(params[0]).
+0x00126A75	RimGlb_HudD8	function
+# evidence: 0xBD / 0xDD: HUD 0x000F8FC6.
+0x00126A8B	RimGlb_HudBD	function
+# evidence: 0xDA / 0xD9: set / get (int) the byte at 0x0030B944.
+0x00126A93	RimGlb_Set30B944	function
+# evidence: handler of command 0xd9 (registered by RegisterFunctions)
+0x00126A9D	RimGlb_Get30B944	function
+# evidence: 0xDC: on level 3, load point 0: save the game when Louie has a save pending (its flag 0x80) and 0x0003B68E agrees.
+0x00126AB4	RimGlb_SaveIfPending	function
+# evidence: 0xDB: whether the debug level type (+0x314) is params[0] (int).
+0x00126B04	RimGlb_IsLevelType	function
+# evidence: 0xDF: HUD 0x00145B7C with an id chosen by 0x002EEC58.
+0x00126B33	RimGlb_HudByMode	function
+# evidence: 0xE1: GamePointers flag 0x20000 (false without GamePointers).
+0x00126B8C	RimGlb_Flag20000	function
+# evidence: 0xE0: whether the platform id (0x002EECA0) is params[0] (0-2) (int).
+0x00126BB6	RimGlb_IsPlatform	function
+# evidence: 0xE2: 0x002EF5D4 (int).
+0x00126C0B	RimGlb_Get2EF5D4	function
+# evidence: 0xE3: player actor god mode (flag 0x40) on; off keeps only that flag (original bug: `&= 0x40` instead of `&= ~0x40`).
+0x00126C24	RimGlb_PlayerGodMode	function
+# evidence: 0xE4: always 0 (int).
+0x00126C5F	RimGlb_ReturnZero	function
+# evidence: destructor of the nodes of the list at 0x0030F7C4: this + 8, tail call to the payload destructor 0x0012C666; called by 0x00126C78
+0x00126C70	RimNimNode::~RimNimNode	function
+# evidence: scalar deleting destructor (compiler-generated) of the list node: calls 0x00126C70, operator delete when flags & 1, returns this; called directly by 0x00126C97 / 0x00126CB3
+0x00126C78	RimNimNode::ScalarDelete	function
+# evidence: list (0x0030F7C4) helper: deletes a node (0x00126C78 with 1) and decrements the count (+8)
+0x00126C97	RimNimList::DeleteNode	function
+# evidence: list helper: deletes every node from the head, then clears count, tail and head
+0x00126CB3	RimNimList::Clear	function
+# evidence: list helper: unlinks a node (head / tail / neighbours) and deletes it (0x00126C97)
+0x00126CD5	RimNimList::Remove	function
+# evidence: 0x0C: NIM mode on (params[0] != 0) or off. On: music program of the checkpoint, NIM flags 0x310, the dialog loader looks ahead, list entries not of the run-time's entry 0xEBF92C49 are removed, the follow camera is res...
+0x00126D0D	RimGlb_SetNIM	function
+# evidence: vftable slot 5 of CGameRimExeGlobal (RTTI 0x002A53F0): 214 virtual SetFunction calls
+0x00126FEF	CGameRimExeGlobal::RegisterFunctions	function

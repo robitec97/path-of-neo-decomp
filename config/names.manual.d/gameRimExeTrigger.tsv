@@ -1,0 +1,66 @@
+# Names of src/unknown/gameRimExeTrigger.cpp (CGameRimExeTrigger, the RIM trigger commands); names are descriptive unless noted. Handlers: registered by CGameRimExeTrigger::RegisterFunctions (0x0012B457) under the command id given; names from their RIM log messages where they have one.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("TRIGGER"), stores the CGameRimExeTrigger vftable (RTTI 0x002A6B1C), sets +4 = 0x20; new'd as "RimExeTrigger" by SX2Game_CreateRimExecutors (GamePointers +0x43C)
+0x0012A0F5	CGameRimExeTrigger::CGameRimExeTrigger	function
+# evidence: actor/trigger volume test (sphere, six-plane box, one-way plane with four edges, facing test >= 0.9); called by most trigger handlers and RIM AI command 0x9F
+0x0012A113	Rim_IsActorInTrigger	function
+# evidence: 0x0A: "ClearRimFlagGroup executed!": clears _TRIGrimflagged on the group's child triggers
+0x0012A3FB	RimTrig_ClearRimFlagGroup	function
+# evidence: 0x06: "RIM TriggerTouchedGroup": actor params[0] in an active child trigger; sets _TRIGrimflagged
+0x0012A455	RimTrig_TriggerTouchedGroup	function
+# evidence: 0x01: "RIM TriggerTouched": the script's actor in trigger params[1]
+0x0012A50C	RimTrig_TriggerTouched	function
+# evidence: 0x1F: "RIM TriggerTouched: trigger not found!": tests the script trigger's flag 0x8000000
+0x0012A570	RimTrig_TriggerTouchedFlag	function
+# evidence: 0x16: "IsActortypeInTrigger"
+0x0012A5AF	RimTrig_IsActortypeInTrigger	function
+# evidence: 0x02: "GetActorsInTrigger": counts living actors of a faction / squad / character type in the script's trigger
+0x0012A62C	RimTrig_GetActorsInTrigger	function
+# evidence: 0x03: "Rim command MakeActive"
+0x0012A733	RimTrig_MakeActive	function
+# evidence: 0x04: "Rim command HurtAllInTrigger"
+0x0012A776	RimTrig_HurtAllInTrigger	function
+# evidence: 0x07: "Rim command ActorImpulse"
+0x0012A814	RimTrig_ActorImpulse	function
+# evidence: 0x08: "Rim command BGImpulse"
+0x0012A8F1	RimTrig_BGImpulse	function
+# evidence: 0x0C: "Rim command SetStreamerFlag"
+0x0012A976	RimTrig_SetStreamerFlag	function
+# evidence: 0x09: "Rim command OpenDoor is non-functional"
+0x0012A9B9	RimTrig_OpenDoor	function
+# evidence: 0x0D: whether sphere trigger params[0] lies in trigger params[1] (sphere or box); no message (descriptive)
+0x0012A9C7	RimTrig_IsTriggerInTrigger	function
+# evidence: 0x0F: "IsTriggerOn"
+0x0012AAD0	RimTrig_IsTriggerOn	function
+# evidence: 0x10: "IsTriggerOnItemless"
+0x0012AB17	RimTrig_IsTriggerOnItemless	function
+# evidence: 0x11: counts living AI actors of faction params[1] in the script's trigger (reuses GetActorsInTrigger's message; descriptive)
+0x0012AB64	RimTrig_GetFactionInTrigger	function
+# evidence: 0x12: viewport effect +0xBC (RIM GLOBAL "Ripple3DBRPAxis" calls the same 0x000AAF4E) at the script's trigger (hypothesis)
+0x0012AC0C	RimTrig_Ripple	function
+# evidence: 0x13: "HeatHazeMask": viewport effect +0xC4 add (0x000AB265)
+0x0012AD97	RimTrig_HeatHazeMask	function
+# evidence: 0x17: viewport effect +0xC4 remove (0x000AAA03) for the script's trigger; reuses HeatHazeMask's message
+0x0012AE57	RimTrig_RemoveHeatHazeMask	function
+# evidence: 0x14: "ToggleTrigger"
+0x0012AE9A	RimTrig_ToggleTrigger	function
+# evidence: 0x15: "WeatherSystemTrigger: IS NOT TO BE USED"
+0x0012AEDF	RimTrig_WeatherSystemTrigger	function
+# evidence: 0x18: "Rim command AntiGravityTriggerSpace"
+0x0012AEED	RimTrig_AntiGravityTriggerSpace	function
+# evidence: 0x1B: "Rim command SetFlightOffsetFromTrigger"
+0x0012AFF5	RimTrig_SetFlightOffsetFromTrigger	function
+# evidence: 0x1D: "Rim command SetTriggerValue"
+0x0012B041	RimTrig_SetTriggerValue	function
+# evidence: 0x1C: "Rim command GetTriggerValue"
+0x0012B080	RimTrig_GetTriggerValue	function
+# evidence: 0x1E: "Rim command IncrementTriggerValue"
+0x0012B0CF	RimTrig_IncrementTriggerValue	function
+# evidence: 0x19: "Rim command InstantExplosion" (spheres, DETPACK only)
+0x0012B110	RimTrig_InstantExplosion	function
+# evidence: RTTI vftable slot 5 of CGameRimExeTrigger (0x002A6B1C): 29 virtual SetFunction calls
+0x0012B457	CGameRimExeTrigger::RegisterFunctions	function
+# evidence: damage type pushed by HurtAllInTrigger as the first argument of 0x000B65AB (value 0x1E in the image; hypothesis)
+0x002D0668	g_hurtType_002D0668	data
+# evidence: table of u16 sound ids; InstantExplosion plays +0x6B2 (or +0x6B4 while the player's AI is in focus)
+0x003069D0	g_soundIds_003069D0	data

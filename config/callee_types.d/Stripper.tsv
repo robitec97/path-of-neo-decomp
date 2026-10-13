@@ -1,0 +1,5 @@
+address	ret	args	evidence
+0x0017B024		int,int,bool	RadixSorter::Sort(keys, nb, signed): reads only byte ptr [ebp+0x10] of the third argument
+0x0017AD72		u8	CustomArray::Store(u8): reads only byte ptr [esp+8]; StoreBit pushes the mask zero-extended, other callers may not
+0x0017ADA9		bool	CustomArray::StoreBit(bool): reads only byte ptr [esp+8]
+0x0017AEDB		u16	CustomArray::Store(u16): reads only word ptr [esp+8]; callers push full words (push eax)

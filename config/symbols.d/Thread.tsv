@@ -1,0 +1,8 @@
+symbol	address	note
+_CreateEventA@16	0x0017BFB4	XAPI CreateEventA (XbSymbolDatabase name)
+_SetEvent@4	0x0017C015	XAPI SetEvent (XbSymbolDatabase name)
+_CloseHandle@4	0x0017C83D	XAPI CloseHandle: NtClose (kernel thunk 0x0027E67C), XapiSetLastNTError on failure; ret 4
+_WaitForSingleObject@8	0x0017C0CB	XAPI WaitForSingleObject: push 0; push ms; push handle; call WaitForSingleObjectEx (0x0017C035); ret 8
+_CreateThread@24	0x0017BF39	XAPI CreateThread (XbSymbolDatabase name)
+_SetThreadPriority@8	0x0017BC57	XAPI SetThreadPriority (XbSymbolDatabase name)
+_ExitThread@4	0x0017BDF8	XAPI ExitThread (XbSymbolDatabase name)

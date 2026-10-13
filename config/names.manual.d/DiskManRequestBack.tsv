@@ -1,0 +1,12 @@
+# Names of src/NoisePilot3/unknown/DiskManRequestBack.cpp (CDiskManRequestBack). Class name from RTTI; method names descriptive.
+address	name	kind
+# evidence: CDiskManRequest ctor, then the CDiskManRequestBack vftable (RTTI 0x0029D01C), front id and slot -1
+0x000F3CB5	CDiskManRequestBack::CDiskManRequestBack	function
+# evidence: stores the vftable, ~CDiskManRequest
+0x000F3CDD	CDiskManRequestBack::~CDiskManRequestBack	function
+# evidence: slot 3 of the vftable: CDiskManRequest::operator=, then +0x28..+0x3C
+0x000F3CE8	CDiskManRequestBack::operator=	function
+# evidence: slot 4 of the vftable: CDiskManRequest::operator== == 1
+0x000F3D25	CDiskManRequestBack::operator==	function
+# evidence: slot 0 of the vftable
+0x000F3D37	CDiskManRequestBack::`scalar deleting destructor'	function

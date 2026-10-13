@@ -1,0 +1,3 @@
+# Corrections to Ghidra's function boundaries for SG_Shader_Skeleton.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0017692E	0x0017692E-0x00176BDE,0x00176BE5-0x00176FFC	sgShader_Skeleton::SetupLighting: 0x00176BDD jumps to 0x00176BE5, which Ghidra made a function "0x00176BE5" holding the rest of the body (it ends with the frame restore and ret at 0x00176FFC); 0x00176BDF-0x00176BE4 is its catch block (`mov eax, 0x176B5E; ret`: resume at the loop increment)

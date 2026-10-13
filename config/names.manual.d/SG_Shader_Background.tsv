@@ -1,0 +1,58 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader_Background.cpp
+address	name	kind
+# evidence: thiscall, compares four floats (ucomiss, NaN unequal), returns 0/1; called by 0x0017358D (descriptive name)
+0x001733F8	sgVec4::operator!=	function
+# evidence: eh vector constructor iterator over 2 x 16 bytes (0x000FA33B); the static initialiser 0x0021A209 runs it on 0x00367914 (descriptive name)
+0x00173440	sgBgVertexConstants::sgBgVertexConstants	function
+# evidence: eh vector constructor iterator over 3 x 16 bytes at +0x10; the pixel constant block of 0x00173618 (descriptive name)
+0x00173456	sgBgPixelConstants::sgBgPixelConstants	function
+# evidence: slot 2 of sgShader_Background (RTTI vftable 0x002AEFC8); RIMTRACE "sgShader_Background::UploadDataSet() - No SG object header found"
+0x0017346F	sgShader_Background::UploadDataSet	function
+# evidence: copies 4 floats to 0x00367914 + 16 * index and sets 0x002E1DB0 = 1; called by SG_Material.cpp (descriptive name)
+0x0017355C	sgShader_Background_SetConstant	function
+# evidence: copies 4 floats to 0x00367934 when they differ (0x001733F8); called by SG_Material.cpp (descriptive name)
+0x0017358D	sgShader_Background_SetColour	function
+# evidence: stores 0x0036789C (the object whose matrix, header and light the background shaders read) (descriptive name)
+0x001735D7	sgShader_Background_SetObject	function
+# evidence: stores 0x00367898 (used instead of the object by 0x00173618 in render pass 5) (descriptive name)
+0x001735E1	sgShader_Background_SetAltObject	function
+# evidence: slot 2 of sgShader_Background_Unlit and _ShadowCaster (RTTI): jmp sgShader_Background::UploadDataSet
+0x001735EB	sgShader_Background_Unlit::UploadDataSet	function
+# evidence: eh vector constructor iterator over 3 x 16 bytes; the codevision constant block of 0x0017405A (descriptive name)
+0x001735F0	sgVec4x3::sgVec4x3	function
+# evidence: calls sgShader::sgShader, stores the sgShader_Background vftable 0x002AEFC8 (RTTI)
+0x00173606	sgShader_Background::sgShader_Background	function
+# evidence: called (jmp) only by sgShader_Background_Lit's slot 2 with its `this`; three light directions, colours, ambient, view, specular -> vertex c3-c11, pixel c0-c4 (descriptive name)
+0x00173618	sgShader_Background_Lit::SetupLighting	function
+# evidence: calls 0x00173606, stores the sgShader_Background_Lit vftable 0x002AEFD8 (RTTI)
+0x00173B72	sgShader_Background_Lit::sgShader_Background_Lit	function
+# evidence: slot 2 of sgShader_Background_Lit and _NM_Pass0 (RTTI): base UploadDataSet then 0x00173618
+0x00173B84	sgShader_Background_Lit::UploadDataSet	function
+# evidence: slot 2 of sgShader_Background_NM_Pass1 (RTTI vftable 0x002A01F8)
+0x00173B94	sgShader_Background_NM_Pass1::UploadDataSet	function
+# evidence: slot 2 of sgShader_Background_NM_Specular (RTTI vftable 0x002A0208)
+0x00173D52	sgShader_Background_NM_Specular::UploadDataSet	function
+# evidence: stores the sgShader_Background_Unlit vftable 0x002AEFEC (RTTI)
+0x00173F02	sgShader_Background_Unlit::sgShader_Background_Unlit	function
+# evidence: stores the sgShader_Background_ShadowCaster vftable 0x002AEFFC (RTTI)
+0x00173F14	sgShader_Background_ShadowCaster::sgShader_Background_ShadowCaster	function
+# evidence: stores the sgShader_Background_ShadowReceiver vftable 0x002AF00C (RTTI)
+0x00173F26	sgShader_Background_ShadowReceiver::sgShader_Background_ShadowReceiver	function
+# evidence: slot 2 of sgShader_Background_ShadowReceiver (RTTI vftable 0x002AF00C)
+0x00173F38	sgShader_Background_ShadowReceiver::UploadDataSet	function
+# evidence: stores the sgShader_BackgroundCodeVision vftable 0x002AF01C (RTTI)
+0x00174048	sgShader_BackgroundCodeVision::sgShader_BackgroundCodeVision	function
+# evidence: slot 2 of sgShader_BackgroundCodeVision (RTTI vftable 0x002AF01C)
+0x0017405A	sgShader_BackgroundCodeVision::UploadDataSet	function
+# evidence: stores the sgShader_Background_ProjectedVertex vftable 0x002AF02C (RTTI)
+0x0017415B	sgShader_Background_ProjectedVertex::sgShader_Background_ProjectedVertex	function
+# evidence: slot 2 of sgShader_Background_ProjectedVertex (RTTI vftable 0x002AF02C)
+0x0017416D	sgShader_Background_ProjectedVertex::UploadDataSet	function
+# evidence: group word passed with every background program by 0x00175846; set to 1 by 0x0017355C
+0x002E1DB0	g_sgBackgroundShaderGroup	data
+# evidence: set by 0x001735D7; read by every background slot 2 (matrix at +0, light link +0x64, header +0x7C)
+0x0036789C	g_sgBgObject	data
+# evidence: set by 0x001735E1; read by 0x00173618 in render pass 5
+0x00367898	g_sgBgAltObject	data
+# evidence: vertex constants c0-c2 of the background shaders (0x0017346F uploads 3 registers from here)
+0x00367914	g_sgBgVertexConstants	data

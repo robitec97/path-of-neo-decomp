@@ -1,0 +1,13 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x000AC5C3		int,int,bool	Actor_SetAction(actor, action, flag): 0x00119322 pushes setne al / eax as the flag; forwarded as the 4th argument of 0x0008016C
+0x0009BE69		int,int,u8,u8	RimLockSet::RemoveLock(lock, originator, a3, a4): reads its last two arguments as bytes (cmp byte ptr)
+0x00118B0A		int,u8,u8	Rim_FindActor(handle, includeInactive, searchHeld): compares only the bytes of its last two arguments
+0x00019E36	double		Vec3 length (thiscall): sqrt(x*x + y*y + z*z) through 0x001F91A8, returned in ST0; 0x0011B6D7 stores it with fstp dword
+0x00017DEF	double	float	AngleWrap180(float): returns the wrapped float with fld (ST0); Ghidra says float10
+0x000AFC62		int,int,int,bool,int	Actor_Fn_000AFC62(actor, a, b, flag, d): 0x0011C7D0 pushes setne dl / edx (upper bits are a pointer's)
+0x0008CBAB	float	int,int,float,float,float,float,float,int,bool,float,float,float,bool,bool	ActorImpulse(gp, actor, ...): 0x0011D945 pushes three setne bytes stored in locals as whole dwords; the caller drops a float result with fstp st(0)
+0x00098C7F		int,int,float	RimAIAgent::Fn_00098C7F(destination, s8 extended, 0.0f) (thiscall)
+0x000BEBC2		int,int,int,float,bool	Critter_SetTargetBRP(a, actor, b, 1.0f, flag): 0x0011E2D7 pushes setne dl / edx (upper bits stale)
+0x000B64FA		int,int,bool	Actor_Attach(actor, part, flag): 0x0011E433 pushes the dword of an argument slot whose low byte holds setne (upper bytes stale)
+0x0001B32C	double		CScriptObjects::GetFloat(slot) (thiscall): returns ST0, stored with fstp dword by 0x0011F9BF

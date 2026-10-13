@@ -1,0 +1,20 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x0015D9AC		int,bool,int,float,float,int,int	Effect_Fn_0015D9AC: 0x00123BC6 pushes the dword of an argument slot whose low byte holds setne (upper bytes stale)
+0x0015DA6D		int,bool,int,int,int,float,float,int,int	Effect_Fn_0015DA6D: 0x00123C6B pushes setne al / eax (upper bits are a pointer's)
+0x0015DB23		int,bool,int,int,int,int	Effect_Fade_0015DB23: 0x00123E75 pushes the dword of an argument slot whose low byte holds setne
+0x0015E627		bool	Fn_0015E627(on): 0x00126D0D pushes setne bl / ebx (upper bits are a pointer's)
+0x0011A571		bool,bool	Rim_SetNIMMode(on, checkLock): 0x00126D0D pushes setne bl / ebx (upper bits stale)
+0x0003A682		int,float,int,bool,int	Fn_0003A682: 0x001259F4 pushes setne cl / ecx (upper bits stale)
+0x0001AEA6		u8,u8,bool,int	ScriptObjects 0x0001AEA6 (thiscall): 0x00124E52 pushes setne al / eax (upper bits are a pointer's)
+0x0001B017		bool	ScriptObjects 0x0001B017 (thiscall): 0x001256EE pushes setne al / eax
+0x0001B031		int,bool	ScriptObjects 0x0001B031 (thiscall): 0x00124B03 pushes setne cl / ecx
+0x0001B06D		int,bool	ScriptObjects 0x0001B06D (thiscall): 0x00124EB3 pushes setne cl / ecx
+0x0001B0A9		int,bool	ScriptObjects 0x0001B0A9 (thiscall): 0x00125989 pushes setne cl / ecx
+0x0001B187		int,bool	ScriptObjects 0x0001B187 (thiscall): 0x001258ED pushes setne cl / ecx
+0x0001B1C3		int,bool	ScriptObjects 0x0001B1C3 (thiscall): 0x0012593B pushes setne cl / ecx
+0x000BC9EE		int,bool	Critter_Fn_000BC9EE: 0x00125238 pushes setne cl / ecx
+0x000BC9D2		int,bool	Critter_Fn_000BC9D2: 0x00126A56 pushes setne cl / ecx
+0x000BEB72		int,int,bool,float	Critter_Fn_000BEB72: 0x00125132 pushes the dword of a local whose low byte holds setne (upper bytes uninitialised)
+0x00023E35	double	float	fabs of a float (fld / CRT fabs), returned in ST0; callers multiply it on the x87 stack
+0x0004BE19	double		RandomFloat (SXCamera.cpp, declared x87): returned in ST0, stored with fstp dword by 0x00124145

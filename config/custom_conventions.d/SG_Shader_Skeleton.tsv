@@ -1,0 +1,3 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x00176FFD	eax,ecx	sgShader_LoadBones(start, count, bones): reads EAX (start bone) and ECX (count) without setting them; its caller 0x001770B1 loads them before `push bones; call` and pops one word

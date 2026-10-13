@@ -1,0 +1,3 @@
+# address<TAB>bytes<TAB>evidence: stack bytes a stub pops (overrides the linear scan for `ret N`)
+address	bytes	evidence
+0x001188C9	0	~sfStreamBinary is `jmp 0x00118292` (~sfStream, plain ret); the linear scan finds the next function's `ret 0xC`

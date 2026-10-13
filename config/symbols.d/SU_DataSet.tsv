@@ -1,0 +1,26 @@
+# symbol<TAB>address<TAB>note: symbols of src/SU/SU_DataSet.cpp that PON_REF cannot name (constructors, destructors)
+symbol	address	note
+??0exception@@QAE@XZ	0x001FC0D6	exception::exception() (LIBCMT): what = NULL, doFree = 0, vftable 0x002B8E5C
+??0exception@@QAE@ABV0@@Z	0x001FC0E7	exception::exception(const exception&) (LIBCMT); called by the logic_error copy constructor 0x00116208
+??1exception@@UAE@XZ	0x001FC136	exception::~exception() (LIBCMT): frees the message when doFree; ~logic_error jumps to it
+??0sgShader@@QAE@XZ	0x00171943	sgShader::sgShader() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Background@@QAE@XZ	0x00173606	sgShader_Background::sgShader_Background() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Background_Lit@@QAE@XZ	0x00173B72	sgShader_Background_Lit::sgShader_Background_Lit() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Background_Unlit@@QAE@XZ	0x00173F02	sgShader_Background_Unlit::sgShader_Background_Unlit() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Background_ShadowCaster@@QAE@XZ	0x00173F14	sgShader_Background_ShadowCaster::sgShader_Background_ShadowCaster() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Background_ShadowReceiver@@QAE@XZ	0x00173F26	sgShader_Background_ShadowReceiver::sgShader_Background_ShadowReceiver() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_BackgroundCodeVision@@QAE@XZ	0x00174048	sgShader_BackgroundCodeVision::sgShader_BackgroundCodeVision() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Background_ProjectedVertex@@QAE@XZ	0x0017415B	sgShader_Background_ProjectedVertex::sgShader_Background_ProjectedVertex() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Lit@@QAE@XZ	0x00174321	sgShader_Lit::sgShader_Lit() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Unlit@@QAE@XZ	0x00174333	sgShader_Unlit::sgShader_Unlit() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_MotionVector@@QAE@XZ	0x00174415	sgShader_MotionVector::sgShader_MotionVector() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Particle@@QAE@XZ	0x00174427	sgShader_Particle::sgShader_Particle() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_ParticleCodevision@@QAE@XZ	0x00174480	sgShader_ParticleCodevision::sgShader_ParticleCodevision() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Particle_BulletTrail@@QAE@XZ	0x00174770	sgShader_Particle_BulletTrail::sgShader_Particle_BulletTrail() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_ParticleVolume@@QAE@XZ	0x001749FA	sgShader_ParticleVolume::sgShader_ParticleVolume() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Screen@@QAE@XZ	0x00176289	sgShader_Screen::sgShader_Screen() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Screen@@QAE@XZ	0x00176289	sgShader_Screen::sgShader_Screen() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_NeovisionScreenCopy@@QAE@XZ	0x00176325	sgShader_NeovisionScreenCopy::sgShader_NeovisionScreenCopy() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_TechnicolorScreenCopy@@QAE@XZ	0x00176468	sgShader_TechnicolorScreenCopy::sgShader_TechnicolorScreenCopy() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+??0sgShader_Skeleton@@QAE@XZ	0x001766FC	sgShader_Skeleton::sgShader_Skeleton() (SG shader code; out-of-line constructor called by its SU_DataSet_Registration.h creator)
+?_Xlen@DataSetRecordVector@@QBEXXZ	0x001161C8	vector<T>::_Xlen() (folded instance shared with DataSetRegVector, PON_REF there): throw length_error("vector<T> too long")

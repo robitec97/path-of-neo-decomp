@@ -1,0 +1,20 @@
+# Names of src/unknown/Flags128.cpp (file name unknown; class Flags_0003A3E1 from SX3Player.h). Method names descriptive.
+address	name	kind
+# evidence: returns this+0/4/8/0xC for bits <32/<64/<96/<128, else NULL; called by Set and Clear
+0x0003A3F4	Flags_0003A3E1::WordFor	function
+# evidence: returns bit, bit-32, bit-64, bit-96 by the same ranges (bit unchanged from 128 on); does not use this
+0x0003A425	Flags_0003A3E1::BitIndex	function
+# evidence: ORs 1 << BitIndex(bit) into WordFor(bit) when not NULL; SX3Player's SetFlag98/SetFlagC0
+0x0003A44F	Flags_0003A3E1::Set	function
+# evidence: clears 1 << BitIndex(bit) in WordFor(bit)
+0x0003A479	Flags_0003A3E1::Clear	function
+# evidence: zeroes the four words and the all byte (no return value); RIM command 0xB7 on the player's flag set
+0x0003A4A5	Flags_0003A3E1::ClearAll	function
+# evidence: true when the all byte (+0x10) is set, else the bit's state; false from bit 128 on
+0x0003A4B6	Flags_0003A3E1::IsSet	function
+# evidence: takes the set by value (5 words, ret 0x14): ORs the words in, copies the all byte when non-zero; used by the save code 0x00042EA1
+0x0003A515	Flags_0003A3E1::Merge	function
+# evidence: takes the set by value (5 words, ret 0x14) and stores it
+0x0003A53D	Flags_0003A3E1::Assign	function
+# evidence: Clear(i) for i = first .. last
+0x0003A561	Flags_0003A3E1::ClearRange	function

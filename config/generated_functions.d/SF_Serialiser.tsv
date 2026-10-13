@@ -1,0 +1,5 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00117B94	??_GsfFileDataBlock@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sfFileDataBlock vftable (0x002A0B4C): empty ~sfFileDataBlock inline, calls ~sfFileBase (0x000A8DAC), deletes when flag & 1
+0x001188AD	??_GsfStreamBinary@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sfStreamBinary and sfStreamText vftables (folded): calls ~sfStreamBinary (0x001188C9), deletes when flag & 1
+0x00118906	??_GsfSerialiser@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sfSerialiser vftable (0x002A0D30): calls ~sfSerialiser (0x00118432), deletes when flag & 1

@@ -1,0 +1,3 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00039479		int,bool	RimCamera_SetActor(actor, flag) (thiscall): 0x00123363 pushes setne cl / ecx (upper bits are a pointer's)

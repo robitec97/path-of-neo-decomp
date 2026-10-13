@@ -1,0 +1,96 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader.cpp
+address	name	kind
+# evidence: calls suDataSet::suDataSet (0x00114857 area), stores the sgShader vftable 0x002AEA8C (RTTI), +8 = 0xFFFFB000, +0xC = 0; called by every shader constructor
+0x00171943	sgShader::sgShader	function
+# evidence: new(0x20, "Z:\M3\Code\SG\Shaders\SG_Shader.cpp", 0x61) + 0x001732B2 (sgShaderManager_Xbox constructor), stores 0x0036788C (descriptive name)
+0x00171960	sgShaderManager::Create	function
+# evidence: slot 6 of sgShaderManager (RTTI vftable 0x002AEB84): calls slot 7 (SetGroup) with 0 (descriptive name)
+0x001719A0	sgShaderManager::ResetGroup	function
+# evidence: stores the sgPixelShaderOverride vftable 0x002AEAC0 (RTTI) and restores the screen shader state; called by the deleting destructor 0x00171A88
+0x001719AE	sgPixelShaderOverride::~sgPixelShaderOverride	function
+# evidence: vector<T*>::capacity (first ? (end - first) / 4 : 0); called by 0x00172166 / 0x00172568 (Dinkumware layout)
+0x00171A00	ShaderRecordVector::capacity	function
+# evidence: red-black tree successor (isnil byte at +0x2D); called by map erase/insert 0x00171D87, 0x001726FE
+0x00171A13	ShaderMapIter::_Inc	function
+# evidence: slot 3 of sgShaderManager: size of the record vector of [0x0036788C] (descriptive name)
+0x00171A49	sgShaderManager::GetShaderCount	function
+# evidence: stores the sgPixelShaderOverride vftable 0x002AEAC0, D3DDevice_SetPixelShader(manager slot 11 (id))
+0x00171A57	sgPixelShaderOverride::sgPixelShaderOverride	function
+# evidence: map lower_bound with the case-insensitive comparator suDataSetNameLess (0x00114857)
+0x00171AA4	ShaderMap::_Lbound	function
+# evidence: red-black left rotation (Dinkumware _Lrotate shape)
+0x00171ADD	ShaderMap::_Lrotate	function
+# evidence: red-black right rotation
+0x00171B1F	ShaderMap::_Rrotate	function
+# evidence: std::copy_backward for pointers: forwards to 0x00150CEE with a tag argument
+0x00171B63	Dk_copy_backward	function
+# evidence: allocates the 0x30-byte head node (operator new 0x00046D72), links NULL, black
+0x00171B7D	ShaderMap::_Buynode0	function
+# evidence: lower_bound + comparator check, end() when missing
+0x00171BA7	ShaderMap::find	function
+# evidence: out-of-line std::string destructor (_Tidy(1, 0)); referenced only by EH unwind funclets
+0x00171BEA	DkString::~DkString_00171BEA	function
+# evidence: map constructor body: head node = _Buynode(), isnil 1, links to itself, size 0
+0x00171BF4	ShaderMap::_Init	function
+# evidence: destroys the node's key string (_Tidy)
+0x00171C19	ShaderMapNode::DestroyValue	function
+# evidence: 0x68-byte record (id, group pointer, three strings, shaders) allocated by 0x001729A3 / 0x00172674 with __FILE__ SG_Shader.cpp
+0x00171C26	sgShaderRecord::sgShaderRecord	function
+# evidence: frees the vertex shader block (0x0016A70A) and the three strings
+0x00171C5F	sgShaderRecord::~sgShaderRecord	function
+# evidence: returns m_records[id] (vector at +4); used by the Xbox manager's slots
+0x00171C92	sgShaderManager::GetRecord	function
+# evidence: slot 1 of sgShaderManager: 0xFFEEFFEE maps to sgShader_Unlit's id (0x002E2018); NULL for stand-alone records; else slot 2 by class name
+0x00171CA1	sgShaderManager::GetShaderByID	function
+# evidence: slot 7: *record->group = value (descriptive name)
+0x00171CE8	sgShaderManager::SetGroup	function
+# evidence: slot 8: *record->group (descriptive name)
+0x00171D04	sgShaderManager::GetGroup	function
+# evidence: slot 5: copy of the record's class name string (returned by value)
+0x00171D1C	sgShaderManager::GetShaderName	function
+# evidence: throws length_error("vector<T> too long") (0x002C61B4)
+0x00171D47	ShaderRecordVector::_Xlen	function
+# evidence: map erase(iterator): throws out_of_range("invalid map/set<T> iterator"), red-black delete fix-up
+0x00171D87	ShaderMap::erase	function
+# evidence: slot 2; RIMTRACE "sgShaderManager::GetShader() - shader %s not found"
+0x00172018	sgShaderManager::GetShader	function
+# evidence: slot 4; RIMTRACE "sgShaderManager::GetShaderID() - shader %s not found"
+0x001720BD	sgShaderManager::GetShaderID	function
+# evidence: recursive subtree free (Dinkumware _Erase shape)
+0x0017212D	ShaderMap::_Erase	function
+# evidence: vector insert of n copies (grow by half, operator new 0x00046D72, _Xlen 0x00171D47)
+0x00172166	ShaderRecordVector::_Insert_n	function
+# evidence: allocates and constructs a node (0x001166D1) inside an EH frame
+0x001722E0	ShaderMap::_Buynode	function
+# evidence: _Erase(root) and resets the head links / size
+0x0017234B	ShaderMap::clear	function
+# evidence: vector insert(where, value) through _Insert_n
+0x00172371	ShaderRecordVector::insert	function
+# evidence: map erase(first, last): clear() for (begin, end), else erase one by one
+0x001723AE	ShaderMap::erase_range	function
+# evidence: links a red node and rebalances; throws length_error("map/set<T> too long")
+0x00172401	ShaderMap::_Insert	function
+# evidence: _Ufill at the end when capacity allows, else insert(end)
+0x00172568	ShaderRecordVector::push_back	function
+# evidence: erase(begin, end), frees the head node
+0x001725A8	ShaderMap::_Tidy	function
+# evidence: map insert(value) returning pair<iterator, bool>
+0x001725D3	ShaderMap::insert	function
+# evidence: RIMTRACE "sgShaderManager::RegisterShader() - %s has shader ID: %d", record class name "Stand-alone shader", group 0x002E1CC4
+0x00172674	sgShaderManager::RegisterStandalone	function
+# evidence: map insert(where, value) (Dinkumware hint shape)
+0x001726FE	ShaderMap::insert_hint	function
+# evidence: out-of-line map destructor (jmp _Tidy); referenced only by EH unwind funclets
+0x00172829	ShaderMap::~ShaderMap_00172829	function
+# evidence: deletes every record, clears the containers and 0x0036788C; called by the deleting destructor 0x00172987
+0x0017282E	sgShaderManager::~sgShaderManager	function
+# evidence: map operator[]: lower_bound, insert {key, NULL} when missing
+0x001728C2	ShaderMap::operator[]	function
+# evidence: stores the sgShaderManager vftable, constructs the vector and map, sets 0x0036788C, calls sgRegisterShaders (0x00175846)
+0x00172938	sgShaderManager::sgShaderManager	function
+# evidence: RIMTRACE "sgShaderManager::RegisterShader() - %s has shader ID: %d" (method name from the message)
+0x001729A3	sgShaderManager::RegisterShader	function
+# evidence: group word (1) of the stand-alone, motion vector and lit/unlit records (passed by 0x00175846, 0x00172674)
+0x002E1CC4	g_sgShaderGroup_002E1CC4	data
+# evidence: set by 0x00172938, cleared by 0x0017282E; every manager method reads it
+0x0036788C	sgShaderManager::s_instance	data

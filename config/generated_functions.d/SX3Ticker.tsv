@@ -1,0 +1,3 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00049671	??_GCSX3Ticker@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CSX3Ticker vftable (0x00284AD0): inline ~CSX3Ticker (stores the vptr), deletes when flag & 1

@@ -1,0 +1,3 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001733DB	??_GsgShaderUtility@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgShaderUtility vftable (0x002AED00): stores the vftable (inline destructor), deletes when flag & 1

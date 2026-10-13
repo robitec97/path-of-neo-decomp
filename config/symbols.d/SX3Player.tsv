@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/General/SX3Player.cpp that PON_REF cannot name (constructors) and CRT functions
+symbol	address	note
+??0Flags_0003A3E1@@QAE@XZ	0x0003A3E1	constructor of the 0x14-byte flag set (clears 4 words and the all-set byte); called 3x by CSX3Player::CSX3Player (0x000491E5)
+??0SX3PlayerGoal@@QAE@XZ	0x0003DBA4	constructor of the goal payload (+0/+0xC/+0x10 = -1, +8 = 0, +4 = 0); called by the node constructor 0x00048675
+_strcpy	0x001FA1D0	CRT strcpy entry (push edi; mov edi,[esp+8]; jmp into the shared strcat/strcpy copy loop); CSX3Player::SetCheckpoint copies the checkpoint name

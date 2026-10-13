@@ -1,0 +1,18 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader_Reflection.cpp
+address	name	kind
+# evidence: thiscall (ret 4) on the object of 0x00175100; per cube face (6) copies the face of +0x1C and draws (1 - t) / t quads; screen vertex shader 0x002E2308 (descriptive name)
+0x00174F79	mgReflectionScene::Blend	function
+# evidence: while +0x10 > 0: 0x00174F79(+0x10 / +0x0C), +0x10 -= frame time 0x002EED2C (descriptive name)
+0x00175100	mgReflectionScene::Fade	function
+# evidence: 0x00175100, then six cube faces (+0x14 slot 11) cleared and drawn with the falloff texture (+4); constants 0x002E2298; called by 0x0015B7F1 (descriptive name)
+0x00175135	mgReflectionScene::Render	function
+# evidence: stores the mgReflectionScene vftable 0x002AF26C (RTTI) and 0x00367D0C; __FILE__ "Z:\M3\Code\SG\Shaders\SG_Shader_Reflection.cpp" (cube allocation)
+0x0017573A	mgReflectionScene::mgReflectionScene	function
+# evidence: set by 0x0017573A, cleared by the deleting destructor 0x00175822; read by 0x00157D19 and SG_Material.cpp
+0x00367D0C	mgReflectionScene::s_instance	data
+# evidence: byte read by 0x00175135 (grey face colours when set); written by 0x0015D307
+0x00367D08	g_sgReflectionGrey	data
+# evidence: byte: 0x00175135 returns after the fade step when set
+0x00367D09	g_sgReflectionDisabled	data
+# evidence: six floats read by 0x00175135, one per cube face (5..0)
+0x002E2298	g_sgReflectionFaceScale	data

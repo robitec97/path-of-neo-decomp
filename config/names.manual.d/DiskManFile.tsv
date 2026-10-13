@@ -1,0 +1,36 @@
+# Names of src/NoisePilot3/unknown/DiskManFile.cpp (CDiskManFile). Class name from RTTI; method names from its messages unless noted.
+address	name	kind
+# evidence: stores the CDiskManFile vftable (RTTI 0x0029D034); handle -1
+0x000F3D53	CDiskManFile::CDiskManFile	function
+# evidence: CloseHandle when open (descriptive)
+0x000F3D74	CDiskManFile::close	function
+# evidence: calls the disc-error callback 0x0030B6C8 (descriptive)
+0x000F3D9B	CDiskManFile::notifyError	function
+# evidence: close(), clears the set-up flag and the name (descriptive)
+0x000F3DB1	CDiskManFile::shutdown	function
+# evidence: shutdown(), ~CHeapBase
+0x000F3DC6	CDiskManFile::~CDiskManFile	function
+# evidence: message "CDiskManFile::setup():  Filename %s is too long!"
+0x000F3DDC	CDiskManFile::setup	function
+# evidence: CSleeper::sleep through the singleton (descriptive)
+0x000F3E53	CDiskManFile::wait	function
+# evidence: slot 0 of the CDiskManFile vftable
+0x000F3E6B	CDiskManFile::`scalar deleting destructor'	function
+# evidence: messages "CDiskManFile::open():  Failed to open file %s!..."
+0x000F3E87	CDiskManFile::open	function
+# evidence: message "CDiskManFile::seek():  Seek failed in file %s..."
+0x000F3FD1	CDiskManFile::seek	function
+# evidence: message "CDiskManFile::getSize():  Failed to get size of file %s!"
+0x000F408D	CDiskManFile::getSize	function
+# evidence: message "CDiskManFile::getCurrentPosition():  Seek failed..."
+0x000F410C	CDiskManFile::getCurrentPosition	function
+# evidence: slot 1 of the vftable; messages "CDiskManFile::operator=():  ..."
+0x000F4199	CDiskManFile::operator=	function
+# evidence: messages "CDiskManFile::read():  ..."
+0x000F4215	CDiskManFile::read	function
+# evidence: set to CDiskManBack::onDiscEject by CDiskManBack::setup (descriptive)
+0x0030B6C4	CDiskManFile::s_onDiscEject	data
+# evidence: set to CDiskManBack::onDiscError by CDiskManBack::setup; called by notifyError (descriptive)
+0x0030B6C8	CDiskManFile::s_onDiscError	data
+# evidence: when set, CDiskManFile::read skips one ReadFile and takes its failure path (hypothesis: debug switch)
+0x0030B6CC	g_diskManFailNextRead_0030B6CC	data

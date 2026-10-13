@@ -1,0 +1,158 @@
+# Names of src/NoisePilot3/unknown/DiskManBack.cpp (CDiskManBack, CDiskManBackFile, CSingleton<CDiskManBack>, CChain<CDiskManCacheSlot*> and the inline/template code placed in its range). Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: inline setter emitted here: rewrites the info word with byte +0x0F = file (-1 -> 0xFF); called by the request constructors and requestRead (descriptive)
+0x000F0818	CDiskManRequest::setFile	function
+# evidence: inline setter emitted here: byte +0x0E; requestRead passes its priority argument; the list is sorted by it (descriptive)
+0x000F0846	CDiskManRequest::setPriority	function
+# evidence: inline setter emitted here: byte +0x0D; CDiskManFront::requestRead rejects nonzero values ("Invalid memory type!") (descriptive)
+0x000F086B	CDiskManRequest::setMemoryType	function
+# evidence: inline setter emitted here: byte +0x0C, passed to CDiskManCache::lockSlot/fetch as the cache type (descriptive)
+0x000F0892	CDiskManRequest::setCacheType	function
+# evidence: ++m_users (+0x10) unless -1; getFileHandle calls it on a reused file (descriptive)
+0x000F08B9	CDiskManBackFile::addRef	function
+# evidence: stores the CDiskManBackFile vftable (RTTI 0x0029BA04); passed to the eh vector constructor iterator by CDiskManBack's constructor
+0x000F08CC	CDiskManBackFile::CDiskManBackFile	function
+# evidence: slot 2 of the CDiskManBackFile vftable (also slot 1 of CDiskManCacheSlot's and slot 2 of CDiskManFrontFile's): compares the set-up flags
+0x000F0919	CDiskManBackFile::operator==	function
+# evidence: closes and shuts down the CDiskManFile at +0x14, clears the fields (descriptive)
+0x000F092B	CDiskManBackFile::shutdown	function
+# evidence: messages "CDiskManBack::suspend():  ..."
+0x000F0959	CDiskManBack::suspend	function
+# evidence: message "CDiskManBack::getFile():  Target file is shut down!  Failure!"
+0x000F099C	CDiskManBack::getFile	function
+# evidence: --m_users of a back-end file, stamps the release time (descriptive)
+0x000F09D0	CDiskManBack::releaseFile	function
+# evidence: message "CDiskManBack::requestStateReady():  File is invalid!..."
+0x000F0A03	CDiskManBack::requestStateReady	function
+# evidence: state 3 handler of CDiskManBack::update(request): 6 if cancelled, else 4 (descriptive)
+0x000F0A5B	CDiskManBack::requestStateFetched	function
+# evidence: state 4 handler: copies the fetched piece to the caller's buffer (descriptive)
+0x000F0A7E	CDiskManBack::requestStateCopying	function
+# evidence: calls the request's callback (+0x1C) with (+0x2C, +0x20, +0x24) (descriptive)
+0x000F0AB9	CDiskManBack::notifyCaller	function
+# evidence: courier packet (3, 1) with the front-end id and bytes read (descriptive)
+0x000F0AD8	CDiskManBack::notifyFront	function
+# evidence: messages "CDiskManBack::getFileSizeInternal():  ..."
+0x000F0B0A	CDiskManBack::getFileSizeInternal	function
+# evidence: sets +0x08 when the courier was quiet for 200 ms (updateCourier) (descriptive)
+0x000F0C00	CDiskManBack::setIdle	function
+# evidence: clears +0x08 when packets arrive (descriptive)
+0x000F0C0C	CDiskManBack::clearIdle	function
+# evidence: stores the CSingleton<CDiskManBack> vftable (RTTI 0x0029BBBC)
+0x000F0C18	CSingleton<CDiskManBack>::CSingleton	function
+# evidence: stores the CSingleton<CDiskManBack> vftable, ~CHeapBase
+0x000F0C2A	CSingleton<CDiskManBack>::~CSingleton	function
+# evidence: slot 0 of the CSingleton<CDiskManBack> vftable
+0x000F0C35	CSingleton<CDiskManBack>::`scalar deleting destructor'	function
+# evidence: new CDiskManCache / new CDiskManCache[n] (eh vector constructor iterator with 0x000F3807 / 0x000F383F), CHeap::trackAlloc; called by CSingleton<CDiskManCache>::create (descriptive)
+0x000F0C51	NP3New<CDiskManCache>	function
+# evidence: slot 0 of the CDiskManCache vftable (RTTI 0x0029CB9C)
+0x000F0CFF	CDiskManCache::`vector deleting destructor'	function
+# evidence: stores the vftable, shutdown(), ~CDiskManFile, ~CHeapBase
+0x000F0D4D	CDiskManBackFile::~CDiskManBackFile	function
+# evidence: messages "CDiskManBackFile::setup():  ..."
+0x000F0D94	CDiskManBackFile::setup	function
+# evidence: jmp to getFileSizeInternal (descriptive)
+0x000F0E17	CDiskManBack::getFileSize	function
+# evidence: answers the front end's file-size packet (2, 0) with notification (3, 0) (descriptive)
+0x000F0E1C	CDiskManBack::sendFileSize	function
+# evidence: message "CDiskManBack::captureFileFromFront():  Failed to setup file %s!"
+0x000F0E5A	CDiskManBack::captureFileFromFront	function
+# evidence: states 6 and 7: callback or notification unless the requester waits (descriptive)
+0x000F0ED1	CDiskManBack::requestStateDone	function
+# evidence: no growth step and count == capacity; called by addRequest ("Out of requests!") (descriptive)
+0x000F0EFD	CChain<CDiskManRequestBack>::isFull	function
+# evidence: NP3Delete of the instance 0x0030B6C0 (descriptive)
+0x000F0F24	CSingleton<CDiskManCache>::destroy	function
+# evidence: NP3New of the instance 0x0030B6C0 when 0 (descriptive)
+0x000F0F3F	CSingleton<CDiskManCache>::create	function
+# evidence: delete / vector delete of a link array, CHeap::trackFree (identical code serves other link types) (descriptive)
+0x000F0F5A	NP3Delete<CChainLink<CDiskManCacheSlot*> >	function
+# evidence: slot 0 of the CDiskManBackFile vftable
+0x000F0F89	CDiskManBackFile::`scalar deleting destructor'	function
+# evidence: slot 1 of the vftable; message "CDiskManBackFile::operator=():  Failed to setup this file!"
+0x000F0FA5	CDiskManBackFile::operator=	function
+# evidence: messages "CDiskManBack::addRequest():  ..."
+0x000F100A	CDiskManBack::addRequest	function
+# evidence: message "CDiskManBack::requestReadFromFront():  Failed to add request to list!"
+0x000F11B2	CDiskManBack::requestReadFromFront	function
+# evidence: sets the cancelled flag of the request with a front-end id; receivePackets' "Failed to cancel request!" (descriptive)
+0x000F1253	CDiskManBack::cancelRequest	function
+# evidence: messages "CDiskManBack::getFileHandle():  ..."
+0x000F129C	CDiskManBack::getFileHandle	function
+# evidence: message "CDiskManBack::removeRequest():  Failed to remove request!"
+0x000F1443	CDiskManBack::removeRequest	function
+# evidence: receivePackets' "Failed to release file!" (descriptive)
+0x000F14E2	CDiskManBack::releaseFileFromFront	function
+# evidence: messages "CDiskManBack::receivePackets():  ..."
+0x000F1536	CDiskManBack::receivePackets	function
+# evidence: messages "CDiskManBack::requestStateProcessing():  ..."
+0x000F1755	CDiskManBack::requestStateProcessing	function
+# evidence: state 5 handler: advances, unlocks the slot, 6 when complete else 2 (descriptive)
+0x000F1857	CDiskManBack::requestStateCopied	function
+# evidence: stores the CChain<CDiskManCacheSlot*> vftable (RTTI 0x0029C05C), jmp shutdown
+0x000F18BD	CChain<CDiskManCacheSlot*>::~CChain	function
+# evidence: slot 6 of every CChain vftable: add(data, -1, outIndex) (descriptive)
+0x000F18C8	CChain<CDiskManCacheSlot*>::append	function
+# evidence: slot 4 of the vftable (descriptive, as in Heap.cpp)
+0x000F18EA	CChain<CDiskManCacheSlot*>::get	function
+# evidence: link by index over the chained blocks (descriptive, as in Heap.cpp)
+0x000F191E	CChain<CDiskManCacheSlot*>::getLink	function
+# evidence: slot 5 of the vftable (descriptive)
+0x000F1956	CChain<CDiskManCacheSlot*>::getElement	function
+# evidence: slot 8 of the vftable (descriptive)
+0x000F1965	CChain<CDiskManCacheSlot*>::remove	function
+# evidence: slot 9 of the vftable (descriptive)
+0x000F1A90	CChain<CDiskManCacheSlot*>::move	function
+# evidence: slot 10 of the vftable (descriptive)
+0x000F1BD6	CChain<CDiskManCacheSlot*>::swap	function
+# evidence: slot 14 of the vftable (descriptive)
+0x000F1CFD	CChain<CDiskManCacheSlot*>::find	function
+# evidence: slot 2 of the vftable (descriptive)
+0x000F1D8A	CChain<CDiskManCacheSlot*>::operator==	function
+# evidence: recursive count of links over the blocks (descriptive)
+0x000F1E5E	CChain<CDiskManCacheSlot*>::getCapacity	function
+# evidence: next link's index or -1 (descriptive)
+0x000F1E77	CChain<CDiskManCacheSlot*>::getNext	function
+# evidence: slot 13 of the vftable; names the array "CChainLinks" (descriptive)
+0x000F1EAA	CChain<CDiskManCacheSlot*>::allocateLinks	function
+# evidence: new link / link array (descriptive)
+0x000F1F0C	NP3New<CChainLink<CDiskManCacheSlot*> >	function
+# evidence: slot 0 of the vftable
+0x000F1FA3	CChain<CDiskManCacheSlot*>::`vector deleting destructor'	function
+# evidence: courier, cache, files, request list and critical section shut down (descriptive); setup's failure path
+0x000F1FF4	CDiskManBack::shutdown	function
+# evidence: messages "CDiskManBack::updateCourier():  ..."
+0x000F2064	CDiskManBack::updateCourier	function
+# evidence: messages "CDiskManBack::update():  Invalid state %i!" / "Failed to update state for request!" (an update(request, ...) overload in the reconstruction)
+0x000F20ED	CDiskManBack::updateRequest	function
+# evidence: message "CDiskManBack::updateRequests():  Unknown update mode %i!"
+0x000F21E5	CDiskManBack::updateRequests	function
+# evidence: slot 1 of the vftable (descriptive)
+0x000F235C	CChain<CDiskManCacheSlot*>::operator=	function
+# evidence: stores the CDiskManBack vftable (RTTI 0x0029C1F0); builds the courier, 62 files and the request list
+0x000F23D6	CDiskManBack::CDiskManBack	function
+# evidence: shutdown(), then the members' destructors
+0x000F2483	CDiskManBack::~CDiskManBack	function
+# evidence: message "CDiskManBack::update():  Failed to update courier!"
+0x000F250D	CDiskManBack::update	function
+# evidence: messages "CDiskManBack::requestRead():  ..."
+0x000F2686	CDiskManBack::requestRead	function
+# evidence: slot 7 of the vftable (descriptive)
+0x000F280E	CChain<CDiskManCacheSlot*>::add	function
+# evidence: appends a block of m_growBy links when full (descriptive)
+0x000F292D	CChain<CDiskManCacheSlot*>::grow	function
+# evidence: new chain block / array (descriptive)
+0x000F2A23	NP3New<CChain<CDiskManCacheSlot*> >	function
+# evidence: stores the CChain<CDiskManCacheSlot*> vftable (RTTI 0x0029C05C), zeroes the members
+0x000F2AC2	CChain<CDiskManCacheSlot*>::CChain	function
+# evidence: messages "CDiskManBack::onDiscEject():  Disc ejected!" / "Disc returned!"; installed as CDiskManFile::s_onDiscEject
+0x000F2AF1	CDiskManBack::onDiscEject	function
+# evidence: messages "CDiskManBack::onDiscError():  ..."; installed as CDiskManFile::s_onDiscError
+0x000F2B48	CDiskManBack::onDiscError	function
+# evidence: messages "CDiskManBack::setup():  ..."
+0x000F2BBF	CDiskManBack::setup	function
+# evidence: set to 1 by CAudioManFront::setup (0x000EA4B8); onDiscError then holds the game's streaming (descriptive)
+0x0030B6B8	g_np3AudioStreaming_0030B6B8	data
+# evidence: incremented by CDiskManBack::update after each UPDATE_READY pass, never read here (descriptive)
+0x0030B6BC	g_diskManReadyPasses_0030B6BC	data

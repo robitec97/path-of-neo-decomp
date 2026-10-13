@@ -1,0 +1,5 @@
+# Functions to which the original compiler (whole-program optimisation, /GL) gave a
+# non-standard convention. The reconstruction uses a normal convention (cdecl);
+# the harness passes/compares the listed registers as the leading arguments.
+address	registers	evidence
+0x00046BEE	edi	reads EDI without setting it; caller 0x00046C44 loads the size into EDI and pushes nothing

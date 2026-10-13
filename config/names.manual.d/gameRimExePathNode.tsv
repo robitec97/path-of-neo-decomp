@@ -1,0 +1,8 @@
+# Names of src/unknown/gameRimExePathNode.cpp (CGameRimExePathNode, the RIM PATHNODE commands); names are descriptive unless noted. Handlers: registered by CGameRimExePathNode::RegisterFunctions (0x001286B6) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("PATHNODE"), stores the CGameRimExePathNode vftable (RTTI 0x002A5C1C), sets +4 = 2; new'd as "RimExePathNode" by SX2Game_CreateRimExecutors (GamePointers +0x440)
+0x0012865A	CGameRimExePathNode::CGameRimExePathNode	function
+# evidence: 0x01: "ActivateHideNode": enable (params[1] != 0: bit 0 of +1 cleared) or disable the path node as a hiding place; without a node the log names the script instance and params[0].
+0x00128678	RimPathNode_ActivateHideNode	function
+# evidence: vftable slot 5 of CGameRimExePathNode (RTTI 0x002A5C1C): 1 virtual SetFunction calls
+0x001286B6	CGameRimExePathNode::RegisterFunctions	function

@@ -1,0 +1,8 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00048681		bool	CSX3Player::Reset(bool full): reads only byte ptr [esp+4]
+0x00047D83		int,bool	CSX3Player::SetFlag94(bit, bool): reads only byte ptr [esp+8]
+0x0004827D		int,bool	CSX3Player::SetFlags74(mask, bool): reads only byte ptr [esp+8]
+0x000482FF		bool	CSX3Player::EnableScore(bool): reads only byte ptr [esp+4]
+0x00048406		bool	CSX3Player::Set7A(bool): reads only byte ptr [esp+4]
+0x00047C7D	double		SXRandom::FloatRange: result computed on the x87 stack and returned unrounded in ST0

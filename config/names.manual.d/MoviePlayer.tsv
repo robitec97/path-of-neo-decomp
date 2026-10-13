@@ -1,0 +1,67 @@
+address	name	kind
+# evidence: stores -1/-1/-1/0/0 like SX3PlayerGoal's constructor; only caller is SX3Player.cpp's node constructor 0x00048675 (SX3Player.h); placed at the start of MoviePlayer.cpp's code
+0x0003DBA4	SX3PlayerGoal::SX3PlayerGoal	function
+# evidence: calls GamePointers::m_140 slots 15 and 14(arg) unless level 0x13 load point 2; called with 1 before exclusive movies start and with "movies playing" after (descriptive)
+0x0003DBBA	MoviePlayer_SetGameSoundPaused	function
+# evidence: for each movie frame (+0x21 & 2) of a texture: MoviePlayer slot 1 with the frame's name, deletes the frame's +0x5C object (descriptive)
+0x0003DBFC	StartTextureMovies	function
+# evidence: platform callback 0x002EFB2C (set by 0x00177EEF): g_moviePlayer->slot 2 (descriptive)
+0x0003DCD6	MoviePlayer_Update	function
+# evidence: stores the Movie2 vftable 0x00283618 (RTTI Movie2)
+0x0003DCE6	Movie2::Movie2	function
+# evidence: callback passed to the sound engine by Movie2::soundLoad (push 0x3dd41); sets the movie's +0x2C state (descriptive)
+0x0003DD41	Movie2_SoundEvent	function
+# evidence: upper-cases 'a'-'z' in place; used by GetMovieAudioByName (descriptive)
+0x0003DD68	Movie_StrUpper	function
+# evidence: own message "MoviePlayer::GetMovieAudioByName():  Failed to find sound data for movie %s!"
+0x0003DD83	MoviePlayer::GetMovieAudioByName	function
+# evidence: new(0x18, "Z:\M3\Code\Matrix\Shared\General\MoviePlayer.cpp", 0x35D) + sgMoviePlayer_CRI constructor into 0x002EEBAC (descriptive)
+0x0003DE52	MoviePlayer_Create	function
+# evidence: SU_LinkList node allocation (new(0x10, "z:/m3/code/SU/SU_LinkList.h", 0x14D)) for the "List_PendingMovies" queues
+0x0003DE95	SU_LinkList<MoviePending>::NewNode	function
+# evidence: `jmp 0x0014A9F7` (Clear); called by the queues' atexit thunks 0x0021AF8D/0x0021AF97
+0x0003DEC0	SU_LinkList<MoviePending>::~SU_LinkList	function
+# evidence: platform callback 0x002EFB30 (set by 0x00177EEF): clears both queues, slot 3, deletes the player (descriptive)
+0x0003DEC5	MoviePlayer_Destroy	function
+# evidence: walks MoviePlayer+8, compares each Movie2's +8 SUString with SUString::Compare (descriptive)
+0x0003DF00	MoviePlayer::FindMovie	function
+# evidence: list node search by element value from a start node (descriptive)
+0x0003DF2D	SU_LinkList<Movie2*>::FindValue	function
+# evidence: appends a node from 0x0003DE95, returns its element (descriptive)
+0x0003DF4B	SU_LinkList<MoviePending>::AddTail	function
+# evidence: starts the queued textures of 0x002EEBB4 (with the game's sound paused, state 3/2 of 0x002EF238) and 0x002EEBC4 (descriptive)
+0x0003DF73	MoviePlayer_StartPending	function
+# evidence: queues a movie texture (+0x25 bit 0) under "List_PendingMovies"; called by gameRimExeBgObj.cpp's StartMovies (descriptive)
+0x0003E04D	Texture_StartMovie	function
+# evidence: called every frame by SX2Game_Frame (0x00044ED3); tail-calls 0x0003DF73 unless 0x002EEBB0 (descriptive)
+0x0003E0B3	MoviePlayer_Frame	function
+# evidence: stores the MoviePlayer vftable 0x002836A4 (RTTI MoviePlayer)
+0x0003E0F2	MoviePlayer::MoviePlayer	function
+# evidence: stores the MoviePlayer vftable and clears the list at +8; called by slot 0 (0x0003E3FD)
+0x0003E10C	MoviePlayer::~MoviePlayer	function
+# evidence: FindMovie + list remove + virtual delete (descriptive)
+0x0003E11A	MoviePlayer::StopMovie	function
+# evidence: g_moviePlayer->StopMovie(name) when the player exists (descriptive)
+0x0003E153	MoviePlayer_StopMovie	function
+# evidence: stops the movies of a texture's movie frames by name; called by gameRimExeBgObj.cpp's StopMovies (descriptive)
+0x0003E167	Texture_StopMovie	function
+# evidence: own message "Movie2::soundLoad():  Failed to prep sound!"
+0x0003E1CC	Movie2::soundLoad	function
+# evidence: starts the prepared sound (+0x28), state 3 (descriptive, named after soundLoad)
+0x0003E2E8	Movie2::soundStart	function
+# evidence: frees the sound handle and restores the six sound groups soundLoad muted (descriptive, named after soundLoad)
+0x0003E325	Movie2::soundUnload	function
+# evidence: stores the Movie2 vftable, soundUnload, out-of-line ~SUString of +8; called by slot 0 (0x0003E481)
+0x0003E419	Movie2::~Movie2	function
+# evidence: FMVSoundsV2.bin records (0x54 bytes) used by GetMovieAudioByName; loaded by SX2Game.cpp
+0x002EEBA4	g_movieAudio	data
+# evidence: record count of g_movieAudio
+0x002EEBA8	g_movieAudioCount	data
+# evidence: the player created by MoviePlayer_Create (0x0003DE52)
+0x002EEBAC	g_moviePlayer	data
+# evidence: set to 1 by RIM handler 0x00123E1F; MoviePlayer_Frame then starts no queued movie (descriptive)
+0x002EEBB0	g_movieHold	data
+# evidence: "List_PendingMovies" queue started with the game's sound paused (Texture_StartMovie with the flag)
+0x002EEBB4	g_moviesExclusive	data
+# evidence: "List_PendingMovies" queue started directly
+0x002EEBC4	g_moviesPending	data

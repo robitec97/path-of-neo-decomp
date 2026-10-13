@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note
+symbol	address	note
+_strcpy	0x001FA1D0	CRT strcpy: push edi; mov edi, [esp+8]; jmp into strcat's copy loop (LIBCMT strcat.asm entry)
+_tolower	0x001FB397	CRT tolower: ctype _UPPER test (or __isctype when MB_CUR_MAX > 1), returns c + 0x20 for upper case

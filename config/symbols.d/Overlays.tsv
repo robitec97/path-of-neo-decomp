@@ -1,0 +1,6 @@
+symbol	address	note
+??0LouieFile@@QAE@XZ	0x0013B110	LouieFile constructor (Louie\LouieFile.cpp, not reconstructed): __EH_prolog, LouieLayerGroup base, vptr 0x002A8070, members; every overlay constructor in Overlays.cpp calls it first
+??1LouieFile@@UAE@XZ	0x0013C168	LouieFile destructor (vptr 0x002A8070 again, frees the members); the overlay destructors end with a jmp to it
+?Update@LouieFile@@UAEXPAULouiePad@@@Z	0x0013B255	LouieFile vftable slot 1 (runs 0x0013AA36 while +0x204 is set; ret 4); CFMVOverlay::Update calls it directly
+?OnFinished@LouieFile@@UAEXXZ	0x00138582	LouieFile vftable slot 4 (restart with flag 0x400, else deactivate); CPauseMenuOverlay / CChoicePromptOverlay::OnFinished call it directly
+??0HudColour@@QAE@I@Z	0x0010FEA4	colour from packed ARGB (four floats, component / 255; thiscall, ret 4); CReticleOverlay::SetCurveColour

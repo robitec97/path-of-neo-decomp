@@ -1,0 +1,43 @@
+## The WAD batch file loader (`WadFile.cpp`), `0x000F5967`–`0x000F5DB2`
+
+- **observed** Bounds. No `__FILE__` string. The file's `.rdata` starts right
+  after CDiskManRequestFront's strings with the WAD file names "wad1_b.dfu",
+  "wad1.dfu" (pointed to by the `.data` array `0x002D5D18`), then "Wadfile",
+  "1.1.4", the InitWadFile / WadLoadBlock messages, "Done", ": Decompression...",
+  "SorenWad"; the overlay file's tables follow at `0x0029E07C`. Its BSS is
+  `0x0030B760`–`0x0030B8F7` (the overlay file's statics start at `0x0030B8F8`).
+  The first function is `0x000F5967` (returns the flag `0x002D5CF0`), right
+  after CDiskManRequestFront::operator= (`0x000F5929`-`0x000F5966`).
+- **boundary** The assignment started this range at `0x000F5A23`; the file's
+  first four functions `0x000F5967`, `0x000F596D` (NP3Batch_GetLocation,
+  already PON_REF'ed by DiskManFront.cpp), `0x000F59C4` (open a slot) and
+  `0x000F5A0F` (close a slot) were assigned with the CDiskManRequestFront code.
+  They are **not** defined in `src/unknown/WadFile.cpp` (to avoid a second
+  definition of the same address); they belong at its top.
+- **observed** zlib 1.1.4 is linked in: `0x002046F2` inflateInit_ (calls
+  inflateInit2_ `0x0020460D` with windowBits 15), `0x00204709` inflate,
+  `0x002045CF` inflateEnd (`config/symbols.d/WadFile.tsv`). `Wad_Inflate`
+  (`0x000F5A47`) is zlib's `uncompress` without its error handling: the
+  inflate result is compared with Z_STREAM_END and ignored, the stream's
+  `opaque` is never set, and the allocator callbacks are `Wad_ZAlloc`
+  ("Wadfile", platform alloc callback) / `Wad_ZFree`.
+- **observed** Layout. The directory ("WADHeader", re-read as "WADDirectory"):
+  entry count at +0, data start at +0x10 (set by InitWadFile), entries of 16
+  bytes from +0x18 {hash, stored size, offset, size}, sorted by hash
+  (NP3Batch_Find `0x000C9B2E`). The data area starts at the directory size
+  rounded up to 2 KB: `(count * 16 + 0x18 + 0x7FF) & ~0x7FF`. An entry is
+  compressed when its stored size differs from its size. Up to 16 open files
+  ("slots", handle `0x7FEE0000 | index`): {entry, position, -, compressed}.
+- **observed** `Wad_LoadBlock` (`0x000F5BE9`, messages "WadLoadBlock():")
+  delivers up to `size` bytes of an open file. A compressed partial block reads
+  at most `2 * size + 0x40` stored bytes into the end of a new 64-byte aligned
+  buffer ("SorenWad") and inflates in place with Z_SYNC_FLUSH (Z_FINISH for the
+  whole file). Reads below 256 KB use disk-manager cache type 1.
+- **original bug** With a caller-supplied buffer a compressed block is read to
+  address 0 (the scratch pointer stays NULL) and that NULL pointer is passed to
+  the free callback afterwards.
+- **data** `.data 0x002D5D20` points to "REVIEW DISK" (`0x0029E130`, just before
+  the overlay file's vftables); no code reads it.
+- **complete** 5 functions (`0x000F5A23`, `0x000F5A3B`, `0x000F5A47`,
+  `0x000F5AAD`, `0x000F5BE9`) VALIDATED; mutation checks on the block sizes,
+  the 256 KB cache threshold and the data start fail as they should.

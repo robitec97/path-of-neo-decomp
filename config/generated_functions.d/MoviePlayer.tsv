@@ -1,0 +1,4 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0003E3FD	??_GMoviePlayer@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the MoviePlayer vftable (0x002836A4): calls ~MoviePlayer (0x0003E10C), deletes when flag & 1
+0x0003E481	??_GMovie2@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the Movie2 vftable (0x00283618): calls ~Movie2 (0x0003E419), deletes when flag & 1

@@ -1,0 +1,11 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001FA764	double		CRT acos: result in ST0
+0x0004AE43	double		acos of the clamped argument: returns the CRT's ST0 result unrounded; Ghidra says void
+0x00049A37	double		grenade stat * 100 computed with fmul and returned in ST0
+0x00049A5A	double		grenade stat * 100 computed with fmul and returned in ST0
+0x00049B7E	double		returns 0x00011030's ST0 result (or 0.0f) unrounded
+0x00011030	double		Vec3 distance: returns the CRT sqrt's ST0 result; Ghidra says void
+0x00049AD3		ptr,ptr,bool	Actor_CanEquip: reads only byte ptr [esp+0x18] of its third argument
+0x000B4F02		ptr,ptr,bool	reads only byte ptr [esp+0x18] of its third argument; Actor_EquipFromInventory pushes a byte local with stale upper bytes
+0x000B59FB		ptr,ptr,bool,int,int	never reads its third argument; Actor_EquipFromInventory pushes a byte local with stale upper bytes

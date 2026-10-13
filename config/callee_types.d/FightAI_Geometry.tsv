@@ -1,0 +1,5 @@
+# Callee corrections for src/AnimEd/FightAI_Geometry.cpp (columns as config/callee_types.tsv)
+address	ret	args	evidence
+0x00056CF8	double		Vec3 x*x + y*y + z*z (thiscall) left in ST0 unrounded; Ghidra says void
+0x0005959A	double		Vec3 XZ length: CRT sqrt result left in ST0; 0x00059952 stores it with fstp dword; Ghidra says void
+0x000595CF	double		Vec3 XZ distance: CRT sqrt result left in ST0; 0x0005F719 reads ST0; Ghidra says void

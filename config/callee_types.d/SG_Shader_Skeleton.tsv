@@ -1,0 +1,7 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x000BB519	double		jmp 0x00019E36 (Vec3 length, returned in ST0); SetupLighting stores it with fstp dword
+0x000AF568	double		min(a, b) of two floats returned with fld (callers fstp it or use it on the x87 stack)
+0x00086DCC	double		max(a, b) of two floats returned with fld; SetupLighting divides it on the x87 stack
+0x000223F8	double		clamp(v, lo, hi) of floats returned with fld
+0x001799B1	double		sgMaterial_GetActorFade: computed in SSE, returned with fld; 0x00177525 stores it with fst/fstp

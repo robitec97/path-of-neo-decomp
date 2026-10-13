@@ -1,0 +1,29 @@
+address	name	kind
+# evidence: thiscall on actor+0x440 / CSX3Player+0xD8 ("Inventory", 0x34 bytes); returns slot `slot`'s +4 (byte arg set) or +0 item, NULL for a NULL inventory (descriptive)
+0x0003B089	Inventory::GetItem	function
+# evidence: index of slots 0-2 whose +4 item has the highest weaponFX +0x126 (via 0x0003B38F); used by 0x0003B4D0 to reselect (descriptive)
+0x0003B0A8	Inventory::BestRankedSlot	function
+# evidence: searches slots 0-3 for an item, writes slot and 0 (+4 match) / 1 (+0 match) through two out-pointers, returns bool (descriptive)
+0x0003B0E9	Inventory::Find	function
+# evidence: cdecl; item->weaponFX(+0x43C)->+0x128->+0xD4 non-zero; gates pairing of equal ids in 0x0003B167 (descriptive; hypothesis: dual-wieldable)
+0x0003B13B	Inventory::IsPairable	function
+# evidence: category (+0x144)->+0x28 1 -> true, 0x1E -> false, else slot's +4 item has the same id (+0x148) and 0x0003B13B; 0x0003B1C0 then stores the item at the slot's +0 (descriptive)
+0x0003B167	Inventory::CanPairWith	function
+# evidence: prints "Warning Inventory::setInventoryItemAtNextEmptySlot -- reached "empty" slot code!" (0x002829F8)
+0x0003B1C0	Inventory::setInventoryItemAtNextEmptySlot	function
+# evidence: called after allocating "Inventory" by CSX3Player::CreateInventory (0x00048295); clears all 0x34 bytes field by field, returns true (descriptive)
+0x0003B26F	Inventory::Init	function
+# evidence: returns +0x24 (arg 0) or +0x20 (arg 1), the items RemoveItem 0x0003B4D0 stores (descriptive)
+0x0003B295	Inventory::GetLastRemoved	function
+# evidence: clears +0x24 (arg 0) or +0x20 (arg 1) (descriptive)
+0x0003B2B2	Inventory::ClearLastRemoved	function
+# evidence: moves later slots down over slots whose +4 item is NULL and clears slot 2 (descriptive)
+0x0003B2D4	Inventory::Compact	function
+# evidence: releases slot 3's items (0x000B4F79, flag 0x40000000) when the owner's AI +0x5D4 & 0x400200 or +0x680/+0x684 are 0 (descriptive)
+0x0003B31F	Inventory::ReleaseSpare	function
+# evidence: returns item+0x43C (weaponFX), else item+0x3FC's +0x43C; `this` unused (descriptive)
+0x0003B38F	Inventory::GetWeaponFX	function
+# evidence: CSX3Player::AddToInventory (0x000482CF) calls it on +0xD8 with (playerActor, item); fills the first free +4 slot or replaces the lowest-ranked one (descriptive)
+0x0003B3B4	Inventory::AddItem	function
+# evidence: takes an item out of the slots, optional reselect (0x000B4F02 per hand) and drop (0x000ABDDA(item, 0, 0), +0x94 = -1, +0x98 = -1.0f) (descriptive)
+0x0003B4D0	Inventory::RemoveItem	function

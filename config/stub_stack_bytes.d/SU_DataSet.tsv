@@ -1,0 +1,4 @@
+# address<TAB>stack bytes a stub pops<TAB>evidence (for callees whose first `ret` in a linear scan is not their own)
+address	bytes	evidence
+0x00116174	0	~length_error: vftable store + jmp ~logic_error (0x00115EC8, plain ret); the next ret in memory is ret 4 of 0x0011617F
+0x0011619B	0	~out_of_range: vftable store + jmp ~logic_error (0x00115EC8, plain ret); the next ret in memory is ret 4 of 0x001161A6

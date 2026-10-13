@@ -1,0 +1,6 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader_Lit.cpp
+address	name	kind
+# evidence: calls sgShader::sgShader (0x00171943), stores the sgShader_Lit vftable 0x002AF0D4 (RTTI)
+0x00174321	sgShader_Lit::sgShader_Lit	function
+# evidence: calls sgShader::sgShader (0x00171943), stores the sgShader_Unlit vftable 0x002AF0E4 (RTTI)
+0x00174333	sgShader_Unlit::sgShader_Unlit	function

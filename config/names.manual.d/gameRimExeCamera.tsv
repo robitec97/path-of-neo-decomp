@@ -1,0 +1,48 @@
+# Names of src/unknown/gameRimExeCamera.cpp (CGameRimExeCamera, the RIM camera commands); names are descriptive unless noted. Handlers: registered by CGameRimExeCamera::RegisterFunctions (0x0012390F) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("CAMERA"), stores the CGameRimExeCamera vftable (RTTI 0x002A5298), sets +4 = 0x18; new'd as "RimExeCamera" by SX2Game_CreateRimExecutors (GamePointers +0x434)
+0x00123213	CGameRimExeCamera::CGameRimExeCamera	function
+# evidence: 0x01: show the script's camera object on the RIM camera.
+0x00123231	RimCam_PlayCamera	function
+# evidence: 0x07: show a random child of the script's trigger group (index rand() & (count - 1): only uniform for powers of two).
+0x00123264	RimCam_PlayRandomCamera	function
+# evidence: 0x02: back to the game camera: release the RIM camera, or (without one running) reset the follow camera's fov and roll.
+0x001232C1	RimCam_GameCamera	function
+# evidence: 0x03: enable (params[1] != 0) or disable the trigger params[0] as a camera trigger (trigger flag 0x200 = disabled, hypothesis).
+0x0012332D	RimCam_EnableTrigger	function
+# evidence: 0x04: show the camera object and give the RIM camera the actor params[1] (flag params[2]).
+0x00123363	RimCam_PlayCameraOnActor	function
+# evidence: 0x05: 0x000392AB(params[1]) on the RIM camera (with a camera object).
+0x001233C8	RimCam_Fn05	function
+# evidence: 0x09: start the flight camera on the path params[0] at time params[1] with speed params[2] percent, not looping.
+0x001233FD	RimCam_ResetFlightCam	function
+# evidence: 0x0B: flight camera speed params[0] percent over params[1] frames.
+0x001234AE	RimCam_FlightCamSpeed	function
+# evidence: 0x0C: flight camera fov params[0] over params[1] frames.
+0x001234EA	RimCam_FlightCamFov	function
+# evidence: 0x0A: switch from the RIM camera to the flight camera (tunable 1 = 0).
+0x0012352A	RimCam_FlightCamera	function
+# evidence: 0x0D: show the camera object following the camera actor (or the player).
+0x001235B1	RimCam_FollowCameraActor	function
+# evidence: 0x0E: follow camera fov params[0] over params[1] frames.
+0x00123626	RimCam_GameCamFov	function
+# evidence: 0x0F: follow camera roll params[0] over params[1] frames.
+0x0012365F	RimCam_GameCamRoll	function
+# evidence: 0x14: a flight camera call that is empty in this build (params[0] float, params[1]).
+0x00123698	RimCam_FlightCam14	function
+# evidence: 0x10: set two values of the trigger-tracking camera (camera 2).
+0x001236D8	RimCam_TrackCamera	function
+# evidence: 0x11: make the camera path the active one of its group (flag 8; the other paths of the group lose it) or not.
+0x00123715	RimCam_SetActivePath	function
+# evidence: 0x12: 0x00039356(params[0] float, params[1]) on the RIM camera.
+0x0012378B	RimCam_RimCamera12	function
+# evidence: 0x15: flight camera roll mode params[0].
+0x001237C4	RimCam_FlightCamRollMode	function
+# evidence: 0x16: reset the flight camera's fov (-1) over params[0] frames.
+0x001237FD	RimCam_FlightCamResetFov	function
+# evidence: 0x13: blend the RIM camera between the camera paths params[0] and params[1] (params[2] passed on) when both exist.
+0x00123840	RimCam_BlendPaths	function
+# evidence: 0x17: follow camera flag +0x96 (params[0]) and, when set, its +0x9C (params[1], hypothesis: a distance).
+0x001238CA	RimCam_GameCamDistance	function
+# evidence: vftable slot 5 of CGameRimExeCamera (RTTI 0x002A5298): 21 virtual SetFunction calls
+0x0012390F	CGameRimExeCamera::RegisterFunctions	function

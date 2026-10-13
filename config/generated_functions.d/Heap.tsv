@@ -1,0 +1,5 @@
+address	symbol	spec	evidence
+0x000EE50B	??_GCHeap@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 2 of the CHeap vftable (0x0029AFA8): calls ~CHeap (0x000EE315), then the global operator delete when flag & 1
+0x000EF6B1	??1?$CChain@VCHeapRecord@@@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CChain (vptr = 0x0029AFE4; shutdown()); passed to the eh vector iterators by CChain::vectorDeletingDestructor and NP3New<CChain>; inlined into ~CTrain
+0x000EF7C2	??0?$CChainLink@VCHeapRecord@@@@QAE@XZ	conv=thiscall ret=ptr	out-of-line copy of the inline CChainLink constructor (index -1, links and payload 0), passed to the eh vector constructor iterator by NP3New<CChainLink>; inlined in its single-object path
+0x000EFCBD	??_G?$CTrain@VCHeapRecord@@@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CTrain vftable (0x0029B554): calls ~CTrain (0x000EFCD9), then the class operator delete (0x000E449A) when flag & 1

@@ -1,0 +1,16 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/unknown/XBFont.cpp
+address	name	kind
+# evidence: D3DResource_GetType(resource): 1 -> 0x18, 3/4/5 -> 0x14, 6/9 -> 0xC, else 0; called from 0x00156D5C to step over resource headers (descriptive name)
+0x00177A32	XB_ResourceHeaderSize	function
+# evidence: width * bits / 8 rounded up to the next of 0x200, 0x300, ... 0xE000 (0 above); called from SG_Texture_Xbox.cpp (0x0017044B) with 32 bits (descriptive name)
+0x00177A5F	XB_TilePitch	function
+# evidence: initial field values (0x24, 0x40, 0x40) also restored by 0x00177C2D; called by the dynamic initialisers 0x00219D7B/0x00219D91 (class name from the string "XBFont: Incorrect version number on font file!")
+0x00177B8F	XBFont::XBFont	function
+# evidence: reads a font header from a resource block, prints "XBFont: Incorrect version number on font file!" and returns 0x80004005 unless the version is 4; called from 0x001563F8 for two global fonts
+0x00177BC6	XBFont::Create	function
+# evidence: D3DResource_Release of +0x18 and operator delete of +0x14 when +0x24 is set, then the constructor's values; returns 0
+0x00177C2D	XBFont::Destroy	function
+# evidence: jmp 0x00177C2D; used by the atexit destructors 0x0021B680/0x0021B68A
+0x00177C7F	XBFont::~XBFont	function
+# evidence: added to the height of the font file by 0x00177BC6 (descriptive name)
+0x002E274C	g_XBFont_ExtraHeight	data

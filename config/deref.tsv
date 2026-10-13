@@ -1,0 +1,7 @@
+# address<TAB>index<TAB>bytes<TAB>evidence: for every test, compare `bytes` behind pointer
+# argument #index of calls to this callee, as they are when the call is made (objects built
+# in the caller's frame and passed by address are otherwise only compared as a pointer).
+# Spec option deref=callee:index:bytes adds entries for one test. Per-file additions:
+# config/deref.d/<File>.tsv.
+address	index	bytes	evidence
+0x001FC09D	0	4	_CxxThrowException(object, throwInfo): the thrown object's vftable (its other members come from stubbed constructors)

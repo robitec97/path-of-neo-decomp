@@ -1,0 +1,12 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x0013D100	float	int	Actor_GetMaxHealth: fld dword ptr [actor+0x3C4] or the converted AI value, returned in ST0; callers here store it with fstp dword
+0x0013D4E6		int,int,int,u8	Player_EquipSlot: the fourth argument is compared as a byte (param_4 == 1)
+0x000F6027	double	float	CHealthBarOverlay::ScaleMaxHealth: returns an unrounded x87 product (fld; fmul dword)
+0x000F604B	float		CHealthBarOverlay::CalculateHealthBarWidth: returns fld dword (a float) in ST0
+0x000F619A	float		CHealthBarOverlay::CalculatePotentialHealthBarWidth: returns fld dword in ST0
+0x000F659B	double		CReticleOverlay::GetRangeFraction: distance / range unrounded in ST0 (fidiv)
+0x000F6795	double	int	CFocusBarOverlay::GetStageScale: fild; fmul dword, unrounded
+0x000F67E8	double		CFocusBarOverlay::GetDefaultSize: fld; fmul dword, unrounded
+0x000F72B9	double	float	CFocusBarOverlay::GetBackgroundDefaultSize: fld; fmul dword, unrounded
+0x000F7315	float	float	CFocusBarOverlay::GetSize: returns fld dword in ST0

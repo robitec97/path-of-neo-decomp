@@ -1,0 +1,11 @@
+address	ret	args	evidence
+0x0016AACE	bool	bool	resource manager lock (thiscall, ret 4): SX2Game_HoldStreaming passes GetCurrentThreadId() == main thread via sete al; push eax
+0x0016AB06		bool	resource manager unlock (thiscall, ret 4): same sete al; push eax argument
+0x00157291	bool	int,bool	File_Exists(name, inWad): tests byte ptr [esp+8]
+0x0003A84C	bool	int	Pad::IsPressed(button): returns al
+0x000AF258	bool	int,int,int	Actor_GetBrp: returns al (tested with test al, al)
+0x0015D663		bool,bool,bool	Sound_SetState: SX2Game_SetSoundState passes a != 0 etc. via setne al; push eax (stale upper bits)
+0x00023EAD	double		Plane_Dist: fld/fmul/faddp/fadd on the x87 stack, result returned unrounded in ST0
+0x000680A4	double		Mat4 heading: atan2 result (0x00027528) times 57.295776 on the x87 stack, returned unrounded
+0x00027528	double		atan2-like helper returning ST0
+0x001F91A8	double		CRT sqrt: fsqrt result returned in ST0 (unrounded double)

@@ -1,0 +1,11 @@
+# Compiler-generated functions of src/AnimEd/Camera.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0004FA15	??_GCCameraTweaker@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 1 of the CCameraTweaker vftable (0x00284C28): calls ~CCameraTweaker (0x0004CB4D), then operator delete when flag & 1
+0x0004FA31	??_GCBaseCamera@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CBaseCamera vftable (0x00284C3C): calls ~CBaseCamera (0x0004CCB4), then operator delete when flag & 1
+0x0004FE88	??_GCFollowCamera2@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CFollowCamera2 vftable (0x00284C80): calls ~CFollowCamera2 (0x0004D8EC), then operator delete when flag & 1
+0x0004FEA4	??_GCTargetLockCamera@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CTargetLockCamera vftable (0x00284CA8): calls ~CTargetLockCamera (0x0004E917), then operator delete when flag & 1
+0x000516AC	??_GCAnimScriptEventCamera@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CAnimScriptEventCamera vftable (0x00284CD0): calls ~CAnimScriptEventCamera (0x0004EAB2), then operator delete when flag & 1
+0x00051A53	??_GCSpecialMoveCamLinkUp@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CSpecialMoveCamLinkUp vftable (0x00284CFC): calls ~CSpecialMoveCamLinkUp (0x0004ED13), then operator delete when flag & 1
+0x00052A17	??_GCFlightCam@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CFlightCam vftable (0x00284D20): calls ~CFlightCam (0x0004EEC9), then operator delete when flag & 1
+0x000541A8	??_GCTurretCam@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CTurretCam vftable (0x00284D5C): calls ~CTurretCam (0x0004F7B7), then operator delete when flag & 1
+0x00054844	??_GCRimCamera@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 5 of the CRimCamera vftable (0x00284D84): calls ~CRimCamera (0x00054860), then operator delete when flag & 1

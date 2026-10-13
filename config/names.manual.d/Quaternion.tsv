@@ -1,0 +1,14 @@
+# address<TAB>name<TAB>kind: src/unknown/Quaternion.cpp (Quat = x, y, z, w floats; names descriptive)
+address	name	kind
+# evidence: (angle, axis): sin(angle * 0.5) * axis, cos(angle * 0.5)
+0x0011283D	Quat::SetAxisAngle	function
+# evidence: 3x3 part of the argument matrix from this with s = 2 / |q|^2 (1 if 0)
+0x00112885	Quat::ToMatrix	function
+# evidence: this = this * arg (Hamilton product), all reads before the writes
+0x001129D7	Quat::Multiply	function
+# evidence: q * (v, 0) * conj(q) returned by value (callers read [eax])
+0x00112AB9	Quat::Rotate	function
+# evidence: four shorts * (1/32767), returns this; called on fresh locals by 0x000C6A0A (hypothesis: a constructor)
+0x00112BEA	Quat::Quat	function
+# evidence: constructor (returns this) calling 0x0011283D(angle, axis) with its two arguments swapped
+0x00112C3D	Quat::Quat	function

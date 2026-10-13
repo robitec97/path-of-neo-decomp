@@ -1,0 +1,3 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0003C0F1	??_GCMemoryCard@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CMemoryCard vftable (0x00282CDC): stores the vftable (inline ~CMemoryCard), deletes when flag & 1

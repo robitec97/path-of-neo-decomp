@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: CRT functions called by src/unknown/Perlin.cpp
+symbol	address	note
+_rand	0x001F9A11	CRT rand: per-thread seed (0x001FE2B4) * 214013 + 2531011, returns (seed >> 16) & 0x7FFF; Perlin::Init draws 1024 values
+_floor	0x001FBBAF	CRT floor (Ghidra FID __floor_default); Perlin::Noise1 calls it directly with (double)x and converts ST0 with __ftol2
+__ftol2	0x001F9A34	CRT __ftol2 (transparent in the harness): Perlin::Noise1 calls it, as MSVC does, to convert floor's ST0 result

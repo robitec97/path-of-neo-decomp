@@ -1,0 +1,7 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00116B3D		int,bool,int,int	std::map _Insert(ret, bool addLeft, node, value): 0x00116DF5 pushes addLeft from a byte local (stale upper bytes)
+0x0001B51B		bool,int	std::string::_Tidy(bool built, size_t newSize): tests only byte ptr [esp+4]
+0x001166D1		int,int,int,int,char	map node constructor (left, parent, right, value, color): reads only byte ptr [ebp+0x18]
+0x001169A2		int,int,int,int,char	map _Buynode(left, parent, right, value, color): passes the colour word on to the node constructor, which reads its low byte
+0x00115E4E		int,bool	std::string::_Grow(newSize, trim): tests only byte ptr [esp+0x10]

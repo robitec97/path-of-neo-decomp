@@ -1,0 +1,4 @@
+# Names of src/unknown/Font.cpp (file name unknown). Descriptive.
+address	name	kind
+# evidence: allocates 0x854 bytes named "Font", loads the file (0x001576CD), copies 256 8-byte glyphs from +0x50, creates the texture (0x0015F069) and advances the texture offset 0x002EF3D0; only caller mgDripText's constructor 0x0015C59C ("common\Fonts\Matrix.ftx")
+0x0003AF8E	Font_Load	function

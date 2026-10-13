@@ -1,0 +1,69 @@
+address	name	kind
+# evidence: SG\Stripper\Adjacency.cpp; zeroes the five fields of the 0x14-byte object Striper::Init allocates ("Z:\M3\Code\SG\Stripper\Striper.cpp" line 71); class name Adjacencies is a hypothesis (public Striper library, same four file names)
+0x0017A784	Adjacencies::Adjacencies	function
+# evidence: frees the edge (+8) and triangle (+0x10) arrays; called before operator delete of the Striper's adjacency object
+0x0017A797	Adjacencies::~Adjacencies	function
+# evidence: appends (ref0, ref1, face) to the 12-byte edge array at +8 and increments the count at +0; called 3x per triangle by AddTriangle
+0x0017A7C0	Adjacencies::AddEdge	function
+# evidence: on a 24-byte triangle: returns 0/1/2 for the vertex pair (0,1)/(0,2)/(1,2) matching (a,b) in either order, else 0xFF
+0x0017A7F8	AdjTriangle::FindEdge	function
+# evidence: same pair tests as FindEdge, returns the remaining vertex (VRef[2]/[1]/[0]) or -1
+0x0017A84E	AdjTriangle::OppositeVertex	function
+# evidence: stores 3 vertex refs and 3 links = -1 into the triangle array, then AddEdge(min, max, face) for its three edges
+0x0017A8A9	Adjacencies::AddTriangle	function
+# evidence: FindEdge on both triangles, writes each one's link as other | edge << 30
+0x0017A949	Adjacencies::UpdateLink	function
+# evidence: allocates triangles (line 55) and edges (line 56) of Adjacency.cpp for NbFaces, adds every triangle from u32 or u16 refs (or 0,1,2)
+0x0017A9B8	Adjacencies::Init	function
+# evidence: radix-sorts the edges (three chained Sort calls on a local sorter), links pairs of equal edges, fails on three; Striper::Init reports failure as "non-manifold strip"
+0x0017AA9C	Adjacencies::CreateDatabase	function
+# evidence: SG\Stripper\CustomArray.cpp; frees the block pointer at +0 and clears it; only reached through 0x0017ACCB (this + 4)
+0x0017ACB6	CustomBlock::~CustomBlock	function
+# evidence: `add ecx, 4; jmp 0x0017ACB6`; called before operator delete of every block cell in ~CustomArray
+0x0017ACCB	CustomCell::~CustomCell	function
+# evidence: allocates a 16-byte cell (CustomArray.cpp line 104) and its bytes (line 110), size = previous cell's size * 2 or the argument
+0x0017ACD3	CustomArray::NewBlock	function
+# evidence: NewBlock(current) when used + n exceeds the block size
+0x0017AD39	CustomArray::CheckArray	function
+# evidence: sums the used sizes of all cells from the first; Collapse allocates that many bytes
+0x0017AD5A	CustomArray::GetOffset	function
+# evidence: flushes pending bits, CheckArray(1), stores one byte, advances the used size by 1
+0x0017AD72	CustomArray::Store_u8	function
+# evidence: shifts a bit into the byte at +0x19, counts at +0x18, stores the byte after 8 bits
+0x0017ADA9	CustomArray::StoreBit	function
+# evidence: calls StoreBit(false) until the bit count at +0x18 is 0
+0x0017ADE2	CustomArray::EndBits	function
+# evidence: clears fields, NewBlock(NULL, size), first cell = current, optional memcpy of an input buffer; Striper allocates 0x1C bytes and calls it with (0x1000, NULL)
+0x0017ADFA	CustomArray::CustomArray	function
+# evidence: EndBits, then copies all cells into a caller buffer or one it allocates (CustomArray.cpp line 298); Striper stores the result as the strip arrays
+0x0017AE4B	CustomArray::Collapse	function
+# evidence: EndBits, CheckArray(2), stores a 16-bit value; Striper uses it when 16-bit output is selected
+0x0017AEDB	CustomArray::Store_u16	function
+# evidence: EndBits, CheckArray(4), stores a 32-bit value
+0x0017AF0B	CustomArray::Store_u32	function
+# evidence: frees +8 and +0xC, then destroys and deletes every cell from the first
+0x0017AF39	CustomArray::~CustomArray	function
+# evidence: SG\Stripper\RevisitedRadix.cpp; frees the four arrays of the sorter; called at the end of the scopes that construct a local sorter
+0x0017AF81	RadixSorter::~RadixSorter	function
+# evidence: writes 0..n-1 into the index array (+0xC) for the capacity at +8
+0x0017AFCC	RadixSorter::ResetIndices	function
+# evidence: allocates 0x1000-byte histograms (RevisitedRadix.cpp line 48) and 0x400-byte offsets (line 49); class name RadixSorter is a hypothesis (public library)
+0x0017AFE2	RadixSorter::RadixSorter	function
+# evidence: four 8-bit counting passes over u32 keys with an index permutation, signed flag, early exit when already sorted; returns this (calls are chained)
+0x0017B024	RadixSorter::Sort	function
+# evidence: SG\Stripper\Striper.cpp; class name from the caller's message "sgStripifyMesh() - Striper.Compute() failed"; constructor of the 0x20-byte local in 0x001643AC
+0x0017B2AB	Striper::Striper	function
+# evidence: walks triangles through OppositeVertex/FindEdge and the adjacency links, writing vertices, faces and tags; returns the vertex count
+0x0017B2BE	Striper::TrackStrip	function
+# evidence: allocates a CustomArray (Striper.cpp line 359) and copies all strips into it with repeated vertices; called by Compute when option byte +0x1F is set
+0x0017B36C	Striper::ConnectAllStrips	function
+# evidence: deletes the three CustomArrays, the tag array and the adjacency object and clears them; called at the start of Init and by the destructor
+0x0017B56B	Striper::FreeUsedRam	function
+# evidence: the caller's "sgStripifyMesh() - non-manifold strip" when it fails; allocates the adjacency (Striper.cpp line 71), copies the four option bytes
+0x0017B5E7	Striper::Init	function
+# evidence: three TrackStrip pairs per start triangle, keeps the longest, tags and stores it (Striper.cpp lines 206/207/212)
+0x0017B6A5	Striper::ComputeBestStrip	function
+# evidence: `jmp FreeUsedRam`; called by 0x001643AC on every exit after the Striper constructor
+0x0017B981	Striper::~Striper	function
+# evidence: the caller's message "sgStripifyMesh() - Striper.Compute() failed" when it returns false
+0x0017B986	Striper::Compute	function

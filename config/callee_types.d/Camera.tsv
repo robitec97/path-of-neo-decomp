@@ -1,0 +1,11 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv): src/AnimEd/Camera.cpp
+address	ret	args	evidence
+0x0004D8F7	float		CFollowCamera2::GetSpring: fld of a float, returned in ST0; Ghidra says int
+0x0004D922	float		CFollowCamera2::GetDamping: fld of a float, returned in ST0; Ghidra says int
+0x0004F138	float		CFlightCam::GetSpring: fld of a float, returned in ST0; Ghidra says int
+0x0004F154	float		CFlightCam::GetDamping: fld of a float, returned in ST0; Ghidra says int
+0x0004F802	float		CTurretCam::GetSpring: fld of a float, returned in ST0; Ghidra says int
+0x0004CA2D	double		math.h float pow (SXCamera.cpp): returns CRT pow's ST0 unrounded; Ghidra says void
+0x00054C97		int,bool,float	CCamBlender::FindCamera(id, create, blend): `create` is tested as a byte (cmp byte ptr [ebp+0xc])
+0x000226E1	double		Vec2 length (thiscall): sqrt(x*x + y*y) through 0x001F91A8, returned in ST0; Ghidra says void
+0x0004D9B8		int,int,bool	CFollowCamera2::KeepDistance(ai, pos, now): `now` is read as a byte (cmp byte ptr [ebp+0x10], bl); Update passes a stack word whose upper bytes are left over

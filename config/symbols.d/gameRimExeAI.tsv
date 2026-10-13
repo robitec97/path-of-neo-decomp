@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/unknown/gameRimExeAI.cpp that PON_REF cannot name (constructors)
+symbol	address	note
+??0CRimExecuteClass@@QAE@PBD@Z	0x0012B80D	CRimExecuteClass(name): stores the CRimExecuteClass vftable (RTTI 0x002A7304), strcpy name to +0xC, clears +4/+8; ret 4; called by the CGameRimExe* constructors (0x00118AEC)

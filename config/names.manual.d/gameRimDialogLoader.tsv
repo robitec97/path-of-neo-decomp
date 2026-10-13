@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: deletes the object at 0x0030F770 that GetInstance allocates as "CGameRimDialogLoader", clears the pointer (descriptive)
+0x001189A6	CGameRimDialogLoader::DestroyInstance	function
+# evidence: called as GetInstance()->Reset() by 0x00126F28; clears both members like the inline constructor (descriptive)
+0x001189BE	CGameRimDialogLoader::Reset	function
+# evidence: "Rim dialog loader: requesting dialogID %d"; scans the frames of the current RIM for dialog commands 0x4E/0x51 (descriptive)
+0x001189C6	CGameRimDialogLoader::LoadAhead	function
+# evidence: allocates 8 bytes with __FILE__ gameRimDialogLoader.cpp, names the allocation "CGameRimDialogLoader", keeps it in 0x0030F770
+0x00118AAB	CGameRimDialogLoader::GetInstance	function
+# evidence: singleton pointer read/written only by GetInstance and DestroyInstance
+0x0030F770	CGameRimDialogLoader::s_instance	data
+# evidence: current RIM script: the RIM log (0x0012B5F2) prints its header name and frame; passed to LoadAhead (descriptive)
+0x0030F77C	g_currentRim	data

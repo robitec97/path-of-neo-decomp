@@ -1,0 +1,6 @@
+# Compiler-generated functions (no source of their own) validated against the
+# symbol clang generates from the reconstructed class.
+address	symbol	spec	evidence
+0x000469F2	??_GSXAlloc_CriticalSection@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the SXAlloc_CriticalSection vftable: resets vptr, leaves the critical section, deletes when flag & 1
+0x00046540	??1SXAlloc_CriticalSection@@UAE@XZ	conv=thiscall ret=void	out-of-line ~SXAlloc_CriticalSection (resets vptr, leaves the critical section); referenced only by C++ unwind tables
+0x000474D8	??_GCSX3Heap@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CSX3Heap vftable (0x002840FC): calls ~CSX3Heap (0x0004740C), deletes when flag & 1

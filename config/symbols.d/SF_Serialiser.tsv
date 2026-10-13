@@ -1,0 +1,19 @@
+# symbol<TAB>address<TAB>note: symbols of src/SF_FileSystem/SF_Serialiser.cpp that PON_REF cannot name (constructors, destructors), CRT functions, and overrides the linker folded into another body
+symbol	address	note
+??1sfFileBase@@UAE@XZ	0x000A8DAC	~sfFileBase: stores the sfFileBase vftable 0x00288D14 and returns; called by sfFileDataBlock's deleting destructor 0x00117B94
+??0sfFile_SXSystem@@QAE@XZ	0x00154D07	sfFile_SXSystem constructor (SF_File_SXSystem.cpp __FILE__ at 0x00154D1E): vptr 0x002ABC74, allocates its 0x14-byte handle record
+_strtol	0x001FC499	CRT strtol: strtoxl(s, end, base, 0) (0x001FC2F0) with flags 0 (signed); sfStreamText::ReadInt calls it with base 0
+_atof	0x001FAA24	CRT atof: skips ctype space, _fltin2, returns the double in ST0; sfStreamText::ReadFloat
+??1sfStreamText@@UAE@XZ	0x001188C9	~sfStreamText: identical to ~sfStreamBinary (jmp ~sfStream), folded
+??_GsfStreamText@@UAEPAXI@Z	0x001188AD	deleting destructor of sfStreamText: identical to sfStreamBinary's, folded (both vftables point here)
+?SerialiseFloat4b@sfStreamBinary@@UAEHPAM@Z	0x00117D48	sfStreamBinary vftable slot 2: Serialise(v, 16), folded with slots 1 and 3
+?SerialiseFloat4c@sfStreamBinary@@UAEHPAM@Z	0x00117D48	sfStreamBinary vftable slot 3
+?SerialiseInt@sfStreamBinary@@UAEHPAH@Z	0x00117D1E	sfStreamBinary vftable slot 7: Serialise(v, 4), folded with slots 6 and 8
+?SerialiseU32@sfStreamBinary@@UAEHPAI@Z	0x00117D1E	sfStreamBinary vftable slot 8
+?SerialiseU16@sfStreamBinary@@UAEHPAG@Z	0x00117D10	sfStreamBinary vftable slot 10: Serialise(v, 2), folded with slot 9
+?SerialiseU8@sfStreamBinary@@UAEHPAE@Z	0x00117D02	sfStreamBinary vftable slot 12: Serialise(v, 1), folded with slots 11 and 13
+?SerialiseBool@sfStreamBinary@@UAEHPA_N@Z	0x00117D02	sfStreamBinary vftable slot 13
+?SerialiseFloat4b@sfStreamText@@UAEHPAM@Z	0x00118124	sfStreamText vftable slot 2: four SerialiseFloat calls, folded with slots 1 and 3
+?SerialiseFloat4c@sfStreamText@@UAEHPAM@Z	0x00118124	sfStreamText vftable slot 3
+?SerialiseU32@sfStreamText@@UAEHPAI@Z	0x001180A0	sfStreamText vftable slot 8: ReadInt / WriteInt of a 4-byte value, folded with slots 7 and 13
+?SerialiseBool@sfStreamText@@UAEHPA_N@Z	0x001180A0	sfStreamText vftable slot 13 (treats the value as 4 bytes)

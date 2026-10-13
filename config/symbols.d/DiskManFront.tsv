@@ -1,0 +1,8 @@
+symbol	address	note
+??0?$CChain@VCDiskManFrontFile@@@@QAE@XZ	0x00016081	CChain<CDiskManFrontFile> constructor (compiled in the game code that first instantiated it): CDiskManFront constructs its file chain with it
+??0?$CChain@VCDiskManRequestFront@@@@QAE@XZ	0x00015D84	CChain<CDiskManRequestFront> constructor (game code): CDiskManFront constructs its request chain with it
+??0CDiskManRequestFront@@QAE@XZ	0x000F57EF	CDiskManRequestFront constructor (next translation unit): CDiskManRequest ctor, clears flag bit 8, state/filename/bytes 0, vptr 0x0029DEA4
+??1CDiskManRequestFront@@UAE@XZ	0x000F584F	CDiskManRequestFront destructor (next translation unit): vptr, frees the file name (0x000E3A19), ~CDiskManRequest
+??8CDiskManFrontFile@@UAEHABV0@@Z	0x000F0919	slot 2 of the CDiskManFrontFile vftable (0x0029D318): identical code folded with CDiskManBackFile::operator== (DiskManBack.cpp)
+?getFirst@?$CChain@VCDiskManRequestFront@@@@QBEHXZ	0x00013833	CChain::getFirst folded across instances (DiskManFront.cpp PON_REFs the CDiskManFrontFile instance; a second PON_REF to one address in one object does not register)
+??$NP3Delete@VCDiskManBack@@@@YAXAAPAVCDiskManBack@@H@Z	0x000D8EED	NP3Delete<CDiskManBack> (CSingleton<CDiskManBack>::destroy 0x000F461B): identical code folded with NP3Delete<CSleeper> (PON_REF in DiskManFront.cpp)

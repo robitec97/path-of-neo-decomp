@@ -1,0 +1,14 @@
+# Names of src/NoisePilot3/unknown/Thread.cpp (CThread). Class name from RTTI; setup from its messages; the rest descriptive.
+address	name	kind
+# evidence: stores the CThread vftable (RTTI 0x0029B94C), period/thread id -1
+0x000F042A	CThread::CThread	function
+# evidence: sets the quit flag, signals the event, waits for the thread's last call, closes the event (descriptive)
+0x000F0466	CThread::shutdown	function
+# evidence: the start routine CThread::setup passes to CreateThread; calls the procedure with modes 1/2/3, ends with ExitThread (descriptive)
+0x000F04C4	CThread::threadProc	function
+# evidence: shutdown(), ~CHeapBase
+0x000F052C	CThread::~CThread	function
+# evidence: messages "CThread::setup():  Failed to create thread!" etc.
+0x000F0564	CThread::setup	function
+# evidence: slot 0 of the CThread vftable
+0x000F0604	CThread::`scalar deleting destructor'	function

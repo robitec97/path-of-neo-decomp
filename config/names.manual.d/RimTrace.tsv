@@ -1,0 +1,33 @@
+address	name	kind
+# evidence: RimTrace's _vsprintf destination; no other reference
+0x0030D570	s_rimTraceBuffer	data
+# evidence: clamps the four floats of `this` to [0,1], scales by 255 and packs a<<24|r<<16|g<<8|b (descriptive)
+0x00117251	ColourF::PackARGB	function
+# evidence: thiscall, zeroes seven ints except +0xC = 2000 (a year); paired with 0x00117343 by its only caller 0x001186F6 (descriptive)
+0x00117326	SysDateTime::SysDateTime	function
+# evidence: GetSystemTime, then stores day/weekday/month/year/hour/minute/second as ints (descriptive)
+0x00117343	SysDateTime_GetSystemTime	function
+# evidence: XAPI body: KeQuerySystemTime + RtlTimeToTimeFields into a SYSTEMTIME-shaped output; stdcall 4
+0x0017C274	GetSystemTime	function
+# evidence: XAPI body: writes 733333333 (CPU clock) to *arg, returns TRUE; used beside QueryPerformanceCounter
+0x0017CF72	QueryPerformanceFrequency	function
+# evidence: MSVC CRT _ftol2 (fistp qword, fild, fsub, sign adjust); called after an x87 product to truncate it
+0x001F9A34	__ftol2	function
+# evidence: QueryPerformanceCounter, returns high * 2^32 + low on the x87 stack; called only by suTimer Start/Stop (descriptive)
+0x00117387	suTimer_PerformanceCount	function
+# evidence: stores the suTimer vftable (0x002A0AFC); seconds per tick = 1 / QueryPerformanceFrequency
+0x001173B2	suTimer::suTimer	function
+# evidence: suTimer vftable slot 5: returns the byte at +0xC that Start sets and Stop clears (descriptive)
+0x001173FB	suTimer::IsRunning	function
+# evidence: stores the suTimer vftable; the atexit handler of the global suTimer at 0x003126BC jumps here
+0x001173FF	suTimer::~suTimer	function
+# evidence: suTimer vftable slot 3: stop - start (x87) (descriptive)
+0x00117406	suTimer::GetSeconds	function
+# evidence: suTimer vftable slot 4: slot 3 * 1000 (descriptive)
+0x0011740D	suTimer::GetMilliseconds	function
+# evidence: suTimer vftable slot 1: sets +0xC, start = counter * seconds per tick (descriptive)
+0x00117419	suTimer::Start	function
+# evidence: suTimer vftable slot 2: stop = counter * seconds per tick, clears +0xC (descriptive)
+0x00117441	suTimer::Stop	function
+# evidence: 1 / QueryPerformanceFrequency written by suTimer's constructor, read by Start/Stop; initial value 1.0f
+0x002D7A08	suTimer_s_secondsPerTick	data

@@ -1,0 +1,16 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/havok/SX2BaseSystem.cpp that PON_REF cannot name
+symbol	address	note
+_fopen	0x001FB424	CRT fopen: _fsopen(name, mode, 0x40) (19 bytes); the stdio stream reader/writer open their files with "rb"/"wb"
+_fread	0x001FB52F	CRT fread (Ghidra FID "FID_conflict:_fread"): hkStdioStreamReader::read calls it as (buf, 1, n, file)
+_fwrite	0x001FB9AA	CRT fwrite (Ghidra FID "FID_conflict:_fread", the other twin): hkStdioStreamWriter::write calls it as (buf, 1, n, file)
+??0SX2PhysicsError@@QAE@XZ	0x0010A6AA	SX2PhysicsError constructor (another file; vftable 0x0029F814): SX2BaseSystem_Init installs a new one as the hkError singleton
+??0hkPoolMemory@@QAE@XZ	0x00183180	Havok pool memory manager constructor (library, sets vftable 0x002B045C): SX2BaseSystem_Init builds one in 0x4340 bytes from the tracked operator new
+??0hkOstream@@QAE@PAVhkStreamWriter@@@Z	0x001844C0	Havok hkOstream constructor (library, ret 4): hkDefaultConsole builds its two streams with the factory's console writers
+??1hkOstream@@UAE@XZ	0x00184290	Havok hkOstream destructor (library): ~hkDefaultConsole destroys both streams
+??0hkBufferedStreamReader@@QAE@PAVhkStreamReader@@H@Z	0x00184930	Havok buffered reader constructor (library, ret 8; object 0x24 bytes, memory class 0x15): openReader wraps readers without mark support
+??0hkBufferedStreamWriter@@QAE@PAVhkStreamWriter@@H@Z	0x00184CA0	Havok buffered writer constructor (library, ret 8; object 0x1C bytes, memory class 0x15): openWriter wraps every file writer
+??1hkDebugConsoleStreamWriter@@UAE@XZ	0x000FADDF	the folded empty destructor (vptr = hkBaseObject's vftable): hkDebugConsoleStreamWriter's deleting destructor 0x000FAA41 calls it
+??1hkDefaultStreambufFactory@@UAE@XZ	0x000FADDF	the folded empty destructor: hkDefaultStreambufFactory's deleting destructor 0x000FADB7 calls it
+?markSupported@hkStdioStreamReader@@UBEPAUhkBool@@PAU2@@Z	0x000FAA37	hkStdioStreamReader vftable slot 4: the folded `return true` (hkDebugConsoleStreamWriter::isOk); openReader calls slot 4
+?seekTellSupported@hkStdioStreamReader@@UBEPAUhkBool@@PAU2@@Z	0x000FAA37	hkStdioStreamReader vftable slot 7: the folded `return true`
+?seekTellSupported@hkStdioStreamWriter@@UBEPAUhkBool@@PAU2@@Z	0x000FAA37	hkStdioStreamWriter vftable slot 4: the folded `return true`

@@ -1,0 +1,7 @@
+symbol	address	note
+_GetLastError@0	0x0017C85B	XAPI GetLastError (XbSymbolDatabase name)
+_CreateFileA@28	0x0017C92D	XAPI CreateFileA: NtCreateFile (kernel thunk 0x0027E648), ret 0x1C; CDiskManFile::open calls it with 7 arguments
+_SetFilePointer@16	0x0017CCFF	XAPI SetFilePointer: NtSetInformationFile/NtQueryInformationFile, ret 0x10
+_GetFileSize@8	0x0017CF26	XAPI GetFileSize: calls 0x0017CEE8 (file information), ret 8
+_ReadFile@20	0x0017CAB8	XAPI ReadFile: NtReadFile (kernel thunk 0x0027E690), ret 0x14
+_strcpy	0x001FA1D0	CRT strcpy (also in SUString.tsv/MoviePlayer.tsv)

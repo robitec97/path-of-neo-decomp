@@ -1,0 +1,10 @@
+# address<TAB>name<TAB>evidence: callees that never return. A call to one is recorded and
+# ends the run (outcome "noreturn"); calls and memory up to it are compared, as for a trap.
+# Kernel imports are written 0x80000000|ordinal. Per-file additions: config/noreturn.d/<File>.tsv.
+address	name	evidence
+0x001FC09D	_CxxThrowException	MSVC throw helper; every call site is followed by int3 (e.g. 0x00116202)
+0x0017BDF8	ExitThread	XAPI ExitThread (XbSymbolDatabase); CThread::threadProc 0x000F04C4 has no ret after it
+0x80000102	PsTerminateSystemThread	kernel ordinal 258, terminates the calling thread
+0x8000005F	KeBugCheck	kernel ordinal 95, halts the system
+0x80000060	KeBugCheckEx	kernel ordinal 96, halts the system
+0x80000031	HalReturnToFirmware	kernel ordinal 49, reboots

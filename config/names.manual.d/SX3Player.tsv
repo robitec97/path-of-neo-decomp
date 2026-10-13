@@ -1,0 +1,45 @@
+address	name	kind
+# evidence: seed = seed*1664525 + 1013904223; return lo + (seed >> 16) % (hi - lo); thiscall on a 4-byte state (descriptive)
+0x00047C56	SXRandom::Range	function
+# evidence: lo + (hi - lo) * Range(0, 0x8000) / 32768 on the x87 stack (descriptive)
+0x00047C7D	SXRandom::FloatRange	function
+# evidence: own RIMTRACE "SX3Player::SetPlayerByActor() aborted because no actor was passed in"
+0x00047D2F	CSX3Player::SetPlayerByActor	function
+# evidence: own RIMTRACEs "SX3Player::SetPlayerToStoredPlayer() m_StoredPlayerActorID == -1" / "failed to find stored actor id %d"
+0x00048C56	CSX3Player::SetPlayerToStoredPlayer	function
+# evidence: own RIMTRACEs "CSX3Player::HandleCharacterDeath -- pKilled/pKilledBy missing some information"
+0x00048804	CSX3Player::HandleCharacterDeath	function
+# evidence: RIMTRACEs "CSX3Player::HandleCharacterDeath -- pHurt/pHurtBy missing some information" (message copied); name by analogy (hypothesis)
+0x000488AC	CSX3Player::HandleCharacterHurt	function
+# evidence: own RIMTRACE "SetCheckpoint: 0x%x, 0x%x\n" with both arguments, stored at +0x4C/+0x50
+0x00048414	CSX3Player::SetCheckpoint	function
+# evidence: allocates 0x34 bytes named "Inventory" into +0xD8 and initialises it
+0x00048295	CSX3Player::CreateInventory	function
+# evidence: frees +0xD8 through the platform free callback and clears it
+0x000482B5	CSX3Player::FreeInventory	function
+# evidence: (+0xD8)->0x0003B3B4(playerActor, item)
+0x000482CF	CSX3Player::AddToInventory	function
+# evidence: called by the dynamic initializer 0x00218E66 for the object at 0x002F3040; __FILE__ SX3Player.cpp line 478
+0x000491E5	CSX3Player::CSX3Player	function
+# evidence: registered with atexit for 0x002F3040 (thunk 0x0021B014); deletes +0xD4 and destroys the lists at +0xFC, +0xDC
+0x00049070	CSX3Player::~CSX3Player	function
+# evidence: passed as the constructor to `eh vector constructor iterator` by 0x00048F1F; calls the payload constructor 0x0003DBA4 and returns this
+0x00048675	SX3PlayerGoalNode_Ctor	function
+# evidence: MSVC vector deleting destructor shape (flag 2: eh vector destructor iterator over the count at -4; flag 1: delete), node size 0x1C
+0x00048ED4	SX3PlayerGoalNode_VectorDeletingDtor	function
+# evidence: dynamic initializer 0x00218E88 constructs 0x002F3200 with it; atexit thunk 0x0021B02D destroys it with 0x0004943A
+0x00049563	SX3ListSet_002F3200::SX3ListSet_002F3200	function
+# evidence: object constructed by 0x000491E5 from the dynamic initializer; 0x002CF220 holds its address and all player code reads it
+0x002F3040	g_player	data
+# evidence: object constructed by 0x00049563; 0x002CF240 holds its address (unreferenced)
+0x002F3200	g_listSet_002F3200	data
+# evidence: 34 records {id, level, loadpoint, flag} walked by 0x0004818F and 0x00048741 (hypothesis: unlocks)
+0x002CEE60	s_unlockTable	data
+# evidence: 52 pairs {key 314..443, flag} searched by 0x000485A5
+0x002CF080	s_keyFlags	data
+# evidence: initialised to 0x002F3040; every caller of a CSX3Player method loads ECX from it
+0x002CF220	g_pPlayer	data
+# evidence: initialised to 0x002F3200 (the object built by 0x00049563); no code reads it
+0x002CF240	g_pListSet_002F3200	data
+# evidence: atexit thunk 0x0021B02D jumps to it with ECX = 0x002F3200; destroys the lists at +0x64, +0x44, +0x24, +4
+0x0004943A	SX3ListSet_002F3200::~SX3ListSet_002F3200	function

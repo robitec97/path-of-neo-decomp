@@ -1,0 +1,16 @@
+# Names of src/NoisePilot3/unknown/HeapBase.cpp (CHeapBase). Class name from RTTI; operator names from its messages.
+address	name	kind
+# evidence: stores the CHeapBase vftable (RTTI 0x0029B84C); called first by every NoisePilot3 class constructor
+0x000F0243	CHeapBase::CHeapBase	function
+# evidence: stores the CHeapBase vftable; called last by every NoisePilot3 class destructor
+0x000F024C	CHeapBase::~CHeapBase	function
+# evidence: message "CHeapBase::operator new():  Out of memory in Heap!"; CHeap::capture when the heap is set up, else the global operator new
+0x000F0253	CHeapBase::operator new	function
+# evidence: tail call to 0x000F0253; used for count-prefixed arrays (NP3New instances)
+0x000F02AD	CHeapBase::operator new[]	function
+# evidence: message "CHeapBase::operator delete():  Heap is corrupted!"; CHeap::release when set up, else the global operator delete
+0x000F02B2	CHeapBase::operator delete	function
+# evidence: tail call to 0x000F02B2; used by vector deleting destructors
+0x000F02ED	CHeapBase::operator delete[]	function
+# evidence: slot 0 of the CHeapBase vftable
+0x000F02F2	CHeapBase::`scalar deleting destructor'	function

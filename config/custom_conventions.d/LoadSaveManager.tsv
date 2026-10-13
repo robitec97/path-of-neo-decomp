@@ -1,0 +1,3 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x0003B6B0	eax	LoadSave_FormatGameName(slot, buffer): reads EAX (slot) without setting it (inc eax; push eax); callers 0x0003BA3D/0x0003BA7A/0x0003BABC load m_gameSlot into EAX, 0x0003BD19 the old m_fileIndex, and push only the buffer (pop ecx after the call)

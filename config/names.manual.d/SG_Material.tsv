@@ -1,0 +1,141 @@
+address	name	kind
+# evidence: layer 0 -> (material +0x24, layer +0x40 with material +0x30's low 3 bits, material +0x4C), else (layer +0x20, +0x40, +0x64) of SX3Material::layers[i]; static helper of SG_Material.cpp (descriptive name)
+0x0017841E	sgMaterial_GetLayerParams	function
+# evidence: device slot 6 (render state 0x40) = (flags & 8) == 0 (descriptive name)
+0x00178480	sgMaterial_SetZWrite	function
+# evidence: resets the device's textures/blend/z/cull, then sets stage 0 texture, LOD bias, blend mode and texture offset/scale (0x00374E68/6C) for one layer of an SX3Material; called by every material kind (descriptive name)
+0x0017849C	sgMaterial_SetupLayer	function
+# evidence: GetDisplay (0x0015F1CC)->GetRenderList(list) (0x0015F39B)->slot 7 (sgRenderList::Add 0x00168829)(key, value, object); thiscall `ret 0x10` called with the material in ECX (descriptive name)
+0x001786B3	sgMaterial_SX3LayerMaterial::AddToRenderList	function
+# evidence: sets byte +4 of the display's pass state (0x0015F3A6) to 1; called with the material in ECX by the pass-skip paths (descriptive name)
+0x001786D9	sgMaterial_SX3LayerMaterial::MarkPassDone	function
+# evidence: stores its float argument to 0x00374E68 (read by the shaders 0x0017346F, 0x00174447) (descriptive name)
+0x001786EA	sgMaterial_SetTexOffset	function
+# evidence: stores its float argument to 0x00374E6C (descriptive name)
+0x001786F9	sgMaterial_SetTexScale	function
+# evidence: +4 = 0, vftable 0x002AFA34 (RTTI sgMaterial_SX3LayerMaterial), +8 = argument; called by the four derived constructors
+0x00178708	sgMaterial_SX3LayerMaterial::sgMaterial_SX3LayerMaterial	function
+# evidence: texture (+0x5C) of the first layer whose flags (+0x20) have 0x400 (descriptive name)
+0x0017871E	sgMaterial_SX3LayerMaterial::GetTexture400	function
+# evidence: texture of the first layer with none of the flags 0x5C0 (descriptive name)
+0x0017874B	sgMaterial_SX3LayerMaterial::GetBaseTexture	function
+# evidence: texture of the first layer with flag 0x100 (descriptive name)
+0x0017877A	sgMaterial_SX3LayerMaterial::GetTexture100	function
+# evidence: new(0xC, "Z:\M3\Code\SG\SG_Material.cpp", 0x247/0x24A/0x24D/0x250) sgMaterial_Skeleton/Background/Particle/Louie for kind 0/1/2/3; called by 0x000A897D (SX3Material.cpp) and 0x0016B001 (descriptive name)
+0x001787A7	sgMaterial_Create	function
+# evidence: stores three floats to 0x00374E78/74/70, replaced by the defaults (0x002E27E0/E4/DC: 0.15, 0.5, 2) while all are below 0.0001; fed from property type 0x21 (hypothesis: specular parameters)
+0x00178895	sgMaterial_SetSpecular	function
+# evidence: sgMaterial_SetSpecular(defaults)
+0x001788F8	sgMaterial_SetSpecularDefault	function
+# evidence: clears 0x00374E78/74/70
+0x00178921	sgMaterial_ClearSpecular	function
+# evidence: copies 0x00374E78/74/70 to three float pointers; called by the shaders 0x00173618, 0x00173B94, 0x00176BE5, 0x0017763A
+0x0017893D	sgMaterial_GetSpecular	function
+# evidence: slot 0 of the sgMaterial_SX3LayerMaterial vftable 0x002AFA34 (compiler-generated)
+0x0017896E	sgMaterial_SX3LayerMaterial::`scalar deleting destructor'	function
+# evidence: number of layers without flags 0x540, at least 1 (descriptive name)
+0x0017898A	sgMaterial_SX3LayerMaterial::CountOpaqueLayers	function
+# evidence: SX3Material::HasLayerFlag(0x100) && HasLayerFlag(0x400) (descriptive name)
+0x001789C4	sgMaterial_SX3LayerMaterial::HasLayerFlags100And400	function
+# evidence: SX3Material::HasLayerFlag(0x100) (descriptive name)
+0x001789F1	sgMaterial_SX3LayerMaterial::HasLayerFlag100	function
+# evidence: SX3Material::HasLayerFlag(0x40) (descriptive name)
+0x001789FF	sgMaterial_SX3LayerMaterial::HasLayerFlag40	function
+# evidence: property 0 type 0x21 -> sgMaterial_SetSpecular(values), else defaults for flag 0x40/0x100 layers, else cleared; stage 1 texture from 0x00367D0C or NULL; returns whether set (descriptive name)
+0x00178A0A	sgMaterial_SetupSpecular	function
+# evidence: HasLayerFlag100() || HasLayerFlags100And400(); also called from 0x0016EE7C (SG_SXChar_Export.cpp) (descriptive name)
+0x00178AC9	sgMaterial_SX3LayerMaterial::HasLayerFlag100Combined	function
+# evidence: background material passes 2/10/13/14/15/19 (Apply's switch): layer setup, screen texture for material flag 0x800, colour, specular, lit/unlit vertex shader (descriptive name)
+0x00178AE9	sgMaterial_Background::ApplyLit	function
+# evidence: background pass 6: object matrix, colour (0.8, 0.6, 0.2, 1) initialised once with guard 0x00374E90, time-scaled colour (descriptive name)
+0x00178D0C	sgMaterial_Background::ApplyColourPass	function
+# evidence: background pass 11: vertex shader of sgShader_Background_DOF (descriptive name)
+0x00178E34	sgMaterial_Background::ApplyPass11	function
+# evidence: background pass 12: texture 1 off, blend 0, z-write by layer flags, unlit shader (descriptive name)
+0x00178E4B	sgMaterial_Background::ApplyDepth	function
+# evidence: background objects with flag 0x20 in a lit pass: alpha scaled by the current object's byte 0x75 (descriptive name)
+0x00178EAC	sgMaterial_Background::ApplyFaded	function
+# evidence: background pass 3: 0x001743E6(object), sgShader_MotionVector shader (descriptive name)
+0x00178FD3	sgMaterial_Background::ApplyMotion	function
+# evidence: background passes 16/17: normal map sub-passes (0x003126AC) with sgShader_Background_NM_Pass0/1/Specular (descriptive name)
+0x00178FFD	sgMaterial_Background::ApplyNormalMap	function
+# evidence: background pass 18: sgShader_Background_ShadowReceiver / ShadowCaster (descriptive name)
+0x00179112	sgMaterial_Background::ApplyShadow	function
+# evidence: slot 1 of the sgMaterial_Background vftable 0x002AFA74: switch on the display pass (descriptive name)
+0x001791C4	sgMaterial_Background::Apply	function
+# evidence: slot 3 of the sgMaterial_Background vftable: 1 in passes 11/16/17, else the base's
+0x001792DE	sgMaterial_Background::CountOpaqueLayers	function
+# evidence: slot 2 of the sgMaterial_Background vftable: this->slot 4(a, b, c, 0.0f)
+0x00179309	sgMaterial_Background::AddToRenderLists	function
+# evidence: base constructor 0x00178708, vftable 0x002AFA74 (RTTI sgMaterial_Background); called by sgMaterial_Create for kind 1
+0x00179323	sgMaterial_Background::sgMaterial_Background	function
+# evidence: slot 4 of the sgMaterial_Background vftable: files the object into display lists 0x13, 0x0D, 2, 0x11, 10, 6, 7, 0x0F (descriptive name)
+0x0017933B	sgMaterial_Background::AddToRenderListsFaded	function
+# evidence: slot 2 of the sgMaterial_Louie vftable 0x002AFA8C: AddToRenderList(0x15, ...)
+0x001794B2	sgMaterial_Louie::AddToRenderLists	function
+# evidence: slot 1 of the sgMaterial_Louie vftable: layer 0 setup, sgShader_Screen shader
+0x001794C8	sgMaterial_Louie::Apply	function
+# evidence: base constructor 0x00178708, vftable 0x002AFA8C (RTTI sgMaterial_Louie); kind 3 of sgMaterial_Create
+0x00179521	sgMaterial_Louie::sgMaterial_Louie	function
+# evidence: jmp ~suSharedObject (0x00162D05); called by the folded deleting destructor 0x00179A0B of the four kinds (identical code folded)
+0x00179539	sgMaterial_Background::~sgMaterial_Background	function
+# evidence: particle pass 15 (0x001795FF): layer setup, layer 0 texture, sgShader_Particle (descriptive name)
+0x0017953E	sgMaterial_Particle::ApplyPass15	function
+# evidence: particle passes other than 15 (0x001795FF) (descriptive name)
+0x00179599	sgMaterial_Particle::ApplyNormal	function
+# evidence: slot 4 of the sgMaterial_Particle vftable 0x002AFAA0 (descriptive name)
+0x001795FF	sgMaterial_Particle::ApplyParticle	function
+# evidence: base constructor 0x00178708, vftable 0x002AFAA0 (RTTI sgMaterial_Particle); kind 2 of sgMaterial_Create
+0x0017962B	sgMaterial_Particle::sgMaterial_Particle	function
+# evidence: skeleton pass 5 (0x0017A56D): white, D3DDevice_SetVertexDataColor(3, -1) (descriptive name)
+0x00179643	sgMaterial_Skeleton::ApplyPass5	function
+# evidence: skeleton pass 6: colour (150, 200, 50)/255 while 0x002E2944 is set, then clears it (descriptive name)
+0x001796D9	sgMaterial_Skeleton::ApplyColourPass	function
+# evidence: clears 0x00374EAC (count), 0x00374EA4, 0x00374EA0; called by 0x00159438 (descriptive name)
+0x001797A2	sgMaterial_ResetSkinnedObjects	function
+# evidence: appends a 12-byte record to 0x00374EB0[0x00374EAC++] and returns its index; the skeleton material's object is such an index (called by 0x0015ED75, 0x0016E8F4) (descriptive name)
+0x001797B4	sgMaterial_AddSkinnedObject	function
+# evidence: base colour by actor+0x4E8 & 0xF, RGB->HSV (0x0010FF00), saturation/value by health (actor+0x3C0 / +0x3C4) and IsPlayer (0x000AF083), HSV->RGB (0x0010FDBD) (descriptive name)
+0x001797D6	sgMaterial_GetActorColour	function
+# evidence: clamp(actor+0x13C * actor+0x134 / 128, 0, 1) returned in ST0; also called by 0x00177525 (descriptive name)
+0x001799B1	sgMaterial_GetActorFade	function
+# evidence: base constructor 0x00178708, vftable 0x002AFAC4 (RTTI sgMaterial_Skeleton); kind 0 of sgMaterial_Create
+0x001799F3	sgMaterial_Skeleton::sgMaterial_Skeleton	function
+# evidence: slot 0 of the Background/Louie/Particle/Skeleton vftables (compiler-generated, folded)
+0x00179A0B	sgMaterial_Background::`scalar deleting destructor'	function
+# evidence: GetActorFade(0x00374EA0) < 0.999 and player actor / gamepointers flag tests (hypothesis: ghosted)
+0x00179A27	sgMaterial_Skeleton::IsGhosted	function
+# evidence: sgShader_1/2/4Bone_Ghosted shaders, blend state from globals 0x002E2A06..0x002E2A10, 0x00377EB0 (descriptive name)
+0x00179A73	sgMaterial_Skeleton::ApplyGhosted	function
+# evidence: sgShader_1/2/4BoneCodevision shaders, actor colour (descriptive name)
+0x00179B7B	sgMaterial_Skeleton::ApplyCodevision	function
+# evidence: skeleton pass 11: sgShader_1/2/4Bone_DOF (descriptive name)
+0x00179C27	sgMaterial_Skeleton::ApplyDOF	function
+# evidence: skeleton pass 12: unlit shader, z-write by layer flags (descriptive name)
+0x00179C5C	sgMaterial_Skeleton::ApplyDepth	function
+# evidence: skeleton pass 3: colour 0x002D6F80, unlit shader (descriptive name)
+0x00179CDA	sgMaterial_Skeleton::ApplyPass3	function
+# evidence: skeleton passes 16/17: sgShader_1/2/4Bone_NM_Pass0/1/2 (descriptive name)
+0x00179D65	sgMaterial_Skeleton::ApplyNormalMap	function
+# evidence: skeleton pass 0 while 0x00374E9C is set: sgShader_1/2/4Bone_Possession (descriptive name)
+0x00179F24	sgMaterial_Skeleton::ApplyPossession	function
+# evidence: skeleton pass 18: sgShader_1/2/4Bone_ShadowReceiver or the unlit shader with a faded grey (descriptive name)
+0x00179F9D	sgMaterial_Skeleton::ApplyShadow	function
+# evidence: slot 2 of the sgMaterial_Skeleton vftable 0x002AFAC4: files the skinned object into display lists (descriptive name)
+0x0017A0F9	sgMaterial_Skeleton::AddToRenderLists	function
+# evidence: skeleton passes 0/4/13/14/19: "TEST NORMAL MAP MIRROR" debug message in pass 19, lit/unlit shaders (descriptive name)
+0x0017A2BD	sgMaterial_Skeleton::ApplyLit	function
+# evidence: skeleton pass 15: Codevision, bright actor colour, sgShaderManager slot 11 with SG_Shader_Multiply4X (descriptive name)
+0x0017A469	sgMaterial_Skeleton::ApplyPass15	function
+# evidence: slot 1 of the sgMaterial_Skeleton vftable: switch on the display pass (descriptive name)
+0x0017A56D	sgMaterial_Skeleton::Apply	function
+# evidence: written by sgMaterial_SetupLayer, read by the shaders 0x0017346F and 0x00174447 (hypothesis: texture coordinate offset / scale)
+0x00374E68	g_sgMaterialTexOffset	data
+# evidence: see 0x00374E68
+0x00374E6C	g_sgMaterialTexScale	data
+# evidence: the drawn skinned object's actor, set by the skeleton material; read by the shaders 0x001766F6, 0x001770B1, 0x00177525
+0x00374EA0	g_sgMaterialActor	data
+# evidence: count of the 12-byte records at 0x00374EB0 (sgMaterial_AddSkinnedObject)
+0x00374EAC	g_sgSkinnedObjectCount	data
+# evidence: 1024 records of 12 bytes up to 0x00377EB0 (sgMaterial_AddSkinnedObject)
+0x00374EB0	g_sgSkinnedObjects	data

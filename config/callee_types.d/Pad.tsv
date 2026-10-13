@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv): src/unknown/Pad.cpp
+address	ret	args	evidence
+0x0003A725		int,float,int,u8,int	Pad2_Rumble reads its fourth argument as a byte (movzx eax, byte ptr [ebp+0x14]), like Pad1_Rumble (row in gameRimExeGlobal.tsv)
+0x0003A92E	double		Pad::Analog returns fild/fidiv on the x87 stack, unrounded
+0x0003AF61	double		Pad::Axis returns Pad::Analog's x87 value (or its negation) unrounded

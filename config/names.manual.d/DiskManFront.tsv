@@ -1,0 +1,76 @@
+# Names of src/NoisePilot3/unknown/DiskManFront.cpp (CDiskManFront, the disk manager's front end; CDiskManFrontFile; CSingleton<CDiskManFront>). Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: `if (m_users == -1) return 0; ++m_users` on a CDiskManFrontFile (captureFile, requestStateReady); descriptive
+0x000F43CA	CDiskManFrontFile::addRef	function
+# evidence: CHeapBase ctor, fields 0, vptr 0x0029D318 (CDiskManFrontFile RTTI)
+0x000F43DD	CDiskManFrontFile::CDiskManFrontFile	function
+# evidence: message "CDiskManFront::releaseFile():  Failed to get file!"
+0x000F43FD	CDiskManFront::releaseFile	function
+# evidence: message "CDiskManFront::removeRequest():  Failed to remove request!"
+0x000F4447	CDiskManFront::removeRequest	function
+# evidence: calls request+0x1C(bytes read, +0x20, +0x24) when set; descriptive
+0x000F448A	CDiskManFront::notifyCaller	function
+# evidence: CHeapBase ctor, vptr 0x0029D398 (CSingleton<CDiskManFront> RTTI)
+0x000F44A9	CSingleton<CDiskManFront>::CSingleton	function
+# evidence: vptr 0x0029D398, then ~CHeapBase; called by slot 0 of that vftable
+0x000F44BB	CSingleton<CDiskManFront>::~CSingleton	function
+# evidence: clears users/set-up flag, vptr 0x0029D318, ~CHeapBase
+0x000F44E2	CDiskManFrontFile::~CDiskManFrontFile	function
+# evidence: message "CDiskManFrontFile::setup():  Filename %s is too long!"
+0x000F44F5	CDiskManFrontFile::setup	function
+# evidence: public wrapper of releaseFile that checks the set-up flag (called by the NoisePilot3 sound code); descriptive
+0x000F454A	CDiskManFront::closeFile	function
+# evidence: dispatched by CDiskManFront::update for states 3 and 4 (done/failed): releases the file, state 0, callback; descriptive
+0x000F4563	CDiskManFront::requestStateDone	function
+# evidence: `m_growBy == 0 && getCount() == getCapacity()` on the request chain (+0xC0; getCapacity 0x00012280); descriptive
+0x000F45B2	CChain<CDiskManRequestFront>::isFull	function
+# evidence: the same on the file chain (+0xF8; getCapacity 0x000129B0); descriptive
+0x000F45D9	CChain<CDiskManFrontFile>::isFull	function
+# evidence: NP3Delete of the instance pointer 0x002EB6A4 (CSingleton<CSleeper>::create 0x0002BEFB uses it); descriptive
+0x000F4600	CSingleton<CSleeper>::destroy	function
+# evidence: NP3Delete of the instance pointer 0x0030ACCC (CSingleton<CDiskManBack>); descriptive
+0x000F461B	CSingleton<CDiskManBack>::destroy	function
+# evidence: message "CDiskManFrontFile::operator=():  Failed to setup this file!"; slot 1 of the CDiskManFrontFile vftable
+0x000F4652	CDiskManFrontFile::operator=	function
+# evidence: messages "CDiskManFront::captureFile():  Failed to add file!" / "Failed to setup file!"
+0x000F469A	CDiskManFront::captureFile	function
+# evidence: messages "CDiskManFront::addRequest():  Out of requests!" etc.
+0x000F4913	CDiskManFront::addRequest	function
+# evidence: message "CDiskManFront::requestStateReady():  Failed to capture file for request!"
+0x000F49ED	CDiskManFront::requestStateReady	function
+# evidence: finds a request by id in the request chain (callers' messages "Failed to find request"); descriptive
+0x000F4AB8	CDiskManFront::findRequest	function
+# evidence: messages "CDiskManFront::captureFileBatch():  ..."
+0x000F4AFE	CDiskManFront::captureFileBatch	function
+# evidence: messages "CDiskManFront::onRequestReadDone():  ..."
+0x000F4BE9	CDiskManFront::onRequestReadDone	function
+# evidence: messages "CDiskManFront::receivePackets():  ..."
+0x000F4C5D	CDiskManFront::receivePackets	function
+# evidence: message "CDiskManFront::procThreadUpdate():  Failed to update back-end!"; passed to CThread::setup
+0x000F4DCD	CDiskManFront::procThreadUpdate	function
+# evidence: messages "CDiskManFront::updateCourier():  ..."
+0x000F4DFB	CDiskManFront::updateCourier	function
+# evidence: called on setup failure and by the destructor; shuts down every member; descriptive
+0x000F4E48	CDiskManFront::shutdown	function
+# evidence: messages "CDiskManFront::update():  ..."
+0x000F4ECB	CDiskManFront::update	function
+# evidence: messages "CDiskManFront::requestRead():  ..."
+0x000F5044	CDiskManFront::requestRead	function
+# evidence: messages "CDiskManFront::getFileSize():  ..."
+0x000F525B	CDiskManFront::getFileSize	function
+# evidence: messages "CDiskManFront::requestReadBatch():  ..."
+0x000F5365	CDiskManFront::requestReadBatch	function
+# evidence: vptr 0x0029DC34 (CDiskManFront RTTI); constructs the members; called by NP3New<CDiskManFront> 0x0002CC86
+0x000F54E8	CDiskManFront::CDiskManFront	function
+# evidence: vptr 0x0029DC34, shutdown(), member destructors; passed to the eh vector iterators by 0x0002CC86
+0x000F5593	CDiskManFront::~CDiskManFront	function
+# evidence: messages "CDiskManFront::setup():  ..."
+0x000F562E	CDiskManFront::setup	function
+# evidence: hashes a file name for the batch table (callers: CDiskManFront requestRead/getFileSize/captureFileBatch); descriptive, hypothesis
+0x000C9ABF	NP3Batch_Hash_000C9ABF	function
+# evidence: binary search of a hash in the table at 0x0030B860 ("WADHeader"); returns the entry (+0x0C size); descriptive
+0x000C9B2E	NP3Batch_Find_000C9B2E	function
+# evidence: returns one of two batch file names (0x0030B8B0 / 0x0030B868) and the entry's offset in it; descriptive
+0x000F596D	NP3Batch_GetLocation_000F596D	function
+# evidence: converts a name through 0x00156F9D with the table 0x00312260 before the disk manager uses it; descriptive
+0x00157013	NP3_ConvertPath_00157013	function

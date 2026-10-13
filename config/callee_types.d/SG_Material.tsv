@@ -1,0 +1,8 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00160D56		u8	sgGraphicsDevice_Xbox slot 6 (SetZWriteEnable): reads only byte ptr [esp+8]
+0x00160D81		u8	sgGraphicsDevice_Xbox slot 7 (SetZEnable): reads only byte ptr [esp+8]
+0x00160AFA		u8	sgGraphicsDevice_Xbox slot 10 (SetAlphaTestEnable): movzx eax, byte ptr [esp+4]
+0x0015E5DD	double		returns in ST0 what 0x0011000B(0x0015E590() * [0x002E12AC], [0x002E12D8]) returns (callers use it unrounded on the x87 stack); Ghidra says void
+0x0017A2BD		int,bool,int	sgMaterial_Skeleton::ApplyLit(index, lit, colour): reads only byte ptr [ebp+0xC] of lit
+0x001797D6		int,int,bool	sgMaterial_GetActorColour(actor, colour, bright): reads only byte ptr [ebp+0x10] of bright

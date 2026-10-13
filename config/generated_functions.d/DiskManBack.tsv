@@ -1,0 +1,4 @@
+address	symbol	spec	evidence
+0x000F0C2A	??1?$CSingleton@VCDiskManBack@@@@UAE@XZ	conv=thiscall ret=void	out-of-line ~CSingleton<CDiskManBack> (vptr = 0x0029BBBC, then ~CHeapBase), called by its scalar deleting destructor 0x000F0C35; inlined into ~CDiskManBack
+0x000F0F89	??_GCDiskManBackFile@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CDiskManBackFile vftable (0x0029BA04): ~CDiskManBackFile (0x000F0D4D), then CHeapBase::operator delete (0x000F02B2) when flag & 1
+0x000F18BD	??1?$CChain@PAVCDiskManCacheSlot@@@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CChain<CDiskManCacheSlot*> (vptr = 0x0029C05C; tail call to shutdown 0x0014BBD5); passed to the eh vector iterators by its vector deleting destructor and NP3New<CChain>

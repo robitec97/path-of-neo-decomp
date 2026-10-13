@@ -1,0 +1,737 @@
+[
+ {
+  "id": "open",
+  "tool": "open_binary",
+  "arguments": {
+   "path": "/Users/robitec/Desktop/Projects/matrix-decompile-v2/extracted/pe/default.pe.exe",
+   "provider_id": "ghidra"
+  }
+ },
+ {
+  "id": "thread_info",
+  "tool": "procedure_info",
+  "arguments": {
+   "procedure": "0x17e4fe"
+  }
+ },
+ {
+  "id": "thread_pseudo",
+  "tool": "procedure_pseudo_code",
+  "arguments": {
+   "procedure": "0x17e4fe"
+  }
+ },
+ {
+  "id": "thread_callees",
+  "tool": "procedure_callees",
+  "arguments": {
+   "procedure": "0x17e4fe"
+  }
+ },
+ {
+  "id": "entry_pseudo",
+  "tool": "procedure_pseudo_code",
+  "arguments": {
+   "procedure": "0x17e572"
+  }
+ },
+ {
+  "id": "vf_check",
+  "tool": "procedure_pseudo_code",
+  "arguments": {
+   "procedure": "0x11cce"
+  }
+ },
+ {
+  "id": "xref:0x27efd8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x27efd8"
+  }
+ },
+ {
+  "id": "xref:0x27f200",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x27f200"
+  }
+ },
+ {
+  "id": "xref:0x282854",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x282854"
+  }
+ },
+ {
+  "id": "xref:0x2828f7",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2828f7"
+  }
+ },
+ {
+  "id": "xref:0x282e90",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x282e90"
+  }
+ },
+ {
+  "id": "xref:0x2835e0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2835e0"
+  }
+ },
+ {
+  "id": "xref:0x283670",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x283670"
+  }
+ },
+ {
+  "id": "xref:0x283af8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x283af8"
+  }
+ },
+ {
+  "id": "xref:0x284a83",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x284a83"
+  }
+ },
+ {
+  "id": "xref:0x284a9c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x284a9c"
+  }
+ },
+ {
+  "id": "xref:0x284bd4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x284bd4"
+  }
+ },
+ {
+  "id": "xref:0x284c5c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x284c5c"
+  }
+ },
+ {
+  "id": "xref:0x2853d4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2853d4"
+  }
+ },
+ {
+  "id": "xref:0x28565c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x28565c"
+  }
+ },
+ {
+  "id": "xref:0x2856e0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2856e0"
+  }
+ },
+ {
+  "id": "xref:0x285814",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x285814"
+  }
+ },
+ {
+  "id": "xref:0x285a83",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x285a83"
+  }
+ },
+ {
+  "id": "xref:0x2876dc",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2876dc"
+  }
+ },
+ {
+  "id": "xref:0x287f40",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x287f40"
+  }
+ },
+ {
+  "id": "xref:0x2881b4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2881b4"
+  }
+ },
+ {
+  "id": "xref:0x288540",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288540"
+  }
+ },
+ {
+  "id": "xref:0x288914",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288914"
+  }
+ },
+ {
+  "id": "xref:0x288aba",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288aba"
+  }
+ },
+ {
+  "id": "xref:0x288be8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288be8"
+  }
+ },
+ {
+  "id": "xref:0x288da8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288da8"
+  }
+ },
+ {
+  "id": "xref:0x288df4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288df4"
+  }
+ },
+ {
+  "id": "xref:0x288f90",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288f90"
+  }
+ },
+ {
+  "id": "xref:0x288fc4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x288fc4"
+  }
+ },
+ {
+  "id": "xref:0x28900c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x28900c"
+  }
+ },
+ {
+  "id": "xref:0x2890c4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2890c4"
+  }
+ },
+ {
+  "id": "xref:0x2893fa",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2893fa"
+  }
+ },
+ {
+  "id": "xref:0x289488",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x289488"
+  }
+ },
+ {
+  "id": "xref:0x2897e0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2897e0"
+  }
+ },
+ {
+  "id": "xref:0x29b090",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x29b090"
+  }
+ },
+ {
+  "id": "xref:0x29eb0c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x29eb0c"
+  }
+ },
+ {
+  "id": "xref:0x29ee40",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x29ee40"
+  }
+ },
+ {
+  "id": "xref:0x29f168",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x29f168"
+  }
+ },
+ {
+  "id": "xref:0x29f4d0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x29f4d0"
+  }
+ },
+ {
+  "id": "xref:0x29f7c8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x29f7c8"
+  }
+ },
+ {
+  "id": "xref:0x29fefc",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x29fefc"
+  }
+ },
+ {
+  "id": "xref:0x2a0364",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a0364"
+  }
+ },
+ {
+  "id": "xref:0x2a0b14",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a0b14"
+  }
+ },
+ {
+  "id": "xref:0x2a0be0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a0be0"
+  }
+ },
+ {
+  "id": "xref:0x2a0e98",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a0e98"
+  }
+ },
+ {
+  "id": "xref:0x2a7414",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a7414"
+  }
+ },
+ {
+  "id": "xref:0x2a7514",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a7514"
+  }
+ },
+ {
+  "id": "xref:0x2a7864",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a7864"
+  }
+ },
+ {
+  "id": "xref:0x2a78f0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a78f0"
+  }
+ },
+ {
+  "id": "xref:0x2a7dec",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a7dec"
+  }
+ },
+ {
+  "id": "xref:0x2a7eb8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a7eb8"
+  }
+ },
+ {
+  "id": "xref:0x2a7f70",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a7f70"
+  }
+ },
+ {
+  "id": "xref:0x2a8dfc",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a8dfc"
+  }
+ },
+ {
+  "id": "xref:0x2a8eb4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a8eb4"
+  }
+ },
+ {
+  "id": "xref:0x2a9494",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a9494"
+  }
+ },
+ {
+  "id": "xref:0x2a9924",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a9924"
+  }
+ },
+ {
+  "id": "xref:0x2a9adc",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a9adc"
+  }
+ },
+ {
+  "id": "xref:0x2a9e0c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2a9e0c"
+  }
+ },
+ {
+  "id": "xref:0x2ab5c8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ab5c8"
+  }
+ },
+ {
+  "id": "xref:0x2abcb8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2abcb8"
+  }
+ },
+ {
+  "id": "xref:0x2ac218",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ac218"
+  }
+ },
+ {
+  "id": "xref:0x2ac798",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ac798"
+  }
+ },
+ {
+  "id": "xref:0x2aca7c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2aca7c"
+  }
+ },
+ {
+  "id": "xref:0x2ad230",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ad230"
+  }
+ },
+ {
+  "id": "xref:0x2ad380",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ad380"
+  }
+ },
+ {
+  "id": "xref:0x2ad430",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ad430"
+  }
+ },
+ {
+  "id": "xref:0x2ad604",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ad604"
+  }
+ },
+ {
+  "id": "xref:0x2ad7b0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ad7b0"
+  }
+ },
+ {
+  "id": "xref:0x2adadc",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2adadc"
+  }
+ },
+ {
+  "id": "xref:0x2adb34",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2adb34"
+  }
+ },
+ {
+  "id": "xref:0x2adccc",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2adccc"
+  }
+ },
+ {
+  "id": "xref:0x2ade0c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ade0c"
+  }
+ },
+ {
+  "id": "xref:0x2adea4",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2adea4"
+  }
+ },
+ {
+  "id": "xref:0x2adf4c",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2adf4c"
+  }
+ },
+ {
+  "id": "xref:0x2adfbc",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2adfbc"
+  }
+ },
+ {
+  "id": "xref:0x2ae1f0",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae1f0"
+  }
+ },
+ {
+  "id": "xref:0x2ae280",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae280"
+  }
+ },
+ {
+  "id": "xref:0x2ae320",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae320"
+  }
+ },
+ {
+  "id": "xref:0x2ae5a8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae5a8"
+  }
+ },
+ {
+  "id": "xref:0x2ae768",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae768"
+  }
+ },
+ {
+  "id": "xref:0x2ae844",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae844"
+  }
+ },
+ {
+  "id": "xref:0x2ae954",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae954"
+  }
+ },
+ {
+  "id": "xref:0x2ae9e8",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ae9e8"
+  }
+ },
+ {
+  "id": "xref:0x2aea44",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2aea44"
+  }
+ },
+ {
+  "id": "xref:0x2aea98",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2aea98"
+  }
+ },
+ {
+  "id": "xref:0x2aed04",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2aed04"
+  }
+ },
+ {
+  "id": "xref:0x2af27a",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2af27a"
+  }
+ },
+ {
+  "id": "xref:0x2af99b",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2af99b"
+  }
+ },
+ {
+  "id": "xref:0x2af9db",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2af9db"
+  }
+ },
+ {
+  "id": "xref:0x2afa44",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2afa44"
+  }
+ },
+ {
+  "id": "xref:0x2afaec",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2afaec"
+  }
+ },
+ {
+  "id": "xref:0x2afb14",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2afb14"
+  }
+ },
+ {
+  "id": "xref:0x2afb44",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2afb44"
+  }
+ },
+ {
+  "id": "xref:0x2afb70",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2afb70"
+  }
+ },
+ {
+  "id": "xref:0x2b0448",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2b0448"
+  }
+ },
+ {
+  "id": "xref:0x2b0488",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2b0488"
+  }
+ },
+ {
+  "id": "xref:0x2b1f58",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2b1f58"
+  }
+ },
+ {
+  "id": "xref:0x2ba160",
+  "tool": "xrefs",
+  "arguments": {
+   "address": "0x2ba160"
+  }
+ },
+ {
+  "id": "export",
+  "tool": "export_evidence_bundle",
+  "arguments": {
+   "path": "/Users/robitec/Desktop/Projects/matrix-decompile-v2/analysis/rea/batch2.evidence.json",
+   "overwrite": true
+  }
+ },
+ {
+  "id": "close",
+  "tool": "close_binary",
+  "arguments": {}
+ }
+]

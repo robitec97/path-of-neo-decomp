@@ -1,0 +1,4 @@
+symbol	address	note
+_sqrt	0x001F91A8	CRT sqrt: __fload_withFB, fsqrt, __math_exit with "sqrt" (VectorMath.cpp)
+_sin	0x001FA0A4	CRT sin: __fload_withFB, fsin, fprem1 range reduction (VectorMath.cpp)
+_cos	0x001F9FF4	CRT cos: __fload_withFB, fcos, fprem1 range reduction (VectorMath.cpp)

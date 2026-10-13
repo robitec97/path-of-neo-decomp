@@ -1,0 +1,136 @@
+// FightTriangle.h - the "fight triangle" of an actor (FightAI.cpp): six
+// positions around the actor (two triangles of three) that other fighters are
+// placed on, kept on the navigation mesh; plus the types of the geometry
+// helpers at the start of FightAI.cpp (0x00056CDB-0x0005A931).
+//
+// The object is allocated by the actor (0x000B1110, SX2Actor.cpp, 0x200 bytes,
+// debug name "FightCom", pointer at actor+0x4A8); the class name follows that
+// label. "Resetting fight triangle g:%d" (0x0005E940) names the arrangement.
+// Member names are descriptive; "hypothesis" marks unconfirmed meanings.
+#pragma once
+#include <pon/pon.h>
+
+#include "AnimEd/FightAI.h"
+
+// ---- views of the actor parts the triangle uses -----------------------------------------
+// (The brain and agent views are FightBrain / FightAgent in FightAI.h.)
+struct FightComTeam {               // actor+0x1A0
+    u32 m_00;
+    s32 id;                         // 0x04
+};
+
+// The navigation mesh (global object 0x00300830) and its polygons.
+struct NavPoly {
+    u8 m_00[0x7C];
+    s32 m_7C;                       // 0x7C: copied into FightSlot::m_3C (hypothesis: poly id)
+
+    // 0 when the straight path from `from` to `to` stays on the mesh (hypothesis).
+    s32 TestPath_000A1DDB(const Vec3* from, const Vec3* to, s32 layer, s32 a4);
+    // Returns a point of this polygon for `p` by value (hidden result pointer).
+    Vec3* ProjectPoint_000A07FF(Vec3* result, const Vec3* p, s32 a3);
+};
+PON_OFFSET(NavPoly, m_7C, 0x7C);
+
+struct NavMesh {
+    // The polygon of team `team`'s mesh section that contains `pos` (NULL: none).
+    NavPoly* FindPoly_000A29C1(s32 team, Vec3 pos, s32 a3, s32 a4);
+};
+
+// ---- the fight triangle --------------------------------------------------------------------
+#pragma pack(push, 1)
+
+// One position of the triangle (0x44 bytes, byte-packed: the position sits at +0x0A).
+struct FightSlot {
+    FightActor* occupant;           // 0x00: the fighter on this position; FightCom::Clear bit 0
+    f32 wait;                       // 0x04: frames to wait; counted down per update and frame
+    u8 m_08;                        // 0x08: the occupant's FightAI m_450 == 1; FightCom::Clear bit 2
+    u8 valid;                       // 0x09: the position is on the mesh and free
+    Vec3 pos;                       // 0x0A: FightCom::Clear bit 1
+    Vec3 tri[3];                    // 0x16: triangle at the position (drawn when debugging)
+    s8 claim;                       // 0x3A: ranking that claims the position in PlaceSlots (-1: none;
+                                    //       reset by each nav update)
+    s8 claimChoice;                 // 0x3B: which of that ranking's choices it is
+    s32 m_3C;                       // 0x3C: nav poly +0x7C
+    s32 m_40;                       // 0x40: g_navStamp at the update (hypothesis)
+};
+PON_SIZE(FightSlot, 0x44);
+PON_OFFSET(FightSlot, valid, 0x09);
+PON_OFFSET(FightSlot, pos, 0x0A);
+PON_OFFSET(FightSlot, tri, 0x16);
+PON_OFFSET(FightSlot, m_3C, 0x3C);
+
+// A ranking of the free slots by squared distance (FightCom::RankFreeSlots).
+struct FightSlotRank {
+    s32 index;                      // -1: none
+    f32 distSq;
+};
+struct FightSlotRanking {
+    FightActor* actor;              // 0x00: the fighter (set by PlaceSlots)
+    FightSlotRank e[6];             // 0x04: nearest first, inner triangle (0-2) before outer
+    f32 average;                    // 0x34: mean distance of the ranked slots
+    u8 placed;                      // 0x38: PlaceSlots gave the fighter a position
+    u8 m_39[3];
+};
+PON_SIZE(FightSlotRanking, 0x3C);
+PON_OFFSET(FightSlotRanking, e, 0x04);
+PON_OFFSET(FightSlotRanking, average, 0x34);
+
+class FightCom {
+public:
+    FightCom(FightActor* actor);                            // 0x0005E854
+
+    // Clears fields of every slot: bit 0 the occupant, bit 1 the position, bit 2
+    // m_08 and m_04[i]; -1 clears the slots completely.
+    void Clear(u32 mask);                                   // 0x0005965D
+    void BuildSlotTriangle(s32 i, f32 width, f32 depth);    // 0x00059952
+    s32 CountObstacles(Vec3 pos, f32 radius);               // 0x00059CDA (does not use this)
+    bool IsTargetOfOthers();                                // 0x00059D1C
+    void UpdateSlot(s32 i, NavPoly* actorPoly);             // 0x00059D9A
+    void SlotOffset(Vec3* out, s32 i, f32 x, f32 y, f32 z); // 0x00059F89 (does not use this)
+    bool IsOffAxis(Vec3 dir);                               // 0x0005A073
+    void CompactSlots();                                    // 0x0005A0C3
+    void RotateSlots(s32 first, FightActor* unused);        // 0x0005A260
+    s32 FindSlot(FightActor* occupant);                     // 0x0005A4BB
+    f32 RankFreeSlots(FightActor* actor, FightSlotRanking* out);   // 0x0005A4D7
+    bool Rebuild();                                         // 0x0005E940: "Resetting fight triangle"
+    void PlaceSlots();                                      // 0x0005F0B2
+    void DirectFighters();                                  // 0x0005F719
+    void Update();                                          // 0x00061373
+
+    FightActor* m_actor;            // 0x000: owner
+    FightActor* m_waiting[6];       // 0x004: fighters without a position (PlaceSlots); Clear bit 2
+    FightSlot slots[6];             // 0x01C: 0-2 inner triangle, 3-5 outer
+    f32 m_slotRange[6];             // 0x1B4: 140, 180, 180, 240, 250, 260: a fighter in range of its slot stays
+    u8 m_1CC;
+    s8 m_navWait[6];                // 0x1CD: updates until a slot's obstacles are counted again
+    u8 m_1D3;
+    f32 m_1D4;                      // 0x1D4: heading of the triangle relative to the target's (degrees)
+    f32 m_1D8;                      // 0x1D8: copy of m_1D4 while m_1E8 is set (rotates an unused side vector)
+    f32 m_1DC;                      // 0x1DC: heading of the target direction (degrees)
+    f32 m_1E0;                      // 0x1E0: 6: degrees turned per update
+    f32 m_1E4;                      // 0x1E4: 25: heading difference that starts a turn
+    u8 m_1E8;                       // 0x1E8: 1: keep m_1D8 = m_1D4
+    u8 m_1E9[3];
+    s32 m_1EC;                      // 0x1EC: next slot to re-place; -1: all
+    u8 m_1F0;                       // 0x1F0: 1: face the target at once (no turning)
+    Vec3 m_1F1;                     // 0x1F1: direction IsOffAxis measures against
+    u8 m_1FD[3];
+};
+PON_OFFSET(FightCom, slots, 0x1C);
+PON_OFFSET(FightCom, m_slotRange, 0x1B4);
+PON_OFFSET(FightCom, m_navWait, 0x1CD);
+PON_OFFSET(FightCom, m_1D4, 0x1D4);
+PON_OFFSET(FightCom, m_1EC, 0x1EC);
+PON_OFFSET(FightCom, m_1F1, 0x1F1);
+PON_SIZE(FightCom, 0x200);
+
+#pragma pack(pop)
+
+// Quaternion slerp (0x00057DBB, thiscall; an out-of-line math helper).
+void __thiscall Quat_Slerp_00057DBB(Quat* self, const Quat* a, const Quat* b, f32 t);
+
+// The slot's default constructor (0x00059644): constructs the three triangle
+// corners through the array constructor helper (Vec3 has an empty out-of-line
+// constructor). Written as a function because FightCom constructs its slot
+// array through the same helper, by address.
+FightSlot* __thiscall FightSlot_Construct(FightSlot* self);

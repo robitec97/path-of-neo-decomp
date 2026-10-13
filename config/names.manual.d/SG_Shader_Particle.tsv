@@ -1,0 +1,68 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader_Particle.cpp
+address	name	kind
+# evidence: calls sgShader::sgShader, clears +0x10..+0x1C, stores the sgShader_Particle vftable 0x002AF1FC (RTTI)
+0x00174427	sgShader_Particle::sgShader_Particle	function
+# evidence: slot 2 of sgShader_Particle (RTTI vftable 0x002AF1FC): pixel c0 from the material texture offset / scale
+0x00174447	sgShader_Particle::UploadDataSet	function
+# evidence: stores the sgShader_ParticleCodevision vftable 0x002AF20C (RTTI)
+0x00174480	sgShader_ParticleCodevision::sgShader_ParticleCodevision	function
+# evidence: slot 2 of sgShader_ParticleCodevision (RTTI vftable 0x002AF20C)
+0x00174492	sgShader_ParticleCodevision::UploadDataSet	function
+# evidence: eh vector constructor iterator over 2 x 0x40 bytes and two zeroed 16-byte members (+0xE0, +0x100); run on 0x00367B80 by the static initialiser 0x0021A31C (descriptive name)
+0x001744E3	sgParticleVolumeConstants::sgParticleVolumeConstants	function
+# evidence: stores 0x002E213C (read by 0x00174E2F), sets 0x002E2138 = 1; called by 0x00171570 (descriptive name)
+0x0017452E	sgShader_ParticleVolume_SetDensity	function
+# evidence: Mat4::operator= into 0x00367B00 + 0x40 * index, sets 0x002E2138 (descriptive name)
+0x00174547	sgShader_ParticleVolume_SetMatrix	function
+# evidence: stores 0x00367AF4 (c8 base of 0x00174A85) (descriptive name)
+0x00174568	sgShader_ParticleVolume_SetOffset	function
+# evidence: stores 100 * v at 0x002E2180 (descriptive name)
+0x00174593	sgShader_ParticleVolume_SetVelocity	function
+# evidence: stores 0x002E2174 and its inverse at 0x00367C20 (descriptive name)
+0x001745DC	sgShader_ParticleVolume_SetSize	function
+# evidence: stores 0x00367AE8 (descriptive name)
+0x0017464E	sgShader_ParticleVolume_SetCentre	function
+# evidence: stores vertex register c14 of the volume block (0x00367C60) (descriptive name)
+0x00174683	sgShader_ParticleVolume_SetC14	function
+# evidence: stores vertex register c16 of the volume block (0x00367C80) (descriptive name)
+0x001746C5	sgShader_ParticleVolume_SetC16	function
+# evidence: stores c12 (0x00367C40) with w = 0 (descriptive name)
+0x00174707	sgShader_ParticleVolume_SetDirection	function
+# evidence: stores 0x00367A80 (scales the velocity in c8) (descriptive name)
+0x00174747	sgShader_ParticleVolume_SetTime	function
+# evidence: 0x00367CA0 = 0x00367B00 (Mat4::operator=) (descriptive name)
+0x00174760	sgShader_ParticleVolume_ResetPrevious	function
+# evidence: stores the sgShader_Particle_BulletTrail vftable 0x002AF21C (RTTI)
+0x00174770	sgShader_Particle_BulletTrail::sgShader_Particle_BulletTrail	function
+# evidence: stores (v, 1) at 0x00367A88 (c0 of the trail block) (descriptive name)
+0x00174782	sgShader_BulletTrail_SetStart	function
+# evidence: stores (v, 1) at 0x00367A98 (c1) (descriptive name)
+0x001747BD	sgShader_BulletTrail_SetEnd	function
+# evidence: stores 0x00367AE4 (descriptive name)
+0x001747F8	sgShader_BulletTrail_SetC5W	function
+# evidence: stores 0x00367AD0 (descriptive name)
+0x00174807	sgShader_BulletTrail_SetC4Z	function
+# evidence: stores 0x002E2150 (descriptive name)
+0x00174816	sgShader_BulletTrail_SetFadeNear	function
+# evidence: stores 0x002E2154 (descriptive name)
+0x00174825	sgShader_BulletTrail_SetFadeFar	function
+# evidence: stores 0x00367CE0 (descriptive name)
+0x00174834	sgShader_BulletTrail_SetTarget	function
+# evidence: stores 4 floats at 0x00367AA8 (c2) (descriptive name)
+0x0017485F	sgShader_BulletTrail_SetColour	function
+# evidence: slot 2 of sgShader_Particle_BulletTrail (RTTI vftable 0x002AF21C)
+0x00174897	sgShader_Particle_BulletTrail::UploadDataSet	function
+# evidence: stores the sgShader_ParticleVolume vftable 0x002AF22C (RTTI), then four volume setters
+0x001749FA	sgShader_ParticleVolume::sgShader_ParticleVolume	function
+# evidence: slot 2 of sgShader_ParticleVolume (RTTI vftable 0x002AF22C)
+0x00174A85	sgShader_ParticleVolume::UploadDataSet	function
+# evidence: SetVertexShader(0x002E212C), draw slot 59 with count * density (0x002E213C); called by 0x0015A4A3 (descriptive name)
+0x00174E2F	sgShader_ParticleVolume_Draw	function
+# evidence: sgVertexBuffer (0x00170AC5) of 2n vertices filled with SXRandom::FloatRange pairs; called by 0x0015BAEA with 400 (descriptive name)
+0x00174E85	sgShader_ParticleVolume_CreateStreaks	function
+# evidence: group word passed with the four particle programs by 0x00175846
+0x002E2118	g_sgParticleShaderGroup	data
+# evidence: 18 vertex registers uploaded by 0x00174A85
+0x00367B80	g_sgParticleVolumeConstants	data
+# evidence: 6 vertex registers uploaded by 0x00174897
+0x00367A88	g_sgBulletTrailConstants	data

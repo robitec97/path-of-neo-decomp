@@ -1,0 +1,4 @@
+# symbol	address	note: symbols of src/SG/Shaders/SG_Shader_Lit.cpp defined by another file
+symbol	address	note
+?vf02@sgShader_Lit@@UAEXXZ	0x00023ECD	slot 2 of sgShader_Lit: the shared empty function (RTTI vftable 0x002AF0D4)
+?vf02@sgShader_Unlit@@UAEXXZ	0x00023ECD	slot 2 of sgShader_Unlit: the shared empty function (RTTI vftable 0x002AF0E4)

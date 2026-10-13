@@ -1,0 +1,11 @@
+# Corrections to what the harness assumes about callees (Ghidra signatures are
+# often wrong about these). Columns:
+#   ret   return kind for the stub: int | void | float | double ("" = keep Ghidra's).
+#         A function that returns an x87 value MSVC never rounded to float is
+#         `double` here, so stubs return values that are not exact floats.
+#   args  type per stack argument; bool/u8/s8/u16/s16 arguments are compared on
+#         their low bits only (MSVC passes them as `setcc al; push eax`).
+address	ret	args	evidence
+0x001608A3		int,int,bool	reads only byte ptr [esp+0xc]; CSX3Heap::setup passes `id == 2` via sete al; push eax
+0x0004655D		int,bool	SXAlloc_SetThreadHeap(int, u8): stores the low byte of its second argument only
+0x00113E41	double		returns ST0 = sqrt(dot) + epsilon unrounded (fst stores a float copy; ST0 is not popped); Ghidra says void

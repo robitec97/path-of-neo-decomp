@@ -1,0 +1,49 @@
+address	name	kind
+# evidence: operator delete(*this); first function before the SUString.cpp anchors; inline copy in 0x0011772B
+0x00117479	SUString::~SUString	function
+# evidence: delete old buffer, new(len + 1) with "SUString.cpp" line 0xAD, terminate at len (descriptive)
+0x00117482	SUString::Alloc	function
+# evidence: new(len + 1) line 0xB7, copies min(len, strlen(old)) + 1 bytes, frees old (descriptive)
+0x001174B8	SUString::Resize	function
+# evidence: Alloc(len), memcpy(buf, s, len), terminate (descriptive)
+0x00117505	SUString::Set	function
+# evidence: cdecl variadic member: grows a buffer by 100 until _vsnprintf succeeds, then copies it (descriptive)
+0x0011752D	SUString::Format	function
+# evidence: Set(strlen(s), s); return this
+0x0011758E	SUString::operator=	function
+# evidence: returns buf[index] (an unused strlen first) (descriptive)
+0x001175AD	SUString::GetAt	function
+# evidence: strlen(buf) (descriptive)
+0x001175C5	SUString::GetLength	function
+# evidence: counts 16-bit units up to a 0 word (descriptive)
+0x001175CE	SUString::GetLengthW	function
+# evidence: strlen(buf) <= 0 (descriptive)
+0x001175DE	SUString::IsEmpty	function
+# evidence: strcmp(buf, other.buf) (descriptive)
+0x001175EC	SUString::Compare	function
+# evidence: strcmp(buf, s) (descriptive)
+0x001175FE	SUString::CompareStr	function
+# evidence: tolower over every character (descriptive)
+0x0011760E	SUString::MakeLower	function
+# evidence: Alloc(1); buf[0] = 0 (descriptive)
+0x0011763E	SUString::Empty	function
+# evidence: Resize(2n + 1) when n exceeds GetLengthW (descriptive)
+0x0011764F	SUString::GetBufferW	function
+# evidence: buf = 0; Alloc(0); returns this
+0x00117671	SUString::SUString	function
+# evidence: buf = 0; Alloc(strlen(other.buf)); strncpy; returns this (copy constructor)
+0x00117682	SUString::SUString_copy	function
+# evidence: buf = 0; Alloc(strlen(s)); strncpy; returns this
+0x001176B5	SUString::SUString_str	function
+# evidence: Resize(n) when n exceeds strlen(buf); returns buf (descriptive)
+0x001176E6	SUString::GetBuffer	function
+# evidence: Set(strlen(other.buf), other.buf) unless the buffers are the same; returns this
+0x00117708	SUString::operator=_copy	function
+# evidence: two lower-cased SUString copies compared with strcmp; `this` unused (descriptive)
+0x0011772B	SUString::CompareNoCase2	function
+# evidence: CompareNoCase(buf, s) (descriptive)
+0x001177C0	SUString::CompareNoCase	function
+# evidence: _stricmp of two std::string c_str()s; used by the data set map's comparator 0x00114857 (descriptive)
+0x00117792	SUString::CompareNoCaseStd	function
+# evidence: CRT tolower: ctype _UPPER test, returns c + 0x20
+0x001FB397	tolower	function

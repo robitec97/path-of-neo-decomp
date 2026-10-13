@@ -1,0 +1,86 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader_Skeleton.cpp
+address	name	kind
+# evidence: thiscall, returns the 3 floats at +4 of its object by value (hidden pointer); called by 0x0017692E on the object 0x00157908 returns ([0x00367894]) (descriptive name)
+0x001766DE	sgView::GetVector04	function
+# evidence: returns [0x00374EA0] (the actor drawn by the skeleton material); called by 0x0017692E (descriptive name)
+0x001766F6	sgShader_GetMaterialActor	function
+# evidence: calls sgShader::sgShader (0x00171943), stores the sgShader_Skeleton vftable 0x002AF93C (RTTI)
+0x001766FC	sgShader_Skeleton::sgShader_Skeleton	function
+# evidence: eh vector constructor iterator over two 3 x 16-byte arrays and four single 0x000FA33B calls (0xA0 bytes): the vertex light constant block of 0x0017692E (descriptive name)
+0x0017670E	sgVSLighting::sgVSLighting	function
+# evidence: 0x000FA33B, eh vector constructor iterator over 3 x 16 bytes, 0x000FA33B (0x50 bytes): the pixel light constant block of 0x0017692E (descriptive name)
+0x00176772	sgPSLighting::sgPSLighting	function
+# evidence: device slot 35 (vertex shader constant) from register -50 with the bone constants 0x00367E50 and the register count 0x00367D70; called by 0x001770B1 (descriptive name)
+0x001767A6	sgShader_Skeleton::SetBoneConstants	function
+# evidence: copies 4 floats to 0x002E26CC (codevision pixel constant 1); called by SG_Material.cpp (descriptive name)
+0x001767C4	sgShader_SetCodevisionColourA	function
+# evidence: copies 4 floats to 0x002E26DC (codevision vertex constant 76); called by SG_Material.cpp (descriptive name)
+0x001767FC	sgShader_SetCodevisionColourB	function
+# evidence: copies 3 floats to 0x00367E40 (never read); called from 0x0016901A (descriptive name)
+0x00176834	sgShader_SetSkinVector	function
+# evidence: Mat4::operator= into 0x00367DA0 then Mat4::Transpose; the matrix is vertex constant 0-3 of sgShader_SkeletonFast_Codevision (descriptive name)
+0x0017685F	sgShader_SetObjectMatrix	function
+# evidence: slot 2 of the sgShader_SkeletonFast_Codevision vftable (RTTI)
+0x00176878	sgShader_SkeletonFast_Codevision::Apply	function
+# evidence: stores a float to 0x002E2668, the w of the ghosted shaders' vertex constant 0x55 (descriptive name)
+0x0017689E	sgShader_SetGhostConstant	function
+# evidence: stores a float to 0x00367D78, the fade of the ghosted shaders' constants (descriptive name)
+0x001768AD	sgShader_SetGhostFade	function
+# evidence: stores 3 floats to 0x00367E20 (register 4 of the possession constants 0x00367DE0) (descriptive name)
+0x001768BC	sgShader_SetPossessionVector	function
+# evidence: stores a float to 0x00367D7C (copied to the possession constants) (descriptive name)
+0x001768E7	sgShader_SetPossessionValue	function
+# evidence: copies 4 floats to 0x00367D80 (the possession pixel constant) (descriptive name)
+0x001768F6	sgShader_SetPossessionColour	function
+# evidence: light colours/directions/ambient of the actor's light slots (+0x1B8 + 64i, light pointers at +0x38) to vertex constants 75-84 and pixel constants 0-4; called by the lit, cel, NM pass 0 and ghosted skinned shaders (descriptive name)
+0x0017692E	sgShader_Skeleton::SetupLighting	function
+# evidence: copies count 4x4 matrices transposed into 0x00367E50 + 48 * start and raises 0x00367D70 to 3 * (start + count); start in EAX, count in ECX (/GL) (descriptive name)
+0x00176FFD	sgShader_LoadBones	function
+# evidence: thiscall ret 4 called first by every skinned shader's slot 2 with its program id: cull mode, bone matrices of the drawn part, SetVertexShader(id), bone constants, vertex constants 0x41-0x42 (descriptive name)
+0x001770B1	sgShader_Skeleton::Setup	function
+# evidence: vertex constants 75-76 from the view and 0x002E26DC, pixel constants 0-2 from 0x002E26CC scaled by the time (0x0015E5DD); tail of sgShader_1BoneCodevision's slot 2, called by SG_Material.cpp (descriptive name)
+0x001772A5	sgShader_SetupCodevision	function
+# evidence: slot 2 of the sgShader_1Bone_DOF / 2Bone_DOF / 4Bone_DOF vftables (RTTI)
+0x001773FE	sgShader_1Bone_DOF::Apply	function
+# evidence: slot 2 of the sgShader_1Bone_DepthOnly vftable (RTTI)
+0x001774BA	sgShader_1Bone_DepthOnly::Apply	function
+# evidence: slot 2 of the sgShader_2Bone_DepthOnly vftable (RTTI)
+0x001774C6	sgShader_2Bone_DepthOnly::Apply	function
+# evidence: slot 2 of the sgShader_4Bone_DepthOnly vftable (RTTI)
+0x001774D2	sgShader_4Bone_DepthOnly::Apply	function
+# evidence: slot 2 of the sgShader_1BoneLit vftable (RTTI)
+0x001774DE	sgShader_1BoneLit::Apply	function
+# evidence: slot 2 of the sgShader_2BoneLit and 4BoneLit vftables (RTTI): jmp 0x001774DE
+0x001774F4	sgShader_2BoneLit::Apply	function
+# evidence: slot 2 of the sgShader_1BoneLitMapped vftable (RTTI)
+0x001774F9	sgShader_1BoneLitMapped::Apply	function
+# evidence: slot 2 of the sgShader_2BoneLitMapped and 4BoneLitMapped vftables (RTTI): jmp 0x001774F9
+0x0017750F	sgShader_2BoneLitMapped::Apply	function
+# evidence: slot 2 of the sgShader_1BoneUnlit vftable (RTTI)
+0x00177514	sgShader_1BoneUnlit::Apply	function
+# evidence: slot 2 of the sgShader_2BoneUnlit and 4BoneUnlit vftables (RTTI): jmp 0x00177514
+0x00177520	sgShader_2BoneUnlit::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4Bone_ShadowReceiver vftables (RTTI)
+0x00177525	sgShader_1Bone_ShadowReceiver::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4BoneCel vftables (RTTI)
+0x0017760E	sgShader_1BoneCel::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4Bone_NM_Pass0 vftables (RTTI)
+0x00177624	sgShader_1Bone_NM_Pass0::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4Bone_NM_Pass1 vftables (RTTI)
+0x0017763A	sgShader_1Bone_NM_Pass1::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4Bone_NM_Pass2 vftables (RTTI)
+0x001776CE	sgShader_1Bone_NM_Pass2::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4Bone_Ghosted vftables (RTTI)
+0x00177748	sgShader_1Bone_Ghosted::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4Bone_Possession vftables (RTTI)
+0x00177895	sgShader_1Bone_Possession::Apply	function
+# evidence: slot 2 of the sgShader_1/2/4BoneCodevision vftables (RTTI)
+0x00177A22	sgShader_1BoneCodevision::Apply	function
+# evidence: passed by sgRegisterShaders (0x00175846) as the group of every skinned shader (descriptive name)
+0x002E24B4	g_sgSkeletonShaderGroup	data
+# evidence: register count of the bone constants: reset by 0x001770B1, raised by 0x00176FFD, read by 0x001767A6 (descriptive name)
+0x00367D70	g_sgBoneRegisters	data
+# evidence: 64 x 3 rows of transposed bone matrices written by 0x00176FFD, loaded from register -50 by 0x001767A6 (descriptive name)
+0x00367E50	g_sgBoneConstants	data
+# evidence: six vertex registers filled by the possession shader 0x00177895 (descriptive name)
+0x00367DE0	g_sgPossessionConstants	data

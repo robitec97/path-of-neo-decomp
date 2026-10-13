@@ -1,0 +1,18 @@
+# Names of src/unknown/gameRimExeParticle.cpp (CGameRimExeParticle, the RIM PARTICLE commands); names are descriptive unless noted. Handlers: registered by CGameRimExeParticle::RegisterFunctions (0x001285F3) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("PARTICLE"), stores the CGameRimExeParticle vftable (RTTI 0x002A5AC4), sets +4 = 9; new'd as "RimExeParticle" by SX2Game_CreateRimExecutors (GamePointers +0x428)
+0x001282A8	CGameRimExeParticle::CGameRimExeParticle	function
+# evidence: 0x01: "RimPlayParticle": spawn the placed effect in its owner's section, or in the section of the script's track handle.
+0x001282C6	RimParticle_Play	function
+# evidence: 0x03: stop the placed effect (flag 8; its running instance is stopped with force 1 and forgotten).
+0x00128349	RimParticle_Stop	function
+# evidence: 0x06: attach effect params[1] to part params[0] of the camera actor (attached when params[2] != 0); marked 0x10 when that is the player.
+0x00128389	RimParticle_AddToActor	function
+# evidence: 0x08: "GlobalAddParticleToWeapon": attach effect params[1] to part params[0] of the camera actor's left (params[3] != 0) and / or right (params[4] != 0) weapon.
+0x001283DD	RimParticle_AddToWeapon	function
+# evidence: 0x04: fade the running effect up to params[1] percent of each emitter's first value over params[2] frames.
+0x00128475	RimParticle_FadeUp	function
+# evidence: 0x05: fade the running effect down by params[1] percent of each emitter's first value over params[2] frames.
+0x00128529	RimParticle_FadeDown	function
+# evidence: vftable slot 5 of CGameRimExeParticle (RTTI 0x002A5AC4): 7 virtual SetFunction calls
+0x001285F3	CGameRimExeParticle::RegisterFunctions	function

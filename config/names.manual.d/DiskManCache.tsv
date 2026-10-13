@@ -1,0 +1,50 @@
+# Names of src/NoisePilot3/unknown/DiskManCache.cpp (CDiskManCacheSlot, CDiskManCache). Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: ++[ecx+8] unless it is -1 (the slot's lock count); called by CDiskManCache::lockSlot (descriptive)
+0x000F2E05	CDiskManCacheSlot::lock	function
+# evidence: stores the CDiskManCacheSlot vftable (RTTI 0x0029C6A8); constructor passed to the eh vector constructor iterator by 0x000F3284
+0x000F2E18	CDiskManCacheSlot::CDiskManCacheSlot	function
+# evidence: messages "CDiskManCacheSlot::bind():  ..."
+0x000F2E46	CDiskManCacheSlot::bind	function
+# evidence: message "CDiskManCacheSlot::unbind():  Cannot unbind while locked!"
+0x000F2E82	CDiskManCacheSlot::unbind	function
+# evidence: thiscall on the cache, adjusts a slot's lock count and the per-type locked count; called by lockSlot (0x000F2F50) and fetch; an overload of lockSlot in the reconstruction (descriptive)
+0x000F2EAB	CDiskManCache::lockSlotInternal	function
+# evidence: stores the CSingleton<CDiskManCache> vftable (RTTI 0x0029C76C) after CHeapBase::CHeapBase
+0x000F2EE9	CSingleton<CDiskManCache>::CSingleton	function
+# evidence: stores the CSingleton<CDiskManCache> vftable, then ~CHeapBase
+0x000F2EFB	CSingleton<CDiskManCache>::~CSingleton	function
+# evidence: slot 0 of the CSingleton<CDiskManCache> vftable: calls ~CSingleton (0x000F2EFB), CHeapBase::operator delete when flag & 1
+0x000F2F06	CSingleton<CDiskManCache>::`scalar deleting destructor'	function
+# evidence: frees the slot buffer (0x000E3A19), clears the set-up flag; called by setup's failure path and ~CDiskManCacheSlot (descriptive)
+0x000F2F22	CDiskManCacheSlot::shutdown	function
+# evidence: message "CDiskManCache::lockSlot():  Invalid cache type!"
+0x000F2F50	CDiskManCache::lockSlot	function
+# evidence: message "CDiskManCache::getNewHotness():  Invalid cache type!"
+0x000F2FC0	CDiskManCache::getNewHotness	function
+# evidence: message "CDiskManCache::getIsEntireCacheLocked():  Invalid cache type!"
+0x000F3040	CDiskManCache::getIsEntireCacheLocked	function
+# evidence: CChain link lookup (0x000F191E), returns link->prev->index or -1; same code as CChain<CHeapRecord>::getPrev (Heap.cpp)
+0x000F30B3	CChain<CDiskManCacheSlot*>::getPrev	function
+# evidence: stores the CDiskManCacheSlot vftable, shutdown(), ~CHeapBase; destructor passed to the eh vector iterators
+0x000F30E6	CDiskManCacheSlot::~CDiskManCacheSlot	function
+# evidence: messages "CDiskManCacheSlot::setup():  ..."
+0x000F311E	CDiskManCacheSlot::setup	function
+# evidence: unbinds every slot of the three lists whose file is the argument; called by CDiskManBack when a file slot is reused/released (descriptive)
+0x000F31CA	CDiskManCache::unbindFile	function
+# evidence: new CDiskManCacheSlot / new CDiskManCacheSlot[n] (size 0x24, ctor 0x000F2E18, dtor 0x000F30E6), then CHeap::trackAlloc; same shape as Heap.cpp's NP3New instances
+0x000F3284	NP3New<CDiskManCacheSlot>	function
+# evidence: slot 0 of the CDiskManCacheSlot vftable: flags & 2 = eh vector destructor iterator, & 1 = CHeapBase::operator delete
+0x000F3326	CDiskManCacheSlot::`vector deleting destructor'	function
+# evidence: messages "CDiskManCacheSlot::fetch():  ..."
+0x000F3371	CDiskManCacheSlot::fetch	function
+# evidence: messages "CDiskManCache::fetch():  ..."
+0x000F34B4	CDiskManCache::fetch	function
+# evidence: deletes every slot of the three lists and shuts the lists down; called by ~CDiskManCache and setup's failure path (descriptive)
+0x000F3748	CDiskManCache::shutdown	function
+# evidence: stores the CDiskManCache vftable (RTTI 0x0029CB9C), constructs three CChain<CDiskManCacheSlot*> (0x000F2AC2)
+0x000F3807	CDiskManCache::CDiskManCache	function
+# evidence: stores the CDiskManCache vftable, shutdown(), destroys the three lists, ~CSingleton inlined
+0x000F383F	CDiskManCache::~CDiskManCache	function
+# evidence: messages "CDiskManCache::setup():  ..."
+0x000F38B1	CDiskManCache::setup	function

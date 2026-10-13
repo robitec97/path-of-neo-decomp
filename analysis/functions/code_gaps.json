@@ -1,0 +1,578 @@
+[
+{
+"start": "0x000116C8",
+"end": "0x000116EC",
+"bytes": 36,
+"kind": "jumptable"
+},
+{
+"start": "0x00018CE7",
+"end": "0x00018D43",
+"bytes": 92,
+"kind": "jumptable"
+},
+{
+"start": "0x0002BDB8",
+"end": "0x0002BDF8",
+"bytes": 64,
+"kind": "jumptable"
+},
+{
+"start": "0x0002DA20",
+"end": "0x0002DABC",
+"bytes": 156,
+"kind": "new-function"
+},
+{
+"start": "0x0003040C",
+"end": "0x00030447",
+"bytes": 59,
+"kind": "fallthrough-after-mov"
+},
+{
+"start": "0x0003D1EB",
+"end": "0x0003D22F",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x0003D85C",
+"end": "0x0003D884",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x00049717",
+"end": "0x00049764",
+"bytes": 77,
+"kind": "new-function"
+},
+{
+"start": "0x0004979B",
+"end": "0x0004980A",
+"bytes": 111,
+"kind": "new-function"
+},
+{
+"start": "0x0004ADC5",
+"end": "0x0004AE43",
+"bytes": 126,
+"kind": "new-function"
+},
+{
+"start": "0x0004F68F",
+"end": "0x0004F6BF",
+"bytes": 48,
+"kind": "jumptable"
+},
+{
+"start": "0x00054C63",
+"end": "0x00054C97",
+"bytes": 52,
+"kind": "jumptable"
+},
+{
+"start": "0x0005A906",
+"end": "0x0005A932",
+"bytes": 44,
+"kind": "jumptable"
+},
+{
+"start": "0x0005C9BA",
+"end": "0x0005C9E2",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x0005DE84",
+"end": "0x0005DF94",
+"bytes": 272,
+"kind": "jumptable"
+},
+{
+"start": "0x0006957F",
+"end": "0x000696A2",
+"bytes": 291,
+"kind": "new-function"
+},
+{
+"start": "0x00070006",
+"end": "0x00070007",
+"bytes": 1,
+"kind": "fallthrough-after-je"
+},
+{
+"start": "0x0007A9DF",
+"end": "0x0007AC8F",
+"bytes": 688,
+"kind": "new-function"
+},
+{
+"start": "0x0007FD8F",
+"end": "0x0008000B",
+"bytes": 636,
+"kind": "jumptable"
+},
+{
+"start": "0x00084C7A",
+"end": "0x00084C9A",
+"bytes": 32,
+"kind": "jumptable"
+},
+{
+"start": "0x0008F983",
+"end": "0x0008F9AB",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x0009AA44",
+"end": "0x0009AA64",
+"bytes": 32,
+"kind": "jumptable"
+},
+{
+"start": "0x0009B615",
+"end": "0x0009B6ED",
+"bytes": 216,
+"kind": "jumptable"
+},
+{
+"start": "0x000AE610",
+"end": "0x000AE638",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x000B19EC",
+"end": "0x000B19ED",
+"bytes": 1,
+"kind": "fallthrough-after-add"
+},
+{
+"start": "0x000BAAD6",
+"end": "0x000BADBB",
+"bytes": 741,
+"kind": "new-function"
+},
+{
+"start": "0x000BB2E8",
+"end": "0x000BB300",
+"bytes": 24,
+"kind": "jumptable"
+},
+{
+"start": "0x000BB6EF",
+"end": "0x000BB71B",
+"bytes": 44,
+"kind": "jumptable"
+},
+{
+"start": "0x000C895D",
+"end": "0x000C8985",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x000C994E",
+"end": "0x000C9996",
+"bytes": 72,
+"kind": "jumptable"
+},
+{
+"start": "0x000D0BDF",
+"end": "0x000D0C07",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x000D0D29",
+"end": "0x000D0D51",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x000D3EE9",
+"end": "0x000D3F1D",
+"bytes": 52,
+"kind": "jumptable"
+},
+{
+"start": "0x000D58DD",
+"end": "0x000D591D",
+"bytes": 64,
+"kind": "jumptable"
+},
+{
+"start": "0x000D6444",
+"end": "0x000D6478",
+"bytes": 52,
+"kind": "jumptable"
+},
+{
+"start": "0x000D7587",
+"end": "0x000D75CB",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x000D81F9",
+"end": "0x000D821D",
+"bytes": 36,
+"kind": "jumptable"
+},
+{
+"start": "0x000DA0CA",
+"end": "0x000DA136",
+"bytes": 108,
+"kind": "jumptable"
+},
+{
+"start": "0x000E04C8",
+"end": "0x000E04E8",
+"bytes": 32,
+"kind": "jumptable"
+},
+{
+"start": "0x000E197C",
+"end": "0x000E19A0",
+"bytes": 36,
+"kind": "jumptable"
+},
+{
+"start": "0x000E285C",
+"end": "0x000E288C",
+"bytes": 48,
+"kind": "jumptable"
+},
+{
+"start": "0x000E325B",
+"end": "0x000E328F",
+"bytes": 52,
+"kind": "jumptable"
+},
+{
+"start": "0x000EBF86",
+"end": "0x000EBFAA",
+"bytes": 36,
+"kind": "jumptable"
+},
+{
+"start": "0x000ED86C",
+"end": "0x000ED88C",
+"bytes": 32,
+"kind": "jumptable"
+},
+{
+"start": "0x000F21C5",
+"end": "0x000F21E5",
+"bytes": 32,
+"kind": "jumptable"
+},
+{
+"start": "0x000F8BE3",
+"end": "0x000F8C27",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x000F8D21",
+"end": "0x000F8D65",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x000F9A82",
+"end": "0x000F9ABA",
+"bytes": 56,
+"kind": "jumptable"
+},
+{
+"start": "0x0010328A",
+"end": "0x001032DB",
+"bytes": 81,
+"kind": "fallthrough-after-retf"
+},
+{
+"start": "0x001037CC",
+"end": "0x001037D1",
+"bytes": 5,
+"kind": "jumptable"
+},
+{
+"start": "0x0010CE39",
+"end": "0x0010CE79",
+"bytes": 64,
+"kind": "jumptable"
+},
+{
+"start": "0x00119322",
+"end": "0x00119449",
+"bytes": 295,
+"kind": "new-function"
+},
+{
+"start": "0x00119801",
+"end": "0x00119864",
+"bytes": 99,
+"kind": "new-function"
+},
+{
+"start": "0x0011AB28",
+"end": "0x0011ACB8",
+"bytes": 400,
+"kind": "new-function"
+},
+{
+"start": "0x0011B9E6",
+"end": "0x0011C0FC",
+"bytes": 1814,
+"kind": "new-function"
+},
+{
+"start": "0x0011C26A",
+"end": "0x0011C32A",
+"bytes": 192,
+"kind": "new-function"
+},
+{
+"start": "0x0011C53D",
+"end": "0x0011C574",
+"bytes": 55,
+"kind": "new-function"
+},
+{
+"start": "0x0011C88A",
+"end": "0x0011CB90",
+"bytes": 774,
+"kind": "new-function"
+},
+{
+"start": "0x0011D21A",
+"end": "0x0011D2E8",
+"bytes": 206,
+"kind": "new-function"
+},
+{
+"start": "0x0011D4CA",
+"end": "0x0011D56B",
+"bytes": 161,
+"kind": "new-function"
+},
+{
+"start": "0x0011DCE5",
+"end": "0x0011DDEE",
+"bytes": 265,
+"kind": "new-function"
+},
+{
+"start": "0x0011EE72",
+"end": "0x0011EEF1",
+"bytes": 127,
+"kind": "new-function"
+},
+{
+"start": "0x0011F3CE",
+"end": "0x0011F59F",
+"bytes": 465,
+"kind": "new-function"
+},
+{
+"start": "0x0011F930",
+"end": "0x0011F975",
+"bytes": 69,
+"kind": "new-function"
+},
+{
+"start": "0x001200B0",
+"end": "0x001204CF",
+"bytes": 1055,
+"kind": "new-function"
+},
+{
+"start": "0x0012099A",
+"end": "0x00120A1E",
+"bytes": 132,
+"kind": "new-function"
+},
+{
+"start": "0x0012244D",
+"end": "0x00122500",
+"bytes": 179,
+"kind": "new-function"
+},
+{
+"start": "0x00122AE2",
+"end": "0x00122B37",
+"bytes": 85,
+"kind": "new-function"
+},
+{
+"start": "0x00123363",
+"end": "0x001233FD",
+"bytes": 154,
+"kind": "new-function"
+},
+{
+"start": "0x00123715",
+"end": "0x00123840",
+"bytes": 299,
+"kind": "new-function"
+},
+{
+"start": "0x00124AD3",
+"end": "0x00124B03",
+"bytes": 48,
+"kind": "jumptable"
+},
+{
+"start": "0x00125B5E",
+"end": "0x00125B86",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x001262BD",
+"end": "0x001262F1",
+"bytes": 52,
+"kind": "jumptable"
+},
+{
+"start": "0x00128475",
+"end": "0x001285F3",
+"bytes": 382,
+"kind": "new-function"
+},
+{
+"start": "0x0012965E",
+"end": "0x00129728",
+"bytes": 202,
+"kind": "new-function"
+},
+{
+"start": "0x00129E62",
+"end": "0x00129EDD",
+"bytes": 123,
+"kind": "new-function"
+},
+{
+"start": "0x00138B40",
+"end": "0x00138B45",
+"bytes": 5,
+"kind": "jumptable"
+},
+{
+"start": "0x00138B92",
+"end": "0x00138B97",
+"bytes": 5,
+"kind": "jumptable"
+},
+{
+"start": "0x0013C560",
+"end": "0x0013C565",
+"bytes": 5,
+"kind": "jumptable"
+},
+{
+"start": "0x0013E1E4",
+"end": "0x0013E228",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x0013E838",
+"end": "0x0013E87C",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x0013EBCA",
+"end": "0x0013EC0E",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x0013EF15",
+"end": "0x0013EF59",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x0013FF79",
+"end": "0x0013FF7E",
+"bytes": 5,
+"kind": "jumptable"
+},
+{
+"start": "0x0014063A",
+"end": "0x0014063F",
+"bytes": 5,
+"kind": "jumptable"
+},
+{
+"start": "0x001408FF",
+"end": "0x00140927",
+"bytes": 40,
+"kind": "jumptable"
+},
+{
+"start": "0x00140F35",
+"end": "0x00141059",
+"bytes": 292,
+"kind": "jumptable"
+},
+{
+"start": "0x00143D16",
+"end": "0x00143D7A",
+"bytes": 100,
+"kind": "jumptable"
+},
+{
+"start": "0x001453B4",
+"end": "0x00145490",
+"bytes": 220,
+"kind": "new-function"
+},
+{
+"start": "0x0014C700",
+"end": "0x0014C705",
+"bytes": 5,
+"kind": "new-function"
+},
+{
+"start": "0x00160AAB",
+"end": "0x00160ACB",
+"bytes": 32,
+"kind": "jumptable"
+},
+{
+"start": "0x00160CB4",
+"end": "0x00160CD4",
+"bytes": 32,
+"kind": "jumptable"
+},
+{
+"start": "0x0016FEF7",
+"end": "0x0016FF23",
+"bytes": 44,
+"kind": "jumptable"
+},
+{
+"start": "0x0016FF51",
+"end": "0x0016FF95",
+"bytes": 68,
+"kind": "jumptable"
+},
+{
+"start": "0x0016FFDB",
+"end": "0x0017000B",
+"bytes": 48,
+"kind": "jumptable"
+},
+{
+"start": "0x001792A8",
+"end": "0x001792DE",
+"bytes": 54,
+"kind": "jumptable"
+}
+]

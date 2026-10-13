@@ -1,0 +1,6 @@
+# Corrections to Ghidra's function boundaries for gameRimExeParticle.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+# Ghidra did not create these functions (absent from the REA inventory); each is a command handler whose
+# address CGameRimExeParticle::RegisterFunctions (0x001285F3) passes to SetFunction.
+address	ranges	evidence
+0x00128475	0x00128475-0x00128528	handler of command 0x04 (push 0x128475 / push 4 in 0x001285F3); ret at 0x00128528, next function 0x00128529
+0x00128529	0x00128529-0x001285F2	handler of command 0x05 (push 0x128529 / push 5 in 0x001285F3); ret at 0x001285F2, next function 0x001285F3 (RegisterFunctions)

@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/xbox/Code/Graphics/XBRender.cpp that PON_REF cannot name (constructors)
+symbol	address	note
+??0mgDisplayGame@@QAE@XZ	0x0015BAEA	mgDisplayGame constructor (MG_Display.cpp): stores the mgDisplayGame vftable 0x002ACDBC; XBRender_Init news the 0x2B060-byte display with it

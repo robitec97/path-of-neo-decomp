@@ -1,0 +1,4 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001173FF	??1suTimer@@UAE@XZ	conv=thiscall ret=void	out-of-line ~suTimer (stores the vptr); called by the atexit handler of the global timer at 0x003126BC (0x0021B6A8); inline elsewhere
+0x0011745C	??_GsuTimer@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the suTimer vftable (0x002A0AFC): inline ~suTimer, deletes when flag & 1

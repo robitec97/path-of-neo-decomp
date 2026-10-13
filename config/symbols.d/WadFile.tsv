@@ -1,0 +1,4 @@
+symbol	address	note
+_inflateInit_	0x002046F2	zlib 1.1.4 inflateInit_(strm, version, stream_size): calls inflateInit2_ (0x0020460D) with windowBits 15; WadFile.cpp passes "1.1.4", 0x38
+_inflate	0x00204709	zlib 1.1.4 inflate(strm, flush) (WadFile.cpp)
+_inflateEnd	0x002045CF	zlib 1.1.4 inflateEnd(strm) (WadFile.cpp)

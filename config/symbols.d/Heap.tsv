@@ -1,0 +1,4 @@
+symbol	address	note
+??0CCriticalSection@@QAE@XZ	0x000F030F	CCriticalSection constructor (next translation unit): CHeapBase ctor, m_isSetup = 0, vptr 0x0029B8BC; CHeap constructs its member with it
+??1CCriticalSection@@UAE@XZ	0x000F0371	CCriticalSection destructor (next translation unit): clears m_isSetup, vptr, then ~CHeapBase; ~CHeap destroys its member with it
+??$NP3Delete@V?$CTrain@VCHeapRecord@@@@@@YAXAAPAV?$CTrain@VCHeapRecord@@@@H@Z	0x000D8EED	NP3Delete<CTrain<CHeapRecord>> (CHeap::shutdown deletes its hole train): identical code folded with NP3Delete<CChain<...>> at 0x000D8EED (a second PON_REF to one address in one object does not register)

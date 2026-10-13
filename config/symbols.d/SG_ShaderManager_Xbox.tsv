@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/Shaders/SG_ShaderManager_Xbox.cpp that PON_REF cannot name (constructors, destructors)
+symbol	address	note
+??0sfFile_Xbox@@QAE@XZ	0x001551B9	sfFile_Xbox::sfFile_Xbox(): vftable 0x002ABE1C, +4 = -1, empty name string at +8, +0x24 = +0x28 = 0
+??1sfFile_Xbox@@QAE@XZ	0x001551E2	sfFile_Xbox::~sfFile_Xbox(): closes (slot 2), frees the name, sfFileBase vftable

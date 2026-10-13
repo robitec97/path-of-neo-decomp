@@ -1,0 +1,8 @@
+# Symbols of src/unknown/RimExecute.cpp that are not PON_REF-able (virtual or special members) (name<TAB>address<TAB>comment)
+symbol	address	note
+?OnStop@CRimExecute@@UAEXPAUCRim@@@Z	0x0016F10B	CRimExecute vftable slot 4 (0x002A7464): `ret 4`, shared by identical-code folding; CGameRimExecute::OnStop (0x0012B799) calls it directly
+?OnLoop@CRimExecute@@UAEXPAUCRim@@@Z	0x0016F10B	CRimExecute vftable slot 5: the same folded `ret 4`
+?DebugBreak@CRimExecute@@UAEXXZ	0x00023ECD	CRimExecute vftable slot 7: the folded empty function (`ret`), called before commands with flag 0x100
+??0RimRunResult@@QAE@XZ	0x000FA33B	empty out-of-line constructor (`mov eax, ecx; ret`, folded) of the IF condition result local in 0x0012C07F
+??0RimRunBlock@@QAE@XZ	0x000FA33B	the same folded constructor for the command block local in 0x0012C272
+??1RimRunBlock@@QAE@XZ	0x00023ECD	its empty destructor (the folded empty function) called at the end of the block in 0x0012C272

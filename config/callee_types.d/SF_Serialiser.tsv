@@ -1,0 +1,3 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001FAA24	double		CRT atof: fld qword [eax+0x10] of the _fltin2 result, returned in ST0; Ghidra says int

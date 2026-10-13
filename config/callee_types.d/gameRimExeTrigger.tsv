@@ -1,0 +1,4 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x000CB7B3		u16,int,int,int,int,int	NP3 Play(id, ...) (thiscall): compares only ax and passes eax on to 0x000CB369, which also compares cx; InstantExplosion (0x0012B110) pushes ebx after mov bx, [table+0x6B2/0x6B4] (upper half stale)
+0x000B65AB	float		Actor_Hurt(type, ai, &amount): HurtAllInTrigger (0x0012A776) drops its result with fstp st(0)

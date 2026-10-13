@@ -1,0 +1,32 @@
+symbol	address	note
+??$NP3Delete@V?$CChain@VCDiskManFrontFile@@@@@@YAXAAPAV?$CChain@VCDiskManFrontFile@@@@H@Z	0x000D8EED	NP3Delete<CChain<CDiskManFrontFile> >: one folded body for every class with a virtual destructor (ChainInstances.cpp PON_REFs the CDiskManRequestFront instance)
+??$NP3Delete@V?$CChain@VCNP3Preset@@@@@@YAXAAPAV?$CChain@VCNP3Preset@@@@H@Z	0x000D8EED	NP3Delete<CChain<CNP3Preset> >: one folded body for every class with a virtual destructor (ChainInstances.cpp PON_REFs the CDiskManRequestFront instance)
+??$NP3Delete@V?$CChain@VCNP3PresetData@@@@@@YAXAAPAV?$CChain@VCNP3PresetData@@@@H@Z	0x000D8EED	NP3Delete<CChain<CNP3PresetData> >: one folded body for every class with a virtual destructor (ChainInstances.cpp PON_REFs the CDiskManRequestFront instance)
+??$NP3Delete@V?$CChain@VCNP3SampleInstance@@@@@@YAXAAPAV?$CChain@VCNP3SampleInstance@@@@H@Z	0x000D8EED	NP3Delete<CChain<CNP3SampleInstance> >: one folded body for every class with a virtual destructor (ChainInstances.cpp PON_REFs the CDiskManRequestFront instance)
+??$NP3Delete@V?$CChain@VCNP3PresetInstance@@@@@@YAXAAPAV?$CChain@VCNP3PresetInstance@@@@H@Z	0x000D8EED	NP3Delete<CChain<CNP3PresetInstance> >: one folded body for every class with a virtual destructor (ChainInstances.cpp PON_REFs the CDiskManRequestFront instance)
+??$NP3Delete@V?$CChain@VCNP3SequenceInstance@@@@@@YAXAAPAV?$CChain@VCNP3SequenceInstance@@@@H@Z	0x000D8EED	NP3Delete<CChain<CNP3SequenceInstance> >: one folded body for every class with a virtual destructor (ChainInstances.cpp PON_REFs the CDiskManRequestFront instance)
+?getFirst@?$CChain@VCDiskManRequestFront@@@@QBEHXZ	0x00013833	CChain<CDiskManRequestFront>::getFirst: folded with the CNP3PresetData instance (defined in ChainInstances.cpp)
+?getFirst@?$CChain@VCDiskManFrontFile@@@@QBEHXZ	0x00013833	CChain<CDiskManFrontFile>::getFirst: folded with the CNP3PresetData instance (defined in ChainInstances.cpp)
+?getFirst@?$CChain@VCNP3Preset@@@@QBEHXZ	0x00013833	CChain<CNP3Preset>::getFirst: folded with the CNP3PresetData instance (defined in ChainInstances.cpp)
+?getFirst@?$CChain@VCNP3SampleInstance@@@@QBEHXZ	0x00013833	CChain<CNP3SampleInstance>::getFirst: folded with the CNP3PresetData instance (defined in ChainInstances.cpp)
+?getFirst@?$CChain@VCNP3PresetInstance@@@@QBEHXZ	0x00013833	CChain<CNP3PresetInstance>::getFirst: folded with the CNP3PresetData instance (defined in ChainInstances.cpp)
+?getFirst@?$CChain@VCNP3SequenceInstance@@@@QBEHXZ	0x00013833	CChain<CNP3SequenceInstance>::getFirst: folded with the CNP3PresetData instance (defined in ChainInstances.cpp)
+?allocLink@?$CChain@VCDiskManFrontFile@@@@QAEHPAPAV?$CChainLink@VCDiskManFrontFile@@@@@Z	0x00015BAC	CChain<CDiskManFrontFile>::allocLink: folded with the CDiskManRequestFront instance (defined in ChainInstances.cpp)
+?allocLink@?$CChain@VCNP3Preset@@@@QAEHPAPAV?$CChainLink@VCNP3Preset@@@@@Z	0x00015BAC	CChain<CNP3Preset>::allocLink: folded with the CDiskManRequestFront instance (defined in ChainInstances.cpp)
+?allocLink@?$CChain@VCNP3PresetData@@@@QAEHPAPAV?$CChainLink@VCNP3PresetData@@@@@Z	0x00015BAC	CChain<CNP3PresetData>::allocLink: folded with the CDiskManRequestFront instance (defined in ChainInstances.cpp)
+?allocLink@?$CChain@VCNP3SampleInstance@@@@QAEHPAPAV?$CChainLink@VCNP3SampleInstance@@@@@Z	0x00015BAC	CChain<CNP3SampleInstance>::allocLink: folded with the CDiskManRequestFront instance (defined in ChainInstances.cpp)
+?allocLink@?$CChain@VCNP3PresetInstance@@@@QAEHPAPAV?$CChainLink@VCNP3PresetInstance@@@@@Z	0x00015BAC	CChain<CNP3PresetInstance>::allocLink: folded with the CDiskManRequestFront instance (defined in ChainInstances.cpp)
+?allocLink@?$CChain@VCNP3SequenceInstance@@@@QAEHPAPAV?$CChainLink@VCNP3SequenceInstance@@@@@Z	0x00015BAC	CChain<CNP3SequenceInstance>::allocLink: folded with the CDiskManRequestFront instance (defined in ChainInstances.cpp)
+?setData@?$CChainLink@VCNP3Preset@@@@QAEHABVCNP3Preset@@@Z	0x00015ECE	CChainLink<CNP3Preset>::setData: folded with the CDiskManFrontFile instance (same vftable slots 1/2; defined in ChainInstances.cpp)
+?setData@?$CChainLink@VCNP3PresetInstance@@@@QAEHABVCNP3PresetInstance@@@Z	0x000167A5	CChainLink<CNP3PresetInstance>::setData: folded with the CNP3SampleInstance instance (same vftable slots 25/26; defined in ChainInstances.cpp)
+?setData@?$CChainLink@VCNP3SequenceInstance@@@@QAEHABVCNP3SequenceInstance@@@Z	0x000167A5	CChainLink<CNP3SequenceInstance>::setData: folded with the CNP3SampleInstance instance (same vftable slots 25/26; defined in ChainInstances.cpp)
+??0CNP3Preset@@QAE@XZ	0x000D3496	CNP3Preset constructor (not reconstructed): the CChainLink<CNP3Preset> constructor and NP3New<CChainLink<CNP3Preset> > call it
+??1CNP3Preset@@UAE@XZ	0x000D3F9D	CNP3Preset destructor (not reconstructed; sets the vptr, EH frame): ~CChainLink<CNP3Preset> tail-calls it
+??0CNP3PresetData@@QAE@XZ	0x000D1486	CNP3PresetData constructor (not reconstructed): the CChainLink<CNP3PresetData> constructor and NP3New<CChainLink<CNP3PresetData> > call it
+??1CNP3PresetData@@QAE@XZ	0x000D18B8	CNP3PresetData destructor (not reconstructed; a thunk `jmp 0x000D180F` (the destructor's body)): ~CChainLink<CNP3PresetData> tail-calls it
+??0CNP3SampleInstance@@QAE@XZ	0x000D6678	CNP3SampleInstance constructor (not reconstructed): the CChainLink<CNP3SampleInstance> constructor and NP3New<CChainLink<CNP3SampleInstance> > call it
+??1CNP3SampleInstance@@UAE@XZ	0x000D73BC	CNP3SampleInstance destructor (not reconstructed; sets the vptr, EH frame): ~CChainLink<CNP3SampleInstance> tail-calls it
+??0CNP3PresetInstance@@QAE@XZ	0x000D41F7	CNP3PresetInstance constructor (not reconstructed): the CChainLink<CNP3PresetInstance> constructor and NP3New<CChainLink<CNP3PresetInstance> > call it
+??1CNP3PresetInstance@@UAE@XZ	0x000D4FC3	CNP3PresetInstance destructor (not reconstructed; sets the vptr, EH frame): ~CChainLink<CNP3PresetInstance> tail-calls it
+??0CNP3SequenceInstance@@QAE@XZ	0x000D7760	CNP3SequenceInstance constructor (not reconstructed): the CChainLink<CNP3SequenceInstance> constructor and NP3New<CChainLink<CNP3SequenceInstance> > call it
+??1CNP3SequenceInstance@@UAE@XZ	0x000D7C6B	CNP3SequenceInstance destructor (not reconstructed; sets the vptr, EH frame): ~CChainLink<CNP3SequenceInstance> tail-calls it

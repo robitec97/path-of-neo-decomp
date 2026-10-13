@@ -1,0 +1,179 @@
+address	name	kind
+# evidence: clamps four floats of `this` to [0, max] (thiscall); called with 1.0 on swoosh colours by 0x00040EC2 and by colour code of other files (descriptive)
+0x0003F9F6	Colour_Clamp	function
+# evidence: XGetVideoStandard() == 3 (PAL_I) and !(XGetVideoFlags() & (PAL_60Hz | HDTV_480p))
+0x0003FA81	IsPal50Hz	function
+# evidence: adds the running NIM script's header id (0x0030F780->+0x24->+0x68) to a 300-entry table of the save game; false if present or full (descriptive)
+0x0003FA9A	SaveGame_RecordNim	function
+# evidence: every 100 frames shows Louie items 7/2 with 0x00139A0F (descriptive, hypothesis: hints)
+0x0003FACB	SX2Game_UpdateHint	function
+# evidence: stores 25/50 or 30/60 into 0x002EECB4 depending on 0x002EEC9C and the argument (descriptive)
+0x0003FB71	SX2Game_SetTargetFps	function
+# evidence: 1 / measured fps (0.1 floor), 0 while paused, times dt / frame time; returned in ST0 from 0x002CED8C (descriptive)
+0x0003FBB4	SX2Game_FrameScale	function
+# evidence: sets the eight words at 0x002EB778 to 0x4C/0x38 by mode (descriptive)
+0x0003FC23	SX2Game_SetSlots	function
+# evidence: loads "common\misc\MoodSheet30.bin"
+0x0003FC81	LoadMoodSheet	function
+# evidence: loads "common\misc\DifficultySettings01.bin"
+0x0003FCBF	LoadDifficultySettings	function
+# evidence: loads "common\misc\FightStrat03.bin"
+0x0003FCE7	LoadFightStrat	function
+# evidence: loads "common\misc\FightStyles01.bin"
+0x0003FD23	LoadFightStyles	function
+# evidence: called after RIMTRACE "LOADING EFFECT BINS"; loads BodyImpactEffects3.bin ... WeaponStats16.bin
+0x0003FD5F	LoadEffectBins	function
+# evidence: calls SetXboxGameRegion() (0x00156CB0, own messages), the language setup and mgDisplayGame::LoadLoadingText() (descriptive)
+0x000402E5	SX2Game_InitRegion	function
+# evidence: sets level 19, load point 2, game state 2 and the skip-load flag (descriptive)
+0x000402FA	SX2Game_EnterLevel19	function
+# evidence: mov eax, [esp+4]; ret (identical-code folding)
+0x00040344	Identity_00040344	function
+# evidence: builds "chicken2:" + "all"/level modules/"core,shooting" and news a 0x10-byte object with it (SX2Game.cpp line 0x623) (descriptive)
+0x00040349	SX2Game_CreateModuleList	function
+# evidence: loads the level (0x000C43E0 or the resource manager), creates the collision world and the player actor (type 0xE) at the level's start (descriptive)
+0x0004047C	SX2Game_LoadLevel	function
+# evidence: jmp to ~CRimExecute (0x0012BF3E); called before operator delete of gamepointers+0x410, the CGameRimExecute object
+0x0004062C	CGameRimExecute::~CGameRimExecute	function
+# evidence: slot 1 of the CGameRimExecute vftable (0x00283B3C); jmp to CRimExecute slot 1 (0x0012C41B)
+0x00040631	CGameRimExecute::Run	function
+# evidence: sets CSX3Player flag set +0xAC entries of the level / load point table 0x002CE540 and copies it into the save game (descriptive)
+0x00040636	SX2Game_ApplyLoadpointFlags	function
+# evidence: at level 17 load point 5 sets flags 0x2A-0x2F of CSX3Player +0x98 by 0x002EF598 (descriptive)
+0x00040696	SX2Game_ApplyEndingFlags	function
+# evidence: byte +9 of the level / load point table 0x002CE670; gates the save of the inventory in 0x00042EA1 (descriptive, hypothesis)
+0x00040713	LoadpointKeepsWeapons	function
+# evidence: byte +8 of the same table; gates the save of health in 0x00042EA1 (descriptive, hypothesis)
+0x0004075D	LoadpointKeepsHealth	function
+# evidence: table value +0xC per level / load point with special cases comparing CSX3Player +0x44 (descriptive)
+0x000407A7	LevelProgress	function
+# evidence: replaces level record indices 18/20 by 34 while keeping CSX3Player +0x24/+0x28 aside in the save game (descriptive)
+0x0004097E	SaveGame_RedirectLevel	function
+# evidence: memcpy of the 0x8C-byte "SaveGameLevelSpecific" record into the save game's record array (descriptive)
+0x00040A9C	SaveGame_StoreLevel	function
+# evidence: clears the "SaveGameLevelSpecific" record (0x8C bytes), -1 in its first two shorts (descriptive)
+0x00040AEA	SaveGameLevel_Reset	function
+# evidence: copies a save game record back into "SaveGameLevelSpecific" on level 19/2 (descriptive)
+0x00040B1D	SaveGame_RestoreLevel	function
+# evidence: constructor of the 0xE8-byte object new'd into viewport+0x4BC by firstTimeGame (SX2Game.cpp line 0xFDA) (descriptive)
+0x00040BD0	SX2ViewExtras::SX2ViewExtras	function
+# evidence: clears two 0x134-byte records at 0x002EED68 and copies both pads' state (0x0003A669) (descriptive)
+0x00040C29	SX2Game_ClearPadInput	function
+# evidence: calls 0x0008228F with a pad, its record, camera and actor headings (descriptive)
+0x00040C5A	SX2Game_UpdatePadInput	function
+# evidence: step count (max 3) from the measured and target frame rates; the caller runs that many updates (descriptive)
+0x00040D80	SX2Game_FrameSteps	function
+# evidence: RIMTRACEs "BRPS ARE BROKEN" / "SWOOSH not fading fast enough, buffer overflow"; draws via 0x00167840
+0x00040EC2	Swoosh_Update	function
+# evidence: clears +0x178 of each effect in the list of 0x0030F894 (descriptive)
+0x0004134C	SX2Game_ClearEffectLinks	function
+# evidence: positions the effects of actors and attached weapons (0x00130131/0x001303F6/0x00130511), starts effects 0x3A5/0x1AD7/0x1AD8 (descriptive)
+0x00041375	SX2Game_UpdateActorEffects	function
+# evidence: calls Swoosh_Update for actors and their attached actors (descriptive)
+0x00041D82	SX2Game_UpdateSwooshes	function
+# evidence: pad button 1 (Pad::IsPressed 0x0003A84C) or a pending flag, with every state that forbids pausing tested first (descriptive)
+0x00041DE0	SX2Game_PausePressed	function
+# evidence: user count at 0x002F20D0; viewport height = screen height * 0.7498125 while in use (descriptive)
+0x00041EEC	SX2Game_Letterbox	function
+# evidence: jmp 0x0015E20E (no other code; called by 0x000A8647)
+0x00041F7F	SX2Game_Fn41F7F	function
+# evidence: SetFov/UpdateFrustum/BuildProjection/Mat4_Multiply on the viewport, then the visibility walk (descriptive)
+0x00041F84	SX2Game_UpdateViewport	function
+# evidence: 0x000B4989(1, a, b) (descriptive)
+0x00042244	SX2Game_StepPrePhysics	function
+# evidence: 0x000B4989(0, a, b) (descriptive)
+0x00042257	SX2Game_StepPostPhysics	function
+# evidence: copies twelve widget types from 0x0028374C (three replaced on level 5/2) (descriptive)
+0x0004226A	SX2Game_GetHudItems	function
+# evidence: creates the twelve widgets through Louie 0x00145551 on heap 0 (descriptive)
+0x000422AC	SX2Game_CreateHudItems	function
+# evidence: creates widgets 0x85, 0x84, 6 on level 19/2 (descriptive)
+0x0004230F	SX2Game_CreateMenuItems	function
+# evidence: once per level (Louie +0x5F4) creates the menu or HUD widgets (descriptive)
+0x00042370	SX2Game_InitLouie	function
+# evidence: calls Louie 0x00145C5D once per step while Louie is set up (descriptive)
+0x000423E9	SX2Game_UpdateLouie	function
+# evidence: clears gamepointers flag 0x2000, leaving 0x8000 when it was set (descriptive)
+0x00042419	SX2Game_RestorePausedFlag	function
+# evidence: memset of gamepointers+0x3E8 (0x24 bytes) and counters = 100000000 (descriptive)
+0x0004243B	SX2Game_ResetPlayerStatus	function
+# evidence: blends viewport +0x2BC towards +0x2C0 and +0x2B0 towards the scaled frame time (descriptive)
+0x0004246C	SX2Game_UpdateTimeScale	function
+# evidence: fills gamepointers+0x3EC..0x40B from the player's actor every frame (descriptive)
+0x000426A1	SX2Game_UpdatePlayerStatus	function
+# evidence: allocates 0x8C bytes named "SaveGameLevelSpecific" through the platform alloc callback
+0x0004284E	SaveGameLevel_Create	function
+# evidence: memset of the 0x2570-byte save game at 0x002EFB60 and its defaults (descriptive)
+0x00042878	SaveGame_Init	function
+# evidence: number of the level / load point in the table 0x002CEA40 (descriptive)
+0x000428FE	SX2Game_CheckpointNumber	function
+# evidence: news "RimExecute", "RimExeGlobal" ... "RimExePathNode" (SX2Game.cpp lines 0x74E-0x766) and registers them
+0x0004293A	SX2Game_CreateRimExecutors	function
+# evidence: viewport +0x4C0 at least 1, 0x0011A571(0, 1), letterbox reset (descriptive)
+0x00042E7B	SX2Game_ResetCameraMode	function
+# evidence: fills "SaveGameLevelSpecific" from CSX3Player and the player's inventory (descriptive)
+0x00042EA1	SaveGame_StoreLevelState	function
+# evidence: waits for the resource manager's lock (0x0016AACE, Sleep 400) and polls the pads; releases after button 1/8 (descriptive)
+0x00043246	SX2Game_HoldStreaming	function
+# evidence: deletes gamepointers+0x410..0x440 (the objects SX2Game_CreateRimExecutors made)
+0x0004334A	SX2Game_FreeRimExecutors	function
+# evidence: own RIMTRACE "SX2FirstTimeEngine():  Failed to setup NP3!"
+0x00043505	SX2FirstTimeEngine	function
+# evidence: own RIMTRACE "InitLevel Check Allocations:"
+0x00043913	SX2Game_InitLevel	function
+# evidence: own RIMTRACE "firstTimeGame:"
+0x00043D51	SX2Game_FirstTimeGame	function
+# evidence: 0x0015D663(a != 0, b != 0, c != 0) and NP3 0x000CC577/0x000CC55C (descriptive)
+0x00043ECE	SX2Game_SetSoundState	function
+# evidence: SX2Game_SetSoundState(!0x0015D6BE(0, 1)) (descriptive)
+0x00043F15	SX2Game_RestoreSoundState	function
+# evidence: counted platform flag bit 0 and NP3 0x000CF2E7 (descriptive)
+0x00043F2D	SX2Game_PauseFrame	function
+# evidence: the reverse of 0x00043F2D with NP3 0x000CC494 (descriptive)
+0x00043F53	SX2Game_ResumeFrame	function
+# evidence: SX2Game_ResumeFrame or SX2Game_PauseFrame by platform flag bit 0 (descriptive)
+0x00043F84	SX2Game_TogglePause	function
+# evidence: SX2Game_PausePressed, then toggle or Louie's pause handler (descriptive)
+0x00043FA0	SX2Game_CheckPause	function
+# evidence: CNP3MixMan::startProgram(0x5D) and five NP3 updates 33 ms apart (descriptive)
+0x00043FCE	SX2Game_FadeOutSound	function
+# evidence: mix manager 0x000D2FB5(0x5D) (descriptive)
+0x0004402C	SX2Game_FadeInSound	function
+# evidence: sets/clears the paused byte 0x002EEC95 with sound fades and gamepointers flag 0x2000 (descriptive)
+0x00044046	SX2Game_SetPaused	function
+# evidence: NP3 0x000CBD16/0x000CBD77 with SX2Game_PauseFrame/ResumeFrame (descriptive)
+0x000440C9	SX2Game_PauseWithSound	function
+# evidence: toggles 0x002F20D6 around SX2Game_HoldStreaming and NP3 0x000CBDE0/0x000CBDE5 (descriptive)
+0x000440FC	SX2Game_SuspendForMenu	function
+# evidence: pause handling while a NIM script (0x0030F780) runs (descriptive)
+0x00044154	SX2Game_UpdatePause	function
+# evidence: own RIMTRACE "SX2UNLOADLEVEL COMPLETE"
+0x000442BF	SX2UnloadLevel	function
+# evidence: own RIMTRACE "SX2GameMain():  Failed to update DiskMan!"
+0x00044A41	SX2GameMain	function
+# evidence: called by main (0x0015672D); SX2FirstTimeEngine on the first frame, SX2GameMain while state 2 (descriptive)
+0x00044EC5	SX2Game_Frame	function
+# evidence: recursion through the sector portals (level +0x9C) crossed by a segment; no side effects in this build (descriptive)
+0x00044F93	Vis_TraceSegment	function
+# evidence: sphere against the viewport's frustum planes or a sector's rectangle planes (Plane_Dist 0x00023EAD) (descriptive)
+0x00045180	Vis_SphereVisible	function
+# evidence: copies door object states between the two sides of a portal and pushes actors (0x000AC5DF) (descriptive)
+0x000452DB	Vis_LinkDoor	function
+# evidence: breadth-first portal walk with a static queue at 0x002F20E0, Viewport_ProjectPoint/Clip_Quad (descriptive)
+0x00045739	Vis_Walk	function
+# evidence: marks and queues sectors of the level outside the walk (descriptive)
+0x00045DB0	Vis_MarkSectors	function
+# evidence: follows player -> camera through portals (Plane_IntersectSegment), then Vis_Walk (descriptive)
+0x00045ECE	Vis_FindSector	function
+# evidence: own RIMTRACE "SG: LOAD GAME INITIALIZE: %d,%d,%d"
+0x00046152	SX2Game_LoadGameInitialize	function
+# evidence: 0x2570 bytes cleared by SaveGame_Init, written through Louie 0x00144831 by InitLevel (descriptive)
+0x002EFB60	g_saveGame	data
+# evidence: 25 entries {level, load point, CSX3Player +0xAC flag} read by SX2Game_ApplyLoadpointFlags (descriptive)
+0x002CE540	SX2Game_s_loadpointFlags	data
+# evidence: 61 entries {level, load point, keepsHealth, keepsWeapons, progress} (descriptive)
+0x002CE670	SX2Game_s_loadpointInfo	data
+# evidence: 68 entries {number, level, load point} read by SX2Game_CheckpointNumber (descriptive)
+0x002CEA40	SX2Game_s_checkpoints	data
+# evidence: queue of SX2Game's portal walk (Vis_Walk) (descriptive)
+0x002F20E0	g_visQueue_002F20E0	data

@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/Shaders/SG_Shader_Screen.cpp that are folded into one definition
+symbol	address	note
+?vf02@sgShader_Screen_NormalMap_Pass2@@UAEXXZ	0x00176463	slot 2 of sgShader_Screen_NormalMap_Pass2: the same code as sgShader_DepthMap::vf02 (jmp sgShader_Screen::vf02), kept once
+?vf02@sgShader_TechnicolorScreenCopy@@UAEXXZ	0x00176463	slot 2 of sgShader_TechnicolorScreenCopy: the same code as sgShader_DepthMap::vf02 (jmp sgShader_Screen::vf02), kept once

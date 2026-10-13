@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x0003B089		int,int,u8	Inventory::GetItem: the hand flag is read as a byte (cmp byte ptr [esp+0xc], 0)
+0x0003B1C0		int,int,u8	Inventory::setInventoryItemAtNextEmptySlot: useSpare is read as a byte (cmp byte ptr [ebp+0x10], 0)
+0x0003B4D0		int,int,u8,u8,u8	Inventory::RemoveItem: the three flags are read as bytes (cmp byte ptr [ebp+0x10/0x14/0x18])

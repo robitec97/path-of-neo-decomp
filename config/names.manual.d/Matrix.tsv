@@ -1,0 +1,88 @@
+# address<TAB>name<TAB>kind: src/unknown/Matrix.cpp (names descriptive; Mat4 = row-major 4x4 float matrix, rows 0-2 axes, row 3 translation)
+address	name	kind
+# evidence: copies 16 dwords from its argument and returns this; used on fresh locals before they are read (0x001105E4, 0x00112589)
+0x0011012B	Mat4::Mat4	function
+# evidence: stores 1 on the diagonal and 0 elsewhere
+0x00110192	Mat4::SetIdentity	function
+# evidence: copies 16 dwords, returns nothing (EAX not this); 0x00112589 ends with it on this; SX3Player's data copy uses it for its matrix member
+0x001101ED	Mat4::operator=	function
+# evidence: this[i][j] = sum_k a[i][k] * b[k][j] for (a, b) = stack arguments
+0x00110252	Mat4::SetProduct	function
+# evidence: copies this to a local and calls 0x00110252(local, arg) on this
+0x001105E4	Mat4::Multiply	function
+# evidence: this[i][j] = arg[j][i] (16 dword moves)
+0x00110609	Mat4::SetTranspose	function
+# evidence: copies this to a local and calls 0x00110609(local)
+0x0011066E	Mat4::Transpose	function
+# evidence: 3x3 part transposed, translation = 0 - (R t), column 3 = (0, 0, 0, 1)
+0x0011068E	Mat4::SetRigidInverse	function
+# evidence: copy of the argument, identity in this, 4 pivot steps (largest fabs of the column), row swaps, scaling by 1/pivot and elimination applied to both; returns 0 when the pivot is 0
+0x00110783	Mat4::SetInverse	function
+# evidence: copies this to a local and calls 0x00110783(local)
+0x00110941	Mat4::Invert	function
+# evidence: 3x3 part from (x, y, z, w) at the argument with 2x, 2y, 2z products (the standard quaternion matrix); only caller MatrixTransform::Update
+0x00110961	Mat4::SetRotation	function
+# evidence: m[12..14] = *arg, m[15] = 0
+0x00110A64	Mat4::SetTranslation	function
+# evidence: atan2-style 0x00027528(m[8], m[10]) * 0.31831 * 180 left in ST0 (the heading of row 2 in degrees)
+0x00110A90	Mat4::YawDegrees	function
+# evidence: returns (m[12], m[13], m[14]) through the hidden result pointer (callers read [eax])
+0x00110AB3	Mat4::GetTranslation	function
+# evidence: (axis | 0x20) - 'x' switch: rotation about x, y or z from the sine and cosine arguments, else nothing
+0x00110AD3	Mat4::SetAxisRotation	function
+# evidence: out = (in, 1) * this rows 0-3; separate code for in == out
+0x00110BEC	Mat4::TransformPoint	function
+# evidence: out = (in x, y, z, w) * this; separate code for in == out
+0x00110D22	Mat4::Transform	function
+# evidence: cdecl (a, b, out): out = a * b, same element order as 0x00110252
+0x00110F9A	Mat4_Multiply	function
+# evidence: cdecl (a, b, out): 3x3 parts only
+0x0011132E	Mat4_Multiply3x3	function
+# evidence: cdecl (in Vec4, out, m): row vector times matrix
+0x001114B7	Mat4_TransformVec4	function
+# evidence: cdecl (in, out, m): out = in * R + t
+0x001115A2	Mat4_TransformPoint	function
+# evidence: cdecl (in, out, m): out = R^T (in - t)
+0x0011163A	Mat4_InvTransformPoint	function
+# evidence: cdecl (in, out, m): out = in * R
+0x001116DA	Mat4_RotateVector	function
+# evidence: cdecl (in, out, m): out = R in (rows dotted with in)
+0x00111763	Mat4_InvRotateVector	function
+# evidence: cdecl (radians, out): sin/cos, rotation about x (m[6] = s, m[9] = 0 - s)
+0x001117EC	Mat4_RotationX	function
+# evidence: cdecl (radians, out): rotation about y (m[2] = -s, m[8] = s)
+0x0011187B	Mat4_RotationY	function
+# evidence: cdecl (radians, out): rotation about z (m[1] = s, m[4] = -s)
+0x00111909	Mat4_RotationZ	function
+# evidence: cdecl (out, x, y, z): sin/cos of three angles, three stack rotation matrices, 0x0011132E(ry, rz, tmp), 0x0011132E(rx, tmp, out)
+0x0011198B	Mat4_FromEuler	function
+# evidence: as 0x0011198B with the angles first multiplied by 2*pi/4096
+0x00111B6F	Mat4_FromEuler4096	function
+# evidence: thiscall (in, out): out = in * R; separate code for in == out
+0x00111D73	Mat4::RotateVector	function
+# evidence: thiscall (in, out): out = R in; separate code for in == out
+0x00111E88	Mat4::InvRotateVector	function
+# evidence: copies this to a local and calls 0x00110F9A(local, arg, this)
+0x0011209F	Mat4::Concatenate	function
+# evidence: (m[2], m[6], m[10]) normalized with 0x00023E46, returned by value
+0x001120C6	Mat4::NormalizedColumn2	function
+# evidence: columns 0-2 of the 3x3 part multiplied by x, y, z of the argument
+0x00112118	Mat4::ScaleColumns	function
+# evidence: columns 0-2 normalized (0x00023E46) and the 3x3 part scaled by 1 / their lengths
+0x001121A1	Mat4::NormalizeColumns	function
+# evidence: row 0 normalized, row 2 = unit(row 1 x row 0), row 1 = row 2 x row 0; SX3Player calls it on actor+0x40
+0x00112280	Mat4::Orthonormalize	function
+# evidence: 9 shorts * (1/4096) into the 3x3 part, dwords +0x14..+0x1C into row 3
+0x001123B0	Mat4::SetPacked	function
+# evidence: thiscall on the packed struct: 3x3 part * 4096 truncated to shorts, translation copied (inverse of 0x001123B0)
+0x00112487	Mat4Packed::Set	function
+# evidence: degrees * (1/180) * pi, sin/cos, then 0x00110AD3(axis, s, c)
+0x0011253F	Mat4::SetRotationDegrees	function
+# evidence: two diag(1, 1, -1, 1) matrices F; this = F * this * F via 0x001105E4 and 0x001101ED
+0x00112589	Mat4::MirrorZ	function
+# evidence: constructor (returns this) calling 0x0011253F(axis, degrees); 0x001126B2 constructs three with 'x', 'y', 'z'
+0x00112698	Mat4::Mat4	function
+# evidence: Mat4('x', x), Mat4('y', y), Mat4('z', z); this = Rx * (Ry * Rz) via 0x00110252
+0x001126B2	Mat4::SetEulerDegrees	function
+# evidence: built by the dynamic initializer 0x00219217 with the identity rows (0x001100F5); passed as a matrix by 0x000BC5D7 and others
+0x0030BF80	g_mat4Identity	data

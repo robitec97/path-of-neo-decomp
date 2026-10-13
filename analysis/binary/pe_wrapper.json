@@ -1,0 +1,173 @@
+{
+ "xbe_sha256": "7237512d0d2b8828d64b043a0ded9a056bae09f3595b46f1b3c68896ffc5a817",
+ "pe_sha256": "f66d843802a2951c236ab8e45fb70509f1449498c2115cfb5da6d5961848186d",
+ "pe_size": 4890016,
+ "image_base": "0x0000F000",
+ "entry": "0x0017E572",
+ "kernel_thunk_table": "0x0027E600",
+ "kernel_imports": 117,
+ "exports": 1742,
+ "file_offset_rule": "file_offset = va - image_base (low-alignment PE)",
+ "sections": [
+  {
+   "pe_name": "XBEHDR",
+   "original_name": "<xbe header>",
+   "va": "0x00010000",
+   "vsize": "0x1000",
+   "raw_size": "0x1000",
+   "kind": "data",
+   "writable": false,
+   "origin": "xbe-header"
+  },
+  {
+   "pe_name": ".text",
+   "original_name": ".text",
+   "va": "0x00011000",
+   "vsize": "0x20ACFC",
+   "raw_size": "0x20ACFC",
+   "kind": "code",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "D3D",
+   "original_name": "D3D",
+   "va": "0x0021BD00",
+   "vsize": "0x12944",
+   "raw_size": "0xF078",
+   "kind": "code",
+   "writable": true,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "XGRPH",
+   "original_name": "XGRPH",
+   "va": "0x0022E660",
+   "vsize": "0x291D0",
+   "raw_size": "0x28554",
+   "kind": "code",
+   "writable": true,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "DSOUND",
+   "original_name": "DSOUND",
+   "va": "0x00257840",
+   "vsize": "0x1C934",
+   "raw_size": "0x1C6C4",
+   "kind": "code",
+   "writable": true,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "PSFD_I",
+   "original_name": "PSFD_I",
+   "va": "0x00274180",
+   "vsize": "0x424",
+   "raw_size": "0x424",
+   "kind": "code",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "PSFD_B",
+   "original_name": "PSFD_B",
+   "va": "0x002745C0",
+   "vsize": "0x8C4",
+   "raw_size": "0x8C4",
+   "kind": "code",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "PSFD_P",
+   "original_name": "PSFD_P",
+   "va": "0x00274EA0",
+   "vsize": "0x640",
+   "raw_size": "0x640",
+   "kind": "code",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "PSFD00",
+   "original_name": "PSFD00",
+   "va": "0x002754E0",
+   "vsize": "0x1768",
+   "raw_size": "0x1768",
+   "kind": "code",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "XPP",
+   "original_name": "XPP",
+   "va": "0x00276C60",
+   "vsize": "0x79A0",
+   "raw_size": "0x79A0",
+   "kind": "code",
+   "writable": true,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": ".rdata",
+   "original_name": ".rdata",
+   "va": "0x0027E600",
+   "vsize": "0x4EA18",
+   "raw_size": "0x4EA08",
+   "kind": "data",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": ".data",
+   "original_name": ".data",
+   "va": "0x002CD020",
+   "vsize": "0x1D2DBC",
+   "raw_size": "0x1D528",
+   "kind": "data",
+   "writable": true,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "DOLBY",
+   "original_name": "DOLBY",
+   "va": "0x0049FDE0",
+   "vsize": "0x7180",
+   "raw_size": "0x716C",
+   "kind": "data",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "$$XTIMAG",
+   "original_name": "$$XTIMAGE",
+   "va": "0x004A6F60",
+   "vsize": "0x2800",
+   "raw_size": "0x2800",
+   "kind": "data",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": "$$XSIMAG",
+   "original_name": "$$XSIMAGE",
+   "va": "0x004A9760",
+   "vsize": "0x1000",
+   "raw_size": "0x1000",
+   "kind": "data",
+   "writable": false,
+   "origin": "xbe-section"
+  },
+  {
+   "pe_name": ".pewrap",
+   "original_name": "<synthetic imports/exports>",
+   "va": "0x004AA760",
+   "vsize": "0xE625",
+   "raw_size": "0xE625",
+   "kind": "data",
+   "writable": false,
+   "origin": "synthetic"
+  }
+ ]
+}

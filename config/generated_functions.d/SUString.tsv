@@ -1,0 +1,3 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00117479	??1SUString@@QAE@XZ	conv=thiscall ret=void	out-of-line ~SUString (operator delete(m_str)); inline in 0x0011772B, called out of line from other files and unwind handlers

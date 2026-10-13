@@ -1,0 +1,26 @@
+# Names of src/unknown/gameRimExeGroup.cpp (CGameRimExeGroup, the RIM GROUP commands); names are descriptive unless noted. Handlers: registered by CGameRimExeGroup::RegisterFunctions (0x00128034) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("GROUP"), stores the CGameRimExeGroup vftable (RTTI 0x002A59A4), sets +4 = 0xB; new'd as "RimExeGroup" by SX2Game_CreateRimExecutors (GamePointers +0x41C)
+0x00127CC8	CGameRimExeGroup::CGameRimExeGroup	function
+# evidence: 0x01: hide the group (flag 2). When it was visible, the render info of its first object is marked (bit 3); the objects' own flags are not touched.
+0x00127CE6	RimGroup_Hide	function
+# evidence: 0x02: show the group again (clears flag 2; marks its first object's render info when it was hidden).
+0x00127D48	RimGroup_Unhide	function
+# evidence: 0x04: whether the group is visible (int result; false and 0 without a group).
+0x00127DAA	RimGroup_IsVisible	function
+# evidence: 0x03: whether the group is hidden.
+0x00127DD0	RimGroup_IsHidden	function
+# evidence: 0x05: the group's user value (type 1). Without a group the result is 0 and the script instance is named in the log.
+0x00127DF4	RimGroup_GetUserValue	function
+# evidence: 0x06: set the group's user value to params[1].
+0x00127E33	RimGroup_SetUserValue	function
+# evidence: 0x07: collision of every object of the group on (params[1] != 0: flag 0x1000 cleared) or off; objects that change get render info bit 4.
+0x00127E92	RimGroup_Collision	function
+# evidence: 0x08: make the group the actor params[0]'s group (actor +0x4D4).
+0x00127F39	RimGroup_SetActorGroup	function
+# evidence: 0x09: resume (params[1] != 0) or pause the group's scripts. Pausing sets "stopped" (0x10) and "paused" (+0x12 bit 1) of each running script, as RIMPAUSE does; resuming clears them (and 0x04) and hands the script to the RIM runner again.
+0x00127F7C	RimGroup_SetScriptsRunning	function
+# evidence: 0x0A: group flag 1 on (params[0] != 0) or off.
+0x0012800F	RimGroup_SetFlag1	function
+# evidence: vftable slot 5 of CGameRimExeGroup (RTTI 0x002A59A4): 10 virtual SetFunction calls
+0x00128034	CGameRimExeGroup::RegisterFunctions	function

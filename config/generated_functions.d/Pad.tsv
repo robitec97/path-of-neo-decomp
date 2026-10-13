@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/unknown/Pad.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0003A58F	??_GCRIMovie@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CRIMovie vftable (0x00282928): calls ~CRIMovie (0x0003A584), then operator delete when flag & 1

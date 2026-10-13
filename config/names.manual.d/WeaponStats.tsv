@@ -1,0 +1,59 @@
+address	name	kind
+# evidence: returns type == 0x4A; 0x4A is the only weapon whose class equals the no-weapon class 0x25 without a projectile (Weapon_SetupStats) (descriptive)
+0x0004968E	Weapon_IsType4A	function
+# evidence: true for 0xA8-0xAB and 0x109 (descriptive)
+0x00049697	Weapon_IsTypeA8	function
+# evidence: true for 0xAE-0xAF and 0x117 (descriptive)
+0x000496B6	Weapon_IsTypeAE	function
+# evidence: true for 8, 0xF, 0x10, 0xB1 = the projectiles of the Weapon_IsThrowable weapons and the four grenade stats records of Grenade_StatsIndex (hypothesis: grenades)
+0x000496D5	Weapon_IsGrenade	function
+# evidence: true exactly for the projectile types Weapon_SetupStats gives the Weapon_IsPistol weapons (hypothesis: pistol bullets)
+0x000496F5	Weapon_IsPistolBullet	function
+# evidence: true for the projectiles of the Weapon_IsGun(type, FALSE) weapons, with its flag also for Weapon_IsPistolBullet; such projectiles get a RibbonFX in Weapon_Fire (hypothesis: bullets)
+0x00049764	Weapon_IsBullet	function
+# evidence: true for weapon types whose class in Weapon_SetupStats is mostly 4, the class of the "STATS DEFAULT TO PISTOL" default (hypothesis: pistols)
+0x0004980A	Weapon_IsPistol	function
+# evidence: true for the weapons that fire Weapon_IsBullet projectiles, with its flag also for Weapon_IsPistol (hypothesis: guns)
+0x00049856	Weapon_IsGun	function
+# evidence: true for the weapon types that have no projectile and no grenade stats record in Weapon_SetupStats (hypothesis: melee weapons)
+0x00049901	Weapon_IsMelee	function
+# evidence: true for 0xB, 0x21, 0x22, 0xB0, whose projectiles are the Weapon_IsGrenade types (hypothesis: thrown weapons)
+0x0004994A	Weapon_IsThrowable	function
+# evidence: Weapon_IsMelee || Weapon_IsThrowable || Weapon_IsGun(type, TRUE)
+0x0004996A	Weapon_IsWeapon	function
+# evidence: actor+0x420 non-NULL and Weapon_IsGun of its type
+0x0004999B	Actor_HasGun	function
+# evidence: grenade type 8/0x10/0xF/0xB1 -> record 0/1/2/3 of the GrenadeStats6.bin table (0x90-byte records); used with 0x002EB710 by its callers
+0x000499C4	Grenade_StatsIndex	function
+# evidence: grenade type 8/0x10/0xF/0xB1 -> record 10/11/12/13 of the WeaponStats16.bin table (0xF4-byte records); used with 0x002EB714 by its callers
+0x000499EB	Grenade_WeaponStatsIndex	function
+# evidence: index 0/1/2/other -> grenade type 8/0xF/0x10/0xB1; Weapon_Fire turns the brain's +0x328 into the type to throw
+0x00049A16	Grenade_TypeFromIndex	function
+# evidence: GrenadeStats6.bin record (Grenade_StatsIndex) field +0x14 times 100 on the x87 stack (descriptive)
+0x00049A37	Grenade_GetStat14	function
+# evidence: field +0x14 of grenade record 0/2/1 for index 0/1/2 times 100, else 0 (descriptive)
+0x00049A5A	Grenade_GetStat14ByIndex	function
+# evidence: guns: (int) float +0x3C0; others: weaponFX +0x9C (decremented per shot by Weapon_Fire) + +0x9E (hypothesis: ammo)
+0x00049A99	Weapon_GetAmmo	function
+# evidence: called by Actor_EquipFromInventory before 0x000B4F02/0x000B59FB take the item; tests categories, the player, AI +0x864->+0x75 and both weapons' stats +0xD4 (hypothesis)
+0x00049AD3	Actor_CanEquip	function
+# evidence: |player position (+0xCC) - (player+0x3E0)->+0xC| through 0x00011030, 0 without player or target (descriptive)
+0x00049B7E	Player_TargetDistance	function
+# evidence: passes grenades, bullets and other projectiles to three methods of gamepointers+0x1BC (0x001075F7/0x00108143/0x00106A5B) with their stats (hypothesis)
+0x00049BDA	Projectile_Register	function
+# evidence: with a free hand picks one of the first three inventory items (0x0003B089) of the wanted type and hands it to 0x000B4F02/0x000B59FB (hypothesis)
+0x00049CFC	Actor_EquipFromInventory	function
+# evidence: actor+0x420's category == 0x13 (descriptive)
+0x00049E0D	Actor_HasCategory13Weapon	function
+# evidence: switch on the weapon type: class, projectile type (out-params) or the WeaponStats16.bin/GrenadeStats6.bin records into weaponFX +0x128/+0x12C; own RIMTRACE "WEAPON NOT FOUND! STATS DEFAULT TO PISTOL!!"
+0x00049EA1	Weapon_SetupStats	function
+# evidence: clamps the float to [-1, 1] and calls CRT acos (0x001FA764); same body as 0x00023F1D
+0x0004AE43	Acos_0004AE43	function
+# evidence: spawns the projectile type of Weapon_SetupStats (or a brain's grenade) with a "bulletFX" (0x74) and "RibbonFX" (0xE14) block, decrements weaponFX +0x9C and drops the emptied weapon (hypothesis: firing)
+0x0004AE80	Weapon_Fire	function
+# evidence: CRT acos body (fpatan of sqrt((1+x)(1-x)), x) after __fload_withFB
+0x001FA764	acos	function
+# evidence: 0x0003FD5F stores the result of loading "common\misc\GrenadeStats6.bin" here; indexed in 0x90-byte records
+0x002EB710	g_grenadeStats	data
+# evidence: 0x0003FD5F stores the result of loading "common\misc\WeaponStats16.bin" here; indexed in 0xF4-byte records
+0x002EB714	g_weaponStats	data

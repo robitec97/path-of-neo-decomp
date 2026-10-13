@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for Overlays.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x000F79BD	0x000F79BD-0x000F7A33	CReticleOverlay::UpdateCurveVisibility: only reached by the tail jump of 0x000F7A34 (jmp 0xf79bd), so Ghidra merged it into that function; ends with ret at 0x000F7A33
+0x000F7A34	0x000F7A34-0x000F7A51	CReticleOverlay::UpdateReticleType: GetReticleType, compare, tail jump to 0x000F79BD; Ghidra gave it the body 0x000F79BD-0x000F7A51

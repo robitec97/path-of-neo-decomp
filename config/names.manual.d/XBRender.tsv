@@ -1,0 +1,32 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/Matrix/xbox/Code/Graphics/XBRender.cpp
+address	name	kind
+# evidence: platform slot 0x2EF3AC set by 0x00177EEF: tail-calls [0x002EF554] when non-NULL (descriptive name)
+0x00177D71	XBRender_CallPlatform554	function
+# evidence: platform slot 0x2EF3B0 set by 0x00177EEF: tail-calls [0x002EF558] when non-NULL (descriptive name)
+0x00177D7D	XBRender_CallPlatform558	function
+# evidence: platform slot 0x2EF3BC: device slot 6 (z write) with 1, slot 4 with 0.0 (descriptive name)
+0x00177D89	XBRender_ResetDepthState	function
+# evidence: (rdtsc 0x00155A94 - [+0x18] - [+0x10]) * 1/733 MHz (double 0x002D8970), returned in ST0; called on 0x00374E48 (descriptive name)
+0x00177DA8	XBTimer::GetSeconds	function
+# evidence: platform slots 0x2EFB14/0x2EFB18: 0x00374E48's seconds * 60.0 (descriptive name)
+0x00177DD3	XBRender_GetFrameTime	function
+# evidence: platform slot 0x2EF298: tail-calls slot 3 of the display 0x00374E28 (descriptive name)
+0x00177DE4	XBRender_DisplaySlot3	function
+# evidence: platform slot 0x2EF28C: passes its five floats to [0x002EF434] (descriptive name)
+0x00177DEF	XBRender_Forward434	function
+# evidence: platform slot 0x2EF294: passes (int, four floats) to [0x002EF43C] (descriptive name)
+0x00177E22	XBRender_Forward43C	function
+# evidence: platform slot 0x2EFB28: GetLocalTime (0x0017C77C) hour, minute, second as floats (descriptive name)
+0x00177E51	XBRender_GetTimeOfDay	function
+# evidence: viewport (device slot 48) right - left / bottom - top truncated to 0x002EF24C/0x002EF250, 32 to 0x002EF254 (descriptive name)
+0x00177E8B	XBRender_UpdateScreenSize	function
+# evidence: platform slot 0x2EF3D8: unless byte 0x002EEC80, 0x00177E8B then slot 1 of the display 0x00374E28 (descriptive name)
+0x00177ED5	XBRender_Present	function
+# evidence: __FILE__ "Z:\M3\Code\Matrix\xbox\Code\Graphics\XBRender.cpp" (new mgDisplayGame, line 0x1B5); initialises the critical section 0x00374E08, calls [0x002EF424](arg) and fills 48 platform slots; called from main (0x0015672D) (descriptive name)
+0x00177EEF	XBRender_Init	function
+# evidence: RtlInitializeCriticalSection by 0x00177EEF (descriptive name)
+0x00374E08	g_xbRenderLock	data
+# evidence: the mgDisplayGame created by 0x00177EEF; slots 1/3 called by 0x00177ED5/0x00177DE4 (descriptive name)
+0x00374E28	g_xbDisplay	data
+# evidence: timer object read by 0x00177DD3, initialised by the dynamic initialiser 0x0021A473 (descriptive name)
+0x00374E48	g_xbFrameTimer	data

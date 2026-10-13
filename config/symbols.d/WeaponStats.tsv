@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/unknown/WeaponStats.cpp that PON_REF cannot name
+symbol	address	note
+_acos	0x001FA764	CRT acos: __fload_withFB, then fld1/fadd/fld1/fsub/fmulp/fsqrt/fpatan = atan2(sqrt((1+x)(1-x)), x); Acos_0004AE43 calls it

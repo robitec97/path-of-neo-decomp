@@ -1,0 +1,5 @@
+# Compiler-generated functions and inline copies of src/Matrix/Shared/havok/SX2BroadPhaseBorder.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x000FAFBB	??1hkWorldDeletionListener@@UAE@XZ	conv=thiscall ret=void	out-of-line ~hkWorldDeletionListener (vptr = 0x0029EBE8): the unwinding of SX2BroadPhaseBorder's constructor calls it; its own deleting destructor inlines it
+0x000FAFC2	??_GhkWorldDeletionListener@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the hkWorldDeletionListener vftable (0x0029EBE8): vptr, then the global operator delete (0x0004697B) when flag & 1
+0x000FB6BA	??_GSX2BroadPhaseBorder@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x14|0x18}	slot 0 of the SX2BroadPhaseBorder vftable (0x0029ED70): ~SX2BroadPhaseBorder (0x000FB6E2), then the class operator delete (memory class 0x0B, size from +4)

@@ -1,0 +1,12 @@
+# Names of src/NoisePilot3/unknown/Sleeper.cpp (CSleeper, CSingleton<CSleeper>). Class names from RTTI; sleep descriptive.
+address	name	kind
+# evidence: stores the CSingleton<CSleeper> vftable (RTTI 0x0029B93C)
+0x000F03BA	CSingleton<CSleeper>::CSingleton	function
+# evidence: slot 0 of the CSingleton<CSleeper> vftable
+0x000F03CC	CSingleton<CSleeper>::`scalar deleting destructor'	function
+# evidence: CSingleton<CSleeper> ctor, then the CSleeper vftable (RTTI 0x0029B944)
+0x000F03E8	CSleeper::CSleeper	function
+# evidence: stores the CSingleton<CSleeper> vftable, ~CHeapBase
+0x000F03FA	CSingleton<CSleeper>::~CSingleton	function
+# evidence: Sleep(max(us / 1000, 1)) unless 0; callers pass 16666 (one frame) (descriptive)
+0x000F0405	CSleeper::sleep	function

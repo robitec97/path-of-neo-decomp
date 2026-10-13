@@ -1,0 +1,24 @@
+# Names of src/unknown/WadFile.cpp (the batch file "wad1.dfu": directory, slots, block loading).
+address	name	kind
+# evidence: zalloc of the zlib stream (allocation name "Wadfile")
+0x000F5A23	Wad_ZAlloc	function
+# evidence: zfree of the zlib stream (g_pfnFree)
+0x000F5A3B	Wad_ZFree	function
+# evidence: inflateInit_(.., "1.1.4", 0x38) / inflate / inflateEnd: zlib uncompress of a WAD block
+0x000F5A47	Wad_Inflate	function
+# evidence: messages "InitWadFile():  ..." (allocations "WADHeader", "WADDirectory")
+0x000F5AAD	InitWadFile	function
+# evidence: message "WadLoadBlock():  Failed to read data from %s!" (allocation name "SorenWad")
+0x000F5BE9	Wad_LoadBlock	function
+# evidence: 16 slots of 16 bytes {entry, position, -, compressed}: opened by 0x000F59C4, cleared by InitWadFile
+0x0030B760	g_wadSlots	data
+# evidence: "WADHeader" / "WADDirectory" allocation of InitWadFile; searched by 0x000C9B2E
+0x0030B860	g_wadDirectory	data
+# evidence: full path of wad1.dfu (0x00156F9D), read by requestRead
+0x0030B868	g_wadPath	data
+# evidence: bytes read from the WAD (directory size, += each block)
+0x0030B8A8	g_wadBytesRead	data
+# evidence: File_GetSize of the WAD (InitWadFile); 0x000F596D switches to the second file past it
+0x0030B8AC	g_wadFileSize	data
+# evidence: directory size rounded up to 2 KB (InitWadFile), added to entry offsets
+0x0030B8F4	g_wadDataStart	data

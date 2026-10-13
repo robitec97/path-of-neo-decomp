@@ -1,0 +1,4 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00171A88	??_GsgPixelShaderOverride@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0032C568:0x4D000000 poke=0x003282D8:0x4D000100 poke=0x4D000100:0x002AD89C	slot 0 of the sgPixelShaderOverride vftable (0x002AEAC0): calls ~sgPixelShaderOverride (0x001719AE), deletes when flag & 1
+0x00172987	??_GsgShaderManager@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgShaderManager vftable (0x002AEB84): calls ~sgShaderManager (0x0017282E), deletes when flag & 1

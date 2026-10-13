@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00109657		int,bool,int	RimBgWorld::ActivatePhysics(obj, on, active) (thiscall): 0x00121F33 pushes setne al / eax (upper bits are a pointer's)
+0x000BB380		int,int,int,bool	RimBgPart::Attach(obj, actor, 1, flag) (thiscall): 0x00122718 pushes setne al / eax (upper bits are a pointer's)
+0x00112D8F	double		Vec3_SignedAngleDegrees: returns ST0 unrounded (VectorMath.cpp declares it x87); 0x00122BB3 negates it with fchs before fstp dword

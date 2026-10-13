@@ -1,0 +1,5 @@
+# Corrections to what the harness assumes about callees of src/unknown/RpgInterface.cpp (see config/callee_types.tsv)
+address	ret	args	evidence
+0x0003AF61	double		Pad axis (thiscall, ret 8): returns 0x0003A92E's x87 value (negated) in ST0; Update() rounds it with fstp dword
+0x0012BF73	bool		RIM runner: start a script; returns al (mov al, 1 / tested with test al, al)
+0x0003E51E	bool	int	Rpg_IsSpecialFlag: returns 0/1 in eax; callers test al

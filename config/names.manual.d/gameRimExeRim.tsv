@@ -1,0 +1,42 @@
+# Names of src/unknown/gameRimExeRim.cpp (CGameRimExeRim, the RIM RIM commands); names are descriptive unless noted. Handlers: registered by CGameRimExeRim::RegisterFunctions (0x00129361) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("RIM"), stores the CGameRimExeRim vftable (RTTI 0x002A5C78), sets +4 = 0x12; new'd as "RimExeRim" by SX2Game_CreateRimExecutors (GamePointers +0x430)
+0x001286C5	CGameRimExeRim::CGameRimExeRim	function
+# evidence: 0x01: "RIMFRAME": the script's current frame (type 1; -1 and false without a running script). Original bug: the log passes the result's integer bits as a float (promoted to double) for %d.
+0x001286E3	RimRim_Frame	function
+# evidence: 0x02: "RIMSTART": (re)start the script (params[0] == 0: the command's own object; else the script with that handle, searched in the current script's group, else in the zones). Clears "stopped" and 0x04 and hands it to the RIM runner. A script found in the group is started without testing the runner.
+0x00128735	RimRim_Start	function
+# evidence: 0x04: "RIMSTOP": stop the script (params[0] == 0: the command's own object; else the loaded script with that handle in the zones). A running script with flag 0x200 stops itself instead.
+0x00128848	RimRim_Stop	function
+# evidence: 0x0C: whether the script's position is inside the sphere of trigger params[0] (int result; 0 without a running script or trigger; the handler returns true either way). The test includes points exactly on the sphere and the (0.1, 0.1, 0.2) summation-order edge.
+0x00128905	RimRim_InTrigger	function
+# evidence: 0x03: "RIMTOUCHING": whether an actor of kind params[0] (1: any; else the class's character type, its low byte unless params[0] has bits in both its low byte and bits 16-23) touches the script params[1] (searched in the current script's group, then in the actor's zone). Original quirk: an actor in the script's trigger ends the search only while the RIM log is on, so later actors overwrite the result otherwise. The test pins record A and actor 0 near the reach edge so that the summation order matters.
+0x00128990	RimRim_Touching	function
+# evidence: 0x05: the level script's answer to (params[0], params[1], params[2]) (int result, 0 without a running script or callback; hypothesis: a query of the level's script code).
+0x00128B97	RimRim_LevelQuery	function
+# evidence: 0x06: "ACTORTOUCHINGRIM": whether the actor params[0] touches the script params[1].
+0x00128BE5	RimRim_ActorTouching	function
+# evidence: 0x07: "PLAYERTOUCHINGRIM": whether the player touches the script whose handle is the script instance's (+0x1C).
+0x00128D41	RimRim_PlayerTouching	function
+# evidence: 0x08: "RIMSKIPNEXTWAIT": the script skips its next wait (flag 0x08 set, 0x02 cleared). The running script is not tested.
+0x00128E99	RimRim_SkipNextWait	function
+# evidence: 0x09: "RIMGETOWNERVALUE": the owner value of the script params[0]: its group's user value, or its zone's value (type 1).
+0x00128ED2	RimRim_GetOwnerValue	function
+# evidence: 0x0A: "RIMSETOWNERVALUE": set the owner value of the script params[0] to params[1].
+0x00128F2F	RimRim_SetOwnerValue	function
+# evidence: 0x0B: "ACTORGROUPTOUCHINGRIM": whether an actor of the script instance's children (a group of actors) touches the script params[0].
+0x00128F84	RimRim_ActorGroupTouching	function
+# evidence: helper called by command 0x0D (0x001291EA) without a camera actor: for each record of the run-time object 0x0030F7B4 (count 0x0030F7B8, 0x7C-byte records 0x0030F7BC) with id == handle and a CRim, clears flags 0x10/0x04 and calls the runner start 0x0012BF73, logging "WARNING, didn't add %s, already active?"
+0x00129137	Rim_StartGlobalScripts	function
+# evidence: helper called by command 0x0F (0x00129272): the first record of the run-time object 0x0030F7B4 with id == handle whose CRim the runner reports active (vftable slot 8, 0x0012BFF3) gets CRim flag 0x10; returns true either way
+0x00129198	Rim_StopGlobalScript	function
+# evidence: 0x0D: start the script params[0] for the camera actor (an actor script), or the global scripts with that handle when there is no camera actor slot.
+0x001291EA	RimRim_StartActorRim	function
+# evidence: 0x0E: "IsRIMActive": whether the script params[0] is in the runner's active list (int result).
+0x00129218	RimRim_IsActive	function
+# evidence: 0x0F: stop the camera actor's script params[0], else the global script with that handle.
+0x00129272	RimRim_StopActorRim	function
+# evidence: 0x11: "RIMPAUSE": stop and pause the script (params[0] == 0: the command's own object; else the loaded script with that handle in the zones).
+0x001292A9	RimRim_Pause	function
+# evidence: vftable slot 5 of CGameRimExeRim (RTTI 0x002A5C78): 16 virtual SetFunction calls
+0x00129361	CGameRimExeRim::RegisterFunctions	function

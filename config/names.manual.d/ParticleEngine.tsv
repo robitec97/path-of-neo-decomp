@@ -1,0 +1,30 @@
+# Names of src/SoGlo/ParticleEngine/ParticleEngine.cpp (SoGlo particle engine: effect WADs and texture library); names are descriptive (file name a hypothesis).
+address	name	kind
+# evidence: copies the counts of the particle WAD (0x0030F7D8), space warp WAD (0x0030F7DC) and texture library (+0x74 of 0x0030F7E0) into 0x0030F7E4/E8/EC; called after loading
+0x0012CE67	Pfx_UpdateCounts	function
+# evidence: "SPACEWARP %d NOT IN WAD\n": record of the space warp WAD by index (offset table, -1 = missing)
+0x0012CEAD	Pfx_FindSpaceWarp	function
+# evidence: "PARTICLE %d NOT IN WAD\n", "PARTICLE VERSION ERROR %s\n": particle definition by index (version 7), links the child definition recursively
+0x0012CEFC	Pfx_FindParticle	function
+# evidence: frees both WADs through the platform free callback and deletes the texture library (vftable slot 0 with 1) after the platform hook 0x002EF3A4
+0x0012CF9E	Pfx_FreeWads	function
+# evidence: "common\effects\%s.wad", "common\effects\%s_SW.wad", "particles\%s_TEX.mlb", "loading %s\n"; installed as the platform's PFX WADS hook (0x002EF3DC, XBRender.cpp); streamed loading stage at 0x0030F7F0
+0x0012D015	Pfx_LoadWads	function
+# evidence: "ERROR: Texture (%d) does not exist in WAD\n"; returns 1 / 2 / 0 from the texture's flags 2 / 4
+0x0012D2B7	Pfx_GetTextureType	function
+# evidence: "particleEngineGetMaterialCRC: Particle (%s) Material (%s) Material CRC (0x%x)\n" (the function's own name, so particleEngineGetMaterialCRC is the original name)
+0x0012D3C4	particleEngineGetMaterialCRC	function
+# evidence: loaded by Pfx_LoadWads from common\effects\<name>.wad; count at +0
+0x0030F7D8	g_pfxWad	data
+# evidence: loaded by Pfx_LoadWads from common\effects\<name>_SW.wad
+0x0030F7DC	g_pfxSpaceWarpWad	data
+# evidence: material library loaded by 0x000A96BA from particles\<name>_TEX.mlb
+0x0030F7E0	g_pfxTextures	data
+# evidence: Pfx_UpdateCounts: particle WAD count
+0x0030F7E4	g_pfxNumParticles	data
+# evidence: Pfx_UpdateCounts: space warp WAD count
+0x0030F7E8	g_pfxNumSpaceWarps	data
+# evidence: Pfx_UpdateCounts: texture library count (+0x74)
+0x0030F7EC	g_pfxNumTextures	data
+# evidence: Pfx_LoadWads streamed loading: 1 = particle WAD next, 2 = space warp WAD, 3 = texture library, 0 = idle
+0x0030F7F0	g_pfxLoadStage	data

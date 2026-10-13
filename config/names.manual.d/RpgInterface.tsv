@@ -1,0 +1,59 @@
+address	name	kind
+# evidence: sets bit 0x80 of the page's two display objects' +0x50 and marks their sector (descriptive)
+0x0003E4DF	RpgPage::Hide	function
+# evidence: returns flag >= 0x24 && flag <= 0x29 (descriptive)
+0x0003E51E	Rpg_IsSpecialFlag	function
+# evidence: writes a frame number into an object's animation state and restarts it with 0x000C66DE (descriptive)
+0x0003E533	Rpg_SetObjectFrame	function
+# evidence: keeps the previous camera path, blends the RIM camera (blender camera 11) to the new one over +0x18 frames (descriptive)
+0x0003E580	RpgInterface::SetCamera	function
+# evidence: own message "WARNING, didn't add %s, already active?" after starting a RIM script of the first sector (descriptive)
+0x0003E5C2	RpgInterface::StartScript	function
+# evidence: position of a node in an SU_LinkList (-1 if absent) (descriptive)
+0x0003E641	SU_LinkList<RpgItem>::IndexOf	function
+# evidence: clears the item list at +0x24 (twice); called through the page node's destructor 0x0003EAB9 (descriptive)
+0x0003E658	RpgPage::~RpgPage	function
+# evidence: matches the page's camera handle and object ids against the level, aims the items, finds their objects (descriptive)
+0x0003E66B	RpgPage::Resolve	function
+# evidence: item object state 3/2/1 from CSX3Player::IsFlag98Set/IsFlagC0Set, or 0x002EEC10 (descriptive)
+0x0003E7F9	RpgPage::UpdateItemStates	function
+# evidence: clears bit 0x80 of the display objects, optionally RpgInterface::SetCamera on 0x002EEC14 (descriptive)
+0x0003E866	RpgPage::Show	function
+# evidence: Resolve() on every page with the level and its first sector (descriptive)
+0x0003E8C0	RpgInterface::ResolvePages	function
+# evidence: Louie HUD items 0x83 (item text) and 0x5D (points) through 0x00144F22 (descriptive)
+0x0003E90B	RpgInterface::UpdateHud	function
+# evidence: current page node +0x28 (+8) (descriptive)
+0x0003EAA4	RpgInterface::GetCurrentItem	function
+# evidence: `add ecx, 8; jmp 0x0003E658` (node destructor); called by the page list's Clear 0x0003EC46
+0x0003EAB9	SULinkNode<RpgPage>::~SULinkNode	function
+# evidence: clears the 0x34-byte page (list at +0x24); called by the page node allocation 0x0003EC76
+0x0003EAC1	RpgPage::RpgPage	function
+# evidence: SU_LinkList node allocation (new(0x30, "z:/m3/code/SU/SU_LinkList.h", 0x14D))
+0x0003EAEC	SU_LinkList<RpgItem>::NewNode	function
+# evidence: shows/hides pages and blends the camera between them, refreshes item states (descriptive)
+0x0003EB17	RpgInterface::UpdatePage	function
+# evidence: appends a node from 0x0003EAEC, returns its element (descriptive)
+0x0003EC1E	SU_LinkList<RpgItem>::AddTail	function
+# evidence: deletes every node through 0x0003EAB9 + operator delete, clears head/tail/count (descriptive)
+0x0003EC46	SU_LinkList<RpgPage>::Clear	function
+# evidence: SU_LinkList node allocation (new(0x3C, "z:/m3/code/SU/SU_LinkList.h", 0x14D)) constructing the page
+0x0003EC76	SU_LinkList<RpgPage>::NewNode	function
+# evidence: AddTail("rpginterface") on the page's item list and fills the item (descriptive)
+0x0003ECB5	RpgPage::AddItem	function
+# evidence: called by SX2GameMain when 0x002EEC18 and 0x002EEC19 are set and by RIM handler 0x0012642F; frees the pages, clears gamepointers flag 0x1000 (descriptive)
+0x0003ECF4	RpgInterface::Close	function
+# evidence: called by SX2GameMain every frame while 0x002EEC18 is set (descriptive)
+0x0003ED1A	RpgInterface::Update	function
+# evidence: appends a node from 0x0003EC76, returns its element (descriptive)
+0x0003F495	SU_LinkList<RpgPage>::AddTail	function
+# evidence: `add ecx, 0x24; jmp 0x0003EC46`; atexit destructor of 0x002EEC14 (0x0021AFCE)
+0x0003F4BD	RpgInterface::~RpgInterface	function
+# evidence: constructor of 0x002EEC14 (dynamic initializer 0x00218DE8)
+0x0003F4C5	RpgInterface::RpgInterface	function
+# evidence: builds the four "rpginterface" pages; called by RIM handler 0x0012642F (descriptive)
+0x0003F504	RpgInterface::Open	function
+# evidence: only read by RpgPage::UpdateItemStates: overrides every item object's state when non-zero (descriptive)
+0x002EEC10	g_rpgItemState	data
+# evidence: the object 0x00218DE8 constructs with 0x0003F4C5 (debug list name "rpginterface")
+0x002EEC14	g_rpgInterface	data

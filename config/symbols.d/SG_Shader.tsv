@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/Shaders/SG_Shader.cpp that PON_REF cannot name (constructors)
+symbol	address	note
+??0DkString@@QAE@XZ	0x0001B5A6	std::string::basic_string() (empty: capacity 15, _Eos(0)); out-of-line instance of an earlier file, called by the shader record constructor 0x00171C26
+??0ShaderMapNode@@QAE@PAU0@00ABUShaderMapValue@@D@Z	0x001166D1	map node constructor (left, parent, right, value, colour); instance shared with SU_DataSet.cpp's map (identical code), called by _Buynode 0x001722E0

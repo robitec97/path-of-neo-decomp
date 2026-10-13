@@ -1,0 +1,46 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader_Screen.cpp
+address	name	kind
+# evidence: stores an 8-byte (x, y) pair at 0x002E2400 + 8*i (read as the four tap offsets by sgShader_Filter's slot 2, 0x001765D2) and sets 0x002E22FC = 1; called from 0x0016A0FE (descriptive name)
+0x001761C8	sgShader_Filter_SetOffset	function
+# evidence: stores a float at 0x002E2350 + 4*i (the four tap weights of 0x001765D2) and sets 0x002E22FC = 1 (descriptive name)
+0x001761EC	sgShader_Filter_SetWeight	function
+# evidence: stores a float at 0x002E2380, the w of sgShader_ScreenColorSaturation's pixel constant (descriptive name)
+0x0017620A	sgShader_ScreenColorSaturation_SetSaturation	function
+# evidence: copies 4 floats to 0x00367D50, read by sgShader_Screen_SXColorControl's slot 2 (descriptive name)
+0x00176219	sgShader_Screen_SXColorControl_SetColourA	function
+# evidence: copies 4 floats to 0x00367D60, read by sgShader_Screen_SXColorControl's slot 2 (descriptive name)
+0x00176251	sgShader_Screen_SXColorControl_SetColourB	function
+# evidence: calls sgShader::sgShader (0x00171943), stores the sgShader_Screen vftable 0x002AF478 (RTTI)
+0x00176289	sgShader_Screen::sgShader_Screen	function
+# evidence: slot 2 of the sgShader_Screen vftable 0x002AF478 (RTTI); called first by every derived slot 2 (descriptive name: Apply)
+0x0017629B	sgShader_Screen::Apply	function
+# evidence: calls 0x00176289, stores the sgShader_NeovisionScreenCopy vftable 0x002AF488 (RTTI)
+0x00176325	sgShader_NeovisionScreenCopy::sgShader_NeovisionScreenCopy	function
+# evidence: eh vector constructor iterator over 4 x 16 bytes with the empty constructor 0x000FA33B; used for the two 4-register constant blocks of 0x001765D2 (descriptive name)
+0x00176337	sgShaderConstants4::sgShaderConstants4	function
+# evidence: slot 2 of the sgShader_ScreenColorConvert vftable (RTTI)
+0x0017634D	sgShader_ScreenColorConvert::Apply	function
+# evidence: slot 2 of the sgShader_ScreenColorSaturation vftable (RTTI)
+0x0017636A	sgShader_ScreenColorSaturation::Apply	function
+# evidence: slot 2 of the sgShader_Screen_DOF vftable (RTTI)
+0x001763C1	sgShader_Screen_DOF::Apply	function
+# evidence: slot 2 of the sgShader_DepthMap, sgShader_Screen_NormalMap_Pass2 and sgShader_TechnicolorScreenCopy vftables (RTTI): jmp 0x0017629B
+0x00176463	sgShader_DepthMap::Apply	function
+# evidence: calls 0x00176289, stores the sgShader_TechnicolorScreenCopy vftable 0x002AF498 (RTTI)
+0x00176468	sgShader_TechnicolorScreenCopy::sgShader_TechnicolorScreenCopy	function
+# evidence: slot 2 of the sgShader_Screen_SXColorControl vftable (RTTI)
+0x0017647A	sgShader_Screen_SXColorControl::Apply	function
+# evidence: slot 2 of the sgShader_Filter vftable (RTTI)
+0x001765D2	sgShader_Filter::Apply	function
+# evidence: passed by sgRegisterShaders (0x00175846) as the group of every screen shader; set to 1 by 0x001761C8/0x001761EC (descriptive name)
+0x002E22FC	g_sgScreenShaderGroup	data
+# evidence: registered id of sgShader_Screen (0x001729A3 stores it), read by the materials (descriptive name)
+0x002E2308	g_sgShader_Screen_id	data
+# evidence: pixel shader name "SG_Shader_Screen", passed by sgRegisterShaders for 13 shaders (descriptive name)
+0x002E2314	g_psName_Screen	data
+# evidence: four floats read by 0x001765D2 as tap weights (descriptive name)
+0x002E2350	g_sgFilterWeights	data
+# evidence: four (x, y) pairs read by 0x001765D2 as tap offsets (descriptive name)
+0x002E2400	g_sgFilterOffsets	data
+# evidence: (0.299, 0.587, 0.114) luminance weights, read by 0x0017636A and 0x00159908 (descriptive name)
+0x002E2430	g_sgLuminanceWeights	data

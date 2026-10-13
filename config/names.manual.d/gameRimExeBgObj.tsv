@@ -1,0 +1,92 @@
+# Names of src/unknown/gameRimExeBgObj.cpp (CGameRimExeBgObj, the RIM background-object commands); names are descriptive unless noted. Handlers: registered by CGameRimExeBgObj::RegisterFunctions (0x00122FD0) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("BGOBJ"), stores the CGameRimExeBgObj vftable (RTTI 0x002A4C88), sets +4 = 0x31; new'd as "RimExeGeom" by SX2Game_CreateRimExecutors (GamePointers +0x418)
+0x00121CA7	CGameRimExeBgObj::CGameRimExeBgObj	function
+# evidence: 0x01: start the object's animation (mode 2).
+0x00121CC5	RimBg_StartAnim	function
+# evidence: 0x03: hide the object (flag 0x80; render info bit 3 when it changes).
+0x00121CDF	RimBg_Hide	function
+# evidence: 0x16: impulse params[0] on the object's rigid body (body +0xB4 cleared around the call); true when the body accepted it and the collision world was told (hypothesis).
+0x00121D4B	RimBg_PhysicsImpulse	function
+# evidence: 0x04: show the object again.
+0x00121DC5	RimBg_Unhide	function
+# evidence: 0x05: the object's health (float; 100 and false without an object). Asking turns the object's collision back on (with a note).
+0x00121E27	RimBg_GetHealth	function
+# evidence: 0x14: whether the object is visible (int).
+0x00121ECA	RimBg_IsVisible	function
+# evidence: 0x02: whether the object is hidden (int).
+0x00121EF1	RimBg_IsHidden	function
+# evidence: 0x0A: set the object's health (low 16 bits of params[0]).
+0x00121F16	RimBg_SetHealth	function
+# evidence: 0x0B: turn the object's physics on (params[0]: on), awake.
+0x00121F33	RimBg_ActivatePhysics	function
+# evidence: 0x2F: as 0x0B, not awake.
+0x00121FAB	RimBg_ActivatePhysicsInactive	function
+# evidence: 0x0C: turn the object's collision off (flag 0x1000).
+0x00122023	RimBg_CollisionOff	function
+# evidence: 0x10: turn the object's collision on.
+0x00122077	RimBg_CollisionOn	function
+# evidence: 0x0D: set the animation segment.
+0x001220CA	RimBg_SetAnimSegment	function
+# evidence: 0x12: set the segment and play it once (play flags 2) from the start.
+0x00122160	RimBg_SetAnimNoLoop	function
+# evidence: 0x13: looping version (play flags 1): params[1] is the frame, params[2] / params[3] the segment. Original quirk: it logs "SetAnimNoLoop" too.
+0x00122212	RimBg_SetAnimLoop	function
+# evidence: 0x0E: subtract params[1] (low 16 bits) from the object's health.
+0x001222D2	RimBg_SubtractHealth	function
+# evidence: 0x0F: the object's LOD index (int; -1 and false without an object). Original quirk: the log prints the integer with %.2f.
+0x0012231E	RimBg_GetLODIndex	function
+# evidence: 0x11: make the object targetable or not (params[1]).
+0x0012236C	RimBg_SetTargetable	function
+# evidence: 0x15: attach the actor params[0] (inactive ones too) to the object, or detach it (params[1] == 0).
+0x001223BD	RimBg_AttachActor	function
+# evidence: 0x17: the frame of the object's animation (int; -1 and false without one). The animation pointer itself is not tested.
+0x0012240E	RimBg_GetAnimFrame	function
+# evidence: 0x18: enable (params[1] != 0) or disable the hide node params[0].
+0x0012244D	RimBg_ActivateHideNode	function
+# evidence: 0x19: link the actor params[0] to the object, or unlink it (params[1] == 0).
+0x001224A9	RimBg_LinkActor	function
+# evidence: 0x1A: perform destruction event params[0] on the object's navigation mesh.
+0x00122500	RimBg_NavDestruction	function
+# evidence: 0x1B: undo destruction event params[0].
+0x0012253B	RimBg_NavDestructionReverse	function
+# evidence: 0x1F: physics impulse (params[0], params[1]; flags params[2]-[4]) at the object, strengths 100, no actor. Original quirk: the position passed is (x, x, x) of the object's position.
+0x00122576	RimBg_ActorImpulse	function
+# evidence: 0x20: background impulse (params[0..2]) at the object's position, no actor.
+0x00122636	RimBg_BGImpulse	function
+# evidence: 0x21: fade the object to params[1] percent of 128 (from 127 up: 128) over params[2] frames (0: at once); clears its camera transparency.
+0x00122683	RimBg_BGTransparency	function
+# evidence: 0x25: remember the object in the actor params[0] (inactive ones too).
+0x001226D5	RimBg_SetActorObject	function
+# evidence: 0x26: attach the object to part params[1] of the actor params[0] (inactive ones too; flag params[4]) when params[2] is set, else detach it.
+0x00122718	RimBg_AttachToActorPart	function
+# evidence: 0x1C: as 0x26 for actors held by other actors too, with the flag clear.
+0x0012278B	RimBg_AttachToHeldPart	function
+# evidence: 0x22: make the object transparent to the camera or not (params[1]).
+0x001227F4	RimBg_EnableCameraTransparent	function
+# evidence: 0x23: make the object's animation follow its parent's auto trigger or not (params[1]).
+0x00122823	RimBg_FollowParentAutoTrigger	function
+# evidence: 0x27: turn the object's collision off and give it the camera's orientation (the transposed rotation of the camera matrix); with params[0] == 0 only its rotation about the vertical axis (a billboard).
+0x00122860	RimBg_FaceCamera	function
+# evidence: Starts (stops) every movie texture of the object's model.
+0x00122981	BgObj_StartMovies	function
+# evidence: as 0x00122981 with 0x0003E167 (stops the movie textures of the object's model); called by command 0x29 with params[1] == 0
+0x001229D8	BgObj_StopMovies	function
+# evidence: 0x29: start (params[1] != 0) or stop the object's movies.
+0x00122A29	RimBg_StartMovie	function
+# evidence: 0x28: bullets collide with the object or not (params[1]): the collision flag 0x1000 as in 0x0C / 0x10, without logging.
+0x00122A5F	RimBg_BulletCollision	function
+# evidence: 0x2A: obsolete.
+0x00122ABD	RimBg_AntiGravitySpace	function
+# evidence: 0x2B: 0x000C6744 on the object.
+0x00122ACB	RimBg_Fn2B	function
+# evidence: 0x2E: random animation speed in [params[0], params[1]) percent (params[1] == -1: exactly params[0]).
+0x00122AE2	RimBg_SetRandomAnimSpeed	function
+# evidence: 0x2D: reset the object's rotation.
+0x00122B37	RimBg_ResetRotation	function
+# evidence: 0x2C: turn the object about the vertical axis to face the player (headings within 8 degrees of 0 wrap by 16, within 1 degree are 0) and tilt it by params[1] degrees about x. With a random range params[0] that draws a ...
+0x00122BB3	RimBg_FacePlayer	function
+# evidence: 0x30: play door sound params[0] at the object.
+0x00122F8C	RimBg_PlayDoorSound	function
+# evidence: vftable slot 5 of CGameRimExeBgObj (RTTI 0x002A4C88): 41 virtual SetFunction calls
+0x00122FD0	CGameRimExeBgObj::RegisterFunctions	function

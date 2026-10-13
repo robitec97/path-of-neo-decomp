@@ -1,0 +1,6 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00172401		int,bool,int,int	std::map _Insert(ret, bool addLeft, node, value) of the shader map: 0x001725D3 pushes addLeft from a byte local (stale upper bytes)
+0x001722E0		int,int,int,int,char	shader map _Buynode(left, parent, right, value, color): passes the colour word on to the node constructor, which reads its low byte
+0x00160E6C		bool	SetScreenShader(u8): reads only byte ptr [esp+4]
+0x00172674		int,int,bool	sgShaderManager::RegisterStandalone(id, name, u8 pixel): tests only byte ptr [ebp+0x10]

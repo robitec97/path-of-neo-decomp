@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/Matrix/Shared/RIM/rimRunTime.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0012CD1F	??1?$SU_LinkList@URimActorRim@@@@QAE@XZ	conv=thiscall ret=void poke=0x4F000100:{0|0x40500000}	out-of-line copy of the inline ~SU_LinkList<RimActorRim> (jmp to Clear 0x00126CB3); referenced only by the unwind table of ~RimRunTimeManager (0x0012CD24, funclet 0x0021490B), which inlines it
+0x0012C73F	??1?$SU_LinkList@URimLoadData@@@@QAE@XZ	conv=thiscall ret=void poke=0x4F000100:{0|0x40500000}	out-of-line copy of the inline ~SU_LinkList<RimLoadData> (jmp to Clear 0x0012C6AC); called by the atexit thunk 0x0021B522 of g_rimLoadData (0x0030F7A4)

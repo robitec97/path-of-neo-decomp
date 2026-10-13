@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/Shaders/SG_Shader_Skeleton.cpp folded into one definition
+symbol	address	note
+?vf02@sgShader_4BoneLit@@UAEXXZ	0x001774F4	slot 2 of sgShader_4BoneLit: same code as sgShader_2BoneLit::vf02 (jmp sgShader_1BoneLit::vf02), kept once
+?vf02@sgShader_4BoneLitMapped@@UAEXXZ	0x0017750F	slot 2 of sgShader_4BoneLitMapped: same code as sgShader_2BoneLitMapped::vf02, kept once
+?vf02@sgShader_4BoneUnlit@@UAEXXZ	0x00177520	slot 2 of sgShader_4BoneUnlit: same code as sgShader_2BoneUnlit::vf02, kept once

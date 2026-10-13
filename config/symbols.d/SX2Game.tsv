@@ -1,0 +1,32 @@
+symbol	address	note
+_XGetVideoStandard@0	0x0017BBF6	XAPI XGetVideoStandard: ExQueryNonVolatileSetting(0x103 XC_FACTORY_AV_REGION), returns byte 1 (3 = PAL_I); used by IsPal50Hz (SX2Game.cpp)
+_XGetVideoFlags@0	0x0017BBAD	XAPI XGetVideoFlags: ExQueryNonVolatileSetting(8), (value >> 16) & 0x5F, HDTV bits cleared without an HDTV pack; used by IsPal50Hz (SX2Game.cpp)
+_strcat	0x001FA1E0	CRT strcat (LIBCMT strcat.asm: finds the end of dst, then the shared copy loop that strcpy 0x001FA1D0 jumps into)
+??0CRimExecute@@QAE@XZ	0x0012BF1E	CRimExecute constructor (stores vftable 0x002A7464, clears +4..+0x10, calls 0x0012B8DD); SX2Game.cpp builds CGameRimExecute on it
+??1CRimExecute@@QAE@XZ	0x0012BF3E	CRimExecute destructor (not virtual: SX2Game.cpp calls it through ~CGameRimExecute before operator delete)
+?Run@CRimExecute@@UAEXPAUCRim@@@Z	0x0012C41B	CRimExecute slot 1 (sets g_currentRim, runs the frame); CGameRimExecute::Run calls it non-virtually
+??0SX2ModuleList@@QAE@PBDH@Z	0x000733C0	constructor of the 0x10-byte module list object (ret 8), called after new in SX2Game_CreateModuleList
+??1SX2ModuleList@@QAE@XZ	0x000734B9	its destructor, called before operator delete by SX2UnloadLevel
+??0SX2ViewPart_000A9C8B@@QAE@XZ	0x000A9C8B	constructor of the first member (0x94 bytes) of the viewport's 0xE8-byte object (SX2ViewExtras)
+??0SX2ViewPart_000A9F38@@QAE@XZ	0x000A9F38	constructor of SX2ViewExtras+0x94 (0x24 bytes, memset)
+??0SX2ViewPart_000FA33B@@QAE@XZ	0x000FA33B	empty constructor of SX2ViewExtras+0xB8
+??0SX2ViewPart_00156B87@@QAE@XZ	0x00156B87	constructor of SX2ViewExtras+0xBC/+0xC0 (one word = 0)
+??0SX2ViewPart_00066A8B@@QAE@XZ	0x00066A8B	constructor of SX2ViewExtras+0xC4 (zeroes three words; ZeroThreeWords_00066A8B)
+??0SX2ViewPart_000AABC3@@QAE@XZ	0x000AABC3	constructor of SX2ViewExtras+0xD0 (three words = 0)
+??0SX2ViewPart_000AAC83@@QAE@XZ	0x000AAC83	constructor of SX2ViewExtras+0xDC (three words = 0)
+_Sleep@4	0x0017C0DD	XAPI Sleep: push 0; push ms; call SleepEx (0x0017C079); ret 4. SX2Game_HoldStreaming waits 400 ms / 99 ms with it
+??0CGameRimExeGlobal@@QAE@XZ	0x00123A3A	constructor of CGameRimExeGlobal (stores its RTTI vftable 0x002A53F0); new'd as "RimExeGlobal" by SX2Game_CreateRimExecutors
+??0CGameRimExeBgObj@@QAE@XZ	0x00121CA7	constructor of CGameRimExeBgObj (vftable 0x002A4C88); "RimExeGeom"
+??0CGameRimExeGroup@@QAE@XZ	0x00127CC8	constructor of CGameRimExeGroup (vftable 0x002A59A4); "RimExeGroup"
+??0CGameRimExeSound@@QAE@XZ	0x00129942	constructor of CGameRimExeSound (vftable 0x002A658C); "RimExeSound"
+??0CGameRimExeAI@@QAE@XZ	0x00118AEC	constructor of CGameRimExeAI (vftable 0x002A0EE0); "RimExeAI"
+??0CGameRimExeParticle@@QAE@XZ	0x001282A8	constructor of CGameRimExeParticle (vftable 0x002A5AC4); "RimExeParticle"
+??0CGameRimExeSpacewarp@@QAE@XZ	0x0012A007	constructor of CGameRimExeSpacewarp (vftable 0x002A6AE8); "RimExeSpacewarp"
+??0CGameRimExeRim@@QAE@XZ	0x001286C5	constructor of CGameRimExeRim (vftable 0x002A5C78); "RimExeRim"
+??0CGameRimExeCamera@@QAE@XZ	0x00123213	constructor of CGameRimExeCamera (vftable 0x002A5298); "RimExeCamera"
+??0CGameRimExeLight@@QAE@XZ	0x001280C5	constructor of CGameRimExeLight (vftable 0x002A5AA0); "RimExeLight"
+??0CGameRimExeTrigger@@QAE@XZ	0x0012A0F5	constructor of CGameRimExeTrigger (vftable 0x002A6B1C); "RimExeTrigger"
+??0CGameRimExePathNode@@QAE@XZ	0x0012865A	constructor of CGameRimExePathNode (vftable 0x002A5C1C); "RimExePathNode"
+_srand	0x001F9A04	CRT srand (stores the seed in the thread data, +0x14); SX2FirstTimeEngine seeds it with the time callback's float at +8
+??0Louie_002EFB4C@@QAE@XZ	0x00145737	constructor of the 0x654-byte Louie UI object (EH frame, clears its lists), new'd by SX2FirstTimeEngine
+??1SX2Cutscene@@QAE@XZ	0x0002C37F	destructor of the object at 0x002EB6AC, called before operator delete by SX2UnloadLevel ("FREEING CUTSCENE!")

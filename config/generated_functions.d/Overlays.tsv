@@ -1,0 +1,5 @@
+address	symbol	spec	evidence
+0x000F8FD8	??_GCInteractOverlay@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of every overlay vftable without its own destructor (CInteractOverlay 0x0029E140 and 11 others, folded): ~CInteractOverlay (0x000F6842, a jmp to ~LouieFile), then operator delete (0x0004697B) when flags & 1
+0x000F7606	??_GCNPCHealthBarOverlay@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x4F0003C4:{0|1}	slot 0 of the CNPCHealthBarOverlay vftable (0x0029E53C): ~CNPCHealthBarOverlay (0x000F6FDE), then operator delete when flags & 1
+0x000F94F7	??_GCChoicePromptOverlay@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CChoicePromptOverlay vftable (0x0029E93C): ~CChoicePromptOverlay (0x000F9513), then operator delete when flags & 1
+0x000F9829	??_GCPromptManager@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CPromptManager vftable (0x0029E7E8): ~CPromptManager (0x000F9565), then operator delete when flags & 1

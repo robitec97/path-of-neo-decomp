@@ -1,0 +1,4 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv)
+address	name	kind
+# evidence: registers 64 shader classes with the shader manager 0x0036788C (0x001729A3 "sgShaderManager::RegisterShader() - %s has shader ID: %d": class name, vertex and pixel shader names, id and group globals of the SG\Shaders .data) and 9 stand-alone pixel shaders (0x00172674); called last by the sgShaderManager constructor 0x00172938 (descriptive name)
+0x00175846	sgRegisterShaders	function

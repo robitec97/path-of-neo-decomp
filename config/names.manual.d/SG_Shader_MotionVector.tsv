@@ -1,0 +1,14 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_Shader_MotionVector.cpp
+address	name	kind
+# evidence: slot 2 of sgShader_MotionVector (RTTI vftable 0x002AF124); fills 0x00367A60 / 0x00367A70 and uploads 14 vertex registers from 0x003679A0
+0x00174345	sgShader_MotionVector::UploadDataSet	function
+# evidence: Mat4::operator= into 0x003679A0 + 0x40 * index, sets 0x002E209C = 1; called by 0x00157BCA (descriptive name)
+0x001743C5	sgShader_MotionVector_SetTransform	function
+# evidence: Mat4::operator= into 0x00367A20, sets 0x002E209C = 1; called by SG_Material.cpp (descriptive name)
+0x001743E6	sgShader_MotionVector_SetObjectMatrix	function
+# evidence: eh vector constructor iterator over 2 x 0x40 bytes (0x000FA33B); run on 0x003679A0 by the static initialiser 0x0021A298 (descriptive name)
+0x001743FF	sgMat4x2::sgMat4x2	function
+# evidence: calls sgShader::sgShader, stores the sgShader_MotionVector vftable 0x002AF124 (RTTI)
+0x00174415	sgShader_MotionVector::sgShader_MotionVector	function
+# evidence: 14 vertex registers uploaded by 0x00174345 (two matrices, object matrix, two vectors)
+0x003679A0	g_sgMotionVectorConstants	data

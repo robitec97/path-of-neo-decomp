@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/General/SXCamera.cpp that PON_REF cannot name (constructors) and CRT functions
+symbol	address	note
+??0CFightingCam@@QAE@XZ	0x00054865	constructor of "CFightingCam" (0x33C bytes): clears +0x310/+0x314, calls 0x0004F859, returns this; SXCamera_Init news it (SXCamera.cpp line 22)
+??0CCamBlender@@QAE@XZ	0x0004FDD2	constructor of "CCamBlender" (0xE0 bytes): calls 0x0004CF2E/0x0004CF1A and SX3Collide_Create, returns this; SXCamera_Init news it (line 24)
+_tan	0x001FA8D8	CRT tan: __fload_withFB, fptan with fprem1 range reduction, "tan" error name 0x002E8150; result in ST0

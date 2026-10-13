@@ -1,0 +1,10 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00114872	??_GsuDataSet@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the suDataSet vftable (0x0029FEE4): inline ~suDataSet (vftable store), deletes when flag & 1
+0x00115719	??_GsgShader_1Bone_ShadowReceiver@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of every shader vftable (0x0029FEF0... and sgShader 0x002AEA8C, sgCameraDataSet 0x002AD364): calls the shared destructor 0x001149DC, deletes when flag & 1; identical code kept once, named after the first vftable of this file
+0x00115B17	??_GsuDataSetRecord@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the suDataSetRecord vftable (0x002A0218): inline destructor (vftable store), deletes when flag & 1
+0x00115EF3	??_Glogic_error@std@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the std::logic_error vftable (0x002A0280): calls ~logic_error (0x00115EC8), deletes when flag & 1
+0x00116158	??_Glength_error@std@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the std::length_error vftable (0x002A02D0): calls ~length_error (0x00116174), deletes when flag & 1
+0x0011617F	??_Gout_of_range@std@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the std::out_of_range vftable (0x002A02DC): calls ~out_of_range (0x0011619B), deletes when flag & 1
+0x00116D41	??_GsuDataSetRegistration@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the suDataSetRegistration vftable (0x002A0318): calls ~suDataSetRegistration (0x00116A2D), deletes when flag & 1
+0x0011704B	??_GsuDataSetManager@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the suDataSetManager vftable (0x002A0388): calls ~suDataSetManager (0x00116E96), deletes when flag & 1

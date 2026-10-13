@@ -1,0 +1,380 @@
+# Names of src/NoisePilot3/unknown/ChainInstances.cpp (CChain<T> instances for seven element types). Class names from RTTI; member names follow Chain.h (descriptive unless noted).
+address	name	kind
+# evidence: link destructor: `add ecx, 0xC; jmp` the payload's destructor; called by NP3Delete<link> and the link vector deleting destructor, passed to the eh vector iterators
+0x000116EC	CChainLink<CDiskManRequestFront>::~CChainLink	function
+# evidence: link destructor: `add ecx, 0xC; jmp` the payload's destructor; called by NP3Delete<link> and the link vector deleting destructor, passed to the eh vector iterators
+0x000116F4	CChainLink<CDiskManFrontFile>::~CChainLink	function
+# evidence: link destructor: `add ecx, 0xC; jmp` the payload's destructor; called by NP3Delete<link> and the link vector deleting destructor, passed to the eh vector iterators
+0x000116FC	CChainLink<CNP3Preset>::~CChainLink	function
+# evidence: link destructor: `add ecx, 0xC; jmp` the payload's destructor; called by NP3Delete<link> and the link vector deleting destructor, passed to the eh vector iterators
+0x00011704	CChainLink<CNP3PresetData>::~CChainLink	function
+# evidence: link destructor: `add ecx, 0xC; jmp` the payload's destructor; called by NP3Delete<link> and the link vector deleting destructor, passed to the eh vector iterators
+0x0001170C	CChainLink<CNP3SampleInstance>::~CChainLink	function
+# evidence: link destructor: `add ecx, 0xC; jmp` the payload's destructor; called by NP3Delete<link> and the link vector deleting destructor, passed to the eh vector iterators
+0x00011714	CChainLink<CNP3PresetInstance>::~CChainLink	function
+# evidence: link destructor: `add ecx, 0xC; jmp` the payload's destructor; called by NP3Delete<link> and the link vector deleting destructor, passed to the eh vector iterators
+0x0001171C	CChainLink<CNP3SequenceInstance>::~CChainLink	function
+# evidence: flags & 2: eh vector destructor iterator over the cookie count (link size) then operator delete[]; else the link destructor and operator delete (compiler-generated)
+0x00011754	CChainLink<CDiskManRequestFront>::vectorDeletingDestructor	function
+# evidence: flags & 2: eh vector destructor iterator over the cookie count (link size) then operator delete[]; else the link destructor and operator delete (compiler-generated)
+0x0001179F	CChainLink<CDiskManFrontFile>::vectorDeletingDestructor	function
+# evidence: flags & 2: eh vector destructor iterator over the cookie count (link size) then operator delete[]; else the link destructor and operator delete (compiler-generated)
+0x000117EA	CChainLink<CNP3Preset>::vectorDeletingDestructor	function
+# evidence: flags & 2: eh vector destructor iterator over the cookie count (link size) then operator delete[]; else the link destructor and operator delete (compiler-generated)
+0x00011838	CChainLink<CNP3PresetData>::vectorDeletingDestructor	function
+# evidence: flags & 2: eh vector destructor iterator over the cookie count (link size) then operator delete[]; else the link destructor and operator delete (compiler-generated)
+0x00011883	CChainLink<CNP3SampleInstance>::vectorDeletingDestructor	function
+# evidence: flags & 2: eh vector destructor iterator over the cookie count (link size) then operator delete[]; else the link destructor and operator delete (compiler-generated)
+0x000118D1	CChainLink<CNP3PresetInstance>::vectorDeletingDestructor	function
+# evidence: flags & 2: eh vector destructor iterator over the cookie count (link size) then operator delete[]; else the link destructor and operator delete (compiler-generated)
+0x0001191F	CChainLink<CNP3SequenceInstance>::vectorDeletingDestructor	function
+# evidence: if (*p) delete / vector-delete(3), CHeap::trackFree, *p = NULL; called by shutdown on m_links (descriptive, as in Heap.cpp)
+0x0001196D	NP3Delete<CChainLink<CDiskManRequestFront> >	function
+# evidence: if (*p) delete / vector-delete(3), CHeap::trackFree, *p = NULL; called by shutdown on m_links (descriptive, as in Heap.cpp)
+0x000119A5	NP3Delete<CChainLink<CDiskManFrontFile> >	function
+# evidence: if (*p) delete / vector-delete(3), CHeap::trackFree, *p = NULL; called by shutdown on m_links (descriptive, as in Heap.cpp)
+0x000119DD	NP3Delete<CChainLink<CNP3Preset> >	function
+# evidence: if (*p) delete / vector-delete(3), CHeap::trackFree, *p = NULL; called by shutdown on m_links (descriptive, as in Heap.cpp)
+0x00011A15	NP3Delete<CChainLink<CNP3PresetData> >	function
+# evidence: if (*p) delete / vector-delete(3), CHeap::trackFree, *p = NULL; called by shutdown on m_links (descriptive, as in Heap.cpp)
+0x00011A4D	NP3Delete<CChainLink<CNP3SampleInstance> >	function
+# evidence: if (*p) delete / vector-delete(3), CHeap::trackFree, *p = NULL; called by shutdown on m_links (descriptive, as in Heap.cpp)
+0x00011A85	NP3Delete<CChainLink<CNP3PresetInstance> >	function
+# evidence: if (*p) delete / vector-delete(3), CHeap::trackFree, *p = NULL; called by shutdown on m_links (descriptive, as in Heap.cpp)
+0x00011ABD	NP3Delete<CChainLink<CNP3SequenceInstance> >	function
+# evidence: NP3Delete(m_next), NP3Delete(m_links, 1), clears the members (as Heap.cpp's CChain<CHeapRecord>::shutdown); descriptive
+0x00011AF5	CChain<CDiskManRequestFront>::shutdown	function
+# evidence: NP3Delete(m_next), NP3Delete(m_links, 1), clears the members (as Heap.cpp's CChain<CHeapRecord>::shutdown); descriptive
+0x00011B37	CChain<CDiskManFrontFile>::shutdown	function
+# evidence: NP3Delete(m_next), NP3Delete(m_links, 1), clears the members (as Heap.cpp's CChain<CHeapRecord>::shutdown); descriptive
+0x00011B79	CChain<CNP3Preset>::shutdown	function
+# evidence: NP3Delete(m_next), NP3Delete(m_links, 1), clears the members (as Heap.cpp's CChain<CHeapRecord>::shutdown); descriptive
+0x00011BBB	CChain<CNP3PresetData>::shutdown	function
+# evidence: NP3Delete(m_next), NP3Delete(m_links, 1), clears the members (as Heap.cpp's CChain<CHeapRecord>::shutdown); descriptive
+0x00011BFD	CChain<CNP3SampleInstance>::shutdown	function
+# evidence: NP3Delete(m_next), NP3Delete(m_links, 1), clears the members (as Heap.cpp's CChain<CHeapRecord>::shutdown); descriptive
+0x00011C3F	CChain<CNP3PresetInstance>::shutdown	function
+# evidence: NP3Delete(m_next), NP3Delete(m_links, 1), clears the members (as Heap.cpp's CChain<CHeapRecord>::shutdown); descriptive
+0x00011C81	CChain<CNP3SequenceInstance>::shutdown	function
+# evidence: out-of-line inline destructor: vptr = CChain<T> vftable, tail call to shutdown
+0x00011CC3	CChain<CDiskManRequestFront>::~CChain	function
+# evidence: vftable slot 4 (RTTI CChain<T>): getLink, *out = &link->m_data (descriptive)
+0x00011CCE	CChain<CDiskManRequestFront>::get	function
+# evidence: index < m_count ? &m_links[index] : m_next->getLink(index - m_count) (descriptive)
+0x00011D02	CChain<CDiskManRequestFront>::getLink	function
+# evidence: vftable slot 5: &getLinkFast(index)->m_data (descriptive)
+0x00011D3A	CChain<CDiskManRequestFront>::getElement	function
+# evidence: iterative getLink returning the link or NULL (descriptive)
+0x00011D49	CChain<CDiskManRequestFront>::getLinkFast	function
+# evidence: vftable slot 8: unlinks link `index` (all for -1) into the free list after copying it out (descriptive)
+0x00011D6C	CChain<CDiskManRequestFront>::remove	function
+# evidence: vftable slot 9: relinks link `index` before `before` (descriptive)
+0x00011E9E	CChain<CDiskManRequestFront>::move	function
+# evidence: vftable slot 10: exchanges two links' list positions (descriptive)
+0x00011FE4	CChain<CDiskManRequestFront>::swap	function
+# evidence: vftable slot 14: linear search comparing with the element's operator== (descriptive)
+0x0001210B	CChain<CDiskManRequestFront>::find	function
+# evidence: vftable slot 2: compares set-up flag, counts, capacities, growth and the elements
+0x000121A4	CChain<CDiskManRequestFront>::operator==	function
+# evidence: m_count plus the next blocks' capacity (descriptive)
+0x00012280	CChain<CDiskManRequestFront>::getCapacity	function
+# evidence: index of the link after link `index`, -1 at the end (descriptive)
+0x00012299	CChain<CDiskManRequestFront>::getNext	function
+# evidence: vftable slot 13: CHeap::getIsAllocationPossible(count * link size + 4), NP3New(m_links, count), names it "CChainLinks"
+0x000122CC	CChain<CDiskManRequestFront>::allocateLinks	function
+# evidence: count ? new link[count] (eh vector constructor iterator) : new link, CHeap::trackAlloc (descriptive)
+0x0001232E	NP3New<CChainLink<CDiskManRequestFront> >	function
+# evidence: out-of-line inline constructor: payload constructor, index -1, links NULL
+0x000123D9	CChainLink<CDiskManRequestFront>::CChainLink	function
+# evidence: out-of-line inline destructor: vptr = CChain<T> vftable, tail call to shutdown
+0x000123F3	CChain<CDiskManFrontFile>::~CChain	function
+# evidence: vftable slot 4 (RTTI CChain<T>): getLink, *out = &link->m_data (descriptive)
+0x000123FE	CChain<CDiskManFrontFile>::get	function
+# evidence: index < m_count ? &m_links[index] : m_next->getLink(index - m_count) (descriptive)
+0x00012432	CChain<CDiskManFrontFile>::getLink	function
+# evidence: vftable slot 5: &getLinkFast(index)->m_data (descriptive)
+0x0001246A	CChain<CDiskManFrontFile>::getElement	function
+# evidence: iterative getLink returning the link or NULL (descriptive)
+0x00012479	CChain<CDiskManFrontFile>::getLinkFast	function
+# evidence: vftable slot 8: unlinks link `index` (all for -1) into the free list after copying it out (descriptive)
+0x0001249C	CChain<CDiskManFrontFile>::remove	function
+# evidence: vftable slot 9: relinks link `index` before `before` (descriptive)
+0x000125CE	CChain<CDiskManFrontFile>::move	function
+# evidence: vftable slot 10: exchanges two links' list positions (descriptive)
+0x00012714	CChain<CDiskManFrontFile>::swap	function
+# evidence: vftable slot 14: linear search comparing with the element's operator== (descriptive)
+0x0001283B	CChain<CDiskManFrontFile>::find	function
+# evidence: vftable slot 2: compares set-up flag, counts, capacities, growth and the elements
+0x000128D4	CChain<CDiskManFrontFile>::operator==	function
+# evidence: m_count plus the next blocks' capacity (descriptive)
+0x000129B0	CChain<CDiskManFrontFile>::getCapacity	function
+# evidence: index of the link after link `index`, -1 at the end (descriptive)
+0x000129C9	CChain<CDiskManFrontFile>::getNext	function
+# evidence: vftable slot 13: CHeap::getIsAllocationPossible(count * link size + 4), NP3New(m_links, count), names it "CChainLinks"
+0x000129FC	CChain<CDiskManFrontFile>::allocateLinks	function
+# evidence: count ? new link[count] (eh vector constructor iterator) : new link, CHeap::trackAlloc (descriptive)
+0x00012A5E	NP3New<CChainLink<CDiskManFrontFile> >	function
+# evidence: out-of-line inline constructor: payload constructor, index -1, links NULL
+0x00012B09	CChainLink<CDiskManFrontFile>::CChainLink	function
+# evidence: out-of-line inline destructor: vptr = CChain<T> vftable, tail call to shutdown
+0x00012B23	CChain<CNP3Preset>::~CChain	function
+# evidence: vftable slot 4 (RTTI CChain<T>): getLink, *out = &link->m_data (descriptive)
+0x00012B2E	CChain<CNP3Preset>::get	function
+# evidence: index < m_count ? &m_links[index] : m_next->getLink(index - m_count) (descriptive)
+0x00012B62	CChain<CNP3Preset>::getLink	function
+# evidence: vftable slot 5: &getLinkFast(index)->m_data (descriptive)
+0x00012B9D	CChain<CNP3Preset>::getElement	function
+# evidence: iterative getLink returning the link or NULL (descriptive)
+0x00012BAC	CChain<CNP3Preset>::getLinkFast	function
+# evidence: vftable slot 8: unlinks link `index` (all for -1) into the free list after copying it out (descriptive)
+0x00012BD2	CChain<CNP3Preset>::remove	function
+# evidence: vftable slot 9: relinks link `index` before `before` (descriptive)
+0x00012D04	CChain<CNP3Preset>::move	function
+# evidence: vftable slot 10: exchanges two links' list positions (descriptive)
+0x00012E4A	CChain<CNP3Preset>::swap	function
+# evidence: vftable slot 14: linear search comparing with the element's operator== (descriptive)
+0x00012F71	CChain<CNP3Preset>::find	function
+# evidence: vftable slot 2: compares set-up flag, counts, capacities, growth and the elements
+0x0001300A	CChain<CNP3Preset>::operator==	function
+# evidence: m_count plus the next blocks' capacity (descriptive)
+0x000130E6	CChain<CNP3Preset>::getCapacity	function
+# evidence: index of the link after link `index`, -1 at the end (descriptive)
+0x000130FF	CChain<CNP3Preset>::getNext	function
+# evidence: vftable slot 13: CHeap::getIsAllocationPossible(count * link size + 4), NP3New(m_links, count), names it "CChainLinks"
+0x00013132	CChain<CNP3Preset>::allocateLinks	function
+# evidence: count ? new link[count] (eh vector constructor iterator) : new link, CHeap::trackAlloc (descriptive)
+0x00013197	NP3New<CChainLink<CNP3Preset> >	function
+# evidence: out-of-line inline constructor: payload constructor, index -1, links NULL
+0x00013251	CChainLink<CNP3Preset>::CChainLink	function
+# evidence: out-of-line inline destructor: vptr = CChain<T> vftable, tail call to shutdown
+0x0001326B	CChain<CNP3PresetData>::~CChain	function
+# evidence: vftable slot 4 (RTTI CChain<T>): getLink, *out = &link->m_data (descriptive)
+0x00013276	CChain<CNP3PresetData>::get	function
+# evidence: index < m_count ? &m_links[index] : m_next->getLink(index - m_count) (descriptive)
+0x000132AA	CChain<CNP3PresetData>::getLink	function
+# evidence: vftable slot 5: &getLinkFast(index)->m_data (descriptive)
+0x000132E2	CChain<CNP3PresetData>::getElement	function
+# evidence: iterative getLink returning the link or NULL (descriptive)
+0x000132F1	CChain<CNP3PresetData>::getLinkFast	function
+# evidence: vftable slot 8: unlinks link `index` (all for -1) into the free list after copying it out (descriptive)
+0x00013314	CChain<CNP3PresetData>::remove	function
+# evidence: vftable slot 9: relinks link `index` before `before` (descriptive)
+0x00013446	CChain<CNP3PresetData>::move	function
+# evidence: vftable slot 10: exchanges two links' list positions (descriptive)
+0x0001358C	CChain<CNP3PresetData>::swap	function
+# evidence: vftable slot 14: linear search comparing with the element's operator== (descriptive)
+0x000136B3	CChain<CNP3PresetData>::find	function
+# evidence: vftable slot 2: compares set-up flag, counts, capacities, growth and the elements
+0x00013744	CChain<CNP3PresetData>::operator==	function
+# evidence: m_count plus the next blocks' capacity (descriptive)
+0x0001381A	CChain<CNP3PresetData>::getCapacity	function
+# evidence: index of the root's head link, -1 when not set up or empty; one folded body for every instance (descriptive)
+0x00013833	CChain<CNP3PresetData>::getFirst	function
+# evidence: index of the link after link `index`, -1 at the end (descriptive)
+0x0001384A	CChain<CNP3PresetData>::getNext	function
+# evidence: vftable slot 13: CHeap::getIsAllocationPossible(count * link size + 4), NP3New(m_links, count), names it "CChainLinks"
+0x0001387D	CChain<CNP3PresetData>::allocateLinks	function
+# evidence: count ? new link[count] (eh vector constructor iterator) : new link, CHeap::trackAlloc (descriptive)
+0x000138DF	NP3New<CChainLink<CNP3PresetData> >	function
+# evidence: out-of-line inline constructor: payload constructor, index -1, links NULL
+0x0001398A	CChainLink<CNP3PresetData>::CChainLink	function
+# evidence: out-of-line inline destructor: vptr = CChain<T> vftable, tail call to shutdown
+0x000139A4	CChain<CNP3SampleInstance>::~CChain	function
+# evidence: vftable slot 4 (RTTI CChain<T>): getLink, *out = &link->m_data (descriptive)
+0x000139AF	CChain<CNP3SampleInstance>::get	function
+# evidence: index < m_count ? &m_links[index] : m_next->getLink(index - m_count) (descriptive)
+0x000139E3	CChain<CNP3SampleInstance>::getLink	function
+# evidence: vftable slot 5: &getLinkFast(index)->m_data (descriptive)
+0x00013A1E	CChain<CNP3SampleInstance>::getElement	function
+# evidence: iterative getLink returning the link or NULL (descriptive)
+0x00013A2D	CChain<CNP3SampleInstance>::getLinkFast	function
+# evidence: vftable slot 8: unlinks link `index` (all for -1) into the free list after copying it out (descriptive)
+0x00013A53	CChain<CNP3SampleInstance>::remove	function
+# evidence: vftable slot 9: relinks link `index` before `before` (descriptive)
+0x00013B85	CChain<CNP3SampleInstance>::move	function
+# evidence: vftable slot 10: exchanges two links' list positions (descriptive)
+0x00013CCB	CChain<CNP3SampleInstance>::swap	function
+# evidence: vftable slot 14: linear search comparing with the element's operator== (descriptive)
+0x00013DF2	CChain<CNP3SampleInstance>::find	function
+# evidence: vftable slot 2: compares set-up flag, counts, capacities, growth and the elements
+0x00013E8B	CChain<CNP3SampleInstance>::operator==	function
+# evidence: m_count plus the next blocks' capacity (descriptive)
+0x00013F67	CChain<CNP3SampleInstance>::getCapacity	function
+# evidence: index of the link after link `index`, -1 at the end (descriptive)
+0x00013F80	CChain<CNP3SampleInstance>::getNext	function
+# evidence: vftable slot 13: CHeap::getIsAllocationPossible(count * link size + 4), NP3New(m_links, count), names it "CChainLinks"
+0x00013FB3	CChain<CNP3SampleInstance>::allocateLinks	function
+# evidence: count ? new link[count] (eh vector constructor iterator) : new link, CHeap::trackAlloc (descriptive)
+0x00014018	NP3New<CChainLink<CNP3SampleInstance> >	function
+# evidence: out-of-line inline constructor: payload constructor, index -1, links NULL
+0x000140D4	CChainLink<CNP3SampleInstance>::CChainLink	function
+# evidence: out-of-line inline destructor: vptr = CChain<T> vftable, tail call to shutdown
+0x000140EE	CChain<CNP3PresetInstance>::~CChain	function
+# evidence: vftable slot 4 (RTTI CChain<T>): getLink, *out = &link->m_data (descriptive)
+0x000140F9	CChain<CNP3PresetInstance>::get	function
+# evidence: index < m_count ? &m_links[index] : m_next->getLink(index - m_count) (descriptive)
+0x0001412D	CChain<CNP3PresetInstance>::getLink	function
+# evidence: vftable slot 5: &getLinkFast(index)->m_data (descriptive)
+0x00014165	CChain<CNP3PresetInstance>::getElement	function
+# evidence: iterative getLink returning the link or NULL (descriptive)
+0x00014174	CChain<CNP3PresetInstance>::getLinkFast	function
+# evidence: vftable slot 8: unlinks link `index` (all for -1) into the free list after copying it out (descriptive)
+0x00014197	CChain<CNP3PresetInstance>::remove	function
+# evidence: vftable slot 9: relinks link `index` before `before` (descriptive)
+0x000142C9	CChain<CNP3PresetInstance>::move	function
+# evidence: vftable slot 10: exchanges two links' list positions (descriptive)
+0x0001440F	CChain<CNP3PresetInstance>::swap	function
+# evidence: vftable slot 12 of every CChain instance: find (slot 14), *out = &link->m_data or NULL; folded
+0x00014536	CChain<CNP3PresetInstance>::findData	function
+# evidence: vftable slot 14: linear search comparing with the element's operator== (descriptive)
+0x0001457C	CChain<CNP3PresetInstance>::find	function
+# evidence: vftable slot 2: compares set-up flag, counts, capacities, growth and the elements
+0x00014615	CChain<CNP3PresetInstance>::operator==	function
+# evidence: m_count plus the next blocks' capacity (descriptive)
+0x000146F1	CChain<CNP3PresetInstance>::getCapacity	function
+# evidence: index of the link after link `index`, -1 at the end (descriptive)
+0x0001470A	CChain<CNP3PresetInstance>::getNext	function
+# evidence: vftable slot 13: CHeap::getIsAllocationPossible(count * link size + 4), NP3New(m_links, count), names it "CChainLinks"
+0x0001473D	CChain<CNP3PresetInstance>::allocateLinks	function
+# evidence: count ? new link[count] (eh vector constructor iterator) : new link, CHeap::trackAlloc (descriptive)
+0x0001479F	NP3New<CChainLink<CNP3PresetInstance> >	function
+# evidence: out-of-line inline constructor: payload constructor, index -1, links NULL
+0x00014853	CChainLink<CNP3PresetInstance>::CChainLink	function
+# evidence: out-of-line inline destructor: vptr = CChain<T> vftable, tail call to shutdown
+0x0001486D	CChain<CNP3SequenceInstance>::~CChain	function
+# evidence: vftable slot 3 of every CChain instance: `jmp [eax+0x14]` (getElement); folded
+0x00014878	CChain<CNP3SequenceInstance>::operator[]	function
+# evidence: vftable slot 4 (RTTI CChain<T>): getLink, *out = &link->m_data (descriptive)
+0x0001487D	CChain<CNP3SequenceInstance>::get	function
+# evidence: index < m_count ? &m_links[index] : m_next->getLink(index - m_count) (descriptive)
+0x000148B1	CChain<CNP3SequenceInstance>::getLink	function
+# evidence: vftable slot 5: &getLinkFast(index)->m_data (descriptive)
+0x000148EC	CChain<CNP3SequenceInstance>::getElement	function
+# evidence: iterative getLink returning the link or NULL (descriptive)
+0x000148FB	CChain<CNP3SequenceInstance>::getLinkFast	function
+# evidence: vftable slot 8: unlinks link `index` (all for -1) into the free list after copying it out (descriptive)
+0x00014921	CChain<CNP3SequenceInstance>::remove	function
+# evidence: vftable slot 9: relinks link `index` before `before` (descriptive)
+0x00014A53	CChain<CNP3SequenceInstance>::move	function
+# evidence: vftable slot 10: exchanges two links' list positions (descriptive)
+0x00014B99	CChain<CNP3SequenceInstance>::swap	function
+# evidence: vftable slot 14: linear search comparing with the element's operator== (descriptive)
+0x00014CC0	CChain<CNP3SequenceInstance>::find	function
+# evidence: vftable slot 2: compares set-up flag, counts, capacities, growth and the elements
+0x00014D59	CChain<CNP3SequenceInstance>::operator==	function
+# evidence: m_count plus the next blocks' capacity (descriptive)
+0x00014E35	CChain<CNP3SequenceInstance>::getCapacity	function
+# evidence: index of the link after link `index`, -1 at the end (descriptive)
+0x00014E4E	CChain<CNP3SequenceInstance>::getNext	function
+# evidence: vftable slot 13: CHeap::getIsAllocationPossible(count * link size + 4), NP3New(m_links, count), names it "CChainLinks"
+0x00014E81	CChain<CNP3SequenceInstance>::allocateLinks	function
+# evidence: count ? new link[count] (eh vector constructor iterator) : new link, CHeap::trackAlloc (descriptive)
+0x00014EE6	NP3New<CChainLink<CNP3SequenceInstance> >	function
+# evidence: out-of-line inline constructor: payload constructor, index -1, links NULL
+0x00014FA0	CChainLink<CNP3SequenceInstance>::CChainLink	function
+# evidence: vftable slot 0 of CChain<T> (compiler-generated)
+0x00014FBA	CChain<CDiskManRequestFront>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 of CChain<T> (compiler-generated)
+0x0001500B	CChain<CDiskManFrontFile>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 of CChain<T> (compiler-generated)
+0x0001505C	CChain<CNP3Preset>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 of CChain<T> (compiler-generated)
+0x000150AD	CChain<CNP3PresetData>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 of CChain<T> (compiler-generated)
+0x000150FE	CChain<CNP3SampleInstance>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 of CChain<T> (compiler-generated)
+0x0001514F	CChain<CNP3PresetInstance>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 of CChain<T> (compiler-generated)
+0x000151A0	CChain<CNP3SequenceInstance>::vectorDeletingDestructor	function
+# evidence: vftable slot 1: shutdown, setup like the other chain, appends its elements
+0x000151F1	CChain<CDiskManRequestFront>::operator=	function
+# evidence: allocateLinks (virtual), numbers and links the links, makes the chain its own root (descriptive)
+0x0001526B	CChain<CDiskManRequestFront>::setup	function
+# evidence: vftable slot 1: shutdown, setup like the other chain, appends its elements
+0x00015328	CChain<CDiskManFrontFile>::operator=	function
+# evidence: allocateLinks (virtual), numbers and links the links, makes the chain its own root (descriptive)
+0x000153A2	CChain<CDiskManFrontFile>::setup	function
+# evidence: vftable slot 1: shutdown, setup like the other chain, appends its elements
+0x0001545F	CChain<CNP3Preset>::operator=	function
+# evidence: allocateLinks (virtual), numbers and links the links, makes the chain its own root (descriptive)
+0x000154D9	CChain<CNP3Preset>::setup	function
+# evidence: vftable slot 1: shutdown, setup like the other chain, appends its elements
+0x0001559F	CChain<CNP3PresetData>::operator=	function
+# evidence: allocateLinks (virtual), numbers and links the links, makes the chain its own root (descriptive)
+0x00015619	CChain<CNP3PresetData>::setup	function
+# evidence: vftable slot 1: shutdown, setup like the other chain, appends its elements
+0x000156D6	CChain<CNP3SampleInstance>::operator=	function
+# evidence: allocateLinks (virtual), numbers and links the links, makes the chain its own root (descriptive)
+0x00015750	CChain<CNP3SampleInstance>::setup	function
+# evidence: vftable slot 1: shutdown, setup like the other chain, appends its elements
+0x00015814	CChain<CNP3PresetInstance>::operator=	function
+# evidence: allocateLinks (virtual), numbers and links the links, makes the chain its own root (descriptive)
+0x0001588E	CChain<CNP3PresetInstance>::setup	function
+# evidence: vftable slot 1: shutdown, setup like the other chain, appends its elements
+0x00015951	CChain<CNP3SequenceInstance>::operator=	function
+# evidence: allocateLinks (virtual), numbers and links the links, makes the chain its own root (descriptive)
+0x000159CB	CChain<CNP3SequenceInstance>::setup	function
+# evidence: vftable slot 7: grow, allocLink, setData, links before `before` (descriptive)
+0x00015A91	CChain<CDiskManRequestFront>::add	function
+# evidence: takes the root's first free link; one folded body for every CChain instance (descriptive)
+0x00015BAC	CChain<CDiskManRequestFront>::allocLink	function
+# evidence: appends a block of m_growBy links when every block is full (NP3New<CChain>, setup) (descriptive)
+0x00015BEF	CChain<CDiskManRequestFront>::grow	function
+# evidence: count ? new chain[count] : new chain, CHeap::trackAlloc (descriptive)
+0x00015CE5	NP3New<CChain<CDiskManRequestFront> >	function
+# evidence: vptr = CChain<T> vftable, members cleared
+0x00015D84	CChain<CDiskManRequestFront>::CChain	function
+# evidence: vftable slot 7: grow, allocLink, setData, links before `before` (descriptive)
+0x00015DB3	CChain<CDiskManFrontFile>::add	function
+# evidence: m_data = data, return m_data == data (vftable slots 1/2 of the payload); called by add; folded with CNP3Preset's
+0x00015ECE	CChainLink<CDiskManFrontFile>::setData	function
+# evidence: appends a block of m_growBy links when every block is full (NP3New<CChain>, setup) (descriptive)
+0x00015EEC	CChain<CDiskManFrontFile>::grow	function
+# evidence: count ? new chain[count] : new chain, CHeap::trackAlloc (descriptive)
+0x00015FE2	NP3New<CChain<CDiskManFrontFile> >	function
+# evidence: vptr = CChain<T> vftable, members cleared
+0x00016081	CChain<CDiskManFrontFile>::CChain	function
+# evidence: vftable slot 7: grow, allocLink, setData, links before `before` (descriptive)
+0x000160B0	CChain<CNP3Preset>::add	function
+# evidence: appends a block of m_growBy links when every block is full (NP3New<CChain>, setup) (descriptive)
+0x000161CB	CChain<CNP3Preset>::grow	function
+# evidence: count ? new chain[count] : new chain, CHeap::trackAlloc (descriptive)
+0x000162CA	NP3New<CChain<CNP3Preset> >	function
+# evidence: vptr = CChain<T> vftable, members cleared
+0x00016369	CChain<CNP3Preset>::CChain	function
+# evidence: vftable slot 7: grow, allocLink, setData, links before `before` (descriptive)
+0x00016398	CChain<CNP3PresetData>::add	function
+# evidence: appends a block of m_growBy links when every block is full (NP3New<CChain>, setup) (descriptive)
+0x000164C6	CChain<CNP3PresetData>::grow	function
+# evidence: count ? new chain[count] : new chain, CHeap::trackAlloc (descriptive)
+0x000165BC	NP3New<CChain<CNP3PresetData> >	function
+# evidence: vptr = CChain<T> vftable, members cleared
+0x0001665B	CChain<CNP3PresetData>::CChain	function
+# evidence: vftable slot 7: grow, allocLink, setData, links before `before` (descriptive)
+0x0001668A	CChain<CNP3SampleInstance>::add	function
+# evidence: the same with slots 25/26 (CNP3Instance-derived payloads); folded with CNP3PresetInstance's and CNP3SequenceInstance's
+0x000167A5	CChainLink<CNP3SampleInstance>::setData	function
+# evidence: appends a block of m_growBy links when every block is full (NP3New<CChain>, setup) (descriptive)
+0x000167C3	CChain<CNP3SampleInstance>::grow	function
+# evidence: count ? new chain[count] : new chain, CHeap::trackAlloc (descriptive)
+0x000168C2	NP3New<CChain<CNP3SampleInstance> >	function
+# evidence: vptr = CChain<T> vftable, members cleared
+0x00016961	CChain<CNP3SampleInstance>::CChain	function
+# evidence: vftable slot 7: grow, allocLink, setData, links before `before` (descriptive)
+0x00016990	CChain<CNP3PresetInstance>::add	function
+# evidence: appends a block of m_growBy links when every block is full (NP3New<CChain>, setup) (descriptive)
+0x00016AAB	CChain<CNP3PresetInstance>::grow	function
+# evidence: count ? new chain[count] : new chain, CHeap::trackAlloc (descriptive)
+0x00016BA7	NP3New<CChain<CNP3PresetInstance> >	function
+# evidence: vptr = CChain<T> vftable, members cleared
+0x00016C46	CChain<CNP3PresetInstance>::CChain	function
+# evidence: vftable slot 7: grow, allocLink, setData, links before `before` (descriptive)
+0x00016C75	CChain<CNP3SequenceInstance>::add	function
+# evidence: appends a block of m_growBy links when every block is full (NP3New<CChain>, setup) (descriptive)
+0x00016D90	CChain<CNP3SequenceInstance>::grow	function
+# evidence: count ? new chain[count] : new chain, CHeap::trackAlloc (descriptive)
+0x00016E8F	NP3New<CChain<CNP3SequenceInstance> >	function
+# evidence: vptr = CChain<T> vftable, members cleared
+0x00016F2E	CChain<CNP3SequenceInstance>::CChain	function
+# evidence: `jmp 0x000E449A` (the folded NoisePilot3 class operator delete); called where vector deleting destructors free an array (0x000C7DFA, 0x000C7E45, 0x000DD9D1); descriptive
+0x00011724	NP3_ClassDeleteArray_00011724	function

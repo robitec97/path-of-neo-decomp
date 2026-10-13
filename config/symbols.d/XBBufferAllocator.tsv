@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/unknown/XBBufferAllocator.cpp that PON_REF cannot name (constructors, destructors)
+symbol	address	note
+??0XBBlockPool@@QAE@XZ	0x00156B87	block pool constructor (another file): clears +0, returns this; called for both pools of XBBufferAllocator
+??1XBBlockPool@@QAE@XZ	0x00156C37	block pool destructor (another file): 0x00156B8D then frees its memory (0x0017E3E6); called for both pools by ~XBBufferAllocator

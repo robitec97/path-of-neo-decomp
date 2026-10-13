@@ -1,0 +1,2 @@
+symbol	address	note
+??1CHeapBase@@UAE@XZ	0x000F024C	~CHeapBase: defined inline in HeapBase.cpp (its scalar deleting destructor inlines it), called out of line by every derived destructor

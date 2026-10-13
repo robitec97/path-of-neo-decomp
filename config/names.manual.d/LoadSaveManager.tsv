@@ -1,0 +1,195 @@
+address	name	kind
+# evidence: tests 0x002EFB4C (Louie shell) and debugsettings+0x2E8 (descriptive)
+0x0003B68E	LoadSave_IsEnabled	function
+# evidence: sprintf "%s %d", "Matrix PON Game", EAX+1 (descriptive)
+0x0003B6B0	LoadSave_FormatGameName	function
+# evidence: stores the CMemoryCard vftable 0x00282CDC (RTTI); called by sfMemoryCard_HardDisk's constructor 0x001559D9
+0x0003B6C9	CMemoryCard::CMemoryCard	function
+# evidence: CMemoryCard vftable slot 6: returns its argument; called with 0x2570 for the "no space" block counts (name descriptive)
+0x0003B6E1	CMemoryCard::GetBlocks	function
+# evidence: stores the CMemoryCard vftable; sfMemoryCard_HardDisk's destructor 0x00155405 jumps to it
+0x0003B6E8	CMemoryCard::~CMemoryCard	function
+# evidence: CMemoryCard vftable slot 17: sprintf "%s%d", "PON Settings", 4 (name descriptive)
+0x0003B6EF	CMemoryCard::GetSettingsName	function
+# evidence: CMemoryCard vftable slot 25: sprintf "SHINYSHINY%d" (name descriptive)
+0x0003B70A	CMemoryCard::GetSaveName	function
+# evidence: the 8-byte element constructor passed to the vector constructor iterator by 0x0003C08C (descriptive)
+0x0003B722	LoadSaveMessage::LoadSaveMessage	function
+# evidence: stores a short at +4 + 2*index, index clamped to 0..1 (descriptive)
+0x0003B73C	LoadSaveMessage::SetArg	function
+# evidence: maps +0 through the 13-entry text id table 0x002CE474 (descriptive)
+0x0003B758	LoadSaveMessage::GetTextId	function
+# evidence: copies 16 bytes to +0x10; called by ScheduleLoadLevel 0x001383B3 ("Waiting on Memory card") (descriptive)
+0x0003B770	CLoadSaveManager::SetPendingLoad	function
+# evidence: flags +4: bit 3 set, bits 9-11 clear; used by LevelLoadGate.cpp (descriptive)
+0x0003B785	CLoadSaveManager::IsBusy	function
+# evidence: level / load point of a level-name text id from the table 0x00282A50 (descriptive)
+0x0003B798	LoadSave_LevelFromTextId	function
+# evidence: CMemoryCard slot 24 then slot 22 polling with state byte +0x1A1 (descriptive)
+0x0003B7E5	CLoadSaveManager::WaitForCard	function
+# evidence: closes the active Louie file when its hook value 0xD is 1 (descriptive)
+0x0003B840	CLoadSaveManager::ClosePopup	function
+# evidence: counter +0x1C8; first opens Louie overlay 0x45, last closes it (descriptive)
+0x0003B873	CLoadSaveManager::SetBusy	function
+# evidence: event 7 to the message file +0x180 (descriptive)
+0x0003B8D5	CLoadSaveManager::CloseMessage	function
+# evidence: CMemoryCard slot 15 with the "PON Settings" name and 0x400 bytes (descriptive)
+0x0003B8E9	CLoadSaveManager::LoadSettings	function
+# evidence: copies the option globals 0x002EF5A4-0x002EF5E7 into the settings block +0x1D0 (descriptive)
+0x0003B928	CLoadSaveManager::CopySettingsFromGame	function
+# evidence: constructs the two flag sets at +0x10/+0x24 (SX2Game.h layout); passed to the vector constructor iterator by 0x0003C5E2 for 51 records of 0x8C bytes
+0x0003BA26	SaveGameLevelSpecific::SaveGameLevelSpecific	function
+# evidence: CMemoryCard slot 13 with "Matrix PON Game %d" into +0x1BC (descriptive)
+0x0003BA3D	CLoadSaveManager::GetGameFileSize	function
+# evidence: CMemoryCard slot 15 into +0x1AC, +0x1B0 bytes (descriptive)
+0x0003BA7A	CLoadSaveManager::LoadGameFile	function
+# evidence: CMemoryCard slot 16 from +0x1C0, +0x1B8 bytes (descriptive)
+0x0003BABC	CLoadSaveManager::SaveGameFile	function
+# evidence: CMemoryCard slot 16 with the settings block, 0x400 bytes (descriptive)
+0x0003BAFE	CLoadSaveManager::SaveSettings	function
+# evidence: flag 1 and (no buffer or size 0x2570); same test as the "autosave was disabled" messages
+0x0003BB46	CLoadSaveManager::CanSave	function
+# evidence: sub-states +0x20..+0x2C zero and request +0xC == 11; "MEMORY CARD WAS NOT IDLE" when false
+0x0003BB64	CLoadSaveManager::IsIdle	function
+# evidence: SaveGame_Init, level record load 3/0, CSX3Player::Reset(1), ScheduleLoadLevel (descriptive)
+0x0003BB82	CLoadSaveManager::StartNewGame	function
+# evidence: table 0x00282A50 record +8 by level/load point; *out = value < 0x22 (descriptive)
+0x0003BBE8	LoadSave_ChapterOfLevel	function
+# evidence: table 0x00282A50 record +8 by text id (descriptive)
+0x0003BC3C	LoadSave_ChapterOfTextId	function
+# evidence: 0 -> 7, 2 -> 8, else 1 (descriptive)
+0x0003BC8F	CLoadSaveManager::LoadResultEvent	function
+# evidence: file sizes -1, settings +0x20 text ids 0x1DD3 (descriptive)
+0x0003BCAB	CLoadSaveManager::ResetSlotNames	function
+# evidence: 0x0013E5AD(i, NULL) for i < 17 (descriptive)
+0x0003BCC8	LoadSave_ApplyAllSettings	function
+# evidence: CMemoryCard slot 13 with the settings name (descriptive)
+0x0003BCDD	CLoadSaveManager::GetSettingsFileSize	function
+# evidence: reads the five file sizes into +0x58 (descriptive, after the Update_* message names)
+0x0003BD19	CLoadSaveManager::Update_FileSizes	function
+# evidence: flag 8, sub-states 0, request +0xC (descriptive)
+0x0003BDD5	CLoadSaveManager::SetRequest	function
+# evidence: message "CLoadSaveManager::SetRetrySaveState called, but ..."
+0x0003BDF4	CLoadSaveManager::SetRetrySaveState	function
+# evidence: message "CLoadSaveManager::Hook_MemCardBoot -- MEMORY CARD WAS NOT IDLE!"
+0x0003BE54	CLoadSaveManager::Hook_MemCardBoot	function
+# evidence: message "DoPendingLoad -- ScheduleLoadLevel: [%d,%d] has been resumed"
+0x0003BE99	CLoadSaveManager::DoPendingLoad	function
+# evidence: request 11 (idle), sub-states 0, resumes a pending load (descriptive)
+0x0003BEE9	CLoadSaveManager::Finish	function
+# evidence: message "CLoadSaveManager::SendOverlayCallback.  Invalid context %d"
+0x0003BF0E	CLoadSaveManager::SendOverlayCallback	function
+# evidence: any of file sizes 1-4 >= 0 (descriptive)
+0x0003BF6D	CLoadSaveManager::HasGameFile	function
+# evidence: 0x00155272 minus 3 per existing file; returns whether one is missing (descriptive)
+0x0003BF88	CLoadSaveManager::GetFreeBlocks	function
+# evidence: stores +0x1A0, clears the file sizes when the result is 0 (descriptive)
+0x0003BFBB	CLoadSaveManager::SetCardInfo	function
+# evidence: CMemoryCard slot 1 once (flag 2, 0x800 on failure) (descriptive)
+0x0003BFE0	CLoadSaveManager::InitCard	function
+# evidence: CMemoryCard slot 22 compared with +0 (descriptive)
+0x0003C016	CLoadSaveManager::CheckCardRemoved	function
+# evidence: event 0xE to context 3 (descriptive)
+0x0003C03E	CLoadSaveManager::SendOptionsEvent	function
+# evidence: +0x1B4 = hook value of (hook, file) (descriptive)
+0x0003C06D	CLoadSaveManager::SetGameSlotFromHook	function
+# evidence: new (z:\m3\code\su\sumath\..\SU_CommonFunctions.h, 0x152) of count 8-byte elements (class name descriptive)
+0x0003C08C	LoadSaveMessageArray::LoadSaveMessageArray	function
+# evidence: initialises the 0x400-byte block saved as "PON Settings" and applies it (descriptive)
+0x0003C10E	PonSettings::PonSettings	function
+# evidence: clears the overlay contexts +0x170/+0x184 (descriptive)
+0x0003C1EA	CLoadSaveManager::ResetHooks	function
+# evidence: directory "PON" state machine +0x28 (descriptive)
+0x0003C240	CLoadSaveManager::Update_CreateDir	function
+# evidence: ClosePopup + CChoicePromptOverlay::ShowChoicePrompt 0x000F9762 (descriptive)
+0x0003C38F	CLoadSaveManager::ShowMessage	function
+# evidence: message "CLoadSaveManager::Update_GetCardFormattedStatus -- card removed!"
+0x0003C3C2	CLoadSaveManager::Update_GetCardFormattedStatus	function
+# evidence: message "CLoadSaveManager::Update_FormatCheck -- FORMATCHECK_IDLE card removed!"
+0x0003C46B	CLoadSaveManager::Update_FormatCheck	function
+# evidence: choice prompt 0x1DC5 shown by SaveOptions (descriptive)
+0x0003C545	CLoadSaveManager::ShowSavingOptions	function
+# evidence: SaveSettings then flags 0x1000/4 (descriptive)
+0x0003C5A3	CLoadSaveManager::SaveSettingsNow	function
+# evidence: constructs SaveGame's flag sets and 51 level records (SX2Game.h layout); SX2Game.cpp's initializer 0x00218E20 jumps here for g_saveGame 0x002EFB60
+0x0003C5E2	SaveGame::SaveGame	function
+# evidence: message "CLoadSaveManager::HandleSaveError() -- card was removed!"
+0x0003C617	CLoadSaveManager::HandleSaveError	function
+# evidence: writes a zeroed static SaveGame to "SHINYSHINY%d" (descriptive)
+0x0003C6F9	CLoadSaveManager::SaveSlotBackup	function
+# evidence: message "CLoadSaveManager::SaveOptions(LouieHookData* , LouieFile*) called, ..."
+0x0003C782	CLoadSaveManager::SaveOptions	function
+# evidence: message "CLoadSaveManager::Save(void*, int) was called but ..."; Louie 0x00144831 jumps here
+0x0003C7A2	CLoadSaveManager::Save	function
+# evidence: stores buffer/size/slot/callback, request 5 (descriptive)
+0x0003C7E8	CLoadSaveManager::Load	function
+# evidence: context 3, request 4 (descriptive, after Hook_MemCardBoot)
+0x0003C825	CLoadSaveManager::Hook_LoadCheck	function
+# evidence: event 8 to the message file, "saved" delay (descriptive)
+0x0003C879	CLoadSaveManager::FinishSave	function
+# evidence: SetRetrySaveState with the active Louie file (descriptive)
+0x0003C8B5	CLoadSaveManager::RetrySave	function
+# evidence: choice prompt 0x1DA7 with the blocks needed, context 2 (descriptive)
+0x0003C8D6	CLoadSaveManager::ShowNoSpace	function
+# evidence: choice prompt with 0x0030FF5C as extra (descriptive)
+0x0003C9A5	CLoadSaveManager::ShowPrompt	function
+# evidence: choice prompt (text, 4, 0x6B, 2, 0x6A) with two extra words (descriptive)
+0x0003C9E0	CLoadSaveManager::ShowSpaceMessage	function
+# evidence: choice prompt (text, 2, 0x6C, 3, 0x6D) (descriptive)
+0x0003CA60	CLoadSaveManager::ShowErrorMessage	function
+# evidence: choice prompt (text, 2, 0x70, 0x1DB4, 0x71), file +0x2C0 = 1 (descriptive)
+0x0003CAC1	CLoadSaveManager::ShowCardMessage	function
+# evidence: CStaticPromptOverlay::ShowStaticPopupMessage 0x000F88E7 per queued message (descriptive)
+0x0003CB28	CLoadSaveManager::ShowQueuedMessages	function
+# evidence: appends to the array +0x34 (at most 5) (descriptive)
+0x0003CB7F	CLoadSaveManager::QueueMessage	function
+# evidence: 0x0016A70A(this); only the unwind funclet 0x0021202C of 0x0003CBBF uses it
+0x0003CBB7	LoadSaveMessageArray::~LoadSaveMessageArray	function
+# evidence: Louie's constructor 0x00144981 calls it for +0x20; messages "CLoadSaveManager::..."
+0x0003CBBF	CLoadSaveManager::CLoadSaveManager	function
+# evidence: Louie's destructor 0x001449A9 jumps here for +0x20
+0x0003CC94	CLoadSaveManager::~CLoadSaveManager	function
+# evidence: message id plus SetArg(0..1) then QueueMessage (descriptive)
+0x0003CC9F	CLoadSaveManager::QueueMessageArgs	function
+# evidence: save request after the status check (descriptive)
+0x0003CCDC	CLoadSaveManager::Update_StartSave	function
+# evidence: message "CLoadSaveManager::IsFileCorrupt, unexpected index %d, returning FALSE"
+0x0003CD7B	CLoadSaveManager::IsFileCorrupt	function
+# evidence: queues message 3 with the blocks needed (descriptive)
+0x0003CE3D	CLoadSaveManager::QueueNoSpaceMessage	function
+# evidence: Load(&g_saveGame, 0x2570, hook value, SaveGameLevel_Reset) (descriptive)
+0x0003CE9B	CLoadSaveManager::Hook_LoadGame	function
+# evidence: message "CLoadSaveManager::Update_MemCardLoad MC_MANAGER_UPDATE_ERROR, ..."
+0x0003CEF9	CLoadSaveManager::Update_MemCardLoad	function
+# evidence: options file part of the load check (descriptive)
+0x0003D056	CLoadSaveManager::Update_LoadSettings	function
+# evidence: switch over overlay events 100-0x74 (descriptive)
+0x0003D10E	CLoadSaveManager::OnOverlayEvent	function
+# evidence: prompt 0x244C with the dashboard option 0x72 (LaunchDashboard) (descriptive)
+0x0003D22F	CLoadSaveManager::ShowDashboardPrompt	function
+# evidence: IsFileCorrupt over the five files (descriptive)
+0x0003D28B	CLoadSaveManager::AllFilesValid	function
+# evidence: hook values 1-4 of the slot names (descriptive)
+0x0003D2CB	CLoadSaveManager::FillSlotNames	function
+# evidence: message "CLoadSaveManager::Update_MemCardStatusCheck error, last state was %d"
+0x0003D329	CLoadSaveManager::Update_MemCardStatusCheck	function
+# evidence: message "CLoadSaveManager::Update_MemCardSave ERROR -- last state was %d"
+0x0003D54C	CLoadSaveManager::Update_MemCardSave	function
+# evidence: message "CLoadSaveManager::Update_MemCardLoadCheck MC_MANAGER_UPDATE_ERROR, ..."
+0x0003D884	CLoadSaveManager::Update_MemCardLoadCheck	function
+# evidence: message "CLoadSaveManager::Update -- SHELLMEMCARD_STATE_NULL"
+0x0003DAAE	CLoadSaveManager::Update	function
+# evidence: 13 s16 text ids read by LoadSaveMessage::GetTextId 0x0003B758 and FillSlotNames 0x0003D2CB (descriptive)
+0x002CE474	g_loadSaveTextIds	data
+# evidence: 50 records {text id, level, load point, pad, chapter} read by 0x0003B798/0x0003BBE8/0x0003BC3C (descriptive)
+0x00282A50	g_loadSaveLevels	data
+# evidence: s16 slot-name text ids 0x2450, 0x1DD0-0x1DD3 read by FillSlotNames and the overlay code 0x0013F1E6 (descriptive)
+0x00282CA8	g_loadSaveSlotTexts	data
+# evidence: s16 hook value ids 1-4 read by FillSlotNames and 0x0013F1E6 (descriptive)
+0x00282CB4	g_loadSaveSlotHooks	data
+# evidence: 0x2570-byte function-local static SaveGame of SaveSlotBackup 0x0003C6F9 (guard 0x002EEBA0)
+0x002EC630	g_saveSlotBackup	data
+# evidence: guard bit 0 of the static at 0x002EC630 (0x0003C6F9; cleared by the unwind funclet 0x00212014)
+0x002EEBA0	g_saveSlotBackupGuard	data
+# evidence: CMemoryCard* (sfMemoryCard_HardDisk) called through by every card operation of CLoadSaveManager
+0x002EFB50	g_memoryCard	data

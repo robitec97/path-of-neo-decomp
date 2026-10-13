@@ -1,0 +1,47 @@
+address	name	kind
+# evidence: written by CHeap::create (0x000EE4AE, "NP3 Heap Object", Heap.cpp line 411) and cleared by ~CHeap; every NP3 allocator tests it first
+0x0030ACF4	CHeap::s_heap	data
+# evidence: RIMTRACE "CHeap::~CHeap():  Heap has been destroyed!"; sets vptr 0x0029AFA8, clears 0x0030ACF4
+0x000EE315	CHeap::~CHeap	function
+# evidence: allocates the 0x5C-byte "NP3 Heap Object" (Heap.cpp, line 411) and constructs CHeap into 0x0030ACF4 when empty; name descriptive
+0x000EE4AE	CHeap::create	function
+# evidence: create() then return 0x0030ACF4; called by every NP3 allocation path before using the heap (descriptive)
+0x000EED20	CHeap::getInstance	function
+# evidence: CHeap vftable slot 0; RIMTRACEs "CHeap::setup():  ..."
+0x000EFD17	CHeap::setup	function
+# evidence: CHeap vftable slot 1; RIMTRACEs "CHeap::shutdown():  ..."
+0x000EFB2A	CHeap::shutdown	function
+# evidence: RIMTRACE "CHeap::addHole():  Failed to add new hole to list!"
+0x000EED47	CHeap::addHole	function
+# evidence: RIMTRACEs "CHeap::removeHole():  ..."
+0x000EEE62	CHeap::removeHole	function
+# evidence: RIMTRACE "CHeap::release():  Could not add hole for removed allocation!"
+0x000EF117	CHeap::release	function
+# evidence: RIMTRACEs "CHeap::coalesce():  ..."
+0x000EF1E2	CHeap::coalesce	function
+# evidence: RIMTRACEs "CHeap::capture():  ..."
+0x000EF31B	CHeap::capture	function
+# evidence: RIMTRACEs "CHeap::getIsAllocationPossible():  ..."; static (uses 0x0030ACF4, cdecl size, BOOL*)
+0x000EF426	CHeap::getIsAllocationPossible	function
+# evidence: RIMTRACEs "CHeap::update():  Failed to coalesce!" / "Failed to balance Train!"
+0x000EF5FB	CHeap::update	function
+# evidence: called after every NP3 allocation (pointer, size) and free (pointer); returns 1, body compiled out (descriptive)
+0x000EED2B	CHeap::trackAlloc	function
+# evidence: RIMTRACEs "CChain::compare():  Failed to get element A!/B!"
+0x000EE41D	CChain<CHeapRecord>::compare	function
+# evidence: NP3 allocation for non-CHeapBase users: ::operator new without a set-up heap, else CHeap::capture; RIMTRACE "HEAP:  Out of memory!" (descriptive)
+0x000EF5A1	NP3_HeapNew	function
+# evidence: counterpart of NP3_HeapNew: ::operator delete or CHeap::release; RIMTRACE "HEAP:  Heap is corrupted!" (descriptive)
+0x000EF1A1	NP3_HeapDelete	function
+# evidence: class-level operator new of CChain/CTrain/link arrays (identical copies folded): ::operator new without a set-up heap, else CHeap::capture (descriptive)
+0x000E6242	NP3_ClassNew_000E6242	function
+# evidence: class-level operator delete matching 0x000E6242: ::operator delete or CHeap::release (descriptive)
+0x000E449A	NP3_ClassDelete_000E449A	function
+# evidence: CHeap::setup passes it as the CHeapRecord tree ordering: a->size < b->size (descriptive)
+0x000EE28E	CompareHoleSizeLess	function
+# evidence: b->size < a->size, CHeap::setup's second tree comparator (descriptive)
+0x000EE2A1	CompareHoleSizeGreater	function
+# evidence: a->start < b->start, CHeap::setup's list (sort) comparator (descriptive)
+0x000EE2B4	CompareHoleStartLess	function
+# evidence: b->start < a->start, CHeap::setup's second list comparator (descriptive)
+0x000EE2C5	CompareHoleStartGreater	function

@@ -1,0 +1,8 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/SG_Material.cpp that PON_REF cannot name (destructors, virtual methods)
+symbol	address	note
+??1suSharedObject@@UAE@XZ	0x00162D05	~suSharedObject (SU): stores the suSharedObject vftable 0x002AD9A0; called by the material destructors
+??1sgMaterial_Louie@@UAE@XZ	0x00179539	destructor of the four material kinds: identical code kept once (jmp ~suSharedObject), defined as ~sgMaterial_Background
+??1sgMaterial_Particle@@UAE@XZ	0x00179539	destructor of the four material kinds: identical code kept once (jmp ~suSharedObject), defined as ~sgMaterial_Background
+??1sgMaterial_Skeleton@@UAE@XZ	0x00179539	destructor of the four material kinds: identical code kept once (jmp ~suSharedObject), defined as ~sgMaterial_Background
+?Apply@sgMaterial@@UAEXPAXH@Z	0x0016F111	sgMaterial slot 1 (empty; folded `ret 8`): inherited by sgMaterial_SX3LayerMaterial and sgMaterial_Particle
+?AddToRenderLists@sgMaterial@@UAEXIIPAX@Z	0x0016F108	sgMaterial slot 2 (empty; folded `ret 0xC`): inherited by sgMaterial_SX3LayerMaterial and sgMaterial_Particle

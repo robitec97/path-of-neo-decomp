@@ -1,0 +1,11 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/havok/SX2CharacterController.cpp that PON_REF cannot name
+symbol	address	note
+??0SX2CharacterRagdoll@@QAE@PAUSX2CharacterActor@@PAVSX2Physics@@@Z	0x0010C084	constructor of the controller's 0x318-byte ragdoll (another file; name hypothesis), (actor, physics), ret 8
+??1SX2CharacterRagdoll@@QAE@XZ	0x0010B077	its destructor (another file); ~SX2CharacterController deletes the ragdoll with it and the global operator delete
+??0hkCachingShapePhantom@@QAE@PBUhkShapePhantomCinfo@@@Z	0x001AD160	Havok constructor (library) called by SX2CharacterPhantom's (0x000FC864) with the construction info, ret 4
+??1hkCachingShapePhantom@@UAE@XZ	0x001AD1A0	Havok destructor (library): ~SX2CharacterPhantom (0x000FCB7E) is a jump to it
+??0hkShapePhantomCinfo@@QAE@XZ	0x001AD310	Havok shape phantom construction info constructor (library), on a 0x60-byte local of 0x000FED76
+??1hkShapePhantomCinfo@@QAE@XZ	0x000FB18E	the world-object info destructor (SX2BroadPhaseBorder.cpp position; frees the properties array at +0x0C): 0x000FED76 calls it on its info, 0x000FED71 jumps to it
+??1SX2AnimatedCollector@@UAE@XZ	0x000FC6A1	folded with ~hkCdPointCollector (only the base vptr store remains); SX2AnimatedCollector's deleting destructor 0x000FCB0C and the atexit handler 0x0021B1A3 call it
+??1SX2PhantomLimbCollider@@UAE@XZ	0x000FC6A1	folded with ~hkCdPointCollector; deleting destructor 0x000FCB31 and atexit handler 0x0021B1AD call it
+??0hkCapsuleShape@@QAE@ABUhkVector4@@0M@Z	0x00185B00	Havok capsule shape constructor (library; vftable 0x002B0A00): (end point A, end point B, radius), ret 0xC; 0x000FED76 builds the controller capsule with it

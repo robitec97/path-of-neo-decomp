@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries, used by the validation harness.
+# address<TAB>body ranges (inclusive ends)<TAB>evidence
+address	ranges	evidence
+0x000464BA	0x000464BA-0x000464CA	one rotated while-loop: entry jumps to the loop test at 0x464C1; Ghidra split it into a 2-byte "thunk" and a function starting mid-loop at 0x464C1 (which is not a function entry)

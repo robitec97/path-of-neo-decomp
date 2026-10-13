@@ -1,0 +1,111 @@
+address	name	kind
+# evidence: (a.x*b.y - a.y*b.x > 0) ? 1 : -1 returned in ST0; only caller 0x00112D1D multiplies the angle by it
+0x00112C57	Vec2_CrossSign	function
+# evidence: thiscall on a Vec2 (callers pass the Vec2 returned by 0x00113018); normalizes a copy, +-acos(x)*57.2958 by the sign of y
+0x00112C99	Vec2::HeadingDegrees	function
+# evidence: thiscall, +-acos(x)*57.2958 by the sign of y, no normalization
+0x00112CEF	Vec2::HeadingDegreesUnit	function
+# evidence: acos(dot(a,b)) * Vec2_CrossSign(a,b) * 57.2958; 0 if dot > 1, -180 if dot < -1
+0x00112D1D	Vec2_SignedAngleDegrees	function
+# evidence: as 0x00112D1D on Vec3, sign from 0x000832F9 (XZ cross product sign)
+0x00112D8F	Vec3_SignedAngleDegrees	function
+# evidence: acos(dot(a,b)) * 57.2958; 0 if dot > 1, -180 if dot < -1
+0x00112E0F	Vec3_AngleDegrees	function
+# evidence: thiscall (axis, degrees): look-at basis along axis (0x00111F9D), into it, rotate in its XY plane by sin/cos(degrees*pi/180), back
+0x00112E7C	Vec3::RotateAboutAxis	function
+# evidence: thiscall (from, to): this = to - from normalized; returns the length; called by the look-at builder 0x00111F9D
+0x00112F5E	Vec3::SetDirection	function
+# evidence: thiscall, returns Vec2 (x, z) by value (callers use the returned EAX)
+0x00113018	Vec3::XZ	function
+# evidence: returns a + (b - a) * t by value (hidden result pointer first, returned in EAX)
+0x0011302D	Vec3_Lerp	function
+# evidence: lerps y and the horizontal part separately, normalizes the horizontal part (0x00023E46) and scales it by sqrt(1 - y^2)
+0x0011308C	Vec3_LerpDirection	function
+# evidence: out = a - b per component, cdecl (out, a, b)
+0x0011319D	Vec3_SubTo	function
+# evidence: x87 x*x + y*y + z*z left in ST0
+0x001132C5	Vec3_LengthSq	function
+# evidence: x87 squared distance left in ST0 (same body as 0x00017DC0)
+0x001132E8	Vec3_DistanceSq	function
+# evidence: out = (a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x), cdecl (a, b, out)
+0x00113317	Vec3_Cross	function
+# evidence: x87 dx*dx + dz*dz left in ST0
+0x00113376	Vec3_DistanceSqXZ	function
+# evidence: projection t of p on ab; 1e6 outside [0,1], else x87 squared distance to the projected point
+0x00113397	Vec3_SegmentDistanceSq	function
+# evidence: thiscall, +-acos(x)*57.2958 by the sign of z
+0x00113490	Vec3::HeadingDegrees	function
+# evidence: 90 - acos(v.y)*57.2958
+0x001134BE	Vec3_PitchDegrees	function
+# evidence: thiscall on a 4x4 matrix: 0x00110EFC (R^T (v - t)) into a local, returned by value
+0x001134DC	Mat4::InvTransformed	function
+# evidence: constructor (returns this): identity rows via 0x001100F5, +0x40 = (1,0,0,0), m[7] = 1, +0x50 = 1; run by the dynamic initializer 0x00219294 on 0x0030BFD0
+0x00113512	MatrixTransform::MatrixTransform	function
+# evidence: thiscall: 0x00110961(this + 0x40) then scales rows 0-2 by m[7]; sets +0x50; called by 0x0016FBA1 when +0x50 is 0
+0x001135B8	MatrixTransform::Update	function
+# evidence: 1.0f / sqrt(x) left in ST0
+0x00113689	InvSqrt	function
+# evidence: fills 0x0030C028[0..0x4FF] with sin(i * 0.3515625 deg); called once from 0x00137D14
+0x001136A0	SinTable_Init	function
+# evidence: plane (n, d) distances of a and b; false if both strictly on one side, else out = b + (a - b) * t
+0x00113712	Plane_IntersectSegment	function
+# evidence: Vec2 x*x + y*y; if non-zero scales by 1/sqrt; returns the length
+0x0011387E	Vec2_Normalize	function
+# evidence: rows: right = up x forward, up = world Y (or (0,0,-y) if forward.y == +-1) orthogonalized, forward; normalized with 0x00113689; row 3 = (0,0,0,1)
+0x001138EA	Mat4_FromDirection	function
+# evidence: same basis as 0x001138EA written as columns
+0x00113B87	Mat4_FromDirectionTransposed	function
+# evidence: standard quaternion (x,y,z,w) to rotation matrix with s = 2/|q|^2
+0x00113ECA	Mat4_FromQuat	function
+# evidence: sqrt(x*x + y*y + z*z) (sqrt's ST0) or 0
+0x00114040	Vec3_Length	function
+# evidence: two Vec3 and a float by value; 0x00017DC0(&a, &b) <= r*r on the x87 stack
+0x00114096	Vec3_WithinDistance	function
+# evidence: d = point - apex normalized (0x00023E46); false if maxDistance > 0 and |d| > maxDistance; else angle(axis, d) <= maxDegrees
+0x001140BD	Vec3_InCone	function
+# evidence: projection of p on segment ab clamped to the ends; returns true only for an interior point
+0x00114138	Vec3_ClosestOnSegment	function
+# evidence: p if |p - c| < r (or 0), else c + (p - c) * r / |p - c|
+0x00114221	Vec3_ClampToSphere	function
+# evidence: triangle normal n = (b-a) x (c-b); for each edge, m = edge x n, p moved back by its distance beyond the edge
+0x0011432F	Vec3_ClampToTriangle	function
+# evidence: Vec3_ClosestOnSegment then 0x00017DC0 distance squared <= r*r
+0x00114702	Vec3_SegmentWithinDistance	function
+# evidence: slopes/intercepts of lines ab and cd (Vec2 by value), vertical lines by x, 0x00022D7B rejects equal slopes
+0x0011473F	Vec2_LineIntersection	function
+# evidence: clamps its float argument to [-1, 1] and returns CRT acos (0x001F9E64) in ST0; name keeps the address (owned by another file)
+0x00023F1D	Acos_00023F1D	function
+# evidence: (a.z*b.x - a.x*b.z > 0) ? 1 : -1 in ST0; the XZ twin of 0x00112C57
+0x000832F9	Vec3_CrossSignXZ_000832F9	function
+# evidence: same instructions as 0x001132E8 (x87 squared distance)
+0x00017DC0	Vec3_DistanceSq_00017DC0	function
+# evidence: fabs(a - b) < 1e-6 (0x0027F17C) as 0/1
+0x00022D7B	FloatNearlyEqual_00022D7B	function
+# evidence: thiscall Vec3: length via 0x00019E36; 0 -> (0,0,1), else scale by 1/length; length left in ST0
+0x00023E46	Vec3::Normalize_00023E46	function
+# evidence: thiscall Vec2: length via 0x000226E1; 0 -> (0,0), else scale by 1/length; length left in ST0
+0x00022716	Vec2::Normalize_00022716	function
+# evidence: thiscall, 4 row pointers, ret 0x10, returns this (constructor; reconstructed in Matrix.cpp); called with the identity rows by 0x00113512 and the initializer of 0x0030BF80
+0x001100F5	Mat4::Mat4	function
+# evidence: thiscall (q): writes the 3x3 rotation of quaternion (x,y,z,w) into this
+0x00110961	Mat4::SetRotation	function
+# evidence: thiscall (v, out): out = rows 0-2 dotted with v - row 3
+0x00110EFC	Mat4::InvTransform	function
+# evidence: thiscall (eye, target, up), ret 0xC; calls Vec3::SetDirection; 0x00112E7C uses it with (0, axis, (0,1,0))
+0x00111F9D	Mat4::LookAt	function
+# evidence: thiscall, Vec3 returned by value from 0x00111E88(v, &tmp)
+0x0004CA81	Mat4::Transform_0004CA81	function
+# evidence: thiscall, Vec3 returned by value from 0x00111D73(v, &tmp)
+0x0002DFFA	Mat4::InvTransform_0002DFFA	function
+# evidence: CRT sqrt (__fload_withFB, fsqrt, "sqrt" error name)
+0x001F91A8	_sqrt	function
+# evidence: CRT sin (fsin with fprem1 range reduction)
+0x001FA0A4	_sin	function
+# evidence: CRT cos (fcos with fprem1 range reduction)
+0x001F9FF4	_cos	function
+# evidence: CRT acos (fpatan of sqrt((1+x)(1-x)))
+0x001F9E64	_acos	function
+# evidence: written by SinTable_Init (0x400 + 0x100 floats); read by 0x000AA11A, 0x0012D7EB, 0x00130663 (also at +0x400 bytes = cosine)
+0x0030C028	g_sinTable	data
+# evidence: MatrixTransform constructed by the dynamic initializer 0x00219294 (mov ecx, 0x30BFD0; jmp 0x00113512)
+0x0030BFD0	g_matrixTransform_0030BFD0	data

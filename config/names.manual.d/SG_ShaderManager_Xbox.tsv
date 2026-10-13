@@ -1,0 +1,46 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_ShaderManager_Xbox.cpp
+address	name	kind
+# evidence: char_traits<char>::find: memchr (0x001FB050 area) of (first, ch, count); called by 0x00172C7F
+0x00172A69	DkCharTraits::find	function
+# evidence: RIMTRACE "GetVertexDataTypeSize() - Unrecognised data type"; D3DVSDT type codes -> sizes; EAX argument (/GL)
+0x00172A82	sgGetVertexDataTypeSize	function
+# evidence: walks D3DVSD tokens up to 0xFFFFFFFF (STREAM / REG), fills 16 x 0x10-byte elements (descriptive name)
+0x00172B05	sgParseVertexDeclaration	function
+# evidence: stores the sgShaderManager_Xbox vftable 0x002AEBE0 and jumps to ~sgShaderManager (0x0017282E)
+0x00172BA6	sgShaderManager_Xbox::~sgShaderManager_Xbox	function
+# evidence: slot 11 of sgShaderManager_Xbox (RTTI vftable 0x002AEBE0): record +0x60 (descriptive name)
+0x00172BB1	sgShaderManager_Xbox::GetPixelShader	function
+# evidence: slot 12: record +0x5C (descriptive name)
+0x00172BC0	sgShaderManager_Xbox::GetVertexShader	function
+# evidence: slot 9: record +0x60 != 0 (descriptive name)
+0x00172BCF	sgShaderManager_Xbox::HasPixelShader	function
+# evidence: slot 10: record +0x5C != 0 (descriptive name)
+0x00172BE5	sgShaderManager_Xbox::HasVertexShader	function
+# evidence: basic_string::compare(pos, count, s, n): _Xran 0x001F9114, memcmp
+0x00172BFB	DkString::compare_00172BFB	function
+# evidence: basic_string::find(s, pos, n) with char_traits::find 0x00172A69
+0x00172C7F	DkString::find_00172C7F	function
+# evidence: basic_string::compare(const string&) -> 0x00172BFB
+0x00172D1A	DkString::compare_00172D1A	function
+# evidence: basic_string::find(s, pos) -> 0x00172C7F with strlen
+0x00172D3E	DkString::find_00172D3E	function
+# evidence: basic_string::append(s, n): _Inside, _Xlen 0x001F9154, _Grow, memcpy, _Eos
+0x00172D5F	DkString::append_00172D5F	function
+# evidence: basic_string::append(s) -> 0x00172D5F with strlen
+0x00172DEF	DkString::append_00172DEF	function
+# evidence: operator+(const string&, const char*): copy, append, return by value
+0x00172E0C	DkConcat_00172E0C	function
+# evidence: RIMTRACE "sgSASM_ResolverCallbackFunction() - could not find include file %s" (name from the message); passed to XGAssembleShader by 0x00172F80
+0x00172E5A	sgSASM_ResolverCallbackFunction	function
+# evidence: RIMTRACE "sgShaderManager::LoadShaderFile() - Failed to compile %s"
+0x00172F80	sgShaderManager_Xbox::LoadShaderFile	function
+# evidence: "Shaders\" + name + ".vsh"/".xvu" -> 0x00172F80 (descriptive name)
+0x001730B2	sgShaderManager_Xbox::LoadVertexShader	function
+# evidence: path + ".psh"/".xpu" -> 0x00172F80, D3DDevice_CreatePixelShader (descriptive name)
+0x0017315F	sgShaderManager_Xbox::LoadPixelShader	function
+# evidence: for every record: vertex shader microcode and pixel shader handle (descriptive name)
+0x001731E6	sgShaderManager_Xbox::LoadShaders	function
+# evidence: calls sgShaderManager::sgShaderManager (0x00172938), stores the vftable 0x002AEBE0, then 0x001731E6
+0x001732B2	sgShaderManager_Xbox::sgShaderManager_Xbox	function
+# evidence: byte flag: .vsh/.psh sources assembled with XGAssembleShader instead of .xvu/.xpu (0x001730B2, 0x0017315F, 0x00172F80)
+0x00367890	sgShaderManager_Xbox::s_assembleSources	data

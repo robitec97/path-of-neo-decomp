@@ -1,0 +1,388 @@
+# Names of src/AnimEd/Camera.cpp (Z:\M3\Code\AnimEd\Camera.cpp). Class names from RTTI and the allocation names in SXCamera.cpp; method and data names are descriptive unless the evidence says otherwise.
+address	name	kind
+# evidence: frees the SX3Collide at +0x310 (0x00046DF1) when the flag +0x314 is set; CFightingCam from the allocation name "CFightingCam" (0x0004B22B); method name descriptive
+0x0004CAB7	CFightingCam::ReleaseCollider	function
+# evidence: stores the CCameraTweaker vftable (RTTI); links the tweaker into camera+0x18/+0x1C sorted by priority
+0x0004CAD9	CCameraTweaker::CCameraTweaker	function
+# evidence: slot 1 target of the deleting destructor 0x0004FA15 (CCameraTweaker vftable); unlinks from the camera
+0x0004CB4D	CCameraTweaker::~CCameraTweaker	function
+# evidence: stores the CBaseCamera vftable (RTTI); links the camera into the blender list by priority, weight fade 1/blend
+0x0004CB80	CBaseCamera::CBaseCamera	function
+# evidence: called by the deleting destructor in CBaseCamera vftable slot 5; deletes the tweakers and unlinks from the blender
+0x0004CCB4	CBaseCamera::~CBaseCamera	function
+# evidence: CBaseCamera vftable slot 4: fld [this+0x20] (descriptive)
+0x0004CD01	CBaseCamera::GetWeight	function
+# evidence: CBaseCamera vftable slot 7: copies eye, target, fov, roll (descriptive)
+0x0004CD05	CBaseCamera::GetView	function
+# evidence: calls slot 3 of each tweaker in camera+0x18 until one whose slot 0 returns true (descriptive)
+0x0004CD85	CBaseCamera::ApplyTweakers	function
+# evidence: allocates 0x24 bytes with __FILE__ Z:\M3\Code\AnimEd\Camera.cpp and constructs CLiftNearEdgeTweaker (0x00023EEE) for type 0 (descriptive)
+0x0004CDCE	CBaseCamera::CreateTweaker	function
+# evidence: sets the weight rate +0x24 to -1/frames (descriptive)
+0x0004CE27	CBaseCamera::FadeOut	function
+# evidence: CBaseCamera vftable slot 3: adds a vector to the eye/target and their goals (descriptive)
+0x0004CE57	CBaseCamera::Offset	function
+# evidence: sets blender+0x8C; CCamBlender from the allocation name "CCamBlender" (0x0004B22B); method names descriptive
+0x0004CF0F	CCamBlender::RequestReset	function
+# evidence: clears the blender view state (descriptive)
+0x0004CF1A	CCamBlender::ResetView	function
+# evidence: calls each camera's deleting destructor (slot 5) (descriptive)
+0x0004CF2E	CCamBlender::DeleteCameras	function
+# evidence: deletes the cameras whose priority is below the argument (descriptive)
+0x0004CF4E	CCamBlender::DeleteCamerasBelow	function
+# evidence: finds a tweaker by id on the camera with the given id (descriptive)
+0x0004CF75	CCamBlender::FindTweaker	function
+# evidence: weighted blend of the cameras' views (slot 7) into blender+0x08/+0x48 matrices and fov (descriptive)
+0x0004CFA5	CCamBlender::Blend	function
+# evidence: three SX3Collide sweeps (blender+0xC0..+0xC8) around a ray; returns the pulled-in end point by value (descriptive)
+0x0004D2EE	CCamBlender::Sweep3	function
+# evidence: called by the deleting destructor in CFollowCamera2 vftable slot 5 (RTTI)
+0x0004D8EC	CFollowCamera2::~CFollowCamera2	function
+# evidence: CFollowCamera2 vftable slot 2; returns the spring used by CBaseCamera::Update (descriptive)
+0x0004D8F7	CFollowCamera2::GetSpring	function
+# evidence: CFollowCamera2 vftable slot 1; the damping counterpart of slot 2 (descriptive)
+0x0004D922	CFollowCamera2::GetDamping	function
+# evidence: sets the fov goal to the default fov 0x002CF6E0 and clears the fade (descriptive)
+0x0004D949	CFollowCamera2::ResetFov	function
+# evidence: stores the fov target +0xD8 and frames +0xDC that Update fades the fov goal over (descriptive)
+0x0004D968	CFollowCamera2::SetFov	function
+# evidence: clears the roll goal and the fade (descriptive)
+0x0004D983	CFollowCamera2::ResetRoll	function
+# evidence: stores the roll target +0xE4 and frames +0xE8 that Update fades the roll goal over (descriptive)
+0x0004D99D	CFollowCamera2::SetRoll	function
+# evidence: moves the eye goal back when it stays within 0x002CF834 of the actor; its tunables are set by the RIM command "CONSTRAINTSYSTEMCHANGE: %f, %f, %d, %f" (0x001264DA) (descriptive)
+0x0004D9B8	CFollowCamera2::KeepDistance	function
+# evidence: out = from + (to - from) * t (descriptive)
+0x0004DBEB	CBaseCamera::MoveTowards	function
+# evidence: SX3Collide sweep of the eye step, pushes the result out of walls (descriptive)
+0x0004DC89	CBaseCamera::ProbeStep	function
+# evidence: sweeps the view corners from the target and keeps the eye clear (descriptive)
+0x0004DEA9	CBaseCamera::ProbeView	function
+# evidence: starts from the blender's current view (descriptive)
+0x0004E76A	CTargetLockCamera::Reset	function
+# evidence: stores the CTargetLockCamera vftable (RTTI) after CBaseCamera::CBaseCamera
+0x0004E8E1	CTargetLockCamera::CTargetLockCamera	function
+# evidence: called by the deleting destructor in CTargetLockCamera vftable slot 5 (RTTI)
+0x0004E917	CTargetLockCamera::~CTargetLockCamera	function
+# evidence: CTargetLockCamera vftable slot 1 (descriptive)
+0x0004E958	CTargetLockCamera::GetDamping	function
+# evidence: fades out over the given frames and clears the player's lock state (descriptive)
+0x0004E95F	CTargetLockCamera::Release	function
+# evidence: moves the link-up camera's anchor by 0x002CF6BC (descriptive)
+0x0004E9DF	CSpecialMoveCamLinkUp::Nudge	function
+# evidence: stores the CAnimScriptEventCamera vftable (RTTI)
+0x0004EA89	CAnimScriptEventCamera::CAnimScriptEventCamera	function
+# evidence: called by the deleting destructor in CAnimScriptEventCamera vftable slot 5 (RTTI)
+0x0004EAB2	CAnimScriptEventCamera::~CAnimScriptEventCamera	function
+# evidence: CAnimScriptEventCamera vftable slot 2 (descriptive)
+0x0004EABD	CAnimScriptEventCamera::GetSpring	function
+# evidence: CAnimScriptEventCamera vftable slot 1 (descriptive)
+0x0004EAC4	CAnimScriptEventCamera::GetDamping	function
+# evidence: stores the CSpecialMoveCamLinkUp vftable (RTTI)
+0x0004EACB	CSpecialMoveCamLinkUp::CSpecialMoveCamLinkUp	function
+# evidence: called by the deleting destructor in CSpecialMoveCamLinkUp vftable slot 5 (RTTI)
+0x0004ED13	CSpecialMoveCamLinkUp::~CSpecialMoveCamLinkUp	function
+# evidence: CSpecialMoveCamLinkUp vftable slot 2 (descriptive)
+0x0004ED1E	CSpecialMoveCamLinkUp::GetSpring	function
+# evidence: CSpecialMoveCamLinkUp vftable slot 1 (descriptive)
+0x0004ED3A	CSpecialMoveCamLinkUp::GetDamping	function
+# evidence: fades out; the first time places the player's brain target and resets the view (descriptive)
+0x0004ED51	CSpecialMoveCamLinkUp::End	function
+# evidence: clears byte +0xC5 (descriptive)
+0x0004EE1A	CSpecialMoveCamLinkUp::ClearC5	function
+# evidence: stores the CFlightCam vftable (RTTI)
+0x0004EE22	CFlightCam::CFlightCam	function
+# evidence: called by the deleting destructor in CFlightCam vftable slot 5 (RTTI)
+0x0004EEC9	CFlightCam::~CFlightCam	function
+# evidence: stores a fov target and frames for the flight camera (descriptive)
+0x0004EED4	CFlightCam::SetFov	function
+# evidence: fills the flight tunables 0x002CF868.. from a record (descriptive)
+0x0004EF19	CFlightCam::SetupTunables	function
+# evidence: picks camera path GamePointers13C::m_camPaths[index] and starts it (descriptive)
+0x0004EF9D	CFlightCam::Start	function
+# evidence: CFlightCam vftable slot 2 (descriptive)
+0x0004F138	CFlightCam::GetSpring	function
+# evidence: CFlightCam vftable slot 1 (descriptive)
+0x0004F154	CFlightCam::GetDamping	function
+# evidence: builds the pitch matrix +0x11C (descriptive)
+0x0004F15B	CFlightCam::UpdatePitch	function
+# evidence: sets or ramps the path speed to percent / 100 (descriptive)
+0x0004F3F9	CFlightCam::SetSpeed	function
+# evidence: jumps to a time within the path (descriptive)
+0x0004F47E	CFlightCam::SetTime	function
+# evidence: points a curve at its key data during level loading and returns the end of the data (descriptive)
+0x0004F4A5	CamCurve_Fixup	function
+# evidence: fixes up the curves of a 0xE0-byte camera path (descriptive)
+0x0004F4C2	CamPath_Fixup	function
+# evidence: time between two keys, wrapping around (descriptive)
+0x0004F549	CamCurve_TimeBetween	function
+# evidence: stores the roll mode; 0 levels the roll goal (descriptive)
+0x0004F58F	CFlightCam::SetRollMode	function
+# evidence: sets flight tunable `index` (descriptive)
+0x0004F5BA	CFlightCam::SetTunable	function
+# evidence: fades the flight camera out (descriptive)
+0x0004F6BF	CFlightCam::End	function
+# evidence: stores the CTurretCam vftable (RTTI)
+0x0004F6F4	CTurretCam::CTurretCam	function
+# evidence: called by the deleting destructor in CTurretCam vftable slot 5 (RTTI)
+0x0004F7B7	CTurretCam::~CTurretCam	function
+# evidence: CTurretCam vftable slot 2 (descriptive)
+0x0004F802	CTurretCam::GetSpring	function
+# evidence: CTurretCam vftable slot 1 (descriptive)
+0x0004F809	CTurretCam::GetDamping	function
+# evidence: stores the CRimCamera vftable (RTTI)
+0x0004F810	CRimCamera::CRimCamera	function
+# evidence: initializes the CFightingCam state (descriptive)
+0x0004F859	CFightingCam::Init	function
+# evidence: CBaseCamera vftable slot 6: weight fade, tweakers, spring towards the goal view (descriptive)
+0x0004FA4D	CBaseCamera::Update	function
+# evidence: constructor run by SXCamera_Init on the "CCamBlender" allocation
+0x0004FDD2	CCamBlender::CCamBlender	function
+# evidence: CTargetLockCamera vftable slot 6 (RTTI; slot 6 is CBaseCamera::Update)
+0x0004FEC0	CTargetLockCamera::Update	function
+# evidence: CAnimScriptEventCamera vftable slot 6 (RTTI)
+0x000516C8	CAnimScriptEventCamera::Update	function
+# evidence: CSpecialMoveCamLinkUp vftable slot 6 (RTTI)
+0x00051A6F	CSpecialMoveCamLinkUp::Update	function
+# evidence: real roots of c0 + c1 s + c2 s^2 + c3 s^3 (descriptive)
+0x00052A33	SolveCubic	function
+# evidence: evaluates a Hermite or weighted Bezier segment of a camera curve (descriptive)
+0x00052D3D	CamCurve_Segment	function
+# evidence: finds the key segment for a time and evaluates it (descriptive)
+0x0005312C	CamCurve_Evaluate	function
+# evidence: CFlightCam vftable slot 6 (RTTI)
+0x00053238	CFlightCam::Update	function
+# evidence: CTurretCam vftable slot 6 (RTTI)
+0x000541C4	CTurretCam::Update	function
+# evidence: constructor of the 0xE4-byte sub-object at CFollowCamera2+0x10C (vector constructor iterator for its keys) (descriptive)
+0x000547C4	FollowCameraSettings::FollowCameraSettings	function
+# evidence: called by the deleting destructor in CRimCamera vftable slot 5 (RTTI)
+0x00054860	CRimCamera::~CRimCamera	function
+# evidence: constructor run by SXCamera_Init on the "CFightingCam" allocation
+0x00054865	CFightingCam::CFightingCam	function
+# evidence: stores the CFollowCamera2 vftable (RTTI)
+0x0005487F	CFollowCamera2::CFollowCamera2	function
+# evidence: allocates the camera of a type with __FILE__ Z:\M3\Code\AnimEd\Camera.cpp (CFollowCamera2, CTargetLockCamera, ...) (descriptive)
+0x0005498E	CCamBlender::CreateCamera	function
+# evidence: finds the camera with an id, creating it on request (descriptive)
+0x00054C97	CCamBlender::FindCamera	function
+# evidence: updates the cameras (slot 6) and blends them (descriptive)
+0x00054CF9	CCamBlender::Update	function
+# evidence: averages the focus points of nearby enemies for the follow camera; 0x002CF6A8 disables it (descriptive)
+0x00054EC0	FollowCameraSettings::UpdateFightFocus	function
+# evidence: FindCamera(0) on the viewport's blender, sets CFollowCamera2+0x8F (descriptive)
+0x00055425	FollowCamera_SetFlag8F	function
+# evidence: FindCamera(0) on the viewport's blender, sets CFollowCamera2+0xEF (descriptive)
+0x0005544B	FollowCamera_SetFlagEF	function
+# evidence: CFollowCamera2 vftable slot 6 (RTTI)
+0x00055471	CFollowCamera2::Update	function
+# evidence: set when a camera deletes itself in CBaseCamera::Update; CCamBlender::Update clears it before each camera (descriptive)
+0x002F3948	s_cameraDeleted	data
+# evidence: tunable defined and read in the CFollowCamera2 (1/2) section of Camera.cpp (descriptive)
+0x002CF824	g_followCamLockedDamping	data
+# evidence: tunable defined and read in the CFollowCamera2 (1/2) section of Camera.cpp (descriptive)
+0x002CF828	g_followCamLockedSpring	data
+# evidence: 45; the fov goal of the follow, target-lock, link-up and flight cameras on a reset; also read by 0x00038B2C and 0x00038CB7 (another file) (descriptive)
+0x002CF6E0	g_cameraDefaultFov	data
+# evidence: -500; the follow camera's eye goal on a reset is (0, 250, -this) in the player's frame; CTargetLockCamera::Reset limits its distance around it (descriptive)
+0x002CF6B8	g_followCamDistance	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (1/2) section of Camera.cpp (descriptive)
+0x002CF6BC	g_linkUpNudge	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (1/2) section of Camera.cpp (descriptive)
+0x002CF6CC	g_linkUpHeight	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (1/2) section of Camera.cpp (descriptive)
+0x002CF6D0	g_linkUpDistance	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (1/2) section of Camera.cpp (descriptive)
+0x002CF854	g_linkUpE5Y	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (1/2) section of Camera.cpp (descriptive)
+0x002CF858	g_linkUpE5Z	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp (descriptive)
+0x002CF868	g_flight868	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 0 (descriptive)
+0x002CF86C	g_flight86C	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 2 (descriptive)
+0x002CF870	g_flightSpring	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 3 (descriptive)
+0x002CF874	g_flightDamping	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 4 (descriptive)
+0x002CF878	g_flight878	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 5 (descriptive)
+0x002CF87C	g_flight87C	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 6 (descriptive)
+0x002CF880	g_flight880	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 7 (descriptive)
+0x002CF884	g_flight884	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 8 (descriptive)
+0x002CF888	g_flight888	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 9 (descriptive)
+0x002CF88C	g_flight88C	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 10 (descriptive)
+0x002CF890	g_flight890	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 11 (descriptive)
+0x002CF894	g_flight894	data
+# evidence: tunable defined and read in the CFlightCam (1/2) section of Camera.cpp: tunable 1 (.bss) (descriptive)
+0x002F39AC	g_flight39AC	data
+# evidence: tunable defined and read in the CTurretCam (1/2) section of Camera.cpp (descriptive)
+0x002CF8DC	g_turretSpring	data
+# evidence: tunable defined and read in the CBaseCamera helpers section of Camera.cpp (descriptive)
+0x002CF71C	g_probeVelocityScale	data
+# evidence: set by the RIM command "CONSTRAINTSYSTEMCHANGE: %f, %f, %d, %f" (0x001264DA, 1st value) and reset to 200 by "CONSTRAINTSYSTEMRESET" (0x00126487); KeepDistance compares the eye distance with it
+0x002CF834	g_followCamMinDistance	data
+# evidence: "CONSTRAINTSYSTEMCHANGE" 2nd value (0x001264DA); KeepDistance moves the eye to this times the min distance
+0x002CF838	g_followCamBackOff	data
+# evidence: "CONSTRAINTSYSTEMCHANGE" 3rd value (%d, 0x001264DA); updates KeepDistance waits (with player AI flag 4)
+0x002CF83C	g_followCamWaitShort	data
+# evidence: tunable defined and read in the CFollowCamera2 (2/2) section of Camera.cpp (descriptive)
+0x002CF840	g_followCamWaitLong	data
+# evidence: "CONSTRAINTSYSTEMCHANGE" 4th value (0x001264DA); subtracted from KeepDistance's eye height
+0x002F39A8	g_followCamHeightOffset	data
+# evidence: tunable defined and read in the CTurretCam (2/2) section of Camera.cpp (descriptive)
+0x002CF9E0	g_turretPitchScale	data
+# evidence: tunable defined and read in the CTurretCam (2/2) section of Camera.cpp (descriptive)
+0x002CF9E4	g_turretYawScale	data
+# evidence: function-local static of CTurretCam::Update: the vector at 0x002F39C0 is initialized once under the MSVC guard bit at 0x002F39CC (descriptive)
+0x002F39C0	s_turretLastPos	data
+# evidence: MSVC guard word of the function-local static 0x002F39C0 in CTurretCam::Update (bit 0 tested and set before the one-time initialization)
+0x002F39CC	s_turretLastPosGuard	data
+# evidence: tunable defined and read in the FollowCameraSettings section of Camera.cpp: 0 disables UpdateFightFocus (descriptive)
+0x002CF6A8	g_followCamFightFocus	data
+# evidence: tunable defined and read in the FollowCameraSettings section of Camera.cpp: updates the focus is kept (descriptive)
+0x002CF830	g_followCamFocusHold	data
+# evidence: tunable defined and read in the FollowCameraSettings section of Camera.cpp (descriptive)
+0x002CF9E8	g_followCamFocusWeight	data
+# evidence: tunable defined and read in the FollowCameraSettings section of Camera.cpp (descriptive)
+0x002CF9EC	g_followCamFocusAngle	data
+# evidence: tunable defined and read in the FollowCameraSettings section of Camera.cpp: mix the player's point into the focus (descriptive)
+0x002CF9F0	g_followCamFocusPlayer	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF898	g_flight898	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF89C	g_flight89C	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8A4	g_flight8A4	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8A8	g_flight8A8	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8AC	g_flight8AC	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8B0	g_flight8B0	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8B4	g_flight8B4	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8BC	g_flightRollFromInput	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8C0	g_flight8C0	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8C4	g_flightRollMax	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8C8	g_flightRollStep	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8CC	g_flightFovMin	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8D0	g_flightFovMax	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8D4	g_flightFovPerSpeed	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF8D8	g_flightFov	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF9D4	g_flight9D4	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF9D8	g_flight9D8	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp (descriptive)
+0x002CF9DC	g_flightTurnFrames	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp: .bss (descriptive)
+0x002F39B0	g_flightFovFromSpeed	data
+# evidence: tunable defined and read in the CFlightCam::Update section of Camera.cpp: .bss (descriptive)
+0x002F39B4	g_flightRoll	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF844	g_linkUpAimStickX	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF848	g_linkUpAimStickY	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF84C	g_linkUpAimMaxX	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF850	g_linkUpAimRangeY	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF85C	g_linkUpAimSwingX	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF860	g_linkUpAimReturn	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF864	g_linkUpAimHold	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF9C0	g_linkUpSwing	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF9C4	g_linkUpTargetRaise	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF9C8	g_linkUpTargetBelow	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF9CC	g_linkUpTargetHeight	data
+# evidence: tunable defined and read in the CSpecialMoveCamLinkUp (2/2) section of Camera.cpp (descriptive)
+0x002CF9D0	g_linkUpTargetWeight	data
+# evidence: function-local static of CSpecialMoveCamLinkUp::Update initialized once under the MSVC guard bit at 0x002F39BC (descriptive)
+0x002F39B8	s_linkUpAimWait	data
+# evidence: MSVC guard word of the function-local static 0x002F39B8 in CSpecialMoveCamLinkUp::Update
+0x002F39BC	s_linkUpAimWaitGuard	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp: how far the target follows the player (descriptive)
+0x002CF6E8	g_targetLockFollow	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp: degrees the view may be off the target (descriptive)
+0x002CF6EC	g_targetLockAngle	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF6F0	g_targetLockGoalStep	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF6F4	g_targetLockProbeScale	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF6F8	g_targetLockProbeWidth	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF6FC	g_targetLockProbeHeight	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF700	g_targetLockSettleFrames	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF704	g_targetLockTurn	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF708	g_targetLockRise	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF70C	g_targetLockEyeStep	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF710	g_targetLockSwapAngle	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF714	g_targetLockFarDistance	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF718	g_targetLockEyeStepFixed	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF720	g_targetLockBlendTarget	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF724	g_targetLockBlendRate	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF728	g_targetLockMinElevation	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF72C	g_targetLockMaxTurn	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF730	g_targetLockMaxTurnFixed	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF734	g_targetLockMaxTurnSettled	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp (descriptive)
+0x002CF738	g_targetLockSideAngle	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp: .bss: ProbeView misses before the distance blends (descriptive)
+0x002F3970	g_targetLockMissFrames	data
+# evidence: tunable defined and read in the CTargetLockCamera::Update section of Camera.cpp: .bss: frames of the fixed time step (descriptive)
+0x002F3974	g_targetLockFixedFrames	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: the eye goal stays this far below a ceiling (descriptive)
+0x002CF6A0	g_followCamCeilingGap	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: the ceiling ray reaches this far above the eye (descriptive)
+0x002CF6A4	g_followCamCeilingProbe	data
+# evidence: set by the RIM command "CONSTRAINTSYSTEM: %d" (0x00126453); CFollowCamera2::Update calls KeepDistance only when set
+0x002CF6AC	g_followCamConstraintSystem	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: the eye goal's y in the player's frame on a reset (descriptive)
+0x002CF6B4	g_followCamEyeHeight	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: the pivot the eye turns around, above the player (descriptive)
+0x002CF6C4	g_followCamPivotHeight	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: limits of the eye's height above m_A0 (descriptive)
+0x002CF818	g_followCamMinHeight	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: ... after a ceiling hit (m_98) (descriptive)
+0x002CF81C	g_followCamMaxHeightCeiling	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp (descriptive)
+0x002CF820	g_followCamMaxHeight	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: lowest eye offset while the fight focus holds (descriptive)
+0x002CF82C	g_followCamFocusMinY	data
+# evidence: tunable defined and read in the CFollowCamera2::Update section of Camera.cpp: the eye goal's x on a reset (.bss, never written) (descriptive)
+0x002F394C	g_followCamEyeX	data

@@ -1,0 +1,433 @@
+address	name	kind
+# evidence: CompareNoCase(a, b) < 0 (0x00117792); thiscall comparator of the data set map, called by its insert/find/_Lbound instances (mirror name)
+0x00114857	suDataSetNameLess::operator()	function
+# evidence: slot 0 of the suDataSet vftable 0x0029FEE4 (compiler-generated)
+0x00114872	suDataSet::`scalar deleting destructor'	function
+# evidence: calls sgShader_Skeleton ctor 0x001766FC, clears +0x1C..+0x30, stores vftable 0x0029FEF0 (RTTI sgShader_1Bone_ShadowReceiver); called by its creator and those of the 2/4-bone variants
+0x0011488F	sgShader_1Bone_ShadowReceiver::sgShader_1Bone_ShadowReceiver	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 23) sgShader_Lit (calls constructor 0x00174321); registered as "sgShader_Lit" by the initialiser 0x002192AA
+0x001148B5	suDataSetCreate<sgShader_Lit>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 24) sgShader_Unlit (calls constructor 0x00174333); registered as "sgShader_Unlit" by the initialiser 0x002192CA
+0x001148F0	suDataSetCreate<sgShader_Unlit>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 25) sgShader_Screen (calls constructor 0x00176289); registered as "sgShader_Screen" by the initialiser 0x002192EA
+0x0011492B	suDataSetCreate<sgShader_Screen>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 30) sgShader_NeovisionScreenCopy (calls constructor 0x00176325); registered as "sgShader_NeovisionScreenCopy" by the initialiser 0x0021938A
+0x00114966	suDataSetCreate<sgShader_NeovisionScreenCopy>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 34) sgShader_TechnicolorScreenCopy (calls constructor 0x00176468); registered as "sgShader_TechnicolorScreenCopy" by the initialiser 0x0021940A
+0x001149A1	suDataSetCreate<sgShader_TechnicolorScreenCopy>	function
+# evidence: stores the suDataSet vftable only: the implicit destructor of every shader (identical code kept once); called by the shared deleting destructor 0x00115719
+0x001149DC	sgShader::~sgShader	function
+# evidence: new(0x34, "z:\m3\code\su\SU_DataSet_Registration.h", 85) sgShader_1Bone_ShadowReceiver (calls constructor 0x0011488F); registered as "sgShader_1Bone_ShadowReceiver" by the initialiser 0x0021984A
+0x001149E3	suDataSetCreate<sgShader_1Bone_ShadowReceiver>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 97) sgShader_Background_Lit (calls constructor 0x00173B72); registered as "sgShader_Background_Lit" by the initialiser 0x0021996A
+0x00114A1E	suDataSetCreate<sgShader_Background_Lit>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 98) sgShader_Background_Unlit (calls constructor 0x00173F02); registered as "sgShader_Background_Unlit" by the initialiser 0x0021998A
+0x00114A59	suDataSetCreate<sgShader_Background_Unlit>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 99) sgShader_BackgroundCodeVision (calls constructor 0x00174048); registered as "sgShader_BackgroundCodeVision" by the initialiser 0x002199AA
+0x00114A94	suDataSetCreate<sgShader_BackgroundCodeVision>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 102) sgShader_Background_ShadowCaster (calls constructor 0x00173F14); registered as "sgShader_Background_ShadowCaster" by the initialiser 0x00219A0A
+0x00114ACF	suDataSetCreate<sgShader_Background_ShadowCaster>	function
+# evidence: new(0x38, "z:\m3\code\su\SU_DataSet_Registration.h", 103) sgShader_Background_ShadowReceiver (calls constructor 0x00173F26); registered as "sgShader_Background_ShadowReceiver" by the initialiser 0x00219A2A
+0x00114B0A	suDataSetCreate<sgShader_Background_ShadowReceiver>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 104) sgShader_Background_ProjectedVertex (calls constructor 0x0017415B); registered as "sgShader_Background_ProjectedVertex" by the initialiser 0x00219A4A
+0x00114B45	suDataSetCreate<sgShader_Background_ProjectedVertex>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 110) sgShader_MotionVector (calls constructor 0x00174415); registered as "sgShader_MotionVector" by the initialiser 0x00219ACA
+0x00114B80	suDataSetCreate<sgShader_MotionVector>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 112) sgShader_Particle (calls constructor 0x00174427); registered as "sgShader_Particle" by the initialiser 0x00219AEA
+0x00114BBB	suDataSetCreate<sgShader_Particle>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 113) sgShader_ParticleCodevision (calls constructor 0x00174480); registered as "sgShader_ParticleCodevision" by the initialiser 0x00219B0A
+0x00114BF6	suDataSetCreate<sgShader_ParticleCodevision>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 114) sgShader_ParticleVolume (calls constructor 0x001749FA); registered as "sgShader_ParticleVolume" by the initialiser 0x00219B2A
+0x00114C31	suDataSetCreate<sgShader_ParticleVolume>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 115) sgShader_Particle_BulletTrail (calls constructor 0x00174770); registered as "sgShader_Particle_BulletTrail" by the initialiser 0x00219B4A
+0x00114C6C	suDataSetCreate<sgShader_Particle_BulletTrail>	function
+# evidence: stores vftable 0x002A0218 (RTTI suDataSetRecord), the name, clears create/index/data set; called by the manager constructor after new(0x14)
+0x00114CA7	suDataSetRecord::suDataSetRecord	function
+# evidence: stores vftable 0x0029FEE4 (RTTI suDataSet), clears +4; called first by the sgShader (0x00171943) and sgCameraDataSet (0x0015F0A3) constructors
+0x00114CC4	suDataSet::suDataSet	function
+# evidence: std::string::_Inside(p): ptr <= p < ptr + size (VC7.1 basic_string, mirror DkString); called by assign(const char*, n)
+0x00114CD1	DkString::_Inside	function
+# evidence: map iterator operator--: end() -> rightmost, max of left subtree, else climb (VC7.1 _Tree); called by the map insert instances
+0x00114D05	DataSetMapIter::_Dec	function
+# evidence: if (p) { p->vftable[0](1); p = 0; }: template instance shared by 27 callers (name descriptive)
+0x00114D44	suSafeDelete<suDataSetRecord>	function
+# evidence: std::fill over 8-byte registration entries; called by vector<entries>::_Insert_n
+0x00114D5A	Dk_fill	function
+# evidence: std::_Copy_backward_opt over 8-byte entries (4th argument: unused iterator tag); called through copy_backward 0x00168E85
+0x00114D7C	Dk_Copy_backward_opt	function
+# evidence: calls sgShader_Skeleton ctor, clears +0x1C, stores vftable 0x002A0220 (RTTI sgShader_1Bone_DOF); called by its creator and those of its derived classes
+0x00114DA1	sgShader_1Bone_DOF::sgShader_1Bone_DOF	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 27) sgShader_DepthMap (inline constructor: base constructor 0x00176289 + vftable 0x0029FF28); registered as "sgShader_DepthMap" by the initialiser 0x0021932A
+0x00114DB7	suDataSetCreate<sgShader_DepthMap>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 28) sgShader_Screen_DOF (inline constructor: base constructor 0x00176289 + vftable 0x0029FF38); registered as "sgShader_Screen_DOF" by the initialiser 0x0021934A
+0x00114DFE	suDataSetCreate<sgShader_Screen_DOF>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 29) sgShader_Screen_NormalMap_Pass2 (inline constructor: base constructor 0x00176289 + vftable 0x0029FF48); registered as "sgShader_Screen_NormalMap_Pass2" by the initialiser 0x0021936A
+0x00114E45	suDataSetCreate<sgShader_Screen_NormalMap_Pass2>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 31) sgShader_ScreenColorConvert (inline constructor: base constructor 0x00176289 + vftable 0x0029FF58); registered as "sgShader_ScreenColorConvert" by the initialiser 0x002193AA
+0x00114E8C	suDataSetCreate<sgShader_ScreenColorConvert>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 32) sgShader_ScreenColorSaturation (inline constructor: base constructor 0x00176289 + vftable 0x0029FF68); registered as "sgShader_ScreenColorSaturation" by the initialiser 0x002193CA
+0x00114ED3	suDataSetCreate<sgShader_ScreenColorSaturation>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 33) sgShader_Filter (inline constructor: base constructor 0x00176289 + vftable 0x0029FF78); registered as "sgShader_Filter" by the initialiser 0x002193EA
+0x00114F1A	suDataSetCreate<sgShader_Filter>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 35) sgShader_Screen_SXColorControl (inline constructor: base constructor 0x00176289 + vftable 0x0029FF88); registered as "sgShader_Screen_SXColorControl" by the initialiser 0x0021942A
+0x00114F61	suDataSetCreate<sgShader_Screen_SXColorControl>	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 36) sgShader_Screen_PossessionTextureBlender (inline constructor: base constructor 0x00176289 + vftable 0x0029FF98); registered as "sgShader_Screen_PossessionTextureBlender" by the initialiser 0x0021944A
+0x00114FA8	suDataSetCreate<sgShader_Screen_PossessionTextureBlender>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 38) sgShader_1BoneLit (inline constructor: base constructor 0x001766FC + vftable 0x0029FFA8); registered as "sgShader_1BoneLit" by the initialiser 0x0021946A
+0x00114FEF	suDataSetCreate<sgShader_1BoneLit>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 39) sgShader_2BoneLit (inline constructor: base constructor 0x001766FC + vftable 0x0029FFB8); registered as "sgShader_2BoneLit" by the initialiser 0x0021948A
+0x00115036	suDataSetCreate<sgShader_2BoneLit>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 40) sgShader_4BoneLit (inline constructor: base constructor 0x001766FC + vftable 0x0029FFC8); registered as "sgShader_4BoneLit" by the initialiser 0x002194AA
+0x0011507D	suDataSetCreate<sgShader_4BoneLit>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 42) sgShader_1BoneLitMapped (inline constructor: base constructor 0x001766FC + vftable 0x0029FFD8); registered as "sgShader_1BoneLitMapped" by the initialiser 0x002194CA
+0x001150C4	suDataSetCreate<sgShader_1BoneLitMapped>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 43) sgShader_2BoneLitMapped (inline constructor: base constructor 0x001766FC + vftable 0x0029FFE8); registered as "sgShader_2BoneLitMapped" by the initialiser 0x002194EA
+0x0011510B	suDataSetCreate<sgShader_2BoneLitMapped>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 44) sgShader_4BoneLitMapped (inline constructor: base constructor 0x001766FC + vftable 0x0029FFF8); registered as "sgShader_4BoneLitMapped" by the initialiser 0x0021950A
+0x00115152	suDataSetCreate<sgShader_4BoneLitMapped>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 46) sgShader_1BoneUnlit (inline constructor: base constructor 0x001766FC + vftable 0x002A0008); registered as "sgShader_1BoneUnlit" by the initialiser 0x0021952A
+0x00115199	suDataSetCreate<sgShader_1BoneUnlit>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 47) sgShader_2BoneUnlit (inline constructor: base constructor 0x001766FC + vftable 0x002A0018); registered as "sgShader_2BoneUnlit" by the initialiser 0x0021954A
+0x001151E0	suDataSetCreate<sgShader_2BoneUnlit>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 48) sgShader_4BoneUnlit (inline constructor: base constructor 0x001766FC + vftable 0x002A0028); registered as "sgShader_4BoneUnlit" by the initialiser 0x0021956A
+0x00115227	suDataSetCreate<sgShader_4BoneUnlit>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 50) sgShader_1Bone_DOF (calls constructor 0x00114DA1); registered as "sgShader_1Bone_DOF" by the initialiser 0x0021958A
+0x0011526E	suDataSetCreate<sgShader_1Bone_DOF>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 56) sgShader_SkeletonFast_Codevision (inline constructor: base constructor 0x001766FC + vftable 0x002A0038); registered as "sgShader_SkeletonFast_Codevision" by the initialiser 0x002195EA
+0x001152A9	suDataSetCreate<sgShader_SkeletonFast_Codevision>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 58) sgShader_1Bone_Ghosted (inline constructor: base constructor 0x001766FC + vftable 0x002A0048); registered as "sgShader_1Bone_Ghosted" by the initialiser 0x0021960A
+0x001152F0	suDataSetCreate<sgShader_1Bone_Ghosted>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 59) sgShader_2Bone_Ghosted (inline constructor: base constructor 0x001766FC + vftable 0x002A0058); registered as "sgShader_2Bone_Ghosted" by the initialiser 0x0021962A
+0x00115337	suDataSetCreate<sgShader_2Bone_Ghosted>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 60) sgShader_4Bone_Ghosted (inline constructor: base constructor 0x001766FC + vftable 0x002A0068); registered as "sgShader_4Bone_Ghosted" by the initialiser 0x0021964A
+0x0011537E	suDataSetCreate<sgShader_4Bone_Ghosted>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 62) sgShader_1Bone_Possession (inline constructor: base constructor 0x001766FC + vftable 0x002A0078); registered as "sgShader_1Bone_Possession" by the initialiser 0x0021966A
+0x001153C5	suDataSetCreate<sgShader_1Bone_Possession>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 63) sgShader_2Bone_Possession (inline constructor: base constructor 0x001766FC + vftable 0x002A0088); registered as "sgShader_2Bone_Possession" by the initialiser 0x0021968A
+0x0011540C	suDataSetCreate<sgShader_2Bone_Possession>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 64) sgShader_4Bone_Possession (inline constructor: base constructor 0x001766FC + vftable 0x002A0098); registered as "sgShader_4Bone_Possession" by the initialiser 0x002196AA
+0x00115453	suDataSetCreate<sgShader_4Bone_Possession>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 68) sgShader_1Bone_DepthOnly (inline constructor: base constructor 0x001766FC + vftable 0x002A00A8); registered as "sgShader_1Bone_DepthOnly" by the initialiser 0x002196CA
+0x0011549A	suDataSetCreate<sgShader_1Bone_DepthOnly>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 70) sgShader_4Bone_DepthOnly (inline constructor: base constructor 0x001766FC + vftable 0x002A00B8); registered as "sgShader_4Bone_DepthOnly" by the initialiser 0x0021970A
+0x001154E1	suDataSetCreate<sgShader_4Bone_DepthOnly>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 72) sgShader_1Bone_NM_Pass0 (inline constructor: base constructor 0x001766FC + vftable 0x002A00C8); registered as "sgShader_1Bone_NM_Pass0" by the initialiser 0x0021972A
+0x00115528	suDataSetCreate<sgShader_1Bone_NM_Pass0>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 73) sgShader_2Bone_NM_Pass0 (inline constructor: base constructor 0x001766FC + vftable 0x002A00D8); registered as "sgShader_2Bone_NM_Pass0" by the initialiser 0x0021974A
+0x0011556F	suDataSetCreate<sgShader_2Bone_NM_Pass0>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 74) sgShader_4Bone_NM_Pass0 (inline constructor: base constructor 0x001766FC + vftable 0x002A00E8); registered as "sgShader_4Bone_NM_Pass0" by the initialiser 0x0021976A
+0x001155B6	suDataSetCreate<sgShader_4Bone_NM_Pass0>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 76) sgShader_1Bone_NM_Pass1 (inline constructor: base constructor 0x001766FC + vftable 0x002A00F8); registered as "sgShader_1Bone_NM_Pass1" by the initialiser 0x0021978A
+0x001155FD	suDataSetCreate<sgShader_1Bone_NM_Pass1>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 77) sgShader_2Bone_NM_Pass1 (inline constructor: base constructor 0x001766FC + vftable 0x002A0108); registered as "sgShader_2Bone_NM_Pass1" by the initialiser 0x002197AA
+0x00115644	suDataSetCreate<sgShader_2Bone_NM_Pass1>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 78) sgShader_4Bone_NM_Pass1 (inline constructor: base constructor 0x001766FC + vftable 0x002A0118); registered as "sgShader_4Bone_NM_Pass1" by the initialiser 0x002197CA
+0x0011568B	suDataSetCreate<sgShader_4Bone_NM_Pass1>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 80) sgShader_1Bone_NM_Pass2 (inline constructor: base constructor 0x001766FC + vftable 0x002A0128); registered as "sgShader_1Bone_NM_Pass2" by the initialiser 0x002197EA
+0x001156D2	suDataSetCreate<sgShader_1Bone_NM_Pass2>	function
+# evidence: slot 0 of every shader vftable and sgCameraDataSet's (identical code kept once; compiler-generated)
+0x00115719	sgShader::`scalar deleting destructor'	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 81) sgShader_2Bone_NM_Pass2 (inline constructor: base constructor 0x001766FC + vftable 0x002A0138); registered as "sgShader_2Bone_NM_Pass2" by the initialiser 0x0021980A
+0x00115735	suDataSetCreate<sgShader_2Bone_NM_Pass2>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 82) sgShader_4Bone_NM_Pass2 (inline constructor: base constructor 0x001766FC + vftable 0x002A0148); registered as "sgShader_4Bone_NM_Pass2" by the initialiser 0x0021982A
+0x0011577C	suDataSetCreate<sgShader_4Bone_NM_Pass2>	function
+# evidence: new(0x34, "z:\m3\code\su\SU_DataSet_Registration.h", 86) sgShader_2Bone_ShadowReceiver (inline constructor: base constructor 0x0011488F + vftable 0x002A0158); registered as "sgShader_2Bone_ShadowReceiver" by the initialiser 0x0021986A
+0x001157C3	suDataSetCreate<sgShader_2Bone_ShadowReceiver>	function
+# evidence: new(0x34, "z:\m3\code\su\SU_DataSet_Registration.h", 87) sgShader_4Bone_ShadowReceiver (inline constructor: base constructor 0x0011488F + vftable 0x002A0168); registered as "sgShader_4Bone_ShadowReceiver" by the initialiser 0x0021988A
+0x0011580A	suDataSetCreate<sgShader_4Bone_ShadowReceiver>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 89) sgShader_1BoneCodevision (inline constructor: base constructor 0x001766FC + vftable 0x002A0178); registered as "sgShader_1BoneCodevision" by the initialiser 0x002198AA
+0x00115851	suDataSetCreate<sgShader_1BoneCodevision>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 90) sgShader_2BoneCodevision (inline constructor: base constructor 0x001766FC + vftable 0x002A0188); registered as "sgShader_2BoneCodevision" by the initialiser 0x002198CA
+0x00115898	suDataSetCreate<sgShader_2BoneCodevision>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 91) sgShader_4BoneCodevision (inline constructor: base constructor 0x001766FC + vftable 0x002A0198); registered as "sgShader_4BoneCodevision" by the initialiser 0x002198EA
+0x001158DF	suDataSetCreate<sgShader_4BoneCodevision>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 93) sgShader_1BoneCel (inline constructor: base constructor 0x001766FC + vftable 0x002A01A8); registered as "sgShader_1BoneCel" by the initialiser 0x0021990A
+0x00115926	suDataSetCreate<sgShader_1BoneCel>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 94) sgShader_2BoneCel (inline constructor: base constructor 0x001766FC + vftable 0x002A01B8); registered as "sgShader_2BoneCel" by the initialiser 0x0021992A
+0x0011596D	suDataSetCreate<sgShader_2BoneCel>	function
+# evidence: new(0x1C, "z:\m3\code\su\SU_DataSet_Registration.h", 95) sgShader_4BoneCel (inline constructor: base constructor 0x001766FC + vftable 0x002A01C8); registered as "sgShader_4BoneCel" by the initialiser 0x0021994A
+0x001159B4	suDataSetCreate<sgShader_4BoneCel>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 101) sgShader_Background_DepthOnly (inline constructor: base constructor 0x00173606 + vftable 0x002A01D8); registered as "sgShader_Background_DepthOnly" by the initialiser 0x002199EA
+0x001159FB	suDataSetCreate<sgShader_Background_DepthOnly>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 106) sgShader_Background_NM_Pass0 (inline constructor: base constructor 0x00173606 + vftable 0x002A01E8); registered as "sgShader_Background_NM_Pass0" by the initialiser 0x00219A6A
+0x00115A42	suDataSetCreate<sgShader_Background_NM_Pass0>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 107) sgShader_Background_NM_Pass1 (inline constructor: base constructor 0x00173606 + vftable 0x002A01F8); registered as "sgShader_Background_NM_Pass1" by the initialiser 0x00219A8A
+0x00115A89	suDataSetCreate<sgShader_Background_NM_Pass1>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 108) sgShader_Background_NM_Specular (inline constructor: base constructor 0x00173606 + vftable 0x002A0208); registered as "sgShader_Background_NM_Specular" by the initialiser 0x00219AAA
+0x00115AD0	suDataSetCreate<sgShader_Background_NM_Specular>	function
+# evidence: slot 0 of the suDataSetRecord vftable 0x002A0218 (compiler-generated)
+0x00115B17	suDataSetRecord::`scalar deleting destructor'	function
+# evidence: std::_Uninit_copy for registration entries: _Construct(dest++, *first++) (0x00168CF6); called by _Uninitialized_copy 0x00115E11
+0x00115B34	Dk_Uninit_copy	function
+# evidence: new(0x10, "z:\m3\code\su\SU_DataSet_Registration.h", 26) sgShader_Screen4x (inline constructor: base constructor 0x00176289 + vftable 0x002A0230); registered as "sgShader_Screen4x" by the initialiser 0x0021930A
+0x00115B5A	suDataSetCreate<sgShader_Screen4x>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 51) sgShader_2Bone_DOF (inline constructor: base constructor 0x00114DA1 + vftable 0x002A0240); registered as "sgShader_2Bone_DOF" by the initialiser 0x002195AA
+0x00115BA1	suDataSetCreate<sgShader_2Bone_DOF>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 52) sgShader_4Bone_DOF (inline constructor: base constructor 0x00114DA1 + vftable 0x002A0250); registered as "sgShader_4Bone_DOF" by the initialiser 0x002195CA
+0x00115BE8	suDataSetCreate<sgShader_4Bone_DOF>	function
+# evidence: new(0x20, "z:\m3\code\su\SU_DataSet_Registration.h", 69) sgShader_2Bone_DepthOnly (inline constructor: base constructor 0x00114DA1 + vftable 0x002A0260); registered as "sgShader_2Bone_DepthOnly" by the initialiser 0x002196EA
+0x00115C2F	suDataSetCreate<sgShader_2Bone_DepthOnly>	function
+# evidence: new(0x24, "z:\m3\code\su\SU_DataSet_Registration.h", 100) sgShader_Background_DOF (inline constructor: base constructor 0x00173606 + vftable 0x002A0270); registered as "sgShader_Background_DOF" by the initialiser 0x002199CA
+0x00115C76	suDataSetCreate<sgShader_Background_DOF>	function
+# evidence: std::string::erase(pos, count): _Xran, memmove, _Eos (VC7.1 basic_string)
+0x00115CBD	DkString::erase	function
+# evidence: std::string::_Copy(newSize, oldLen): capacity newSize|15 or 1.5x, new, memcpy, _Tidy, _Eos; try/catch blocks at 0x00115D88/0x00115DFC
+0x00115D29	DkString::_Copy	function
+# evidence: std::_Uninitialized_copy for registration entries (passes an uninitialised tag to 0x00115B34)
+0x00115E11	Dk_Uninitialized_copy	function
+# evidence: vector<suDataSetRecord*>::_Ufill(ptr, n, v): fill_n (0x00150D11), returns ptr + n
+0x00115E2E	DataSetRecordVector::_Ufill	function
+# evidence: std::string::_Grow(newSize, trim): _Xlen, _Copy or _Tidy or _Eos, returns 0 < newSize
+0x00115E4E	DkString::_Grow	function
+# evidence: std::_Uninitialized_fill_n for registration entries (passes an uninitialised tag to 0x001691BE)
+0x00115EAB	Dk_Uninitialized_fill_n	function
+# evidence: stores vftable 0x002A0280 (RTTI std::logic_error), destroys the message string, jumps to exception::~exception
+0x00115EC8	std::logic_error::~logic_error	function
+# evidence: slot 1 of the logic_error/length_error/out_of_range vftables: the message string c_str()
+0x00115EE5	std::logic_error::what	function
+# evidence: slot 0 of the std::logic_error vftable 0x002A0280 (compiler-generated)
+0x00115EF3	std::logic_error::`scalar deleting destructor'	function
+# evidence: own message "suDataSetManager::GetDataSetCreator() - DataSet name %s not found"; map find, returns record->m_create
+0x00115F0F	suDataSetManager::GetDataSetCreator	function
+# evidence: std::string::assign(const string&, pos, count) (VC7.1 basic_string, mirror name)
+0x00115F6E	DkString::assign	function
+# evidence: vector<entries>::_Ufill(ptr, n, v): _Uninitialized_fill_n, returns ptr + n
+0x00115FFC	DataSetRegVector::_Ufill	function
+# evidence: std::string::assign(const char*, count): _Inside -> assign(*this, off, n), else _Grow/memcpy/_Eos
+0x0011601D	DkString::assign_n	function
+# evidence: vector::_Tidy for trivial elements: delete first; first = last = end = 0; shared by 40 callers (identical code)
+0x0011608C	DataSetRecordVector::_Tidy	function
+# evidence: GetDataSetCreator(name), tail-calls the creator; called by sgShaderManager (0x00172018) (name descriptive)
+0x001160AB	suDataSetManager::CreateDataSet	function
+# evidence: std::string(const string&): inline _Tidy(), assign(other, 0, npos)
+0x001160BE	DkString::DkString_copy	function
+# evidence: std::string::assign(const char*): assign(s, strlen(s))
+0x001160E4	DkString::assign_sz	function
+# evidence: pair<const string, suDataSetRecord*> copy constructor (string copy + pointer); called by the map node constructor
+0x00116101	DataSetMapValue::DataSetMapValue	function
+# evidence: exception::exception(), vftable 0x002A0280, string copy of the message; called by every throw of length_error/out_of_range
+0x0011611C	std::logic_error::logic_error	function
+# evidence: slot 0 of the std::length_error vftable 0x002A02D0 (compiler-generated)
+0x00116158	std::length_error::`scalar deleting destructor'	function
+# evidence: stores vftable 0x002A02D0 (RTTI std::length_error), jumps to ~logic_error
+0x00116174	std::length_error::~length_error	function
+# evidence: slot 0 of the std::out_of_range vftable 0x002A02DC (compiler-generated)
+0x0011617F	std::out_of_range::`scalar deleting destructor'	function
+# evidence: stores vftable 0x002A02DC (RTTI std::out_of_range), jumps to ~logic_error
+0x0011619B	std::out_of_range::~out_of_range	function
+# evidence: std::string(const char*): inline _Tidy(), assign(s); 30 callers
+0x001161A6	DkString::DkString	function
+# evidence: throw length_error("vector<T> too long") (throw info 0x002C61B4); shared by both vector instances (not reconstructed, see findings)
+0x001161C8	DataSetRecordVector::_Xlen	function
+# evidence: exception copy ctor 0x001FC0E7, vftable, string copy; referenced by the throw information (0x002C6184)
+0x00116208	std::logic_error::logic_error_copy	function
+# evidence: logic_error copy ctor + vftable 0x002A02D0; referenced by the throw information (0x002C61A0)
+0x0011624B	std::length_error::length_error_copy	function
+# evidence: vector<entries>::_Insert_n(where, n, v): grow by half (max 0x1FFFFFFF) or move in place (VC7.1 vector)
+0x00116263	DataSetRegVector::_Insert_n	function
+# evidence: map erase(iterator): "invalid map/set<T> iterator", red-black unlink and fix-up, frees the node (VC7.1 _Tree)
+0x00116428	DataSetMap::erase	function
+# evidence: logic_error copy ctor + vftable 0x002A02DC; referenced by the throw information (0x002C62CC)
+0x001166B9	std::out_of_range::out_of_range_copy	function
+# evidence: map node constructor (left, parent, right, value, color), isnil = 0
+0x001166D1	DataSetMapNode::DataSetMapNode	function
+# evidence: vector<entries>::reserve(n): _Xlen above 0x1FFFFFFF, new + copy + delete; called with 0x80 by the first registration
+0x00116704	DataSetRegVector::reserve	function
+# evidence: frees a subtree: recursive on the right, destroys the key (0x00171C19), deletes nodes
+0x001167B2	DataSetMap::_Erase	function
+# evidence: vector<entries>::insert(where, v): _Insert_n(where, 1, v), returns begin() + offset
+0x001167EB	DataSetRegVector::insert	function
+# evidence: vector<suDataSetRecord*>::_Insert_n(where, n, v): grow by half (max 0x3FFFFFFF) or move in place, inline fill
+0x00116828	DataSetRecordVector::_Insert_n	function
+# evidence: new(0x30) node + node constructor when non-null, catch block 0x001169FA
+0x001169A2	DataSetMap::_Buynode	function
+# evidence: if (p) { p->_Tidy(); delete p; p = 0; }: frees suDataSetRegistration::s_entries (name descriptive)
+0x00116A0D	suSafeDelete<DataSetRegVector>	function
+# evidence: stores vftable 0x002A0318; the last registration (s_count 0) frees s_entries; target of the 70 atexit thunks (0x0021B1E4...)
+0x00116A2D	suDataSetRegistration::~suDataSetRegistration	function
+# evidence: map clear(): _Erase(root), head links to itself, size 0 (VC7.1 _Tree)
+0x00116A47	DataSetMap::clear	function
+# evidence: vector<entries>::push_back: _Ufill at the end, else insert(end(), v); called by the registration constructor
+0x00116A6D	DataSetRegVector::push_back	function
+# evidence: vector<suDataSetRecord*>::insert(where, v): _Insert_n(where, 1, v), returns begin() + offset
+0x00116AAD	DataSetRecordVector::insert	function
+# evidence: map erase(first, last): clear() when begin..end, else erase each (VC7.1 _Tree)
+0x00116AEA	DataSetMap::erase_range	function
+# evidence: map _Insert(addLeft, where, value): "map/set<T> too long", _Buynode, red-black fix-up (VC7.1 _Tree)
+0x00116B3D	DataSetMap::_Insert	function
+# evidence: stores the suDataSetRegistration vftable (0x002A0318, RTTI); own RIMTRACE "suDataSetRegistration() - Registered data set: %s"; called by 70 dynamic initialisers (0x002192B9...)
+0x00116CA4	suDataSetRegistration::suDataSetRegistration	function
+# evidence: vector<suDataSetRecord*> push_back shape (size() < capacity() ? _Ufill(last, 1, v) : insert(end(), v)); called with &s_current on 0x0030D55C (mirror name)
+0x00116D5D	DataSetRecordVector::push_back	function
+# evidence: swaps the three pointers of two vectors; ~suDataSetManager swaps s_records with an empty temporary (mirror name)
+0x00116D9D	DataSetRecordVector::swap	function
+# evidence: erase(begin(), end()); delete head; head = size = 0 - Dinkumware _Tree::_Tidy (mirror name)
+0x00116DCA	DataSetMap::_Tidy	function
+# evidence: Dinkumware _Tree::insert(value) -> pair<iterator,bool> (descend with comp, --where, comp, _Insert) (mirror name)
+0x00116DF5	DataSetMap::insert	function
+# evidence: stores the suDataSetManager vftable (0x002A0388); slot 0 (0x0011704B) calls it before delete
+0x00116E96	suDataSetManager::~suDataSetManager	function
+# evidence: Dinkumware _Tree::insert(hint, value) (begin/end/neighbour cases, falls back to insert(value)) (mirror name)
+0x00116F1B	DataSetMap::insert_hint	function
+# evidence: `jmp 0x00116DCA` (~_Tree() { _Tidy(); }); registered with atexit for the map at 0x0030D450 (0x0021B4A0)
+0x00117046	DataSetMap::~DataSetMap	function
+# evidence: calls _Init (0x00171BF4) and returns this; called by the dynamic initialiser of the map at 0x0030D450 (0x00219B6F)
+0x00117067	DataSetMap::DataSetMap	function
+# evidence: Dinkumware map::operator[] (_Lbound, comp, insert(where, value_type(key, 0)), return &second) (mirror name)
+0x00117073	DataSetMap::operator[]	function
+# evidence: stores the suDataSetManager vftable (0x002A0388) and this into 0x0030D42C; builds a suDataSetRecord per registration
+0x001170E9	suDataSetManager::suDataSetManager	function
+# evidence: new("SU_DataSet.cpp", 88) suDataSetManager, result discarded (the constructor publishes itself); name descriptive
+0x001171ED	suDataSetManager::Create	function
+# evidence: allocated by the first suDataSetRegistration (new 0x10, line 0x230), reserve(0x80), push_back({name, create}); freed by the last registration's destructor
+0x0030D428	suDataSetRegistration::s_entries	data
+# evidence: set to `this` by the suDataSetManager constructor, cleared by its destructor
+0x0030D42C	suDataSetManager::s_instance	data
+# evidence: the record being built in the suDataSetManager constructor loop; cleared after each
+0x0030D430	suDataSetManager::s_current	data
+# evidence: incremented by each suDataSetRegistration constructor, decremented by the destructor (0x00116A2D); 0 -> allocate / free s_entries
+0x0030D434	suDataSetRegistration::s_count	data
+# evidence: suDataSetRegistration("sgShader_1Bone_DepthOnly", 0x0011549A) built by the initialiser 0x002196CA (header line 68); name descriptive
+0x0030D438	g_sgShader_1Bone_DepthOnly_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_NM_Pass0", 0x001155B6) built by the initialiser 0x0021976A (header line 74); name descriptive
+0x0030D43C	g_sgShader_4Bone_NM_Pass0_registration	data
+# evidence: suDataSetRegistration("sgShader_ScreenColorConvert", 0x00114E8C) built by the initialiser 0x002193AA (header line 31); name descriptive
+0x0030D440	g_sgShader_ScreenColorConvert_registration	data
+# evidence: suDataSetRegistration("sgShader_Screen", 0x0011492B) built by the initialiser 0x002192EA (header line 25); name descriptive
+0x0030D444	g_sgShader_Screen_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_Unlit", 0x00114A59) built by the initialiser 0x0021998A (header line 98); name descriptive
+0x0030D448	g_sgShader_Background_Unlit_registration	data
+# evidence: suDataSetRegistration("sgShader_ScreenColorSaturation", 0x00114ED3) built by the initialiser 0x002193CA (header line 32); name descriptive
+0x0030D44C	g_sgShader_ScreenColorSaturation_registration	data
+# evidence: std::map head/size at +4/+8, keyed by data set name with a case-insensitive compare; filled by the manager constructor, searched by GetDataSetCreator (0x00115F0F)
+0x0030D450	suDataSetManager::s_dataSets	data
+# evidence: suDataSetRegistration("sgShader_2BoneLit", 0x00115036) built by the initialiser 0x0021948A (header line 39); name descriptive
+0x0030D45C	g_sgShader_2BoneLit_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_Ghosted", 0x00115337) built by the initialiser 0x0021962A (header line 59); name descriptive
+0x0030D460	g_sgShader_2Bone_Ghosted_registration	data
+# evidence: suDataSetRegistration("sgShader_2BoneCodevision", 0x00115898) built by the initialiser 0x002198CA (header line 90); name descriptive
+0x0030D464	g_sgShader_2BoneCodevision_registration	data
+# evidence: suDataSetRegistration("sgShader_1Bone_Possession", 0x001153C5) built by the initialiser 0x0021966A (header line 62); name descriptive
+0x0030D468	g_sgShader_1Bone_Possession_registration	data
+# evidence: suDataSetRegistration("sgShader_1Bone_ShadowReceiver", 0x001149E3) built by the initialiser 0x0021984A (header line 85); name descriptive
+0x0030D46C	g_sgShader_1Bone_ShadowReceiver_registration	data
+# evidence: suDataSetRegistration("sgShader_1BoneUnlit", 0x00115199) built by the initialiser 0x0021952A (header line 46); name descriptive
+0x0030D470	g_sgShader_1BoneUnlit_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_DOF", 0x00115C76) built by the initialiser 0x002199CA (header line 100); name descriptive
+0x0030D474	g_sgShader_Background_DOF_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_NM_Specular", 0x00115AD0) built by the initialiser 0x00219AAA (header line 108); name descriptive
+0x0030D478	g_sgShader_Background_NM_Specular_registration	data
+# evidence: suDataSetRegistration("sgShader_Screen_NormalMap_Pass2", 0x00114E45) built by the initialiser 0x0021936A (header line 29); name descriptive
+0x0030D47C	g_sgShader_Screen_NormalMap_Pass2_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_DepthOnly", 0x001159FB) built by the initialiser 0x002199EA (header line 101); name descriptive
+0x0030D480	g_sgShader_Background_DepthOnly_registration	data
+# evidence: suDataSetRegistration("sgShader_1Bone_Ghosted", 0x001152F0) built by the initialiser 0x0021960A (header line 58); name descriptive
+0x0030D484	g_sgShader_1Bone_Ghosted_registration	data
+# evidence: suDataSetRegistration("sgShader_MotionVector", 0x00114B80) built by the initialiser 0x00219ACA (header line 110); name descriptive
+0x0030D488	g_sgShader_MotionVector_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_NM_Pass1", 0x00115644) built by the initialiser 0x002197AA (header line 77); name descriptive
+0x0030D48C	g_sgShader_2Bone_NM_Pass1_registration	data
+# evidence: suDataSetRegistration("sgShader_4BoneUnlit", 0x00115227) built by the initialiser 0x0021956A (header line 48); name descriptive
+0x0030D490	g_sgShader_4BoneUnlit_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_NM_Pass0", 0x00115A42) built by the initialiser 0x00219A6A (header line 106); name descriptive
+0x0030D494	g_sgShader_Background_NM_Pass0_registration	data
+# evidence: suDataSetRegistration("sgShader_ParticleVolume", 0x00114C31) built by the initialiser 0x00219B2A (header line 114); name descriptive
+0x0030D498	g_sgShader_ParticleVolume_registration	data
+# evidence: suDataSetRegistration("sgShader_1BoneCel", 0x00115926) built by the initialiser 0x0021990A (header line 93); name descriptive
+0x0030D49C	g_sgShader_1BoneCel_registration	data
+# evidence: suDataSetRegistration("sgShader_TechnicolorScreenCopy", 0x001149A1) built by the initialiser 0x0021940A (header line 34); name descriptive
+0x0030D4A0	g_sgShader_TechnicolorScreenCopy_registration	data
+# evidence: suDataSetRegistration("sgShader_4BoneLitMapped", 0x00115152) built by the initialiser 0x0021950A (header line 44); name descriptive
+0x0030D4A4	g_sgShader_4BoneLitMapped_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_ShadowReceiver", 0x0011580A) built by the initialiser 0x0021988A (header line 87); name descriptive
+0x0030D4A8	g_sgShader_4Bone_ShadowReceiver_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_DOF", 0x00115BE8) built by the initialiser 0x002195CA (header line 52); name descriptive
+0x0030D4AC	g_sgShader_4Bone_DOF_registration	data
+# evidence: suDataSetRegistration("sgShader_1Bone_DOF", 0x0011526E) built by the initialiser 0x0021958A (header line 50); name descriptive
+0x0030D4B0	g_sgShader_1Bone_DOF_registration	data
+# evidence: suDataSetRegistration("sgShader_2BoneCel", 0x0011596D) built by the initialiser 0x0021992A (header line 94); name descriptive
+0x0030D4B4	g_sgShader_2BoneCel_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_Possession", 0x0011540C) built by the initialiser 0x0021968A (header line 63); name descriptive
+0x0030D4B8	g_sgShader_2Bone_Possession_registration	data
+# evidence: suDataSetRegistration("sgShader_SkeletonFast_Codevision", 0x001152A9) built by the initialiser 0x002195EA (header line 56); name descriptive
+0x0030D4BC	g_sgShader_SkeletonFast_Codevision_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_DepthOnly", 0x00115C2F) built by the initialiser 0x002196EA (header line 69); name descriptive
+0x0030D4C0	g_sgShader_2Bone_DepthOnly_registration	data
+# evidence: suDataSetRegistration("sgShader_Lit", 0x001148B5) built by the initialiser 0x002192AA (header line 23); name descriptive
+0x0030D4C4	g_sgShader_Lit_registration	data
+# evidence: suDataSetRegistration("sgShader_Particle_BulletTrail", 0x00114C6C) built by the initialiser 0x00219B4A (header line 115); name descriptive
+0x0030D4C8	g_sgShader_Particle_BulletTrail_registration	data
+# evidence: suDataSetRegistration("sgShader_Unlit", 0x001148F0) built by the initialiser 0x002192CA (header line 24); name descriptive
+0x0030D4CC	g_sgShader_Unlit_registration	data
+# evidence: suDataSetRegistration("sgShader_4BoneCodevision", 0x001158DF) built by the initialiser 0x002198EA (header line 91); name descriptive
+0x0030D4D0	g_sgShader_4BoneCodevision_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_Possession", 0x00115453) built by the initialiser 0x002196AA (header line 64); name descriptive
+0x0030D4D4	g_sgShader_4Bone_Possession_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_DepthOnly", 0x001154E1) built by the initialiser 0x0021970A (header line 70); name descriptive
+0x0030D4D8	g_sgShader_4Bone_DepthOnly_registration	data
+# evidence: suDataSetRegistration("sgShader_1BoneLitMapped", 0x001150C4) built by the initialiser 0x002194CA (header line 42); name descriptive
+0x0030D4DC	g_sgShader_1BoneLitMapped_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_DOF", 0x00115BA1) built by the initialiser 0x002195AA (header line 51); name descriptive
+0x0030D4E0	g_sgShader_2Bone_DOF_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_NM_Pass2", 0x00115735) built by the initialiser 0x0021980A (header line 81); name descriptive
+0x0030D4E4	g_sgShader_2Bone_NM_Pass2_registration	data
+# evidence: suDataSetRegistration("sgShader_BackgroundCodeVision", 0x00114A94) built by the initialiser 0x002199AA (header line 99); name descriptive
+0x0030D4E8	g_sgShader_BackgroundCodeVision_registration	data
+# evidence: suDataSetRegistration("sgShader_ParticleCodevision", 0x00114BF6) built by the initialiser 0x00219B0A (header line 113); name descriptive
+0x0030D4EC	g_sgShader_ParticleCodevision_registration	data
+# evidence: suDataSetRegistration("sgShader_2BoneUnlit", 0x001151E0) built by the initialiser 0x0021954A (header line 47); name descriptive
+0x0030D4F0	g_sgShader_2BoneUnlit_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_NM_Pass1", 0x00115A89) built by the initialiser 0x00219A8A (header line 107); name descriptive
+0x0030D4F4	g_sgShader_Background_NM_Pass1_registration	data
+# evidence: suDataSetRegistration("sgShader_Particle", 0x00114BBB) built by the initialiser 0x00219AEA (header line 112); name descriptive
+0x0030D4F8	g_sgShader_Particle_registration	data
+# evidence: suDataSetRegistration("sgShader_NeovisionScreenCopy", 0x00114966) built by the initialiser 0x0021938A (header line 30); name descriptive
+0x0030D4FC	g_sgShader_NeovisionScreenCopy_registration	data
+# evidence: suDataSetRegistration("sgShader_4BoneLit", 0x0011507D) built by the initialiser 0x002194AA (header line 40); name descriptive
+0x0030D500	g_sgShader_4BoneLit_registration	data
+# evidence: suDataSetRegistration("sgShader_Screen_PossessionTextureBlender", 0x00114FA8) built by the initialiser 0x0021944A (header line 36); name descriptive
+0x0030D504	g_sgShader_Screen_PossessionTextureBlender_registration	data
+# evidence: suDataSetRegistration("sgShader_Screen_SXColorControl", 0x00114F61) built by the initialiser 0x0021942A (header line 35); name descriptive
+0x0030D508	g_sgShader_Screen_SXColorControl_registration	data
+# evidence: suDataSetRegistration("sgShader_2BoneLitMapped", 0x0011510B) built by the initialiser 0x002194EA (header line 43); name descriptive
+0x0030D50C	g_sgShader_2BoneLitMapped_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_ProjectedVertex", 0x00114B45) built by the initialiser 0x00219A4A (header line 104); name descriptive
+0x0030D510	g_sgShader_Background_ProjectedVertex_registration	data
+# evidence: suDataSetRegistration("sgShader_Screen_DOF", 0x00114DFE) built by the initialiser 0x0021934A (header line 28); name descriptive
+0x0030D514	g_sgShader_Screen_DOF_registration	data
+# evidence: suDataSetRegistration("sgShader_Screen4x", 0x00115B5A) built by the initialiser 0x0021930A (header line 26); name descriptive
+0x0030D518	g_sgShader_Screen4x_registration	data
+# evidence: suDataSetRegistration("sgShader_1Bone_NM_Pass1", 0x001155FD) built by the initialiser 0x0021978A (header line 76); name descriptive
+0x0030D51C	g_sgShader_1Bone_NM_Pass1_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_ShadowCaster", 0x00114ACF) built by the initialiser 0x00219A0A (header line 102); name descriptive
+0x0030D520	g_sgShader_Background_ShadowCaster_registration	data
+# evidence: suDataSetRegistration("sgShader_Filter", 0x00114F1A) built by the initialiser 0x002193EA (header line 33); name descriptive
+0x0030D524	g_sgShader_Filter_registration	data
+# evidence: suDataSetRegistration("sgShader_1BoneCodevision", 0x00115851) built by the initialiser 0x002198AA (header line 89); name descriptive
+0x0030D528	g_sgShader_1BoneCodevision_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_ShadowReceiver", 0x001157C3) built by the initialiser 0x0021986A (header line 86); name descriptive
+0x0030D52C	g_sgShader_2Bone_ShadowReceiver_registration	data
+# evidence: suDataSetRegistration("sgShader_1BoneLit", 0x00114FEF) built by the initialiser 0x0021946A (header line 38); name descriptive
+0x0030D530	g_sgShader_1BoneLit_registration	data
+# evidence: suDataSetRegistration("sgShader_4BoneCel", 0x001159B4) built by the initialiser 0x0021994A (header line 95); name descriptive
+0x0030D534	g_sgShader_4BoneCel_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_ShadowReceiver", 0x00114B0A) built by the initialiser 0x00219A2A (header line 103); name descriptive
+0x0030D538	g_sgShader_Background_ShadowReceiver_registration	data
+# evidence: suDataSetRegistration("sgShader_1Bone_NM_Pass0", 0x00115528) built by the initialiser 0x0021972A (header line 72); name descriptive
+0x0030D53C	g_sgShader_1Bone_NM_Pass0_registration	data
+# evidence: suDataSetRegistration("sgShader_1Bone_NM_Pass2", 0x001156D2) built by the initialiser 0x002197EA (header line 80); name descriptive
+0x0030D540	g_sgShader_1Bone_NM_Pass2_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_NM_Pass2", 0x0011577C) built by the initialiser 0x0021982A (header line 82); name descriptive
+0x0030D544	g_sgShader_4Bone_NM_Pass2_registration	data
+# evidence: suDataSetRegistration("sgShader_2Bone_NM_Pass0", 0x0011556F) built by the initialiser 0x0021974A (header line 73); name descriptive
+0x0030D548	g_sgShader_2Bone_NM_Pass0_registration	data
+# evidence: suDataSetRegistration("sgShader_DepthMap", 0x00114DB7) built by the initialiser 0x0021932A (header line 27); name descriptive
+0x0030D54C	g_sgShader_DepthMap_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_NM_Pass1", 0x0011568B) built by the initialiser 0x002197CA (header line 78); name descriptive
+0x0030D550	g_sgShader_4Bone_NM_Pass1_registration	data
+# evidence: suDataSetRegistration("sgShader_4Bone_Ghosted", 0x0011537E) built by the initialiser 0x0021964A (header line 60); name descriptive
+0x0030D554	g_sgShader_4Bone_Ghosted_registration	data
+# evidence: suDataSetRegistration("sgShader_Background_Lit", 0x00114A1E) built by the initialiser 0x0021996A (header line 97); name descriptive
+0x0030D558	g_sgShader_Background_Lit_registration	data
+# evidence: std::vector<suDataSetRecord*>; a record's index (+0xC) is its position here
+0x0030D55C	suDataSetManager::s_records	data

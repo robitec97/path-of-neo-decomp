@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/Matrix/Shared/havok/SX2AntiGravityRegion.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x000FA7AA	??_GSX2AntiGravityRegion@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x90|0x94}	slot 0 of the SX2AntiGravityRegion vftable (0x0029EACC): ~SX2AntiGravityRegion (0x000FA726), then when flag & 1 the class operator delete (memory class 0x2C, size from +4)

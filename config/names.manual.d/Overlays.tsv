@@ -1,0 +1,392 @@
+# Names of src/unknown/Overlays.cpp (HUD and menu overlays: Louie files with game code). Class names from RTTI (vftables 0x0029E13C-0x0029E958); method names from messages where noted, otherwise descriptive (hypotheses).
+address	name	kind
+# evidence: descriptive (static helper of the overlay file)
+0x000F5DB3	Overlays_ClearFlag_000F5DB3	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F5DBD	Overlays_ResetFlag_000F5DBD	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5DCE	CInteractOverlay::CInteractOverlay	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F5DE0	Overlays_SignalInteract_000F5DE0	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5E1E	CSubtitleOverlay::ClearQueue	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5E45	CSubtitleOverlay::IsQueueEmpty	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5E5D	CSubtitleOverlay::Queue	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5EA9	CSubtitleOverlay::Pop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5EDC	CSubtitleOverlay::Cancel	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5F31	CSubtitleOverlay::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5FB4	CSubtitleOverlay::Reset	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5FD5	CSubtitleOverlay::OnFinished	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F5FF8	CHealthBarOverlay::Init	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6027	CHealthBarOverlay::ScaleMaxHealth	function
+# evidence: message "Warning:  Max Health for Neo is 0."
+0x000F604B	CHealthBarOverlay::CalculateHealthBarWidth	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6125	CHealthBarOverlay::SetHealthBarWidth	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6148	CHealthBarOverlay::UpdateHealth	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6174	CHealthBarOverlay::PlayHit	function
+# evidence: message "CHealthBarOverlay::CalculatePotentialHealthBarWidth"
+0x000F619A	CHealthBarOverlay::CalculatePotentialHealthBarWidth	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F623A	CHealthBarOverlay::SetPotentialHealthBarWidth	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F625D	CWeaponSelectorOverlay::SetHands	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F62C2	CWeaponSelectorOverlay::ResetState	function
+# evidence: message "CWeaponSelectorOverlay::ChangeCurrentWeapon"
+0x000F62DE	CWeaponSelectorOverlay::ChangeCurrentWeapon	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F63DB	CNPCHealthBarOverlay::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F63F4	CNPCHealthBarOverlay::ResetCount	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6410	CNPCHealthBarOverlay::UpdatePosition	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F64A2	CNPCHealthBarOverlay::Hide	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F64BA	CNPCHealthBarOverlay::SetFlag8	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F64E2	CNPCHealthBarOverlay::Show	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F655A	CReticleOverlay::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F656D	CReticleOverlay::SignalHit	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6589	CReticleOverlay::IsLockedOn	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F659B	CReticleOverlay::GetRangeFraction	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F65F2	CReticleOverlay::GetReticleType	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6664	CReticleOverlay::UpdateWeapon	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F66A0	CInteractOverlay::OnFinished	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F66B1	CFocusBarOverlay::Init	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6707	CFocusBarOverlay::SetBackgroundSize	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F674E	CFocusBarOverlay::SetSize	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6795	CFocusBarOverlay::GetStageScale	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F67E8	CFocusBarOverlay::GetDefaultSize	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6842	CInteractOverlay::~CInteractOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6847	CFMVOverlay::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F687B	CFMVOverlay::InitSeenIndex	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F68A9	FMVLouieFile::FMVLouieFile	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F68D2	FMVLouieFile::vf06	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6913	FMVLouieFile::vf07	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F692B	FMVLouieFile::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6941	FMVLouieFile::MarkMoviesLooping	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F69BC	CAnimedInputsOverlay::CAnimedInputsOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F69CE	CAnimedInputsOverlay::FindMaterial	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F6A10	Overlays_StrCopy_000F6A10	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6A20	SUList<LouieIntVar>::GetTotalCount	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6A36	SUList<LouieStringVar>::GetTotalCount	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6A4C	HudColour::ToARGB	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6B21	CSubtitleOverlay::CSubtitleOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6B3A	CHealthBarOverlay::CHealthBarOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6B53	CHealthBarOverlay::ReadHitLabels	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6BE3	CHealthBarOverlay::PlayHitOnHud	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6BF7	CHealthBarOverlay::UpdatePotentialHealth	function
+# evidence: message "Warning: CHealthBarOverlay::Update"
+0x000F6C23	CHealthBarOverlay::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6CB3	CWeaponSelectorOverlay::CWeaponSelectorOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6CE0	CWeaponSelectorOverlay::GetIcon	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6D56	CWeaponSelectorOverlay::UpdateInventory	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6E81	CWeaponSelectorOverlay::ShowWeapon	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6ED3	CWeaponSelectorOverlay::OnFinished	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6F35	CWeaponSelectorOverlay::SetIconHook	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6F58	CWeaponSelectorOverlay::UpdateSwitchTimer	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6FAE	CNPCHealthBarOverlay::CNPCHealthBarOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6FDE	CNPCHealthBarOverlay::~CNPCHealthBarOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F6FF7	CNPCHealthBarOverlay::UpdateIcon	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F704C	CNPCHealthBarOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F707E	CNPCHealthBarOverlay::CalculateBarWidth	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F70E1	CNPCHealthBarOverlay::SetFlag8For	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7110	CReticleOverlay::CReticleOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7166	CReticleOverlay::OnActorHit	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F71A9	CReticleOverlay::ShowLockOn	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F71D9	CReticleOverlay::GetColour	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F721A	CReticleOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F724D	CReticleOverlay::GetMaxSpread	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7286	CReticleOverlay::StepSpread	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F72A0	CFocusBarOverlay::CFocusBarOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F72B9	CFocusBarOverlay::GetBackgroundDefaultSize	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7315	CFocusBarOverlay::GetSize	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7371	CFMVOverlay::CFMVOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F738A	CFMVOverlay::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F73EE	FMVLouieFile::OnStart	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F746B	CSubtitleOverlay::FindTextValue	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F74CE	CHealthBarOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7509	CWeaponSelectorOverlay::OnWeaponChanged	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F759E	CWeaponSelectorOverlay::SetAmmoText	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7622	CNPCHealthBarOverlay::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F76DC	CReticleOverlay::ShowLockOnFromHud	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7702	CReticleOverlay::FindLockOnAnimation	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7776	CReticleOverlay::FindCurves	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7864	CReticleOverlay::OnFinished	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F78AE	CReticleOverlay::SetCurveColour	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F79BD	CReticleOverlay::UpdateCurveVisibility	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7A34	CReticleOverlay::UpdateReticleType	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7A52	CFocusBarOverlay::UpdateFocus	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7AD7	CFocusBarOverlay::UpdateBackground	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7B01	CFMVOverlay::ShowSubtitleLayer	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7B55	CAnimedInputsOverlay::RemapButton	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7CC3	CAnimedInputsOverlay::UpdateButtonIcon	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7D5E	CAnimedInputsOverlay::OnUpdateControllerConfig	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7E2F	LouieMap::Find	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F7E56	CSubtitleOverlay::IsTextForced	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7EA3	CSubtitleOverlay::OnSubtitle	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F7EE8	Overlays_OnWeaponChanged_000F7EE8	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7F1A	CWeaponSelectorOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F7F41	CWeaponSelectorOverlay::UpdateAmmo	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F804D	CWeaponSelectorOverlay::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8157	CReticleOverlay::FadeCurves	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F81B8	CReticleOverlay::UpdateCurveAlpha	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8229	CReticleOverlay::UpdateSpreadCurves	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F82FD	CFocusBarOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F83AF	CFocusBarOverlay::UpdateStage	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8449	CFocusBarOverlay::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F849E	CFMVOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F84B5	CReticleOverlay::UpdateCurves	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F84D7	CReticleOverlay::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8652	CPauseMenuOverlay::CPauseMenuOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8664	CPauseMenuOverlay::Toggle	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F86BC	CPauseMenuOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F86D8	CPauseMenuOverlay::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F86F7	CPauseMenuOverlay::RestartLevel	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F870D	CPauseMenuOverlay::OnFinished	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F871F	CChoicePromptOverlay::OnStart	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8756	CChoicePromptOverlay::SendEventC	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8760	CChoicePromptOverlay::Close	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F876D	CChoicePromptOverlay::OnFinished	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F877E	PendingPrompt::PendingPrompt	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8798	PendingPrompt::PendingPrompt	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F87B7	CPromptManager::CPromptManager	function
+# evidence: message "CPromptManager::OnStop"
+0x000F87C9	CPromptManager::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F87EB	CPromptManager::SetAnswer	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F87F5	CPromptManager::Show	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8840	CStaticPromptOverlay::CStaticPromptOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8852	CStaticPromptOverlay::ResetCount	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F885A	CStaticPromptOverlay::OnStop	function
+# evidence: message "CStaticPromptOverlay::ShowStaticPopupMessage"
+0x000F88E7	CStaticPromptOverlay::ShowStaticPopupMessage	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F89B4	CStartScreenManager::CStartScreenManager	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F89C6	CStartScreenManager::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F89D2	CStartScreenManager::Update	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F89D7	CStartScreenManager::OnStart	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F89EA	Options_SetFlag268_000F89EA	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8A14	Options_SetFlag244_000F8A14	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8A3E	Options_SetFlag270_000F8A3E	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8A68	Options_SetFlag234_000F8A68	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8A92	Options_SetFlag238_000F8A92	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8ABC	Options_SetFlag23C_000F8ABC	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8AE6	Options_Backup_000F8AE6	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8C27	Options_Restore_000F8C27	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8D65	SUList<SX3PlayerGoal>::GetTotalCount	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8D7B	CChoicePromptOverlay::ClearChoices	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8DA7	CChoicePromptOverlay::PushState	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8E12	CChoicePromptOverlay::RefreshDisplay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8EDB	CChoicePromptOverlay::MoveSelection	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8F69	CChoicePromptOverlay::Select	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F8FC6	CPromptManager::ClearPending	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F8FF4	Options_SetVolume220_000F8FF4	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F9027	Options_SetVolume224_000F9027	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F905A	Options_Set260_000F905A	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F908F	Options_Set264_000F908F	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F90C4	Options_SetVolume22C_000F90C4	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F90F7	Options_Set230_000F90F7	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F9127	Options_SetLanguage_000F9127	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F9150	Options_Set2D5EE8_000F9150	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F9179	Options_UpdateDisplay_000F9179	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9233	SUList<LouieIntVar>::GetAt	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F924B	SU_LinkList<PendingPrompt>::Find	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9273	SU_LinkList<ChoiceEntry>::NewNode	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F92AE	SU_LinkList<PendingPrompt>::NewNode	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F92EF	Goals_Show_000F92EF	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F9469	Goals_Scroll_000F9469	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F94BE	CChoicePromptOverlay::CChoicePromptOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9513	CChoicePromptOverlay::~CChoicePromptOverlay	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9529	CChoicePromptOverlay::Show	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9565	CPromptManager::~CPromptManager	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F957B	CPromptManager::OnFinished	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9595	CPromptManager::Update	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F95FA	Overlays_ShowFile56_000F95FA	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F962D	SU_LinkList<ChoiceEntry>::AddTail	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9655	SU_LinkList<PendingPrompt>::AddTail	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F967D	CChoicePromptOverlay::AddChoice	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F96C1	CChoicePromptOverlay::PopState	function
+# evidence: message "CChoicePromptOverlay::ShowChoicePrompt"
+0x000F9762	CChoicePromptOverlay::ShowChoicePrompt	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9845	CPromptManager::QueuePrompt	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F9898	Prompt_Queue_000F9898	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F989D	CPromptManager::QueuePromptNoData	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F98AB	Options_ApplySound_000F98AB	function
+# evidence: descriptive (static helper of the overlay file)
+0x000F99A3	Options_HandleHook_000F99A3	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9ABA	CChoicePromptOverlay::OnStop	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9B16	CChoicePromptOverlay::ShowYesNo	function
+# evidence: RTTI class (vftable slot or this-call on the overlay); method name descriptive
+0x000F9B59	CChoicePromptOverlay::ShowDefault	function

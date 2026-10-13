@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note
+symbol	address	note
+_GetSystemTime@4	0x0017C274	XAPI GetSystemTime: KeQuerySystemTime + RtlTimeToTimeFields, copies the fields into a SYSTEMTIME; stdcall 4
+_QueryPerformanceCounter@4	0x0017CF61	XAPI QueryPerformanceCounter (XbSymbolDatabase): rdtsc into *count, returns TRUE
+_QueryPerformanceFrequency@4	0x0017CF72	XAPI QueryPerformanceFrequency: writes 733333333 (CPU clock) to *frequency, returns TRUE; used next to QueryPerformanceCounter by suTimer

@@ -1,0 +1,51 @@
+address	name	kind
+# evidence: entry() passes it as the start routine of the thread it creates (REA pseudocode, batch1 entry_pseudo)
+0x0017E4FE	main_thread_start	function
+# evidence: main_thread_start calls it as (0,0,0) between _cinit() and XapiBootToDash() (REA pseudocode, batch3 mts_pseudo)
+0x0015672D	main	function
+# evidence: instruction-for-instruction the MSVC CRT __EH_prolog (push -1; push eax; mov eax, fs:[0]; ...)
+0x001F98E8	__EH_prolog	function
+# evidence: fs:[0x28] (current thread) -> [+0x12C]; called where the allocator compares thread ids
+0x0017BFA7	GetCurrentThreadId	function
+# evidence: MSVC CRT free shape (SEH prolog, __active_heap==3 SBH path, lock 4); called where SXAlloc releases system-heap blocks
+0x001FA608	_free	function
+# evidence: formats into a static buffer with _vsprintf; its NULL-format message says "RIMTRACE(NULL)"
+0x00117227	RimTrace	function
+# evidence: body is "return 0" (1 cdecl argument); called with 1 before the out-of-memory trace
+0x000187A3	Stub_000187A3	function
+# evidence: complete allocator variant (lock, heap match on m_10, system fallback via 0x46BEE with size in EDI, OOM trace) never called directly; Ghidra missed it
+0x00046C44	SXAlloc_AllocInHeap	function
+# evidence: stdcall, 4 args, called as (size, MAXULONG_PTR, 0x1000, 4) where the allocator wants physical memory; XPhysicalAlloc signature
+0x0017C0EB	XPhysicalAlloc	function
+# evidence: body is `if (v % a) v = v - v % a + a; return v;` with unsigned div; CSX3Heap rounds sizes and the first hole with it
+0x00170432	AlignUpU32	function
+# evidence: calls XAPI 0x0017C15B(addr, size, flag ? 0x604 : 4) (PAGE_READWRITE | NOCACHE | WRITECOMBINE vs PAGE_READWRITE); CSX3Heap::setup passes its pool's 0x80000000 view and `id == 2`
+0x001608A3	SetPhysicalWriteCombine	function
+# evidence: a += b, three SSE adds over float[3]; cdecl (a, b)
+0x0011316A	Vec3_Add	function
+# evidence: a -= b, three SSE subs over float[3]; cdecl (a, b)
+0x001131D4	Vec3_Sub	function
+# evidence: a *= s, three SSE muls by a float stack argument; cdecl (a, s)
+0x00113207	Vec3_Scale	function
+# evidence: out = a + b * s per component; cdecl (out, a, b, s)
+0x0011323A	Vec3_MulAdd	function
+# evidence: a += b * s per component; cdecl (a, b, s)
+0x00113281	Vec3_AddScaled	function
+# evidence: length = sqrt(x*x + y*y + z*z); if non-zero scales a by 1/length; returns the length (fld)
+0x001137F5	Vec3_Normalize	function
+# evidence: x87 a.z*b.z + a.y*b.y + a.x*b.x, returned in ST0 without rounding
+0x00113E24	Vec3_Dot	function
+# evidence: out = b - a; len = sqrt(dot(out, out)) + epsilon; out *= 1/len; returns len in ST0 unrounded
+0x00113E41	Vec3_DirLength	function
+# evidence: empty function (ret); SX3Collide_Sweep calls it as (1, start, end, 0, 5.0f) when debugsettings+0x180 is set
+0x00023ECD	DebugDrawSweep	function
+# evidence: thiscall on [gamepointers+0x1BC], ret 0x14; SX3Collide_Sweep passes (collider, start, end, a8, a9) each step; forwards to 0x000FFB56 with its +0x10 member
+0x001032EE	SXCollisionWorld::Sweep	function
+# evidence: 0x000A7D58 stores the "debugsettings" allocation (0x424 bytes) here
+0x002EF594	g_debugSettings	data
+# evidence: 0x000A7D58 stores the "gamepointers" allocation (0x9E4 bytes) here
+0x002EEC54	g_gamePointers	data
+# evidence: incremented by SX3Collide_Sweep on every sweep / sphere sweep (radius != 0) / ray sweep (radius == 0)
+0x002EF6CC	g_statSweeps	data
+0x002EF6D8	g_statSphereSweeps	data
+0x002EF6DC	g_statRaySweeps	data

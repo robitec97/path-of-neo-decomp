@@ -1,0 +1,63 @@
+address	name	kind
+# evidence: __FILE__ Z:\M3\Code\Matrix\Shared\General\SXCamera.cpp; clears 0x7C bytes, allocates "CFightingCam" (0x33C) and "CCamBlender" (0xE0), fov 30, identity matrix; installed by 0x000A7AFB as the platform camera-init callback 0x002EF2A0, which 0x000A7306 calls with viewport+0x234
+0x0004B22B	SXCamera_Init	function
+# evidence: target defaults to gamepointers+0x144 (player actor); runs CCamBlender 0x00054CF9, copies the blended matrix (0x0004CFA5 / blender+0x48) and position (blender+0x38) into the camera; optional override +0 and post hook 0x002EF2A8 (descriptive)
+0x0004B2F8	SXCamera::Update	function
+# evidence: stores a non-NULL argument at +0x44, the actor Update() follows (descriptive)
+0x0004B3BB	SXCamera::SetTarget	function
+# evidence: per-vertex plane distance (+0x58), clipped flag (+0x54), copies 0x60-byte vertices to a pool and interpolates position, uv and colour at the crossing (Sutherland-Hodgman step; descriptive)
+0x0004B3C9	Clip_Polygon	function
+# evidence: unlinks the vertices whose +0x54 flag is set from the list linked through +0x5C (descriptive)
+0x0004B701	Clip_RemoveClipped	function
+# evidence: loads three 0x54-byte vertices into 0x002F3288, unpacks the ARGB colour, clips against the six camera-space planes viewport+0x174..0x1C4, projects with viewport focal +0x8C and repacks the colour (descriptive)
+0x0004B73E	Clip_Triangle	function
+# evidence: the same for four vertices without projection; sets *arg6 once the near and far planes passed (descriptive)
+0x0004BA67	Clip_Quad	function
+# evidence: perspective matrix from width, height, focal, far and aspect with the near distance of 0x0032C570; 0x00041F84 builds viewport+0x94 with it (descriptive)
+0x0004BBE2	Viewport_BuildProjection	function
+# evidence: tan((90 - fov) degrees) * height / 2 -> viewport+0x8C, 1/focal -> +0x90, the horizontal angle from atan -> +0x84, fov -> +0x88 (descriptive)
+0x0004BCA5	Viewport_SetFov	function
+# evidence: transforms a point by the camera matrix (viewport+0x238) and writes screen x/y and 1/w at +0x2C/+0x30/+0x34 (descriptive)
+0x0004BD45	Viewport_ProjectPoint	function
+# evidence: three-word add/xor/subtract generator at 0x002CF280..0x002CF288 returning the signed high half of the third word (descriptive)
+0x0004BDBB	Random_Next	function
+# evidence: lo + Random_Next() % (hi - lo) (unsigned), lo when equal; 50 callers (descriptive)
+0x0004BDF5	Random_Range	function
+# evidence: CRT rand() & 0x7FFF scaled to [0, 1) or [-0.5, 0.5) by the flag, times the float argument, in ST0 (descriptive)
+0x0004BE19	Random_Float	function
+# evidence: builds the camera-space planes viewport+0x174..0x1D0 from the half angles +0x84/+0x88, near +0x70 and far +0x74, their world-space versions +0x114..0x170 and screen-safe planes +0x1D4..0x230 (descriptive)
+0x0004BE58	Viewport_UpdateFrustum	function
+# evidence: stores 0.0 into four floats at ECX; no caller in the binary (descriptive)
+0x0004C4A1	Plane_Clear	function
+# evidence: returns false as soon as a plane's distance (0x00023EAD) to the sphere centre is below +-radius (+0xC), for `count` planes of 0x10 bytes (descriptive)
+0x0004C4B8	Planes_ContainSphere	function
+# evidence: four planes through the camera and the corners of a screen rectangle, rotated by the camera matrix, negated, with d from the camera position, plus copies of viewport+0x154/+0x164 (descriptive)
+0x0004C506	Viewport_RectPlanes	function
+# evidence: h = h << 8 ^ table[(byte ^ h >> 24) & 0xFF] over `length` bytes with the table at 0x002CF290 (descriptive)
+0x0004C8BE	Hash_Bytes	function
+# evidence: Hash_Bytes(s, strlen(s)) (descriptive)
+0x0004C8F1	Hash_String	function
+# evidence: skips isspace characters (descriptive)
+0x0004C908	Text_SkipSpace	function
+# evidence: skips to '\n' or '\r', then Text_SkipSpace (descriptive)
+0x0004C928	Text_SkipLine	function
+# evidence: skips to a digit ('-' sets the sign), reads decimal digits into *arg2 (descriptive; used by LTFFile.cpp 0x00066CB8)
+0x0004C945	Text_ParseInt	function
+# evidence: skips to a digit or '.', atof into *arg2, skips digits and dots (descriptive; used by LTFFile.cpp 0x00066CB8)
+0x0004C9AE	Text_ParseFloat	function
+# evidence: advances until strncmp(s, what, strlen(what)) == 0 or the end (descriptive)
+0x0004C9FC	Text_Find	function
+# evidence: converts both float arguments to double and returns CRT pow's ST0 result (math.h float pow overload; descriptive)
+0x0004CA2D	PowF	function
+# evidence: thiscall, 1 when all three floats equal those of the argument (ucomiss, NaN unequal) (descriptive)
+0x0004CA48	Vec3_Equals	function
+# evidence: 0x000A7306 stores each new "viewport" (0x4CC bytes) here and at 0x002EF590; the clip and frustum code reads its planes and focal length through it
+0x002EEC5C	g_viewport	data
+# evidence: buffer of 0x60-byte vertices (3-4 input vertices, then the clip pool) used only by Clip_Triangle/Clip_Quad
+0x002F3288	s_clipVerts	data
+# evidence: Viewport_BuildProjection stores its near distance here; never read
+0x002CF27C	s_projNearZ	data
+# evidence: the three state words of Random_Next
+0x002CF280	s_randState	data
+# evidence: 256-word table indexed by Hash_Bytes
+0x002CF290	s_hashTable	data

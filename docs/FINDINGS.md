@@ -1,0 +1,520 @@
+# Findings ledger
+
+Each entry says what was observed, how, and what is still unknown. Evidence
+IDs refer to REA records in `analysis/rea/*.jsonl`. Addresses are original
+Xbox virtual addresses (the PE wrapper preserves them).
+
+Kinds: **observed** = read directly from bytes or a tool result;
+**inferred** = interpretation of observed facts; **hypothesis** = needs checking.
+
+## Disc
+
+- **observed** Redump-layout Xbox image; XDVDFS game partition at byte offset
+  `0x18300000`; 352 files, 8 directories, 5,696,264,850 bytes of file data
+  (`tools/xdvdfs.py`, `analysis/disc/disc_tree.csv`).
+- **observed** Content by size: levels `Levels/*.lvl_3` (54 files, 2.2 GiB),
+  sound banks `Sound/*.WAD` + `Sound/IMS` (2.1 GiB, per-language `NSD_*`/`NSF_*`
+  banks for EN/FR/GE/IT/SP), Sofdec movies `Movies/*.sfd` (43, 848 MiB),
+  `wad1.dfu` (119 MiB), compiled shaders `Shaders/*.xvu|*.xpu`,
+  `Resources.xpr`, per-level `*.mmp_63` / `*.mmpdebug_63` and two `*.hmap`.
+- **inferred** The numeric suffixes (`lvl_3`, `mmp_63`, `rmp_5`, `txt_28`)
+  look like format versions. Unverified.
+
+## Executable identity
+
+- **observed** `/default.xbe`, SHA-256
+  `7237512d0d2b8828d64b043a0ded9a056bae09f3595b46f1b3c68896ffc5a817`, retail
+  XBE, base `0x10000`, entry `0x0017E572`, kernel thunk table `0x0027E600`
+  (117 imports), title ID `0x4947007C`, title name "The Matrix: PON",
+  region `0x4` (rest of world), XDK libraries 1.0.5849 (XAPILIB, D3D8,
+  XGRAPHC, DSOUND, XBOXKRNL, LIBCPMT, LIBCMT) (`tools/xbe.py`).
+- **observed** Debug path
+  `Z:\M3\Code\Matrix\xbox\Project\Xbox_Submission_RESTOFWORLD\Default.exe`.
+- **observed** 14 sections: `.text` (2.0 MiB code), XDK library sections
+  `D3D`, `XGRPH`, `DSOUND`, `XPP`, Sofdec-looking `PSFD_*`/`PSFD00`, `.rdata`,
+  `.data` (1.8 MiB, mostly BSS), `DOLBY`, and inserted images `$$XTIMAGE`,
+  `$$XSIMAGE`.
+- **hypothesis** `DOLBY` holds APU DSP microcode rather than x86 code; the PE
+  wrapper maps it as data. `PSFD*` = CRI Sofdec player code. Both unverified.
+
+## Analysis baseline (REA + Ghidra 12.1.4)
+
+- **observed** REA `binary_overview` on the wrapper: 17 segments at original
+  addresses, 12,138 procedures, 5,615 strings
+  (`ev_c0cdd1a33d2660790f18b6a8e2d53cb80e6c8969f1e1d5b8ee00d2a854c6489d`).
+- **observed** With 1,191 exported function seeds the count rises to 12,612
+  procedures (`ev_2e1a94338ffd3a9541bc3a3113d0e127e9cedd9c7f8eb35691ef3b81aa3d377e`).
+- **observed** Names applied per session: 2,775 (305 XDK symbols from
+  XbSymbolDatabase, 1,278 RTTI structures, 1,190 virtual functions, 2 manual),
+  all accepted by `set_addresses_names` with readback.
+
+## Start-up chain
+
+- **observed** `entry` `0x0017E572` creates a thread whose start routine is
+  `0x0017E4FE` and waits on it
+  (`ev_9ca526102e6fbd12d3e60ec200e07081976185462b94d2927b37b024f363e91f`).
+- **observed** `main_thread_start` `0x0017E4FE` calls `XapiInitProcess`,
+  sets up TLS, `_rtinit`, `_cinit`, then `0x0015672D(0, 0, 0)`, then
+  `XapiBootToDash(1, 1, 0)`
+  (`ev_7d46ffddfa0714731ab74f0a52c933c38b9320b27f9afd63806521b2d57f72d0`).
+- **inferred** `0x0015672D` is the game's `main()` (named `main`).
+
+## Original source tree
+
+- **observed** 97 strings contain source paths, 93 of them distinct, rooted at
+  `Z:\M3\Code\` (`ev_9cc6b740f5ada07d28d7f029a141af89c1ea9526ff4104c2c232d8216314b4ba`).
+  Top-level modules: `Matrix\Shared\{General,AI,ActorSystem,Rendering,havok,
+  RIM,Dialog,Streaming}`, `Matrix\Scripts`, `Matrix\xbox\Code\{General,Graphics}`,
+  `SG` (graphics, incl. `SG\Shaders`, `SG\Stripper`), `SU` (utilities, lists,
+  math, datasets, strings), `SF_FileSystem` (incl. `Xbox\SF_MemoryCard_Xbox.cpp`),
+  `Louie` (UI), `SoGlo` (particles), `AnimEd` (camera, fight AI, skeleton,
+  lip sync, LTF files), `NoisePilot3` (heap; likely the audio engine).
+  Havok (`hkError.cpp`, `hkWorld.cpp`) and a Havok keycode check are linked in.
+- **observed** 434 code references to those strings sit in 270 functions,
+  covering 83 source files (`analysis/functions/source_file_xrefs.csv`).
+- **inferred** These are mostly `__FILE__` arguments to asserts and tracked
+  `new`. They give a function-to-file attribution for those 270 functions.
+
+## Classes (MSVC RTTI)
+
+- **observed** 448 type descriptors; 433 complete object locators; 412
+  classes with vftables (433 vftables); 36 descriptors have no locator
+  (abstract or base-only, e.g. most `hk*` Havok bases)
+  (`tools/rtti.py`, `analysis/structures/rtti.json`).
+- **observed** Class families: `sg*` scene graph/graphics, `hk*` Havok,
+  `Louie*` UI, `CNP3*` NoisePilot3 audio, `SX2*`/`SX3*` game layer, `su*`/`sf*`
+  utilities and filesystem, `CChain<T>` intrusive lists. The largest vftable
+  is `sgGraphicsDevice` (64 slots).
+
+## Code regions (link order)
+
+- **observed** Game code (Shiny's `Z:\M3\Code\...`) occupies `.text`
+  `0x00011000`–`0x0017BBAC`: every `.cpp` source-path reference from Shiny's
+  tree lies in it, the last ones being `SG\Stripper\*.cpp` (Striper.cpp ends
+  at `0x0017BBAC`), and every non-Havok RTTI vfunction lies below `0x0017A56D`.
+  XAPI code starts at `0x0017BBAD`: `0x0017BBAD`/`0x0017BBF6` read video flags
+  and the factory AV region with `ExQueryNonVolatileSetting` (unnamed by
+  XbSymbolDatabase), then `XapiCallThreadNotifyRoutines` at `0x0017BC1F`
+  (earlier taken as the boundary); the C runtime, Havok (`hkError.cpp`,
+  `hkWorld.cpp`, Havok keycode check) and other libraries follow up to
+  `0x0021BD00`.
+- **inferred** The linker kept object files contiguous, so functions between
+  two anchors of the same source file belong to that file (1,487 functions
+  are enclosed this way from 134 `__FILE__` anchors + 163 class-name anchors).
+
+## Build settings of the original (inferred from code)
+
+- **observed** Scalar SSE dominates float code (≈55,000 SSE vs 12,300 x87
+  instructions in the game region) → MSVC `/arch:SSE`.
+- **observed** Tiny same-file helpers (e.g. `0x000464EE`, 32 bytes) are called
+  out of line from every function in their file → only `inline`-marked
+  functions were inlined (MSVC `/Ob1`).
+- **observed** Functions with destructible locals use `__EH_prolog`
+  (`0x001F98E8`) unwind frames → C++ EH enabled (`/EHsc`).
+- **observed** `0x00046BEE` receives its size argument in EDI from
+  `0x00046C44` (no pushes) → whole-program optimisation (`/GL`, LTCG) gave
+  some static functions custom register conventions. Such functions are
+  listed in `config/custom_conventions.tsv`; the harness passes the listed
+  registers as leading arguments to the (cdecl) reconstruction and records
+  them for calls from the original.
+- **observed** Global `operator new(size, file, line)` (`0x00046D5B`) drops
+  the line number; `operator new(size)` (`0x00046D72`) passes the name "new".
+
+## SXAlloc (memory manager), `0x0004648D`–`0x00046D89`
+
+- **observed** One translation unit: preceded by `0x00046152` (prints
+  "SG: LOAD GAME INITIALIZE") and followed at `0x00046D8A` by collision code
+  (allocates "SX3Collide", "SX2StoreColData").
+- **observed** RAII lock `SXAlloc_CriticalSection` (ctor `0x0004650E`, inline
+  dtor) around one lazily-initialised critical section (`0x002F2D68`); per-thread
+  state for two slots (main thread / other, `0x000464EE`; main thread id
+  initialised to `0x42424242`); five `CSX3Heap` objects of `0x48` bytes at
+  `0x002F2DC8`, searched in order 0, 3, 4, 1, 2 by address; system-heap
+  fallback through CRT `malloc`/`free`; zero-fill unless "skip clear" is set;
+  out-of-memory report through RIMTRACE (`0x00117227`).
+- **observed** Ghidra missed `0x00046C44` (an allocator variant only reached
+  through a pointer) and split `0x000464BA` into a 2-byte thunk plus a
+  mid-loop "function" at `0x000464C1`.
+- **observed** The platform interface (struct at `0x002EEC88`, `0xED4` bytes,
+  cleared and filled by `0x000A7D58`) holds the allocator callbacks:
+  `+0xE78` alloc = `SXAlloc_AllocNamed`, `+0xE7C` memalign = `SXAlloc_MemAlign`,
+  `+0xE80` realloc = `SXAlloc_Realloc`, `+0xE84` free = `0x0004696D`
+  (`SXAlloc_Free(p, 0)`). The same function allocates "debugsettings" (0x424)
+  and "gamepointers" (0x9E4).
+- **observed** `0x00046540` is the out-of-line `~SXAlloc_CriticalSection`
+  (callers inline it); only the C++ unwind tables reference it.
+- **complete** The whole translation unit — 34 functions, 2,301 bytes,
+  including 2 compiler-generated ones — is reconstructed in
+  `src/unknown/SXAlloc.cpp` and VALIDATED; see `docs/PROGRESS.md`.
+
+## Function discovery
+
+- **observed** Before seeding, 46 KB of the game region lay outside every
+  Ghidra function: 3.9 KB of switch jump tables and ~42 KB of code starting
+  after a `ret`/`jmp`/padding (functions reached only through pointers).
+  `tools/find_missed_functions.py` seeds them as PE exports;
+  `tools/refresh.py` repeats until no new seeds appear.
+
+## CSX3Heap (pool allocator), `0x00047391`–`0x00047C55`
+
+- **observed** Between SXAlloc and SX3Player lie the SX3Collide functions
+  (`0x00046D8A`–`0x00047390`: "SX3Collide"/"SX2StoreColData" allocations,
+  swept-sphere math) and then one translation unit for `CSX3Heap`: 17
+  functions, 2,245 bytes. It ends before an LCG random-number helper
+  (`0x00047C56`, constants 1664525/1013904223) that precedes SX3Player code.
+- **observed** Method names come from its RIMTRACE messages: `setup`,
+  `shutdown`, `capture`, `captureAt`, `release`, `addHole`, `removeHole`,
+  `removeHoleAt` (one message misspells the class as "CSC3Heap"). vftable
+  `0x002840FC`: deleting destructor, `setup`, `shutdown`.
+- **observed** `setup(id, size, count, align)` gets the pool from the platform
+  memalign callback with SXAlloc's physical-allocation flag (`0x002F2D94`) set,
+  zero-fills it, places `count` 12-byte hole records `{start, size, next}` at
+  its start and the allocatable space after them, then sets the pool's pages
+  to write-combined (heap 2) or plain read/write through `0x001608A3`.
+- **observed** Free blocks ("holes") are an index-linked list sorted by size
+  (best fit); `addHole` merges a block with an adjacent hole by unlinking it
+  and re-adding the union recursively. Each allocation has an `align`-byte
+  header holding its total size; the caller gets header + align.
+- **observed** `shutdown` with allocations outstanding only sets a pending
+  flag (the last `release` completes it); otherwise it frees the pool through
+  SXAlloc on the system heap, reports leaks and calls its own virtual
+  destructor (`this->~CSX3Heap()`).
+- **complete** Reconstructed in `src/unknown/SX3Heap.cpp` (file name follows
+  Shiny's `SX3Player.cpp` convention; directory unknown); all 17 functions,
+  including the compiler-generated deleting destructor, VALIDATED.
+
+## SX3Collide (swept-sphere collision), `0x00046D8A`–`0x00047390`
+
+- **observed** One translation unit of 7 functions (1,543 bytes) between
+  SXAlloc and CSX3Heap. The collider is a 0x108-byte "SX3Collide" with a
+  0x28-byte "SX2StoreColData" (allocation names); a default instance lives at
+  `0x002F2F38` for callers that pass none.
+- **observed** `SX3Collide_Sweep` (`0x00047263`) moves a sphere (radius 0: a
+  ray) from start towards end: each iteration asks the level's collision
+  object (`gamepointers+0x1BC`, `0x001032EE`) for the first hit, then
+  `SX3Collide_Step` advances to the hit minus a skin distance, removes the
+  normal component from the direction (sliding), records the first hit and
+  the first wall (|normal.y| < 0.7071, ≈45°) and floor normals, and aims at
+  the rest of the movement. It counts sweeps in the platform interface
+  (`0x002EF6CC`/`D8`/`DC`) and the last iteration count at `0x002F2F30`.
+- **observed** A debug hook (`0x00023ECD`, empty in this build) is called when
+  `debugsettings+0x180` is set.
+- **observed** Float code: values returned in ST0 by the vector helpers
+  (`Vec3_Dot` `0x00113E24`, `Vec3_DirLength` `0x00113E41`) are used
+  unrounded on the x87 stack; the rest of the arithmetic is scalar SSE.
+  MSVC compiled `fabs(y) < 0.7071f` with `jb`, so a NaN normal counts as a
+  wall.
+- **complete** Reconstructed in `src/unknown/SX3Collide.cpp`; all 7 functions
+  VALIDATED.
+
+## Translation units reconstructed in parallel
+
+Details, evidence and open questions are in `docs/findings/<File>.md`.
+
+- **SX3Player.cpp** (`0x00047C56`–`0x000495C7`, 82 functions,
+  `src/Matrix/Shared/General/`): the static player object `0x002F3040`
+  (`g_pPlayer` `0x002CF220`), flag sets (unlocks, hypothesis), inventory,
+  checkpoint, character death/hurt handling, the LCG `SXRandom`, and the
+  `SUList` template (`src/SU/SUList.h`). `gamepointers+0x120/+0x124` are the
+  level and load point. Original bugs: `FindStoredPlayerActor` always returns
+  NULL; the `SUList` "release all" at `0x00138B45` frees only the tail node.
+  [findings](findings/SX3Player.md)
+- **Inventory** (`0x0003B089`–`0x0003B68D`, 14 functions,
+  `src/unknown/Inventory.cpp`; name and directory hypotheses): the 0x34-byte
+  weapon inventory (slots {left, right}, a spare slot 3, last-removed items,
+  dual-wield pairing through stats `+0xD4`). Original quirks: `Find` reports
+  hands the other way round from `GetItem`; `AddItem` counts replacements (the
+  count can exceed 3); `Compact` leaves a gap after two adjacent gaps.
+  [findings](findings/Inventory.md)
+- **CLoadSaveManager / memory card** (`0x0003B68E`–`0x0003DBA3`, 91 functions,
+  `src/unknown/LoadSaveManager.cpp`; name from its messages, a hypothesis):
+  the save manager (0x5D0 bytes, at `+0x20` of the Louie UI shell
+  `*0x002EFB4C`) and the abstract `CMemoryCard` interface (22 of 26 slots pure
+  virtual; implemented by `sfMemoryCard_HardDisk`). Saves live in directory
+  "PON": "PON Settings" (0x400 bytes) and "Matrix PON Game 1–4" (0x2570 bytes
+  each). Bounds with Inventory from the order of per-file header strings
+  (`0x002CE458` / `0x002CE490`). Original bugs: `IsFileCorrupt` tests
+  `index < 0 && index > 4` (never true); two load states queue messages with
+  uninitialised arguments; `DoPendingLoad` swaps the first two
+  `ScheduleLoadLevel` words. [findings](findings/LoadSaveManager.md)
+- **MoviePlayer.cpp, LevelLoadGate, RpgInterface** (`0x0003DBA4`–`0x0003F9F5`,
+  29 + 1 + 27 functions, `src/Matrix/Shared/General/MoviePlayer.cpp`,
+  `src/unknown/{LevelLoadGate,RpgInterface}.cpp`, list template
+  `src/SU/SU_LinkList.h`): the CRI movie player (`MoviePlayer`, `Movie2`,
+  movie sound records whose `+0x4C` mutes the game's sound), a one-function
+  file found through the order of dynamic initializers, and the RPG upgrade
+  menu ("rpginterface"): its 34 item flags are mostly the ids of SX3Player's
+  table at `0x002CEE60`, which therefore schedules when upgrades become
+  buyable. The CLoadSaveManager / memory-card file ends at `0x0003DBA3`.
+  Original quirks: `ResolvePages` returns false whenever pages exist (so
+  `Open` returns false after building them); `~RpgPage` clears its list
+  twice. [movie](findings/MoviePlayer.md),
+  [gate](findings/LevelLoadGate.md), [rpg](findings/RpgInterface.md)
+- **SX2Game.cpp** (`0x0003F9F6`–`0x00046151`, 84 functions,
+  `src/Matrix/Shared/General/`): game-data loaders ("common\misc\*.bin"),
+  `SX2FirstTimeEngine` (debugsettings defaults), the 13 RIM executors in
+  gamepointers `+0x410`–`+0x440`, the player status block, save-game layout
+  (`0x002EFB60`, 51 per-level records), actor effects and visibility/portal
+  code (inferred part of the file). The rpginterface file ends at
+  `0x0003F9F5`. Original quirk: `0x00043F15` passes one argument to a
+  three-argument function, which reads stale stack values (0, 1).
+  [findings](findings/SX2Game.md)
+- **SXCamera.cpp** (`0x0004B22B`–`0x0004CAB6`, 27 functions,
+  `src/Matrix/Shared/General/`): camera init callback, the 0x4CC-byte
+  viewport (current at `0x002EEC5C`, camera at `+0x234`), a
+  Sutherland–Hodgman triangle clipper with a static vertex pool
+  (`0x002F3288`), projection/frustum planes, random helpers and header
+  helpers emitted here. `AnimEd\Camera.cpp` starts at `0x0004CAB7`.
+  [findings](findings/SXCamera.md)
+- **SX3Ticker.cpp + weapon code** (`0x000495C8`–`0x0004B22A`, 6 + 28
+  functions, `src/Matrix/Shared/General/SX3Ticker.cpp`,
+  `src/unknown/WeaponStats.cpp`): `CSX3Ticker` (begin/end tracking; its code
+  is folded with NoisePilot3's `CTicker`) and a weapon/projectile file
+  without a `__FILE__` string (stats lookup with the "WEAPON NOT FOUND!"
+  pistol fallback, ammo, ribbon/bullet FX, `Weapon_Fire`). Both file names
+  are hypotheses after the alphabetical link order of `Matrix\Shared\General`.
+  [ticker](findings/SX3Ticker.md), [weapons](findings/WeaponStats.md)
+- **AnimEd\Camera.cpp** (`0x0004CAB7`–`0x00056CDA`, 88 functions,
+  `src/AnimEd/`): the byte-packed camera classes `CBaseCamera`,
+  `CCameraTweaker`, `CFollowCamera2`, `CTargetLockCamera`,
+  `CAnimScriptEventCamera`, `CSpecialMoveCamLinkUp`, `CFlightCam`,
+  `CTurretCam`, `CRimCamera` and the blender `CCamBlender`. The follow
+  camera's KeepDistance is the RIM "constraint system". 87 VALIDATED;
+  `CFollowCamera2::Update` (`0x00055471`, 6.2 KB) is PARTIAL at 99.86%
+  coverage (two blocks behind a dead `m_C0` test path). Original quirks:
+  a vector read before it is written, a "grow back" branch that cannot run,
+  discarded `sin`/`acos`/length calls. [findings](findings/Camera.md)
+- **SG\Shaders: shader base, manager and shader classes** (`0x00171943`–`0x00175845`,
+  138 functions, `src/SG/Shaders/`): `SG_Shader.cpp` (sgShader, sgShaderManager,
+  pixel-shader override, Dinkumware vector/map instances), the Xbox manager
+  (vertex declarations, program loaders), `SG_ShaderUtility.cpp`, and the
+  Background (incl. CodeVision / ProjectedVertex), Lit, MotionVector, Particle
+  and Reflection shader files (names other than SG_Shader, SG_ShaderUtility
+  and SG_Shader_Reflection are hypotheses). Two data-only translation units
+  sit in the range (`0x002E1FD8` pixel shaders, `0x002E20E4` normal-map shader
+  names). Not validated: `0x00171D47` (`vector::_Xlen`, throws with the
+  exception frame registered) and the catch fragment `0x00172338`. Original
+  bugs: no range check on vertex-declaration stream/register; the codevision
+  shader uploads 9 registers from a 3-register block; the `sgShader_Reflection`
+  program is never registered. [manager](findings/SG_Shader.md),
+  [Xbox](findings/SG_ShaderManager_Xbox.md), [utility](findings/SG_ShaderUtility.md),
+  [background](findings/SG_Shader_Background.md), [lit](findings/SG_Shader_Lit.md),
+  [motion vector](findings/SG_Shader_MotionVector.md), [particle](findings/SG_Shader_Particle.md),
+  [reflection](findings/SG_Shader_Reflection.md)
+- **SG shaders, fonts, XBRender** (`0x00175846`–`0x0017811A`, 77 functions):
+  shader registration (64 shaders + 9 pixel shaders, `src/unknown/SG_ShaderRegistration.cpp`),
+  `SG_Shader_Screen.cpp` and `SG_Shader_Skeleton.cpp` (names hypotheses, in
+  `src/SG/Shaders/`), `XBFont.cpp`, `XBBufferAllocator.cpp`, and
+  `Matrix\xbox\Code\Graphics\XBRender.cpp` (platform render callbacks).
+  The skeleton lighting function was compiled without optimisation; one
+  shader's class-name pointer is a copy-paste slip in the original.
+  `SG_Shader_Reflection.cpp` ends at `0x00175845`.
+  [XBRender](findings/XBRender.md), [registration](findings/SG_ShaderRegistration.md),
+  [screen](findings/SG_Shader_Screen.md), [skeleton](findings/SG_Shader_Skeleton.md),
+  [font](findings/XBFont.md), [buffers](findings/XBBufferAllocator.md)
+- **SG\SG_Material.cpp + Xbox XBTextureManager.cpp** (`0x0017811B`–`0x0017A783`,
+  4 + 65 functions, `src/SG/`, `src/Matrix/xbox/Code/Graphics/`): the material
+  hierarchy suSharedObject → sgMaterial → sgMaterial_SX3LayerMaterial →
+  Background/Louie/Particle/Skeleton (0xC-byte objects, one shared destructor),
+  shader-handle structs (0xFFFFB000 until loaded), the skeleton material's
+  1024-record table at `0x00374EB0`, and MMX texture code (an `__asm` block in
+  the original). XBRender.cpp ends at `0x0017811A`.
+  [findings](findings/SG_Material.md), [textures](findings/XBTextureManager.md)
+- **SG\Stripper** (Adjacency, CustomArray, RevisitedRadix, Striper;
+  `0x0017A784`–`0x0017BBAC`, 34 functions, `src/SG/Stripper/`): the
+  triangle stripifier used by `sgStripifyMesh` (`0x001643AC`); class names
+  follow Pierre Terdiman's public stripper (hypothesis), code from the binary
+  only. [findings](findings/Stripper.md)
+- **NoisePilot3 Heap.cpp** (`0x000EE28E`–`0x000F0242`, 69 functions,
+  `src/NoisePilot3/Engine/Extras/Common/Source/Heap/`): the audio engine's
+  CHeap with `CChain<CHeapRecord>`/`CTrain<CHeapRecord>` templates (`Chain.h`,
+  `Train.h`), MSVC `new T[n]` with count cookie and vector deleting
+  destructors written out. The "coalesced" flag is never cleared in this file
+  (coalescing may be dead code). `0x000F0243`–`0x000F03FA` (CHeapBase,
+  CCriticalSection) belong to other files. [findings](findings/Heap.md)
+- **NoisePilot3 threads and disk manager** (`0x000F0243`–`0x000F57EE`, 193
+  functions, `src/NoisePilot3/unknown/`; no `__FILE__` strings, bounds from
+  `.rdata` order): CHeapBase, CCriticalSection, CSleeper, CThread, CTicker,
+  utilities, and the disk manager: back end (`DiskManBack.cpp`, 8-state
+  request machine, CChain<CDiskManCacheSlot*>), read cache (sequential /
+  random / super slot lists in MRU order), back-end requests, files, requests
+  and the front end (`DiskManFront.cpp`, from `0x000F43CA`). The front/back
+  courier protocol (version 0x6D) is mapped; file handles 0–57 are the front
+  end's, 58–61 the back end's. Not validated: `CThread::threadProc`
+  (`0x000F04C4`) ends in `ExitThread` without `ret` (harness has no
+  "never returns" callee). [overview](findings/NP3ThreadDiskMan.md),
+  [back](findings/DiskManBack.md), [cache](findings/DiskManCache.md),
+  [front](findings/DiskManFront.md)
+- **SU\SU_DataSet.cpp** (`0x00114857`–`0x00117226`, 141 functions incl. 8
+  compiler-generated; `src/SU/`): data-set registration and
+  `suDataSetManager`, 70 shader creators (`SU_DataSet_Registration.h`: one
+  `new` per header line 23–115, a `__LINE__` macro list, reconstructed as one
+  template with a specialization per address), VC7.1 Dinkumware string /
+  vector / map / logic_error code mirrored with exact layouts (`DkString.h`,
+  `DkStdexcept.h`). Not validated: `0x001161C8` (`vector::_Xlen`, ends in
+  int3 after `_CxxThrowException`; retry with the trap fix) and the catch
+  handler fragments. [findings](findings/SU_DataSet.md)
+- **RimTrace / suTimer** (`0x00117227`–`0x00117478`, 13 functions,
+  `src/unknown/RimTrace.cpp`): RIMTRACE, a colour packer, a date struct and
+  `suTimer`; file name unknown. [findings](findings/RimTrace.md)
+- **Matrix / Perlin / Quaternion** (`0x001100F5`–`0x00112C56`, 53 functions,
+  `src/unknown/{Matrix,Perlin,Quaternion}.cpp`, types in `VectorMath.h`): 4x4
+  matrix methods and the identity matrix (`0x0030BF80`), a Perlin noise
+  whose `Init` ignores its seed, and (x, y, z, w) quaternions.
+  `SetAxisRotation` rotates the opposite way to `Mat4_RotationX/Y/Z`.
+  [findings](findings/Matrix.md)
+- **Vector math** (`0x00112C57`–`0x00114856`, 45 functions,
+  `src/unknown/VectorMath.cpp` + `VectorMath.h`, `Vec3.h`; directory probably
+  `SU\sumath`, file name unknown): Vec2/Vec3 helpers, x87 dot/length/distance,
+  look-at and quaternion matrices, intersection tests, a 1280-entry sine
+  table (`0x0030C028`) and a matrix transform object (`0x0030BFD0`). Float
+  rounding points and association orders differ per function and are
+  reproduced exactly. Preceded by quaternion, Perlin-noise and 4x4 matrix
+  code (`0x001100F5`–`0x00112C56`, not done yet).
+  [findings](findings/VectorMath.md)
+- **SU\SUString.cpp** (`0x00117479`–`0x001177CD`, 22 of 23 functions; not
+  `0x0011772B` CompareNoCase, see its findings).
+  [findings](findings/SUString.md)
+
+- **RIM: gameRimDialogLoader.cpp + AI command file** (`0x001189A6`–`0x00121CA6`,
+  4 + 256 functions, `src/Matrix/Shared/RIM/`, `src/unknown/gameRimExeAI.cpp`):
+  the dialog loader singleton (`0x0030F770`) and the CGameRimExeAI command
+  file: 242 RIM command handlers registered under 245 ids (teleport, anim
+  actions, locks, move/turn to trigger, ...). Original bugs: CheckAbilityFlag
+  is inverted; some handlers continue with a NULL actor; the dialog loader
+  tests only a frame's first command. 55 handlers are missing from the REA
+  inventory (bodies given in `function_overrides.d`; a REA refresh will add
+  them to `function_db.csv`). [findings](findings/gameRimDialogLoader.md),
+  [AI](findings/gameRimExeAI.md)
+- **RIM command files BgObj / Camera / Global** (`0x00121CA7`–`0x00127CC7`,
+  45 + 23 + 211 functions, `src/unknown/gameRimExe{BgObj,Camera,Global}.cpp`):
+  handlers and `RegisterFunctions` for each executor. Original quirks: 0xE3
+  clears god mode with `&= 0x40`, 0xE0 swaps platform ids 1 and 2,
+  ActorImpulse passes (x, x, x). [BgObj](findings/gameRimExeBgObj.md),
+  [Camera](findings/gameRimExeCamera.md), [Global](findings/gameRimExeGlobal.md)
+- **RIM command files Group / Light / Particle / PathNode / Rim / Sound /
+  Spacewarp** (`0x00127CC8`–`0x0012A0F4`, 12 + 8 + 8 + 3 + 20 + 22 + 4
+  functions, `src/unknown/gameRimExe<Name>.cpp`): one file per executor. The
+  group object is gameRimExeAI's `RimLocals`; `RimHeader` and `RimRimRef` are
+  the same 0x7C-byte script record (reach `+0x58`, direction `+0x5C`, trigger
+  `+0x70`, sound bank `+0x78`). In the Sound file 11 handlers precede the
+  constructor. Five handlers are missing from the REA inventory (bodies in
+  `function_overrides.d`). Original quirks: RIMFRAME logs an integer's bits as
+  a float; RIMTOUCHING ends its search early only while the RIM log is on;
+  Spacewarp stop always returns false; LoadSoundRimExternal waits on the
+  running script's flag instead of the loaded one's.
+  [Group](findings/gameRimExeGroup.md), [Light](findings/gameRimExeLight.md),
+  [Particle](findings/gameRimExeParticle.md), [PathNode](findings/gameRimExePathNode.md),
+  [Rim](findings/gameRimExeRim.md), [Sound](findings/gameRimExeSound.md),
+  [Spacewarp](findings/gameRimExeSpacewarp.md)
+- **RIM Trigger commands + execution core** (`0x0012A0F5`–`0x0012C521`, 30 + 37
+  functions, `src/unknown/{gameRimExeTrigger,RimExecute}.cpp`; core name and
+  directory `Matrix\Shared\RIM` are hypotheses): the trigger command file (its
+  actor-in-trigger test `0x0012A113` is also used by the AI file), the RIM log,
+  CGameRimExecute, CRimExecuteClass (handler table, `SetFunction`) and
+  CRimExecute (the script runner), with three `SU_LinkList<CRim*>` instances.
+  The runner passes a handler's result byte through unchanged. `SX2Game.h` now
+  includes `RimExecute.h`. `0x0012C522`–`0x0012C743` belong to rimRunTime.cpp.
+  Original quirk: GetActorsInTrigger's low-byte character-type comparison can
+  never match. [trigger](findings/gameRimExeTrigger.md), [core](findings/RimExecute.md)
+- **SUTree** (`0x001177CE`–`0x00117B52`, 6 functions, `src/unknown/SUTree.cpp`;
+  probably `SU\SUTree.cpp`): the non-template red-black tree base (insert
+  fix-up, remove, rotations, next) behind `SUTree.h` templates.
+  [findings](findings/SUTree.md)
+- **SF_FileSystem\SF_Serialiser.cpp** (`0x00117B53`–`0x001189A5`, 70
+  functions, `src/SF_FileSystem/`): `sfFileDataBlock` (memory file),
+  `sfStream`/`sfStreamBinary`/`sfStreamText`, `sfFileHeader` ("SHINY",
+  machine name "OC-MAJABURN") and `sfSerialiser`. The stream's 0xC800-byte
+  double buffering is dead code (its flag is cleared before the test).
+  Original bugs: 4-byte access through a `bool*`, a 16-char limit message with
+  a 32-char copy, no NULL test after creating the file object.
+  [findings](findings/SF_Serialiser.md)
+
+## Harness (`tools/emu/`)
+
+- **observed** MSVC passes `bool` arguments as `setcc al; push eax`, so the
+  upper 24 bits of the stack word are stale. `config/callee_types.tsv` lists
+  callees with narrow arguments; only their low bits are compared.
+- **observed** MSVC evaluates a nested call's arguments after pushing the
+  outer call's later arguments, and sometimes schedules loads between a call
+  and its `add esp, N`. Push counting now takes the caller's cleanup (right
+  after the call, or a few neutral instructions later) as the exact argument
+  count where available.
+- **fixed** Float/double return values were never compared: Unicorn's
+  `FP0` is physical register R0, not ST0 (= R[TOP]); only TOP was compared.
+  Found by the RimTrace/suTimer work; fixed with a self-test, and every
+  function re-validated.
+- **fixed** The emulated FPU started with control word 0 (24-bit x87
+  precision, all exceptions unmasked) and MXCSR 0; runs now start like a game
+  thread: x87 0x027F (the CRT sets 53-bit precision, `_controlfp` call at
+  `0x001FD85C`), MXCSR 0x1F80.
+- **fixed** Arguments stored with `mov`/`fstp [esp+k]` into a reused
+  outgoing-argument area (no pushes, e.g. consecutive `sin`/`cos` calls) were
+  never compared; they are now counted.
+- **fixed** String-content relaxation now applies only to the
+  reconstruction's own literals (two original addresses with equal bytes,
+  e.g. vftables sharing slot 0, hid a wrong vftable); `ret N` of a callee
+  that ends in a tail call comes from its target; traps compare calls and
+  memory without their address; merged `PON_REF` sections resolve every name.
+- **changed** The harness hooks basic blocks instead of instructions
+  (coverage per block, trimmed at the stop point): 10-100x faster; all 833
+  previously validated functions re-validated identically.
+- **fixed** Register saves pushed in the middle of a function were counted
+  as arguments of the next call (agents masked them with `argmask`). The
+  compared words are now capped by the arguments the callee's body reads
+  (`Image.callee_arg_reads`); a value the callee never reads is unobservable
+  (e.g. the line number passed to `operator new(size, file, line)`).
+  Register-convention callees no longer compare ECX/EDX separately;
+  `use=a,b` expands every fixture.
+- **added** Stubs of constructors return ECX (MSVC constructors return
+  `this`); `argmask` compares only the assigned bits of a partly
+  uninitialised argument; a spec error in one file no longer stops other
+  validations.
+- **fixed** The cap on compared argument words (`Image.callee_arg_reads`)
+  lost the stack depth after an indirect call and then silently ignored
+  later `[esp+k]` argument reads, so some callees got a cap of 0 and no
+  arguments were compared (found by the MoviePlayer agent:
+  `MoviePlayer_SetGameSoundPaused` `0x0003DBBA`). The depth now continues
+  through unknown callees: MSVC's cleanup (`add esp, M` or `pop ecx`, often
+  merged over several calls) decides caller- or callee-cleaned; undecided
+  cases assume the callee popped everything pushed for it (over-estimating
+  reads, never under). Aligned frames (`mov ebx, esp; and esp, -16`) read
+  arguments through `ebx`; a lost depth with no frame register now means
+  "unknown" (compare all). 92 callees changed (all up, or to unknown); the 18
+  validated functions calling them stay VALIDATED; harness self-test passes.
+- **fixed** Argument counts of calls in the original (`Image.push_counts`):
+  room made with `sub esp, N` and filled with `mov`/`fstp [esp+k]` (a Vec3 or
+  double passed by value) reset the tracker, so e.g. the 14-word calls of
+  `0x0008CBAB` compared 4 words; it now counts as N/4 pushed words. Words
+  pushed for an indirect callee-cleaned call (virtual thiscall) stayed on the
+  tracked stack and were later "disowned", so such calls often compared no
+  arguments; the cleanup analysis of indirect calls now decides, and pushes
+  of a callee-saved register are taken as saves (the first as many as the
+  function pops) rather than arguments. 153 validated functions changed
+  counts (206 up, 21 down, all down cases register saves); all re-validate.
+- **added** Callees that never return (`config/noreturn.tsv`) end the run at
+  the call: `CThread::threadProc` (ends in `ExitThread`) and the two
+  `vector::_Xlen` throw helpers (`0x001161C8`, `0x00171D47`) now validate.
+  `deref=callee:index:bytes` (and `config/deref.tsv`) compares what a pointer
+  argument points to at the call (objects built in the frame were compared
+  only as relaxed pointers; e.g. throwing `out_of_range` instead of
+  `length_error` passed). `build.py` now keys objects on the contents of the
+  source and its included headers (a mutated file restored with an older
+  timestamp had reused the mutant's object) and skips iCloud conflict copies.
+- **fixed** Float-returning stubs could not run (their code page overlapped
+  the sentinel mapping), and returned a value chosen by call position only;
+  they now return per-seed values, including non-float doubles.
+
+## Open questions
+
+- Actor field meanings disagree between files: `+0x1A0` is a team in
+  `SX3Player.h` but the actor's level zone in the RIM AI file; `+0x3C0` is
+  ammo in `WeaponStats.h` but health in the RIM AI file. To be reconciled
+  when the SX2Actor class itself is reconstructed.
+
+1. What do `main` and its frame loop do? (Next: decompile `main`, callees.)
+2. Formats of `.lvl_3`, `.WAD`, `.dfu`, `.mmp_63`, `Resources.xpr`: find their
+   loaders via strings and `SF_FileSystem` / `SX3ResourceManager` xrefs.
+3. Confirm `DOLBY` and `PSFD*` contents.
+4. Map more functions to source files through RTTI class names
+   (e.g. `SX3NavMesh` ↔ `SX3NavMesh.cpp`).

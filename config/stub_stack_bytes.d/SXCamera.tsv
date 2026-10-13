@@ -1,0 +1,4 @@
+# address<TAB>bytes<TAB>evidence: stack bytes a stub pops (overrides the linear scan for `ret N`)
+address	bytes	evidence
+0x001FA81C	0	`jmp 0x001FA836` (CRT atan, cdecl): the linear scan would find another function's ret
+0x001FAABC	0	`jmp 0x001FAADB` (CRT pow, cdecl): the linear scan would find another function's ret

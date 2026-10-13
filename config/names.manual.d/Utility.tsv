@@ -1,0 +1,16 @@
+# Names of src/NoisePilot3/unknown/Utility.cpp (NoisePilot3 helpers). All names descriptive.
+address	name	kind
+# evidence: MT19937 init_genrand (multiplier 1812433253)
+0x000F0697	NP3_SeedRandom	function
+# evidence: MT19937 genrand_int32 (0x9908B0DF, tempering masks); seeds from the NP3 clock when unseeded
+0x000F06D0	NP3_Random	function
+# evidence: NP3_Random() % (hi - lo + 1) + lo
+0x000F07DB	NP3_RandomRange	function
+# evidence: memcpy wrapper returning dst
+0x000F07F4	NP3_MemCopy	function
+# evidence: radians * (180 / pi) on the x87 stack
+0x000F080D	NP3_RadToDeg	function
+# evidence: MT19937 state index (625 = never seeded)
+0x002D5958	g_mtIndex_002D5958	data
+# evidence: MT19937 state, 624 words
+0x0030ACF8	g_mtState_0030ACF8	data

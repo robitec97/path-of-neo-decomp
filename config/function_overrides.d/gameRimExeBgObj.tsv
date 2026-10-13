@@ -1,0 +1,7 @@
+# Corrections to Ghidra's function boundaries for gameRimExeBgObj.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+# Ghidra did not create these functions (still absent from the REA inventory); each is a command handler whose
+# address CGameRimExeBgObj::RegisterFunctions (0x00122FD0) passes to SetFunction.
+address	ranges	evidence
+0x0012244D	0x0012244D-0x001224A8	handler of command 0x18 (push 0x12244d / push 0x18 in 0x00122FD0); ret at 0x001224A8, next function 0x001224A9
+0x001224A9	0x001224A9-0x001224FF	handler of command 0x19 (push 0x1224a9 / push 0x19); ret at 0x001224FF, next function 0x00122500
+0x00122AE2	0x00122AE2-0x00122B36	handler of command 0x2E (push 0x122ae2 / push 0x2e); ret at 0x00122B36, next function 0x00122B37

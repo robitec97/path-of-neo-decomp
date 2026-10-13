@@ -1,0 +1,3 @@
+address	ret	args	evidence
+0x0003B73C		int,s16	LoadSaveMessage::SetArg(index, s16): reads only word ptr [esp+8]
+0x0003BFBB	int	int,u8	CLoadSaveManager::SetCardInfo(result, u8): reads only byte ptr [esp+8]

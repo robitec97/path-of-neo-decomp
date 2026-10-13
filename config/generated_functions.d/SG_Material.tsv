@@ -1,0 +1,4 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0017896E	??_GsgMaterial_SX3LayerMaterial@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgMaterial_SX3LayerMaterial vftable (0x002AFA34): inline implicit destructors down to ~suSharedObject (0x00162D05), deletes when flag & 1
+0x00179A0B	??_GsgMaterial_Background@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the Background, Louie, Particle and Skeleton vftables (0x002AFA74, 0x002AFA8C, 0x002AFAA0, 0x002AFAC4): calls their shared destructor 0x00179539, deletes when flag & 1; identical code kept once, named after the first vftable

@@ -1,0 +1,10 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/Shaders/SG_ShaderUtility.cpp
+address	name	kind
+# evidence: stores the sgShaderUtility vftable 0x002AED00 (RTTI); called by 0x001733B2
+0x001732E8	sgShaderUtility::sgShaderUtility	function
+# evidence: copies the viewport camera matrix (g_viewport +0x238), its inverse, the camera z axis and position (+0x27C) into the object (descriptive name)
+0x0017333F	sgShaderUtility::Update	function
+# evidence: new(0x9C, "Z:\M3\Code\SG\Shaders\SG_ShaderUtility.cpp", 0x1C) sgShaderUtility -> 0x00367894 (descriptive name)
+0x001733B2	sgShaderUtility::Create	function
+# evidence: set by 0x001733B2; read by the background shaders (0x00173618, 0x00173B94) and the skeleton shaders
+0x00367894	sgShaderUtility::s_instance	data

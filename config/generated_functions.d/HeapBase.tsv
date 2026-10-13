@@ -1,0 +1,3 @@
+address	symbol	spec	evidence
+0x000F024C	??1CHeapBase@@UAE@XZ	conv=thiscall ret=void	out-of-line ~CHeapBase (vptr = 0x0029B84C), called by every derived destructor; the class body is inlined into its own scalar deleting destructor
+0x000F02F2	??_GCHeapBase@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0030ACF4:0	slot 0 of the CHeapBase vftable (0x0029B84C): inline ~CHeapBase (vptr store), then CHeapBase::operator delete (0x000F02B2) when flag & 1

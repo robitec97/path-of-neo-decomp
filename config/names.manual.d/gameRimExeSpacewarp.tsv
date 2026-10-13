@@ -1,0 +1,10 @@
+# Names of src/unknown/gameRimExeSpacewarp.cpp (CGameRimExeSpacewarp, the RIM SPACEWARP commands); names are descriptive unless noted. Handlers: registered by CGameRimExeSpacewarp::RegisterFunctions (0x0012A0D4) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("SPACEWARP"), stores the CGameRimExeSpacewarp vftable (RTTI 0x002A6AE8), sets +4 = 3; new'd as "RimExeSpacewarp" by SX2Game_CreateRimExecutors (GamePointers +0x42C)
+0x0012A007	CGameRimExeSpacewarp::CGameRimExeSpacewarp	function
+# evidence: 0x01: spawn the space warp in its owner's section, or in the section of the script's track handle (flag 8 cleared first).
+0x0012A025	RimSpacewarp_Play	function
+# evidence: 0x02: stop the space warp (flag 8): its running effect's body leaves the collision world and the effect is released. Original quirk: it always returns false.
+0x0012A07D	RimSpacewarp_Stop	function
+# evidence: vftable slot 5 of CGameRimExeSpacewarp (RTTI 0x002A6AE8): 2 virtual SetFunction calls
+0x0012A0D4	CGameRimExeSpacewarp::RegisterFunctions	function

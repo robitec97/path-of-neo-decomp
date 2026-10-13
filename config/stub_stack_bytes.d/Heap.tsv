@@ -1,0 +1,2 @@
+address	bytes	evidence
+0x00014878	4	CChain<T> vftable slot 3 thunk `mov eax,[ecx]; jmp [eax+0x14]`: tail-jumps to slot 5 (getElement, ret 4) with one argument; the linear ret scan finds the next function's ret 8 instead

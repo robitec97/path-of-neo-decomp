@@ -1,0 +1,7 @@
+# Corrections to Ghidra's function boundaries for gameRimExeSound.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+# Ghidra did not create these functions (absent from the REA inventory); each is a command handler whose
+# address CGameRimExeSound::RegisterFunctions (0x00129EDD) passes to SetFunction.
+address	ranges	evidence
+0x0012965E	0x0012965E-0x001296C9	handler of command 0x04 (push 0x12965e / push 4 in 0x00129EDD); ret at 0x001296C9, next function 0x001296CA
+0x001296CA	0x001296CA-0x00129727	handler of command 0x03 (push 0x1296ca / push 3 in 0x00129EDD); ret at 0x00129727, next function 0x00129728
+0x00129E62	0x00129E62-0x00129EDC	handler of command 0x16 (push 0x129e62 / push 0x16 in 0x00129EDD); ret at 0x00129EDC, next function 0x00129EDD (RegisterFunctions)

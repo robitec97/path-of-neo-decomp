@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for SU_DataSet.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00115D29	0x00115D29-0x00115D87,0x00115DAF-0x00115DFB	std::string::_Copy: 0x00115D86 jumps to 0x00115DAF, which Ghidra put in "0x00115DA6"; 0x00115D88-0x00115DAE are its catch block (returns 0x00115DA6 as continuation) and 0x00115DFC-0x00115E10 the inner catch block (_Tidy, rethrow)
+0x00116263	0x00116263-0x0011636D,0x00116380-0x00116427	vector<entries>::_Insert_n: 0x0011629A jae 0x00116380; 0x0011636E-0x0011637F is its catch block (delete new array, rethrow), which Ghidra took as the start of a function "0x0011636E" holding the rest of the body

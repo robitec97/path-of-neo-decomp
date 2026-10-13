@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/havok/SX2AntiGravityRegion.cpp that PON_REF cannot name
+symbol	address	note
+??0hkAabbPhantom@@QAE@PBUhkAabbPhantomCinfo@@@Z	0x001ABF00	Havok hkAabbPhantom constructor (library), ret 4: SX2AntiGravityRegion's constructor passes its argument; SX2BroadPhaseBorder's constructor builds six phantoms with it
+??1hkAabbPhantom@@UAE@XZ	0x001ABF90	Havok hkAabbPhantom destructor (library): ~SX2AntiGravityRegion calls it last

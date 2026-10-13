@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: only caller ScheduleLoadLevel 0x001383B3 ("Waiting on Memory card. ScheduleLoadLevel ... has been queued" when it returns 0) (descriptive)
+0x0003E49D	CanScheduleLevelLoad	function
+# evidence: only read by 0x0003E49D (loads are refused while it is non-zero; nothing writes it)
+0x002EEBE4	g_levelLoadBlocked	data

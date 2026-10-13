@@ -1,0 +1,6 @@
+symbol	address	note
+??0CCourier@@QAE@XZ	0x000ED8A8	CCourier constructor (Courier.cpp, not reconstructed): CHeapBase ctor, fields 0 / -1, vptr 0x0029AB18; CDiskManBack constructs its member with it
+??1CCourier@@UAE@XZ	0x000EDA5B	CCourier destructor (Courier.cpp): vptr, shutdown() 0x000ED974, ~CHeapBase; ~CDiskManBack destroys its member with it
+??0?$CChain@VCDiskManRequestBack@@@@QAE@XZ	0x000DD288	CChain<CDiskManRequestBack> constructor (compiled in another file): CDiskManBack constructs its request list with it
+??0CDiskManCache@@QAE@XZ	0x000F3807	CDiskManCache constructor (DiskManCache.cpp): NP3New<CDiskManCache> constructs the singleton with it
+??1CDiskManCache@@UAE@XZ	0x000F383F	CDiskManCache destructor (DiskManCache.cpp): called by its vector deleting destructor 0x000F0CFF

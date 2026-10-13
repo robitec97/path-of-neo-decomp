@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00117387	double		suTimer_PerformanceCount: returns ST0 = high * 2^32 + low (unrounded x87)
+0x00117406	double		suTimer::GetSeconds (vftable slot 3): fld [ecx+8]; fsub [ecx+4]; ret (unrounded ST0); Ghidra says undefined
+0x0011740D	double		suTimer::GetMilliseconds (slot 4): GetSeconds() * 1000 in ST0

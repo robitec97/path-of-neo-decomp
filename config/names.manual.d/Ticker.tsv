@@ -1,0 +1,14 @@
+# Names of src/NoisePilot3/unknown/Ticker.cpp (CTicker). Class name from RTTI; getTime descriptive.
+address	name	kind
+# evidence: stores the CTicker vftable (RTTI 0x0029B9F8), ~CHeapBase
+0x000F0620	CTicker::~CTicker	function
+# evidence: slot 1 of the CTicker vftable; copies the three data members
+0x000F062B	CTicker::operator=	function
+# evidence: update() (0x000495C8), then the last tick count (descriptive)
+0x000F064A	CTicker::getTime	function
+# evidence: stores the vftable, zeroes the members, update()
+0x000F0657	CTicker::CTicker	function
+# evidence: slot 0 of the CTicker vftable
+0x000F067B	CTicker::`scalar deleting destructor'	function
+# evidence: CTicker read by the disk manager and the audio code through getTime (descriptive)
+0x0030ACE4	g_np3Ticker_0030ACE4	data

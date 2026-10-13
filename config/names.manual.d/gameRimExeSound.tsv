@@ -1,0 +1,46 @@
+# Names of src/unknown/gameRimExeSound.cpp (CGameRimExeSound, the RIM SOUND commands); names are descriptive unless noted. Handlers: registered by CGameRimExeSound::RegisterFunctions (0x00129EDD) under the command id given.
+address	name	kind
+# evidence: 0x01: "RimPlaySoundObj()": fire the sound object.
+0x00129446	RimSound_PlaySoundObj	function
+# evidence: 0x07: "RimStopSoundObj()": stop the sound object.
+0x00129476	RimSound_StopSoundObj	function
+# evidence: 0x0E and 0x0F: "RimSetupIMS()": load IMS project params[0] (an index into the project table, unsigned) from "common\Sound\IMS_<name>", "Sound\IMS\IMS_<name>" and "Sound\IMS\<name>".
+0x001294A6	RimSound_SetupIMS	function
+# evidence: 0x10: "RimStartIMSEx()": play IMS style params[0] (-1 or 0-0x2B) from segment params[1] (1-0x48) with at most params[2] loops (-1-0xFFFF).
+0x001295B5	RimSound_StartIMSEx	function
+# evidence: 0x04: "RimStartIMS()": play IMS style params[0] (-1 or 0-0x2B) from the start, looping without limit.
+0x0012965E	RimSound_StartIMS	function
+# evidence: 0x03: "RimStopIMS()": stop the music over params[0] (-1: default).
+0x001296CA	RimSound_StopIMS	function
+# evidence: 0x0B: "RimGetIsIMSStyle()": whether IMS plays style params[0] (int result; 1 while sound is off).
+0x00129728	RimSound_GetIsIMSStyle	function
+# evidence: 0x0D: "RimGetIsIMSPlaying()": whether IMS plays (int result; 0 while sound is off).
+0x00129794	RimSound_GetIsIMSPlaying	function
+# evidence: 0x05: "RimStartReverb()": reverb of priority params[0] (0-7) and type params[1] (0-6), wetness params[2] (float, 0-1; NaN passes) over params[3] (>= 0) frames.
+0x001297E4	RimSound_StartReverb	function
+# evidence: 0x06: "RimStopReverb()": stop the reverb of priority params[0] (0-7).
+0x001298C7	RimSound_StopReverb	function
+# evidence: 0x17: keep the sound object in GamePointers slot params[0] (+0x5C4; the index is not checked).
+0x00129924	RimSound_SetSoundObject	function
+# evidence: constructor: CRimExecuteClass("SOUND"), stores the CGameRimExeSound vftable (RTTI 0x002A658C), sets +4 = 0x19; new'd as "RimExeSound" by SX2Game_CreateRimExecutors (GamePointers +0x420)
+0x00129942	CGameRimExeSound::CGameRimExeSound	function
+# evidence: 0x08: "RimPlayPreset()": play sound preset params[0].
+0x00129960	RimSound_PlayPreset	function
+# evidence: 0x09: "RimPlaySequence()": play sound sequence params[0].
+0x001299BF	RimSound_PlaySequence	function
+# evidence: 0x18: "LoadSoundRimExternal": load the sound bank "Sound/NP3_PSTL_<name>.WAD" of the script params[0] (name after its last backslash) unless it has one or is loading (CRim::flags 0x8000), and (when the 0x002EED30 flag 0x20 is set) wait while the *running* script's flag 0x2000 is set.
+0x00129A1E	RimSound_LoadSoundRimExternal	function
+# evidence: 0x11: "RimLoadSound()": the same for the running script's own sound bank, waiting for it to load.
+0x00129B7D	RimSound_LoadSound	function
+# evidence: 0x12: "RimGetIsSoundLoaded()": whether the running script's sound bank has finished loading (int result; 1 while sound is off or without a bank).
+0x00129CE3	RimSound_GetIsSoundLoaded	function
+# evidence: 0x13: "RimActivateSoundMode()": activate NP3 sound mode params[0].
+0x00129D40	RimSound_ActivateSoundMode	function
+# evidence: 0x14: "RimDeactivateSoundMode()": deactivate NP3 sound mode params[0].
+0x00129D96	RimSound_DeactivateSoundMode	function
+# evidence: 0x15: "RimStartMixManProgram()": start mix manager program params[0] (low byte) with time params[1].
+0x00129DEE	RimSound_StartMixManProgram	function
+# evidence: 0x16: "RimStopMixManProgram()": stop mix manager program params[0] (low byte) with time params[1]. Original slip: a wrong second parameter type logs the RimStartMixManProgram() message.
+0x00129E62	RimSound_StopMixManProgram	function
+# evidence: vftable slot 5 of CGameRimExeSound (RTTI 0x002A658C): 21 virtual SetFunction calls
+0x00129EDD	CGameRimExeSound::RegisterFunctions	function

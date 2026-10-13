@@ -1,0 +1,60 @@
+# Names of src/Matrix/Scripts/ScripterCams.cpp (Z:\M3\Code\Matrix\Scripts\ScripterCams.cpp, the __FILE__ of 0x0003A379). Class names from RTTI (CTrackTriggerCamera vftable 0x002828BC, CRimCamera vftable 0x00284D84); method, view and data names are descriptive unless noted.
+address	name	kind
+# evidence: thiscall Mat4 in ECX, result pointer first: TransformPoint (0x00110BEC) into a local, copied to the result, returned in EAX (Mat4 * Vec3 by value); called from AnimEd/Camera.cpp and SG code
+0x00038AF6	Mat4_TransformPoint_00038AF6	function
+# evidence: calls CBaseCamera's constructor, stores the CTrackTriggerCamera vftable (RTTI), copies the blender's eye/target (+0xA8/+0xB4) into the goals; CCamBlender::CreateCamera creates camera 2 with it
+0x00038B2C	CTrackTriggerCamera::CTrackTriggerCamera	function
+# evidence: called by the deleting destructor in CTrackTriggerCamera vftable slot 5; deletes the actor copy +0x94, then ~CBaseCamera
+0x00038BD0	CTrackTriggerCamera::~CTrackTriggerCamera	function
+# evidence: the element constructor 0x0003967B hands to the vector constructor iterator (8 elements of 0x40 bytes); clears the four floats at +0x28 and returns this
+0x00038BF2	ScriptActorElem_Construct	function
+# evidence: copies 16 bytes and returns this; called by Mat4's row constructor 0x001100F5 and the actor copy (Vec4 assignment, out of line)
+0x00038C0C	Vec4::Copy_00038C0C	function
+# evidence: copies a 0x40-byte element (10 words, the 16-byte copy 0x00038C0C at +0x28, 2 words) for the actor copy 0x00039697
+0x00038C2B	ScriptActorElem::operator=	function
+# evidence: returns +0x94 (the actor copy); the cutscene code 0x0002C458 compares it with an actor
+0x00038C8C	CTrackTriggerCamera::GetActor	function
+# evidence: CTrackTriggerCamera vftable slot 2 (CBaseCamera's spring slot): +0x9C while the +0x98 countdown runs, else +0xA0
+0x00038C93	CTrackTriggerCamera::GetSpring	function
+# evidence: CTrackTriggerCamera vftable slot 1 (damping): returns 0.5
+0x00038CB0	CTrackTriggerCamera::GetDamping	function
+# evidence: CTrackTriggerCamera vftable slot 6 (CBaseCamera::Update slot); path time from the actor's place between two trigger planes, then CBaseCamera::Update
+0x00038CB7	CTrackTriggerCamera::Update	function
+# evidence: called by the cutscene code with -1 / 20: negative weight rates (fade out), first call resets the blender
+0x00039233	CTrackTriggerCamera::Release	function
+# evidence: CRimCamera vftable slot 0 (CBaseCamera::IsExclusive slot): path flag 0x40 clear
+0x00039320	CRimCamera::IsExclusive	function
+# evidence: RIM camera command 0x05 passes params[1]; sets +0x90 (the path time) as a float and resets the curves' key searches when going back
+0x000392AB	CRimCamera::SetTime	function
+# evidence: clears the fov blend state (+0xA2/+0xA3/+0xA4) and sets the fov target 45; called by Show
+0x00039331	CRimCamera::ResetFov	function
+# evidence: RIM camera command 0x12 (params[0] float, params[1]): fov target +0xA8, frames +0xA4, flag +0xA2
+0x00039356	CRimCamera::SetFov	function
+# evidence: evaluates path curves 0-7 (CamCurve_Evaluate) into eye, target (z negated), roll (negated) and fov; called twice by CRimCamera::Update
+0x00039378	CRimCamera::EvaluatePath	function
+# evidence: RIM camera command 0x04 passes an actor and a flag; stores the path's time-0 eye/target and their offsets from the actor position
+0x00039479	CRimCamera::SetActor	function
+# evidence: RIM GAMECAMERA / FlightCamera: clears the actors, CBaseCamera::FadeOut (path blend frames with flag 0x40), CCamBlender::RequestReset
+0x00039622	CRimCamera::Release	function
+# evidence: allocated 0x4EC bytes by 0x0003A379 (ScripterCams.cpp line 54); runs the vector constructor iterator over 8 elements at +0x1B8 (the actor's implicit constructor)
+0x0003967B	ScriptActor::ScriptActor	function
+# evidence: member-wise copy of a 0x4EC-byte actor (two Mat4 operator= calls, element copies, word/byte copies), returns this; also called by 0x000B19C6 (implicit SX2Actor copy assignment)
+0x00039697	ScriptActor::operator=	function
+# evidence: RIM PLAYCAMERA etc. pass a camera object, an actor and a flag; sets the path (+0x8C), time 0, ResetFov, copies the actor's or the path nodes' matrices
+0x00039E07	CRimCamera::Show	function
+# evidence: RIM camera command 0x13 and the RPG interface: Show(to) without a second path, else blend frames +0xAC and path +0x8C
+0x00039E8F	CRimCamera::BlendPaths	function
+# evidence: CRimCamera vftable slot 6 (CBaseCamera::Update slot)
+0x00039EBB	CRimCamera::Update	function
+# evidence: news the 0x4EC-byte actor copy with __FILE__ ScripterCams.cpp (line 0x36) when +0x94 is NULL, then copies the actor in (0x00039697); called by the cutscene code
+0x0003A379	CTrackTriggerCamera::SetActor	function
+# evidence: .data tunables read only by CTrackTriggerCamera::Update (level 12 load point 2 framing): distance clamp 1400 / 500, scale 400 / 300, target height 600, weights 2 / 1
+0x002CDBD0	s_frameMaxDistance	data
+0x002CDBD4	s_frameMinDistance	data
+0x002CDBD8	s_frameDistanceScale	data
+0x002CDBDC	s_frameDistanceDivisor	data
+0x002CDBE0	s_frameTargetHeight	data
+0x002CDBE4	s_framePlayerWeight	data
+0x002CDBE8	s_frameOtherWeight	data
+# evidence: .bss float read only by CTrackTriggerCamera::Update (fov goal when above 1); never written
+0x002EB734	s_frameFov	data

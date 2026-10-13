@@ -1,0 +1,7 @@
+# Compiler-generated functions and out-of-line copies of inline header methods of src/Matrix/Shared/havok/SX2AntiGravityAction.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x000FA317	??BhkBool@@QBE_NXZ	conv=thiscall ret=bool poke=0x4F000100:{0|1|2|0x100|0xFF}	out-of-line hkBool::operator bool (`cmp byte [ecx], 0; setne al`), called only by Havok library code (0x00196B40 ...); inlined in Shiny's code
+0x000FA31F	?getInstance@hkMemory@@SAPAV1@XZ	ret=ptr poke=0x0037B1A0:{0x4E000000|0}	out-of-line copy returning the memory manager instance (0x0037B1A0); called by library code (0x001970C4)
+0x000FA325	??0hkSimdReal@@QAE@M@Z	conv=thiscall args=float ret=ptr	out-of-line hkSimdReal(float): (x, 0, 0, 0) into a 16-byte register image; called by SX2CharacterRigidBody (0x0010AA06, 0x0010B6CF)
+0x000FA33B	??0hkVector4@@QAE@XZ	conv=thiscall ret=ptr	`mov eax, ecx; ret`: the folded empty constructor that vector constructor iterators all over the game get (first copy here; hkVector4's is a hypothesis)
+0x000FA670	??_GSX2AntiGravityAction@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x1C|0x20}	slot 0 of the SX2AntiGravityAction vftable (0x0029EAA8): ~SX2AntiGravityAction (0x000FA565), then when flag & 1 the class operator delete (memory class 0x24, size from +4)

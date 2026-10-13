@@ -1,0 +1,6 @@
+# symbol	address	note: symbols of src/SG/Shaders/SG_Shader_Background.cpp folded into one definition or defined by another file
+symbol	address	note
+?vf02@sgShader_Background_ShadowCaster@@UAEXXZ	0x001735EB	slot 2 of sgShader_Background_ShadowCaster: the same code as sgShader_Background_Unlit::vf02 (jmp sgShader_Background::vf02), kept once
+?vf02@sgShader_Background_NM_Pass0@@UAEXXZ	0x00173B84	slot 2 of sgShader_Background_NM_Pass0: the same function as sgShader_Background_Lit::vf02 (RTTI vftable 0x002A01E8)
+?vf02@sgShader_Background_DOF@@UAEXXZ	0x00023ECD	slot 2 of sgShader_Background_DOF: the shared empty function (RTTI vftable 0x002A0270)
+??0sgBgLightSet@@QAE@XZ	0x0016D406	implicit constructor of a struct of two 3-element Vec4 arrays (another file; array constructor on +0 and +0x30), called by 0x00173618

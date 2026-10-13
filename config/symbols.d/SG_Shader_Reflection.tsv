@@ -1,0 +1,6 @@
+# symbol	address	note: symbols of src/SG/Shaders/SG_Shader_Reflection.cpp defined by other files (constructors, destructors, virtual functions called directly)
+symbol	address	note
+??1sgTextureProcedure@@UAE@XZ	0x00170080	sgTextureProcedure::~sgTextureProcedure (stores its vftable 0x002AE7B8); SG_Texture.cpp area
+?Generate@sgTextureProcedure@@UAEXXZ	0x00170101	slot 2 of sgTextureProcedure (RTTI), called directly on a local object by 0x0017573A
+??0mgTextureProcedure_SpecularFalloff@@QAE@PAVsgTexture@@@Z	0x00170087	mgTextureProcedure_SpecularFalloff constructor (texture): vftable 0x002AE7C8, 8, 1, 1, white
+??0sgTextureCube_Xbox@@QAE@HHH@Z	0x0017060F	sgTextureCube_Xbox constructor (size, levels, format): vftable 0x002AE884

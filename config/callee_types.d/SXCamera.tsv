@@ -1,0 +1,6 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001FA8D8	double		CRT tan: result in ST0 (fptan)
+0x001FA81C	double		thunk (jmp 0x001FA836) to the CRT atan body (fld1; fpatan): result in ST0
+0x001FAABC	double		thunk (jmp 0x001FAADB) to the CRT pow body: result in ST0
+0x00023EAD	double		p . n + d with fld/fmul/faddp/fadd, returned unrounded in ST0

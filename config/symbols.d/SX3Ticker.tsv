@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/General/SX3Ticker.cpp that PON_REF cannot name
+symbol	address	note
+_GetTickCount@0	0x0017C2D8	XAPI GetTickCount: mov eax, [KeTickCount import]; mov eax, [eax]; ret (library region); CSX3Ticker::update reads it
+??4CSX3Ticker@@UAEAAV0@ABV0@@Z	0x000F062B	slot 1 of the CSX3Ticker vftable (0x00284AD0), shared with CTicker (0x0029B9F8): copies +4/+8/+C unless other == this, returns this (hypothesis: virtual operator=)

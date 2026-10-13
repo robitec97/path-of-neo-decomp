@@ -1,0 +1,9 @@
+address	name	kind
+# evidence: allocates (w/2)*(h/2)*4 bytes with "Z:\M3\Code\Matrix\xbox\Code\Graphics\XBTextureManager.cpp" line 0x2A6 named "XBMipData", averages 2x2 texels per channel (MMX); called by 0x001782BF for formats other than 1 (descriptive name)
+0x0017811B	XBMipData_Downsample32	function
+# evidence: allocates (w/2)*(h/2) bytes with XBTextureManager.cpp line 0x30B named "XBMipData8", averages 2x2 bytes; called by 0x001782BF for format 1 (descriptive name)
+0x001781F0	XBMipData_Downsample8	function
+# evidence: XGSwizzleRect(src, 0, NULL, dst, w, h, NULL, 1); only caller 0x001782BF (format 1) (descriptive name)
+0x001782A2	XBTexture_Swizzle8	function
+# evidence: creates a texture (0x0017000B) with up to 9 levels, locks each level (0x0017038B), XGCompressRect / XBTexture_Swizzle8 into it, builds the next level with 0x0017811B / 0x001781F0 and frees the previous; called from 0x0015F069 (descriptive name)
+0x001782BF	XBTexture_CreateMipmapped	function

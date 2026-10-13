@@ -1,0 +1,524 @@
+# Names of src/unknown/gameRimExeAI.cpp (CGameRimExeAI, the RIM AI commands); names are descriptive unless noted.
+address	name	kind
+# evidence: stores the CGameRimExeAI vftable (RTTI 0x002A0EE0) after CRimExecuteClass("AI"), sets +4 = 0x100; called once by 0x00042B0B, result kept in GamePointers +0x424
+0x00118AEC	CGameRimExeAI::CGameRimExeAI	function
+# evidence: Finds an actor by its script handle in GamePointers' two actor lists. Without includeInactive only active actors count; with it, every actor counts and (searchHeld) the objects held by active actor...
+0x00118B0A	Rim_FindActor	function
+# evidence: returns the level marker (GamePointers +0x13C ->+0xB0, 0x94-byte records) whose +0x7C equals the handle
+0x00118C29	Rim_FindMarker	function
+# evidence: Triggers of the running script first, then those of every zone (a zone's list ends at the first trigger of type 0xC); the zone is stored only for zone triggers.
+0x00118C5F	Rim_FindTrigger	function
+# evidence: "Unable to find pathnode, by handle %x"; searches the 0x3C-byte path nodes of every level zone
+0x00118D03	Rim_FindPathNode	function
+# evidence: "Unable to find rim, by handle %x"; searches the current script's locals, then every zone
+0x00118D72	Rim_FindRim	function
+# evidence: returns (by value) the position (+0x38) of the trigger Rim_FindTrigger finds, (0,0,0) without one
+0x00118E10	Rim_GetTriggerPos	function
+# evidence: "FindTriggerOrientation... bad trigger handle, could not find trigger. Using (1,0,0)"; returns the trigger's +0x48
+0x00118E53	Rim_GetTriggerDir	function
+# evidence: switch over 1-7 reading AI floats +0x260..+0x26C (5-7 only with AI flag 0x800) and comparing them with 0; called by commands 0x8F/0x90
+0x00119135	Rim_IsAIValueZero	function
+# evidence: handler registered by 0x00120DCE: 0x8C: focus of the actor given by handle (float; 0 when not found).
+0x001191B0	RimAI_GetFocus	function
+# evidence: handler registered by 0x00120DCE: 0x8D: focus in percent of the maximum (float; 0 when not found).
+0x001191EA	RimAI_FocusPercent	function
+# evidence: handler registered by 0x00120DCE: 0x01: the script actor's health (float); 100 and false when not found.
+0x0011926C	RimAI_GetHealth	function
+# evidence: handler registered by 0x00120DCE: 0x02: queue animation action params[0] (AI command 0x1D, argument params[1]).
+0x001192AC	RimAI_PlayAnimAction	function
+# evidence: handler registered by 0x00120DCE: 0x2F: clear the script actor's AI queue and set animation action params[0] at once (flag: params[1] != 0); failure messages when no animation runs.
+0x00119322	RimAI_PlayAnimActionInstant	function
+# evidence: handler registered by 0x00120DCE: 0x71: as 0x2F for the actor params[0] with action params[1] (flag false). Original quirk: the failure messages print params[0] (the handle) as the action.
+0x00119449	RimAI_PlayAnimActionActorInstant	function
+# evidence: handler registered by 0x00120DCE: 0x58: set the frame of the running animation action.
+0x00119585	RimAI_SetAnimActionFrame	function
+# evidence: handler registered by 0x00120DCE: 0x16: queue animation action params[0] for params[1] frames (AI command 0x1E).
+0x00119642	RimAI_PlayAnimActionFrames	function
+# evidence: handler registered by 0x00120DCE: 0x03: set lock params[1] (breaks params[2]) on every actor of a character type.
+0x001196B0	RimAI_SetLockByType	function
+# evidence: handler registered by 0x00120DCE: 0x17: set lock params[1] (breaks params[2]) on the script actor.
+0x00119777	RimAI_SetRIMLockActor	function
+# evidence: handler registered by 0x00120DCE: 0x28: set lock params[1] (breaks params[2]) on faction params[0] (0-9).
+0x00119801	RimAI_SetRIMLockFaction	function
+# evidence: handler registered by 0x00120DCE: 0x04: remove lock params[1] from every actor of a character type.
+0x00119864	RimAI_BreakLockByType	function
+# evidence: handler registered by 0x00120DCE: 0x18: remove lock params[1] from the script actor.
+0x00119928	RimAI_BreakLockActor	function
+# evidence: handler registered by 0x00120DCE: 0x29: remove lock params[1] from faction params[0] (0-9).
+0x001199AE	RimAI_BreakLockFaction	function
+# evidence: handler registered by 0x00120DCE: 0x05: whether the script actor reached its destination (int; the flag is cleared when read).
+0x00119A0E	RimAI_AtDestination	function
+# evidence: "%s has been teleported, and has angle %.1f" / "RIM Teleport: %s, ..."; called by the Teleport commands 0x15, 0xD9, 0x79
+0x00118EA9	Rim_Teleport	function
+# evidence: handler registered by 0x00120DCE: 0x06: walk to trigger params[1] (AI move 4); logged when the script's flag 0x1000 is set.
+0x00119AAE	RimAI_MoveToTriggerPos	function
+# evidence: handler registered by 0x00120DCE: 0x5B: as 0x06 with mode 8 (exact).
+0x00119B87	RimAI_MoveToTriggerPosExact	function
+# evidence: handler registered by 0x00120DCE: 0x1B: walk to trigger params[1], then face 1000 units along its orientation.
+0x00119C61	RimAI_MoveToTriggerAndAlign	function
+# evidence: handler registered by 0x00120DCE: 0x25: turn (AI command 9) to the heading of trigger params[1].
+0x00119DAE	RimAI_AlignToTrigger	function
+# evidence: handler registered by 0x00120DCE: 0x19: turn to face trigger params[1] (AI move 0xA).
+0x00119E53	RimAI_TurnToTriggerPos	function
+# evidence: handler registered by 0x00120DCE: 0x27: turn to face actor params[1] (AI command 0xC with its number).
+0x00119F18	RimAI_TurnToFaceActor	function
+# evidence: handler registered by 0x00120DCE: 0x31: clear the AI queue and turn at once to face actor params[1].
+0x00119FB1	RimAI_TurnToFaceActorInstant	function
+# evidence: handler registered by 0x00120DCE: 0x30: clear the AI queue and turn at once to the orientation of trigger params[1].
+0x0011A0D4	RimAI_AlignToTriggerInstant	function
+# evidence: handler registered by 0x00120DCE: 0x1E: turn by params[1] degrees (float; AI command 0xB with the truncated value).
+0x0011A1A0	RimAI_TurnXDegrees	function
+# evidence: handler registered by 0x00120DCE: 0x1A: turn to heading params[1] (AI command 9).
+0x0011A216	RimAI_TurnToRotation	function
+# evidence: handler registered by 0x00120DCE: 0x32: clear the AI queue and set heading params[1] + 90 at once.
+0x0011A27A	RimAI_TurnToOrientationInstant	function
+# evidence: handler registered by 0x00120DCE: 0x07: walk to the position of actor params[0] (AI move 7 with its number).
+0x0011A319	RimAI_MoveToActorPosition	function
+# evidence: handler registered by 0x00120DCE: 0x08: target actor params[0] (AI command 1 with its number).
+0x0011A414	RimAI_SetTarget	function
+# evidence: handler registered by 0x00120DCE: 0x1D: clear the target (AI command 1 with -1).
+0x0011A4A9	RimAI_ClearTarget	function
+# evidence: handler registered by 0x00120DCE: 0x26: reset the AI's memory.
+0x0011A50E	RimAI_ResetAIMemory	function
+# evidence: "Turning NIM mode ***ON*** (Current Rim: %s)" / "***OFF***"; sets GamePointers +0x6AC; called from 0x00042E91 and 0x00126FE0
+0x0011A571	Rim_SetNIMMode	function
+# evidence: handler registered by 0x00120DCE: 0x1C: prepare the script actor for a script: stop hiding, reset the AI and set action params[1] (-1: 1). Original quirk: when the actor is not found it still goes on with the NULL actor.
+0x0011A7C0	RimAI_PrepareForRim	function
+# evidence: handler registered by 0x00120DCE: 0x23: make the script actor leave its hiding place.
+0x0011A8AC	RimAI_ForceHideExit	function
+# evidence: handler registered by 0x00120DCE: 0xD7: set the hide node time limits (params[0], params[1]); while hiding a new hide time is drawn at once.
+0x0011A95A	RimAI_OverrideHideNodeTime	function
+# evidence: handler registered by 0x00120DCE: 0x24: queue AI command params[1] with argument params[2].
+0x0011AA3E	RimAI_EnqueueCommand	function
+# evidence: handler registered by 0x00120DCE: 0x33: as 0x24 for the patrol loop.
+0x0011AAB3	RimAI_EnqueuePatrolCommand	function
+# evidence: handler registered by 0x00120DCE: 0x34: cancel the AI's current action.
+0x0011AB28	RimAI_ClearCurrentAction	function
+# evidence: handler registered by 0x00120DCE: 0x35: clear the AI's queue. Returns false in every case (original).
+0x0011AB85	RimAI_ClearQueue	function
+# evidence: handler registered by 0x00120DCE: 0x09: fire on the target (AI command 0 with params[0]).
+0x0011ABDE	RimAI_FireOnTarget	function
+# evidence: handler registered by 0x00120DCE: 0x0A: go to the nearest hiding place (AI command 0xD).
+0x0011AC4A	RimAI_GoToNearestHide	function
+# evidence: handler registered by 0x00120DCE: 0x0B: number of actors of a character type (0: all) within params[1] units of the player (int).
+0x0011ACB8	RimAI_CountNearPlayer	function
+# evidence: handler registered by 0x00120DCE: 0x0C: number of actors of a character type in state params[1] (int): 0 has a target (brain +0x1B4), 2 within 1300 units (XZ) of the player, 3 targets the player within 200, 4 within 200, 5 targets ...
+0x0011AD94	RimAI_CountInState	function
+# evidence: handler registered by 0x00120DCE: 0x0D: sum of the health (truncated) of the actors of a character type (int).
+0x0011AF19	RimAI_SumHealth	function
+# evidence: handler registered by 0x00120DCE: 0x0E: whether an actor of a character type holds an object of type params[1] (held objects with flag 4 do not count) (int).
+0x0011AF92	RimAI_HasHeldType	function
+# evidence: handler registered by 0x00120DCE: 0x0F: spawn the actor of the marker with the script's handle (or of the marker passed as the second argument) and the parts of the unnamed markers after it (numbered from the actor's handle + 1). A...
+0x0011B040	RimAI_Spawn	function
+# evidence: handler registered by 0x00120DCE: 0x10: set the script actor's motion level to params[0].
+0x0011B1AA	RimAI_SetMotionLevel	function
+# evidence: handler registered by 0x00120DCE: 0x11: set (params[1] != 0) or clear flag 4 of every actor of a character type.
+0x0011B228	RimAI_SetFlag4ByType	function
+# evidence: handler registered by 0x00120DCE: 0x36: brain call 0x00092583(0x20) for every actor of a character type.
+0x0011B2A3	RimAI_Brain20ByType	function
+# evidence: handler registered by 0x00120DCE: 0x13: set (params[1] != 0) or clear flag 4 of the script actor (inactive ones too).
+0x0011B316	RimAI_SetFlag4	function
+# evidence: handler registered by 0x00120DCE: 0x12: clear (params[1] != 0) or set flag 0x20 of the script actor.
+0x0011B34D	RimAI_ClearFlag20	function
+# evidence: handler registered by 0x00120DCE: 0x66: clear (params[1] != 0) or set flag 1 of the script actor; setting it also clears AI +0x208.
+0x0011B387	RimAI_ClearFlag1	function
+# evidence: handler registered by 0x00120DCE: 0x14: RIM control of the player on (params[0] != 0: lock 0xFFFFF on the player's AI) or off (unlock, stop the AI). The log calls' cleanup is delayed: the harness sees three argument words.
+0x0011B3E1	RimAI_PlayerRimControl	function
+# evidence: handler registered by 0x00120DCE: 0x79: teleport actor params[0] (inactive ones too when params[2] != 0) to the first child trigger of the script's group flagged "_TRIGrimflagged"; the flag is used up.
+0x0011B525	RimAI_TeleportGroup	function
+# evidence: handler registered by 0x00120DCE: 0x15: teleport the script actor (inactive ones too when params[2] != 0) to trigger params[1].
+0x0011B61F	RimAI_Teleport	function
+# evidence: handler registered by 0x00120DCE: 0xD9: as 0x15 (the teleport's unused third argument is 1).
+0x0011B67B	RimAI_Teleport2	function
+# evidence: handler registered by 0x00120DCE: 0xFF: pull the script actor back towards trigger params[1]: when the AI's position is farther from the trigger than the trigger's radius (+0x54), the actor is placed at (trigger - AI position) * (d...
+0x0011B6D7	RimAI_PullToTrigger	function
+# evidence: handler registered by 0x00120DCE: 0x64: set (params[1] != 0) or clear AI flag 4 (+0x5F8).
+0x0011B7B9	RimAI_SetAIFlag5F8	function
+# evidence: handler registered by 0x00120DCE: 0x1F: god mode on (params[1] != 0) or off: actor flag 0x40.
+0x0011B802	RimAI_ActorGodMode	function
+# evidence: handler registered by 0x00120DCE: 0x20: call the AI's function at +0x5F0 with 0x23 (params[1] != 0) or 0x24.
+0x0011B85F	RimAI_CallAI5F0	function
+# evidence: handler registered by 0x00120DCE: 0x21: kill the script actor (not the player while a NIM script runs).
+0x0011B8AC	RimAI_Kill	function
+# evidence: handler registered by 0x00120DCE: 0x6E: link the top of the script actor's master chain (AI +0x680) with actor params[0] as its slave.
+0x0011B9E6	RimAI_LinkWithSlave	function
+# evidence: handler registered by 0x00120DCE: 0x56: point the script actor's AI +0x664 at the AI of actor params[0] (NULL when missing).
+0x0011BAA5	RimAI_SetAI664	function
+# evidence: handler registered by 0x00120DCE: 0x22: remove the script actor (inactive ones too): weapons and dead actors are marked removed (+0x94 = -1, +0x98 = -1), others get brain call 0x20.
+0x0011BAFF	RimAI_Remove	function
+# evidence: handler registered by 0x00120DCE: 0x2A: whether the script actor is dead (int; the player also counts while dying, flag 0x400000); 1 when it is not found.
+0x0011BB96	RimAI_IsDead	function
+# evidence: handler registered by 0x00120DCE: 0x2B: respawn the dead actor of marker params[0] at marker params[1].
+0x0011BBF9	RimAI_ReSpawnActor	function
+# evidence: handler registered by 0x00120DCE: 0x5C: silent alarm: the script actor's AI becomes aware of every agent of the group 0x002FBEA8 it is hostile to, and targets the one its +0x9C finds (false without +0x9C).
+0x0011BCB4	RimAI_SilentAlarm	function
+# evidence: handler registered by 0x00120DCE: 0x4D: as 0x2B (ReSpawnActor) with its own messages.
+0x0011BD90	RimAI_ReSpawnMarker	function
+# evidence: handler registered by 0x00120DCE: 0x2C: go to hide node params[1] (AI command 0x10 with the node's handle).
+0x0011BE4B	RimAI_GotoHideNode	function
+# evidence: handler registered by 0x00120DCE: 0x2D: walk to script position params[1]; with params[2] != 0 also face 1000 units along its orientation. Original: the script reference is not tested for NULL.
+0x0011BECA	RimAI_MoveToRim	function
+# evidence: handler registered by 0x00120DCE: 0x37: +0x94 of actor params[0] (int; -1 when not found).
+0x0011C032	RimAI_Get094	function
+# evidence: handler registered by 0x00120DCE: 0x38: +0x98 of actor params[0] (float; 0 when not found).
+0x0011C068	RimAI_Get098	function
+# evidence: handler registered by 0x00120DCE: 0x39: whether actor params[0]'s AI has all bits params[1] in +0x84 | +0x8C (int).
+0x0011C0A2	RimAI_HasAIBits	function
+# evidence: handler registered by 0x00120DCE: 0x3A: brain +0xC8 of actor params[0] = |params[1] * 11.378| (float; the product in x87, through the CRT fabs), and its truncation into AI +0x864 +0x202.
+0x0011C0FC	RimAI_SetBrainC8	function
+# evidence: handler registered by 0x00120DCE: 0x3B: whether the script actor's running animation action is params[0] (int).
+0x0011C173	RimAI_IsAnimAction	function
+# evidence: handler registered by 0x00120DCE: 0x3C: brain call 0x000834CB(0).
+0x0011C1C9	RimAI_Brain834CB	function
+# evidence: handler registered by 0x00120DCE: 0x3D: +0x29C of squad params[0] (int; 0 when it does not exist).
+0x0011C1F4	RimAI_GetSquad29C	function
+# evidence: handler registered by 0x00120DCE: 0x3E: agent +0x278 = (params[0] == 0).
+0x0011C228	RimAI_SetAgent278	function
+# evidence: handler registered by 0x00120DCE: 0x3F: brain +0xAC = params[0].
+0x0011C26A	RimAI_SetBrainAC	function
+# evidence: handler registered by 0x00120DCE: 0x40: head-track actor params[0] for params[1] frames.
+0x0011C2A1	RimAI_HeadTrack	function
+# evidence: handler registered by 0x00120DCE: 0x41: head-track trigger params[0] for params[1] frames.
+0x0011C32A	RimAI_HeadTrackAtTrigger	function
+# evidence: handler registered by 0x00120DCE: 0x42: head-track angle params[0] for params[1] frames. Original quirk: the angle is logged as a double for %i.
+0x0011C3CD	RimAI_HeadTrackAtAngle	function
+# evidence: handler registered by 0x00120DCE: 0x43: clear brain +0x94 and +0x90.
+0x0011C43D	RimAI_ClearBrain94	function
+# evidence: handler registered by 0x00120DCE: 0x49: head tracking off after params[1] frames.
+0x0011C472	RimAI_HeadTrackOff	function
+# evidence: handler registered by 0x00120DCE: 0x44: AI +0x2A0 of actor params[0] = trigger params[1].
+0x0011C4BC	RimAI_SetAITrigger	function
+# evidence: handler registered by 0x00120DCE: 0x47: set bits params[1] in +0xA0 of actor params[0] (needs an AI).
+0x0011C508	RimAI_SetFlagsA0	function
+# evidence: handler registered by 0x00120DCE: 0x46: clear bits params[1] in +0xA0 of actor params[0] (needs an AI).
+0x0011C53D	RimAI_ClearFlagsA0	function
+# evidence: handler registered by 0x00120DCE: 0xE6: camera command on viewport cameras +0xC4 with the actor's position.
+0x0011C574	RimAI_CameraE6	function
+# evidence: handler registered by 0x00120DCE: 0xE7: camera command on viewport cameras +0xC4.
+0x0011C653	RimAI_CameraE7	function
+# evidence: handler registered by 0x00120DCE: 0xF2: camera command on viewport cameras +0xDC with the actor's position. MSVC reuses 0x0012D3C4's argument slot for the next call: the harness sees four argument words.
+0x0011C6A0	RimAI_CameraF2	function
+# evidence: handler registered by 0x00120DCE: 0xF3: camera command on viewport cameras +0xDC.
+0x0011C786	RimAI_CameraF3	function
+# evidence: handler registered by 0x00120DCE: 0x4A: actor call 0x000AFC62(params[1], params[0], params[2] != 0, 0) on the script actor (inactive ones too).
+0x0011C7D0	RimAI_ActorAFC62	function
+# evidence: handler registered by 0x00120DCE: 0x4B: actor call 0x000ACE20(params[0], params[1]) on the camera actor (true without one when the override is set).
+0x0011C80F	RimAI_ActorACE20	function
+# evidence: handler registered by 0x00120DCE: 0x4C: actor call 0x000ACE20(-1, -1) on the camera actor (the override's actor is not tested for NULL).
+0x0011C850	RimAI_ActorACE20Reset	function
+# evidence: handler registered by 0x00120DCE: 0x48: set player flag params[0]; a newly set unlock updates the player's +0x44.
+0x0011C88A	RimAI_SetPlayerFlag	function
+# evidence: handler registered by 0x00120DCE: 0x73: clear player flag params[0].
+0x0011C8D7	RimAI_ClearPlayerFlag	function
+# evidence: handler registered by 0x00120DCE: 0xA3: player flag params[0] (0x2A-0x2F: the second flag set) (int).
+0x0011C8EF	RimAI_IsPlayerFlagSet	function
+# evidence: handler registered by 0x00120DCE: 0xBB: the script actor's sound distance multiplier (one float parameter).
+0x0011C92F	RimAI_SetSoundMinMaxDistanceMultiplier	function
+# evidence: handler registered by 0x00120DCE: 0x4E: the script actor shouts custom line params[0] (not when dead); then the dialog loader looks ahead when the game flag 0x10 is set.
+0x0011C98B	RimAI_ShoutCustom	function
+# evidence: handler registered by 0x00120DCE: 0x4F: stop the script actor's custom line params[0].
+0x0011CA3A	RimAI_StifleCustom	function
+# evidence: handler registered by 0x00120DCE: 0x50: stop custom line params[0] for every actor.
+0x0011CAA8	RimAI_StifleCustomAllActors	function
+# evidence: handler registered by 0x00120DCE: 0x51: play custom line params[0] without position (2D); then the dialog loader looks ahead when the game flag 0x10 is set.
+0x0011CAEF	RimAI_ShoutCustom2D	function
+# evidence: handler registered by 0x00120DCE: 0x52: stop the 2D custom line params[0].
+0x0011CB4B	RimAI_StifleCustom2D	function
+# evidence: handler registered by 0x00120DCE: 0x53: whether the script actor is shouting custom line params[0] (int).
+0x0011CB90	RimAI_GetIsShoutingCustom	function
+# evidence: handler registered by 0x00120DCE: 0x54: whether any actor is shouting custom line params[0] (int).
+0x0011CC1C	RimAI_GetIsShoutingCustomAllActors	function
+# evidence: handler registered by 0x00120DCE: 0x55: whether the 2D custom line params[0] is playing (int).
+0x0011CC81	RimAI_GetIsShoutingCustom2D	function
+# evidence: handler registered by 0x00120DCE: 0x5F: reset the global repeat timeout of line params[0].
+0x0011CCE5	RimAI_ResetRepeatTimeoutGlobal	function
+# evidence: handler registered by 0x00120DCE: 0x60: reset the repeat timeout of (params[0], params[1]) (two integers).
+0x0011CD2A	RimAI_ResetRepeatTimeout	function
+# evidence: handler registered by 0x00120DCE: 0x59: health of actor params[0] relative to its maximum (float; 0 when not found).
+0x0011CD7C	RimAI_HealthPercent	function
+# evidence: handler registered by 0x00120DCE: 0x5A: put actor params[0] on trigger params[1] (true when the actor is missing).
+0x0011CDF5	RimAI_DoLongJumpToTrigger	function
+# evidence: handler registered by 0x00120DCE: 0x5D: the viewport camera (+0x234) targets actor params[0].
+0x0011CEB1	RimAI_CameraTarget	function
+# evidence: handler registered by 0x00120DCE: 0xDE: flash health meter params[1] (0-5) with params[0].
+0x0011CEE9	RimAI_FlashHealthMeter	function
+# evidence: handler registered by 0x00120DCE: 0xDC: health meter params[2] (0-5) shows actor params[1] (params[0] != 0) or is hidden.
+0x0011CF1A	RimAI_AttachHealthMeter	function
+# evidence: handler registered by 0x00120DCE: 0x61: health meter 0 shows actor params[1] (params[0] != 0) or is hidden.
+0x0011CF94	RimAI_MakeHealthMeter	function
+# evidence: handler registered by 0x00120DCE: 0x8E: health meter params[3] (0-5) shows actor params[1] with params[2] and params[4] (params[0] != 0) or is hidden.
+0x0011CFF0	RimAI_MakeHealthMeterEx	function
+# evidence: handler registered by 0x00120DCE: 0x63: whether actor params[0] has a weapon drawn (int). Original bug: with only a left-hand object (+0x41C) it tests the flags of the NULL right one.
+0x0011D072	RimAI_HasWeaponDrawn	function
+# evidence: handler registered by 0x00120DCE: 0xA6: whether actor params[0] holds an object of type params[1] drawn (int).
+0x0011D0D0	RimAI_HasSpecificWeaponDrawn	function
+# evidence: handler registered by 0x00120DCE: 0x65: add mood layer params[0] (not -1) to the script actor's FightAI.
+0x0011D150	RimAI_AddMoodLayer	function
+# evidence: handler registered by 0x00120DCE: 0x7E: remove mood layer params[0] (not -1) from the script actor's FightAI.
+0x0011D1B5	RimAI_RemoveMoodLayer	function
+# evidence: handler registered by 0x00120DCE: 0xC1: remove every mood layer of actor params[0].
+0x0011D21A	RimAI_RemoveAllMoodLayers	function
+# evidence: handler registered by 0x00120DCE: 0xB8: whether the script actor's FightAI has mood layer params[0] (int). The not-found message's %d gets no argument (original).
+0x0011D27D	RimAI_HasMood	function
+# evidence: splits an ammunition count into the weapon state's clip (+0x9C, up to the record's +0x30) and reserve (+0x9E); used by SetAmmoCount
+0x0011D2E8	Rim_SetWeaponAmmo	function
+# evidence: handler registered by 0x00120DCE: 0x68: set the ammunition of the script actor's weapons (not the player's).
+0x0011D349	RimAI_SetAmmoCount	function
+# evidence: handler registered by 0x00120DCE: 0x69: whether the player's state (CSX3Player +8) is params[0] (int).
+0x0011D3D4	RimAI_IsPlayerState	function
+# evidence: handler registered by 0x00120DCE: 0x6A: set the script actor's health to params[0] (float) times HpMax.
+0x0011D3FA	RimAI_SetHealthPercent	function
+# evidence: handler registered by 0x00120DCE: 0x96: subtract params[0] (float) from the script actor's health.
+0x0011D45E	RimAI_SubtractHealth	function
+# evidence: handler registered by 0x00120DCE: 0x67: target the player (AI command 1 with the player's number).
+0x0011D4CA	RimAI_TargetPlayer	function
+# evidence: handler registered by 0x00120DCE: 0x6F: whether actor params[0] holds anything (int).
+0x0011D51B	RimAI_HasAnyWeapon	function
+# evidence: handler registered by 0x00120DCE: 0x70: whether actor params[0] has an item of type params[1] in its first four inventory slots (int).
+0x0011D56B	RimAI_HasSpecificItem	function
+# evidence: handler registered by 0x00120DCE: 0x72: move the script actor's AI to faction params[0] and reset its target and memory.
+0x0011D5E1	RimAI_ChangeFaction	function
+# evidence: handler registered by 0x00120DCE: 0x74: set (params[1] != 0) or clear AI attribute params[0].
+0x0011D6CF	RimAI_SetAttribute	function
+# evidence: handler registered by 0x00120DCE: 0x75: whether the script actor targets actor params[0] (brain target or AI +0x660) (int).
+0x0011D739	RimAI_IsTargetingActor	function
+# evidence: handler registered by 0x00120DCE: 0x94: whether the script actor targets the player (int).
+0x0011D7C3	RimAI_IsTargetingPlayer	function
+# evidence: handler registered by 0x00120DCE: 0x76: whether the camera actor (or the script actor) is stunned (int).
+0x0011D841	RimAI_IsStunned	function
+# evidence: handler registered by 0x00120DCE: 0x77: whether the script actor is bullet-dodging (AI flag 0x1000000) (int).
+0x0011D8A9	RimAI_IsBulletDodging	function
+# evidence: handler registered by 0x00120DCE: 0x78: whether the script actor is in focus (AI flag 0x100) (int).
+0x0011D8F7	RimAI_IsInFocus	function
+# evidence: handler registered by 0x00120DCE: 0x7A: physics impulse on the script actor at its position (params[0], params[1] floats; params[2]-[4] flags), strengths 100.
+0x0011D945	RimAI_ActorImpulse	function
+# evidence: handler registered by 0x00120DCE: 0x7B: physics impulse on a background object at the script actor's position.
+0x0011DA15	RimAI_BGImpulse	function
+# evidence: handler registered by 0x00120DCE: 0x7C: whether the script actor sees its target (int).
+0x0011DA74	RimAI_HasLOSToTarget	function
+# evidence: handler registered by 0x00120DCE: 0xAA: whether actors params[0] and params[1] see each other (int).
+0x0011DAD3	RimAI_HasLOSBetween	function
+# evidence: handler registered by 0x00120DCE: 0x89: whether actor params[1]'s AI flags have any of the bits params[0] (int).
+0x0011DB44	RimAI_CheckStateActor	function
+# evidence: handler registered by 0x00120DCE: 0x7D: whether the script actor's AI flags have any of the bits params[0] (int).
+0x0011DB99	RimAI_CheckState	function
+# evidence: handler registered by 0x00120DCE: 0x7F: make the script actor drop its weapon (AI function +0x5F0 with 9).
+0x0011DBF0	RimAI_DropWeapon	function
+# evidence: handler registered by 0x00120DCE: 0x80: fade the script actor (inactive ones too when params[3] != 0) to params[1] over params[2] frames.
+0x0011DC33	RimAI_ActorFade	function
+# evidence: handler registered by 0x00120DCE: 0xDB: as 0x80, also setting actor flag 0x400 (+0x8C) (cross-fade).
+0x0011DCE5	RimAI_ActorCrossFade	function
+# evidence: handler registered by 0x00120DCE: 0x86: weapon drop of the script actor (inactive ones too): 0x0015ED61 with game flag 0x400 set (params[1] != 0) or 0x0015EAAA. The not-found message says DropWeapon.
+0x0011DDA3	RimAI_DropWeapon2	function
+# evidence: handler registered by 0x00120DCE: 0x81: tether the script actor to actor params[1] with radius params[2]; an active goal its brain still has is cancelled.
+0x0011DDEE	RimAI_TetherToActor	function
+# evidence: handler registered by 0x00120DCE: 0x82: tether the script actor to trigger params[1].
+0x0011DEC6	RimAI_TetherToTrigger	function
+# evidence: handler registered by 0x00120DCE: 0x83: break the script actor's tether.
+0x0011DF40	RimAI_BreakTether	function
+# evidence: handler registered by 0x00120DCE: 0xEC: whether params[2] (float) reaches one of the four AI values of 0x00119135 (int; which = params[1], 5-7 only with AI flag 0x800).
+0x0011DFA0	RimAI_IsPerformingAttackItemLess	function
+# evidence: handler registered by 0x00120DCE: 0x84: whether one of the four AI values of 0x00119135 is 0 for the script actor (int; inline twin of Rim_IsAIValueZero).
+0x0011E048	RimAI_IsPerformingAttack	function
+# evidence: handler registered by 0x00120DCE: 0x85: whether the script actor is on the ceiling (int).
+0x0011E0FF	RimAI_IsOnCeiling	function
+# evidence: handler registered by 0x00120DCE: 0x88: melee on (params[1] != 0) or off for the script actor.
+0x0011E14A	RimAI_SetMelee	function
+# evidence: handler registered by 0x00120DCE: 0x87: whether the script actor's +0xA0 has any of the bits params[0] (int).
+0x0011E1CB	RimAI_CheckInputFlag	function
+# evidence: handler registered by 0x00120DCE: 0x8A: whether actor params[0] was last damaged with type params[1] and at most params[2] (int).
+0x0011E220	RimAI_LastDamageType	function
+# evidence: handler registered by 0x00120DCE: 0x8B: critter params[3] follows a BRP chain (params[0], params[1], params[2] float).
+0x0011E285	RimAI_CritterFollowBRPChain	function
+# evidence: handler registered by 0x00120DCE: 0xE9: critter params[1] targets BRP (params[0], params[2]; flag params[3]).
+0x0011E2D7	RimAI_CritterSetTargetBRP	function
+# evidence: handler registered by 0x00120DCE: 0x8F: whether actors params[0] and params[1] both have AI value params[2] at 0 (int).
+0x0011E32F	RimAI_CheckSimultaneousAttack	function
+# evidence: handler registered by 0x00120DCE: 0x90: whether actors params[0] and params[1] both have AI value 3 or 7 at 0 (int).
+0x0011E3A1	RimAI_CheckForPowerBubble	function
+# evidence: handler registered by 0x00120DCE: 0x91: make the script actor hold item params[0] (inactive ones too); with params[1] != 0 it is equipped first (AI function 0x23, 0x000B58D2).
+0x0011E433	RimAI_ForcePickup	function
+# evidence: handler registered by 0x00120DCE: 0x9E: the script actor goes for a weapon within 100 units (unless it holds one).
+0x0011E51E	RimAI_PickupAWeapon	function
+# evidence: handler registered by 0x00120DCE: 0x93: stun actor params[0] for params[1] * 2 (and clear FightAI +0x428/+0x42C).
+0x0011E612	RimAI_Stun	function
+# evidence: handler registered by 0x00120DCE: 0x95: set (params[2] != 0) or clear bit params[1] of actor params[0]'s running animation (+0x44).
+0x0011E67E	RimAI_SetAnimFlag	function
+# evidence: handler registered by 0x00120DCE: 0x92: call 0x000BEB9B(params[0], actor params[2], params[1] float).
+0x0011E6D7	RimAI_Fn_BEB9B	function
+# evidence: compares two squared distances (0x00017DC0) from the first point: 1, 2 or 0; used by commands 0x97/0x99
+0x0011E710	Rim_NearerOf	function
+# evidence: handler registered by 0x00120DCE: 0x97: which of triggers params[0] / params[1] is nearer to the script actor (int).
+0x0011E759	RimAI_NearerTrigger	function
+# evidence: handler registered by 0x00120DCE: 0x99: which of actors params[0] / params[1] is nearer to the script actor (int).
+0x0011E7D0	RimAI_NearerActor	function
+# evidence: handler registered by 0x00120DCE: 0x9A: whether the script actor exists (inactive ones too when params[1] != 0) (int).
+0x0011E84E	RimAI_ActorExists	function
+# evidence: handler registered by 0x00120DCE: 0x9B: whether actor params[0] is within params[1] units of the script actor (int).
+0x0011E884	RimAI_IsWithinRange	function
+# evidence: handler registered by 0x00120DCE: 0x9D: whether the script actor's +0x4D4 or +0x4D8 is set (int).
+0x0011E93A	RimAI_Has4D4	function
+# evidence: handler registered by 0x00120DCE: 0x9F: actor call 0x0012A113 with trigger params[1] (int).
+0x0011E97B	RimAI_ActorTrigger12A113	function
+# evidence: handler registered by 0x00120DCE: 0xA0: whether bit params[1] of actor params[0]'s running animation (+0x44) is set (int).
+0x0011E9CC	RimAI_GetAnimFlag	function
+# evidence: handler registered by 0x00120DCE: 0xA1: mark marker params[0] as not spawned.
+0x0011EA20	RimAI_ResetMarker	function
+# evidence: handler registered by 0x00120DCE: 0xA2: actor params[0]'s +0x15C / +0x160 = params[1] / params[2] (as floats).
+0x0011EA3E	RimAI_Set15C	function
+# evidence: handler registered by 0x00120DCE: 0xA4: draw (params[1] != 0) the inventory weapon of type params[0], else the first one with weapon state; or put the drawn weapon away.
+0x0011EA85	RimAI_DrawWeapon	function
+# evidence: handler registered by 0x00120DCE: 0xA5: whether the script actor exists, inactive ones too (int).
+0x0011EB7B	RimAI_ActorExistsAny	function
+# evidence: handler registered by 0x00120DCE: 0xA7: not implemented.
+0x0011EBA5	RimAI_NYI	function
+# evidence: handler registered by 0x00120DCE: 0xA8: whether actor params[0] was last damaged by actor params[1] (int).
+0x0011EBB3	RimAI_LastDamagedBy	function
+# evidence: handler registered by 0x00120DCE: 0xA9: whether the script actor uses up ammunition (brain +0x188 = params[0] != 0).
+0x0011EC30	RimAI_UseAmmo	function
+# evidence: handler registered by 0x00120DCE: 0xAB: spawn the actor of marker params[0] (which must not exist yet) at the position, orientation and zone of actor params[1], through a copy of the marker.
+0x0011EC76	RimAI_SpawnAtActorPosition	function
+# evidence: handler registered by 0x00120DCE: 0xAC: set the script actor's melee vortex (brain +0x31C) to params[0].
+0x0011ED83	RimAI_OverrideMeleeVortex	function
+# evidence: handler registered by 0x00120DCE: 0xAD: actor params[1] becomes the leader of squad params[0].
+0x0011EDE8	RimAI_SquadForceLeader	function
+# evidence: handler registered by 0x00120DCE: 0xAE: squad params[0] enters from trigger params[1].
+0x0011EE72	RimAI_SquadBeginEntranceManeuver	function
+# evidence: handler registered by 0x00120DCE: 0xBD: squad params[0] performs maneuver params[1] (options params[2]) from its leader's position.
+0x0011EEF1	RimAI_SquadBeginManeuver	function
+# evidence: handler registered by 0x00120DCE: 0xAF: end squad params[0]'s maneuver.
+0x0011EFA9	RimAI_SquadEndManeuver	function
+# evidence: handler registered by 0x00120DCE: 0xB0: squad params[0] swallows squad params[1].
+0x0011EFDF	RimAI_SquadMergeTwoIntoOne	function
+# evidence: handler registered by 0x00120DCE: 0xBF: whether squad params[0] is in a maneuver (params[1] == 0xFF) or its in-maneuver state equals params[1] (int).
+0x0011F054	RimAI_SquadIsInManeuver	function
+# evidence: handler registered by 0x00120DCE: 0xC0: move the script actor's AI into squad params[1] (created when needed).
+0x0011F0C7	RimAI_SquadTransferActorToSquad	function
+# evidence: handler registered by 0x00120DCE: 0xBE: put the script actor's AI back into normal mode (from modes 1 and 3).
+0x0011F1AE	RimAI_AIReturnToNormalMode	function
+# evidence: handler registered by 0x00120DCE: 0xB1: set (params[1] != 0) or clear ability flags params[0] of the script actor's brain.
+0x0011F23B	RimAI_SetAbilityFlag	function
+# evidence: handler registered by 0x00120DCE: 0xB3: set (params[1] != 0) or clear behaviour flags params[0] of the script actor's brain.
+0x0011F2D3	RimAI_SetBehaviorFlag	function
+# evidence: handler registered by 0x00120DCE: 0xB4: CheckAbilityFlag (int). Original bug: the test is inverted - a found actor fails, and without one it reads the brain of the NULL actor (+0x16C).
+0x0011F36B	RimAI_CheckAbilityFlag	function
+# evidence: handler registered by 0x00120DCE: 0xB5: whether the script actor's brain has any of the behaviour flags params[0] (int).
+0x0011F3CE	RimAI_CheckBehaviorFlag	function
+# evidence: handler registered by 0x00120DCE: 0xB6: the script actor's voice = params[0].
+0x0011F432	RimAI_AssignVoice	function
+# evidence: handler registered by 0x00120DCE: 0xB7: lock every player move (0x0003A4A5 on the player's flag set +0x98).
+0x0011F4A1	RimAI_LockAllPlayerMoves	function
+# evidence: handler registered by 0x00120DCE: 0xB9: the player's AI +0x35C = its height (+0x74).
+0x0011F4C0	RimAI_StorePlayerHeight	function
+# evidence: handler registered by 0x00120DCE: 0xBC: whether the script actor was damaged this frame (int; the flag is cleared).
+0x0011F4DD	RimAI_WasDamagedThisFrame	function
+# evidence: handler registered by 0x00120DCE: 0xC2: show (params[0] != 0) or hide the prop the script actor holds (+0x41C, category 1).
+0x0011F52A	RimAI_ShowProps	function
+# evidence: handler registered by 0x00120DCE: 0xC3: fight messages of actor params[0]: set params[1], clear params[2] (and its +0x10000 twin); params[3] != 0 also sets params[1] + 0x10000.
+0x0011F59F	RimAI_SetFightMessage	function
+# evidence: handler registered by 0x00120DCE: 0xC4: number of enemies in melee with actor params[0] (int).
+0x0011F657	RimAI_NumEnemiesInMelee	function
+# evidence: handler registered by 0x00120DCE: 0xC5: as Kill (0x21) for actor params[0] ("MakeRagdoll" messages).
+0x0011F6B0	RimAI_MakeRagdoll	function
+# evidence: handler registered by 0x00120DCE: 0xC6: set (params[2] != 0) or clear misc flags params[1] of the script actor (0x20 is refused); flag 8 uses up an empty detonator (type 0xB0).
+0x0011F7ED	RimAI_SetActorMiscFlag	function
+# evidence: handler registered by 0x00120DCE: 0xC7: whether the script actor has any of the misc flags params[1] (int).
+0x0011F8E1	RimAI_GetActorMiscFlag	function
+# evidence: handler registered by 0x00120DCE: 0xC8: weapon decay override (misc flag 0x100) on (params[1] != 0) or off.
+0x0011F930	RimAI_WeaponDecayOverride	function
+# evidence: handler registered by 0x00120DCE: 0xC9: store actor params[0]'s health in script slot params[1]. Original quirk: without the actor it still reads the NULL actor's health.
+0x0011F975	RimAI_SaveHealth	function
+# evidence: handler registered by 0x00120DCE: 0xCA: actor params[0]'s health = script slot params[1] (NULL actor: as 0xC9).
+0x0011F9BF	RimAI_RestoreSavedHealth	function
+# evidence: handler registered by 0x00120DCE: 0xCB: the script actor's +0x448 / +0x44A = params[1] / params[2] (the actor is not tested for NULL).
+0x0011FA05	RimAI_Set448	function
+# evidence: handler registered by 0x00120DCE: 0xCC: save actor params[0]'s position in script slot params[1].
+0x0011FA3B	RimAI_SaveActorPos	function
+# evidence: handler registered by 0x00120DCE: 0xCD: restore actor params[0]'s position from script slot params[1].
+0x0011FA79	RimAI_RestoreActorPos	function
+# evidence: handler registered by 0x00120DCE: 0xCE: whether actor params[0]'s inventory is full (3 items) (int).
+0x0011FAB7	RimAI_IsInventoryFull	function
+# evidence: handler registered by 0x00120DCE: 0xCF: ribbon trail of melee weapon params[0] (inactive ones too): on (params[1] != 0) with params[2]-[4], or off; the RibbonFX block is allocated on first use. The not-found message gets a surplus ...
+0x0011FB02	RimAI_RibbonEffect	function
+# evidence: handler registered by 0x00120DCE: 0xD0: time scale params[2] for params[1] frames on the script actor's AI (logged, with the frames read as a float, when the script's flag 0x1000 is set).
+0x0011FC02	RimAI_TimeScaleActor	function
+# evidence: handler registered by 0x00120DCE: 0xD1: weapon pickup percent (agent +0x2DC) of actor params[0] = params[1] (float, truncated).
+0x0011FCA1	RimAI_SetWeaponPickupPercent	function
+# evidence: handler registered by 0x00120DCE: 0xD2: whether actor params[0] is tethered to trigger params[1] (int).
+0x0011FCEB	RimAI_IsTetheredToTrigger	function
+# evidence: handler registered by 0x00120DCE: 0xF4: make actor params[0] use jump trigger params[1] (AI move 0x35).
+0x0011FD69	RimAI_ForceJump	function
+# evidence: handler registered by 0x00120DCE: 0xD3: grenades of actor params[0]: number params[1], type params[2].
+0x0011FDFC	RimAI_GrenadeSetNumAndType	function
+# evidence: handler registered by 0x00120DCE: 0xD4: actor params[0] throws a grenade at its target (one more grenade; AI command 0x2D).
+0x0011FE7F	RimAI_GrenadeThrowAtTarget	function
+# evidence: handler registered by 0x00120DCE: 0xD5: the player's move count params[0] (0-3: CSX3Player +0x1AC-+0x1B8) (int).
+0x0011FEFE	RimAI_GetMoveCount	function
+# evidence: handler registered by 0x00120DCE: 0xD6: ammunition (clip + reserve) of actor params[0]'s weapons (int).
+0x0011FF6E	RimAI_AmmoInArmedWeapon	function
+# evidence: handler registered by 0x00120DCE: 0xD8: particle effect (params[0], params[1], flag params[2]) on the left (params[3] != 0) and / or right (params[4] != 0) weapon of the script actor.
+0x00120013	RimAI_ParticleToWeapon	function
+# evidence: handler registered by 0x00120DCE: 0xDA: run-time call 0x0012CC6A(params[1], the script actor (inactive ones too), params[2]).
+0x001200B0	RimAI_RunTime12CC6A	function
+# evidence: handler registered by 0x00120DCE: 0xDD: set (params[0] != 0) or clear actor flag 0x1000 of the script actor (inactive ones too).
+0x001200E5	RimAI_SetFlag1000	function
+# evidence: handler registered by 0x00120DCE: 0xDF: start secondary action params[0] on the script actor.
+0x0012011F	RimAI_AddSecondary	function
+# evidence: handler registered by 0x00120DCE: 0xE0: start secondary action params[1] on actor params[0].
+0x0012018C	RimAI_AddSecondaryActor	function
+# evidence: handler registered by 0x00120DCE: 0xE4: start secondary action params[0] at once on the script actor: running secondary actions with a common mask bit are stopped.
+0x00120200	RimAI_AddSecondaryInstant	function
+# evidence: handler registered by 0x00120DCE: 0xE5: as 0xE4 for actor params[0] with action params[1].
+0x001202F2	RimAI_AddSecondaryActorInstant	function
+# evidence: handler registered by 0x00120DCE: 0xE1: change the script actor's primary action to params[0].
+0x001203ED	RimAI_ChangePrimaryAction	function
+# evidence: handler registered by 0x00120DCE: 0xE3: change actor params[0]'s primary action to params[1].
+0x0012045A	RimAI_ChangePrimaryActionActor	function
+# evidence: handler registered by 0x00120DCE: 0xE8: whether actor params[0] is linked, or (with AI flag 4) its FightAI reports one of three states (int).
+0x001204CF	RimAI_IsInFightState	function
+# evidence: handler registered by 0x00120DCE: 0xEB: spawn critter flock params[0] from a BRP (params[1], [2], [4], [5] float, [6]-[8] position) at actor params[3] (inactive ones too; the call is made even without the actor).
+0x00120566	RimAI_CrittersSpawnFlockFromBRP	function
+# evidence: handler registered by 0x00120DCE: 0xEF: empty actor params[0]'s inventory.
+0x001205E6	RimAI_PurgeInventory	function
+# evidence: handler registered by 0x00120DCE: 0xF1: whether the script actor is the flight tie-up actor while the tie-up is active (int).
+0x00120637	RimAI_IsFlightActorInTieUp	function
+# evidence: handler registered by 0x00120DCE: 0xF0: whether a critter of flock params[1] within range params[0] was promoted for marker params[2]; the "smith" actor of the marker then takes over (int).
+0x00120696	RimAI_CrittersHasPromotedAtRange	function
+# evidence: handler registered by 0x00120DCE: 0xF5: whether the camera actor (or the script actor) is short-stunned (int).
+0x00120790	RimAI_IsShortStunned	function
+# evidence: handler registered by 0x00120DCE: 0xF7: whether the script actor's AI +0x250 is negative (int; false otherwise).
+0x001207F8	RimAI_Is250Negative	function
+# evidence: handler registered by 0x00120DCE: 0xF8: whether the camera actor's (or the script actor's) AI flags +0x5D8 have any of the bits params[0] (int; false otherwise).
+0x00120839	RimAI_CheckAIFlags5D8	function
+# evidence: handler registered by 0x00120DCE: 0xF9: whether actor params[0]'s FightAI +0x3B0 is set (int).
+0x00120893	RimAI_IsFight3B0	function
+# evidence: handler registered by 0x00120DCE: 0xFA: the script actor's AI +0x608 = params[0].
+0x001208E0	RimAI_SetAI608	function
+# evidence: handler registered by 0x00120DCE: 0xFB: reset actor params[0]'s focus stun.
+0x00120917	RimAI_ResetFocusStun	function
+# evidence: handler registered by 0x00120DCE: 0xFC: whether actor params[0] is the player and 0x000B10D5 holds (int).
+0x0012094F	RimAI_IsPlayerB10D5	function
+# evidence: handler registered by 0x00120DCE: 0xFD: clear (params[1] != 0) or set misc flag 0x800 of actor params[0].
+0x0012099A	RimAI_SetMiscFlag800	function
+# evidence: handler registered by 0x00120DCE: 0xFE: clear (params[1] != 0) or set misc flag 0x2000 of actor params[0].
+0x001209DC	RimAI_SetMiscFlag2000	function
+# evidence: handler registered by 0x00120DCE: 0x6B: add params[0] (float) to the script actor's health, up to HpMax.
+0x00120A1E	RimAI_AddHealth	function
+# evidence: handler registered by 0x00120DCE: 0x6D: morph actor params[1] into the actor of marker params[0]: both actors are removed and the source marker's actor (and its parts) is spawned where the target actor was (or at the target marker ...
+0x00120A9A	RimAI_MorphCharacter	function
+# evidence: handler registered by 0x00120DCE: 0xED: play animation sequence params[0] on the camera actor or the script actor.
+0x00120CF2	RimAI_PlaySequenceOnActor	function
+# evidence: handler registered by 0x00120DCE: 0xF6: stop animation sequence params[0] on the camera actor or the script actor.
+0x00120D60	RimAI_StopSequenceOnActor	function
+# evidence: CGameRimExeAI vftable slot 5: 245 calls of virtual slot 3 (CRimExecuteClass::SetFunction) with command id and handler
+0x00120DCE	CGameRimExeAI::RegisterFunctions	function
+# evidence: lock set / AI group used with lock 0xFFFFF by NIM mode and player RIM control; iterates agents (0x0009D177) and finds squads (0x0009CBA8)
+0x002FBEA8	g_nimLocks_002FBEA8	data
+# evidence: 10 entries of 0x1D0 bytes indexed by the faction number of "RIM SetRIMLock Faction: Faction #%i"
+0x002FBF9C	g_factions_002FBF9C	data
+# evidence: pointer to an actor pointer; when set, camera commands (0xE6, 0xE7, 0xF2, 0xF3, 0x4B, 0x4C, 0x76, 0xF5, 0xF8, 0xED, 0xF6) use it instead of the script actor
+0x0030F7C0	g_cameraActor_0030F7C0	data
+# evidence: byte set to 1 around Actor_SpawnFromMarker by RIMSPAWN / ReSpawn* / SpawnAtActorPosition / MorphCharacter and restored
+0x002EEC50	g_spawning_002EEC50	data
+# evidence: table of 32-character action names printed by the "Failed setting action %d (action name: %s)" messages
+0x002FBDB0	g_actionNames_002FBDB0	data

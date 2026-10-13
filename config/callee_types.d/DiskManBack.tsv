@@ -1,0 +1,4 @@
+address	ret	args	evidence
+0x000F0846		u8	CDiskManRequest::setPriority: reads only byte ptr [esp+4]; requestRead passes its caller's whole dword
+0x000F086B		u8	CDiskManRequest::setMemoryType: reads only byte ptr [esp+4] (mov ah, [esp+4])
+0x000F0892		u8	CDiskManRequest::setCacheType: reads only byte ptr [esp+4] (movzx)

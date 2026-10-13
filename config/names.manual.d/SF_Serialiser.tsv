@@ -1,0 +1,151 @@
+address	name	kind
+# evidence: stores the sfFileDataBlock vftable (RTTI, 0x002A0B4C), clears +4..+0x10; constructed on the stack before sfSerialiser(&block, ...) in 9 callers
+0x00117B53	sfFileDataBlock::sfFileDataBlock	function
+# evidence: vftable slot 3 (sfFileBase default 0x00018760 returns false): data pointer != NULL (descriptive)
+0x00117B6A	sfFileDataBlock::IsOpen	function
+# evidence: vftable slot 9 (base returns true): position >= size; Read/Seek return 0 when it is true (descriptive)
+0x00117B73	sfFileDataBlock::IsEOF	function
+# evidence: vftable slot 11: returns the position (+0xC) that Read advances and Seek sets (descriptive)
+0x00117B81	sfFileDataBlock::Tell	function
+# evidence: vftable slot 14: returns the mode stored by Open (+0x10); sfStream reads bit 0 as 'reading' (descriptive)
+0x00117B85	sfFileDataBlock::GetMode	function
+# evidence: vftable slot 13 (base returns 0): returns 3 (descriptive; meaning of 3 unknown)
+0x00117B89	sfFileDataBlock::GetFileType	function
+# evidence: vftable slot 15 (base returns 0): data + position (descriptive)
+0x00117B8D	sfFileDataBlock::GetCurrentData	function
+# evidence: vftable slot 0: ~sfFileBase (0x000A8DAC), operator delete when flag & 1 (compiler-generated)
+0x00117B94	sfFileDataBlock::`scalar deleting destructor'	function
+# evidence: vftable slot 17 (new in this class): stores data, size, mode, position 0, returns true; callers pass mode 5 (read, binary)
+0x00117BB0	sfFileDataBlock::Open	function
+# evidence: vftable slot 2: clears data, size and position, returns true (descriptive)
+0x00117BCE	sfFileDataBlock::Close	function
+# evidence: vftable slot 5 (write): returns 0 (read-only block; descriptive)
+0x00117BDC	sfFileDataBlock::Write	function
+# evidence: vftable slot 4: memcpy of min(size, remaining) from data + position, advances the position (descriptive)
+0x00117BE1	sfFileDataBlock::Read	function
+# evidence: vftable slot 7: origin 0 relative, 1 from the end, 2 absolute; clamps to [0, size] (descriptive)
+0x00117C20	sfFileDataBlock::Seek	function
+# evidence: sfStream vftable slot 19: reads the next 0xC800-byte chunk of the file into buffer `index` (descriptive)
+0x00117C70	sfStream::FillBuffer	function
+# evidence: slot 21: FlushBuffer(0) when buffered and buffer 0 holds data; called by ~sfStream (descriptive)
+0x00117CC4	sfStream::Flush	function
+# evidence: slot 20: writes buffer `index` to the file unless reading, empties it (descriptive)
+0x00117CD7	sfStream::FlushBuffer	function
+# evidence: sfStreamBinary slots 11-13 (folded): Serialise(v, 1) (descriptive)
+0x00117D02	sfStreamBinary::SerialiseS8	function
+# evidence: slots 9-10 (folded): Serialise(v, 2) (descriptive)
+0x00117D10	sfStreamBinary::SerialiseS16	function
+# evidence: slots 6-8 (folded): Serialise(v, 4); the text version of slot 6 writes "%f " (descriptive)
+0x00117D1E	sfStreamBinary::SerialiseFloat	function
+# evidence: slot 5: Serialise(v, 8); text: two floats (descriptive)
+0x00117D2C	sfStreamBinary::SerialiseVec2	function
+# evidence: slot 4: Serialise(v, 12); text: three floats (descriptive)
+0x00117D3A	sfStreamBinary::SerialiseVec3	function
+# evidence: slots 1-3 (folded): Serialise(v, 16); slot 1 is used for "Color: " by 0x000A897D (descriptive)
+0x00117D48	sfStreamBinary::SerialiseColour	function
+# evidence: sprintf(buf, "%d ", v) then Serialise(buf, strlen) (descriptive)
+0x00117D56	sfStreamText::WriteInt	function
+# evidence: sprintf(buf, "%f ", (double)v) then Serialise(buf, strlen) (descriptive)
+0x00117D99	sfStreamText::WriteFloat	function
+# evidence: reads characters up to white space, strtol(buf, NULL, 0), returns the count (descriptive)
+0x00117DE1	sfStreamText::ReadInt	function
+# evidence: reads characters up to white space, atof (descriptive)
+0x00117E42	sfStreamText::ReadFloat	function
+# evidence: slot 14: new line, "{ " and the name, indentation + 1, new line; reached through sfSerialiser 0x0011817F ("Begin Available Overlays Data") (descriptive)
+0x00117E9D	sfStreamText::BeginBlock	function
+# evidence: slot 15: indentation - 1, new line, "} " and the name, new line (descriptive)
+0x00117ED1	sfStreamText::EndBlock	function
+# evidence: slot 16; named by its message "sfStreamText::Label() \n Read label %s\n Expected label %s"
+0x00117F05	sfStreamText::Label	function
+# evidence: slot 17: "\r\n" and one tab per indentation level (descriptive)
+0x00117F6D	sfStreamText::NewLine	function
+# evidence: slot 12: ReadInt / WriteInt of a zero-extended byte (descriptive)
+0x00117FD8	sfStreamText::SerialiseU8	function
+# evidence: slot 11: ReadInt / WriteInt of a sign-extended byte (descriptive)
+0x00118009	sfStreamText::SerialiseS8	function
+# evidence: slot 10: zero-extended word; used for "TextureIndex: " (descriptive)
+0x0011803A	sfStreamText::SerialiseU16	function
+# evidence: slot 9: sign-extended word (descriptive)
+0x0011806D	sfStreamText::SerialiseS16	function
+# evidence: slots 7, 8, 13 (folded): 4-byte ReadInt / WriteInt; slot 7 is used for "Version: " (descriptive)
+0x001180A0	sfStreamText::SerialiseInt	function
+# evidence: slot 5: two SerialiseFloat calls (descriptive)
+0x001180CF	sfStreamText::SerialiseVec2	function
+# evidence: slot 4: three SerialiseFloat calls (descriptive)
+0x001180F3	sfStreamText::SerialiseVec3	function
+# evidence: slots 1-3 (folded): four SerialiseFloat calls (descriptive)
+0x00118124	sfStreamText::SerialiseColour	function
+# evidence: slot 6: ReadFloat or WriteFloat (descriptive)
+0x00118162	sfStreamText::SerialiseFloat	function
+# evidence: forwards to stream slot 14 (BeginBlock); callers pass names like "Begin Available Overlays Data" (descriptive)
+0x0011817F	sfSerialiser::BeginBlock	function
+# evidence: forwards to stream slot 15; callers pass "End Available Overlays Data" (descriptive)
+0x00118187	sfSerialiser::EndBlock	function
+# evidence: the stream's reading flag (+4); identical code is sfFile_SXSystem's vftable slot 3 (folded) (descriptive)
+0x0011818F	sfSerialiser::IsReading	function
+# evidence: the stream's reading flag == 0 (descriptive)
+0x00118196	sfSerialiser::IsWriting	function
+# evidence: 32 blanks + NUL and 16 blanks + NUL, the fields 0x001186A9/0x001186F6 fill; class named by the SetFileIdentifier message
+0x001181A4	sfFileHeader::sfFileHeader	function
+# evidence: stores the sfStream vftable (RTTI 0x002A0C14), file, type; __FILE__ SF_Serialiser.cpp lines 0x92-0x9F for its chunk buffers
+0x001181C6	sfStream::sfStream	function
+# evidence: stores the sfStream vftable, Flush, deletes both chunk buffers; called by the deleting destructor 0x00118891
+0x00118292	sfStream::~sfStream	function
+# evidence: reading half of slot 18: from the file, or from the double buffer refilled through slot 19 (descriptive)
+0x001182B4	sfStream::Read	function
+# evidence: writing half of slot 18: to the file, or into the current chunk buffer (descriptive)
+0x00118348	sfStream::Write	function
+# evidence: vftable slot 18 of sfStream and sfStreamBinary: Read when reading, else Write (descriptive)
+0x001183CE	sfStream::Serialise	function
+# evidence: sfStream(file, 0, x), stores the sfStreamBinary vftable (RTTI 0x002A0C74); allocated with 0x34 bytes by 0x0011861F
+0x001183DE	sfStreamBinary::sfStreamBinary	function
+# evidence: sfStream(file, 1, x), indentation 0, stores the sfStreamText vftable (RTTI 0x002A0CD4); allocated with 0x38 bytes by 0x0011861F
+0x001183FC	sfStreamText::sfStreamText	function
+# evidence: sfStreamText vftable slot 18: 0 for more than 0x100 bytes, else sfStream::Serialise (descriptive)
+0x0011841E	sfStreamText::Serialise	function
+# evidence: stores the sfSerialiser vftable (RTTI 0x002A0D30), deletes the stream and, when owned, the file
+0x00118432	sfSerialiser::~sfSerialiser	function
+# evidence: label, stream slot 10, new line (descriptive; overload of Serialise in the source)
+0x0011845F	sfSerialiser::SerialiseU16	function
+# evidence: label, stream slot 8, new line; used for "Flags: ", "CRC: " (descriptive)
+0x0011849C	sfSerialiser::SerialiseU32	function
+# evidence: label, stream slot 7, new line; 193 call sites ("Version: ", "NumAvailOverlays:\t") (descriptive)
+0x001184D9	sfSerialiser::SerialiseInt	function
+# evidence: label, stream slot 6, new line; "Alpha: " (descriptive)
+0x00118516	sfSerialiser::SerialiseFloat	function
+# evidence: label, stream slot 4, new line (descriptive)
+0x00118553	sfSerialiser::SerialiseVec3	function
+# evidence: label, stream slot 1, new line; "Color: " (descriptive)
+0x00118590	sfSerialiser::SerialiseColour	function
+# evidence: label, stream slot 18 (raw bytes), new line; "Name: ", "FileName:\t" (descriptive)
+0x001185CD	sfSerialiser::SerialiseData	function
+# evidence: stream type (+0xC) == 1 (descriptive)
+0x00118610	sfSerialiser::IsText	function
+# evidence: new sfStreamText (type 1, SF_Serialiser.cpp line 0x3CE) or sfStreamBinary (line 0x3D3) on the file (descriptive)
+0x0011861F	sfSerialiser::Init	function
+# evidence: named by its message "sfFileHeader::SetFileIdentifier() - ID %s too long. Only 16 chars allowed"
+0x001186A9	sfFileHeader::SetFileIdentifier	function
+# evidence: "SHINY", "BIN"/"TXT", "FileID: ", "VersionNumber: ", "Date (d m y): ", "Time (h m s): ", "MachineName: " through the serialiser's stream (descriptive)
+0x001186F6	sfFileHeader::Serialise	function
+# evidence: sfStream vftable slot 0: ~sfStream, operator delete when flag & 1 (compiler-generated)
+0x00118891	sfStream::`scalar deleting destructor'	function
+# evidence: slot 0 of the sfStreamBinary and sfStreamText vftables (folded): 0x001188C9, operator delete when flag & 1
+0x001188AD	sfStreamBinary::`scalar deleting destructor'	function
+# evidence: jmp ~sfStream; called by 0x001188AD; ~sfStreamText is the same code (folded)
+0x001188C9	sfStreamBinary::~sfStreamBinary	function
+# evidence: stores the sfSerialiser vftable, file NULL, owns-file false, Init, clears +0xC..+0x4B; 11 callers construct it on the stack with a data block
+0x001188CE	sfSerialiser::sfSerialiser	function
+# evidence: sfSerialiser vftable slot 0: ~sfSerialiser (0x00118432), operator delete when flag & 1 (compiler-generated)
+0x00118906	sfSerialiser::`scalar deleting destructor'	function
+# evidence: new sfFile_SXSystem (SF_Serialiser.cpp line 0x305), Open(name, write ? 6 : 5), owns-file true, Init (descriptive suffix)
+0x00118922	sfSerialiser::sfSerialiser_open	function
+# evidence: stores the sfFile_SXSystem vftable 0x002ABC74; __FILE__ SF_File_SXSystem.cpp (another file; named here because 0x00118922 constructs it)
+0x00154D07	sfFile_SXSystem::sfFile_SXSystem	function
+# evidence: stores the sfFileBase vftable 0x00288D14 and returns; called by sfFileDataBlock's deleting destructor (another file)
+0x000A8DAC	sfFileBase::~sfFileBase	function
+# evidence: zeroes three words and returns this; passed to the vector constructor iterator for sfStream's two 12-byte chunk buffers (shared code, another file)
+0x00066A8B	ZeroThreeWords_00066A8B	function
+# evidence: CRT: strtoxl(s, end, base, 0) (signed); sfStreamText::ReadInt
+0x001FC499	strtol	function
+# evidence: CRT: skips spaces, _fltin2, returns the double in ST0; sfStreamText::ReadFloat
+0x001FAA24	atof	function

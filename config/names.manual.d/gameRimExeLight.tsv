@@ -1,0 +1,18 @@
+# Names of src/unknown/gameRimExeLight.cpp (CGameRimExeLight, the RIM LIGHT commands); names are descriptive unless noted. Handlers: registered by CGameRimExeLight::RegisterFunctions (0x0012825D) under the command id given.
+address	name	kind
+# evidence: constructor: CRimExecuteClass("LIGHT"), stores the CGameRimExeLight vftable (RTTI 0x002A5AA0), sets +4 = 6; new'd as "RimExeLight" by SX2Game_CreateRimExecutors (GamePointers +0x438)
+0x001280C5	CGameRimExeLight::CGameRimExeLight	function
+# evidence: called with params[0] by every LIGHT handler that gets no light (result unused): searches the level zones (GamePointers +0x13C: count +0x4C, zones +0x9C, 0xF0 bytes) for the 0x1DC-byte light (zone +0x44 count, +0x70 array) whose +4 equals the handle
+0x001280E3	Rim_FindLight	function
+# evidence: 0x01: light flag 0 on.
+0x0012813B	RimLight_On	function
+# evidence: 0x02: light flag 0 off.
+0x0012815B	RimLight_Off	function
+# evidence: 0x03: fade the light to intensity params[1] (float) over params[2] frames.
+0x0012817B	RimLight_FadeIntensity	function
+# evidence: 0x04: fade the light to the colour (params[1], params[2], params[3], params[4]: one byte each) over params[5] frames.
+0x001281AE	RimLight_FadeColour	function
+# evidence: 0x05: start (params[1] != 0) or stop the movie of the light's texture resource; false without the resource manager, the resource or its texture.
+0x001281F8	RimLight_Movie	function
+# evidence: vftable slot 5 of CGameRimExeLight (RTTI 0x002A5AA0): 5 virtual SetFunction calls
+0x0012825D	CGameRimExeLight::RegisterFunctions	function

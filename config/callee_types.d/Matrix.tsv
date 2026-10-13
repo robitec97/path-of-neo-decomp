@@ -1,0 +1,6 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00027528	double		atan2 wrapper: (double)a, (double)b to the CRT (0x001F9FCC); its ST0 result is returned unrounded; Mat4::YawDegrees multiplies it on the x87 stack
+0x00110AD3		u8,float,float	Mat4::SetAxisRotation(axis, s, c): reads only byte ptr [ebp+8] (movzx); 0x0011253F passes its caller's whole dword
+0x0011253F		u8,float	Mat4::SetRotationDegrees(axis, degrees): passes the axis dword on unchanged; the Mat4 constructor 0x00112698 forwards its caller's dword
+0x00112698		u8,float	Mat4::Mat4(axis, degrees): forwards the axis dword to 0x0011253F

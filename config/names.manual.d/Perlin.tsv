@@ -1,0 +1,6 @@
+# address<TAB>name<TAB>kind: src/unknown/Perlin.cpp (class name from the "Perlin" label of its 0xD00-byte allocation in SoGlo\particleMain.cpp)
+address	name	kind
+# evidence: perm[i] = i, rand-driven swaps, then three 256-float tables of rand() * 2/32767 - 1; the stack argument (100, 0x1F9 at the call sites) is not read
+0x00112721	Perlin::Init	function
+# evidence: floor + __ftol2, gradient ramps of cells i and i+1 (& 0xFF) blended with (3 - 2t) t^2 on the x87 stack; result in ST0
+0x001127C4	Perlin::Noise1	function

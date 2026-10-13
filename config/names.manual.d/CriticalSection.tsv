@@ -1,0 +1,16 @@
+# Names of src/NoisePilot3/unknown/CriticalSection.cpp (CCriticalSection). Class name from RTTI; enter/leave from its messages, setup/shutdown descriptive.
+address	name	kind
+# evidence: stores the CCriticalSection vftable (RTTI 0x0029B8BC), clears the set-up flag
+0x000F030F	CCriticalSection::CCriticalSection	function
+# evidence: clears the set-up flag (descriptive)
+0x000F0325	CCriticalSection::shutdown	function
+# evidence: message "CCriticalSection::enter():  Critical section not set up!"; RtlEnterCriticalSection
+0x000F032D	CCriticalSection::enter	function
+# evidence: message "CCriticalSection::leave():  Critical section not set up!"; RtlLeaveCriticalSection
+0x000F034F	CCriticalSection::leave	function
+# evidence: stores the vftable, clears the set-up flag, ~CHeapBase
+0x000F0371	CCriticalSection::~CCriticalSection	function
+# evidence: RtlInitializeCriticalSection once (descriptive)
+0x000F0380	CCriticalSection::setup	function
+# evidence: slot 0 of the CCriticalSection vftable
+0x000F039E	CCriticalSection::`scalar deleting destructor'	function

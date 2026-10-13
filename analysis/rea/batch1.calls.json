@@ -1,0 +1,14 @@
+[
+ {"id":"open","tool":"open_binary","arguments":{"path":"/Users/robitec/Desktop/Projects/matrix-decompile-v2/extracted/pe/default.pe.exe","provider_id":"ghidra"}},
+ {"id":"overview","tool":"binary_overview","arguments":{}},
+ {"id":"segments","tool":"list_segments","arguments":{}},
+ {"id":"procedures","tool":"list_procedures","arguments":{}},
+ {"id":"strings","tool":"list_strings","arguments":{}},
+ {"id":"names","tool":"list_names","arguments":{}},
+ {"id":"entry_info","tool":"procedure_info","arguments":{"procedure":"0x17e572"}},
+ {"id":"entry_pseudo","tool":"procedure_pseudo_code","arguments":{"procedure":"0x17e572"}},
+ {"id":"entry_callees","tool":"get_call_graph","arguments":{"address":"0x17e572","direction":"callees"}},
+ {"id":"src_paths","tool":"search_strings","arguments":{"pattern":"\\.(cpp|c|h|hpp|inl)\\b","mode":"regex","case_sensitive":false}},
+ {"id":"rtti","tool":"search_strings","arguments":{"pattern":"\\.\\?A[VU]","mode":"regex"}},
+ {"id":"close","tool":"close_binary","arguments":{"snapshot_path":"/Users/robitec/Desktop/Projects/matrix-decompile-v2/analysis/rea/batch1.snapshot.json","overwrite":true}}
+]

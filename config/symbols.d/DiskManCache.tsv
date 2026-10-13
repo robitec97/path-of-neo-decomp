@@ -1,0 +1,3 @@
+symbol	address	note
+??0?$CChain@PAVCDiskManCacheSlot@@@@QAE@XZ	0x000F2AC2	CChain<CDiskManCacheSlot*> constructor (DiskManBack.cpp range): CDiskManCache constructs its three slot lists with it
+??8CDiskManCacheSlot@@UAEHABV0@@Z	0x000F0919	CDiskManCacheSlot vftable slot 1: identical code folded with CDiskManBackFile::operator== (compares the set-up flags)

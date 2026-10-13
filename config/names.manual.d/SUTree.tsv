@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: x->right moves up, x becomes its left child, parent links and the root (+8) updated (textbook left rotation; class name hypothesis from z:/m3/code/SU/SUTree.h)
+0x001177CE	SUTreeBase::RotateLeft	function
+# evidence: mirror of 0x001177CE (x->left moves up)
+0x0011780A	SUTreeBase::RotateRight	function
+# evidence: thiscall on a node: leftmost of the right subtree, else the first ancestor reached from a left child (in-order successor); used by the iterator step 0x0013FFAC
+0x00117848	SUTreeNode::Next	function
+# evidence: red-parent loop with uncle recolouring and rotations, root made black; called by the keyed inserts 0x001037D1/0x0013C565/0x0014769E right after linking a new node
+0x0011786C	SUTreeBase::InsertFixup	function
+# evidence: sibling-based red-black delete fix-up (rotations 0x001177CE/0x0011780A), x made black; only caller 0x00117A8D
+0x00117933	SUTreeBase::RemoveFixup	function
+# evidence: replaces a node by its successor or only child, fix-up when it was black, count (+0xC) - 1, node pushed on the free list (+0x10); callers 0x000A9061, 0x001406E7
+0x00117A8D	SUTreeBase::Remove	function

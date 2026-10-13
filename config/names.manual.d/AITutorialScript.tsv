@@ -1,0 +1,32 @@
+# Names of src/unknown/AITutorialScript.cpp (helpers emitted at the start of .text and the AI tutorial level's script). All names descriptive unless noted.
+address	name	kind
+# evidence: copies three dwords from the argument to this, returns nothing; called by 0x0017692E (SG_Shader_Skeleton.cpp's sgLVec3::Assign_00011019)
+0x00011019	Vec3_00011019::Assign	function
+# evidence: sqrt of the summed squared differences of two 3-float vectors (thiscall); WeaponStats.cpp, FlightFight.cpp and SX2CharacterController.cpp already call it Vec3_Distance_00011030
+0x00011030	Vec3_Distance_00011030	function
+# evidence: MSVC runtime shape: for count elements call the thiscall constructor and advance by size (stdcall, ret 0x10); other files already call it VectorConstructorIterator_00011087
+0x00011087	VectorConstructorIterator_00011087	function
+# evidence: returns (actor+0x3F4 ? actor+0x3F4 : actor)->+0x1A0 (SX2Game.h: owner, sector)
+0x000110A9	TutActor::GetZone	function
+# evidence: clears bit 1 of +0x31 of level->zones[zone].triggers[index] (the bit the level scripts set when a trigger fired); thiscall on the actor
+0x000110C1	TutActor::ClearTriggerFlag	function
+# evidence: allocates "SaveGameVariables" through the platform alloc callback and lists 0x002EA568 / 0x002EA564; registered for level 0xE "levels\AITutorial1.3d2" by 0x00028CB8
+0x000110F0	AITutorial_SaveGameVariables	function
+# evidence: starts particle effects 0x111, 0x112, 0x15E, 0x160 at two fixed positions through 0x0002B6B9
+0x0001112E	AITutorial_StartEffects	function
+# evidence: the player branch of 0x00011729 (IsPlayer): space warp at the player's position, zone 2/4 trigger flags
+0x000111DC	AITutorial_UpdatePlayer	function
+# evidence: the non-player branch of 0x00011729: unlocks the AI agent and walks it through nine trigger positions
+0x000113EE	AITutorial_UpdateTutor	function
+# evidence: actor callback installed by 0x000245C3; IsPlayer ? 0x000111DC : 0x000113EE
+0x00011729	AITutorial_Update	function
+# evidence: switch index of AITutorial_UpdateTutor, values 0..9
+0x002EA560	s_tutorStep	data
+# evidence: second variable registered by AITutorial_SaveGameVariables; no code reference
+0x002EA564	s_tutorialVar	data
+# evidence: flag word read and written by the tutorial's functions and registered with the save game
+0x002EA568	s_tutorialFlags	data
+# evidence: set to 1 after AITutorial_StartEffects is called
+0x002EA574	s_effectsStarted	data
+# evidence: the space warp handle created and updated by AITutorial_UpdatePlayer (0x0002B657 handle argument)
+0x002EA578	s_spaceWarp	data

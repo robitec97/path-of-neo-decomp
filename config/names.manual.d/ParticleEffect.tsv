@@ -1,0 +1,54 @@
+# Names of src/SoGlo/ParticleEngine/ParticleEffect.cpp, part 1 (0x0012D460-0x0012FD06); names are descriptive (class names from RTTI).
+address	name	kind
+# evidence: thiscall on an emitter (vf00 0x0013489A: ecx = emitter): clears the particle's owner, unlinks it after *prev (or from emitter +0x16C) and pushes it on the free list (0x00137CFD / 0x00137D06); returns the next particle
+0x0012D460	PfxEmitter::RemoveParticle	function
+# evidence: two 16-bit multiply-with-carry generators (seeds 0x002D7D44 / 0x002D7D48, multipliers 0x002D7EB0 / 0x002D7EAC); result (b & 0xFFFF) + (a << 16); callers scale it by 2^-32
+0x0012D4BA	Pfx_Rand	function
+# evidence: called per emitter by ParticleEffect::vf01 (0x0012FD07); for each particle of the emitter calls one of the SG particle drawers 0x00166716 / 0x001671C5 / 0x00166B30 by the owner's flags
+0x0012D503	PfxEmitter::Render	function
+# evidence: "particlePnt2k": 0x6D600 = 2000 * 0xE0 bytes, cleared and chained into the free list of the effect at 0x0030F894 (+0x54, pool +0x58); counter 0x0030F7FC
+0x0012D574	Pfx_AllocParticles	function
+# evidence: thiscall on an emitter: pops the free list (allocating the pool once) and pushes the particle on the emitter's list (+0x16C); returns it; ret 4 with an unused argument
+0x0012D5E1	PfxEmitter::NewParticle	function
+# evidence: out = M * in with the emitter's matrix (+0x50 with flags128 0x08000000, else the pointer +0x90), copy without one or with flags12C 0x08; used to bring keyed velocities back to world space
+0x0012D625	ParticleEffect::ToWorld	function
+# evidence: same tests as 0x0012D625 but multiplies by the rows of the matrix at +0x94 (transposed rotation): velocity into emitter space before the velocity keys
+0x0012D6FA	ParticleEffect::ToEmitter	function
+# evidence: advances three phases (+0xC0/+0xC6/+0xCC) by speed * dt, amplitude * sine table (0x0030C028, cosine part for z) by flags124 0x10000/0x20000/0x40000, ToWorld, added to the velocity or swapped into the position
+0x0012D7EB	ParticleEffect::Wobble	function
+# evidence: three angles with speeds (+0x9C/+0x9E, +0xA0/+0xA2, +0x74/+0x76), bounced at the owner's limits (+0x44.. degrees * 1024/360 = 2.8444445), sine/cosine pairs via 0x00067607 before each step
+0x0012D994	ParticleEffect::Spin	function
+# evidence: the +0x74/+0x76 part of 0x0012D994 alone
+0x0012DB1C	ParticleEffect::SpinOnly	function
+# evidence: texture frame (+0x68) by the def's rate (+0x1E4) and the emitter's frame count (+0x11E), three modes by flags124 0x1000000/0x2000000/0x1005000; random frames from Pfx_Rand
+0x0012DB9A	ParticleEffect::AnimateFrame	function
+# evidence: cdecl (particle, time): odd times += (int)(owner +0x148 - 1) when > 1, then * particle +0xD8 + 0.5 unless 1.0; compared with the particle's age by every particle key function
+0x0012DDC4	Pfx_ScaleTime	function
+# evidence: key lists at emitter +0x1C8 -> +0x38/+0x3C/+0x40, key state particle +0xDC (+0..2, rates +0x14..), velocity +0x10 via ToEmitter/ToWorld
+0x0012DE22	ParticleEffect::KeyVelocity	function
+# evidence: like 0x0012DE22 with lists +0x44..+0x4C, Pfx_Rand ranges by flags128 (0x1000/0x8000, 0x2000/0x10000, 0x4000/0x20000), emitter seeds (+0x134) swapped in with flags12C 0x40000
+0x0012E14E	ParticleEffect::KeyVelocitySpread	function
+# evidence: lists +0x68..+0x70 drive the speeds +0x9E/+0xA2/+0x76; rates (+0x2C..) added once per call
+0x0012E8AB	ParticleEffect::KeySpin	function
+# evidence: lists +0x74..+0x7C with random ranges (sign of the current speed); rates +0x38..
+0x0012EB9A	ParticleEffect::KeySpinSpread	function
+# evidence: lists +0x28..+0x34, values * 1/255 into +0x1C..+0x28, rates +0x2C..; ends with Colour_Clamp(colour, 1.0)
+0x0012F08E	ParticleEffect::KeyColour	function
+# evidence: lists +0x80/+0x84 set +0x44/+0x50, rates +0x48/+0x54 applied with dt
+0x0012F48F	ParticleEffect::KeySize	function
+# evidence: lists +0x88/+0x8C (y takes its current key from +0x84) set +0x44/+0x50 and only the rates +0x4C/+0x58
+0x0012F67B	ParticleEffect::KeySize2	function
+# evidence: emitter key list +0x90, index emitter +0x11C, value +0x15C and rate +0x150 (vf00 adds rate * step to +0x15C); times + def +0x132
+0x0012F83F	ParticleEffect::KeyEmitRate	function
+# evidence: emitter key lists +0x50..+0x58, state at the key table's start; rates * dt added to the position (+0) and the offset (+0x1BC)
+0x0012F8FC	ParticleEffect::KeyPosition	function
+# evidence: emitter key lists +0x5C..+0x64, indices +3..+5, rates +0x14..; rates * dt added to emitter +0x1B0..
+0x0012FAF6	ParticleEffect::KeyDrift	function
+# evidence: Pfx_Rand state (initial 0x1F123BB5 / 0x159A55E5); saved / restored around per-emitter seeds by 0x0012E14E and 0x0012FD6D / 0x0012FD9D
+0x002D7D44	g_pfxSeedA_002D7D44	data
+0x002D7D48	g_pfxSeedB_002D7D48	data
+# evidence: Pfx_Rand multipliers (0x6EA0, 0x4A82), read only
+0x002D7EAC	g_pfxRandMulB	data
+0x002D7EB0	g_pfxRandMulA	data
+# evidence: incremented once by Pfx_AllocParticles after allocating "particlePnt2k"; tested by 0x0012D5E1 and particleMain (0x0013839F)
+0x0030F7FC	g_pfxPools	data

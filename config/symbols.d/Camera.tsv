@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/AnimEd/Camera.cpp that PON_REF cannot name (constructors)
+symbol	address	note
+??0CLiftNearEdgeTweaker@@QAE@PAVCBaseCamera@@HM@Z	0x00023EEE	constructor of CLiftNearEdgeTweaker (another file): calls CCameraTweaker's (0x0004CAD9) with its three arguments, stores vftable 0x0027F1D0, returns this
+??0CTrackTriggerCamera@@QAE@PAVCCamBlender@@HMM@Z	0x00038B2C	constructor of CTrackTriggerCamera (another file): calls CBaseCamera's (0x0004CB80) with its four arguments, stores vftable 0x002828BC, returns this; CCamBlender::CreateCamera creates camera 2 with it

@@ -1,0 +1,12 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/unknown/XBBufferAllocator.cpp
+address	name	kind
+# evidence: constructs two 0x20-byte pools (0x00156B87) at +0/+0x20 and stores this at 0x00374E00; new'd (0x50 bytes) by SG_GraphicsDevice_Xbox.cpp line 0x7B8 (descriptive class name)
+0x00177C84	XBBufferAllocator::XBBufferAllocator	function
+# evidence: destroys the two pools (0x00156C37) in reverse order; called by 0x001620D0 before operator delete
+0x00177CBD	XBBufferAllocator::~XBBufferAllocator	function
+# evidence: header {0x10001, address & 0x7FFFFFFF, 0}; called with 2 * count by 0x00162E1A (index buffers) (descriptive name)
+0x00177CF2	XBBufferAllocator::InitIndexBuffer	function
+# evidence: header from pool 1 (0x00156BAE) unless given, {1, address & 0x7FFFFFFF, 0}; called by SG_VertexBuffer_Xbox.cpp 0x00171087 (descriptive name)
+0x00177D10	XBBufferAllocator::InitVertexBuffer	function
+# evidence: the only instance, set by 0x00177C84 and passed as ECX by 0x00162E1A and 0x00171087 (descriptive name)
+0x00374E00	g_XBBufferAllocator	data

@@ -1,0 +1,6 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/havok/SX2AntiGravityAction.cpp that PON_REF / RTTI cannot name
+symbol	address	note
+??_7SX2AntiGravityAction@@6BhkSerializable@@@	0x0029EAA8	primary vftable of SX2AntiGravityAction (RTTI, this offset 0); clang names it after the base path because the class has two vftables
+??_7SX2AntiGravityAction@@6BhkEntityListener@@@	0x0029EA94	SX2AntiGravityAction's hkEntityListener vftable (RTTI, this offset 8), stored by its constructor and destructor
+??0hkUnaryAction@@QAE@PAVhkEntity@@@Z	0x001ABAD0	Havok hkUnaryAction constructor (library): SX2AntiGravityAction's and SX2BuoyancyAction's constructors call it with the entity
+??1hkUnaryAction@@UAE@XZ	0x001ABA50	Havok hkUnaryAction destructor (library): ~SX2AntiGravityAction calls it last; ~SX2BuoyancyAction is a jmp to it (0x000FBE11)

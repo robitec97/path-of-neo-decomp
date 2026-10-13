@@ -1,0 +1,171 @@
+connected: {'name': 'rea', 'version': '6.4.0'}
+annotate_native_function(procedure, name, comment, inline_comment)  — Atomically update one function name and/or entry comments, read them back, and return a refreshed complete function dossier. Ghidra changes 
+inspect_native_load_image()  — Verify the provider's loaded DOS MZ or explicitly selected COM image against its immutable target snapshot: complete original/modified sourc
+inspect_native_data_type(type, address, document)  — Inspect one recovered type by exact database category path or defined typed data address. Returns observed size, alignment, packing, fields,
+inspect_native_instruction(address, document)  — Inspect one exact instruction address: decoded bytes, mnemonic, ordered operand tokens, flow and typed references. Memory addressing decompo
+resolve_native_call_targets(address, document)  — Resolve one explicit static call site using typed provider call references. Preserves ambiguous targets as candidates and unresolved compute
+address_name(document, address)  — Resolve the primary analyzed name at a code or data address. Headless providers require an explicit address; GUI providers may default to th
+comment(document, address)  — Read the regular analysis comment at an address, defaulting to the current cursor. This is read-only and returns null when no comment exists
+current_address(document)  — Return Hopper's current cursor address for the selected document. Use only for interactive navigation state; prefer explicit addresses in re
+current_procedure(document)  — Return the analyzed procedure containing Hopper's current cursor. This uses GUI cursor state and is not a procedure-name lookup.
+current_document()  — Return the document currently selected by REA's Hopper bridge.
+goto_address(address, document)  — Move Hopper's GUI cursor to a mapped address and return the observed cursor address. Interior coordinates snap to the containing analyzed ob
+inline_comment(document, address)  — Read the inline instruction comment at an address, defaulting to the current cursor. Returns null when absent; use set_inline_comment to wri
+list_bookmarks(document)  — List every bookmark in the selected Hopper document as address and name pairs; unnamed bookmarks retain a null name. Use bookmarks as analys
+list_documents()  — List provider program or document identities. Hopper may expose several documents; a Ghidra headless session contains exactly its one import
+list_names(document, address)  — List every analyzed memory and external symbol as address/value pairs. Provider metadata distinguishes Ghidra primary, dynamic, external, ty
+list_procedures(document)  — List every analyzed procedure as address/value pairs after provider analysis. Ghidra metadata distinguishes thunks and external functions; u
+list_segments(document)  — List segments or memory blocks using exclusive end addresses. Ghidra reports block permissions, address space, image base, initialization, a
+list_strings(document, address)  — List every provider-defined string object, or filter to one address, as address/value pairs with encoding, terminator status, and byte lengt
+next_address(document, address)  — Return the next analyzed object address after an explicit address or current cursor. This is a navigation primitive, not instruction-flow or
+prev_address(document, address)  — Return the previous analyzed object start before an explicit address or current cursor. This is a navigation primitive and may fail at docum
+procedure_address(procedure, document)  — Resolve an unambiguous procedure symbol name or provider-normalized address to its canonical entry address. External address spaces remain e
+procedure_assembly(procedure, document)  — Return assembly for one analyzed procedure identified by symbol or hexadecimal address. Use when pseudocode loses calling-convention or inst
+procedure_callees(procedure, document)  — Return the provider's resolved direct callees for one procedure identified by symbol or address. Unresolved indirect calls may be absent; us
+procedure_callers(procedure, document)  — Return the provider's resolved direct callers for one procedure identified by symbol or address. Results reflect completed static analysis a
+procedure_info(procedure, document)  — Return provider metadata for one procedure identified by symbol or address: entrypoint, signature, locals, size, block count, and complete i
+read_function_instructions(procedure, document)  — Return every raw instruction for one analyzed procedure. Instruction text and body extent are provider-specific. Ghidra terminal-call assump
+read_bytes(address, length, document)  — Read analyzed bytes from one provider-normalized virtual address. The hexadecimal payload reports the exact returned length; incomplete read
+address_to_file_offset(address, document)  — Map one provider-normalized virtual address to its original nonnegative file offset. Hopper verifies the original bytes against the selected
+procedure_references(procedure, direction, document)  — Return every raw incoming or outgoing reference edge for one procedure. Endpoint procedures are resolved only from provider containment. Ghi
+procedure_pseudo_code(procedure, document)  — Decompile one analyzed procedure by symbol name or provider-normalized address. Returns provider-specific pseudocode, never original source 
+resolve_containing_procedure(address, document)  — Resolve an arbitrary address, including an interior instruction or exact external entry, to its provider-analyzed containing procedure. A ne
+search_procedures(pattern, mode, case_sensitive, document)  — Search every analyzed procedure name using literal matching by default or regex when requested. Results are deterministic and complete. Hopp
+search_strings(pattern, mode, case_sensitive, document)  — Search every provider-defined string object using literal matching by default or regex when requested. Results are deterministic and complet
+set_address_name(address, name, document)  — Assign an analyst name to one mapped hexadecimal address and report whether the native edit succeeded and exact readback matched. Hopper rej
+set_addresses_names(names, document)  — Assign analyst names to multiple mapped addresses in one call and return per-address edit/readback success booleans. Hopper validates mapped
+set_bookmark(address, name, document)  — Create or replace a bookmark at a mapped hexadecimal address and report success. This mutates navigation metadata; bookmarks are analyst-aut
+set_comment(address, comment, document)  — Write a regular analysis comment at a hexadecimal address and return whether readback matched. An empty comment clears it. This mutates the 
+set_inline_comment(address, comment, document)  — Write an inline instruction comment at a hexadecimal address and return whether readback matched. An empty comment clears it; Hopper may fla
+unset_bookmark(address, document)  — Remove the bookmark at a mapped hexadecimal address and return whether it is absent. Hopper also permits removing an existing legacy bookmar
+xrefs(document, address)  — Return analyzed references to a code or data address. Hopper may default to its current cursor; headless providers such as Ghidra require an
+trace_native_values(procedure, max_depth, max_functions, max_call_sites, max_nodes, max_edges, offset, limit)  — Trace a bounded static dependency graph from one explicit native procedure. Includes high-p-code def-use, constants, operators, memory and b
+inspect_native_dispatch_metadata(max_records)  — Inspect the bound provider's name inventory for Objective-C class/method symbols and Swift mangled symbols, returning at most max_records de
+get_objc_classes(pattern)  — Discover and deduplicate Objective-C class labels, optionally filtering by literal substring.
+get_objc_protocols()  — Discover and deduplicate Objective-C and Swift protocol labels.
+batch_decompile(addresses)  — Decompile each explicit procedure symbol or address concurrently. Preserves each input selector in address and reports the observed canonica
+get_call_graph(address, direction)  — Resolve one symbol or address to its canonical procedure entry, then traverse the bound provider's caller or callee relationships until the 
+analyze_swift_types(category, pattern)  — Categorize analyzed Swift procedure names using their manglings or same-address Swift symbol aliases. Decodes legacy and literal modern nomi
+find_xrefs_to_name(name)  — Resolve an exact name against the bound provider's name inventory and return a resolved or unresolved result. Unresolved names use the stabl
+binary_overview()  — Return native-binary metadata, every segment with its length, and exhaustive procedure/string counts. Use search_procedures, list_procedures
+analyze_function(procedure)  — Build a dossier for one native function identified by symbol or provider-returned address. Returns identity with complete inclusive analyzed
+inspect_native_api(procedure)  — Analyze a native API boundary in one function identified by symbol or provider-returned address. Returns confidence, evidence, jump-table di
+trace_feature(query, case_sensitive)  — Trace the complete literal query, preserving spaces, through every matching string and procedure, their xrefs, and truthful containing-proce
+trace_call_path(start, goal, direction)  — Resolve start and optional goal symbols or addresses to canonical procedure entries, then trace direct callers or callees until the graph is
+trace_native_ui_action(action, max_depth, max_nodes, max_edges)  — Trace one unique compiled UI action, object ID, native symbol or exact function address through authored connections, encoded or symbolized 
+observe_native_ui(pid, window_id, screenshot, accessibility, max_nodes)  — Observe an already-running native app by PID and window ID, bound to the active Mach-O target. Captures a bounded accessibility tree and sel
+capture_native_ui_scenario(pid, window_id, screenshot, accessibility, max_nodes, steps)  — Run selected-element press, increment/decrement scroll, AXValue text entry and bounded wait steps in one exact native app window. Returns or
+observe_native_calls(breakpoints, arguments, environment, working_directory, duration_ms, max_events, argument_registers, backtrace_frames)  — Launch the active Mach-O as an owned process under LLDB and record each entry into caller-selected functions or Objective-C methods: thread,
+inspect_macho()  — Inspect Mach-O slices, load commands, imports, exports, dependencies, build metadata, segments, sections, permissions, and exact command pro
+inspect_signature()  — Inspect the active artifact's code-signing identity, hashes, authorities, requirements, entitlements, hardened-runtime state, and exact comm
+inspect_plist(path)  — Parse Info.plist from the active artifact by default, or pass any local plist path. Returns normalized JSON rather than plutil text.
+list_architectures()  — List thin or universal Mach-O slices with offsets, sizes, alignment, explicit coverage, and native-tool provenance.
+demangle_swift(symbols)  — Demangle an ordered list of single-line Swift symbols without requiring Hopper. Each input returns demangled, unchanged, or invalid status.
+inspect_artifact(integrity_policy)  — Inspect an active archive or application package in one call. Returns the complete content-addressed artifact graph once, as the nested inve
+extract_artifact(integrity_policy)  — Extract all regular files from the active archive or application package into a fresh temporary directory chosen by REA. The result includes
+decode_interface_builder(max_documents, max_objects, max_connections)  — Decode compiled storyboard and nib archives inside the active Apple app bundle, including keyed property lists and NIBArchive object tables,
+inspect_keyed_archive(path, root, offset, limit)  — Inspect one Foundation NSKeyedArchiver plist in the active app bundle as original object-table nodes, class descriptors, named roots, and UI
+inspect_asset_catalog(offset, limit)  — Inspect compiled Assets.car metadata in an active Apple app bundle. Returns stable paginated catalog and rendition records with raw assetuti
+trace_dylib_resolution(roots, architecture)  — Trace how dyld would resolve each Mach-O dylib load for the active Mach-O, or for every executable in the active .app bundle (the main app, 
+inspect_managed_artifact(path)  — Open and classify an explicit managed PE/CLI path, or inspect the active managed target, then inventory exact assembly/module identity, targ
+inspect_managed_members(path)  — Inspect PE/CLI metadata members, signatures, raw CIL hashes, decoded-instruction-tuple hashes, separately reported exception regions, call e
+inspect_managed_native_boundaries(path)  — Inspect PE/CLI ModuleRef, ImplMap/PInvoke declarations, CLI native-header indicators, and non-IL method implementation flags without loading
+compare_managed_members(left, right)  — Compare two authenticated inspect_managed_members Evidence records using unique-only tiers: exact CIL/signature, exact declared type, name, 
+verify_managed_native_boundaries(managed_boundaries, native_observations)  — Verify managed P/Invoke/native-boundary declarations against authenticated native export or function Evidence without executing managed code
+import_managed_reconstruction(static_members, decompiler, methods, notes)  — Import decompiler-produced managed reconstruction against authenticated inspect_managed_members Evidence. The workflow locks each method to 
+project_managed_application_graph(managed_artifact, managed_members, managed_native_boundaries)  — Project authenticated managed artifact, member, and native-boundary Evidence into the provider-neutral application graph without executing m
+inspect_android_package(path)  — Inspect a local APK's package, SDK and permission declarations, decoded manifest and class/resource counts. Does not execute the APK or veri
+search_android_classes(path, query)  — Search complete decompiler class names in an explicit local APK by case-sensitive substring. Empty query inventories all classes. Retains ar
+inspect_android_class(path, class_name)  — Inspect one exact Android class's parsed methods, fields and inner classes, including synthetic members. Returns display signatures and expl
+inspect_android_method(path, class_name, method_name, overload_index)  — Decompile one Android method with smali fallback. Requires explicit overload_index when multiple methods share a name. Reports representatio
+trace_android_references(path, class_name, method_name)  — Trace incoming static references to an exact Android class or unique method. Overloaded method reference queries are explicitly unsupported 
+inspect_jeb_client()  — Inspect the running JEB client serving MCP: engine version, GUI or headless mode, and startup time. Does not open a target. Requires a calle
+open_jeb_project(path)  — Open or create a JEB project from an artifact file or existing .jdb2 database on the engine host. Returns the project's input-file digests a
+list_jeb_units(filter, parent_unit_path, index, count)  — List project units by stable unit path and type, with optional wildcard filter, parent restriction, and pagination. The engine caps pages at
+decompile_jeb_item(unit_path, item_address, item_kind)  — Decompile one type or method to engine pseudo-code using its decompiler (Dalvik, Java, or native). item_address comes from the engine's code
+inspect_binary_layout(path, detail)  — Inspect an explicit local binary without launching it as a host process. Returns file-backed section/segment ranges, linked addresses, origi
+inspect_analysis_view(source, view)  — Inspect selected views of completed binary-layout, JavaScript application or native analyze_function Evidence without repeating analysis. Us
+inspect_pe_resources(path, max_file_bytes, max_entries)  — Inspect one explicit local PE32/PE32+ image's complete bounded type/name/language resource tree without executing it or opening a disassembl
+inspect_evm_interface(path, encoding)  — Inspect an explicit local flat EVM bytecode carrier and infer dispatch selectors, argument strings and mutability without executing the targ
+inspect_recorded_crash(path, include_debugger_context)  — Inspect a supplied Linux ELF64 amd64 little-endian core without launching its target or attaching to any live PID. Returns all recorded segm
+inspect_firmware_regions(path)  — Inspect signature candidates in a local firmware file with Binwalk 3.1.x (verified with 3.1.0). Returns offsets, reported lengths, descripti
+extract_firmware(path, output_directory, range, max_depth, max_output_bytes, max_output_files)  — Extract caller-selected firmware bytes with Unblob 26.6.x (verified with 26.6.4) into an absent output directory. Returns verified child pat
+trace_web_module_imports(manifest_path, script_index, importer_url, import_map)  — Trace one exported website script's outgoing native ES imports/re-exports, using exact URL and optional selected import-map context. Reads a
+trace_web_source_location(manifest_path, script_index, source_map, generated_position)  — Trace one generated position in an exported website script through an explicitly paired local source map. Verifies manifest, selected script
+observe_web_execution(cdp_endpoint, allowed_origins, target_id, observation_ms)  — Instrument one selected CDP page for a finite, externally driven precise coverage window. Resets execution counters and prevents optimized e
+inspect_web_event_listeners(cdp_endpoint, allowed_origins, target_id, selector)  — Inspect listeners registered directly on the first main-document CSS match in one selected CDP page. Returns event flags, native callback lo
+inspect_web_network_capture(capture_path, format, record_ordinals, sensitive_values)  — Inspect retained local HAR 1.2 or native mitmproxy capture records without contacting recorded URLs. Returns original ordinals, pointers/byt
+recover_javascript_sources(path, output_directory, extraction_mode, rewrite_level)  — Recover readable modules from one local UTF-8 JavaScript script/bundle into an absent directory, using caller-supplied Wakaru ^1.13.0 (verif
+inspect_adb_client()  — Inspect the caller-selected adb client: resolved binary, version, and install path. Never contacts devices and never starts the adb server. 
+list_adb_devices()  — List attached devices exactly as `adb devices -l` reports them: serial, state, transport, model metadata, and an inferred emulator/physical 
+inspect_adb_device(serial)  — Inspect one device's build identity through a fixed `getprop` whitelist: Android and SDK versions, security patch, fingerprint, product iden
+list_adb_packages(serial, scope)  — List installed packages on one device with each base APK's device path, optionally scoped to third-party or system packages. Paths are devic
+pull_adb_package(serial, package, output_directory)  — Pull one installed package's complete APK set (base plus every split, as `pm path` reports) from the device into a caller-selected output di
+read_adb_logcat(serial, count, buffer, pid)  — Read a bounded dump of the device log (`logcat -d -t`) for one buffer, optionally restricted to a process id. No streaming, no clearing; the
+inspect_adb_package(serial, package)  — Inspect one installed package through `dumpsys package`: version name/code, install and update times, installer, user id, flags, and the req
+pull_adb_file(serial, device_path, output_directory)  — Pull one absolute device path (a database, shared-preferences XML, or any readable file) into a caller-selected output directory, digesting 
+push_adb_file(serial, local_path, device_path, overwrite)  — Push one local file to an absolute device path. The only device-mutating ADB tool: existing device files are refused unless overwrite is exp
+capture_adb_screen(serial, output_directory)  — Capture one frame of the device screen as a PNG (`screencap -p` through exec-out, no device-side file) into a caller-selected output directo
+list_adb_processes(serial)  — List running processes exactly as `ps -A` reports them: user, pid, ppid, rss, state, and name. Useful for pairing with instrumentation lanes
+list_adb_directory(serial, device_path)  — List one absolute device directory (`ls -la`): names, kinds, permissions, owner, group, sizes, dates, and symlink targets. Recognizes the st
+list_adb_features(serial)  — List the device's declared hardware and software features (`pm list features`) for device fingerprinting. Read-only.
+list_adb_services(serial)  — List the device's binder services with their interfaces (`service list`). Read-only.
+inspect_adb_display(serial)  — Report the display's physical and any overridden size (`wm size`) and density (`wm density`) as the device declares them. Read-only; setting
+inspect_adb_window(serial)  — Report the window manager's current focus declarations (`dumpsys window windows`: mCurrentFocus and mFocusedApp) — what is on screen at read
+read_adb_setting(serial, namespace, key)  — Read one settings value (`settings get`) from the system, secure, or global namespace. Absent keys report the device's own null observation.
+collect_adb_bugreport(serial, output_directory)  — Collect one device-generated bugreport archive (`adb bugreport`) into a caller-selected output directory, digesting the zip. The archive con
+resolve_adb_packages(serial, query)  — Find installed packages by case-insensitive substring of the package name (e.g. `whatsapp` → `com.whatsapp`), returning each match's base AP
+install_adb_package(serial, apk_path, replace)  — Install one local APK on the device (`adb install [-r]`), recording the APK's host digest and byte size. A device-mutating tool: `replace` r
+uninstall_adb_package(serial, package)  — Uninstall one package from the device (`adb uninstall`), removing its data for user 0. A device-mutating tool; absent packages report the de
+start_adb_app(serial, package)  — Start one installed app by launching its declared launcher activity: the component is resolved through `cmd package resolve-activity --brief
+start_adb_activity(serial, action, data_uri, component, extras)  — Start an intent with `am start`: one action, optional data URI, optional explicit component, and up to 16 typed extras (string, boolean, int
+stop_adb_app(serial, package)  — Force-stop every process of one package (`am force-stop`), ending a dynamic-analysis run. A device-mutating tool; it succeeds whether or not
+inspect_apktool_client()  — Inspect the caller-selected apktool launcher: resolved command, selection source, and version. Decodes nothing. REA never installs Apktool o
+decode_android_resources(path, include_strings, locale)  — Decode one local APK's resources with `apktool d --no-src` in a provider-owned workspace that is removed after projection: the readable Andr
+export_web_scripts(capture_path, output_directory)  — Export JavaScript bytes already retained in one local inspect_web_page or capture_browser_scenario JSON capture (normalized result or comple
+list_browser_targets(cdp_endpoint, allowed_origins)  — List page targets exposed by the selected loopback Chrome DevTools Protocol endpoint. Optionally filter by exact origin. URLs preserve query
+inspect_web_page(cdp_endpoint, allowed_origins, target_id, observation_ms, include_accessibility_text, include_console_text, include_json_body_shapes, include_websocket_shapes, include_storage_keys, include_storage_fingerprints, include_script_sources)  — Passively inspect one selected page target through CDP without evaluating JavaScript, navigating, clicking, closing, or mutating the page. I
+analyze_web_bundle(cdp_endpoint, allowed_origins, target_id, observation_ms, include_accessibility_text, include_console_text, include_json_body_shapes, include_websocket_shapes, include_storage_keys, include_storage_fingerprints, include_script_sources, fetch_source_maps)  — Capture JavaScript source from one selected CDP page and statically derive a chunk graph, route and endpoint candidates, vendor fingerprints
+observe_web_session(cdp_endpoint, allowed_origins, target_id, observation_ms)  — Arm a CDP observation window of the requested duration while the user operates the page. By default it follows the selected target's current
+discover_webmcp_tools(cdp_endpoint, allowed_origins, target_id, observation_ms)  — Passively inventory every page-registered WebMCP tool and its complete structural input-schema summary using the experimental CDP WebMCP dom
+compare_web_captures(before, after, before_scenario, after_scenario, normalization)  — Compare passive web captures by providing before and after, each with the complete inspect_web_page normalized_result in inspection and an o
+capture_web_screenshot(cdp_endpoint, allowed_origins, target_id)  — Capture the current visible viewport of one configured page as an inline, content-addressed PNG artifact. The operation never scrolls, navig
+compare_web_screenshots(before, after, channel_threshold)  — Compare two self-verifying PNG screenshot artifacts with local pixel metrics. Returns exact changed-pixel ratios and channel deltas without 
+capture_browser_scenario(browser, start_url, environment, actions, storage, secrets, capture)  — Run a controlled browser scenario when passive observation cannot exercise the application. Launch the selected executable or connect to a l
+list_electron_targets(cdp_endpoint)  — List every Electron file:// page target from a selected loopback CDP endpoint. Local file paths are canonicalized after symlink resolution. 
+inspect_electron_page(cdp_endpoint, target_id, observation_ms, include_script_sources)  — Passively inspect one Electron file page by supplying its loopback CDP endpoint and target ID. The provider rechecks that the target current
+analyze_javascript_application(input_path, format, integrity_policy, max_heap_mb, analysis_timeout_ms, detail)  — Reconstruct one local ASAR or extracted JavaScript application as an inline application graph without executing it. Returns recovered graph 
+reconcile_javascript_runtime(static_layers, runtime_observations)  — Reconcile verified static JavaScript application graphs with existing passive web/Electron CDP, passive V8 Inspector, or provider-owned acti
+capture_electron_scenario(executable_path, application_path, application_root, args, actions)  — Use this for a provider-owned Electron run when passive CDP or Inspector observation cannot exercise application behavior. REA owns startup 
+list_javascript_runtime_targets(inspector_endpoint)  — List every eligible Node/Electron V8 Inspector target from an explicit literal-loopback endpoint. Node discovery file locations that cannot 
+observe_javascript_runtime(inspector_endpoint, target_id, runtime_kind, observation_ms)  — Attach passively to one Node/Electron V8 Inspector target by supplying its loopback Inspector endpoint and target ID. The provider rechecks 
+trace_application_feature(native_observations, seed, direction, application)  — Trace a typed literal seed through every reachable part of an authenticated JavaScript Application Graph supplied as inline Evidence or exac
+trace_javascript_semantics(application, query)  — Trace static JavaScript data-flow, direct call/return, and closure relations from inline application Evidence or an exact same-session retai
+compare_application_versions(left_native_observations, right_native_observations, left, right)  — Compare two authenticated JavaScript Application Graph versions supplied as inline Evidence or exact same-session retained references. Uses 
+compare_source_to_bundle(reference, application)  — Compare a cryptographically committed HistoricalSourceGraph with authenticated JavaScript Application Graph Evidence supplied inline or by e
+compare_javascript_export_shapes(left_module_path, left_export_name, right_module_path, right_export_name, left, right)  — Compare static return shapes for one exact module/export selector on each authenticated JavaScript Application Graph supplied as inline Evid
+build_reconstruction_obligation_ledger(evidence_bundle, reviewed_obligations, manifest)  — Generate the complete deterministic ReconstructionObligationLedger from an authenticated Evidence bundle, reviewed obligations, and an expli
+evaluate_reconstruction_coverage(coverage, boundary_id)  — Evaluate inline evidence-backed reconstruction coverage against one named boundary. Missing ownership or inventory is partial; stale, weak, 
+project_android_application_graph(inventory_evidence)  — Project authenticated APK inventory_artifact Evidence into an execution-free Android application inventory. Reports exact component paths an
+project_apple_application_graph(inventory_evidence)  — Project authenticated IPA, macOS .app directory, ZIP, or DMG inventory Evidence into an execution-free Apple application inventory. Reports 
+open_binary(path, format, provider_id, snapshot_path)  — Open a local executable, application bundle, archive, JavaScript, source map, plist, or analysis database after validation. format=dos-com e
+close_binary(snapshot_path, overwrite)  — Drain earlier provider requests, optionally write a provider-neutral analysis snapshot atomically to the caller-supplied path, then close th
+binary_session(expected_package_version, expected_catalog_digest, expected_server_path)  — Report the complete current target, provider, capability availability, client-feature, analysis, and server-identity status without starting
+export_evidence_bundle(path, overwrite)  — Atomically write the session's deterministic Evidence bundle to the requested local path. Existing files require overwrite: true; records an
+import_evidence_bundle(path)  — Read the JSON bundle at the supplied local path, validate every Evidence ID and canonical manifest, then atomically merge it. Imported conte
+get_evidence_bundle(detail, filters)  — Return every retained Evidence record and residual unknown as a complete canonical bundle by default. detail=summary discovers retained reco
+capture_process_scenario(executable, arguments, working_directory, environment, filesystem_observation_paths, terminal, events, timeout_ms, idle_timeout_ms, settle_ms, finalization_ms, limits, normalization)  — Run one caller-selected command under a PTY and return process capture Evidence with residual unknowns. The renderer admits at most 1,000,00
+compare_process_captures(left, right, trace_spec, max_capture_age_ms)  — Compare two compatible process capture observations across terminal, interaction, lifecycle, process, filesystem, command-shim, HTTP, and We
+compare_artifacts(left, right)  — Compare complete artifact inventories by logical occurrence path, content identity, metadata, and graph relations. Pass the inventory Eviden
+compare_functions(left, right)  — Compare two explicit sets of analyze_function Evidence across identity, exact provider text, calls, references, strings, and address-normali
+compare_bundles(left_bundle_path, right_bundle_path, record_pairs)  — Compare two canonical Evidence bundles by exact record membership, explicit one-to-one observation pairs, and complete residual-unknown revi
+find_changed_behavior(comparisons)  — Aggregate validated process and artifact comparison Evidence. Runtime observations remain distinct from static behavior candidates; missing 
+build_call_path(functions, start, goal)  — Build every shortest direct-callee path inline from complete analyze_function Evidence records using exact canonical addresses. Missing doss
+correlate_static_and_runtime(static_comparisons, runtime_comparisons, mappings)  — Evaluate every explicit caller-declared hypothesis between exact static comparison findings and runtime comparison dimensions. Similar names
+verify_reconstruction(specification)  — Verify a finite typed behavioral and structural specification against a canonical Evidence bundle. Pass means every declared claim has compl
+list_unknowns(status, severity, domain)  — List every current residual-unknown head in deterministic ID order, with optional exact status, severity, and domain filters. Results are co
+record_unknown(question, severity, domain, required_authority, required_confidence, required_environment, recommended_probes, relationships, supporting_evidence_ids, contradicting_evidence_ids)  — Create one deterministic residual unknown and immutable mutation evidence. Validates all evidence and relationship references, and rejects d
+update_unknown(unknown_id, expected_revision, status, severity, supporting_evidence_ids, contradicting_evidence_ids, required_authority, required_confidence, required_environment, recommended_probes, relationships, resolution)  — Append one immutable full-state revision and mutation evidence. Requires exact expected_revision; stale concurrent writers fail instead of o
+verify_unknown_resolution(unknown_id)  — Revalidate the current residual-unknown head against live bundled evidence, exact authority/confidence/environment requirements, and revisio
+get_navigation_context(document)  — Return the selected document, current address, and containing/current procedure in one provider-neutral result. The result reflects sequenti
+inspect_address_context(address, document)  — Inspect one explicit reproducible address for its analyzed name, containing procedure, regular and inline comments, and matching bookmarks. 

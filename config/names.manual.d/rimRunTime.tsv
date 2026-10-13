@@ -1,0 +1,70 @@
+# Names of src/Matrix/Shared/RIM/rimRunTime.cpp (Z:\M3\Code\Matrix\Shared\RIM\rimRunTime.cpp, __FILE__ of the script copies); names are descriptive unless noted.
+address	name	kind
+# evidence: copies a running script (0x28 bytes) with resets and flag 0x800; rimRunTime.cpp allocates its results as "CRimRunTimeCpy" (__FILE__ lines 0x13A, 0x28C), so the class is CRimRunTime (RimTypes.h CRim, view RimRtScript)
+0x0012C522	RimRtScript::RimRtScript	function
+# evidence: thiscall: +0x0E = +0x0C, +0x0C = argument; CRimExecute::NextFrame advances the frame with it
+0x0012C593	RimRtScript::SetFrame	function
+# evidence: the callback gameRimExeSound.cpp passes to the NP3 sound bank load: states 0-2 clear flag 0x2000, state 2 also sets header +0x78 = -1
+0x0012C5A7	Rim_SoundBankCallback	function
+# evidence: destructor of the RimLoadData payload (node destructor 0x0012C62D); frees +8 through the platform free callback when 0x002EEC64 is 0 and debugsettings +0x2EC is 1..3
+0x0012C5D1	RimLoadData::~RimLoadData	function
+# evidence: thiscall on 0x0030F7B4: the running script (+0x44) of the header (+8 array, +4 count, 0x7C bytes) with id +0x68 == argument; called by RemoveActorRim and RIM GLOBAL SetNIM
+0x0012C5FE	RimRunTimeManager::FindRim	function
+# evidence: add ecx, 8; jmp 0x0012C5D1: the node destructor of the RimLoadData list (called by its Clear 0x0012C6AC before operator delete)
+0x0012C62D	SULinkNode<RimLoadData>::~SULinkNode	function
+# evidence: for each ActorRim node: +0x0C = payload, GamePointers->rimExecute vftable slot 1 (Run) on the payload's script copy; +0x0C = 0 after; called by CGameRimExecute::Update
+0x0012C635	RimRunTimeManager::RunActorRims	function
+# evidence: deletes payload +8 (the actor's script copy) when set; tail-called by the ActorRim node destructor 0x00126C70
+0x0012C666	RimActorRim::~RimActorRim	function
+# evidence: SU_LinkList.h line 333 (0x14D, "z:/m3/code/SG/..\SU\SU_LinkList.h") node allocation of 0x18 bytes, payload +8 cleared
+0x0012C675	SU_LinkList<RimLoadData>::NewNode	function
+# evidence: deletes every node (node destructor 0x0012C62D + operator delete) and clears count, tail, head
+0x0012C6AC	SU_LinkList<RimLoadData>::Clear	function
+# evidence: NewNode 0x0012C675 at the tail, returns the payload; called with "RimLoadData" by Rim_Load
+0x0012C6DC	SU_LinkList<RimLoadData>::AddTail	function
+# evidence: SU_LinkList.h line 333 node allocation of 0x14 bytes, payload +0 and +8 cleared; called by AddTail 0x0012CC42
+0x0012C704	SU_LinkList<RimActorRim>::NewNode	function
+# evidence: jmp to Clear 0x0012C6AC; target of the atexit thunk 0x0021B522 (mov ecx, 0x0030F7A4)
+0x0012C73F	SU_LinkList<RimLoadData>::~SU_LinkList	function
+# evidence: rimRunTime.cpp __FILE__; formats "levels\rims\%s.rim_%d"; gets the script from a "CRimRunTimeCpy" copy, the rim pack (0x0030F7A0, "Rimruntime") or the file ("RimCache"/"RimFile"/"RimFileReload"), then relocates tracks, frames, commands and parameters; called by the level loader 0x000C25AE ("warning! Failed to load rim") and 0x0012CB3C
+0x0012C744	Rim_Load	function
+# evidence: mov ecx, 0x0030F7A4; jmp to the RimLoadData list's Clear (0x0012C6AC); called by 0x000C5124
+0x0012CB32	Rim_FreeLoadData	function
+# evidence: thiscall on 0x0030F7B4 (SX2FirstTimeEngine): "levels\_global.rmp_%d", "globalsx2rim", 0x7C-byte headers with flags 0x204, Rim_Load(header, 0, 1) then 0x000C1F98
+0x0012CB3C	RimRunTimeManager::LoadGlobals	function
+# evidence: SU_LinkList<T>::AddTail body (NewNode 0x0012C704, link at the tail, returns &node->data); called with "ActorRim" by 0x0012CC6A
+0x0012CC42	SU_LinkList<RimActorRim>::AddTail	function
+# evidence: "ADDACTORRIM ERROR, %x not found\n"; appends {actor, param, new CRimRunTime copy ("rimRunTime.cpp" line 0x28C)} to the list at +0x10 ("ActorRim")
+0x0012CC6A	RimRunTimeManager::AddActorRim	function
+# evidence: jmp to the list's Clear (0x00126CB3); target of the unwind funclet 0x0021490B of 0x0012CD24 (the member list's destructor)
+0x0012CD1F	SU_LinkList<RimActorRim>::~SU_LinkList	function
+# evidence: target of the atexit thunk 0x0021B52C (mov ecx, 0x0030F7B4); frees +0 and +8 through the platform free callback, then clears the list at +0x10 (EH frame for the member)
+0x0012CD24	RimRunTimeManager::~RimRunTimeManager	function
+# evidence: "REMOVEACTORRIM ERROR, %x not found\n", "REMOVEACTORRIM, %x from %x\n"
+0x0012CD6B	RimRunTimeManager::RemoveActorRim	function
+# evidence: removes the list entry whose script copy (+0x10 of the node) is the argument; called by CRimExecute::Stop (0x0012BFCF)
+0x0012CDF2	RimRunTimeManager::RemoveRim	function
+# evidence: removes every list entry of the actor argument; called by the actor removal 0x000B4160
+0x0012CE48	RimRunTimeManager::RimRunTimeManager	function
+# evidence: called by the dynamic initializer 0x00219BF8 with ecx = 0x0030F7B4; clears the nine dwords
+0x0012CE1D	RimRunTimeManager::RemoveActor	function
+# evidence: Rim_Load counters: += 0x28 per copy and += size per pack script
+0x0030F784	g_rimBytes	data
+# evidence: Rim_Load: += numTracks * 0x28
+0x0030F788	g_rimTrackBytes	data
+# evidence: Rim_Load: += numFrames * 8
+0x0030F78C	g_rimFrameBytes	data
+# evidence: Rim_Load: += numCommands * 0x10
+0x0030F790	g_rimCommandBytes	data
+# evidence: Rim_Load: += numParams * 8
+0x0030F794	g_rimParamBytes	data
+# evidence: incremented on every Rim_Load call
+0x0030F798	g_rimLoads	data
+# evidence: incremented per "CRimRunTimeCpy" copy in Rim_Load
+0x0030F79C	g_rimCopies	data
+# evidence: loaded from levels\<level>.rmp_5 ("rimpack", 0x0014F196) or ".rmp_%d" (0x000C43E0) around the level loader and freed after it; searched by Rim_Load by name hash
+0x0030F7A0	g_rimPack	data
+# evidence: SU_LinkList constructed by the dynamic initializer 0x00219C0E (0x001397DC), destroyed by 0x0021B522; nodes "RimLoadData"
+0x0030F7A4	g_rimLoadData	data
+# evidence: object constructed by 0x0012CE48 (initializer 0x00219BF8), destroyed by 0x0012CD24; this of LoadGlobals / AddActorRim / RemoveActorRim
+0x0030F7B4	g_rimRunTime	data

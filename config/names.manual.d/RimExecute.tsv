@@ -1,0 +1,80 @@
+# Names of src/unknown/RimExecute.cpp (the RIM execution core: RIM log, CGameRimExecute overrides, CRimExecuteClass, CRimExecute); class names from RTTI, member names descriptive unless noted.
+address	name	kind
+# evidence: formats a message, RIMTRACEs "(RIM %s, f: %d, gt: %d): %s" with the current script (or "(RIM unknown)"); called by every CGameRimExe* file
+0x0012B5F2	RimLog_0012B5F2	function
+# evidence: vsprintf into a local buffer only (output compiled out); same callers
+0x0012B661	RimLogQuiet_0012B661	function
+# evidence: formats, then sprintf "(RIM %s, frame %d): %s" into a second local buffer (output compiled out)
+0x0012B688	RimLogFrame_0012B688	function
+# evidence: CGameRimExecute vftable (0x00283B3C) slot 2: advances the clock (+= 0x002EECC4), runs CRimExecute::Run on every active script once per frame crossed
+0x0012B6FD	CGameRimExecute::Update	function
+# evidence: CGameRimExecute vftable slot 4: stops/releases the script header's sound (+0x78) through NP3, then calls the base slot 0x0016F10B
+0x0012B799	CGameRimExecute::OnStop	function
+# evidence: command id 0x10 with flag 4: makes the runner call slot 0 (wait)
+0x0012B7E7	RimCmd_IsWait	function
+# evidence: command id 0x20 with flag 4: makes the runner set script flag 8 ("skip the next wait", RIMSKIPNEXTWAIT)
+0x0012B7FA	RimCmd_IsSkipNextWait	function
+# evidence: called by every CGameRimExe* constructor with the class name; stores the CRimExecuteClass vftable (RTTI 0x002A7304)
+0x0012B80D	CRimExecuteClass::CRimExecuteClass	function
+# evidence: handler of an opcode (calls slot 0 "Missing OpCode" when the slot is empty); used by the runner
+0x0012B833	CRimExecuteClass::GetFunction	function
+# evidence: CRimExecuteClass vftable slot 2: frees the handler table through the platform free callback
+0x0012B854	CRimExecuteClass::FreeFunctions	function
+# evidence: CRimExecuteClass vftable slot 1: "RimExecuteAllocFunctions"
+0x0012B876	CRimExecuteClass::AllocFunctions	function
+# evidence: CRimExecuteClass vftable slot 3: m_functions[id] = handler; called by every RegisterFunctions
+0x0012B8B2	CRimExecuteClass::SetFunction	function
+# evidence: CRimExecuteClass vftable slot 0: "Missing OpCode %d in ExecuteClass %s"
+0x0012B8C5	CRimExecuteClass::Trace	function
+# evidence: called by the CRimExecute constructor: clears the 0x21 executor slots, class mask -1, clock state
+0x0012B8DD	CRimExecute::Init	function
+# evidence: SX2Game_CreateRimExecutors registers each executor with it; initialises and fills the executor's handler table
+0x0012B90D	CRimExecute::Register	function
+# evidence: CRimExecute vftable (0x002A7464) slot 3: clears the wait or advances the frame (0x0012C593), then slot 6
+0x0012B93B	CRimExecute::NextFrame	function
+# evidence: runs a handler on a group's child tracks; "RIM ERROR: no/wrong itemhandle for child track"
+0x0012B97B	CRimExecute::ExecuteGroup	function
+# evidence: executes one command: "ERROR! No Execute Class for type %d", "RIMWARNING: missing function in %s, opcode %d", "RIM ERROR: No/wrong itemhandle for"
+0x0012BA19	CRimExecute::Execute	function
+# evidence: CRimExecute vftable slot 0: sets script flag 2 (waiting) unless flag 8 (skip next wait), which it clears
+0x0012BBA4	CRimExecute::Wait	function
+# evidence: integer comparison by operator 0-5 (==, <, >, <=, >=, !=) of an IF result
+0x0012BBC1	Rim_CompareInt	function
+# evidence: float comparison by operator 0-5 of an IF result
+0x0012BC47	Rim_CompareFloat	function
+# evidence: SU_LinkList<CRim*> node allocation (z:/m3/code/SG/..\SU\SU_LinkList.h, line 333)
+0x0012BCCE	SU_LinkList<CRim*>::NewNode	function
+# evidence: SX2Game.cpp calls it on level unload; stops every active script, frees the executors' tables (name keeps SX2Game.h's)
+0x0012BCF9	CRimExecute::Fn_0012BCF9	function
+# evidence: CRimExecute vftable slot 2: runs every active script through slot 1
+0x0012BD47	CRimExecute::Update	function
+# evidence: dispatches an IF comparison by result type (0/1 integer, 2 float)
+0x0012BD6D	Rim_CompareParam	function
+# evidence: IF condition over a group's child tracks; "RIMWARNING: missing execute class %d"
+0x0012BDAD	CRimExecute::ExecuteCondGroup	function
+# evidence: SU_LinkList<CRim*> append by value ("ActiveRims")
+0x0012BEBD	SU_LinkList<CRim*>::AddTailValue	function
+# evidence: SU_LinkList unlink and delete (0x0014AA73), shared by identical-code folding (MoviePlayer.cpp, ...)
+0x0012BEE9	SU_LinkList<CRim*>::Remove	function
+# evidence: stores the CRimExecute vftable (RTTI 0x002A7464), initialises the active list, calls 0x0012B8DD
+0x0012BF1E	CRimExecute::CRimExecute	function
+# evidence: non-virtual destructor (SX2Game.cpp's ~CGameRimExecute jumps to it): 0x0012BCF9, then the list's Clear
+0x0012BF3E	CRimExecute::~CRimExecute	function
+# evidence: adds a script to the "ActiveRims" list unless present; RIM commands RIMSTART (gameRimExeRim) and RpgInterface call it
+0x0012BF73	CRimExecute::Start	function
+# evidence: removes a script from the active list after slot 4 (OnStop); otherwise asks the run-time object (0x0012CDF2)
+0x0012BFAC	CRimExecute::Stop	function
+# evidence: CRimExecute vftable slot 8: whether a script is in the active list
+0x0012BFF3	CRimExecute::IsActive	function
+# evidence: CRimExecute vftable slot 6: loops (slot 5) or stops a script past its last frame; stops scripts with flag 0x10
+0x0012C014	CRimExecute::CheckEnd	function
+# evidence: runs an IF chain (conditions, then / else / end targets in params 3-5) and returns the command after it
+0x0012C07F	CRimExecute::ExecuteIf	function
+# evidence: runs a frame's commands (blocks per group child, IF chains, WAIT, SKIPNEXTWAIT)
+0x0012C272	CRimExecute::ExecuteCommands	function
+# evidence: CRimExecute vftable slot 1 (CGameRimExecute::Run calls it): sets g_currentRim, runs the current frame record, then slot 3
+0x0012C41B	CRimExecute::Run	function
+# evidence: float added to the runner's clock by CGameRimExecute::Update; RIM GLOBAL SetNIM sets it to the frame time (hypothesis: frames per update)
+0x002EECC4	g_rimFrameStep_002EECC4	data
+# evidence: byte flag set by RIM GLOBAL SetNIM; CGameRimExecute::Update then resynchronises the clock to the frame it ran and clears it
+0x0030F778	g_rimResync_0030F778	data

@@ -1,0 +1,11 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/General/MoviePlayer.cpp that PON_REF cannot name (constructors, destructors) and CRT functions
+symbol	address	note
+??0MovieString@@QAE@XZ	0x00117671	SUString::SUString() (SU/SUString.h) seen through MoviePlayer.h's MovieString view: Movie2's constructor calls it out of line on +8
+??0MovieString@@QAE@PBD@Z	0x001176B5	SUString::SUString(const char*) through the MovieString view (locals of StartTextureMovies / Texture_StopMovie)
+??1MovieString@@QAE@XZ	0x00117479	out-of-line ~SUString (SUString.h defines it inline; this file calls the out-of-line copy) through the MovieString view
+??0sgMoviePlayer_CRI@@QAE@XZ	0x0016590F	constructor of the CRI movie player (SG\SG_MoviePlayer.cpp; it calls MoviePlayer::MoviePlayer 0x0003E0F2 at 0x00165923); MoviePlayer_Create news it
+_strcpy	0x001FA1D0	CRT strcpy entry (push edi; mov edi,[esp+8]; jmp into the shared strcat/strcpy copy loop)
+_strstr	0x001FA490	CRT strstr (LIBCMT asm: first-character scan, then compares the rest; returns 0 when not found); GetMovieAudioByName tests it != 0
+?Play@MoviePlayer@@UAEPAVMovie2@@ABVMovieString@@HPAUMovieTextureFrame@@H@Z	0x001FA474	MoviePlayer vftable slot 1 is _purecall (0x002836A4 + 4): pure virtual in the original, declared non-pure in MoviePlayer.h (clang traps an abstract class's deleting destructor)
+?Update@MoviePlayer@@UAEXXZ	0x001FA474	MoviePlayer vftable slot 2 is _purecall (pure virtual, see slot 1)
+?StopAll@MoviePlayer@@UAEXXZ	0x001FA474	MoviePlayer vftable slot 3 is _purecall (pure virtual, see slot 1)

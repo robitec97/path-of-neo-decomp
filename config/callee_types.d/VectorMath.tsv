@@ -1,0 +1,8 @@
+address	ret	args	evidence
+0x001F91A8	double		CRT sqrt: result in ST0
+0x001FA0A4	double		CRT sin: result in ST0
+0x001F9FF4	double		CRT cos: result in ST0
+0x00023F1D	double		acos(clamp(x)) tail of CRT acos: returns its ST0 unrounded; Ghidra says void
+0x00023E46	double		Vec3 normalize: fst keeps the length in ST0 at return; Ghidra says void
+0x00022716	double		Vec2 normalize: fst keeps the length in ST0 at return; Ghidra says void
+0x00017DC0	double		x87 squared distance left in ST0; Ghidra says void

@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/havok/SX2ActorBody.cpp that PON_REF cannot name
+symbol	address	note
+??0SX2RigidBody@@QAE@PBXH@Z	0x0010CE79	SX2RigidBody constructor (another file): hkRigidBody ctor 0x001AEFC0 with the cinfo, fields 0xA0 = type argument, 0xA4/0xA8 = -1, 0xAC/0xB0 = 0, vptr 0x0029FA9C, ret 8
+??1SX2RigidBody@@UAE@XZ	0x0010CEB7	SX2RigidBody destructor (another file): vptr 0x0029FA9C, then jmp ~hkRigidBody 0x001AE800; ~SX2ActorBody tail-calls it
+?GetLoadedObject@SX2ActorBody@@UAEPAXXZ	0x000187A3	SX2ActorBody vftable slot 12 (0x0029EA34 + 0x30): the folded `xor eax, eax; ret`

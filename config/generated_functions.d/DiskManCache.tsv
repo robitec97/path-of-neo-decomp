@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000F2EFB	??1?$CSingleton@VCDiskManCache@@@@UAE@XZ	conv=thiscall ret=void	out-of-line ~CSingleton<CDiskManCache> (vptr = 0x0029C76C, then ~CHeapBase 0x000F024C); called by the scalar deleting destructor 0x000F2F06, inlined into ~CDiskManCache (0x000F383F)

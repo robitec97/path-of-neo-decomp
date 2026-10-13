@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for MoviePlayer.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0003DF73	0x0003DF73-0x0003E04C	MoviePlayer_StartPending: own function (push ebx/esi/edi ... ret at 0x0003E04C) that Ghidra merged into 0x0003E0B3 because 0x0003E0B3 tail-jumps to it (jmp 0x3df73 at 0x0003E0ED)
+0x0003E0B3	0x0003E0B3-0x0003E0F1	MoviePlayer_Frame: ret at 0x0003E0EC and the tail jump to 0x0003DF73 at 0x0003E0ED-0x0003E0F1; next function 0x0003E0F2

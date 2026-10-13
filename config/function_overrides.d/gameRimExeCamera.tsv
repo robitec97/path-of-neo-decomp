@@ -1,0 +1,10 @@
+# Corrections to Ghidra's function boundaries for gameRimExeCamera.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+# Ghidra did not create these functions (still absent from the REA inventory); each is a command handler whose
+# address CGameRimExeCamera::RegisterFunctions (0x0012390F) passes to SetFunction.
+address	ranges	evidence
+0x00123363	0x00123363-0x001233C7	handler of command 0x04 (push 0x123363 / push 4 in 0x0012390F); ret at 0x001233C7, next function 0x001233C8
+0x001233C8	0x001233C8-0x001233FC	handler of command 0x05; ret at 0x001233FC, next function 0x001233FD
+0x00123715	0x00123715-0x0012378A	handler of command 0x11; ret at 0x0012378A, next function 0x0012378B
+0x0012378B	0x0012378B-0x001237C3	handler of command 0x12; ret at 0x001237C3, next function 0x001237C4
+0x001237C4	0x001237C4-0x001237FC	handler of command 0x15; ret at 0x001237FC, next function 0x001237FD
+0x001237FD	0x001237FD-0x0012383F	handler of command 0x16; ret at 0x0012383F, next function 0x00123840

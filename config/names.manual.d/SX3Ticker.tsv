@@ -1,0 +1,15 @@
+address	name	kind
+# evidence: adds GetTickCount() - last to +8 while +0xC == 1 and stores the tick at +4; called first by every CSX3Ticker method (descriptive)
+0x000495C8	CSX3Ticker::update	function
+# evidence: update(), then clears the tracked time +8 (descriptive)
+0x000495E8	CSX3Ticker::reset	function
+# evidence: own RIMTRACE "CSX3Ticker::beginTracking():  Requested double-tracking!"
+0x000495F9	CSX3Ticker::beginTracking	function
+# evidence: own RIMTRACE "CSX3Ticker::endTracking():  Requested double-untracking!"
+0x00049621	CSX3Ticker::endTracking	function
+# evidence: update(), returns the tracked time +8 (descriptive)
+0x00049647	CSX3Ticker::getTrackedTime	function
+# evidence: stores the CSX3Ticker vftable (0x00284AD0), clears +4/+8/+C, update(); called after a 0x10-byte new by 0x000673FA
+0x00049654	CSX3Ticker::CSX3Ticker	function
+# evidence: XAPI body returning *KeTickCount (kernel export 156) in the library region
+0x0017C2D8	GetTickCount	function

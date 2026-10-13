@@ -1,0 +1,7 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/havok/SX2BroadPhaseBorder.cpp that PON_REF / RTTI cannot name
+symbol	address	note
+??_7SX2BroadPhaseBorder@@6BhkReferencedObject@@@	0x0029ED70	SX2BroadPhaseBorder's primary vftable (RTTI, this offset 0); clang names it after the base path (three vftables)
+??_7SX2BroadPhaseBorder@@6BhkWorldDeletionListener@@@	0x0029ED64	SX2BroadPhaseBorder's hkWorldDeletionListener vftable (RTTI, this offset 8)
+??_7SX2BroadPhaseBorder@@6BhkPhantomOverlapListener@@@	0x0029ED58	SX2BroadPhaseBorder's hkPhantomOverlapListener vftable (RTTI, this offset 12)
+??0hkAabbPhantomCinfo@@QAE@XZ	0x001AC0D0	Havok phantom construction info constructor (library; 0x001B32A0 -> 0x001AFAC0 clear the header and an empty properties array with flag 0x80000000, then the AABB is zeroed)
+?collidableRemovedCallback@SX2BroadPhaseBorder@@UAEXABUhkCollidableAddedEvent@@@Z	0x0016F10B	SX2BroadPhaseBorder's hkPhantomOverlapListener slot 1: the folded empty `ret 4`

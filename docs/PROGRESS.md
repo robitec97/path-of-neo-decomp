@@ -6,13 +6,13 @@ Scope: 8436 game functions, 1,471,295 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 2864 |
+| VALIDATED | 2866 |
 | PARTIAL | 2 |
-| RECONSTRUCTED | 14 |
+| RECONSTRUCTED | 13 |
 | NAMED | 1030 |
-| UNKNOWN | 4526 |
+| UNKNOWN | 4525 |
 
-Validated code: 451,350 of 1,471,295 bytes (30.68%).
+Validated code: 457,241 of 1,471,295 bytes (31.08%).
 
 ## Reconstructed files
 
@@ -218,7 +218,7 @@ Validated code: 451,350 of 1,471,295 bytes (30.68%).
 | `0x0005544B` | 38 | VALIDATED | `FollowCamera_SetFlagEF` |
 | `0x00055471` | 6250 | VALIDATED | `CFollowCamera2::Update` |
 
-### `src/AnimEd/FightAI.cpp` — 49/49 validated
+### `src/AnimEd/FightAI.cpp` — 49/50 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -270,20 +270,21 @@ Validated code: 451,350 of 1,471,295 bytes (30.68%).
 | `0x00061435` | 397 | VALIDATED | `FightAI::FightAI` |
 | `0x000615C2` | 355 | VALIDATED | `FightAI::AddMoodLayer` |
 | `0x00061725` | 1502 | VALIDATED | `FightAI::PerformMove` |
+| `0x00061D03` | 1547 | PARTIAL | `FightAI::BlockCombo` |
 | `0x00062925` | 136 | VALIDATED | `FightActorAI::CreateFightAI` |
 
-### `src/AnimEd/FightAI_Geometry.cpp` — 29/31 validated
+### `src/AnimEd/FightAI_Geometry.cpp` — 31/31 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x00056CDB` | 29 | VALIDATED | `Mat4_Assign_00056CDB` |
 | `0x00056CF8` | 31 | VALIDATED | `Vec3_LengthSq_00056CF8` |
-| `0x00056D17` | 128 | PARTIAL | `Vec3_Normalize_00056D17` |
+| `0x00056D17` | 128 | VALIDATED | `Vec3_Normalize_00056D17` |
 | `0x00056D97` | 14 | VALIDATED | `ClampMin3_00056D97` |
 | `0x00056DA5` | 3234 | VALIDATED | `PushBonesOutOfCapsule` |
 | `0x00057A47` | 884 | VALIDATED | `BuildBoneMatrices` |
 | `0x00057DBB` | 348 | VALIDATED | `Quat_Slerp_00057DBB` |
-| `0x00057F17` | 5763 | RECONSTRUCTED | `FUN_00057f17` |
+| `0x00057F17` | 5763 | VALIDATED | `ClothStep` |
 | `0x0005959A` | 53 | VALIDATED | `Vec3_LengthXZ_0005959A` |
 | `0x000595CF` | 66 | VALIDATED | `Vec3_DistanceXZ_000595CF` |
 | `0x00059611` | 51 | VALIDATED | `Vec3_IsZero_00059611` |

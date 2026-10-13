@@ -210,7 +210,9 @@ struct FightActorAI {           // actor+0x178
     s32 m_5E8;                  // 0x5E8: 0x2A: evades go in direction 1 (PerformMove)
     u8 m_5EC[0x660 - 0x5EC];
     FightActorAI* m_660;        // 0x660: AI of the actor it targets (gameRimExeAI.h)
-    u8 m_664[0x674 - 0x664];
+    u8 m_664[0x668 - 0x664];
+    FightActorAI* m_668;        // 0x668: compared with the AI fighting it (BlockCombo)
+    u8 m_66C[0x674 - 0x66C];
     s32 m_674;
     u8 m_678[0x680 - 0x678];
     FightActorAI* master;       // 0x680 (gameRimExeAI.h)
@@ -397,6 +399,7 @@ public:
     bool RunStrategy();                             // 0x00060A3C: one event of the strategy per step (m_4B1)
     bool MayAttack();                               // 0x000610A6: path to the opponent clear, no other attacker busy
     void PerformMove(s32 move, s32 unused);         // 0x00061725: "Actor %d successfully performs ..."
+    bool BlockCombo();                              // 0x00061D03: "block combo chain %d executed ..."
 
     FightActorAI* m_owner;      // 0x000
     FightMood* m_baseMood;      // 0x004: entry of the mood table

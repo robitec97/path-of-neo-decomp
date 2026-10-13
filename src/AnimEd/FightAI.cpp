@@ -2636,7 +2636,7 @@ PON_FUNC(0x00061725) void FightAI::PerformMove(s32 move, s32 unused) {
         m_owner->actor->m_flagsA0 &= ~0x400u;
         m_owner->m_flags5E0 &= ~0x400u;
         if (m_39C->actor->fightCom != NULL && (m_444 == 1 || m_444 == 2))
-            m_43C = (f32)(rand() % 2000) + m_43C - 1000.0f;
+            m_43C = (f32)(rand() % 2000) + m_43C + 1000.0f;
         break;
     case 4:
         if (dist > m_3B4[4])
@@ -2709,4 +2709,148 @@ PON_FUNC(0x00061725) void FightAI::PerformMove(s32 move, s32 unused) {
     }
     }
     g_fightAI_2F3AB8 = 0;
+}
+
+// Block combos (m_488 counts the chain): a hit while the actor's +0xB4 flag
+// 0x100 is set may end the chain (mood +0x84 plus damage adaptation, against
+// the player with AI flag 0x100 scaled by mood +0x6E / 100: actor event 0x28);
+// the chain is reset while the opponent's FightAI can act or its +0x260 timer
+// reached 85. While it runs (and the opponent's action changed) it is
+// continued with a counter strike (event 0x29, "block combo chain %d executed")
+// or broken off by an evade (mood +0x8A: events 0xC / 0xD); at the mood's
+// length +0x71 the AI decides a move of sequence 2. Otherwise one of the
+// reactions (ReactToStrike when this AI is the opponent's partner,
+// TryDodge_0005CBBF, ReactToGrapple_0005CD29) is performed at once. The
+// opponent's action is read before its pointers are tested for NULL (the
+// first page faults on the Xbox), so the fallback id 1 cannot be reached:
+// dead=0x61F99-0x61F9B.
+// PON_TEST: conv=thiscall ret=bool seeds=4096 use=owner,react,others dead=0x61F99-0x61F9B
+// PON_TEST: poke=0x4D0000B4:{0|0|0x100|0x101} poke=0x4D0000B0:{0|0|1} poke=0x4D0000BC:{0|0|0x200}
+// PON_TEST: poke=0x4F000588:{0|0|1|2|5|-1|-1} poke=0x4F000180:{0x00000000|0x00000300|0x00000600|0x00000100}
+// PON_TEST: poke=0x4F000194:{0|0x0A|0x64} poke=0x4F000198:{0|0x000A0000|0x00640000} poke=0x4F00057C:{0|0x41200000}
+// PON_TEST: poke=0x4E800864:{0x4C800100|0x4C800100|0x4F000100} poke=0x4E800260:{0|0x3F800000|0x42AA0000|0x42C80000}
+// PON_TEST: poke=0x4E8001F4:{0|1} poke=0x4E8006D4:0x4C900000 poke=0x4C900034:0x4CA00000 poke=0x4CA00000:{0x00070000|0x00010000}
+// PON_TEST: poke=0x4E0001C8:{0|7} poke=0x4F0004A0:{0x4D000000|0x4D000000|0} poke=0x4E0005D4:{0|0|0x800000|0x400|0x800|0x4000}
+// PON_TEST: poke=0x4E8005D4:{0|0|0x800000|0x100} poke=0x4F0004AC:{0|0|4} poke=0x4E000270:{0|0x3F800000}
+// PON_TEST: poke=0x4E800668:{0|0x4E000000} poke=0x4E000684:{0|0x4E800000} stub=0x0005D00E:{0|1} stub=0x0005CBBF:{0|1}
+// PON_TEST: stub=0x0005CD29:{0|0|1} stub=0x00060325:{0|1}
+PON_FUNC(0x00061D03) bool FightAI::BlockCombo() {
+    u32 aiFlags = m_owner->m_flags5D4;
+    if (m_owner->actor->m_0B0[1] & 0x100) {
+        f32 scale = 1.0f;
+        if (m_39C->actor->IsPlayer_000AF083() && (m_39C->m_flags5D4 & 0x100))
+            scale = (f32)m_mood.m_6E * 0.01f;
+        f32 chance = ((f32)m_mood.m_84 + m_damageAdapt[8]) * scale;
+        s32 r = rand() % 100;
+        if (chance >= (f32)r) {
+            m_488 = 0;
+            m_438 = -1;
+            m_3B0 = 0;
+            m_3B2 = 0;
+            m_4B1 = 0;
+            Actor_Event_00086C6A(m_owner->actor, 0x28, 0);
+            return true;
+        }
+        m_owner->actor->m_0B0[1] &= ~0x100;
+    }
+    if (m_488 != 0) {
+        FightAI* other = m_39C->fightAI;
+        FightActorAI* oai = other->m_owner;
+        bool reset;
+        if (oai->m_260 == 0.0f || oai->m_264 == 0.0f || oai->m_268 == 0.0f || oai->m_26C == 0.0f ||
+            (g_debugSettings->m_314 != 4 && oai->m_270 == 0.0f) ||
+            (oai->animState != NULL && oai->animState->m_60 != 0) ||
+            (!oai->actor->IsPlayer_000AF083() && g_fightAI_2CFA54 >= other->m_490) ||
+            (!other->m_owner->actor->IsPlayer_000AF083() && other->m_3B0 == 1))
+            reset = m_39C->m_260 >= 85.0f;
+        else
+            reset = true;
+        if (reset) {
+            m_488 = 0;
+            m_484 = 0;
+        }
+        if (m_39C->m_1F4 == 0)
+            m_484 = 0;
+    }
+    s32 chain = m_488;
+    if (chain > 0) {
+        FightActorAI* ai = m_owner;
+        bool evading = (ai->actor->m_0B0[3] & 0x200) != 0;
+        if (!(aiFlags & 0x400) && (g_debugSettings->m_314 == 4 || !(aiFlags & 0x4800)) && chain < m_mood.m_71 &&
+            m_3A0 != NULL && m_3A0->ai == ai) {
+            FightActorAI* opponent = m_39C;
+            if (ai->m_1C8 == opponent->animState->action->id)
+                return true;
+            m_484 = (opponent->animState != NULL && opponent->animState->action != NULL)
+                        ? opponent->animState->action->id
+                        : 1;
+            FightActor* a = ai->actor;
+            if (!(a->m_0B0[0] > 0) && !(a->m_0B0[1] > 0)) {
+                if (opponent->m_260 != 0.0f || (opponent->m_flags5D4 & 0x800000) || !(ai->m_flags5D4 & 0x800000))
+                    return true;
+                ai->m_flags5E0 |= 0x10000;
+                m_owner->actor->m_flagsA0 |= 0x10000;
+            } else if (m_488 > 1 && g_debugSettings->m_314 != 4 && !(ai->m_flags5D4 & 0x800) && m_mood.m_8A > 0) {
+                s32 r = rand() % 100;
+                if (r <= m_mood.m_8A) {
+                    m_438 = -1;
+                    m_3B0 = 0;
+                    m_3B2 = 0;
+                    m_488 = 0;
+                    m_4B1 = 0;
+                    m_owner->actor->m_0B0[2] = 0;
+                    m_owner->actor->m_0B0[3] = 0;
+                    Actor_Event_00086C6A(m_owner->actor, r % 2 == 0 ? 0xC : 0xD, 0);
+                    m_fightMessages |= 0x10;
+                    return true;
+                }
+            }
+            Actor_Event_00086C6A(m_owner->actor, 0x29, 0);
+            m_488++;
+            RimTrace("block combo chain %d executed by EntityID %d (last %d) g:%d\n", m_488, m_owner->actor->id, m_454,
+                     g_gamePointers->m_004);
+            m_454 = m_488;
+            return true;
+        }
+        if (evading)
+            return true;
+        if (chain >= m_mood.m_71) {
+            m_488 = -1;
+            DecideMove(2);
+            m_438 = -1;
+            if (m_mood.m_71 == 6)
+                m_488 = 0;
+        } else {
+            m_488 = 0;
+        }
+        ClearPending(false);
+        return true;
+    }
+    if (chain == -1) {
+        FightAI* other = m_39C->fightAI;
+        FightActorAI* oai = other->m_owner;
+        if (oai->m_260 != 0.0f && oai->m_264 != 0.0f && oai->m_268 != 0.0f && oai->m_26C != 0.0f &&
+            (g_debugSettings->m_314 == 4 || oai->m_270 != 0.0f) &&
+            (oai->animState == NULL || oai->animState->m_60 == 0) &&
+            (oai->actor->IsPlayer_000AF083() || !(g_fightAI_2CFA54 >= other->m_490)) &&
+            (other->m_owner->actor->IsPlayer_000AF083() || other->m_3B0 != 1))
+            m_488 = 0;
+    }
+    if (!(m_3AC & 4) && m_owner->m_270 == 0.0f)
+        m_3AC |= 4;
+    bool ok = !(g_debugSettings->m_314 != 4 && (aiFlags & 0x4800));
+    if ((aiFlags & 0x400) || !ok || (m_3AC & 4))
+        return false;
+    FightActorAI* opponent = m_39C;
+    FightActorAI* ai = m_owner;
+    if (!((opponent->m_668 == ai || (ai->slave != NULL && ai->slave == opponent)) && m_488 == 0 &&
+          ReactToStrike_0005D00E()) &&
+        !TryDodge_0005CBBF() && !ReactToGrapple_0005CD29())
+        return false;
+    m_3B2 = 1;
+    m_3B0 = 0;
+    m_48C = 0.0f;
+    PerformMove(m_438, 0);
+    m_3B2 = 0;
+    return true;
 }

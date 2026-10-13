@@ -837,6 +837,7 @@ address	name	source
 0x00056DA5	PushBonesOutOfCapsule	recon
 0x00057A47	BuildBoneMatrices	recon
 0x00057DBB	Quat_Slerp_00057DBB	recon
+0x00057F17	ClothStep	recon
 0x0005959A	Vec3_LengthXZ_0005959A	recon
 0x000595CF	Vec3_DistanceXZ_000595CF	recon
 0x00059611	Vec3_IsZero_00059611	recon
@@ -908,6 +909,7 @@ address	name	source
 0x00061435	FightAI::FightAI	recon
 0x000615C2	FightAI::AddMoodLayer	recon
 0x00061725	FightAI::PerformMove	recon
+0x00061D03	FightAI::BlockCombo	recon
 0x00062925	FightActorAI::CreateFightAI	recon
 0x000629AD	FlyFaction::SetFlags	manual
 0x000629C6	FlightFight_AnyLilSmithLinked	manual

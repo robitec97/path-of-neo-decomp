@@ -242,7 +242,7 @@ PON_FUNC(0x00056D97) void ClampMin3_00056D97(s32* value) {
 // PON_FIXTURE cloth: poke=0x4E000000:2 poke=0x4E000004:0x4E200000 poke=0x4E000008:{1|1|0} poke=0x4E00000C:0x4E300000
 // PON_FIXTURE cloth: poke=0x4E000010:{3|2|0} poke=0x4E000014:0x4E100000 poke=0x4E000018:{1|0} poke=0x4E00001C:0x4E700000
 // PON_FIXTURE cloth: poke=0x4E000060:{0x3D4CCCCD|0x3E4CCCCD} poke=0x4E000064:0x3F800000 poke=0x4E000068:{0x3E99999A|0x3F000000|0x3DCCCCCD}
-// PON_FIXTURE cloth: poke=0x4E00006C:{0x3F000000|0x3F19999A} poke=0x4E000070:{1|2} poke=0x4E000074:0 poke=0x4E000078:{0xBF800000|0xC0000000} poke=0x4E00007C:0
+// PON_FIXTURE cloth: poke=0x4E00006C:{0x3F000000|0x3F19999A|0x3DCCCCCD} poke=0x4E000070:{1|2} poke=0x4E000074:0 poke=0x4E000078:{0xBF800000|0xC0000000} poke=0x4E00007C:0
 // PON_FIXTURE cloth: poke=0x4E700000:2
 // PON_FIXTURE cloth: poke=0x4E000080:1 poke=0x4E000084:0x4E200018 poke=0x4E000088:0 poke=0x4E000090:{1|0} poke=0x4E000094:0x4E100050
 // PON_FIXTURE cloth: poke=0x4E000098:0
@@ -290,7 +290,7 @@ PON_FUNC(0x00056D97) void ClampMin3_00056D97(s32* value) {
 // PON_FIXTURE cloth: poke=0x40000178:0 poke=0x4000017C:0x3F800000 poke=0x40000180:0
 // PON_FIXTURE cloth: poke=0x40300100:{0|0|1|2} poke=0x002F3A04:{0|0x7F|0x7F|0x3} poke=0x002F3A00:{0x3D4CCCCD|0x3E000000}
 // PON_FIXTURE cloth: poke=0x002F39FC:{1|2} poke=0x002F39F0:{0|0x3F800000} poke=0x002F39F4:{0xBF800000|0xC0000000} poke=0x002F39F8:0
-// PON_FIXTURE cloth: poke=0x002F39EC:{0x3E99999A|0x3F000000|0x3DCCCCCD} poke=0x002F39E8:{0x3F000000|0x3F4CCCCD}
+// PON_FIXTURE cloth: poke=0x002F39EC:{0x3E99999A|0x3F000000|0x3DCCCCCD} poke=0x002F39E8:{0x3F000000|0x3F4CCCCD|0x3DCCCCCD}
 // PON_FIXTURE cloth: poke=0x0030F890:{0|0x4D300000|0x4D300000} poke=0x002F39D0:{0|0x3F800000} poke=0x002F39D4:0 poke=0x002F39D8:{0|0xBF000000}
 // PON_FIXTURE cloth: poke=0x002EEC54:0x4D000000 poke=0x4D000120:{7|7|1} poke=0x4D000124:{0|1}
 // PON_TEST: args=ptr,ptr,{0x40200100|0x40200100|0},ptr,{0x3F800000|0x3F000000|0x40800000|0x40400000},ptr,ptr,int,{0x4E400000},ptr,ptr,ptr
@@ -824,7 +824,7 @@ PON_FUNC(0x00056DA5) void PushBonesOutOfCapsule(const Vec3* start, Vec3* end, f3
                 near.z = cz;
                 hit = true;
                 tmin = t - h;
-                tmax = (f32)((x87)h + t);
+                tmax = h + t;
                 if (dz * tmin + lo.z > len)
                     goto response;
             } else if (cz > 0.0f) {

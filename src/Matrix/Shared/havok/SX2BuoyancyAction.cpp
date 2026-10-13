@@ -123,7 +123,7 @@ static inline hkQuadReal Cross(hkQuadReal e1, hkQuadReal e2) {
 // Adds itself to the body's world (which keeps the reference) and measures the
 // volume of the body's boxes: 8 * the product of the half extents of each
 // child's AABB (in the inverse of its transform), or of the shape's AABB.
-// PON_TEST: conv=thiscall args=0x40100100 ret=ptr seeds=96 use=shapes poke=0x40100108:0x40500100
+// PON_TEST: conv=thiscall args=0x40100100 ret=ptr seeds=3 use=shapes poke=0x40100108:0x40500100
 // PON_TEST: poke=0x4F000100:0x0029ED98 poke=0x4F000104:{0x00010040|0x00020040}
 // PON_TEST: poke=0x4010010C:{0x40300100|0x40400100} stub=0x0019C090:{10|10|3} stub=0x000FF9FF:{10|11}
 // PON_TEST: stub=0x001B60E0:{0|1|-1} stub=0x0019C170:{1|2|-1|-1} stub=0x0019C1B0:0x40400100

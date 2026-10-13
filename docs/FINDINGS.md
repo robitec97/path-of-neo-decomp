@@ -375,6 +375,20 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   "never returns" callee). [overview](findings/NP3ThreadDiskMan.md),
   [back](findings/DiskManBack.md), [cache](findings/DiskManCache.md),
   [front](findings/DiskManFront.md)
+- **Matrix\Shared\havok: SX2 physics wrappers** (`0x000FA10A`–`0x000FF0B4`,
+  144 functions, `src/Matrix/Shared/havok/`; only SX2BaseSystem.cpp and
+  SX2CharacterController.cpp are known paths): SX2ActorBody, anti-gravity
+  action/region, the base system (Havok console/stream classes emitted
+  inline), the broadphase border, buoyancy (a polyhedral volume integral) and
+  the character controller (phantom, collectors, `Move`). Each Havok-using
+  file starts its `.rdata` with its own FLT_EPSILON / FLT_MAX / pi, which with
+  the unwind-stub order gives exact file bounds. 143 VALIDATED;
+  `SX2CharacterController::Move` (`0x000FE9E3`) PARTIAL at 94% (one block
+  needs a value the stubbed `Step` writes). Original bugs: the buoyancy cap
+  walk never closes for planes through box corners; SX2AnimatedCollector
+  frees 8 of its 0x60 bytes. [base](findings/SX2BaseSystem.md),
+  [actor body](findings/SX2ActorBody.md), [buoyancy](findings/SX2BuoyancyAction.md),
+  [controller](findings/SX2CharacterController.md)
 - **WAD loader + HUD/UI overlays** (`0x000F5A23`–`0x000F9BBB`, 5 + 195 + 4
   functions, `src/unknown/{WadFile,Overlays}.cpp`; names hypotheses): zlib
   1.1.4 alloc/inflate, `InitWadFile`, block loading; every Louie overlay class

@@ -1641,7 +1641,7 @@ address	name
 0x000FB8A5	SX2BuoyancyAction::computeProjectionIntegrals
 0x000FBB10	SX2BuoyancyAction::computeFaceIntegrals
 0x000FBC68	SX2BuoyancyAction::addFace
-0x000FBDE1	sub_000FBDE1
+0x000FBDE1	SX2BuoyancyAction_ListenerDeletingDtor
 0x000FBE16	SX2BuoyancyAction::computeSubmergedVolume
 0x000FC350	SX2BuoyancyAction::applyBuoyancyToBox
 0x000FC535	SX2BuoyancyAction::applyBuoyancy

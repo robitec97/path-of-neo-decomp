@@ -6,17 +6,17 @@ Scope: 8436 game functions, 1,471,295 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 2866 |
-| PARTIAL | 2 |
-| RECONSTRUCTED | 13 |
+| VALIDATED | 2880 |
+| PARTIAL | 1 |
+| RECONSTRUCTED | 0 |
 | NAMED | 1030 |
 | UNKNOWN | 4525 |
 
-Validated code: 457,241 of 1,471,295 bytes (31.08%).
+Validated code: 462,769 of 1,471,295 bytes (31.45%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 101/104 validated
+### `(compiler-generated)` — 104/104 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -92,9 +92,9 @@ Validated code: 457,241 of 1,471,295 bytes (31.08%).
 | `0x000FAFBB` | 7 | VALIDATED | `hkWorldDeletionListener::~hkWorldDeletionListener` |
 | `0x000FAFC2` | 29 | VALIDATED | `hkWorldDeletionListener::`scalar_deleting_destructor'` |
 | `0x000FB6BA` | 40 | VALIDATED | `SX2BroadPhaseBorder::`scalar_deleting_destructor'` |
-| `0x000FB6FA` | 17 | RECONSTRUCTED | `FUN_000fb6fa` |
-| `0x000FB70B` | 17 | RECONSTRUCTED | `FUN_000fb70b` |
-| `0x000FBDE9` | 40 | RECONSTRUCTED | `FUN_000fbde9` |
+| `0x000FB6FA` | 17 | VALIDATED | `hkRigidBody::setLinearVelocity` |
+| `0x000FB70B` | 17 | VALIDATED | `hkRigidBody::setAngularVelocity` |
+| `0x000FBDE9` | 40 | VALIDATED | `SX2BuoyancyAction::`scalar_deleting_destructor'` |
 | `0x000FC6A1` | 7 | VALIDATED | `hkCdPointCollector::~hkCdPointCollector` |
 | `0x000FCA44` | 38 | VALIDATED | `hkCdPointCollector::`scalar_deleting_destructor'` |
 | `0x000FCB0C` | 37 | VALIDATED | `SX2AnimatedCollector::`scalar_deleting_destructor'` |
@@ -218,7 +218,7 @@ Validated code: 457,241 of 1,471,295 bytes (31.08%).
 | `0x0005544B` | 38 | VALIDATED | `FollowCamera_SetFlagEF` |
 | `0x00055471` | 6250 | VALIDATED | `CFollowCamera2::Update` |
 
-### `src/AnimEd/FightAI.cpp` — 49/50 validated
+### `src/AnimEd/FightAI.cpp` — 50/50 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -270,7 +270,7 @@ Validated code: 457,241 of 1,471,295 bytes (31.08%).
 | `0x00061435` | 397 | VALIDATED | `FightAI::FightAI` |
 | `0x000615C2` | 355 | VALIDATED | `FightAI::AddMoodLayer` |
 | `0x00061725` | 1502 | VALIDATED | `FightAI::PerformMove` |
-| `0x00061D03` | 1547 | PARTIAL | `FightAI::BlockCombo` |
+| `0x00061D03` | 1547 | VALIDATED | `FightAI::BlockCombo` |
 | `0x00062925` | 136 | VALIDATED | `FightActorAI::CreateFightAI` |
 
 ### `src/AnimEd/FightAI_Geometry.cpp` — 31/31 validated
@@ -741,20 +741,20 @@ Validated code: 457,241 of 1,471,295 bytes (31.08%).
 | `0x000FB6B2` | 8 | VALIDATED | `SX2BroadPhaseBorder_ListenerDeletingDtor` |
 | `0x000FB6E2` | 24 | VALIDATED | `SX2BroadPhaseBorder::~SX2BroadPhaseBorder` |
 
-### `src/Matrix/Shared/havok/SX2BuoyancyAction.cpp` — 0/10 validated
+### `src/Matrix/Shared/havok/SX2BuoyancyAction.cpp` — 10/10 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x000FB71C` | 393 | RECONSTRUCTED | `SX2BuoyancyAction::SX2BuoyancyAction` |
-| `0x000FB8A5` | 619 | RECONSTRUCTED | `SX2BuoyancyAction::computeProjectionIntegrals` |
-| `0x000FBB10` | 344 | RECONSTRUCTED | `SX2BuoyancyAction::computeFaceIntegrals` |
-| `0x000FBC68` | 377 | RECONSTRUCTED | `SX2BuoyancyAction::addFace` |
-| `0x000FBDE1` | 8 | RECONSTRUCTED | `sub_000FBDE1` |
-| `0x000FBE11` | 5 | RECONSTRUCTED | `thunk_FUN_001aba50` |
-| `0x000FBE16` | 1338 | RECONSTRUCTED | `SX2BuoyancyAction::computeSubmergedVolume` |
-| `0x000FC350` | 485 | RECONSTRUCTED | `SX2BuoyancyAction::applyBuoyancyToBox` |
-| `0x000FC535` | 326 | RECONSTRUCTED | `SX2BuoyancyAction::applyBuoyancy` |
-| `0x000FC67B` | 12 | RECONSTRUCTED | `SX2BuoyancyAction::applyAction` |
+| `0x000FB71C` | 393 | VALIDATED | `SX2BuoyancyAction::SX2BuoyancyAction` |
+| `0x000FB8A5` | 619 | VALIDATED | `SX2BuoyancyAction::computeProjectionIntegrals` |
+| `0x000FBB10` | 344 | VALIDATED | `SX2BuoyancyAction::computeFaceIntegrals` |
+| `0x000FBC68` | 377 | VALIDATED | `SX2BuoyancyAction::addFace` |
+| `0x000FBDE1` | 8 | VALIDATED | `SX2BuoyancyAction_ListenerDeletingDtor` |
+| `0x000FBE11` | 5 | VALIDATED | `SX2BuoyancyAction::~SX2BuoyancyAction` |
+| `0x000FBE16` | 1338 | VALIDATED | `SX2BuoyancyAction::computeSubmergedVolume` |
+| `0x000FC350` | 485 | VALIDATED | `SX2BuoyancyAction::applyBuoyancyToBox` |
+| `0x000FC535` | 326 | VALIDATED | `SX2BuoyancyAction::applyBuoyancy` |
+| `0x000FC67B` | 12 | VALIDATED | `SX2BuoyancyAction::applyAction` |
 
 ### `src/Matrix/Shared/havok/SX2CharacterController.cpp` — 40/41 validated
 

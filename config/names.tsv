@@ -1823,10 +1823,15 @@ address	name	source
 0x000FB6B2	SX2BroadPhaseBorder_ListenerDeletingDtor	recon
 0x000FB6BA	SX2BroadPhaseBorder::`scalar_deleting_destructor'	recon
 0x000FB6E2	SX2BroadPhaseBorder::~SX2BroadPhaseBorder	manual
+0x000FB6FA	hkRigidBody::setLinearVelocity	recon
+0x000FB70B	hkRigidBody::setAngularVelocity	recon
 0x000FB71C	SX2BuoyancyAction::SX2BuoyancyAction	manual
 0x000FB8A5	SX2BuoyancyAction::computeProjectionIntegrals	manual
 0x000FBB10	SX2BuoyancyAction::computeFaceIntegrals	manual
 0x000FBC68	SX2BuoyancyAction::addFace	manual
+0x000FBDE1	SX2BuoyancyAction_ListenerDeletingDtor	recon
+0x000FBDE9	SX2BuoyancyAction::`scalar_deleting_destructor'	recon
+0x000FBE11	SX2BuoyancyAction::~SX2BuoyancyAction	recon
 0x000FBE16	SX2BuoyancyAction::computeSubmergedVolume	manual
 0x000FC350	SX2BuoyancyAction::applyBuoyancyToBox	manual
 0x000FC535	SX2BuoyancyAction::applyBuoyancy	manual

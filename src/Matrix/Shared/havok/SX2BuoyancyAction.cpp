@@ -123,9 +123,9 @@ static inline hkQuadReal Cross(hkQuadReal e1, hkQuadReal e2) {
 // Adds itself to the body's world (which keeps the reference) and measures the
 // volume of the body's boxes: 8 * the product of the half extents of each
 // child's AABB (in the inverse of its transform), or of the shape's AABB.
-// PON_TEST: conv=thiscall args=0x40100100 ret=ptr seeds=3 use=shapes poke=0x40100108:0x40500100
+// PON_TEST: conv=thiscall args=0x40100100 ret=ptr seeds=96 use=shapes poke=0x40100108:0x40500100
 // PON_TEST: poke=0x4F000100:0x0029ED98 poke=0x4F000104:{0x00010040|0x00020040}
-// PON_TEST: poke=0x4010010C:{0x40300100|0x40400100} stub=0x0019C090:{10|10|3} stub=0x000FF9FF:{10|11}
+// PON_TEST: poke=0x4010010C:{0x40300100|0x40400100} stub=0x0019C090:{10|10|3} stub=0x000FF9FF:{11|3}
 // PON_TEST: stub=0x001B60E0:{0|1|-1} stub=0x0019C170:{1|2|-1|-1} stub=0x0019C1B0:0x40400100
 // PON_TEST: out=0x0019C0E0:2@16:{0x3F800000|0x40400000} out=0x0019C0E0:2@20:{0x3F000000|0x41200001}
 // PON_TEST: out=0x0019C0E0:2@24:{0x3E99999A|0x40000000} out=0x00199C10:2@16:{0x3F800000|0x3DCCCCCD}
@@ -301,8 +301,15 @@ PON_FUNC(0x000FBE11) SX2BuoyancyAction::~SX2BuoyancyAction() {}
 // is entirely above, (0, 0, 0, fullVolume) when entirely below. The faces are
 // clipped by walking the half-edges; the cut itself is closed by a walk along
 // the crossing edges.
-// PON_FIXTURE box: poke=0x40100100:0x3DCCCCCD poke=0x40100104:{0x3F800000|0x3F6C835E|0|0xBF800000|0x3F13CD3A}
-// PON_FIXTURE box: poke=0x40100108:{0|0x3EC3EF15|0x3F800000|0x3E000000} poke=0x4010010C:{0|0x3F000000|0xBF000000|0x40000000|0xC0000000|0x3E99999A}
+// Planes: 0x40100100 cuts through the middle, 0x40100200 = (1, 2, 2, -3) passes
+// through three corners (zero distances; its cap walk never closes and stops
+// at 32 vertices), 0x40100300 a general cut, 0x40100400 varies (above / below
+// / a diagonal cut). Corners: the unit cube in the table's order, w = 1.
+// PON_FIXTURE box: poke=0x40100100:0x3DCCCCCD poke=0x40100104:0x3F800000 poke=0x40100108:0 poke=0x4010010C:0
+// PON_FIXTURE box: poke=0x40100200:0x3F800000 poke=0x40100204:0x40000000 poke=0x40100208:0x40000000 poke=0x4010020C:0xC0400000
+// PON_FIXTURE box: poke=0x40100300:0x3E99999A poke=0x40100304:0x3F666666 poke=0x40100308:0x3E4CCCCD poke=0x4010030C:0x3F000000
+// PON_FIXTURE box: poke=0x40100400:{0|0x3F13CD3A} poke=0x40100404:{0x3F800000|0x3F13CD3A}
+// PON_FIXTURE box: poke=0x40100408:{0|0x3F13CD3A} poke=0x4010040C:{0x40000000|0xC0000000|0x3E99999A}
 // PON_FIXTURE box: poke=0x40200100:0xBF800000 poke=0x40200104:0x3F800000 poke=0x40200108:0xBF800000 poke=0x4020010C:0x3F800000
 // PON_FIXTURE box: poke=0x40200110:0xBF800000 poke=0x40200114:0x3F800000 poke=0x40200118:0x3F800000 poke=0x4020011C:0x3F800000
 // PON_FIXTURE box: poke=0x40200120:0x3F800000 poke=0x40200124:0x3F800000 poke=0x40200128:0x3F800000 poke=0x4020012C:0x3F800000
@@ -311,9 +318,11 @@ PON_FUNC(0x000FBE11) SX2BuoyancyAction::~SX2BuoyancyAction() {}
 // PON_FIXTURE box: poke=0x40200150:0xBF800000 poke=0x40200154:0xBF800000 poke=0x40200158:0xBF800000 poke=0x4020015C:0x3F800000
 // PON_FIXTURE box: poke=0x40200160:0x3F800000 poke=0x40200164:0xBF800000 poke=0x40200168:0xBF800000 poke=0x4020016C:0x3F800000
 // PON_FIXTURE box: poke=0x40200170:0x3F800000 poke=0x40200174:0xBF800000 poke=0x40200178:0x3F800000 poke=0x4020017C:0x3F800000
-// PON_TEST: conv=thiscall args=0x40000100,0x40100100,0x40200100,{0x41000000|0x3F800000} ret=void seeds=128
-// PON_TEST: use=box execute=0x000FBC68 execute=0x000FBB10 execute=0x000FB8A5
-// PON_TEST: poke=0x0030BC30:{0|5}
+// The sqrt call's extra compared words are register saves (the CRT body is not
+// known to the harness), hence the argmasks.
+// PON_TEST: conv=thiscall args=0x40000100,{0x40100100|0x40100200|0x40100300|0x40100400|0x40100400},0x40200100,{0x41000000|0x3F800000}
+// PON_TEST: ret=void seeds=128 use=box execute=0x000FBC68 execute=0x000FBB10 execute=0x000FB8A5
+// PON_TEST: poke=0x0030BC30:{0|5} argmask=0x001F91A8:2:0 argmask=0x001F91A8:3:0 argmask=0x001F91A8:4:0
 PON_FUNC(0x000FBE16) void SX2BuoyancyAction::computeSubmergedVolume(hkVector4* out, const hkVector4* plane,
                                                                  const hkVector4* corners, f32 fullVolume) {
     hkVector4 result;
@@ -494,7 +503,7 @@ PON_FUNC(0x000FC350) void SX2BuoyancyAction::applyBuoyancyToBox(const hkVector4*
 // transforms) or for its one shape; then the velocities are damped by 0.992.
 // PON_TEST: conv=thiscall args=0x40000100 ret=void seeds=96 use=motion use=shapes poke=0x4F00011C:0x40100100
 // PON_TEST: poke=0x4010010C:{0x40300100|0x40400100} poke=0x40100114:0x40500100
-// PON_TEST: stub=0x0019C090:{10|10|3} stub=0x000FF9FF:{10|11} stub=0x001B60E0:{0|1|-1} stub=0x0019C170:{1|2|-1|-1}
+// PON_TEST: stub=0x0019C090:{10|10|3} stub=0x000FF9FF:{11|3} stub=0x001B60E0:{0|1|-1} stub=0x0019C170:{1|2|-1|-1}
 // PON_TEST: stub=0x0019C1B0:{0x40400100|0x40800100}
 // PON_TEST: poke=0x40200140:{0x3F800000|0xC1200000} poke=0x40200144:{0x3F000001|0} poke=0x40200148:{0xBDCCCCCD|0x7F800000} poke=0x4020014C:0
 // PON_TEST: poke=0x40200150:{0x40490FDB|0} poke=0x40200154:{0x3F800000|0x80000000} poke=0x40200158:{0xC2C80001|0x3A83126F} poke=0x4020015C:0x3F800000

@@ -1,0 +1,23 @@
+address	name	kind
+# evidence: `invMass == 0 ? 0 : 1 / invMass` of the motion's +0x2C, returned in ST0 (descriptive)
+0x000FA33E	hkMotion::getMass	function
+# evidence: tail call of 0x000FA33E on the entity's motion (+0x3C) (descriptive)
+0x000FA368	hkRigidBody::getMass	function
+# evidence: hkEntity isActive (0x001A61F0) false and simulation island (+0x44) set -> activate (0x001A6210) (descriptive)
+0x000FA370	hkRigidBody::activateIfInIsland	function
+# evidence: deallocateChunk(p, size at +4, 0x24): SX2AntiGravityAction's memory class; only exception handlers call it
+0x000FA393	SX2AntiGravityAction_OperatorDelete	function
+# evidence: SX2AntiGravityAction vftable slot 5 (hkAction::applyAction): mass * -1 * world gravity (+0xE0) as a force on the body's motion
+0x000FA3AD	SX2AntiGravityAction::applyAction	function
+# evidence: linear search of the {key, value} array at +0x30 (hkWorldObject properties); value or 0 through the hidden result pointer
+0x000FA412	hkWorldObject::getProperty	function
+# evidence: same search, hkBool result
+0x000FA44A	hkWorldObject::hasProperty	function
+# evidence: decrements property 0xE280 or removes the action whose user data is 0xE280 from the world; called by SX2AntiGravityRegion when a body leaves
+0x000FA47B	SX2AntiGravityAction::RemoveFromBody	function
+# evidence: hkUnaryAction constructor (0x001ABAD0), vftables 0x0029EAA8 / 0x0029EA94 (RTTI SX2AntiGravityAction), user data 0xE280
+0x000FA4F8	SX2AntiGravityAction::SX2AntiGravityAction	function
+# evidence: removes property 0xE280, then ~hkUnaryAction (0x001ABA50)
+0x000FA565	SX2AntiGravityAction::~SX2AntiGravityAction	function
+# evidence: increments property 0xE280 or creates the action (0x1C bytes, memory class 0x24) and adds it to the world; called by SX2AntiGravityRegion when a body enters
+0x000FA5CA	SX2AntiGravityAction::AddToBody	function

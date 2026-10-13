@@ -226,6 +226,27 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   hands the other way round from `GetItem`; `AddItem` counts replacements (the
   count can exceed 3); `Compact` leaves a gap after two adjacent gaps.
   [findings](findings/Inventory.md)
+- **NoisePilot3 CChain instances + AI tutorial script** (`0x00011019`–`0x00016F5C`,
+  189 + 10 functions, `src/NoisePilot3/unknown/ChainInstances.cpp`,
+  `src/unknown/AITutorialScript.cpp`; names hypotheses): the CChain<T>
+  COMDATs for seven element types (CDiskManRequestFront, CDiskManFrontFile,
+  CNP3Preset, CNP3PresetData, CNP3SampleInstance, CNP3PresetInstance,
+  CNP3SequenceInstance), written once in `Heap/ChainImpl.h`; folded bodies
+  are defined once and mapped for the other types. Element operator=/== stay
+  virtual calls. The AI tutorial level script (level 0xE) walks the tutor
+  through nine trigger positions. [chains](findings/ChainInstances.md),
+  [tutorial](findings/AITutorialScript.md)
+- **ScripterCams.cpp, flag set, pad layer, font loader** (`0x00038AF6`–`0x0003B088`,
+  25 + 11 + 25 + 1 functions, `src/Matrix/Scripts/ScripterCams.cpp`,
+  `src/unknown/{Flags128,Pad,Font}.cpp`; only ScripterCams' path is known):
+  CTrackTriggerCamera and CRimCamera (path blending, fades), a 128-bit flag
+  set, CRIMovie and the controller layer (five 0x2A4-byte pads, repeat/combo
+  tracking, rumble, "recordinput"; an unused table of PlayStation controller
+  names). Original quirks: the RIM camera moves its target with the eye's
+  frame; `GetActor` returns a heap copy that cutscene code compares with the
+  real actor (only equal when both are NULL).
+  [cams](findings/ScripterCams.md), [flags](findings/Flags128.md),
+  [pad](findings/Pad.md), [font](findings/Font.md)
 - **CLoadSaveManager / memory card** (`0x0003B68E`–`0x0003DBA3`, 91 functions,
   `src/unknown/LoadSaveManager.cpp`; name from its messages, a hypothesis):
   the save manager (0x5D0 bytes, at `+0x20` of the Louie UI shell
@@ -266,6 +287,15 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   (`0x002F3288`), projection/frustum planes, random helpers and header
   helpers emitted here. `AnimEd\Camera.cpp` starts at `0x0004CAB7`.
   [findings](findings/SXCamera.md)
+- **AnimEd flight fight** (`0x000629AD`–`0x00066A8A`, 20 functions,
+  `src/AnimEd/FlightFight.cpp`; name a hypothesis between FightAI and LTFFile
+  in AnimEd's link order): the flying Smith fight (B13_Mega_Smith): repel
+  triggers, ripple effect, Smith's decisions and attacks, "lil' smith"
+  spawning, player/Smith updates. LTFFile.cpp starts at `0x00066A8B`.
+  Original bugs: spawning lil' smiths clears 0xDC bytes at
+  gamepointers+0x5C4 (wiping the level sound objects of RIM command 0x17);
+  the chase speed-up compares a band index (0–2) with 1060.0; the attack-6
+  fallback picks the bad entry's index. [findings](findings/FlightFight.md)
 - **SX3Ticker.cpp + weapon code** (`0x000495C8`–`0x0004B22A`, 6 + 28
   functions, `src/Matrix/Shared/General/SX3Ticker.cpp`,
   `src/unknown/WeaponStats.cpp`): `CSX3Ticker` (begin/end tracking; its code
@@ -345,6 +375,16 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   "never returns" callee). [overview](findings/NP3ThreadDiskMan.md),
   [back](findings/DiskManBack.md), [cache](findings/DiskManCache.md),
   [front](findings/DiskManFront.md)
+- **WAD loader + HUD/UI overlays** (`0x000F5A23`–`0x000F9BBB`, 5 + 195 + 4
+  functions, `src/unknown/{WadFile,Overlays}.cpp`; names hypotheses): zlib
+  1.1.4 alloc/inflate, `InitWadFile`, block loading; every Louie overlay class
+  (subtitles, health bars, reticle, FMV, weapon selector, focus bar, pause
+  menu, prompts, start screen, goals). `0x002EF59C` is the language option;
+  `0x002F0340` holds the "FMV seen" bits. The WAD file starts at `0x000F5967`
+  (its first four functions are not reconstructed yet). Original bugs:
+  `Wad_LoadBlock` with a caller buffer reads address 0; the NPC health-bar
+  slot check uses `&&` for `||`; the low-health flag is never set; floats
+  printed with `%d`. [wad](findings/WadFile.md), [overlays](findings/Overlays.md)
 - **SU\SU_DataSet.cpp** (`0x00114857`–`0x00117226`, 141 functions incl. 8
   compiler-generated; `src/SU/`): data-set registration and
   `suDataSetManager`, 70 shader creators (`SU_DataSet_Registration.h`: one
@@ -417,6 +457,17 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   includes `RimExecute.h`. `0x0012C522`–`0x0012C743` belong to rimRunTime.cpp.
   Original quirk: GetActorsInTrigger's low-byte character-type comparison can
   never match. [trigger](findings/gameRimExeTrigger.md), [core](findings/RimExecute.md)
+- **rimRunTime.cpp + SoGlo particle engine** (`0x0012C522`–`0x00135783`, 24 + 7 +
+  50 functions, `src/Matrix/Shared/RIM/rimRunTime.cpp`,
+  `src/SoGlo/ParticleEngine/{ParticleEngine,ParticleEffect}.cpp`): the RIM
+  run-time object `0x0030F7B4` (`+0x0C` the running entry, `+0x10` the list
+  of script copies actors run, which gameRimExeGlobal.md calls the NIM list),
+  the particle engine's C API and the single ParticleEffect instance
+  (`0x0030F894`): emitters, keyframes, trails. SpaceWarps.cpp starts at
+  `0x00135784`. Original quirks: scripts cached by name hash from packs but
+  by path hash from files; a looping emitter's restart is decided from the
+  first emitter's flags. [rim](findings/rimRunTime.md),
+  [engine](findings/ParticleEngine.md), [effect](findings/ParticleEffect.md)
 - **SUTree** (`0x001177CE`–`0x00117B52`, 6 functions, `src/unknown/SUTree.cpp`;
   probably `SU\SUTree.cpp`): the non-template red-black tree base (insert
   fix-up, remove, rotations, next) behind `SUTree.h` templates.

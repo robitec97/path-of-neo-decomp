@@ -1,0 +1,12 @@
+address	name	kind
+# evidence: deallocateChunk with memory class 0x2C (phantoms); only SX2BroadPhaseBorder's exception handlers call it
+0x000FAFA1	hkPhantom_OperatorDelete	function
+# evidence: SX2BroadPhaseBorder's hkWorldDeletionListener slot 1: removes itself from the world (0x001A6AE0) and drops a reference
+0x000FAFDF	SX2BroadPhaseBorder::worldDeletedCallback	function
+# evidence: hkPhantomOverlapListener slot 0 of SX2BroadPhaseBorder; messages "%s loaded object fell out of the physical world", "%s actor fell out ...", "Spacewarp / Levitate region overlapping edge of world"
+0x000FB00F	SX2BroadPhaseBorder::collidableAddedCallback	function
+# evidence: frees the properties array (+0x0C, 8-byte elements, memory class 0x12) of the phantom construction info built by 0x001AC0D0; called at the end of scopes in several files (name hypothesis)
+0x000FB18E	hkAabbPhantomCinfo::~hkAabbPhantomCinfo	function
+# evidence: vftables 0x0029ED70/64/58 (RTTI SX2BroadPhaseBorder); six hkAabbPhantoms on the faces of the world's broad-phase extent (+0x210/+0x220); called by 0x0010A558
+0x000FB1B3	SX2BroadPhaseBorder::SX2BroadPhaseBorder	function
+0x000FB6E2	SX2BroadPhaseBorder::~SX2BroadPhaseBorder	function

@@ -37,34 +37,98 @@ struct NavMesh {
 };
 
 // ---- bone frames (0x00057A47) ----------------------------------------------------------------
-// A marker point (0x30 bytes): its position and the y axis of the bone built on it.
+// A cloth particle (0x30 bytes): Verlet position and previous position, the y
+// axis of the bone built on it, and its position in a capsule's frame.
 struct FightPoint {
     Vec3 pos;                       // 0x00
-    u8 m_0C[0x18 - 0x0C];
-    Vec3 m_18;                      // 0x18: y axis of the bone on this point (BuildBoneMatrices)
-    u8 m_24[0x30 - 0x24];
+    Vec3 prev;                      // 0x0C: position one step ago (Verlet integration)
+    Vec3 m_18;                      // 0x18: y axis of the bone on this point (BuildBoneMatrices);
+                                    //       the wind pushes along it (ClothStep)
+    Vec3 local;                     // 0x24: position in a capsule's frame (PushBonesOutOfCapsule)
 };
 PON_SIZE(FightPoint, 0x30);
 
-// How a bone's frame is built from the points (0x50 bytes; indices: see BuildBoneMatrices).
+// A cloth vertex: the particle it drives, how its bone frame is built, and its
+// rest position relative to a skeleton bone (0x50 bytes).
 struct FightBoneLink {
-    s32 point;                      // 0x00: the bone's point and matrix (0-based)
+    s32 point;                      // 0x00: the particle and matrix index (0-based)
     s32 m_04;
-    s32 aim;                        // 0x08: 1-based; 0: identity
+    s32 aim;                        // 0x08: 1-based; 0: identity (BuildBoneMatrices)
     s32 aim2;                       // 0x0C: > 0: added direction; < 0: aim from point -aim2 - 1
     s32 up;                         // 0x10
     s32 up2;                        // 0x14
-    u8 m_18[0x50 - 0x18];
+    Vec3 rest;                      // 0x18: position in the bind pose
+    u8 m_24[0x48 - 0x24];
+    s32 bone;                       // 0x48: skeleton bone it hangs from
+    u8 pinned;                      // 0x4C: moves with its bone only (not simulated)
+    u8 m_4D[3];
 };
 PON_SIZE(FightBoneLink, 0x50);
 
-struct FightBoneGroup {             // 0x80 bytes
-    u8 m_00[0x10];
+// A constraint between two particles (0x18 bytes); the correction is shared by
+// the weights. ClothStep: type (flags & 7) 0 keeps the distance, 1 only stops
+// stretching; PushBonesOutOfCapsule tests the spans down to the first with flags.
+struct FightBoneSpan {
+    u32 flags;                      // 0x00
+    f32 w0;                         // 0x04: weight of particle a
+    f32 w1;                         // 0x08: weight of particle b
+    s32 a;                          // 0x0C: particle indices (0-based)
+    s32 b;                          // 0x10
+    f32 rest;                       // 0x14: squared rest length (hypothesis)
+};
+PON_SIZE(FightBoneSpan, 0x18);
+
+// A capsule on the skeleton the cloth collides with (0x2C bytes), its ends in
+// the bind pose of two bones.
+struct FightCapsule {
+    Vec3 a;                         // 0x00
+    f32 radius;                     // 0x0C
+    Vec3 b;                         // 0x10
+    s32 boneA;                      // 0x1C
+    s32 boneB;                      // 0x20
+    u8 m_24[0x2C - 0x24];
+};
+PON_SIZE(FightCapsule, 0x2C);
+
+// A capsule's ends in the world, now and one step ago (0x30 bytes, ClothStep's
+// second argument holds one per capsule).
+struct FightCapsuleState {
+    Vec3 a;
+    Vec3 prevA;
+    Vec3 b;
+    Vec3 prevB;
+};
+PON_SIZE(FightCapsuleState, 0x30);
+
+// A piece of cloth (0x80 bytes).
+struct FightBoneGroup {
+    s32 spanCount;                  // 0x00
+    FightBoneSpan* spans;           // 0x04
+    s32 capsuleCount;               // 0x08
+    FightCapsule* capsules;         // 0x0C
     s32 count;                      // 0x10
     FightBoneLink* links;           // 0x14
-    u8 m_18[0x80 - 0x18];
+    s32 pinnedCount;                // 0x18
+    s32* pinned;                    // 0x1C: link indices
+    u8 m_20[0x60 - 0x20];
+    // 0x60-0x80: read from the first group only, once (ClothStep's statics)
+    f32 damping;                    // 0x60
+    f32 windStrength;               // 0x64
+    f32 blendBase;                  // 0x68
+    f32 blendScale;                 // 0x6C
+    s32 iterations;                 // 0x70
+    Vec3 gravity;                   // 0x74: per iteration
 };
 PON_SIZE(FightBoneGroup, 0x80);
+
+// The skeleton's bind pose: 3x3 rotations and offsets per bone.
+struct FightBind {
+    u8 m_00[0x18];
+    f32 (*rot)[9];                  // 0x18
+    u8 m_1C[0x20 - 0x1C];
+    Vec3* offsets;                  // 0x20
+};
+PON_OFFSET(FightBind, offsets, 0x20);
 
 struct FightSkeleton {
     u8 m_00[0x10];
@@ -72,6 +136,16 @@ struct FightSkeleton {
     FightBoneGroup* groups;         // 0x14
 };
 
+// The wind (global object 0x0030F890).
+struct FightWind {
+    s32 Query_00136580(const Vec3* pos, f32 range, f32 strength, Vec3* out, s32 a5, s32 mask, s32 a7);
+};
+
+void ClothStep(FightPoint* pts, FightCapsuleState* caps, const FightSkeleton* skel, s32* settle, f32 dt,
+               Mat4* prevRoot, Mat4* bones, s32 unused, const FightBind* bind, f32* depth, f32* stretch,
+               f32* windWork);                                            // 0x00057F17
+void PushBonesOutOfCapsule(const Vec3* start, Vec3* end, f32 radius, const FightBoneGroup* group,
+                           FightPoint* pts, f32* depth, u8 anyDirection, s32 spanCount);   // 0x00056DA5
 void BuildBoneMatrices(FightPoint* pts, const FightSkeleton* skel, Mat4* out);    // 0x00057A47
 void __thiscall Vec3_Normalize_00056D17(Vec3* v);
 

@@ -1,3 +1,4 @@
 # address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
 address	ret	args	evidence
 0x000FD163		ptr,ptr,bool,ptr	SX2CharacterController::ResolvePenetrations(move, position, moving, displacement): reads only byte ptr [ebp+0x10]; its caller 0x000FE5A5 pushes setne al
+0x000FCBD8	double		SX2CharacterController::SetupCapsule: fld of a float, used unrounded by Move (fmul 100, fstp)

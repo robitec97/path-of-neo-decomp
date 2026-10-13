@@ -1,5 +1,4 @@
-# symbol<TAB>address<TAB>note: ParticleEffect vftable slots (0x002A7790) that part 2's constructor references and PON_REF cannot name (virtual)
+# symbol<TAB>address<TAB>note: symbols of src/SoGlo/ParticleEngine/ParticleEffect.cpp that PON_REF cannot name (virtual slots)
 symbol	address	note
 ?vf02@ParticleEffect@@UAEHXZ	0x000187A3	ParticleEffect vftable slot 2: the folded `xor eax, eax; ret` (also SpaceWarpEffect slots 2 / 3)
 ?vf03@ParticleEffect@@UAEHXZ	0x000187A3	ParticleEffect vftable slot 3: the same folded function
-?vf00@ParticleEffect@@UAEXXZ	0x0013489A	ParticleEffect vftable slot 0 (part 3 reconstructs it)

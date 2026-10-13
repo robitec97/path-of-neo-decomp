@@ -45,3 +45,4 @@
   operand order of the float sum, trigger/zone indices, the save list order,
   the flag mask, the reference point's y and the `== 1` test (a value 2 had to
   be added to the inputs for the last one).
+- **complete** All 10 functions VALIDATED.

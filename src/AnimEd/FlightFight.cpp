@@ -93,7 +93,7 @@ PON_DATA(0x002CFACC) f32 g_flyMinDistance = 160.0f;   // between the player and 
 PON_DATA(0x002CFAD0) f32 g_flyStunSpeed = 45.0f;
 PON_DATA(0x002CFAD4) f32 g_flyUnusedAD4 = 0.5f;
 PON_DATA(0x002CFAD8) s32 g_flyUnusedAD8 = 60;
-PON_DATA(0x002CFADC) f32 g_flyADC = 120.0f;
+PON_DATA(0x002CFADC) f32 g_flyTieUpLengthScale = 120.0f;
 PON_DATA(0x002CFAE0) f32 g_flyTieUpPressScale = 20.0f;   // presses needed per unit of stat 0x11
 PON_DATA(0x002CFAE4) s32 g_flyTieUpInterval = 900;   // updates between tie-ups
 PON_DATA(0x002CFAE8) f32 g_flyAttackPauseScale = 90.0f;
@@ -1071,7 +1071,7 @@ PON_FUNC(0x000649CA) bool FlightFight_Move(f32 side, f32 forward, FlightActor* s
             return true;
         if (!(self->flags & 1) && FlyActor_IsPlayer_000AF083(self->actor)) {
             FlightGamePointers* gp = FlightGP();
-            gp->tieUpTimer = (s32)(FlyStat_00021E6B(gp->playerActor->brain, 0x12) * (x87)g_flyADC);
+            gp->tieUpTimer = (s32)(FlyStat_00021E6B(gp->playerActor->brain, 0x12) * (x87)g_flyTieUpLengthScale);
             FlightGP()->tieUpPresses = 0;
             u32 flags = FlightGP()->flightFlags;
             if (flags & 0x10000) {
@@ -1464,8 +1464,8 @@ PON_FUNC(0x000649CA) bool FlightFight_Move(f32 side, f32 forward, FlightActor* s
 // PON_FIXTURE attacks: poke=0x002F3AC0:{0|0|0|0|0|0|0x3F800000|0x3F000000|0x41F00000}
 // PON_FIXTURE attacks: poke=0x002F3AC4:{0|1|1} poke=0x002F3AC8:{0|1} poke=0x4C000260:{0|0|0x3F800000}
 // PON_FIXTURE attacks: poke=0x002F3AAC:{0|0|0|0|0x3F000000|0x41F00000} poke=0x002F3AB0:{0|0|0x3F000000|0x41F00000}
-// PON_FIXTURE attacks: poke=0x4A000474:{-1|0|1|2} poke=0x4A00046C:{0|1|2|3}
-// PON_FIXTURE attacks: poke=0x4A000460:{0|1|2|3|4|5|5|6|6|6|7} poke=0x4A000464:{0|1|2|3|4|5|6|6|-1} poke=0x4A000468:{0|3|5|6|6|9}
+// PON_FIXTURE attacks: poke=0x4A000474:{-1|0|0|1|1|2} poke=0x4A00046C:{0|1|1|1|2|3}
+// PON_FIXTURE attacks: poke=0x4A000460:{0|1|2|3|4|5|5|5|6|6|6|7} poke=0x4A000464:{0|1|2|3|4|5|6|6|6|6|-1} poke=0x4A000468:{0|3|5|6|6|9}
 // PON_FIXTURE attacks: poke=0x002EF598:{0|1|2|0|1|2|3}
 // PON_FIXTURE attacks: stub=0x00062A1A:{0|1} stub=0x000629C6:{0|1} stub=0x00062B2B:{0|1|2|3|4|5|6}
 // PON_FIXTURE attacks: stub=0x001F9A11:{0|49|50|99|1|2|3|4|5|6|7|11}
@@ -1777,9 +1777,9 @@ PON_REF(0x000AC5DF, &FlyActor_SetPosition_000AC5DF);
 // PON_FIXTURE player: poke=0x4C000070:{0|0x45250000|0xC5290000|0x43480000} poke=0x4C100070:{0|0x43480000}
 // PON_FIXTURE player: poke=0x4C100074:{0|0x42480000} poke=0x4C100078:{0|0x44160000}
 // PON_FIXTURE player: poke=0x40200100:{0|0x42C80000} poke=0x40200104:{0|0x41200000} poke=0x40200108:{0|0xC3480000}
-// PON_FIXTURE player: poke=0x4B0000CC:{0|0x44FA0000} poke=0x4B0000D0:{0|0x43480000} poke=0x4B0000D4:{0|0x447A0000}
+// PON_FIXTURE player: poke=0x4B0000CC:{0|0x44FA0000|0x42F6E979} poke=0x4B0000D0:{0|0x43480000} poke=0x4B0000D4:{0|0x447A0000|0xC4D2F1A9}
 // PON_FIXTURE player: poke=0x4B1000CC:{0|0x44FA0000|0x45DAC000} poke=0x4B1000D4:{0|0x447A0000}
-// PON_FIXTURE player: poke=0x4C200218:{0|0x41200000} poke=0x4A000450:{0|1|5} poke=0x4A000454:{0|3|10|100|1000}
+// PON_FIXTURE player: poke=0x4C200218:{0|0x41200000} poke=0x4A000450:{0|1|5} poke=0x4A000454:{0|3|4|5|10|100|1000}
 // PON_FIXTURE player: poke=0x002F3A58:{0|3} poke=0x00310188:0x4E400000
 // PON_FIXTURE player: stub=0x0006329C:{0|1} stub=0x00054C97:{0|0x4E000000}
 // PON_FIXTURE player: execute=0x00019E36,0x001F91A8,0x00011030
@@ -1837,7 +1837,7 @@ PON_FUNC(0x000657D8) bool FlightFight_UpdatePlayer(FlightActor* self, FlightActo
         g_flyForwardMax = 20.0f;
         g_flyOrbitFrames = 150;
         g_flyUnusedAD8 = 60;
-        g_flyADC = 120.0f;
+        g_flyTieUpLengthScale = 120.0f;
         g_flyTieUpPressScale = 20.0f;
         if (FlightGP()->flightFlags & 0x10000) {
             memset(&g_flyRepelCount, 0, 0x54);
@@ -1857,7 +1857,7 @@ PON_FUNC(0x000657D8) bool FlightFight_UpdatePlayer(FlightActor* self, FlightActo
             g_flyUnusedABC = 5.0f;
             g_flyMaxRadius = 6000.0f;
             g_flyMinDistance = 4000.0f;
-            g_flyADC = 1800.0f;
+            g_flyTieUpLengthScale = 1800.0f;
             g_flyOrbitFrames = 60;
             g_flyUnusedAD8 = 60;
             g_flyTieUpPressScale = 15.0f;

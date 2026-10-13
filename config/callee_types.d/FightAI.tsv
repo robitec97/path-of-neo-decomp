@@ -1,0 +1,3 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv): src/AnimEd/FightAI.cpp
+address	ret	args	evidence
+0x000AFE45	float		player move scale: computes in SSE, stores a float and returns it with fld dword (ST0); Ghidra says void

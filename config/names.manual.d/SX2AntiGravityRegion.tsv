@@ -1,0 +1,9 @@
+address	name	kind
+# evidence: hkAabbPhantom constructor (0x001ABF00) and vftable 0x0029EACC (RTTI SX2AntiGravityRegion)
+0x000FA698	SX2AntiGravityRegion::SX2AntiGravityRegion	function
+# evidence: SX2AntiGravityRegion vftable slot 7: rigid bodies (not motion types 6/7) get SX2AntiGravityAction::AddToBody (descriptive slot name)
+0x000FA6B0	SX2AntiGravityRegion::addOverlappingCollidable	function
+# evidence: slot 8: the same bodies get SX2AntiGravityAction::RemoveFromBody (descriptive slot name)
+0x000FA6EB	SX2AntiGravityRegion::removeOverlappingCollidable	function
+# evidence: releases the bodies in the overlapping-collidable array (+0x80), then ~hkAabbPhantom (0x001ABF90)
+0x000FA726	SX2AntiGravityRegion::~SX2AntiGravityRegion	function

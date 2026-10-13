@@ -712,7 +712,11 @@ public:
 };
 PON_SIZE(CStartScreenManager, 0x2C0);
 
-class CChoicePromptOverlay : public LouieFile {
+// `final` (not in the original, MSVC 7.1 had no such keyword) only keeps clang
+// from storing the vptr in the empty destructor: with a member whose destructor
+// has a body (the list's Clear) clang stores it unless the class is final; MSVC
+// did not (0x000F9513).
+class CChoicePromptOverlay final : public LouieFile {
 public:
     CChoicePromptOverlay();                      // 0x000F94BE
     virtual ~CChoicePromptOverlay();             // 0x000F9513

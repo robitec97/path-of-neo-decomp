@@ -1,0 +1,5 @@
+# Compiler-generated functions and inline copies of src/Matrix/Shared/havok/SX2BuoyancyAction.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x000FB6FA	?setLinearVelocity@hkRigidBody@@QAEXABUhkVector4@@@Z	conv=thiscall args=ptr ret=void poke=0x4F00013C:0x40200100 poke=0x40200100:0x002B2620	out-of-line hkRigidBody::setLinearVelocity: activateIfInIsland (0x000FA370), then jmp motion slot 20; inlined in applyBuoyancy, called by SX2CharacterRigidBody (0x0010AFEB, 0x0010BCE1)
+0x000FB70B	?setAngularVelocity@hkRigidBody@@QAEXABUhkVector4@@@Z	conv=thiscall args=ptr ret=void poke=0x4F00013C:0x40200100 poke=0x40200100:0x002B2620	out-of-line hkRigidBody::setAngularVelocity: activateIfInIsland, then jmp motion slot 21; called by SX2CharacterRigidBody (0x0010AFFA, 0x0010BCF0)
+0x000FBDE9	??_GSX2BuoyancyAction@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x40|0x34}	slot 0 of the SX2BuoyancyAction vftable (0x0029ED98; also SX2FlagMovedAction's 0x0029F2AC and SX2KeyframeBodyAction's 0x0029F2E4, folded): ~SX2BuoyancyAction (0x000FBE11), then the class operator delete (memory class 0x24)

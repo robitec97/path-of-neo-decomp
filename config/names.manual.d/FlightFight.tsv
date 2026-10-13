@@ -1,0 +1,120 @@
+# Names of src/AnimEd/FlightFight.cpp (file name hypothesis; the flying fight against Mega Smith, 0x000629AD-0x00066A8A). Names are descriptive unless the evidence says otherwise.
+address	name	kind
+# evidence: thiscall on actor+0x16C->+0x5C: flags at +8 |= mask unless already set; 14 callers in other files (header helper emitted with this file)
+0x000629AD	FlyFaction::SetFlags	function
+# evidence: walks gamepointers+0x14C (actor+0x80 links) for actors of type 0x34 (the type spawned as "lil' smith") whose AI has a fight AI (+0x864) and AI links +0x680/+0x684
+0x000629C6	FlightFight_AnyLilSmithLinked	function
+# evidence: same walk; true for a type-0x34 actor whose AI lacks flags 0x400600
+0x00062A1A	FlightFight_AnyLilSmithActive	function
+# evidence: Pad::IsPressed (0x0003A84C) of buttons 6, 8, 9, 7 increments gamepointers+0x454 (compared with a stat-scaled number at the end of a tie-up)
+0x00062A66	FlightFight_CountTieUpPress	function
+# evidence: callback passed to the NP3 Play (0x000CB7B3) for sound 0x54E; event 9 resets the handle 0x002CFB20 and owner 0x002CFB24
+0x00062AB6	FlightFight_SmithSoundEvent	function
+# evidence: clears gamepointers+0x46C/+0x474/+0x458/+0x460[3], 0x002F3ABC/0x002F3AC0 and flags 0x191000 of the record at gamepointers+0x570
+0x00062ACC	FlightFight_ResetAttacks	function
+# evidence: maps 0..6 to attack ids by 0x002EF598 (difficulty, hypothesis); result picks Smith's attack animation in 0x00064003
+0x00062B2B	FlightFight_AttackId	function
+# evidence: strings "Found %d repel triggers" / "Not all repel triggers were taken into account, because there are more than %d in the level"
+0x00062B92	FlightFight_FindRepelTriggers	function
+# evidence: handles gamepointers+0x44C flags 1/0x10000/0x20000/0x800 (start, parts of the fight), places both fliers 1000 units from the origin, calls CFlightCam::SetTunable
+0x00062C0F	FlightFight_UpdateMode	function
+# evidence: player's BRP 0x19 matrix, LookAt towards Smith, starts the effect 0x000AAF4E (the effect RIM "Ripple3DBRPAxis" starts)
+0x000630CB	FlightFight_RippleAtPlayer	function
+# evidence: distance (0x00011030) of each record of gamepointers+0x5D8 to the player's position compared with the argument
+0x0006329C	FlightFight_LilSmithWithin	function
+# evidence: Smith's state machine (record +0x48) by distance bands 0x002CFB3C/0x002CFB40, sets move bits on actor+0xA0
+0x000632F1	FlightFight_SmithDecide	function
+# evidence: NP3 Play(id, 2, ...) returning the handle or 0
+0x0006395E	FlightFight_PlaySound	function
+# evidence: strings "ERROR: trying to spawn lil' smith off brp %d, but it doesn't exist" and "ERROR: trying to spawn an actor on Mega Smith, but the pointer is null after SX2AddActor"
+0x0006398D	FlightFight_SpawnLilSmiths	function
+# evidence: removes dead records of gamepointers+0x5D8, steers the others to offsets around the player, keeps sound 0x54E at one
+0x00063CEE	FlightFight_UpdateLilSmiths	function
+# evidence: Smith's attack patterns (animations 0x3556/0x3C76/0x3438/0x36C0/0x3C77/0x36B7/0x3554, turn animations 0x36CE-0x36D1), spawns lil' smiths
+0x00064003	FlightFight_SmithAttacks	function
+# evidence: integrates steering input into the record's speeds and offset, keeps the arena radius 0x002CFAC8, the distance 0x002CFACC and the repel triggers
+0x000649CA	FlightFight_Move	function
+# evidence: reads the pad axes (0x0003AF61), calls FlightFight_Move for the record gamepointers+0x51C; tie-up press counting
+0x000657D8	FlightFight_UpdatePlayer	function
+# evidence: Smith's update for the record gamepointers+0x570: AI (0x000632F1/0x00064003), move bits to input, FlightFight_Move
+0x000663AE	FlightFight_UpdateSmith	function
+# evidence: thiscall on an AI from the actor update 0x000B24D9; debugsettings+0x314 == 4 (flying level), CCamBlender::FindCamera(10) (CFlightCam), dispatches to the player's or Smith's update
+0x000668D6	FlyActorAI::UpdateFlight	function
+# evidence: shout lines drawn by rand() % 2 (tie-up start) and rand() % 5 (stunned Smith) for CDialogMan::ShoutCustom (0x00149FF9)
+0x00285420	g_flyTieUpLines	data
+# evidence: shout lines drawn by rand() % 2 (tie-up start) and rand() % 5 (stunned Smith) for CDialogMan::ShoutCustom (0x00149FF9)
+0x0028542C	g_flyStunLines	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFA9C	g_flyForwardAccel	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAA0	g_flyForwardDecel	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAA4	g_flySideAccel	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAA8	g_flySideDecel	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAAC	g_flyForwardMax	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAB0	g_flyBoostScale	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAB4	g_flyBrakeScale	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAC0	g_flyOrbitFrames	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAC4	g_flySideMaxNear	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFAC8	g_flyMaxRadius	data
+# evidence: movement tunables read by FlightFight_Move and reset by FlightFight_UpdatePlayer's first update
+0x002CFACC	g_flyMinDistance	data
+# evidence: minimum forward speed of a stunned flier (FlightFight_UpdatePlayer / FlightFight_UpdateSmith)
+0x002CFAD0	g_flyStunSpeed	data
+# evidence: scale of stat 0x12 for the tie-up length (gamepointers+0x450)
+0x002CFADC	g_flyTieUpLengthScale	data
+# evidence: scale of stat 0x11 for the presses needed to win a tie-up
+0x002CFAE0	g_flyTieUpPressScale	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFAE4	g_flyTieUpInterval	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFAE8	g_flyAttackPauseScale	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFAEC	g_flyAttackDelayScale	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFAF0	g_flyStunDelayScale	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFAF4	g_flyLilSmithDelay	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFAFC	g_flyLilSmithLeash	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFB00	g_flyFacingAngle	data
+# evidence: compared with the incremented 0x002CFB2C before Smith is told to start a tie-up
+0x002CFB1C	g_flyStartDelayInit	data
+# evidence: handle of sound 0x54E (FlightFight_UpdateLilSmiths) and the index of the lil' smith it follows
+0x002CFB20	g_flySmithSound	data
+# evidence: handle of sound 0x54E (FlightFight_UpdateLilSmiths) and the index of the lil' smith it follows
+0x002CFB24	g_flySmithSoundOwner	data
+# evidence: handle of sound 0x54E (FlightFight_UpdateLilSmiths) and the index of the lil' smith it follows
+0x002CFB28	g_flyRadiusMargin	data
+# evidence: handle of sound 0x54E (FlightFight_UpdateLilSmiths) and the index of the lil' smith it follows
+0x002CFB2C	g_flyTieUpCounter	data
+# evidence: actor id given to each spawned lil' smith, wraps from 200 to 100
+0x002CFB30	g_flyNextSmithId	data
+# evidence: actor id given to each spawned lil' smith, wraps from 200 to 100
+0x002CFB38	g_flyForcedState	data
+# evidence: actor id given to each spawned lil' smith, wraps from 200 to 100
+0x002CFB3C	g_flyFarDistance	data
+# evidence: actor id given to each spawned lil' smith, wraps from 200 to 100
+0x002CFB40	g_flyNearDistance	data
+# evidence: count and 20 pointers filled by FlightFight_FindRepelTriggers
+0x002F3A58	g_flyRepelCount	data
+# evidence: count and 20 pointers filled by FlightFight_FindRepelTriggers
+0x002F3A5C	g_flyRepelTriggers	data
+# evidence: count and 20 pointers filled by FlightFight_FindRepelTriggers
+0x002F3AAC	g_flyIntroTime	data
+# evidence: count and 20 pointers filled by FlightFight_FindRepelTriggers
+0x002F3AB4	g_flyStartDelay	data
+# evidence: incremented by Smith's chase/attack states, reset otherwise; FightAI.cpp's 0x00061725 reads it too
+0x002F3AB8	g_flySmithChase	data
+# evidence: incremented by Smith's chase/attack states, reset otherwise; FightAI.cpp's 0x00061725 reads it too
+0x002F3ABC	g_flyAttackTurnTime	data
+# evidence: incremented by Smith's chase/attack states, reset otherwise; FightAI.cpp's 0x00061725 reads it too
+0x002F3AC0	g_flyAttackDelay	data

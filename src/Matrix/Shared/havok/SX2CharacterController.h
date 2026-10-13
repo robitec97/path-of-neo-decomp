@@ -387,7 +387,7 @@ public:
     void SetPhantomPosition(const Mat4* matrix);      // 0x000FC95D
     void RemovePhantom();                             // 0x000FC99B
     bool IsRagdollIdle();                             // 0x000FC9BB
-    f32 SetupCapsule(f32 radius);                     // 0x000FCBD8: returned in ST0
+    x87 SetupCapsule(f32 radius);                     // 0x000FCBD8: a float, returned in ST0
     void SetPositionFromActor();                      // 0x000FCF5A
     void HurtTouchedBodies();                         // 0x000FCFBD
     bool ResolvePenetrations(hkVector4* move, const hkVector4* position, bool moving,

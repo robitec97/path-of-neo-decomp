@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/havok/SX2BuoyancyAction.cpp that PON_REF / RTTI cannot name
+symbol	address	note
+??_7SX2BuoyancyAction@@6BhkSerializable@@@	0x0029ED98	SX2BuoyancyAction's primary vftable (RTTI, this offset 0); clang names it after the base path (two vftables)
+??_7SX2BuoyancyAction@@6BhkEntityListener@@@	0x0029ED84	SX2BuoyancyAction's hkEntityListener vftable (RTTI, this offset 8)
+_sqrt	0x001F91A8	CRT sqrt (also VectorMath.tsv): the face normal's length

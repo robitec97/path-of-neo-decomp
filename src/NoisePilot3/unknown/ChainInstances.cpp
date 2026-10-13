@@ -6,9 +6,9 @@
 // specializations whose bodies come from NP3ChainImpl (ChainImpl.h), so that
 // every original address has one definition. Members whose code the linker
 // folded across instances are defined once, with the instance in whose part of
-// the block the kept copy lies; the out-of-line ~CChain, CChainLink() and the
-// links' operator delete[] are validated from the explicit instantiations at the
-// end (config/generated_functions.d/ChainInstances.tsv).
+// the block the kept copy lies; the out-of-line ~CChain and CChainLink() are
+// validated from the explicit instantiations at the end
+// (config/generated_functions.d/ChainInstances.tsv).
 //
 // Order per instance (address order): link destructor, link vector deleting
 // destructor, NP3Delete<link>, shutdown, ~CChain, get, getLink, getElement,
@@ -260,7 +260,9 @@ template <> PON_FUNC(0x000151F1) CChain<CDiskManRequestFront>& CChain<CDiskManRe
     return NP3ChainImpl::assign(this, other);
 }
 
-// PON_TEST: conv=thiscall args={1|2|4|-1},{0|2|-2},ptr,ptr ret=int use=chainRF poke=0x4F000104:{0|0|1}
+// The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those
+// would link ~2^32 links).
+// PON_TEST: conv=thiscall args={1|2|4},{0|2|-2},ptr,ptr ret=int use=chainRF poke=0x4F000104:{0|0|1}
 // PON_TEST: stub=0x000122CC:{0|1|1}
 template <> PON_FUNC(0x0001526B) BOOL CChain<CDiskManRequestFront>::setup(u32 count, u32 growBy, Compare less, Compare greater) {
     return NP3ChainImpl::setup(this, count, growBy, less, greater);
@@ -434,7 +436,9 @@ template <> PON_FUNC(0x00015328) CChain<CDiskManFrontFile>& CChain<CDiskManFront
     return NP3ChainImpl::assign(this, other);
 }
 
-// PON_TEST: conv=thiscall args={1|2|4|-1},{0|2|-2},ptr,ptr ret=int use=chainFF poke=0x4F000104:{0|0|1}
+// The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those
+// would link ~2^32 links).
+// PON_TEST: conv=thiscall args={1|2|4},{0|2|-2},ptr,ptr ret=int use=chainFF poke=0x4F000104:{0|0|1}
 // PON_TEST: stub=0x000129FC:{0|1|1}
 template <> PON_FUNC(0x000153A2) BOOL CChain<CDiskManFrontFile>::setup(u32 count, u32 growBy, Compare less, Compare greater) {
     return NP3ChainImpl::setup(this, count, growBy, less, greater);
@@ -608,7 +612,9 @@ template <> PON_FUNC(0x0001545F) CChain<CNP3Preset>& CChain<CNP3Preset>::operato
     return NP3ChainImpl::assign(this, other);
 }
 
-// PON_TEST: conv=thiscall args={1|2|4|-1},{0|2|-2},ptr,ptr ret=int use=chainPR poke=0x4F000104:{0|0|1}
+// The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those
+// would link ~2^32 links).
+// PON_TEST: conv=thiscall args={1|2|4},{0|2|-2},ptr,ptr ret=int use=chainPR poke=0x4F000104:{0|0|1}
 // PON_TEST: stub=0x00013132:{0|1|1}
 template <> PON_FUNC(0x000154D9) BOOL CChain<CNP3Preset>::setup(u32 count, u32 growBy, Compare less, Compare greater) {
     return NP3ChainImpl::setup(this, count, growBy, less, greater);
@@ -780,7 +786,9 @@ template <> PON_FUNC(0x0001559F) CChain<CNP3PresetData>& CChain<CNP3PresetData>:
     return NP3ChainImpl::assign(this, other);
 }
 
-// PON_TEST: conv=thiscall args={1|2|4|-1},{0|2|-2},ptr,ptr ret=int use=chainPD poke=0x4F000104:{0|0|1}
+// The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those
+// would link ~2^32 links).
+// PON_TEST: conv=thiscall args={1|2|4},{0|2|-2},ptr,ptr ret=int use=chainPD poke=0x4F000104:{0|0|1}
 // PON_TEST: stub=0x0001387D:{0|1|1}
 template <> PON_FUNC(0x00015619) BOOL CChain<CNP3PresetData>::setup(u32 count, u32 growBy, Compare less, Compare greater) {
     return NP3ChainImpl::setup(this, count, growBy, less, greater);
@@ -948,7 +956,9 @@ template <> PON_FUNC(0x000156D6) CChain<CNP3SampleInstance>& CChain<CNP3SampleIn
     return NP3ChainImpl::assign(this, other);
 }
 
-// PON_TEST: conv=thiscall args={1|2|4|-1},{0|2|-2},ptr,ptr ret=int use=chainSI poke=0x4F000104:{0|0|1}
+// The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those
+// would link ~2^32 links).
+// PON_TEST: conv=thiscall args={1|2|4},{0|2|-2},ptr,ptr ret=int use=chainSI poke=0x4F000104:{0|0|1}
 // PON_TEST: stub=0x00013FB3:{0|1|1}
 template <> PON_FUNC(0x00015750) BOOL CChain<CNP3SampleInstance>::setup(u32 count, u32 growBy, Compare less, Compare greater) {
     return NP3ChainImpl::setup(this, count, growBy, less, greater);
@@ -1130,7 +1140,9 @@ template <> PON_FUNC(0x00015814) CChain<CNP3PresetInstance>& CChain<CNP3PresetIn
     return NP3ChainImpl::assign(this, other);
 }
 
-// PON_TEST: conv=thiscall args={1|2|4|-1},{0|2|-2},ptr,ptr ret=int use=chainPI poke=0x4F000104:{0|0|1}
+// The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those
+// would link ~2^32 links).
+// PON_TEST: conv=thiscall args={1|2|4},{0|2|-2},ptr,ptr ret=int use=chainPI poke=0x4F000104:{0|0|1}
 // PON_TEST: stub=0x0001473D:{0|1|1}
 template <> PON_FUNC(0x0001588E) BOOL CChain<CNP3PresetInstance>::setup(u32 count, u32 growBy, Compare less, Compare greater) {
     return NP3ChainImpl::setup(this, count, growBy, less, greater);
@@ -1305,7 +1317,9 @@ template <> PON_FUNC(0x00015951) CChain<CNP3SequenceInstance>& CChain<CNP3Sequen
     return NP3ChainImpl::assign(this, other);
 }
 
-// PON_TEST: conv=thiscall args={1|2|4|-1},{0|2|-2},ptr,ptr ret=int use=chainSQ poke=0x4F000104:{0|0|1}
+// The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those
+// would link ~2^32 links).
+// PON_TEST: conv=thiscall args={1|2|4},{0|2|-2},ptr,ptr ret=int use=chainSQ poke=0x4F000104:{0|0|1}
 // PON_TEST: stub=0x00014E81:{0|1|1}
 template <> PON_FUNC(0x000159CB) BOOL CChain<CNP3SequenceInstance>::setup(u32 count, u32 growBy, Compare less, Compare greater) {
     return NP3ChainImpl::setup(this, count, growBy, less, greater);

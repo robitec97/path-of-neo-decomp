@@ -7,10 +7,6 @@
 // code follows at 0x00135784. Class names come from RTTI; all other names are
 // descriptive. Layouts are observed from the code; fields are added as they
 // are found.
-//
-// SHARED WHILE THREE AGENTS WORK ON THIS TU (parts 1-3, merged into
-// ParticleEffect.cpp at the end): additive edits only (replace padding, keep
-// PON_SIZE), re-read right before every edit, never rewrite the whole file.
 #pragma once
 #include <pon/pon.h>
 
@@ -165,7 +161,7 @@ struct PfxEmitterDef {
     u8 m_35;                      // 0x35: copied to PfxParticle::m_72
     u8 m_036[0x38 - 0x36];
     f32 colour2Spread[4];         // 0x38: random ranges of the second (end) colour (r, g, b, a)
-    u8 m_048[0x4C - 0x48];
+    f32 viewRange;                // 0x48: * 100: hidden beyond (negative: within) this distance
     f32 lightOffset[3];           // 0x4C: position of the emitter's light (flags10 0x80000)
     f32 lightColour[3];           // 0x58: 0..1
     s8 lightRange;                // 0x64
@@ -189,13 +185,17 @@ struct PfxEmitterDef {
     s16 life;                     // 0xC8: frames (negative: 0x7FFF)
     s16 lifeSpread;               // 0xCA: random extra frames
     u16 m_0CC;                    // 0xCC: the emitter's m_13C
-    u8 m_0CE[0xD4 - 0xCE];
+    u8 m_0CE[0xD0 - 0xCE];
+    u8 m_D0;                      // 0xD0: emitters of this definition (counted by vf00 each frame)
+    u8 m_0D1[0xD4 - 0xD1];
     u8 m_D4;                      // 0xD4: PfxParticle::m_71, randomised by +-m_D5 when smaller
     u8 m_D5;                      // 0xD5
-    u8 m_0D6[0x118 - 0xD6];
+    s16 lodDistance;              // 0xD6: * 100: distance per emission divisor step (above 0x140: none)
+    u8 m_0D8[0x118 - 0xD8];
     f32 childRate;                // 0x118: child emitters per particle and update (0x001333F7)
     s16 maxChildren;              // 0x11C: child emitters of the emitter
-    u8 m_11E[0x122 - 0x11E];
+    s16 m_11E;                    // 0x11E: end of the child emission window (frames of particle age)
+    s16 m_120;                    // 0x120: start of the child emission window
     u16 m_122;                    // 0x122: copied to PfxParticle::m_6E (child emitters it may spawn)
     s16 m_124;                    // 0x124: life scaling (0x00130663)
     s16 m_126;                    // 0x126: emission rate set-up (0x00130663)
@@ -217,7 +217,7 @@ struct PfxEmitterDef {
     s16 m_15A;                    // 0x15A: size change start frame (with m_15E as range)
     s16 m_15C;                    // 0x15C: alpha fade frames (PfxParticle::fadeRate1)
     s16 m_15E;                    // 0x15E
-    u8 m_160[0x164 - 0x160];
+    f32 radius;                   // 0x160: * 100: radius of the visibility test
     s16 m_164;                    // 0x164: base of the emitter's m_140 (negative: 0x7FFF)
     s16 m_166;                    // 0x166: random part of the emitter's m_140
     f32 colour[4];                // 0x168: the emitter's colour
@@ -228,7 +228,8 @@ struct PfxEmitterDef {
     f32 drift[3];                 // 0x1AC: the emitter's drift
     f32 velSpread[3];             // 0x1B8: random start velocity ranges (flags128 modes)
     f32 colourSpread[4];          // 0x1C4: random ranges of the start colour (r, g, b, a)
-    u8 m_1D4[0x1DC - 0x1D4];
+    s16 rate;                     // 0x1D4: update speed in percent (100: dt as given)
+    u8 m_1D6[0x1DC - 0x1D6];
     s16 frameRangeEnd;            // 0x1DC: random first frames are taken from end - start - 1 (0x0012DB9A)
     u8 m_1DE[0x1E0 - 0x1DE];
     s16 frameRangeStart;          // 0x1E0
@@ -288,7 +289,7 @@ struct PfxEmitter {
     u8 emitKey;                   // 0x11C: current key of keyTable->emitKeys
     u8 m_11D;
     u16 numFrames;                // 0x11E: texture frames
-    u8 m_120[0x122 - 0x120];
+    u16 index;                    // 0x120: position among the visible emitters (vf00)
     u8 m_122;                     // 0x122: set by ParticleEffect::vf01, tested by vf04
     u8 m_123;
     u32 flags124;                 // 0x124: 0x08 attach mode; 0x300000 (byte +0x126 0x30) planes;
@@ -393,7 +394,9 @@ PON_OFFSET(PfxGlobals, pool, 0x58);
 // its own in the binary). Slots as in ParticleEffect's vftable.
 class ParticleEngine {
 public:
-    virtual void vf00() = 0;      // ParticleEffect: 0x0013489A; SpaceWarpEffect: 0x00136DB2
+    // Updates the effect (dt in frames; the first argument is not used by
+    // either implementation, `visible` is kept per emitter); returns 0.
+    virtual s32 vf00(s32 a1, u8 visible, f32 dt) = 0;   // ParticleEffect: 0x0013489A; SpaceWarpEffect: 0x00136DB2
     virtual void vf01() = 0;      // ParticleEffect: 0x0012FD07
     virtual s32 vf02() = 0;       // 0x000187A3 (returns 0) in both
     virtual s32 vf03() = 0;       // 0x000187A3
@@ -403,7 +406,7 @@ public:
 class ParticleEffect : public ParticleEngine {
 public:
     ParticleEffect();             // 0x00130617
-    virtual void vf00();
+    virtual s32 vf00(s32 a1, u8 visible, f32 dt);   // 0x0013489A: emitters, particles, trails
     virtual void vf01();
     virtual s32 vf02();
     virtual s32 vf03();
@@ -447,9 +450,12 @@ public:
 
     // Fields as the constructor (0x00130617) sets them; the object at
     // 0x0030F894 is the engine's one instance (PfxGlobals is the same view).
-    u8 m_04[0x0C - 0x04];         // 0x04, 0x08: not set by the constructor
+    u8 m_04[0x08 - 0x04];         // 0x04: not set by the constructor
+    f32 m_08;                     // 0x08: not set by the constructor; emission is quartered above 1,
+                                  //       halved above 0.5 (detail level, hypothesis)
     s32 m_0C;                     // 0x0C: 100
-    s32 m_10[6];                  // 0x10-0x24: 0
+    s32 m_10[6];                  // 0x10-0x24: 0; [1] emitter memory (+-0x1CC), [2] emitters updated,
+                                  //            [3] emitters active, [4] particles updated (vf00)
     f32 m_28;                     // 0x28: 0.0
     f32 m_2C;                     // 0x2C: 0.0
     s32 m_30[5];                  // 0x30-0x40: 0

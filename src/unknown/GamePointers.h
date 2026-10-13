@@ -68,7 +68,8 @@ struct DebugSettings {
     s32 m_210;
     u8 m_214[0x2A0 - 0x214];
     s32 m_2A0;
-    u8 m_2A4[0x2B8 - 0x2A4];
+    u8 m_2A4[0x2B4 - 0x2A4];
+    s32 m_2B4;                     // 0x2B4: FightAI.cpp logs the moves it picks and performs while set
     s32 m_2B8;
     u8 m_2BC[0x2CC - 0x2BC];
     s32 m_2CC;                     // 0x2CC: 4: FightAI.cpp logs actors leaving / entering FightAI

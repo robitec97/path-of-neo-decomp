@@ -76,3 +76,13 @@
   be mixed).
 - **not reconstructed** `0x000F79BD` was missing from the REA inventory
   (merged into `0x000F7A34`, see `config/function_overrides.d/Overlays.tsv`).
+- **observed** /GL kept registers across calls to this file's small callees:
+  ECX (`this`) across `ResetState`, `Init`, `IsQueueEmpty`, `Pop`, and EDX
+  (0) across the option setters in `Options_HandleHook` (`0x000F99A3` pushes
+  that EDX as SendEvent's second argument); the tests execute those callees.
+- **complete** 195 functions (`0x000F5DB3`–`0x000F9B59`, incl. `0x000F79BD`)
+  plus the 4 compiler-generated scalar deleting destructors (`0x000F8FD8`,
+  `0x000F7606`, `0x000F94F7`, `0x000F9829`; `config/generated_functions.d`)
+  VALIDATED. Mutations (float rounding of the focus-bar step, clamps, scroll
+  bounds, curve ranges, volume channels, selection colours, prompt key, max
+  health scale) fail as they should.

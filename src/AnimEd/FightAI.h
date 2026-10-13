@@ -126,7 +126,11 @@ PON_OFFSET(FightBrain, meleeVortex, 0x31C);
 struct FightAgent {
     u8 m_000[0x0A];
     u8 m_00A;                   // 0x00A: bits 0xC0 stop CanFight outside level type 4
-    u8 m_00B[0x238 - 0x0B];
+    u8 m_00B[0x84 - 0x0B];
+    u32 m_084;                  // 0x084: with +0x8C: bit 27 stops DecideMove, bit 28 allows only triangle moves
+    u8 m_088[0x8C - 0x88];
+    u32 m_08C;
+    u8 m_090[0x238 - 0x90];
     u8 m_238;                   // 0x238: mood +0x41
     u8 m_239;                   // 0x239: mood +0x40
     u8 m_23A[0x244 - 0x23A];
@@ -202,7 +206,9 @@ struct FightActorAI {           // actor+0x178
     u32 m_flags5D8;             // 0x5D8: 0x20000 (byte 0x5DA bit 1) tested by StartFight_0005E7F1
     u8 m_5DC[0x5E0 - 0x5DC];
     u32 m_flags5E0;             // 0x5E0
-    u8 m_5E4[0x660 - 0x5E4];
+    u8 m_5E4[0x5E8 - 0x5E4];
+    s32 m_5E8;                  // 0x5E8: 0x2A: evades go in direction 1 (PerformMove)
+    u8 m_5EC[0x660 - 0x5EC];
     FightActorAI* m_660;        // 0x660: AI of the actor it targets (gameRimExeAI.h)
     u8 m_664[0x674 - 0x664];
     s32 m_674;
@@ -220,7 +226,11 @@ struct FightActorAI {           // actor+0x178
     void SetFightMoodForClass(u32 actorClass);      // 0x0005E7DF
     void StartFight_0005E7F1();                     // 0x0005E7F1 (name: hypothesis)
     void CreateFightAI();                           // 0x00062925 ("NEWFightAI")
+
+    // Another file: true when `other` ... (hypothesis: blocked by a third actor).
+    bool Fn_0006D63C(FightActorAI* other, s32 a2);
 };
+PON_REF(0x0006D63C, &FightActorAI::Fn_0006D63C);
 PON_OFFSET(FightActorAI, m_1F4, 0x1F4);
 PON_OFFSET(FightActorAI, m_260, 0x260);
 PON_OFFSET(FightActorAI, stun, 0x2B8);
@@ -314,8 +324,9 @@ struct FightStrategy {
     s8 type;                    // 0x14: PickStrategy's argument (7: no group)
     s8 groupA;                  // 0x15: StrategyGroup: (groupA << 16) | groupB
     s8 groupB;                  // 0x16
-    s8 strategy;                // 0x17: kind (StrategyToMoveKind / StrategyToActorFlags)
-    u8 m_18[0x21 - 0x18];
+    // 0x17: actor events RunStrategy raises one per step (-1 ends); the first is
+    // also the strategy's kind (StrategyToMoveKind / StrategyToActorFlags).
+    s8 events[10];
     s8 weight0;                 // 0x21: weight in phase 0 (FightMood +0x6D)
     s8 weight1;                 // 0x22
     s8 weight2;                 // 0x23
@@ -325,6 +336,13 @@ struct FightStrategy {
 PON_OFFSET(FightStrategy, classMask, 0x10);
 PON_OFFSET(FightStrategy, weight3, 0x24);
 PON_SIZE(FightStrategy, 0x28);
+
+// A move sequence (0x18 bytes; table at 0x002F3A20, count 0x002F3A24): the
+// moves DecideMove tries in order.
+struct FightMoveSequence {
+    s32 moves[6];
+};
+PON_SIZE(FightMoveSequence, 0x18);
 
 // ---- FightAI ------------------------------------------------------------------------------
 class FightAI {
@@ -374,6 +392,11 @@ public:
     bool TryDodge_0005CBBF();                       // 0x0005CBBF: move 10-12 when the opponent's +0x26C timer is 0
     bool ReactToGrapple_0005CD29();                 // 0x0005CD29: move 1 (or a disarm) on the opponent's +0x268 timer
     bool ReactToStrike_0005D00E();                  // 0x0005D00E: block (move 0) or evade (10-12) on +0x260
+    s32 GetMoveParams(s32 move, f32* value, f32* b3, f32* b2, bool scaleByPlayer);   // 0x0005D31A
+    bool DecideMove(s32 sequence);                  // 0x00060325: "Actor %d decided to do move %d"
+    bool RunStrategy();                             // 0x00060A3C: one event of the strategy per step (m_4B1)
+    bool MayAttack();                               // 0x000610A6: path to the opponent clear, no other attacker busy
+    void PerformMove(s32 move, s32 unused);         // 0x00061725: "Actor %d successfully performs ..."
 
     FightActorAI* m_owner;      // 0x000
     FightMood* m_baseMood;      // 0x004: entry of the mood table
@@ -422,10 +445,10 @@ public:
     s32 m_488;
     f32 m_48C;                  // 0x48C: frame scale summed by HandleMessages
     f32 m_490;                  // 0x490: frame scale summed by CanFight (time since the last move, hypothesis)
-    u8 m_494[0x498 - 0x494];
+    f32 m_494;                  // 0x494: the attack delay DecideMove drew (copy of m_43C)
     s32 m_498;
     s32 m_49C;
-    u8 m_4A0[0x4A4 - 0x4A0];
+    s32 m_4A0;
     s32 m_4A4;
     u8 m_4A8[0x4AC - 0x4A8];
     s32 m_4AC;                  // 0x4AC: non-zero: no strategy of type 7 when entering a fight

@@ -1,0 +1,91 @@
+address	name	kind
+# evidence: deallocateChunk(p, size at +4, memory class 0x22); called only by SX2CharacterController.cpp's unwind funclets (0x002137CA ...), the capsule shape's allocator class (descriptive)
+0x000FC687	hkShape_OperatorDelete_000FC687	function
+# evidence: stores vftable 0x0029EDE4 (RTTI hkCdPointCollector); folded with ~SX2AnimatedCollector / ~SX2PhantomLimbCollider (atexit handlers 0x0021B1A3/0x0021B1AD)
+0x000FC6A1	hkCdPointCollector::~hkCdPointCollector	function
+# evidence: stores vftable 0x0029EDF0 (RTTI SX2AnimatedCollector), early-out FLT_MAX; dynamic initializer 0x002191BF constructs 0x0030BC40 with it
+0x000FC6A8	SX2AnimatedCollector::SX2AnimatedCollector	function
+# evidence: SX2AnimatedCollector vftable slot 1 (hkCdPointCollector slot 1 is _purecall: addCdPoint)
+0x000FC6BE	SX2AnimatedCollector::addCdPoint	function
+# evidence: stores vftable 0x0029EDFC (RTTI SX2PhantomLimbCollider); dynamic initializer 0x002191D5 constructs 0x0030BCA0
+0x000FC76F	SX2PhantomLimbCollider::SX2PhantomLimbCollider	function
+# evidence: SX2PhantomLimbCollider vftable slot 1
+0x000FC789	SX2PhantomLimbCollider::addCdPoint	function
+# evidence: called on 0x0030BCB0 (SX2PenetrationPointCollector) before each query: up direction, clears the summary and the move result (descriptive)
+0x000FC7C6	SX2PenetrationPointCollector::Reset	function
+# evidence: keeps the larger of +0x64/+0x68 (and the normal) and of +0x6C/+0x70 (descriptive)
+0x000FC839	SX2PenetrationPointCollector::KeepDeepest	function
+# evidence: hkCachingShapePhantom constructor 0x001AD160, vftable 0x0029EE08 (RTTI SX2CharacterPhantom)
+0x000FC864	SX2CharacterPhantom::SX2CharacterPhantom	function
+# evidence: SX2Physics method (this +0x08 float, actor argument): actor->controller->ragdoll 0x0010BE05 (descriptive)
+0x000FC87C	SX2Physics_UpdateRagdoll	function
+# evidence: new(0x318, SX2CharacterController.cpp, 0x288) constructed by 0x0010C084(actor, this) into controller +0x40 (descriptive)
+0x000FC8A2	SX2Physics_CreateRagdoll	function
+# evidence: calls 0x0010B698 on the actor's active ragdoll (descriptive)
+0x000FC900	SX2Physics_DeactivateRagdoll	function
+# evidence: capsule +0x0C = (actor scale + 1 + arg - 0.4) * 0.01 (descriptive)
+0x000FC929	SX2CharacterController::SetCapsuleTop	function
+# evidence: phantom 0x001ACA30 with the matrix translation (descriptive)
+0x000FC95D	SX2CharacterController::SetPhantomPosition	function
+# evidence: world 0x001A8D10 (remove phantom), clears +0x3C/+0x38 (descriptive)
+0x000FC99B	SX2CharacterController::RemovePhantom	function
+# evidence: AI +0x250 != -1 and ragdoll +0x14 == 0 (descriptive)
+0x000FC9BB	SX2CharacterController::IsRagdollIdle	function
+# evidence: member-wise copy of a 0x38-byte struct (2 bytes, 13 words); Move copies its result with it
+0x000FC9E3	SX2CharacterMoveResult::operator=	function
+# evidence: (-z, y, x, w) * 100 (descriptive)
+0x000FCA6A	HavokToGamePoint	function
+# evidence: (z, y, -x, w) * 0.01 (descriptive)
+0x000FCABB	GameToHavokPoint	function
+# evidence: jmp ~hkCachingShapePhantom 0x001AD1A0; called by SX2CharacterPhantom's deleting destructor
+0x000FCB7E	SX2CharacterPhantom::~SX2CharacterPhantom	function
+# evidence: ragdoll 0x0010BDDF, then the controller's phantom removal (descriptive)
+0x000FCB83	SX2Physics_RemoveRagdoll	function
+# evidence: deletes the ragdoll, removes the phantom, clears actor +0x468; 0x000FE584 calls it before operator delete
+0x000FCBA5	SX2CharacterController::~SX2CharacterController	function
+# evidence: "Character capsule is equivalent to a sphere could cause issues when processing collisions." (descriptive)
+0x000FCBD8	SX2CharacterController::SetupCapsule	function
+# evidence: +0x10 = GameToHavokPoint(AI matrix translation, w 1) (descriptive)
+0x000FCF5A	SX2CharacterController::SetPositionFromActor	function
+# evidence: iterates the collector's body array, AI hurt function +0x5F0 with g_hurtType and grenade damage (descriptive)
+0x000FCFBD	SX2CharacterController::HurtTouchedBodies	function
+# evidence: rsqrt-normalised contact directions of the collector's keyframed-contact arrays, returns whether any counted (descriptive)
+0x000FD163	SX2CharacterController::ResolvePenetrations	function
+# evidence: ragdoll +0x2C body motion state translation, HavokToGamePoint (descriptive)
+0x000FD6C0	SX2CharacterController::GetRagdollPosition	function
+# evidence: frees an hkArray of 16-byte elements (memory class 0x12); used by unwind funclets of ~SX2PenetrationPointCollector and others
+0x000FD71C	hkArrayVector4_Destroy_000FD71C	function
+# evidence: vftable 0x0029EEF4 (RTTI SX2PenetrationPointCollector), seven empty arrays; dynamic initializer 0x002191EB constructs 0x0030BCB0
+0x000FD740	SX2PenetrationPointCollector::SX2PenetrationPointCollector	function
+# evidence: SX2PenetrationPointCollector vftable slot 1
+0x000FD7D9	SX2PenetrationPointCollector::addCdPoint	function
+# evidence: (-z, y, x, w), no scale (descriptive)
+0x000FE23F	HavokToGameDirection	function
+# evidence: frees and empties the arrays at +0x88/+0x94/+0xA0 (descriptive)
+0x000FE27E	SX2PenetrationPointCollector::ClearBodies	function
+# evidence: frees and empties the arrays at +0xAC/+0xB8/+0xC4/+0xD0 (descriptive)
+0x000FE334	SX2PenetrationPointCollector::ClearContacts	function
+# evidence: frees the seven arrays, base vptr 0x0029EDE4; atexit handler 0x0021B1B7
+0x000FE41F	SX2PenetrationPointCollector::~SX2PenetrationPointCollector	function
+# evidence: deletes actor +0x468 (~ 0x000FCBA5 + operator delete) (descriptive)
+0x000FE584	SX2Physics_DeleteCharacterController	function
+# evidence: four penetration queries of the phantom (vf 11 and the dispatcher pair function) with push-out along the deepest normal (descriptive)
+0x000FE5A5	SX2CharacterController::Step	function
+# evidence: splits the move into Steps, writes the matrix translation back, copies the 0x38-byte result (descriptive)
+0x000FE9E3	SX2CharacterController::Move	function
+# evidence: actor->controller->Move(result, this +0x08, matrix) (descriptive)
+0x000FED4C	SX2Physics_MoveCharacter	function
+# evidence: jmp 0x000FB18E (the world-object construction info destructor); used by unwind funclets and the library (descriptive)
+0x000FED71	hkShapePhantomCinfo_Destroy_000FED71	function
+# evidence: capsule (0x00185B00), phantom (new SX2CharacterPhantom with a 0x60-byte info), property 0x55C585 = actor, world add phantom (descriptive)
+0x000FED76	SX2CharacterController::Init	function
+# evidence: allocated with new(0x60, SX2CharacterController.cpp, 0x262) by 0x000FF05F; name after the file (hypothesis)
+0x000FEFF0	SX2CharacterController::SX2CharacterController	function
+# evidence: actor +0x468 = new(0x60, SX2CharacterController.cpp, 0x262) SX2CharacterController(actor, this) (descriptive)
+0x000FF05F	SX2Physics_CreateCharacterController	function
+# evidence: constructed by the dynamic initializer 0x002191BF (SX2AnimatedCollector)
+0x0030BC40	g_animatedCollector	data
+# evidence: constructed by the dynamic initializer 0x002191D5 (SX2PhantomLimbCollider)
+0x0030BCA0	g_phantomLimbCollider	data
+# evidence: constructed by the dynamic initializer 0x002191EB (SX2PenetrationPointCollector); the controller's queries use it
+0x0030BCB0	g_penetrationCollector	data

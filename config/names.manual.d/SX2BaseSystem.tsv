@@ -1,0 +1,62 @@
+address	name	kind
+# evidence: tracked operator new with __FILE__ "Z:\M3\Code\Matrix\Shared\havok\SX2BaseSystem.cpp", line 0x2C, named "UsedByHavok"; installed as Havok's malloc hook by 0x000FA837
+0x000FA7FB	SX2Havok_Malloc	function
+# evidence: jmp to the global operator delete; installed as Havok's free hook by 0x000FA837
+0x000FA832	SX2Havok_Free	function
+# evidence: writes 0x000FA7FB / 0x000FA832 through the hook pointers 0x0030BBDC / 0x0030BBE0 (descriptive)
+0x000FA837	SX2BaseSystem_InstallAllocator	function
+# evidence: releases and replaces the hkError singleton (0x0037B1A4) that SX2BaseSystem_Init fills with SX2PhysicsError (RTTI hkSingleton<hkError>)
+0x000FA84E	hkSingleton<hkError>::replaceInstance	function
+# evidence: deallocateChunk with memory class 0x13 (console, factory, error handler); only SX2BaseSystem_Init's exception handlers call it
+0x000FA875	hkSystemObject_OperatorDelete	function
+# evidence: the same for the console singleton 0x0037B1A8 (hkDefaultConsole)
+0x000FA88F	hkSingleton<hkConsole>::replaceInstance	function
+# evidence: the same for the stream buffer factory singleton 0x0037B1AC (hkDefaultStreambufFactory)
+0x000FA8B6	hkSingleton<hkStreambufFactory>::replaceInstance	function
+# evidence: undoes SX2BaseSystem_Init when 0x0030BBD8 is set; jumped to from 0x001032E9 (name after the file, hypothesis)
+0x000FA8DD	SX2BaseSystem_Quit	function
+# evidence: vftable 0x0029EB44 (RTTI hkDefaultConsole), two hkOstreams on the factory's consoles 1 and 2
+0x000FA918	hkDefaultConsole::hkDefaultConsole	function
+# evidence: hkDefaultConsole vftable slots 1 and 2 return its streams at +8 / +0x14 (descriptive)
+0x000FA9A4	hkDefaultConsole::getOut	function
+0x000FA9A8	hkDefaultConsole::getError	function
+# evidence: destroys both hkOstreams (0x00184290), vptr = hkBaseObject's
+0x000FA9D4	hkDefaultConsole::~hkDefaultConsole	function
+# evidence: hkDefaultStreambufFactory slot 1: a new hkDebugConsoleStreamWriter (vftable 0x0029EB68)
+0x000FAA13	hkDefaultStreambufFactory::openConsole	function
+# evidence: hkDebugConsoleStreamWriter slot 1 (and slots of the stdio streams): hkBool true through the result pointer
+0x000FAA37	hkDebugConsoleStreamWriter::isOk	function
+# evidence: hkDefaultStreambufFactory slot 2: new hkStdioStreamReader, wrapped in a buffered reader (0x00184930) unless slot 4 says true
+0x000FAA69	hkDefaultStreambufFactory::openReader	function
+# evidence: vftable 0x0029EB88 (RTTI hkStdioStreamReader), fopen(name, "rb")
+0x000FAB12	hkStdioStreamReader::hkStdioStreamReader	function
+0x000FAB4A	hkStdioStreamReader::setMark	function
+0x000FAB63	hkStdioStreamReader::rewindToMark	function
+0x000FAB6E	hkStdioStreamReader::read	function
+0x000FAB92	hkStdioStreamReader::isOk	function
+0x000FAB9E	hkStdioStreamReader::seek	function
+0x000FABBA	hkStdioStreamReader::tell	function
+0x000FABEC	hkStdioStreamReader::~hkStdioStreamReader	function
+# evidence: hkDefaultStreambufFactory slot 3: new hkStdioStreamWriter behind a buffered writer (0x00184CA0)
+0x000FAC0B	hkDefaultStreambufFactory::openWriter	function
+# evidence: deallocateChunk with memory class 0x15 (streams); only exception handlers call it
+0x000FAC9B	hkStreamObject_OperatorDelete	function
+# evidence: vftable 0x0029EBB8 (RTTI hkStdioStreamWriter), fopen(name, "wb")
+0x000FACB5	hkStdioStreamWriter::hkStdioStreamWriter	function
+0x000FACE1	hkStdioStreamWriter::write	function
+# evidence: fclose when the file is set and owned, then clears it; called by write on failure and by the destructor (descriptive)
+0x000FAD17	hkStdioStreamWriter::close	function
+0x000FAD34	hkStdioStreamWriter::flush	function
+0x000FAD43	hkStdioStreamWriter::isOk	function
+0x000FAD53	hkStdioStreamWriter::seek	function
+0x000FAD6F	hkStdioStreamWriter::tell	function
+0x000FADA1	hkStdioStreamWriter::~hkStdioStreamWriter	function
+# evidence: hkDebugConsoleStreamWriter slot 2: RIMTRACE("%s") of the bytes, copied into a terminated hkArray<char> when needed
+0x000FADE6	hkDebugConsoleStreamWriter::write	function
+# evidence: __FILE__ SX2BaseSystem.cpp line 0x50 (pool memory), installs the factory, console and SX2PhysicsError singletons, sets 0x0030BBD8; called by 0x0010A604 (name after the file, hypothesis)
+0x000FAE92	SX2BaseSystem_Init	function
+# evidence: set to 1 by SX2BaseSystem_Init, tested and cleared by SX2BaseSystem_Quit
+0x0030BBD8	g_sx2BaseSystemInitialized	data
+# evidence: SX2BaseSystem_Init stores 0x002E4704 / 0x002E4708 (Havok's malloc/free hooks) here; 0x000FA837 writes through them
+0x0030BBDC	g_sx2HavokMallocHook	data
+0x0030BBE0	g_sx2HavokFreeHook	data

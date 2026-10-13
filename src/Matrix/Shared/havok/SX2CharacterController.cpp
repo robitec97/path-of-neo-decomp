@@ -82,6 +82,29 @@ PON_REF(0x002EF6D4, &g_statCharacterSteps_002EF6D4);
 extern u8 g_characterQuery_0030BE30;
 PON_REF(0x0030BE30, &g_characterQuery_0030BE30);
 
+// Collision layer masks of the character query (read by SX2CollisionFilter,
+// 0x000FF686, and other files; their definition is not in this file, hypothesis).
+extern u32 g_collisionMaskA_0030BE20;
+PON_REF(0x0030BE20, &g_collisionMaskA_0030BE20);
+extern u32 g_collisionMaskB_0030BE24;
+PON_REF(0x0030BE24, &g_collisionMaskB_0030BE24);
+
+// GamePointers (0x002EEC54): the player's actor at +0x144.
+struct SX2GamePointersPlayerView {
+    u8 m_000[0x144];
+    void* m_playerActor;
+};
+extern SX2GamePointersPlayerView* g_gamePointersPlayer_002EEC54;
+PON_REF(0x002EEC54, &g_gamePointersPlayer_002EEC54);
+// DebugSettings (0x002EF594): +0x314 is the level type (4 skips the move of
+// actors with +0x170 set).
+struct SX2DebugSettingsView {
+    u8 m_000[0x314];
+    s32 m_314;
+};
+extern SX2DebugSettingsView* g_debugSettingsView_002EF594;
+PON_REF(0x002EF594, &g_debugSettingsView_002EF594);
+
 // ---- this file's data ---------------------------------------------------------------------------
 PON_DATA(0x0030BC40) SX2AnimatedCollector g_animatedCollector;
 PON_DATA(0x0030BCA0) SX2PhantomLimbCollider g_phantomLimbCollider;
@@ -90,6 +113,8 @@ PON_DATA(0x0030BCB0) SX2PenetrationPointCollector g_penetrationCollector;
 PON_DATA(0x002D6630) f32 g_pushSpeedScale = 75.0f;
 PON_DATA(0x002D6634) f32 g_pushSpinScale = 0.3f;
 PON_DATA(0x002D6638) f32 g_pushMaxForce = 400.0f;
+// Lift per depth on flat floors (Move).
+PON_DATA(0x002D6764) f32 g_floorLift_002D6764 = 0.1f;
 
 // ---- helpers ------------------------------------------------------------------------------------
 static inline hkQuadReal Splat(f32 s) {
@@ -333,7 +358,8 @@ PON_FUNC(0x000FC9E3) SX2CharacterMoveResult& SX2CharacterMoveResult::operator=(c
 // 0x000FCA44 is hkCdPointCollector's deleting destructor (generated).
 
 // Havok -> game point: (-z, y, x, w) * 100.
-// PON_TEST: args=ptr,ptr ret=ptr
+// PON_TEST: args=ptr,ptr ret=ptr poke=0x40100100:{0x7FC00001|0x3F8CCCCD|0xC2C80001|0} poke=0x40100104:{0x3DCCCCCD|0x7F800000}
+// PON_TEST: poke=0x40100108:{0xFFC00002|0x3EAAAAAB|0x80000000|0x7F7FFFFF} poke=0x4010010C:{0x3F800000|0x7FC00003}
 PON_FUNC(0x000FCA6A) hkVector4* HavokToGamePoint(hkVector4* result, const hkVector4* v) {
     hkVector4 t = *v;
     f32 x = t.m_quad[0];
@@ -344,7 +370,8 @@ PON_FUNC(0x000FCA6A) hkVector4* HavokToGamePoint(hkVector4* result, const hkVect
 }
 
 // Game -> Havok point: (z, y, -x, w) / 100.
-// PON_TEST: args=ptr,ptr ret=ptr
+// PON_TEST: args=ptr,ptr ret=ptr poke=0x40100100:{0x7FC00001|0x3F8CCCCD|0xC2C80001|0} poke=0x40100104:{0x3DCCCCCD|0x7F800000}
+// PON_TEST: poke=0x40100108:{0xFFC00002|0x3EAAAAAB|0x80000000|0x7F7FFFFF} poke=0x4010010C:{0x3F800000|0x7FC00003}
 PON_FUNC(0x000FCABB) hkVector4* GameToHavokPoint(hkVector4* result, const hkVector4* v) {
     hkVector4 t = *v;
     f32 z = t.m_quad[2];
@@ -388,7 +415,7 @@ PON_FUNC(0x000FCBA5) SX2CharacterController::~SX2CharacterController() {
 // PON_TEST: conv=thiscall args=float ret=float seeds=128 use=ctl use=capsule
 // PON_TEST: args={0x3F800000|0x3DCCCCCD|0x40A00000|0}
 // PON_TEST: execute=0x000FCABB execute=0x001F91A8 deref=0x000FCABB:1:12
-PON_FUNC(0x000FCBD8) f32 SX2CharacterController::SetupCapsule(f32 radius) {
+PON_FUNC(0x000FCBD8) x87 SX2CharacterController::SetupCapsule(f32 radius) {
     hkVector4 in, tmp;
     const f32* m = m_actor->m_ai->m_matrix.m;
     const Vec3* a = &m_actor->m_ai->m_capsuleA;
@@ -434,7 +461,7 @@ PON_FUNC(0x000FCBD8) f32 SX2CharacterController::SetupCapsule(f32 radius) {
     m_capsule->m_vertexB = pb;
     ((u32*)&m_capsule->m_vertexB)[3] = *(u32*)&m_capsule->m_radius;
     SetCapsuleTop(0.0f);
-    return result;
+    return (x87)result;
 }
 
 // The controller's position from the actor's (AI matrix translation, w = 1).
@@ -466,7 +493,7 @@ PON_FUNC(0x000FCF5A) void SX2CharacterController::SetPositionFromActor() {
 // PON_TEST: poke=0x002EB710:0x41000000 poke=0x41001430:{100|7|-3} poke=0x405006F0:0x41100000
 // PON_TEST: poke=0x40C001D8:{0|1} poke=0x40D001D8:{1|0} poke=0x40C00100:0x0029FB64 poke=0x40D00100:0x0029FB64
 // PON_TEST: stub=0x0010D630:0x41200100 poke=0x41200180:0x41300100 poke=0x41300120:{0|0x40000000|0x40400000|0x3F800000}
-// PON_TEST: poke=0x406001F4:{5|0x123} execute=0x000FA33E
+// PON_TEST: poke=0x406001F4:{5|0x123} execute=0x000FA33E deref=0x41100000:2:4
 PON_FUNC(0x000FCFBD) void SX2CharacterController::HurtTouchedBodies() {
     for (s32 i = 0; i < g_penetrationCollector.m_bodies.m_size; i++) {
         SX2CharacterAI* ai = m_actor->m_ai;
@@ -514,7 +541,7 @@ PON_FUNC(0x000FCFBD) void SX2CharacterController::HurtTouchedBodies() {
 // PON_FIXTURE pen: poke=0x40B00100:{0x3F800000|0|0x3DCCCCCD} poke=0x40B00104:{0x3F000000|0xBF800000} poke=0x40B00108:{0|0x40000000}
 // PON_FIXTURE pen: poke=0x40B0010C:{0x3C23D70A|0x3F000000} poke=0x40C00100:{0x3F800000|0x38D1B717|0}
 // PON_FIXTURE pen: poke=0x40C00104:{0xBF000000|0|0x3E800000} poke=0x40C00108:{0x3E99999A|0|0xC0000000}
-// PON_FIXTURE pen: poke=0x40D00104:{0x3F800000|0x3E000000|0xBF6B851F|0xBF800000} poke=0x40D00100:{0|0x3F000000}
+// PON_FIXTURE pen: poke=0x40D00104:{0x3F800000|0x3E000000|0xBF6B851F|0xBF800000|0x3F347AE1|0x3F34FDF4} poke=0x40D00100:{0|0x3F000000}
 // PON_FIXTURE pen: poke=0x40D00108:{0x3F000000|0} poke=0x40B00110:{0x3F800001|0x3E800000} poke=0x40B00114:{0x3F000000|0x40000000}
 // PON_FIXTURE pen: poke=0x40B00118:{0|0xBF800000} poke=0x40C00110:{0x3F000000|0} poke=0x40C00114:{0xBF800000|0x40400000}
 // PON_FIXTURE pen: poke=0x40C00118:{0x3E800000|0} poke=0x40D00110:{0|0x3F800000} poke=0x40D00114:{0xBF7FFFFF|0x3F3504F3}
@@ -664,8 +691,8 @@ static inline bool IsLevelTriangle(const hkCollidable* b) {
 // normal; floor (m_up * normal.y > 0.6068) and wall (> -0.707) contacts fill
 // the move result.
 // PON_FIXTURE pt: poke=0x40000100:{0x3F800000|0xBF000000} poke=0x40000104:{0x3F000000|0} poke=0x40000108:{0|0x40000000}
-// PON_FIXTURE pt: poke=0x4000010C:{0xBD000000|0xBF800000|0x3C000000|0} poke=0x40000110:{0|0|0x3F3504F3|0x3E800000}
-// PON_FIXTURE pt: poke=0x40000114:{0x3F800000|0x3F800000|0x3F3504F3|0xBF800000|0x3E000000|0xBF4CCCCD} poke=0x40000118:{0|0|0x3F000000}
+// PON_FIXTURE pt: poke=0x4000010C:{0xBD000000|0xBF800000|0x3C000000|0} poke=0x40000110:{0|0xBE99999A|0x3F3504F3}
+// PON_FIXTURE pt: poke=0x40000114:{0x3F800000|0x3F800000|0x3F3504F3|0xBF800000|0x3E000000|0xBF4CCCCD} poke=0x40000118:{0|0x3F000000}
 // PON_FIXTURE pt: poke=0x40000120:0x40100100 poke=0x40000124:0x40200100 poke=0x4010010C:{0|0x40100200} poke=0x40100118:{1|2}
 // PON_FIXTURE pt: poke=0x4010020C:0 poke=0x40100218:{1|2} poke=0x40100220:0x40300100
 // PON_FIXTURE pt: poke=0x40100120:0x40300100 poke=0x4020010C:0x40200200 poke=0x4020020C:0 poke=0x40200218:1
@@ -679,13 +706,14 @@ static inline bool IsLevelTriangle(const hkCollidable* b) {
 // PON_FIXTURE col: poke=0x4F000170:{0xBF800000|0x3F800000} poke=0x4F000174:{0|0x3F7FFFFF} poke=0x4F000180:{0x3F800000|0xBF800000}
 // PON_FIXTURE col: poke=0x4F000178:0x40600100 poke=0x4F00017C:{1|1|0} poke=0x4F000160:{0|1|1} poke=0x4F000140:{0x3E800000|0|0x3A83126F|0x41200000}
 // PON_FIXTURE body: poke=0x40400180:{0x3F800000|0xBF800000|0} poke=0x40400188:{0x3F000000|0xBF800000} poke=0x40400194:{0x3F800000|0xBE800000}
-// PON_FIXTURE col: poke=0x4F000130:{0x3F800000|0|0} poke=0x4F000134:{0|0x3F800000|0xBF800000|0xBF800000} poke=0x4F000138:{0x3F000000|0|0}
+// PON_FIXTURE col: poke=0x4F000130:{0x3F1D70A4|0|0x3F1D70A4} poke=0x4F000134:{0xBF4CCCCD|0xBF800000|0xBF4CCCCD|0x3F800000}
+// PON_FIXTURE col: poke=0x4F000138:{0x3EAAAAAB|0|0x3EAAAAAB}
 // PON_FIXTURE col: poke=0x4F000150:{0x3F800000|0|0xBF800000} poke=0x4F000158:{0|0x3F800000} poke=0x4F0001CC:{1|2|0x80000002}
 // PON_FIXTURE col: poke=0x4F00018C:{0|1} poke=0x4F000190:{0|8|0x80000004} poke=0x4F000188:0x40800100
 // PON_FIXTURE col: poke=0x4F0001C8:{1|2} poke=0x4F0001C4:0x40900100 poke=0x0030BE30:{0|0|1}
 // PON_FIXTURE lvl: poke=0x002EEC54:0x40A00100 poke=0x40A002BC:0x40A00200 poke=0x40A00204:0x40A00300
 // PON_FIXTURE lvl: poke=0x40A0032C:0x40700100 poke=0x40A00328:0x40B00100 poke=0x40A00330:0x40B00200
-// PON_TEST: conv=thiscall args=0x40000100 ret=void seeds=640 use=pt use=body use=col use=lvl
+// PON_TEST: conv=thiscall args=0x40000100 ret=void seeds=1024 use=pt use=body use=col use=lvl
 // PON_TEST: execute=0x001F9F1B execute=0x000FA33E execute=0x000FA370 execute=0x001A61F0 execute=0x000FE23F execute=0x000FCA6A
 // PON_TEST: stub=0x001ACCA0:{6|2|6|7} execute=0x001B38E0 execute=0x000FA44A execute=0x000F584B deref=0x001B4040:0:16 deref=0x001B40C0:0:16
 PON_FUNC(0x000FD7D9) void SX2PenetrationPointCollector::addCdPoint(const hkCdPoint& point) {
@@ -891,7 +919,8 @@ PON_FUNC(0x000FD7D9) void SX2PenetrationPointCollector::addCdPoint(const hkCdPoi
 }
 
 // Havok -> game direction: (-z, y, x, w).
-// PON_TEST: args=ptr,ptr ret=ptr
+// PON_TEST: args=ptr,ptr ret=ptr poke=0x40100100:{0x7FC00001|0x3F8CCCCD|0xC2C80001|0} poke=0x40100104:{0x3DCCCCCD|0x7F800000}
+// PON_TEST: poke=0x40100108:{0xFFC00002|0x3EAAAAAB|0x80000000|0x7F7FFFFF} poke=0x4010010C:{0x3F800000|0x7FC00003}
 PON_FUNC(0x000FE23F) hkVector4* HavokToGameDirection(hkVector4* result, const hkVector4* v) {
     hkVector4 t = *v;
     f32 x = t.m_quad[0];
@@ -946,6 +975,200 @@ PON_FUNC(0x000FE41F) SX2PenetrationPointCollector::~SX2PenetrationPointCollector
     Deallocate(m_bodyVelocities);
     Deallocate(m_bodyPoints);
     Deallocate(m_bodies);
+}
+
+// One move of the phantom from `from` to `to` (Havok space): up to four times,
+// query the phantom's penetrations (the controller's own query, then the pair
+// function against the level background), clamp the deepest penetration to a
+// size from the actor's scale and push the target out along the deepest
+// normal, keeping the step's length (the component of the lost length is
+// added back perpendicular to the normal). The first pass also asks
+// ResolvePenetrations for a correction of moving contacts, added at the end.
+// The result is stored in *out; the touched bodies are processed. Always
+// returns false.
+// PON_FIXTURE step: poke=0x4060010C:0x40600200 poke=0x40600110:0x40700100 poke=0x40600114:{0x40B00100|0x40B00100|0}
+// PON_FIXTURE step: poke=0x4F00013C:0x40900100 poke=0x4090010C:0x40C00100 poke=0x40B0010C:0x40C00200
+// PON_FIXTURE step: poke=0x40C00100:0x002B1698 poke=0x40C00200:0x002B1698 poke=0x407001C8:0x40D00100
+// PON_FIXTURE step: poke=0x407001CC:0x40D10000 poke=0x40D0228C:0x00ABC000 poke=0x40500330:{0x3F800000|0xBF800000}
+// PON_FIXTURE step: poke=0x002EEC5C:0x40E00100 poke=0x40E003B0:{0x3F800000|0x3F000000} poke=0x40900100:0x0029EE08
+// PON_TEST: conv=thiscall args=0x40000100,0x40100100,0x40200100 ret=bool seeds=128 use=ctl use=mem use=step
+// PON_TEST: poke=0x404002AC:{0x41200000|0x40A00000|0x3F800000} execute=0x000FC839
+// PON_TEST: poke=0x40000100:{0|0x3F800000} poke=0x40000104:{0|0x3E800000} poke=0x40000108:0
+// PON_TEST: poke=0x40100100:{0x3F000000|0x40000000} poke=0x40100104:{0|0x3E800000} poke=0x40100108:{0x3F000000|0}
+// PON_TEST: deref=0x00ABC000:3:0xE0 deref=0x001ACA30:0:16 deref=0x000FD163:0:16 deref=0x000FD163:1:16 deref=0x000FD163:3:16
+// PON_TEST: stub=0x0019C090:0 stub=0x000FD163:{0|1}
+// PON_TEST: poke=0x0030BD18:{0x3F800000|0x3C23D70A|0} poke=0x0030BD20:{0x3F800000|0} poke=0x0030BCD0:{0x3F800000|0}
+// PON_TEST: poke=0x0030BCD4:{0|0x3F800000} poke=0x0030BCD8:{0x3E800000|0} poke=0x0030BD34:{0|1}
+PON_FUNC(0x000FE5A5) bool SX2CharacterController::Step(const hkVector4* from, const hkVector4* to, hkVector4* out) {
+    SX2PhysicsFields* physics = (SX2PhysicsFields*)m_physics;
+    if (!physics->m_background)
+        return false;
+    hkVector4 start = *from;
+    hkVector4 target = *to;
+    hkVector4 delta;
+    delta.m_quad = target.m_quad - start.m_quad;
+    f32 len = SqrtSS(Dot3(delta.m_quad, delta.m_quad));
+    f32 speed = (len - 0.01f) / g_viewport_002EEC5C->m_2B0;
+    hkWorldView* world = (hkWorldView*)physics->m_world;
+    hkCollisionDispatcherView* dispatcher = world->m_dispatcher;
+    s32 typeB = physics->m_background->m_collidable.m_shape->getType();
+    s32 typeA = m_phantom->m_collidable.m_shape->getType();
+    hkGetPenetrationsFunc getPenetrations = dispatcher->m_getPenetrations[typeA * 32 + typeB];
+    speed = speed * 60.0f;
+    hkVector4 correction = g_hkVector4_0037B7C0;
+    u8 corrected = 0;
+    SX2PenetrationPointCollector* g = &g_penetrationCollector;
+    for (s32 i = 0; i < 4; i++) {
+        g_statCharacterSteps_002EF6D4++;
+        f32 up = 0.0f > m_actor->m_ai->m_230 ? -1.0f : 1.0f;
+        g->Reset(up);
+        m_phantom->setPosition_001ACA30(target);
+        g->m_speed = speed;
+        g_characterQuery_0030BE30 = 1;
+        g->m_moving = 1;
+        g->m_displacement = delta;
+        m_phantom->getPenetrations(g);
+        g->m_normal = g->m_deepestNormal;
+        g->m_prevDepth = g->m_maxDepth;
+        g->m_maxDepth = 0.0f;
+        g->m_prevFloorDepth = g->m_floorDepth;
+        g->m_moving = 0;
+        g_characterQuery_0030BE30 = 0;
+        g->m_floorDepth = -1.0f;
+        g->m_hit = 0;
+        getPenetrations(&m_phantom->m_collidable, &((SX2PhysicsFields*)m_physics)->m_background->m_collidable,
+                        world->m_collisionInput, g);
+        u8 hit = g->m_hit;
+        hkVector4 deepest = g->m_deepestNormal;
+        g->KeepDeepest();
+        f32 limit = m_actor->m_scale * 0.005f - 0.01f;
+        f32 depth = g->m_maxDepth;
+        if (depth > limit) {
+            depth = limit;
+            g->m_maxDepth = depth;
+        }
+        f32 excess = depth - 0.01f;
+        if (i == 0) {
+            corrected = ResolvePenetrations(&correction, &start, hit != 0, &deepest);
+            g->ClearContacts();
+        }
+        if (!(excess > 0.001f)) {
+            if (corrected)
+                target.m_quad = target.m_quad + correction.m_quad;
+            *out = target;
+            HurtTouchedBodies();
+            g->ClearContacts();
+            g->ClearBodies();
+            return false;
+        }
+        hkQuadReal t = target.m_quad;
+        f32 push = excess + 1e-4f;
+        hkQuadReal d0 = t - start.m_quad;
+        f32 len0 = SqrtSS(Dot3(d0, d0));
+        hkQuadReal n = g->m_deepestNormal.m_quad;
+        t = t + Splat(push) * n;
+        hkQuadReal d1 = t - start.m_quad;
+        f32 len1 = SqrtSS(Dot3(d1, d1));
+        target.m_quad = t;
+        if (len0 > len1) {
+            hkQuadReal v = Splat((len0 - len1) / len0) * d0;
+            hkQuadReal nYZX = __builtin_shufflevector(n, n, 1, 2, 0, 3);
+            hkQuadReal nZXY = __builtin_shufflevector(n, n, 2, 0, 1, 3);
+            hkQuadReal c1 = __builtin_shufflevector(v, v, 1, 2, 0, 3) * nZXY - __builtin_shufflevector(v, v, 2, 0, 1, 3) * nYZX;
+            hkQuadReal c2 = __builtin_shufflevector(c1, c1, 1, 2, 0, 3) * nZXY - __builtin_shufflevector(c1, c1, 2, 0, 1, 3) * nYZX;
+            target.m_quad = t + c2;
+        }
+        start.m_quad = t;
+    }
+    if (corrected)
+        start.m_quad = start.m_quad + correction.m_quad;
+    m_phantom->setPosition_001ACA30(start);
+    *out = start;
+    HurtTouchedBodies();
+    g->ClearContacts();
+    g->ClearBodies();
+    return false;
+}
+
+// Moves the character to the matrix's position (game space, converted to
+// Havok): the capsule is resized (smaller for the player), the move is split
+// into steps no longer than the capsule allows (the first one shortened by the
+// capsule size), the final position slightly lifted on flat floors with deep
+// contacts, and written back to the matrix and m_position. Sets the collision
+// layer masks 0x0030BE20/24 around the move (0x3000 for the player's
+// controller, else 0x5000; 0xF000 after). Returns the contact summary.
+// PON_TEST: conv=thiscall args=ptr,float,0x40200100 ret=ptr seeds=128 use=ctl
+// PON_TEST: poke=0x002EEC54:0x40A00100 poke=0x40A00244:{0x40400100|0x40F00100} poke=0x40400568:{0x4F000100|0x40F00100}
+// PON_TEST: poke=0x4F000110:{0|0x3F800000} poke=0x4F000114:{0|0x40000000} poke=0x4F000118:{0x3F000000|0}
+// PON_TEST: poke=0x002EF594:0x40B00100 poke=0x40B00414:{4|0|4} poke=0x40400270:{0|1}
+// PON_TEST: execute=0x00011030 execute=0x001F91A8 execute=0x0011012B execute=0x001101ED
+// PON_TEST: poke=0x404002AC:{0x41200000|0x40A00000|0x3F800000} stub=0x0010A81F:0x40C00100 poke=0x40C00130:{0x42C80000|0} poke=0x40C00134:{0x41200000|0x3F800000} poke=0x40C00138:{0|0x40400000}
+// PON_TEST: poke=0x0030BD20:{0xBF800000|0x3F800000|0xBA83126F} poke=0x0030BD24:{0x3F800000|0x3F000000|0x3F7FBE77}
+// PON_TEST: deref=0x000FE5A5:0:16 deref=0x000FE5A5:1:16 deref=0x00011030:0:12 deref=0x000FCA6A:1:16
+PON_FUNC(0x000FE9E3) SX2CharacterMoveResult* SX2CharacterController::Move(SX2CharacterMoveResult* result, f32 dt,
+                                                                        Mat4* matrix) {
+    bool isPlayerController = this == ((SX2CharacterActor*)g_gamePointersPlayer_002EEC54->m_playerActor)->m_controller;
+    g_collisionMaskB_0030BE24 = 0x40001000;
+    g_collisionMaskA_0030BE20 = 0x3000;
+    if (!isPlayerController)
+        g_collisionMaskA_0030BE20 = 0x5000;
+    SX2CharacterMoveResult contacts;
+    contacts.m_onGround = 0;
+    contacts.m_hitWall = 0;
+    contacts.m_floorMaterial = 0;
+    contacts.m_wallMaterial = 0;
+    Mat4 m(*matrix);
+    Mat4 tmp;
+    m = *GameMatrixToHavok_0010A81F(&tmp, &m);
+    g_penetrationCollector.m_pushes = m_actor == g_gamePointersPlayer_002EEC54->m_playerActor;
+    f32 radius = m_actor->m_scale * 0.2f;
+    if (m_actor != g_gamePointersPlayer_002EEC54->m_playerActor)
+        radius = m_actor->m_scale * 0.4f;
+    f32 capsule = (f32)(SetupCapsule(radius * 0.01f) * 100.0f);
+    hkVector4* position = &m_position;
+    hkVector4 current = *position;
+    hkVector4 start = *position;
+    hkVector4 target;
+    target.m_quad[0] = m.m[12];
+    target.m_quad[1] = m.m[13];
+    target.m_quad[2] = m.m[14];
+    target.m_quad[3] = 0.0f;
+    g_penetrationCollector.m_result = &contacts;
+    f32 dist = (f32)(Vec3_Distance_00011030((const Vec3*)&target, (const Vec3*)&start) * 100.0f);
+    if (!(g_debugSettingsView_002EF594->m_314 == 4 && m_actor->m_170)) {
+        f32 maxStep = radius * 10.0f;
+        if (dist > maxStep) {
+            target.m_quad = Splat(maxStep / dist) * (target.m_quad - start.m_quad) + start.m_quad;
+            dist = maxStep;
+        }
+        if (dist > radius - capsule) {
+            f32 shorten = capsule;
+            do {
+                hkVector4 mid;
+                mid.m_quad = Splat((radius - shorten) / dist) * (target.m_quad - start.m_quad) + start.m_quad;
+                Step(&start, &mid, &current);
+                start = current;
+                hkQuadReal change = current.m_quad - mid.m_quad;
+                target.m_quad = target.m_quad + change;
+                current.m_quad = change;
+                dist = (f32)(Vec3_Distance_00011030((const Vec3*)&target, (const Vec3*)&start) * 100.0f);
+                shorten = 0.0f;
+            } while ((x87)dist > (x87)radius);
+        }
+        Step(&start, &target, &current);
+        if (contacts.m_onGround && -0.001f > g_penetrationCollector.m_floorDepth &&
+            g_penetrationCollector.m_floorUp > 0.999f)
+            current.m_quad[1] = (g_penetrationCollector.m_floorDepth - 0.03f) * g_floorLift_002D6764 + current.m_quad[1];
+    }
+    *position = current;
+    HavokToGamePoint(&current, position);   // the original reuses the slot and reads it
+    matrix->m[12] = current.m_quad[0];
+    matrix->m[13] = current.m_quad[1];
+    matrix->m[14] = current.m_quad[2];
+    g_collisionMaskA_0030BE20 = 0xF000;
+    g_collisionMaskB_0030BE24 = 0x4001000;
+    *result = contacts;
+    return result;
 }
 
 // Deletes the actor's controller.
@@ -1038,5 +1261,3 @@ PON_FUNC(0x000FF05F) void __thiscall SX2Physics_CreateCharacterController(SX2Phy
     actor->m_controller = new (SX2CHARACTERCONTROLLER_FILE, 0x262) SX2CharacterController(actor, self);
 }
 
-// TEMP: not reconstructed yet.
-PON_REF(0x000FE9E3, &SX2CharacterController::Move);

@@ -1,0 +1,25 @@
+address	name	kind
+# evidence: vftables 0x0029ED98 / 0x0029ED84 (RTTI SX2BuoyancyAction); adds itself to the body's world and stores 1 / (8 * AABB half-extent product) at +0x30; called by 0x0010CF1E
+0x000FB71C	SX2BuoyancyAction::SX2BuoyancyAction	function
+# evidence: per-edge sums with constants 1/2, 1/6, -1/6, 1/12, -1/12, 1/24 over static globals: the projection integrals of the polyhedral mass properties algorithm (names after it, hypothesis)
+0x000FB8A5	SX2BuoyancyAction::computeProjectionIntegrals	function
+0x000FBB10	SX2BuoyancyAction::computeFaceIntegrals	function
+# evidence: picks the dominant normal axis with fabs, then accumulates T0 and T1[3] (volume integrals)
+0x000FBC68	SX2BuoyancyAction::addFace	function
+# evidence: plane distances of 8 corners, half-edge walk (0x002D63B0) clipping faces, cap polygon; returns (T1 * 0.5 / T0, T0) (descriptive)
+0x000FBE16	SX2BuoyancyAction::computeSubmergedVolume	function
+# evidence: box corners from a shape's AABB, plane into box space, applyForceAtPoint of lift (fabs(-10) * 1.1 * submerged fraction) minus drag (descriptive)
+0x000FC350	SX2BuoyancyAction::applyBuoyancyToBox	function
+# evidence: called by applyAction with +0x20; per child of a collection shape or the single shape, then velocities * 0.992 (descriptive)
+0x000FC535	SX2BuoyancyAction::applyBuoyancy	function
+# evidence: SX2BuoyancyAction vftable slot 5
+0x000FC67B	SX2BuoyancyAction::applyAction	function
+# evidence: 24 half-edge records {visit, corner, next, prev, twin} over 6 faces of 4 edges, read by computeSubmergedVolume
+0x002D63B0	s_boxEdges	data
+# evidence: 8 sign vectors (+-1) multiplied by the AABB half extents in applyBuoyancyToBox
+0x002D6590	s_boxCornerSigns	data
+# evidence: incremented once per computeSubmergedVolume; edges with this mark are skipped
+0x0030BC30	s_boxWalk	data
+# evidence: zeroed and accumulated by addFace; T0 is clamped to 1e-4 and returned as the volume
+0x0030BBF4	s_T0	data
+0x0030BC24	s_T1	data

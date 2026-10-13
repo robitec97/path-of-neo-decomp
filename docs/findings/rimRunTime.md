@@ -90,6 +90,7 @@ compiler-generated rows).
   reached through each source: pack (memcpy runs), cache list nodes, file stubs; the copy constructor
   `0x0012C522` is executed (so copies skip the relocation as in the game). 5 of 160 seeds are inconclusive
   (timeouts: a NULL file buffer makes both versions relocate lazily mapped memory at 0).
-- Mutants that fail: skipping `users++`, parameter stride, `sound = 0`, the name hash for the file cache, the
+- Mutants that fail: the copy's previous frame and +0x13, the callback's state 1, the free mode bound, FindRim's
+  running-script test, RunActorRims clearing +0x0C, the payload's delete target, skipping `users++`, parameter stride, `sound = 0`, the name hash for the file cache, the
   0x800 test, the trigger data offset, AddActorRim's flag mask and id test, RemoveActorRim's tracks test and
   log flag, LoadGlobals' flags and record base, RemoveActor stopping at the first match.

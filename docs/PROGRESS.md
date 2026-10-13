@@ -6,34 +6,34 @@ Scope: 8436 game functions, 1,471,295 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 2577 |
-| PARTIAL | 5 |
-| RECONSTRUCTED | 274 |
-| NAMED | 1034 |
-| UNKNOWN | 4546 |
+| VALIDATED | 2864 |
+| PARTIAL | 2 |
+| RECONSTRUCTED | 14 |
+| NAMED | 1030 |
+| UNKNOWN | 4526 |
 
-Validated code: 392,891 of 1,471,295 bytes (26.70%).
+Validated code: 451,350 of 1,471,295 bytes (30.68%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 81/101 validated
+### `(compiler-generated)` — 101/104 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x00011CC3` | 11 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::~CChain` |
-| `0x000123D9` | 26 | RECONSTRUCTED | `CChainLink<CDiskManRequestFront>::CChainLink` |
-| `0x000123F3` | 11 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::~CChain` |
-| `0x00012B09` | 26 | RECONSTRUCTED | `CChainLink<CDiskManFrontFile>::CChainLink` |
-| `0x00012B23` | 11 | RECONSTRUCTED | `CChain<CNP3Preset>::~CChain` |
-| `0x00013251` | 26 | RECONSTRUCTED | `CChainLink<CNP3Preset>::CChainLink` |
-| `0x0001326B` | 11 | RECONSTRUCTED | `CChain<CNP3PresetData>::~CChain` |
-| `0x0001398A` | 26 | RECONSTRUCTED | `CChainLink<CNP3PresetData>::CChainLink` |
-| `0x000139A4` | 11 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::~CChain` |
-| `0x000140D4` | 26 | RECONSTRUCTED | `CChainLink<CNP3SampleInstance>::CChainLink` |
-| `0x000140EE` | 11 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::~CChain` |
-| `0x00014853` | 26 | RECONSTRUCTED | `CChainLink<CNP3PresetInstance>::CChainLink` |
-| `0x0001486D` | 11 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::~CChain` |
-| `0x00014FA0` | 26 | RECONSTRUCTED | `CChainLink<CNP3SequenceInstance>::CChainLink` |
+| `0x00011CC3` | 11 | VALIDATED | `CChain<CDiskManRequestFront>::~CChain` |
+| `0x000123D9` | 26 | VALIDATED | `CChainLink<CDiskManRequestFront>::CChainLink` |
+| `0x000123F3` | 11 | VALIDATED | `CChain<CDiskManFrontFile>::~CChain` |
+| `0x00012B09` | 26 | VALIDATED | `CChainLink<CDiskManFrontFile>::CChainLink` |
+| `0x00012B23` | 11 | VALIDATED | `CChain<CNP3Preset>::~CChain` |
+| `0x00013251` | 26 | VALIDATED | `CChainLink<CNP3Preset>::CChainLink` |
+| `0x0001326B` | 11 | VALIDATED | `CChain<CNP3PresetData>::~CChain` |
+| `0x0001398A` | 26 | VALIDATED | `CChainLink<CNP3PresetData>::CChainLink` |
+| `0x000139A4` | 11 | VALIDATED | `CChain<CNP3SampleInstance>::~CChain` |
+| `0x000140D4` | 26 | VALIDATED | `CChainLink<CNP3SampleInstance>::CChainLink` |
+| `0x000140EE` | 11 | VALIDATED | `CChain<CNP3PresetInstance>::~CChain` |
+| `0x00014853` | 26 | VALIDATED | `CChainLink<CNP3PresetInstance>::CChainLink` |
+| `0x0001486D` | 11 | VALIDATED | `CChain<CNP3SequenceInstance>::~CChain` |
+| `0x00014FA0` | 26 | VALIDATED | `CChainLink<CNP3SequenceInstance>::CChainLink` |
 | `0x0003965F` | 28 | VALIDATED | `CTrackTriggerCamera::`scalar_deleting_destructor'` |
 | `0x0003A58F` | 28 | VALIDATED | `CRIMovie::`scalar_deleting_destructor'` |
 | `0x0003C0F1` | 29 | VALIDATED | `CMemoryCard::`scalar_deleting_destructor'` |
@@ -92,12 +92,15 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000FAFBB` | 7 | VALIDATED | `hkWorldDeletionListener::~hkWorldDeletionListener` |
 | `0x000FAFC2` | 29 | VALIDATED | `hkWorldDeletionListener::`scalar_deleting_destructor'` |
 | `0x000FB6BA` | 40 | VALIDATED | `SX2BroadPhaseBorder::`scalar_deleting_destructor'` |
-| `0x000FC6A1` | 7 | RECONSTRUCTED | `FUN_000fc6a1` |
-| `0x000FCA44` | 38 | RECONSTRUCTED | `hkCdPointCollector::vf00` |
-| `0x000FCB0C` | 37 | RECONSTRUCTED | `SX2AnimatedCollector::vf00` |
-| `0x000FCB31` | 37 | RECONSTRUCTED | `SX2PhantomLimbCollider::vf00` |
-| `0x000FCB56` | 40 | RECONSTRUCTED | `SX2CharacterPhantom::vf00` |
-| `0x000FED24` | 40 | RECONSTRUCTED | `SX2PenetrationPointCollector::vf00` |
+| `0x000FB6FA` | 17 | RECONSTRUCTED | `FUN_000fb6fa` |
+| `0x000FB70B` | 17 | RECONSTRUCTED | `FUN_000fb70b` |
+| `0x000FBDE9` | 40 | RECONSTRUCTED | `FUN_000fbde9` |
+| `0x000FC6A1` | 7 | VALIDATED | `hkCdPointCollector::~hkCdPointCollector` |
+| `0x000FCA44` | 38 | VALIDATED | `hkCdPointCollector::`scalar_deleting_destructor'` |
+| `0x000FCB0C` | 37 | VALIDATED | `SX2AnimatedCollector::`scalar_deleting_destructor'` |
+| `0x000FCB31` | 37 | VALIDATED | `SX2PhantomLimbCollider::`scalar_deleting_destructor'` |
+| `0x000FCB56` | 40 | VALIDATED | `SX2CharacterPhantom::`scalar_deleting_destructor'` |
+| `0x000FED24` | 40 | VALIDATED | `SX2PenetrationPointCollector::`scalar_deleting_destructor'` |
 | `0x00114872` | 29 | VALIDATED | `suDataSet::`scalar_deleting_destructor'` |
 | `0x00115719` | 28 | VALIDATED | `sgShader::`scalar_deleting_destructor'` |
 | `0x00115B17` | 29 | VALIDATED | `suDataSetRecord::`scalar_deleting_destructor'` |
@@ -215,7 +218,7 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x0005544B` | 38 | VALIDATED | `FollowCamera_SetFlagEF` |
 | `0x00055471` | 6250 | VALIDATED | `CFollowCamera2::Update` |
 
-### `src/AnimEd/FightAI.cpp` — 44/44 validated
+### `src/AnimEd/FightAI.cpp` — 49/49 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -236,6 +239,7 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x0005CBBF` | 362 | VALIDATED | `FightAI::TryDodge_0005CBBF` |
 | `0x0005CD29` | 741 | VALIDATED | `FightAI::ReactToGrapple_0005CD29` |
 | `0x0005D00E` | 780 | VALIDATED | `FightAI::ReactToStrike_0005D00E` |
+| `0x0005D31A` | 2922 | VALIDATED | `FightAI::GetMoveParams` |
 | `0x0005DF94` | 242 | VALIDATED | `FightAI::IsBusy` |
 | `0x0005E086` | 180 | VALIDATED | `FightAI::ClearPending` |
 | `0x0005E13A` | 114 | VALIDATED | `FightAI::StrategyToMoveKind` |
@@ -257,14 +261,18 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x0005FEEE` | 639 | VALIDATED | `FightAI::PickStrategy` |
 | `0x0006016D` | 259 | VALIDATED | `FightAI::ChooseStrategy` |
 | `0x00060270` | 181 | VALIDATED | `FightAI::RandomStatRange` |
+| `0x00060325` | 1044 | VALIDATED | `FightAI::DecideMove` |
 | `0x00060739` | 505 | VALIDATED | `FightAI::DecayDamageAdapt` |
 | `0x00060932` | 266 | VALIDATED | `FightAI::CanFight` |
+| `0x00060A3C` | 1264 | VALIDATED | `FightAI::RunStrategy` |
 | `0x00060F2C` | 378 | VALIDATED | `FightAI::EnterFight` |
+| `0x000610A6` | 717 | VALIDATED | `FightAI::MayAttack` |
 | `0x00061435` | 397 | VALIDATED | `FightAI::FightAI` |
 | `0x000615C2` | 355 | VALIDATED | `FightAI::AddMoodLayer` |
+| `0x00061725` | 1502 | VALIDATED | `FightAI::PerformMove` |
 | `0x00062925` | 136 | VALIDATED | `FightActorAI::CreateFightAI` |
 
-### `src/AnimEd/FightAI_Geometry.cpp` — 27/28 validated
+### `src/AnimEd/FightAI_Geometry.cpp` — 29/31 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -272,7 +280,10 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x00056CF8` | 31 | VALIDATED | `Vec3_LengthSq_00056CF8` |
 | `0x00056D17` | 128 | PARTIAL | `Vec3_Normalize_00056D17` |
 | `0x00056D97` | 14 | VALIDATED | `ClampMin3_00056D97` |
+| `0x00056DA5` | 3234 | VALIDATED | `PushBonesOutOfCapsule` |
+| `0x00057A47` | 884 | VALIDATED | `BuildBoneMatrices` |
 | `0x00057DBB` | 348 | VALIDATED | `Quat_Slerp_00057DBB` |
+| `0x00057F17` | 5763 | RECONSTRUCTED | `FUN_00057f17` |
 | `0x0005959A` | 53 | VALIDATED | `Vec3_LengthXZ_0005959A` |
 | `0x000595CF` | 66 | VALIDATED | `Vec3_DistanceXZ_000595CF` |
 | `0x00059611` | 51 | VALIDATED | `Vec3_IsZero_00059611` |
@@ -297,7 +308,7 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x0005F719` | 1200 | VALIDATED | `FightCom::DirectFighters` |
 | `0x00061373` | 194 | VALIDATED | `FightCom::Update` |
 
-### `src/AnimEd/FlightFight.cpp` — 18/20 validated
+### `src/AnimEd/FlightFight.cpp` — 20/20 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -315,14 +326,14 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000632F1` | 1645 | VALIDATED | `FlightFight_SmithDecide` |
 | `0x0006395E` | 47 | VALIDATED | `FlightFight_PlaySound` |
 | `0x0006398D` | 865 | VALIDATED | `FlightFight_SpawnLilSmiths` |
-| `0x00063CEE` | 789 | RECONSTRUCTED | `FlightFight_UpdateLilSmiths` |
-| `0x00064003` | 2503 | PARTIAL | `FlightFight_SmithAttacks` |
+| `0x00063CEE` | 789 | VALIDATED | `FlightFight_UpdateLilSmiths` |
+| `0x00064003` | 2503 | VALIDATED | `FlightFight_SmithAttacks` |
 | `0x000649CA` | 3598 | VALIDATED | `FlightFight_Move` |
 | `0x000657D8` | 3030 | VALIDATED | `FlightFight_UpdatePlayer` |
 | `0x000663AE` | 1320 | VALIDATED | `FlightFight_UpdateSmith` |
 | `0x000668D6` | 437 | VALIDATED | `FlyActorAI::UpdateFlight` |
 
-### `src/Matrix/Scripts/ScripterCams.cpp` — 23/24 validated
+### `src/Matrix/Scripts/ScripterCams.cpp` — 24/24 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -348,7 +359,7 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x00039697` | 1904 | VALIDATED | `ScriptActor::operator=` |
 | `0x00039E07` | 136 | VALIDATED | `CRimCamera::Show` |
 | `0x00039E8F` | 44 | VALIDATED | `CRimCamera::BlendPaths` |
-| `0x00039EBB` | 1214 | RECONSTRUCTED | `CRimCamera::Update` |
+| `0x00039EBB` | 1214 | VALIDATED | `CRimCamera::Update` |
 | `0x0003A379` | 104 | VALIDATED | `CTrackTriggerCamera::SetActor` |
 
 ### `src/Matrix/Shared/General/MoviePlayer.cpp` — 26/26 validated
@@ -684,10 +695,10 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000FA7FB` | 55 | VALIDATED | `SX2Havok_Malloc` |
 | `0x000FA832` | 5 | VALIDATED | `SX2Havok_Free` |
 | `0x000FA837` | 23 | VALIDATED | `SX2BaseSystem_InstallAllocator` |
-| `0x000FA84E` | 39 | VALIDATED | `hkSingleton<...>::replaceInstance_000FA84E` |
+| `0x000FA84E` | 39 | VALIDATED | `hkSingleton<hkError>::replaceInstance` |
 | `0x000FA875` | 26 | VALIDATED | `hkSystemObject_OperatorDelete` |
-| `0x000FA88F` | 39 | VALIDATED | `hkSingleton<...>::replaceInstance_000FA88F` |
-| `0x000FA8B6` | 39 | VALIDATED | `hkSingleton<...>::replaceInstance_000FA8B6` |
+| `0x000FA88F` | 39 | VALIDATED | `hkSingleton<hkConsole>::replaceInstance` |
+| `0x000FA8B6` | 39 | VALIDATED | `hkSingleton<hkStreambufFactory>::replaceInstance` |
 | `0x000FA8DD` | 59 | VALIDATED | `SX2BaseSystem_Quit` |
 | `0x000FA918` | 140 | VALIDATED | `hkDefaultConsole::hkDefaultConsole` |
 | `0x000FA9A4` | 4 | VALIDATED | `hkDefaultConsole::getOut` |
@@ -729,49 +740,66 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000FB6B2` | 8 | VALIDATED | `SX2BroadPhaseBorder_ListenerDeletingDtor` |
 | `0x000FB6E2` | 24 | VALIDATED | `SX2BroadPhaseBorder::~SX2BroadPhaseBorder` |
 
-### `src/Matrix/Shared/havok/SX2CharacterController.cpp` — 0/39 validated
+### `src/Matrix/Shared/havok/SX2BuoyancyAction.cpp` — 0/10 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x000FC687` | 26 | RECONSTRUCTED | `sub_000FC687` |
-| `0x000FC6A8` | 22 | RECONSTRUCTED | `FUN_000fc6a8` |
-| `0x000FC6BE` | 177 | RECONSTRUCTED | `SX2AnimatedCollector::vf01` |
-| `0x000FC76F` | 26 | RECONSTRUCTED | `FUN_000fc76f` |
-| `0x000FC789` | 61 | RECONSTRUCTED | `SX2PhantomLimbCollider::vf01` |
-| `0x000FC7C6` | 115 | RECONSTRUCTED | `FUN_000fc7c6` |
-| `0x000FC839` | 43 | RECONSTRUCTED | `FUN_000fc839` |
-| `0x000FC864` | 24 | RECONSTRUCTED | `FUN_000fc864` |
-| `0x000FC87C` | 38 | RECONSTRUCTED | `FUN_000fc87c` |
-| `0x000FC8A2` | 94 | RECONSTRUCTED | `FUN_000fc8a2` |
-| `0x000FC900` | 41 | RECONSTRUCTED | `FUN_000fc900` |
-| `0x000FC929` | 52 | RECONSTRUCTED | `FUN_000fc929` |
-| `0x000FC95D` | 62 | RECONSTRUCTED | `FUN_000fc95d` |
-| `0x000FC99B` | 32 | RECONSTRUCTED | `FUN_000fc99b` |
-| `0x000FC9BB` | 40 | RECONSTRUCTED | `FUN_000fc9bb` |
-| `0x000FC9E3` | 97 | RECONSTRUCTED | `FUN_000fc9e3` |
-| `0x000FCA6A` | 81 | RECONSTRUCTED | `FUN_000fca6a` |
-| `0x000FCABB` | 81 | RECONSTRUCTED | `FUN_000fcabb` |
-| `0x000FCB7E` | 5 | RECONSTRUCTED | `thunk_FUN_001ad1a0` |
-| `0x000FCB83` | 34 | RECONSTRUCTED | `FUN_000fcb83` |
-| `0x000FCBA5` | 51 | RECONSTRUCTED | `FUN_000fcba5` |
-| `0x000FCBD8` | 898 | RECONSTRUCTED | `FUN_000fcbd8` |
-| `0x000FCF5A` | 99 | RECONSTRUCTED | `FUN_000fcf5a` |
-| `0x000FCFBD` | 422 | RECONSTRUCTED | `FUN_000fcfbd` |
-| `0x000FD163` | 1373 | RECONSTRUCTED | `FUN_000fd163` |
-| `0x000FD6C0` | 92 | RECONSTRUCTED | `FUN_000fd6c0` |
-| `0x000FD71C` | 36 | RECONSTRUCTED | `sub_000FD71C` |
-| `0x000FD740` | 153 | RECONSTRUCTED | `FUN_000fd740` |
-| `0x000FD7D9` | 2662 | RECONSTRUCTED | `SX2PenetrationPointCollector::vf01` |
-| `0x000FE23F` | 63 | RECONSTRUCTED | `FUN_000fe23f` |
-| `0x000FE27E` | 182 | RECONSTRUCTED | `FUN_000fe27e` |
-| `0x000FE334` | 235 | RECONSTRUCTED | `FUN_000fe334` |
-| `0x000FE41F` | 357 | RECONSTRUCTED | `FUN_000fe41f` |
-| `0x000FE584` | 33 | RECONSTRUCTED | `FUN_000fe584` |
-| `0x000FED4C` | 37 | RECONSTRUCTED | `FUN_000fed4c` |
-| `0x000FED71` | 5 | RECONSTRUCTED | `sub_000FED71` |
-| `0x000FED76` | 634 | RECONSTRUCTED | `FUN_000fed76` |
-| `0x000FEFF0` | 111 | RECONSTRUCTED | `FUN_000feff0` |
-| `0x000FF05F` | 86 | RECONSTRUCTED | `FUN_000ff05f` |
+| `0x000FB71C` | 393 | RECONSTRUCTED | `SX2BuoyancyAction::SX2BuoyancyAction` |
+| `0x000FB8A5` | 619 | RECONSTRUCTED | `SX2BuoyancyAction::computeProjectionIntegrals` |
+| `0x000FBB10` | 344 | RECONSTRUCTED | `SX2BuoyancyAction::computeFaceIntegrals` |
+| `0x000FBC68` | 377 | RECONSTRUCTED | `SX2BuoyancyAction::addFace` |
+| `0x000FBDE1` | 8 | RECONSTRUCTED | `sub_000FBDE1` |
+| `0x000FBE11` | 5 | RECONSTRUCTED | `thunk_FUN_001aba50` |
+| `0x000FBE16` | 1338 | RECONSTRUCTED | `SX2BuoyancyAction::computeSubmergedVolume` |
+| `0x000FC350` | 485 | RECONSTRUCTED | `SX2BuoyancyAction::applyBuoyancyToBox` |
+| `0x000FC535` | 326 | RECONSTRUCTED | `SX2BuoyancyAction::applyBuoyancy` |
+| `0x000FC67B` | 12 | RECONSTRUCTED | `SX2BuoyancyAction::applyAction` |
+
+### `src/Matrix/Shared/havok/SX2CharacterController.cpp` — 40/41 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000FC687` | 26 | VALIDATED | `hkShape_OperatorDelete_000FC687` |
+| `0x000FC6A8` | 22 | VALIDATED | `SX2AnimatedCollector::SX2AnimatedCollector` |
+| `0x000FC6BE` | 177 | VALIDATED | `SX2AnimatedCollector::addCdPoint` |
+| `0x000FC76F` | 26 | VALIDATED | `SX2PhantomLimbCollider::SX2PhantomLimbCollider` |
+| `0x000FC789` | 61 | VALIDATED | `SX2PhantomLimbCollider::addCdPoint` |
+| `0x000FC7C6` | 115 | VALIDATED | `SX2PenetrationPointCollector::Reset` |
+| `0x000FC839` | 43 | VALIDATED | `SX2PenetrationPointCollector::KeepDeepest` |
+| `0x000FC864` | 24 | VALIDATED | `SX2CharacterPhantom::SX2CharacterPhantom` |
+| `0x000FC87C` | 38 | VALIDATED | `SX2Physics_UpdateRagdoll` |
+| `0x000FC8A2` | 94 | VALIDATED | `SX2Physics_CreateRagdoll` |
+| `0x000FC900` | 41 | VALIDATED | `SX2Physics_DeactivateRagdoll` |
+| `0x000FC929` | 52 | VALIDATED | `SX2CharacterController::SetCapsuleTop` |
+| `0x000FC95D` | 62 | VALIDATED | `SX2CharacterController::SetPhantomPosition` |
+| `0x000FC99B` | 32 | VALIDATED | `SX2CharacterController::RemovePhantom` |
+| `0x000FC9BB` | 40 | VALIDATED | `SX2CharacterController::IsRagdollIdle` |
+| `0x000FC9E3` | 97 | VALIDATED | `SX2CharacterMoveResult::operator=` |
+| `0x000FCA6A` | 81 | VALIDATED | `HavokToGamePoint` |
+| `0x000FCABB` | 81 | VALIDATED | `GameToHavokPoint` |
+| `0x000FCB7E` | 5 | VALIDATED | `SX2CharacterPhantom::~SX2CharacterPhantom` |
+| `0x000FCB83` | 34 | VALIDATED | `SX2Physics_RemoveRagdoll` |
+| `0x000FCBA5` | 51 | VALIDATED | `SX2CharacterController::~SX2CharacterController` |
+| `0x000FCBD8` | 898 | VALIDATED | `SX2CharacterController::SetupCapsule` |
+| `0x000FCF5A` | 99 | VALIDATED | `SX2CharacterController::SetPositionFromActor` |
+| `0x000FCFBD` | 422 | VALIDATED | `SX2CharacterController::HurtTouchedBodies` |
+| `0x000FD163` | 1373 | VALIDATED | `SX2CharacterController::ResolvePenetrations` |
+| `0x000FD6C0` | 92 | VALIDATED | `SX2CharacterController::GetRagdollPosition` |
+| `0x000FD71C` | 36 | VALIDATED | `hkArrayVector4_Destroy_000FD71C` |
+| `0x000FD740` | 153 | VALIDATED | `SX2PenetrationPointCollector::SX2PenetrationPointCollector` |
+| `0x000FD7D9` | 2662 | VALIDATED | `SX2PenetrationPointCollector::addCdPoint` |
+| `0x000FE23F` | 63 | VALIDATED | `HavokToGameDirection` |
+| `0x000FE27E` | 182 | VALIDATED | `SX2PenetrationPointCollector::ClearBodies` |
+| `0x000FE334` | 235 | VALIDATED | `SX2PenetrationPointCollector::ClearContacts` |
+| `0x000FE41F` | 357 | VALIDATED | `SX2PenetrationPointCollector::~SX2PenetrationPointCollector` |
+| `0x000FE584` | 33 | VALIDATED | `SX2Physics_DeleteCharacterController` |
+| `0x000FE5A5` | 1086 | VALIDATED | `SX2CharacterController::Step` |
+| `0x000FE9E3` | 833 | PARTIAL | `SX2CharacterController::Move` |
+| `0x000FED4C` | 37 | VALIDATED | `SX2Physics_MoveCharacter` |
+| `0x000FED71` | 5 | VALIDATED | `hkShapePhantomCinfo_Destroy_000FED71` |
+| `0x000FED76` | 634 | VALIDATED | `SX2CharacterController::Init` |
+| `0x000FEFF0` | 111 | VALIDATED | `SX2CharacterController::SX2CharacterController` |
+| `0x000FF05F` | 86 | VALIDATED | `SX2Physics_CreateCharacterController` |
 
 ### `src/Matrix/xbox/Code/Graphics/XBRender.cpp` — 12/12 validated
 
@@ -869,185 +897,185 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000F0170` | 78 | VALIDATED | `CTrain<...>::operator=` |
 | `0x000F01BE` | 133 | VALIDATED | `CTrain<...>::add` |
 
-### `src/NoisePilot3/unknown/ChainInstances.cpp` — 0/175 validated
+### `src/NoisePilot3/unknown/ChainInstances.cpp` — 175/175 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x000116EC` | 8 | RECONSTRUCTED | `CChainLink<CDiskManRequestFront>::~CChainLink` |
-| `0x000116F4` | 8 | RECONSTRUCTED | `CChainLink<CDiskManFrontFile>::~CChainLink` |
-| `0x000116FC` | 8 | RECONSTRUCTED | `CChainLink<CNP3Preset>::~CChainLink` |
-| `0x00011704` | 8 | RECONSTRUCTED | `CChainLink<CNP3PresetData>::~CChainLink` |
-| `0x0001170C` | 8 | RECONSTRUCTED | `CChainLink<CNP3SampleInstance>::~CChainLink` |
-| `0x00011714` | 8 | RECONSTRUCTED | `CChainLink<CNP3PresetInstance>::~CChainLink` |
-| `0x0001171C` | 8 | RECONSTRUCTED | `CChainLink<CNP3SequenceInstance>::~CChainLink` |
-| `0x00011724` | 5 | RECONSTRUCTED | `NP3_ClassDeleteArray_00011724` |
-| `0x00011754` | 75 | RECONSTRUCTED | `CChainLink<CDiskManRequestFront>::vectorDeletingDestructor` |
-| `0x0001179F` | 75 | RECONSTRUCTED | `CChainLink<CDiskManFrontFile>::vectorDeletingDestructor` |
-| `0x000117EA` | 78 | RECONSTRUCTED | `CChainLink<CNP3Preset>::vectorDeletingDestructor` |
-| `0x00011838` | 75 | RECONSTRUCTED | `CChainLink<CNP3PresetData>::vectorDeletingDestructor` |
-| `0x00011883` | 78 | RECONSTRUCTED | `CChainLink<CNP3SampleInstance>::vectorDeletingDestructor` |
-| `0x000118D1` | 78 | RECONSTRUCTED | `CChainLink<CNP3PresetInstance>::vectorDeletingDestructor` |
-| `0x0001191F` | 78 | RECONSTRUCTED | `CChainLink<CNP3SequenceInstance>::vectorDeletingDestructor` |
-| `0x0001196D` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CDiskManRequestFront>_>` |
-| `0x000119A5` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CDiskManFrontFile>_>` |
-| `0x000119DD` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CNP3Preset>_>` |
-| `0x00011A15` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CNP3PresetData>_>` |
-| `0x00011A4D` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CNP3SampleInstance>_>` |
-| `0x00011A85` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CNP3PresetInstance>_>` |
-| `0x00011ABD` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CNP3SequenceInstance>_>` |
-| `0x00011AF5` | 66 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::shutdown` |
-| `0x00011B37` | 66 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::shutdown` |
-| `0x00011B79` | 66 | RECONSTRUCTED | `CChain<CNP3Preset>::shutdown` |
-| `0x00011BBB` | 66 | RECONSTRUCTED | `CChain<CNP3PresetData>::shutdown` |
-| `0x00011BFD` | 66 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::shutdown` |
-| `0x00011C3F` | 66 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::shutdown` |
-| `0x00011C81` | 66 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::shutdown` |
-| `0x00011CCE` | 52 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::get` |
-| `0x00011D02` | 56 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::getLink` |
-| `0x00011D3A` | 15 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::getElement` |
-| `0x00011D49` | 35 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::getLinkFast` |
-| `0x00011D6C` | 306 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::remove` |
-| `0x00011E9E` | 326 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::move` |
-| `0x00011FE4` | 295 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::swap` |
-| `0x0001210B` | 153 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::find` |
-| `0x000121A4` | 220 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::operator==` |
-| `0x00012280` | 25 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::getCapacity` |
-| `0x00012299` | 51 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::getNext` |
-| `0x000122CC` | 98 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::allocateLinks` |
-| `0x0001232E` | 171 | RECONSTRUCTED | `NP3New<CChainLink<CDiskManRequestFront>_>` |
-| `0x000123FE` | 52 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::get` |
-| `0x00012432` | 56 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::getLink` |
-| `0x0001246A` | 15 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::getElement` |
-| `0x00012479` | 35 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::getLinkFast` |
-| `0x0001249C` | 306 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::remove` |
-| `0x000125CE` | 326 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::move` |
-| `0x00012714` | 295 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::swap` |
-| `0x0001283B` | 153 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::find` |
-| `0x000128D4` | 220 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::operator==` |
-| `0x000129B0` | 25 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::getCapacity` |
-| `0x000129C9` | 51 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::getNext` |
-| `0x000129FC` | 98 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::allocateLinks` |
-| `0x00012A5E` | 171 | RECONSTRUCTED | `NP3New<CChainLink<CDiskManFrontFile>_>` |
-| `0x00012B2E` | 52 | RECONSTRUCTED | `CChain<CNP3Preset>::get` |
-| `0x00012B62` | 59 | RECONSTRUCTED | `CChain<CNP3Preset>::getLink` |
-| `0x00012B9D` | 15 | RECONSTRUCTED | `CChain<CNP3Preset>::getElement` |
-| `0x00012BAC` | 38 | RECONSTRUCTED | `CChain<CNP3Preset>::getLinkFast` |
-| `0x00012BD2` | 306 | RECONSTRUCTED | `CChain<CNP3Preset>::remove` |
-| `0x00012D04` | 326 | RECONSTRUCTED | `CChain<CNP3Preset>::move` |
-| `0x00012E4A` | 295 | RECONSTRUCTED | `CChain<CNP3Preset>::swap` |
-| `0x00012F71` | 153 | RECONSTRUCTED | `CChain<CNP3Preset>::find` |
-| `0x0001300A` | 220 | RECONSTRUCTED | `CChain<CNP3Preset>::operator==` |
-| `0x000130E6` | 25 | RECONSTRUCTED | `CChain<CNP3Preset>::getCapacity` |
-| `0x000130FF` | 51 | RECONSTRUCTED | `CChain<CNP3Preset>::getNext` |
-| `0x00013132` | 101 | RECONSTRUCTED | `CChain<CNP3Preset>::allocateLinks` |
-| `0x00013197` | 186 | RECONSTRUCTED | `NP3New<CChainLink<CNP3Preset>_>` |
-| `0x00013276` | 52 | RECONSTRUCTED | `CChain<CNP3PresetData>::get` |
-| `0x000132AA` | 56 | RECONSTRUCTED | `CChain<CNP3PresetData>::getLink` |
-| `0x000132E2` | 15 | RECONSTRUCTED | `CChain<CNP3PresetData>::getElement` |
-| `0x000132F1` | 35 | RECONSTRUCTED | `CChain<CNP3PresetData>::getLinkFast` |
-| `0x00013314` | 306 | RECONSTRUCTED | `CChain<CNP3PresetData>::remove` |
-| `0x00013446` | 326 | RECONSTRUCTED | `CChain<CNP3PresetData>::move` |
-| `0x0001358C` | 295 | RECONSTRUCTED | `CChain<CNP3PresetData>::swap` |
-| `0x000136B3` | 145 | RECONSTRUCTED | `CChain<CNP3PresetData>::find` |
-| `0x00013744` | 214 | RECONSTRUCTED | `CChain<CNP3PresetData>::operator==` |
-| `0x0001381A` | 25 | RECONSTRUCTED | `CChain<CNP3PresetData>::getCapacity` |
-| `0x00013833` | 23 | RECONSTRUCTED | `CChain<CNP3PresetData>::getFirst` |
-| `0x0001384A` | 51 | RECONSTRUCTED | `CChain<CNP3PresetData>::getNext` |
-| `0x0001387D` | 98 | RECONSTRUCTED | `CChain<CNP3PresetData>::allocateLinks` |
-| `0x000138DF` | 171 | RECONSTRUCTED | `NP3New<CChainLink<CNP3PresetData>_>` |
-| `0x000139AF` | 52 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::get` |
-| `0x000139E3` | 59 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::getLink` |
-| `0x00013A1E` | 15 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::getElement` |
-| `0x00013A2D` | 38 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::getLinkFast` |
-| `0x00013A53` | 306 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::remove` |
-| `0x00013B85` | 326 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::move` |
-| `0x00013CCB` | 295 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::swap` |
-| `0x00013DF2` | 153 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::find` |
-| `0x00013E8B` | 220 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::operator==` |
-| `0x00013F67` | 25 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::getCapacity` |
-| `0x00013F80` | 51 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::getNext` |
-| `0x00013FB3` | 101 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::allocateLinks` |
-| `0x00014018` | 188 | RECONSTRUCTED | `NP3New<CChainLink<CNP3SampleInstance>_>` |
-| `0x000140F9` | 52 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::get` |
-| `0x0001412D` | 56 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::getLink` |
-| `0x00014165` | 15 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::getElement` |
-| `0x00014174` | 35 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::getLinkFast` |
-| `0x00014197` | 306 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::remove` |
-| `0x000142C9` | 326 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::move` |
-| `0x0001440F` | 295 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::swap` |
-| `0x00014536` | 70 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::findData` |
-| `0x0001457C` | 153 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::find` |
-| `0x00014615` | 220 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::operator==` |
-| `0x000146F1` | 25 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::getCapacity` |
-| `0x0001470A` | 51 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::getNext` |
-| `0x0001473D` | 98 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::allocateLinks` |
-| `0x0001479F` | 180 | RECONSTRUCTED | `NP3New<CChainLink<CNP3PresetInstance>_>` |
-| `0x00014878` | 5 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::operator[]` |
-| `0x0001487D` | 52 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::get` |
-| `0x000148B1` | 59 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::getLink` |
-| `0x000148EC` | 15 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::getElement` |
-| `0x000148FB` | 38 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::getLinkFast` |
-| `0x00014921` | 306 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::remove` |
-| `0x00014A53` | 326 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::move` |
-| `0x00014B99` | 295 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::swap` |
-| `0x00014CC0` | 153 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::find` |
-| `0x00014D59` | 220 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::operator==` |
-| `0x00014E35` | 25 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::getCapacity` |
-| `0x00014E4E` | 51 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::getNext` |
-| `0x00014E81` | 101 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::allocateLinks` |
-| `0x00014EE6` | 186 | RECONSTRUCTED | `NP3New<CChainLink<CNP3SequenceInstance>_>` |
-| `0x00014FBA` | 81 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::vectorDeletingDestructor` |
-| `0x0001500B` | 81 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::vectorDeletingDestructor` |
-| `0x0001505C` | 81 | RECONSTRUCTED | `CChain<CNP3Preset>::vectorDeletingDestructor` |
-| `0x000150AD` | 81 | RECONSTRUCTED | `CChain<CNP3PresetData>::vectorDeletingDestructor` |
-| `0x000150FE` | 81 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::vectorDeletingDestructor` |
-| `0x0001514F` | 81 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::vectorDeletingDestructor` |
-| `0x000151A0` | 81 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::vectorDeletingDestructor` |
-| `0x000151F1` | 122 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::operator=` |
-| `0x0001526B` | 189 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::setup` |
-| `0x00015328` | 122 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::operator=` |
-| `0x000153A2` | 189 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::setup` |
-| `0x0001545F` | 122 | RECONSTRUCTED | `CChain<CNP3Preset>::operator=` |
-| `0x000154D9` | 198 | RECONSTRUCTED | `CChain<CNP3Preset>::setup` |
-| `0x0001559F` | 122 | RECONSTRUCTED | `CChain<CNP3PresetData>::operator=` |
-| `0x00015619` | 189 | RECONSTRUCTED | `CChain<CNP3PresetData>::setup` |
-| `0x000156D6` | 122 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::operator=` |
-| `0x00015750` | 196 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::setup` |
-| `0x00015814` | 122 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::operator=` |
-| `0x0001588E` | 195 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::setup` |
-| `0x00015951` | 122 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::operator=` |
-| `0x000159CB` | 198 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::setup` |
-| `0x00015A91` | 283 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::add` |
-| `0x00015BAC` | 67 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::allocLink` |
-| `0x00015BEF` | 246 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::grow` |
-| `0x00015CE5` | 159 | RECONSTRUCTED | `NP3New<CChain<CDiskManRequestFront>_>` |
-| `0x00015D84` | 47 | RECONSTRUCTED | `CChain<CDiskManRequestFront>::CChain` |
-| `0x00015DB3` | 283 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::add` |
-| `0x00015ECE` | 30 | RECONSTRUCTED | `CChainLink<CDiskManFrontFile>::setData` |
-| `0x00015EEC` | 246 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::grow` |
-| `0x00015FE2` | 159 | RECONSTRUCTED | `NP3New<CChain<CDiskManFrontFile>_>` |
-| `0x00016081` | 47 | RECONSTRUCTED | `CChain<CDiskManFrontFile>::CChain` |
-| `0x000160B0` | 283 | RECONSTRUCTED | `CChain<CNP3Preset>::add` |
-| `0x000161CB` | 255 | RECONSTRUCTED | `CChain<CNP3Preset>::grow` |
-| `0x000162CA` | 159 | RECONSTRUCTED | `NP3New<CChain<CNP3Preset>_>` |
-| `0x00016369` | 47 | RECONSTRUCTED | `CChain<CNP3Preset>::CChain` |
-| `0x00016398` | 302 | RECONSTRUCTED | `CChain<CNP3PresetData>::add` |
-| `0x000164C6` | 246 | RECONSTRUCTED | `CChain<CNP3PresetData>::grow` |
-| `0x000165BC` | 159 | RECONSTRUCTED | `NP3New<CChain<CNP3PresetData>_>` |
-| `0x0001665B` | 47 | RECONSTRUCTED | `CChain<CNP3PresetData>::CChain` |
-| `0x0001668A` | 283 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::add` |
-| `0x000167A5` | 30 | RECONSTRUCTED | `CChainLink<CNP3SampleInstance>::setData` |
-| `0x000167C3` | 255 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::grow` |
-| `0x000168C2` | 159 | RECONSTRUCTED | `NP3New<CChain<CNP3SampleInstance>_>` |
-| `0x00016961` | 47 | RECONSTRUCTED | `CChain<CNP3SampleInstance>::CChain` |
-| `0x00016990` | 283 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::add` |
-| `0x00016AAB` | 252 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::grow` |
-| `0x00016BA7` | 159 | RECONSTRUCTED | `NP3New<CChain<CNP3PresetInstance>_>` |
-| `0x00016C46` | 47 | RECONSTRUCTED | `CChain<CNP3PresetInstance>::CChain` |
-| `0x00016C75` | 283 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::add` |
-| `0x00016D90` | 255 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::grow` |
-| `0x00016E8F` | 159 | RECONSTRUCTED | `NP3New<CChain<CNP3SequenceInstance>_>` |
-| `0x00016F2E` | 47 | RECONSTRUCTED | `CChain<CNP3SequenceInstance>::CChain` |
+| `0x000116EC` | 8 | VALIDATED | `CChainLink<CDiskManRequestFront>::~CChainLink` |
+| `0x000116F4` | 8 | VALIDATED | `CChainLink<CDiskManFrontFile>::~CChainLink` |
+| `0x000116FC` | 8 | VALIDATED | `CChainLink<CNP3Preset>::~CChainLink` |
+| `0x00011704` | 8 | VALIDATED | `CChainLink<CNP3PresetData>::~CChainLink` |
+| `0x0001170C` | 8 | VALIDATED | `CChainLink<CNP3SampleInstance>::~CChainLink` |
+| `0x00011714` | 8 | VALIDATED | `CChainLink<CNP3PresetInstance>::~CChainLink` |
+| `0x0001171C` | 8 | VALIDATED | `CChainLink<CNP3SequenceInstance>::~CChainLink` |
+| `0x00011724` | 5 | VALIDATED | `NP3_ClassDeleteArray_00011724` |
+| `0x00011754` | 75 | VALIDATED | `CChainLink<CDiskManRequestFront>::vectorDeletingDestructor` |
+| `0x0001179F` | 75 | VALIDATED | `CChainLink<CDiskManFrontFile>::vectorDeletingDestructor` |
+| `0x000117EA` | 78 | VALIDATED | `CChainLink<CNP3Preset>::vectorDeletingDestructor` |
+| `0x00011838` | 75 | VALIDATED | `CChainLink<CNP3PresetData>::vectorDeletingDestructor` |
+| `0x00011883` | 78 | VALIDATED | `CChainLink<CNP3SampleInstance>::vectorDeletingDestructor` |
+| `0x000118D1` | 78 | VALIDATED | `CChainLink<CNP3PresetInstance>::vectorDeletingDestructor` |
+| `0x0001191F` | 78 | VALIDATED | `CChainLink<CNP3SequenceInstance>::vectorDeletingDestructor` |
+| `0x0001196D` | 56 | VALIDATED | `NP3Delete<CChainLink<CDiskManRequestFront>_>` |
+| `0x000119A5` | 56 | VALIDATED | `NP3Delete<CChainLink<CDiskManFrontFile>_>` |
+| `0x000119DD` | 56 | VALIDATED | `NP3Delete<CChainLink<CNP3Preset>_>` |
+| `0x00011A15` | 56 | VALIDATED | `NP3Delete<CChainLink<CNP3PresetData>_>` |
+| `0x00011A4D` | 56 | VALIDATED | `NP3Delete<CChainLink<CNP3SampleInstance>_>` |
+| `0x00011A85` | 56 | VALIDATED | `NP3Delete<CChainLink<CNP3PresetInstance>_>` |
+| `0x00011ABD` | 56 | VALIDATED | `NP3Delete<CChainLink<CNP3SequenceInstance>_>` |
+| `0x00011AF5` | 66 | VALIDATED | `CChain<CDiskManRequestFront>::shutdown` |
+| `0x00011B37` | 66 | VALIDATED | `CChain<CDiskManFrontFile>::shutdown` |
+| `0x00011B79` | 66 | VALIDATED | `CChain<CNP3Preset>::shutdown` |
+| `0x00011BBB` | 66 | VALIDATED | `CChain<CNP3PresetData>::shutdown` |
+| `0x00011BFD` | 66 | VALIDATED | `CChain<CNP3SampleInstance>::shutdown` |
+| `0x00011C3F` | 66 | VALIDATED | `CChain<CNP3PresetInstance>::shutdown` |
+| `0x00011C81` | 66 | VALIDATED | `CChain<CNP3SequenceInstance>::shutdown` |
+| `0x00011CCE` | 52 | VALIDATED | `CChain<CDiskManRequestFront>::get` |
+| `0x00011D02` | 56 | VALIDATED | `CChain<CDiskManRequestFront>::getLink` |
+| `0x00011D3A` | 15 | VALIDATED | `CChain<CDiskManRequestFront>::getElement` |
+| `0x00011D49` | 35 | VALIDATED | `CChain<CDiskManRequestFront>::getLinkFast` |
+| `0x00011D6C` | 306 | VALIDATED | `CChain<CDiskManRequestFront>::remove` |
+| `0x00011E9E` | 326 | VALIDATED | `CChain<CDiskManRequestFront>::move` |
+| `0x00011FE4` | 295 | VALIDATED | `CChain<CDiskManRequestFront>::swap` |
+| `0x0001210B` | 153 | VALIDATED | `CChain<CDiskManRequestFront>::find` |
+| `0x000121A4` | 220 | VALIDATED | `CChain<CDiskManRequestFront>::operator==` |
+| `0x00012280` | 25 | VALIDATED | `CChain<CDiskManRequestFront>::getCapacity` |
+| `0x00012299` | 51 | VALIDATED | `CChain<CDiskManRequestFront>::getNext` |
+| `0x000122CC` | 98 | VALIDATED | `CChain<CDiskManRequestFront>::allocateLinks` |
+| `0x0001232E` | 171 | VALIDATED | `NP3New<CChainLink<CDiskManRequestFront>_>` |
+| `0x000123FE` | 52 | VALIDATED | `CChain<CDiskManFrontFile>::get` |
+| `0x00012432` | 56 | VALIDATED | `CChain<CDiskManFrontFile>::getLink` |
+| `0x0001246A` | 15 | VALIDATED | `CChain<CDiskManFrontFile>::getElement` |
+| `0x00012479` | 35 | VALIDATED | `CChain<CDiskManFrontFile>::getLinkFast` |
+| `0x0001249C` | 306 | VALIDATED | `CChain<CDiskManFrontFile>::remove` |
+| `0x000125CE` | 326 | VALIDATED | `CChain<CDiskManFrontFile>::move` |
+| `0x00012714` | 295 | VALIDATED | `CChain<CDiskManFrontFile>::swap` |
+| `0x0001283B` | 153 | VALIDATED | `CChain<CDiskManFrontFile>::find` |
+| `0x000128D4` | 220 | VALIDATED | `CChain<CDiskManFrontFile>::operator==` |
+| `0x000129B0` | 25 | VALIDATED | `CChain<CDiskManFrontFile>::getCapacity` |
+| `0x000129C9` | 51 | VALIDATED | `CChain<CDiskManFrontFile>::getNext` |
+| `0x000129FC` | 98 | VALIDATED | `CChain<CDiskManFrontFile>::allocateLinks` |
+| `0x00012A5E` | 171 | VALIDATED | `NP3New<CChainLink<CDiskManFrontFile>_>` |
+| `0x00012B2E` | 52 | VALIDATED | `CChain<CNP3Preset>::get` |
+| `0x00012B62` | 59 | VALIDATED | `CChain<CNP3Preset>::getLink` |
+| `0x00012B9D` | 15 | VALIDATED | `CChain<CNP3Preset>::getElement` |
+| `0x00012BAC` | 38 | VALIDATED | `CChain<CNP3Preset>::getLinkFast` |
+| `0x00012BD2` | 306 | VALIDATED | `CChain<CNP3Preset>::remove` |
+| `0x00012D04` | 326 | VALIDATED | `CChain<CNP3Preset>::move` |
+| `0x00012E4A` | 295 | VALIDATED | `CChain<CNP3Preset>::swap` |
+| `0x00012F71` | 153 | VALIDATED | `CChain<CNP3Preset>::find` |
+| `0x0001300A` | 220 | VALIDATED | `CChain<CNP3Preset>::operator==` |
+| `0x000130E6` | 25 | VALIDATED | `CChain<CNP3Preset>::getCapacity` |
+| `0x000130FF` | 51 | VALIDATED | `CChain<CNP3Preset>::getNext` |
+| `0x00013132` | 101 | VALIDATED | `CChain<CNP3Preset>::allocateLinks` |
+| `0x00013197` | 186 | VALIDATED | `NP3New<CChainLink<CNP3Preset>_>` |
+| `0x00013276` | 52 | VALIDATED | `CChain<CNP3PresetData>::get` |
+| `0x000132AA` | 56 | VALIDATED | `CChain<CNP3PresetData>::getLink` |
+| `0x000132E2` | 15 | VALIDATED | `CChain<CNP3PresetData>::getElement` |
+| `0x000132F1` | 35 | VALIDATED | `CChain<CNP3PresetData>::getLinkFast` |
+| `0x00013314` | 306 | VALIDATED | `CChain<CNP3PresetData>::remove` |
+| `0x00013446` | 326 | VALIDATED | `CChain<CNP3PresetData>::move` |
+| `0x0001358C` | 295 | VALIDATED | `CChain<CNP3PresetData>::swap` |
+| `0x000136B3` | 145 | VALIDATED | `CChain<CNP3PresetData>::find` |
+| `0x00013744` | 214 | VALIDATED | `CChain<CNP3PresetData>::operator==` |
+| `0x0001381A` | 25 | VALIDATED | `CChain<CNP3PresetData>::getCapacity` |
+| `0x00013833` | 23 | VALIDATED | `CChain<CNP3PresetData>::getFirst` |
+| `0x0001384A` | 51 | VALIDATED | `CChain<CNP3PresetData>::getNext` |
+| `0x0001387D` | 98 | VALIDATED | `CChain<CNP3PresetData>::allocateLinks` |
+| `0x000138DF` | 171 | VALIDATED | `NP3New<CChainLink<CNP3PresetData>_>` |
+| `0x000139AF` | 52 | VALIDATED | `CChain<CNP3SampleInstance>::get` |
+| `0x000139E3` | 59 | VALIDATED | `CChain<CNP3SampleInstance>::getLink` |
+| `0x00013A1E` | 15 | VALIDATED | `CChain<CNP3SampleInstance>::getElement` |
+| `0x00013A2D` | 38 | VALIDATED | `CChain<CNP3SampleInstance>::getLinkFast` |
+| `0x00013A53` | 306 | VALIDATED | `CChain<CNP3SampleInstance>::remove` |
+| `0x00013B85` | 326 | VALIDATED | `CChain<CNP3SampleInstance>::move` |
+| `0x00013CCB` | 295 | VALIDATED | `CChain<CNP3SampleInstance>::swap` |
+| `0x00013DF2` | 153 | VALIDATED | `CChain<CNP3SampleInstance>::find` |
+| `0x00013E8B` | 220 | VALIDATED | `CChain<CNP3SampleInstance>::operator==` |
+| `0x00013F67` | 25 | VALIDATED | `CChain<CNP3SampleInstance>::getCapacity` |
+| `0x00013F80` | 51 | VALIDATED | `CChain<CNP3SampleInstance>::getNext` |
+| `0x00013FB3` | 101 | VALIDATED | `CChain<CNP3SampleInstance>::allocateLinks` |
+| `0x00014018` | 188 | VALIDATED | `NP3New<CChainLink<CNP3SampleInstance>_>` |
+| `0x000140F9` | 52 | VALIDATED | `CChain<CNP3PresetInstance>::get` |
+| `0x0001412D` | 56 | VALIDATED | `CChain<CNP3PresetInstance>::getLink` |
+| `0x00014165` | 15 | VALIDATED | `CChain<CNP3PresetInstance>::getElement` |
+| `0x00014174` | 35 | VALIDATED | `CChain<CNP3PresetInstance>::getLinkFast` |
+| `0x00014197` | 306 | VALIDATED | `CChain<CNP3PresetInstance>::remove` |
+| `0x000142C9` | 326 | VALIDATED | `CChain<CNP3PresetInstance>::move` |
+| `0x0001440F` | 295 | VALIDATED | `CChain<CNP3PresetInstance>::swap` |
+| `0x00014536` | 70 | VALIDATED | `CChain<CNP3PresetInstance>::findData` |
+| `0x0001457C` | 153 | VALIDATED | `CChain<CNP3PresetInstance>::find` |
+| `0x00014615` | 220 | VALIDATED | `CChain<CNP3PresetInstance>::operator==` |
+| `0x000146F1` | 25 | VALIDATED | `CChain<CNP3PresetInstance>::getCapacity` |
+| `0x0001470A` | 51 | VALIDATED | `CChain<CNP3PresetInstance>::getNext` |
+| `0x0001473D` | 98 | VALIDATED | `CChain<CNP3PresetInstance>::allocateLinks` |
+| `0x0001479F` | 180 | VALIDATED | `NP3New<CChainLink<CNP3PresetInstance>_>` |
+| `0x00014878` | 5 | VALIDATED | `CChain<CNP3SequenceInstance>::operator[]` |
+| `0x0001487D` | 52 | VALIDATED | `CChain<CNP3SequenceInstance>::get` |
+| `0x000148B1` | 59 | VALIDATED | `CChain<CNP3SequenceInstance>::getLink` |
+| `0x000148EC` | 15 | VALIDATED | `CChain<CNP3SequenceInstance>::getElement` |
+| `0x000148FB` | 38 | VALIDATED | `CChain<CNP3SequenceInstance>::getLinkFast` |
+| `0x00014921` | 306 | VALIDATED | `CChain<CNP3SequenceInstance>::remove` |
+| `0x00014A53` | 326 | VALIDATED | `CChain<CNP3SequenceInstance>::move` |
+| `0x00014B99` | 295 | VALIDATED | `CChain<CNP3SequenceInstance>::swap` |
+| `0x00014CC0` | 153 | VALIDATED | `CChain<CNP3SequenceInstance>::find` |
+| `0x00014D59` | 220 | VALIDATED | `CChain<CNP3SequenceInstance>::operator==` |
+| `0x00014E35` | 25 | VALIDATED | `CChain<CNP3SequenceInstance>::getCapacity` |
+| `0x00014E4E` | 51 | VALIDATED | `CChain<CNP3SequenceInstance>::getNext` |
+| `0x00014E81` | 101 | VALIDATED | `CChain<CNP3SequenceInstance>::allocateLinks` |
+| `0x00014EE6` | 186 | VALIDATED | `NP3New<CChainLink<CNP3SequenceInstance>_>` |
+| `0x00014FBA` | 81 | VALIDATED | `CChain<CDiskManRequestFront>::vectorDeletingDestructor` |
+| `0x0001500B` | 81 | VALIDATED | `CChain<CDiskManFrontFile>::vectorDeletingDestructor` |
+| `0x0001505C` | 81 | VALIDATED | `CChain<CNP3Preset>::vectorDeletingDestructor` |
+| `0x000150AD` | 81 | VALIDATED | `CChain<CNP3PresetData>::vectorDeletingDestructor` |
+| `0x000150FE` | 81 | VALIDATED | `CChain<CNP3SampleInstance>::vectorDeletingDestructor` |
+| `0x0001514F` | 81 | VALIDATED | `CChain<CNP3PresetInstance>::vectorDeletingDestructor` |
+| `0x000151A0` | 81 | VALIDATED | `CChain<CNP3SequenceInstance>::vectorDeletingDestructor` |
+| `0x000151F1` | 122 | VALIDATED | `CChain<CDiskManRequestFront>::operator=` |
+| `0x0001526B` | 189 | VALIDATED | `CChain<CDiskManRequestFront>::setup` |
+| `0x00015328` | 122 | VALIDATED | `CChain<CDiskManFrontFile>::operator=` |
+| `0x000153A2` | 189 | VALIDATED | `CChain<CDiskManFrontFile>::setup` |
+| `0x0001545F` | 122 | VALIDATED | `CChain<CNP3Preset>::operator=` |
+| `0x000154D9` | 198 | VALIDATED | `CChain<CNP3Preset>::setup` |
+| `0x0001559F` | 122 | VALIDATED | `CChain<CNP3PresetData>::operator=` |
+| `0x00015619` | 189 | VALIDATED | `CChain<CNP3PresetData>::setup` |
+| `0x000156D6` | 122 | VALIDATED | `CChain<CNP3SampleInstance>::operator=` |
+| `0x00015750` | 196 | VALIDATED | `CChain<CNP3SampleInstance>::setup` |
+| `0x00015814` | 122 | VALIDATED | `CChain<CNP3PresetInstance>::operator=` |
+| `0x0001588E` | 195 | VALIDATED | `CChain<CNP3PresetInstance>::setup` |
+| `0x00015951` | 122 | VALIDATED | `CChain<CNP3SequenceInstance>::operator=` |
+| `0x000159CB` | 198 | VALIDATED | `CChain<CNP3SequenceInstance>::setup` |
+| `0x00015A91` | 283 | VALIDATED | `CChain<CDiskManRequestFront>::add` |
+| `0x00015BAC` | 67 | VALIDATED | `CChain<CDiskManRequestFront>::allocLink` |
+| `0x00015BEF` | 246 | VALIDATED | `CChain<CDiskManRequestFront>::grow` |
+| `0x00015CE5` | 159 | VALIDATED | `NP3New<CChain<CDiskManRequestFront>_>` |
+| `0x00015D84` | 47 | VALIDATED | `CChain<CDiskManRequestFront>::CChain` |
+| `0x00015DB3` | 283 | VALIDATED | `CChain<CDiskManFrontFile>::add` |
+| `0x00015ECE` | 30 | VALIDATED | `CChainLink<CDiskManFrontFile>::setData` |
+| `0x00015EEC` | 246 | VALIDATED | `CChain<CDiskManFrontFile>::grow` |
+| `0x00015FE2` | 159 | VALIDATED | `NP3New<CChain<CDiskManFrontFile>_>` |
+| `0x00016081` | 47 | VALIDATED | `CChain<CDiskManFrontFile>::CChain` |
+| `0x000160B0` | 283 | VALIDATED | `CChain<CNP3Preset>::add` |
+| `0x000161CB` | 255 | VALIDATED | `CChain<CNP3Preset>::grow` |
+| `0x000162CA` | 159 | VALIDATED | `NP3New<CChain<CNP3Preset>_>` |
+| `0x00016369` | 47 | VALIDATED | `CChain<CNP3Preset>::CChain` |
+| `0x00016398` | 302 | VALIDATED | `CChain<CNP3PresetData>::add` |
+| `0x000164C6` | 246 | VALIDATED | `CChain<CNP3PresetData>::grow` |
+| `0x000165BC` | 159 | VALIDATED | `NP3New<CChain<CNP3PresetData>_>` |
+| `0x0001665B` | 47 | VALIDATED | `CChain<CNP3PresetData>::CChain` |
+| `0x0001668A` | 283 | VALIDATED | `CChain<CNP3SampleInstance>::add` |
+| `0x000167A5` | 30 | VALIDATED | `CChainLink<CNP3SampleInstance>::setData` |
+| `0x000167C3` | 255 | VALIDATED | `CChain<CNP3SampleInstance>::grow` |
+| `0x000168C2` | 159 | VALIDATED | `NP3New<CChain<CNP3SampleInstance>_>` |
+| `0x00016961` | 47 | VALIDATED | `CChain<CNP3SampleInstance>::CChain` |
+| `0x00016990` | 283 | VALIDATED | `CChain<CNP3PresetInstance>::add` |
+| `0x00016AAB` | 252 | VALIDATED | `CChain<CNP3PresetInstance>::grow` |
+| `0x00016BA7` | 159 | VALIDATED | `NP3New<CChain<CNP3PresetInstance>_>` |
+| `0x00016C46` | 47 | VALIDATED | `CChain<CNP3PresetInstance>::CChain` |
+| `0x00016C75` | 283 | VALIDATED | `CChain<CNP3SequenceInstance>::add` |
+| `0x00016D90` | 255 | VALIDATED | `CChain<CNP3SequenceInstance>::grow` |
+| `0x00016E8F` | 159 | VALIDATED | `NP3New<CChain<CNP3SequenceInstance>_>` |
+| `0x00016F2E` | 47 | VALIDATED | `CChain<CNP3SequenceInstance>::CChain` |
 
 ### `src/NoisePilot3/unknown/CriticalSection.cpp` — 6/6 validated
 
@@ -1885,7 +1913,7 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x001170E9` | 260 | VALIDATED | `suDataSetManager::suDataSetManager` |
 | `0x001171ED` | 58 | VALIDATED | `suDataSetManager::Create` |
 
-### `src/SoGlo/ParticleEngine/ParticleEffect.cpp` — 22/22 validated
+### `src/SoGlo/ParticleEngine/ParticleEffect.cpp` — 50/50 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1911,11 +1939,6 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x0012F83F` | 189 | VALIDATED | `ParticleEffect::KeyEmitRate` |
 | `0x0012F8FC` | 506 | VALIDATED | `ParticleEffect::KeyPosition` |
 | `0x0012FAF6` | 529 | VALIDATED | `ParticleEffect::KeyDrift` |
-
-### `src/SoGlo/ParticleEngine/ParticleEffect_part2.cpp` — 21/21 validated
-
-| Address | Size | Status | Name |
-|---|---|---|---|
 | `0x0012FD07` | 50 | VALIDATED | `ParticleEffect::vf01` |
 | `0x0012FD39` | 52 | VALIDATED | `ParticleEffect::vf04` |
 | `0x0012FD6D` | 48 | VALIDATED | `Pfx_UseEmitterSeeds` |
@@ -1937,44 +1960,40 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x001322BD` | 106 | VALIDATED | `Pfx_StopSound` |
 | `0x00132327` | 252 | VALIDATED | `Pfx_PlaySound` |
 | `0x00132423` | 665 | VALIDATED | `Pfx_UpdateAttachments` |
-
-### `src/SoGlo/ParticleEngine/ParticleEffect_part3.cpp` — 6/6 validated
-
-| Address | Size | Status | Name |
-|---|---|---|---|
 | `0x001326BC` | 3387 | VALIDATED | `ParticleEffect::CreateEmitter` |
 | `0x001333F7` | 316 | VALIDATED | `PfxEmitter::SpawnChildren` |
 | `0x00133533` | 857 | VALIDATED | `ParticleEffect::CollidePlanes` |
 | `0x0013388C` | 1088 | VALIDATED | `ParticleEffect::CollideLevel` |
 | `0x00133CCC` | 1839 | VALIDATED | `ParticleEffect::UpdateParticle` |
 | `0x001343FB` | 1183 | VALIDATED | `ParticleEffect::UpdateParticle2` |
+| `0x0013489A` | 3818 | VALIDATED | `ParticleEffect::vf00` |
 
-### `src/SoGlo/ParticleEngine/ParticleEngine.cpp` — 5/7 validated
+### `src/SoGlo/ParticleEngine/ParticleEngine.cpp` — 7/7 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x0012CE67` | 70 | VALIDATED | `Pfx_UpdateCounts` |
 | `0x0012CEAD` | 79 | VALIDATED | `Pfx_FindSpaceWarp` |
-| `0x0012CEFC` | 162 | PARTIAL | `Pfx_FindParticle` |
-| `0x0012CF9E` | 119 | RECONSTRUCTED | `Pfx_FreeWads` |
+| `0x0012CEFC` | 162 | VALIDATED | `Pfx_FindParticle` |
+| `0x0012CF9E` | 119 | VALIDATED | `Pfx_FreeWads` |
 | `0x0012D015` | 674 | VALIDATED | `Pfx_LoadWads` |
 | `0x0012D2B7` | 269 | VALIDATED | `Pfx_GetTextureType` |
 | `0x0012D3C4` | 156 | VALIDATED | `particleEngineGetMaterialCRC` |
 
-### `src/unknown/AITutorialScript.cpp` — 0/10 validated
+### `src/unknown/AITutorialScript.cpp` — 10/10 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x00011019` | 23 | RECONSTRUCTED | `Vec3_00011019::Assign` |
-| `0x00011030` | 87 | RECONSTRUCTED | `Vec3_Distance_00011030` |
-| `0x00011087` | 34 | RECONSTRUCTED | `VectorConstructorIterator_00011087` |
-| `0x000110A9` | 24 | RECONSTRUCTED | `TutActor::GetZone` |
-| `0x000110C1` | 47 | RECONSTRUCTED | `TutActor::ClearTriggerFlag` |
-| `0x000110F0` | 62 | RECONSTRUCTED | `AITutorial_SaveGameVariables` |
-| `0x0001112E` | 174 | RECONSTRUCTED | `AITutorial_StartEffects` |
-| `0x000111DC` | 530 | RECONSTRUCTED | `AITutorial_UpdatePlayer` |
-| `0x000113EE` | 730 | RECONSTRUCTED | `AITutorial_UpdateTutor` |
-| `0x00011729` | 43 | RECONSTRUCTED | `AITutorial_Update` |
+| `0x00011019` | 23 | VALIDATED | `Vec3_00011019::Assign` |
+| `0x00011030` | 87 | VALIDATED | `Vec3_Distance_00011030` |
+| `0x00011087` | 34 | VALIDATED | `VectorConstructorIterator_00011087` |
+| `0x000110A9` | 24 | VALIDATED | `TutActor::GetZone` |
+| `0x000110C1` | 47 | VALIDATED | `TutActor::ClearTriggerFlag` |
+| `0x000110F0` | 62 | VALIDATED | `AITutorial_SaveGameVariables` |
+| `0x0001112E` | 174 | VALIDATED | `AITutorial_StartEffects` |
+| `0x000111DC` | 530 | VALIDATED | `AITutorial_UpdatePlayer` |
+| `0x000113EE` | 730 | VALIDATED | `AITutorial_UpdateTutor` |
+| `0x00011729` | 43 | VALIDATED | `AITutorial_Update` |
 
 ### `src/unknown/Flags128.cpp` — 10/10 validated
 
@@ -2167,7 +2186,7 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x00112698` | 26 | VALIDATED | `Mat4::Mat4_00112698` |
 | `0x001126B2` | 111 | VALIDATED | `Mat4::SetEulerDegrees` |
 
-### `src/unknown/Overlays.cpp` — 165/194 validated
+### `src/unknown/Overlays.cpp` — 194/194 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -2257,40 +2276,40 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000F7315` | 92 | VALIDATED | `CFocusBarOverlay::GetSize` |
 | `0x000F7371` | 25 | VALIDATED | `CFMVOverlay::CFMVOverlay` |
 | `0x000F738A` | 100 | VALIDATED | `CFMVOverlay::OnStop` |
-| `0x000F73EE` | 125 | PARTIAL | `FMVLouieFile::OnStart` |
-| `0x000F746B` | 99 | RECONSTRUCTED | `CSubtitleOverlay::FindTextValue` |
+| `0x000F73EE` | 125 | VALIDATED | `FMVLouieFile::OnStart` |
+| `0x000F746B` | 99 | VALIDATED | `CSubtitleOverlay::FindTextValue` |
 | `0x000F74CE` | 59 | VALIDATED | `CHealthBarOverlay::OnStart` |
 | `0x000F7509` | 149 | VALIDATED | `CWeaponSelectorOverlay::OnWeaponChanged` |
 | `0x000F759E` | 104 | VALIDATED | `CWeaponSelectorOverlay::SetAmmoText` |
 | `0x000F7622` | 186 | VALIDATED | `CNPCHealthBarOverlay::Update` |
 | `0x000F76DC` | 38 | VALIDATED | `CReticleOverlay::ShowLockOnFromHud` |
 | `0x000F7702` | 116 | VALIDATED | `CReticleOverlay::FindLockOnAnimation` |
-| `0x000F7776` | 238 | PARTIAL | `CReticleOverlay::FindCurves` |
+| `0x000F7776` | 238 | VALIDATED | `CReticleOverlay::FindCurves` |
 | `0x000F7864` | 74 | VALIDATED | `CReticleOverlay::OnFinished` |
 | `0x000F78AE` | 271 | VALIDATED | `CReticleOverlay::SetCurveColour` |
-| `0x000F7A34` | 30 | RECONSTRUCTED | `CReticleOverlay::UpdateReticleType` |
-| `0x000F7A52` | 133 | RECONSTRUCTED | `CFocusBarOverlay::UpdateFocus` |
-| `0x000F7AD7` | 42 | RECONSTRUCTED | `CFocusBarOverlay::UpdateBackground` |
-| `0x000F7B01` | 84 | RECONSTRUCTED | `CFMVOverlay::ShowSubtitleLayer` |
-| `0x000F7B55` | 366 | RECONSTRUCTED | `CAnimedInputsOverlay::RemapButton` |
-| `0x000F7CC3` | 155 | RECONSTRUCTED | `CAnimedInputsOverlay::UpdateButtonIcon` |
-| `0x000F7D5E` | 209 | RECONSTRUCTED | `CAnimedInputsOverlay::OnUpdateControllerConfig` |
-| `0x000F7E2F` | 39 | RECONSTRUCTED | `LouieMap::Find` |
-| `0x000F7E56` | 77 | RECONSTRUCTED | `CSubtitleOverlay::IsTextForced` |
-| `0x000F7EA3` | 69 | RECONSTRUCTED | `CSubtitleOverlay::OnSubtitle` |
-| `0x000F7EE8` | 50 | RECONSTRUCTED | `Overlays_OnWeaponChanged_000F7EE8` |
-| `0x000F7F1A` | 39 | RECONSTRUCTED | `CWeaponSelectorOverlay::OnStart` |
-| `0x000F7F41` | 268 | RECONSTRUCTED | `CWeaponSelectorOverlay::UpdateAmmo` |
-| `0x000F804D` | 266 | RECONSTRUCTED | `CWeaponSelectorOverlay::Update` |
-| `0x000F8157` | 97 | RECONSTRUCTED | `CReticleOverlay::FadeCurves` |
-| `0x000F81B8` | 113 | RECONSTRUCTED | `CReticleOverlay::UpdateCurveAlpha` |
-| `0x000F8229` | 212 | RECONSTRUCTED | `CReticleOverlay::UpdateSpreadCurves` |
-| `0x000F82FD` | 178 | RECONSTRUCTED | `CFocusBarOverlay::OnStart` |
-| `0x000F83AF` | 154 | RECONSTRUCTED | `CFocusBarOverlay::UpdateStage` |
-| `0x000F8449` | 85 | RECONSTRUCTED | `CFocusBarOverlay::Update` |
-| `0x000F849E` | 23 | RECONSTRUCTED | `CFMVOverlay::OnStart` |
-| `0x000F84B5` | 34 | RECONSTRUCTED | `CReticleOverlay::UpdateCurves` |
-| `0x000F84D7` | 379 | RECONSTRUCTED | `CReticleOverlay::Update` |
+| `0x000F7A34` | 30 | VALIDATED | `CReticleOverlay::UpdateReticleType` |
+| `0x000F7A52` | 133 | VALIDATED | `CFocusBarOverlay::UpdateFocus` |
+| `0x000F7AD7` | 42 | VALIDATED | `CFocusBarOverlay::UpdateBackground` |
+| `0x000F7B01` | 84 | VALIDATED | `CFMVOverlay::ShowSubtitleLayer` |
+| `0x000F7B55` | 366 | VALIDATED | `CAnimedInputsOverlay::RemapButton` |
+| `0x000F7CC3` | 155 | VALIDATED | `CAnimedInputsOverlay::UpdateButtonIcon` |
+| `0x000F7D5E` | 209 | VALIDATED | `CAnimedInputsOverlay::OnUpdateControllerConfig` |
+| `0x000F7E2F` | 39 | VALIDATED | `LouieMap::Find` |
+| `0x000F7E56` | 77 | VALIDATED | `CSubtitleOverlay::IsTextForced` |
+| `0x000F7EA3` | 69 | VALIDATED | `CSubtitleOverlay::OnSubtitle` |
+| `0x000F7EE8` | 50 | VALIDATED | `Overlays_OnWeaponChanged_000F7EE8` |
+| `0x000F7F1A` | 39 | VALIDATED | `CWeaponSelectorOverlay::OnStart` |
+| `0x000F7F41` | 268 | VALIDATED | `CWeaponSelectorOverlay::UpdateAmmo` |
+| `0x000F804D` | 266 | VALIDATED | `CWeaponSelectorOverlay::Update` |
+| `0x000F8157` | 97 | VALIDATED | `CReticleOverlay::FadeCurves` |
+| `0x000F81B8` | 113 | VALIDATED | `CReticleOverlay::UpdateCurveAlpha` |
+| `0x000F8229` | 212 | VALIDATED | `CReticleOverlay::UpdateSpreadCurves` |
+| `0x000F82FD` | 178 | VALIDATED | `CFocusBarOverlay::OnStart` |
+| `0x000F83AF` | 154 | VALIDATED | `CFocusBarOverlay::UpdateStage` |
+| `0x000F8449` | 85 | VALIDATED | `CFocusBarOverlay::Update` |
+| `0x000F849E` | 23 | VALIDATED | `CFMVOverlay::OnStart` |
+| `0x000F84B5` | 34 | VALIDATED | `CReticleOverlay::UpdateCurves` |
+| `0x000F84D7` | 379 | VALIDATED | `CReticleOverlay::Update` |
 | `0x000F8652` | 18 | VALIDATED | `CPauseMenuOverlay::CPauseMenuOverlay` |
 | `0x000F8664` | 88 | VALIDATED | `CPauseMenuOverlay::Toggle` |
 | `0x000F86BC` | 28 | VALIDATED | `CPauseMenuOverlay::OnStart` |
@@ -2346,7 +2365,7 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000F92EF` | 378 | VALIDATED | `Goals_Show_000F92EF` |
 | `0x000F9469` | 85 | VALIDATED | `Goals_Scroll_000F9469` |
 | `0x000F94BE` | 57 | VALIDATED | `CChoicePromptOverlay::CChoicePromptOverlay` |
-| `0x000F9513` | 22 | RECONSTRUCTED | `CChoicePromptOverlay::~CChoicePromptOverlay` |
+| `0x000F9513` | 22 | VALIDATED | `CChoicePromptOverlay::~CChoicePromptOverlay` |
 | `0x000F9529` | 60 | VALIDATED | `CChoicePromptOverlay::Show` |
 | `0x000F9565` | 22 | VALIDATED | `CPromptManager::~CPromptManager` |
 | `0x000F957B` | 26 | VALIDATED | `CPromptManager::OnFinished` |
@@ -2355,13 +2374,13 @@ Validated code: 392,891 of 1,471,295 bytes (26.70%).
 | `0x000F962D` | 40 | VALIDATED | `SU_LinkList<ChoiceEntry>::AddTail` |
 | `0x000F9655` | 40 | VALIDATED | `SU_LinkList<PendingPrompt>::AddTail` |
 | `0x000F967D` | 68 | VALIDATED | `CChoicePromptOverlay::AddChoice` |
-| `0x000F96C1` | 161 | RECONSTRUCTED | `CChoicePromptOverlay::PopState` |
+| `0x000F96C1` | 161 | VALIDATED | `CChoicePromptOverlay::PopState` |
 | `0x000F9762` | 199 | VALIDATED | `CChoicePromptOverlay::ShowChoicePrompt` |
 | `0x000F9845` | 83 | VALIDATED | `CPromptManager::QueuePrompt` |
 | `0x000F9898` | 5 | VALIDATED | `Prompt_Queue_000F9898` |
 | `0x000F989D` | 14 | VALIDATED | `CPromptManager::QueuePromptNoData` |
 | `0x000F98AB` | 248 | VALIDATED | `Options_ApplySound_000F98AB` |
-| `0x000F99A3` | 223 | RECONSTRUCTED | `Options_HandleHook_000F99A3` |
+| `0x000F99A3` | 223 | VALIDATED | `Options_HandleHook_000F99A3` |
 | `0x000F9ABA` | 92 | VALIDATED | `CChoicePromptOverlay::OnStop` |
 | `0x000F9B16` | 67 | VALIDATED | `CChoicePromptOverlay::ShowYesNo` |
 | `0x000F9B59` | 99 | VALIDATED | `CChoicePromptOverlay::ShowDefault` |

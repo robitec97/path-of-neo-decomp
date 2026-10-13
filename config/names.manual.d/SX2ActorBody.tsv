@@ -1,0 +1,9 @@
+address	name	kind
+# evidence: get4x4ColumnMajor (0x001B6710) of a Havok transform into the Mat4, then 0x0010A87D converts it; SX2ActorBody and SX2CharacterRigidBody copy body transforms to actors with it (descriptive)
+0x000FA10A	HavokTransformToMat4	function
+# evidence: stores vftable 0x0029EA34 (RTTI SX2ActorBody) after SX2RigidBody's constructor (0x0010CE79) with body type 7
+0x000FA134	SX2ActorBody::SX2ActorBody	function
+# evidence: SX2ActorBody vftable slot 11 returns +0xC0, the actor whose +0x144 record names it ("%s actor fell out of the physical world", SX2BroadPhaseBorder)
+0x000FA17D	SX2ActorBody::GetActor	function
+# evidence: resets vftable 0x0029EA34, clears the actor's +0x468/+0x46C, tail-calls ~SX2RigidBody (0x0010CEB7); called by the deleting destructor 0x000FA2EF
+0x000FA184	SX2ActorBody::~SX2ActorBody	function

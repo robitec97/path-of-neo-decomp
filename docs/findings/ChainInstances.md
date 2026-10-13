@@ -66,3 +66,18 @@
   a call (`push edi`) are counted as arguments of getCapacity (operator==),
   getFirst (operator=) and the link destructor (NP3Delete<link>): `argmask`
   hides them.
+- **test design** Per instance, fixtures "chainXX" / "linksXX" / "otherXX" build
+  a four-link chain (and a second one) with the payload vftable in each link, so
+  the payload's operator= / operator== calls reach their real addresses (stubbed
+  with chosen results); getLink/getFirst/getNext/get run for real where the
+  function walks the list. setup avoids counts near 2^32 (they would link ~2^32
+  links: a timeout in the original, the lazy-memory limit in the
+  reconstruction); its overflow test is reached with growBy -2. Mutations
+  checked on the shared bodies (unlink order, walk direction, block numbering,
+  link setup, the growth comparison in operator==, allocLink, the allocation
+  size, move's early exit, CNP3PresetData's halfword compare, setData's result).
+- **complete** 189 functions (0x000116EC-0x00016F5C, incl. 0x00011724 and the
+  three CNP3SequenceInstance members past 0x00016D8F) VALIDATED: 175 PON_FUNCs
+  and 14 generated functions (`config/generated_functions.d/ChainInstances.tsv`).
+  Heap.cpp and the NoisePilot3 files including Chain.h were re-validated after
+  the Chain.h addition.

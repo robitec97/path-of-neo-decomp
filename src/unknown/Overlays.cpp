@@ -382,9 +382,12 @@ PON_FUNC(0x000F6027) x87 CHealthBarOverlay::ScaleMaxHealth(f32 maxHealth) {
     return (x87)maxHealth * (x87)0.001f;
 }
 
-// "player": health 0x40B003C0 / potential 0x40B003C4 with fractions.
-// PON_FIXTURE health: poke=0x40B003C0:{0x42C80000|0x3F800000|0x41200000|0x7FC00000|0} poke=0x40B003C4:{0x42480000|0x3F000000|0x40A00000}
-// PON_FIXTURE health: execute=0x000F6027 stub=0x0013D100:{0|1|100|0x7FC00000|1600}
+// "health": the player's health (0x40B003C0) and, as his class (+0x144 -> +0x28)
+// is 0xD, 0x11 or 0x14, his max health (0x40B003C4: 1000 gives a scale of
+// exactly 1, 1600 the 1.5 cap); Actor_GetMaxHealth and ScaleMaxHealth run.
+// PON_FIXTURE health: poke=0x40B003C0:{0x42C80000|0x3F800000|0x41200000|0x7FC00000|0} poke=0x40B00144:0x40B10000
+// PON_FIXTURE health: poke=0x40B10028:{0xD|0x11|0x14} poke=0x40B003C4:{0x447A0000|0x447A0000|0x44C80000|0x42C80000|0|0x7FC00000}
+// PON_FIXTURE health: execute=0x000F6027,0x0013D100
 
 // The health ratio times the full width (float hook 2), scaled by the max health;
 // event 4 once the ratio falls to the threshold (float hook 3, flag hook 3).
@@ -720,8 +723,11 @@ PON_FUNC(0x000F66B1) void CFocusBarOverlay::Init() {
 }
 
 // A float hook moves only by more than one step (the difference in double).
-// PON_TEST: conv=thiscall args={0x3F800000|0x3F000001|0x3E800000|0x40000000} ret=void seeds=96 use=fhooks
-// PON_TEST: poke=0x4F0003C0:{0x3D088889|0x3F000000|0x3C23D70A}
+// 1 + 2^-23 minus 0.75 * 2^-23 against a step of 1 tests the rounding: in double
+// the difference exceeds the step, rounded to float it would not.
+// PON_TEST: conv=thiscall args={0x33C00000|0x3F800000|0x3F000001|0x3E800000} ret=void seeds=192
+// PON_TEST: poke=0x4F0003C0:{0x3F800000|0x3D088889|0x3C23D70A} stub=0x001396EE:0x40E20000
+// PON_TEST: poke=0x40E20000:{0x3F800001|0x3F800000|0x3E99999A|0x7FC00000}
 PON_FUNC(0x000F6707) void CFocusBarOverlay::SetBackgroundSize(f32 size) {
     f32* current = GetFloatHookValue(2);
     if (fabs((double)*current - (double)size) > (double)m_step) {
@@ -730,8 +736,9 @@ PON_FUNC(0x000F6707) void CFocusBarOverlay::SetBackgroundSize(f32 size) {
     }
 }
 
-// PON_TEST: conv=thiscall args={0x3F800000|0x3F000001|0x3E800000|0x40000000} ret=void seeds=96 use=fhooks
-// PON_TEST: poke=0x4F0003C0:{0x3D088889|0x3F000000|0x3C23D70A}
+// PON_TEST: conv=thiscall args={0x33C00000|0x3F800000|0x3F000001|0x3E800000} ret=void seeds=192
+// PON_TEST: poke=0x4F0003C0:{0x3F800000|0x3D088889|0x3C23D70A} stub=0x001396EE:0x40E20000
+// PON_TEST: poke=0x40E20000:{0x3F800001|0x3F800000|0x3E99999A|0x7FC00000}
 PON_FUNC(0x000F674E) void CFocusBarOverlay::SetSize(f32 size) {
     f32* current = GetFloatHookValue(1);
     if (fabs((double)*current - (double)size) > (double)m_step) {
@@ -1319,8 +1326,9 @@ PON_FUNC(0x000F738A) BOOL CFMVOverlay::OnStop() {
 }
 
 // Finds the "fmvdone" / "fmvready" labels.
-// "fmvlabels": labels at 0x40400000.. named fmvdone, fmvready or other (CompareNoCase runs).
-// PON_FIXTURE fmvlabels: poke=0x4F0001DC:{0|0x40400000} execute=0x001177C0,0x0011772B
+// "fmvlabels": labels at 0x40400000..; SUString::CompareNoCase is stubbed (its
+// original allocates two strings through the heap, which the harness cannot run).
+// PON_FIXTURE fmvlabels: poke=0x4F0001DC:{0|0x40400000} stub=0x001177C0:{0|1|1}
 // PON_FIXTURE fmvlabels: poke=0x40400000:{0x40410000|0x40410010|0x40410020} poke=0x40400004:0x0005 poke=0x4040000C:{0x40400100|0}
 // PON_FIXTURE fmvlabels: poke=0x40400100:{0x40410000|0x40410010|0x40410020} poke=0x40400104:0x0007 poke=0x4040010C:{0x40400200|0}
 // PON_FIXTURE fmvlabels: poke=0x40400200:{0x40410000|0x40410010|0x40410020} poke=0x40400204:0x8009 poke=0x4040020C:0
@@ -1379,7 +1387,8 @@ PON_FUNC(0x000F746B) s32 CSubtitleOverlay::FindTextValue(s32 key) {
 
 // ==== CHealthBarOverlay::OnStart, CWeaponSelectorOverlay (3/3) =====================================
 
-// PON_TEST: conv=thiscall ret=void poke=0x002EEC54:{0|0x40A00000|0x40A00000} poke=0x40A00144:{0|0x40B00000}
+// Init runs for real (the original keeps ECX across it).
+// PON_TEST: conv=thiscall ret=void poke=0x002EEC54:{0|0x40A00000|0x40A00000} poke=0x40A00144:{0|0x40B00000} execute=0x000F5FF8
 PON_FUNC(0x000F74CE) void CHealthBarOverlay::OnStart() {
     Init();
     ReadHitLabels();
@@ -1418,7 +1427,7 @@ PON_FUNC(0x000F7509) void CWeaponSelectorOverlay::OnWeaponChanged(HudActor** rig
 
 // The ammo text (string hook 7): the count unless a gun is shown (cleared then).
 // "strvars": the string hooks: block 0x4F00019C with eight nodes at 0x40400000.
-// PON_FIXTURE strvars: poke=0x4F0001A4:{0x40400000|0} stub=0x000F6A36:{8|7|0|9}
+// PON_FIXTURE strvars: poke=0x4F0002A4:{0x40400000|0} stub=0x000F6A36:{8|7|0|9}
 // PON_FIXTURE strvars: poke=0x40400010:0x40400100 poke=0x40400110:0x40400200 poke=0x40400210:0x40400300
 // PON_FIXTURE strvars: poke=0x40400310:0x40400400 poke=0x40400410:0x40400500 poke=0x40400510:0x40400600
 // PON_FIXTURE strvars: poke=0x40400610:{0x40400700|0} poke=0x40400710:0
@@ -1600,10 +1609,18 @@ PON_FUNC(0x000F78AE) void CReticleOverlay::SetCurveColour(void* tree, f32 alpha,
 // Shows the children of object 1 within the reticle type's range (children 0
 // and 8 always).
 // "vistree": object 1 (0x40300000) with three children (root 0x40700000).
-// PON_FIXTURE vistree: stub=0x0013A465:{0|0x40300000|0x40300000|0x40300000} poke=0x40300044:{0x40700000|0}
-// PON_FIXTURE vistree: poke=0x40700000:0x40700100 poke=0x40700004:0x40700200 poke=0x40700008:0 poke=0x40700048:{0|1|0xFF}
-// PON_FIXTURE vistree: poke=0x40700100:0 poke=0x40700104:0 poke=0x40700108:0x40700000 poke=0x40700148:{0xFF|0}
-// PON_FIXTURE vistree: poke=0x40700200:0 poke=0x40700204:0 poke=0x40700208:0x40700000 poke=0x40700248:{1|0}
+// PON_FIXTURE vistree: stub=0x0013A465:{0|0x40300000|0x40300000|0x40300000} poke=0x40300044:{0x40700000|0x40700000|0x40700500|0}
+// PON_FIXTURE vistree: poke=0x40700000:0 poke=0x40700004:0x40700100 poke=0x40700008:0 poke=0x40700048:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700100:0 poke=0x40700104:0x40700200 poke=0x40700108:0x40700000 poke=0x40700148:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700200:0 poke=0x40700204:0x40700300 poke=0x40700208:0x40700100 poke=0x40700248:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700300:0 poke=0x40700304:0x40700400 poke=0x40700308:0x40700200 poke=0x40700348:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700400:0 poke=0x40700404:0x40700500 poke=0x40700408:0x40700300 poke=0x40700448:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700500:0 poke=0x40700504:0x40700600 poke=0x40700508:0x40700400 poke=0x40700548:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700600:0 poke=0x40700604:0x40700700 poke=0x40700608:0x40700500 poke=0x40700648:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700700:0 poke=0x40700704:0x40700800 poke=0x40700708:0x40700600 poke=0x40700748:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700800:0 poke=0x40700804:0x40700900 poke=0x40700808:0x40700700 poke=0x40700848:{0|1|0xFF}
+// PON_FIXTURE vistree: poke=0x40700900:0 poke=0x40700904:0 poke=0x40700908:0x40700800 poke=0x40700948:{0|1|0xFF}
+// (a chain of ten children, the root's right links; from child 5 when the root is 0x40700500)
 // PON_TEST: conv=thiscall ret=void seeds=128 use=vistree execute=0x0013C5D0,0x0013FFAC,0x00117848
 // PON_TEST: poke=0x4F0003C8:{0|1|2|3|7}
 PON_FUNC(0x000F79BD) void CReticleOverlay::UpdateCurveVisibility() {
@@ -1660,7 +1677,7 @@ PON_FUNC(0x000F7A52) void CFocusBarOverlay::UpdateFocus() {
     }
 }
 
-// PON_TEST: conv=thiscall ret=void use=player stub=0x000F72B9:double
+// PON_TEST: conv=thiscall ret=void use=player
 PON_FUNC(0x000F7AD7) void CFocusBarOverlay::UpdateBackground() {
     SetBackgroundSize((f32)GetBackgroundDefaultSize(PlayerActor()->m_maxFocus));
 }
@@ -1670,7 +1687,7 @@ PON_FUNC(0x000F7AD7) void CFocusBarOverlay::UpdateBackground() {
 // Shows the "subtitles" object while subtitles are on.
 // "subtree": the file's object tree (+0x40: root 0x40700000) of two objects
 // (name pointer at node + 0x3C).
-// PON_FIXTURE subtree: poke=0x4F000148:{0x40700000|0x40700000|0} execute=0x0013C5D0,0x0013FFAC,0x00117848,0x001177C0,0x0011772B
+// PON_FIXTURE subtree: poke=0x4F000148:{0x40700000|0x40700000|0} execute=0x0013C5D0,0x0013FFAC,0x00117848 stub=0x001177C0:{0|1|1}
 // PON_FIXTURE subtree: poke=0x40700000:0x40700100 poke=0x40700004:0 poke=0x40700008:0 poke=0x4070003C:{0x40730000|0x40730010|0x40730020|0x40730030} poke=0x40700048:{0|3}
 // PON_FIXTURE subtree: poke=0x40700100:0 poke=0x40700104:0 poke=0x40700108:0x40700000 poke=0x4070013C:{0x40730000|0x40730010|0x40730020|0x40730030} poke=0x40700148:{3|0}
 // PON_FIXTURE subtree: poke=0x40730000:0x74627553 poke=0x40730004:0x656C7469 poke=0x40730008:0x00000073
@@ -1700,10 +1717,11 @@ PON_FUNC(0x000F7B01) void CFMVOverlay::ShowSubtitleLayer() {
 // texture: "<name>.lmt" becomes "<name>_<language>" (lower case), and the
 // material of the button with that name is used.
 // "buttons": the button tree (+0x15C: root 0x40700000) of two buttons
-// (material at node + 0x24, name at node + 0x1C).
-// PON_FIXTURE buttons: poke=0x4F000164:{0x40700000|0x40700000|0x40700000|0}
-// PON_FIXTURE buttons: poke=0x40700000:0x40700100 poke=0x40700004:0 poke=0x40700008:0 poke=0x40700024:{5|6} poke=0x4070001C:{0x40730000|0x40730040|0x40730080|0x407300C0|0x40730100|0x40730140|0x40730180|0x407301C0}
-// PON_FIXTURE buttons: poke=0x40700100:0 poke=0x40700104:0 poke=0x40700108:0x40700000 poke=0x40700124:{6|5} poke=0x4070011C:{0x40730000|0x40730040|0x40730080|0x407300C0|0x40730100|0x40730140|0x40730180|0x407301C0}
+// (material at node + 0x24, name at node + 0x1C): the first (material 5) named
+// like a stick or trigger icon, the second (material 6) a localized name.
+// PON_FIXTURE buttons: poke=0x4F000264:{0x40700000|0x40700000|0x40700000|0}
+// PON_FIXTURE buttons: poke=0x40700000:0x40700100 poke=0x40700004:0 poke=0x40700008:0 poke=0x40700024:6 poke=0x4070001C:{0x40730140|0x40730140|0x40730180|0x407301C0}
+// PON_FIXTURE buttons: poke=0x40700100:0 poke=0x40700104:0 poke=0x40700108:0x40700000 poke=0x40700124:5 poke=0x4070011C:{0x407300C0|0x407300C0|0x40730000|0x40730040|0x40730080|0x40730100}
 // PON_FIXTURE buttons: execute=0x0013C5D0,0x0013FFAC,0x00117848,0x00138922,0x001FA1D0,0x001FA490,0x00138460,0x001FB397
 // PON_FIXTURE buttons: poke=0x40730000:0x69725F78 poke=0x40730004:0x61746867 poke=0x40730008:0x6F6C616E poke=0x4073000C:0x69747367 poke=0x40730010:0x625F6B63 poke=0x40730014:0x6F747475 poke=0x40730018:0x6D6C2E6E poke=0x4073001C:0x00000074
 // PON_FIXTURE buttons: poke=0x40730040:0x656C5F78 poke=0x40730044:0x6E617466 poke=0x40730048:0x676F6C61 poke=0x4073004C:0x63697473 poke=0x40730050:0x75625F6B poke=0x40730054:0x6E6F7474 poke=0x40730058:0x746D6C2E poke=0x4073005C:0x00000000
@@ -1713,8 +1731,8 @@ PON_FUNC(0x000F7B01) void CFMVOverlay::ShowSubtitleLayer() {
 // PON_FIXTURE buttons: poke=0x40730140:0x656C5F78 poke=0x40730144:0x745F7466 poke=0x40730148:0x67676972 poke=0x4073014C:0x665F7265 poke=0x40730150:0x636E6572 poke=0x40730154:0x00000068
 // PON_FIXTURE buttons: poke=0x40730180:0x69725F78 poke=0x40730184:0x5F746867 poke=0x40730188:0x67697274 poke=0x4073018C:0x5F726567 poke=0x40730190:0x6C617469 poke=0x40730194:0x006E6169
 // PON_FIXTURE buttons: poke=0x407301C0:0x656C5F78 poke=0x407301C4:0x6E617466 poke=0x407301C8:0x676F6C61 poke=0x407301CC:0x63697473 poke=0x407301D0:0x75625F6B poke=0x407301D4:0x6E6F7474 poke=0x407301D8:0x6170735F poke=0x407301DC:0x6873696E poke=0x407301E0:0x00000000
-// PON_TEST: conv=thiscall args=0x40100100 ret=void seeds=128 use=buttons poke=0x002EF59C:{0|1|3|5|2}
-// PON_TEST: poke=0x40100100:{5|6|7}
+// PON_TEST: conv=thiscall args=0x40100100 ret=void seeds=384 use=buttons poke=0x002EF59C:{1|1|1|3|5|0|2}
+// PON_TEST: poke=0x40100100:{5|5|6|7}
 PON_FUNC(0x000F7B55) void CAnimedInputsOverlay::RemapButton(s32* material) {
     if (g_language_002EF59C != 1 && g_language_002EF59C != 3 && g_language_002EF59C != 5)
         return;
@@ -1805,7 +1823,7 @@ PON_FUNC(0x000F7CC3) void CAnimedInputsOverlay::UpdateButtonIcon(LouieRenderObje
 // group tree (root at object + 8) has one group (0x40750000 at node + 0x14) with
 // a render tree (+0x2C: root 0x40760000) of one render object.
 // PON_FIXTURE icontree: poke=0x0030F944:0x40700000 poke=0x40700000:0 poke=0x40700004:0 poke=0x40700008:0
-// PON_FIXTURE icontree: poke=0x4F000148:{0x40740000|0x40740000|0} execute=0x0013C5D0,0x0013FFAC,0x00117848,0x001177C0,0x0011772B
+// PON_FIXTURE icontree: poke=0x4F000148:{0x40740000|0x40740000|0} execute=0x0013C5D0,0x0013FFAC,0x00117848 stub=0x001177C0:{0|1|1}
 // PON_FIXTURE icontree: poke=0x4074001C:{0x40770000|0} poke=0x40740000:0x40740100 poke=0x40740004:0 poke=0x40740008:0 poke=0x4074003C:{0x40730000|0x40730010|0x40730020}
 // PON_FIXTURE icontree: poke=0x40740100:0 poke=0x40740104:0 poke=0x40740108:0x40740000 poke=0x4074013C:{0x40730000|0x40730010|0x40730020} poke=0x4074011C:{0x40770000|0}
 // PON_FIXTURE icontree: poke=0x40770000:0 poke=0x40770004:0 poke=0x40770008:0 poke=0x40770014:0x40750000 poke=0x40750034:{0x40760000|0}
@@ -1920,7 +1938,8 @@ PON_FUNC(0x000F7EE8) void Overlays_OnWeaponChanged_000F7EE8(HudActor** right, Hu
 
 // ==== CWeaponSelectorOverlay (3/3) =================================================================
 
-// PON_TEST: conv=thiscall ret=void
+// ResetState runs for real (the original keeps ECX across it).
+// PON_TEST: conv=thiscall ret=void execute=0x000F62C2
 PON_FUNC(0x000F7F1A) void CWeaponSelectorOverlay::OnStart() {
     ResetState();
     SetAmmoText(TRUE);
@@ -2050,10 +2069,11 @@ PON_FUNC(0x000F81B8) void CReticleOverlay::UpdateCurveAlpha(f32 fraction) {
 
 // Colours the curves while the weapon spreads (stat 0x34 times the class's
 // stat 0xF above 10, with a positive spread).
-// PON_TEST: conv=thiscall ret=void seeds=128 use=objtree execute=0x0013C5D0,0x0013FFAC,0x00117848
+// PON_TEST: conv=thiscall ret=void seeds=256 use=objtree execute=0x0013C5D0,0x0013FFAC,0x00117848
 // PON_TEST: poke=0x4F0003D0:{0|0x40400000|0x40400000|0x40400000} poke=0x404003F4:{0|0x40410000} poke=0x4041016C:{0|0x40420000}
-// PON_TEST: stub=0x00021E6B:{1|0x3F000000|2} poke=0x4040043C:{0|0x40430000|0x40430000} poke=0x40430128:{0|0x40440000}
-// PON_TEST: poke=0x40440034:{0|10|11|30} poke=0x40430014:{0|0x3F800000|0xBF800000} stub=0x000F71D9:{0x11223344}
+// PON_TEST: poke=0x4040043C:{0|0x40430000|0x40430000|0x40430000} poke=0x40430128:{0|0x40440000|0x40440000}
+// PON_TEST: poke=0x40440034:{0|10|11|30|30} poke=0x40430014:{0|0x3F800000|0x3F800000|0xBF800000} stub=0x000F71D9:{0x11223344}
+// PON_TEST: poke=0x40300044:{0x40700000|0x40700000|0x40700000|0}
 PON_FUNC(0x000F8229) void CReticleOverlay::UpdateSpreadCurves() {
     f32 scale = 1.0f;
     HudActor* weapon = m_weapon;
@@ -2082,7 +2102,7 @@ PON_FUNC(0x000F8229) void CReticleOverlay::UpdateSpreadCurves() {
 // Takes the player's focus stage over: max focus = stage * 20/3.
 // PON_TEST: conv=thiscall ret=void seeds=96 poke=0x002CF220:{0|0x40C10000|0x40C10000} poke=0x40C10044:{0|3}
 // PON_TEST: poke=0x002EEC54:{0|0x40A00000|0x40A00000|0x40A00000} poke=0x40A00144:{0|0x40B00000|0x40B00000}
-// PON_TEST: stub=0x000481D9:{0|3|7|0x1000001}
+// PON_TEST: stub=0x000481D9:{0|3|7|0x1000001} execute=0x000F66B1 poke=0x4F000350:{30|60}
 PON_FUNC(0x000F82FD) void CFocusBarOverlay::OnStart() {
     Init();
     SendEvent(3, 0);
@@ -2596,7 +2616,7 @@ PON_FUNC(0x000F8D7B) void CChoicePromptOverlay::ClearChoices() {
 // PON_FIXTURE choices: poke=0x40400000:{0x40400100|0|0x40400100} poke=0x40400008:0x1A31 poke=0x4040000C:0xE
 // PON_FIXTURE choices: poke=0x40400100:{0x40400200|0} poke=0x40400108:0xE4 poke=0x4040010C:0xF
 // PON_FIXTURE choices: poke=0x40400200:0 poke=0x40400208:0x1234 poke=0x4040020C:0x10
-// PON_TEST: conv=thiscall ret=void use=choices poke=0x4F0003AC:{0|20|40|0xEC} poke=0x4F0003C8:{5|-1} poke=0x4F0003CC:{0x1988|-1}
+// PON_TEST: conv=thiscall ret=void use=choices poke=0x4F0004AC:{0|20|40|0xEC} poke=0x4F0003C8:{5|-1} poke=0x4F0003CC:{0x1988|-1}
 PON_FUNC(0x000F8DA7) void CChoicePromptOverlay::PushState() {
     u32 top = m_stackTop;
     m_stack[top] = (s16)m_title;
@@ -2850,7 +2870,7 @@ PON_FUNC(0x000F9179) void Options_UpdateDisplay_000F9179(LouieFile* file, s32 ev
 
 // Folded: also the float hooks (0x001396EE) use it.
 // "vars": three int variables (nodes link at +0x10).
-// PON_TEST: conv=thiscall args={0|1|2|3|5|0x80000000} ret=ptr poke=0x4F000108:{0|0x40400000|0x40400000}
+// PON_TEST: conv=thiscall args={0|1|2|3|5|0x10} ret=ptr poke=0x4F000108:{0|0x40400000|0x40400000}
 // PON_TEST: poke=0x40400010:{0x40400100|0} poke=0x40400110:{0x40400200|0} poke=0x40400210:0
 template <> PON_FUNC(0x000F9233) SUList<LouieIntVar>::Node* SUList<LouieIntVar>::GetAt(u32 index) {
     return GetAtBody(index);
@@ -3039,7 +3059,7 @@ PON_FUNC(0x000F967D) void CChoicePromptOverlay::AddChoice(s32 text, s32 event) {
 // PON_FIXTURE stack: poke=0x4F0003E4:0x1A310005 poke=0x4F0003E8:0x00E4000E poke=0x4F0003EC:0xFFFE000F poke=0x4F0003F0:0x00001988
 // PON_FIXTURE stack: poke=0x4F0003F8:0x00110006 poke=0x4F0003FC:0x00120013 poke=0x4F000400:0x00000014 poke=0x4F000404:0x1234FFFE
 // PON_FIXTURE stack: poke=0x4F00040C:0xFFFE0007 poke=0x4F000410:0x00000020
-// PON_TEST: conv=thiscall ret=void use=stack,hooks poke=0x4F0003AC:{0|20|40}
+// PON_TEST: conv=thiscall ret=void use=stack,hooks poke=0x4F0004AC:{0|20|40}
 PON_FUNC(0x000F96C1) void CChoicePromptOverlay::PopState() {
     if (m_stackTop == 0)
         return;
@@ -3151,9 +3171,11 @@ PON_FUNC(0x000F98AB) void Options_ApplySound_000F98AB() {
 // hook's event when something changed.
 // PON_TEST: args=0x40100100,0x40300100 ret=void seeds=128 use=mgr stub=0x001396D9:{0x40E00000|0x40E00010}
 // PON_TEST: poke=0x40E00000:{0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|-1} poke=0x4010010C:3 poke=0x40100110:9
-// PON_TEST: poke=0x40800220:50 poke=0x40800224:60 poke=0x40800264:70
-// PON_TEST: stub=0x000F8FF4:{0|51} stub=0x000F9027:{0|61} stub=0x000F908F:{0|71} stub=0x000F89EA:{0|1|2}
-// PON_TEST: stub=0x000F8A14:{0|1|2} stub=0x000F8A3E:{0|2}
+// The setters run for real: /GL let the original keep EDX (0) across them, and
+// stubs clobber EDX.
+// PON_TEST: poke=0x40800220:{0|50|100} poke=0x40800224:{0|60|100} poke=0x40800264:{1|70|100}
+// PON_TEST: poke=0x40800268:{0|1} poke=0x40800244:{0|1} poke=0x40800270:{0|1}
+// PON_TEST: execute=0x000F8FF4,0x000F9027,0x000F908F,0x000F89EA,0x000F8A14,0x000F8A3E
 PON_FUNC(0x000F99A3) void Options_HandleHook_000F99A3(HudHookData* hook, LouieFile* file) {
     LouieOptions* options = &g_louieManager_002EFB4C->m_options;
     s32 action = *file->GetHookValue(hook->m_valueId);
@@ -3214,7 +3236,7 @@ PON_FUNC(0x000F99A3) void Options_HandleHook_000F99A3(HudHookData* hook, LouieFi
 // ==== CChoicePromptOverlay: stop, yes/no and default prompts =======================================
 
 // Stopping goes back to a saved prompt first; the last stop gives the letterbox back.
-// PON_TEST: conv=thiscall ret=int use=hooks poke=0x4F0003AC:{0|20} poke=0x4F0003E0:{-1|0|2}
+// PON_TEST: conv=thiscall ret=int use=hooks poke=0x4F0004AC:{0|20} poke=0x4F0003E0:{-1|0|2}
 PON_FUNC(0x000F9ABA) BOOL CChoicePromptOverlay::OnStop() {
     if (m_stackTop != 0) {
         PopState();

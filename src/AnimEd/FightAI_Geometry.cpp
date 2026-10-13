@@ -82,6 +82,23 @@ PON_REF(0x00023ECD, &DebugDraw9_00023ECD);
 void DebugDrawColor_00023ECD(int kind, const Vec3* a, const Vec3* b, const u32* color, f32 size);
 PON_REF(0x00023ECD, &DebugDrawColor_00023ECD);
 
+// The wind (global object; 0x00136580 asks it for the wind at a point).
+extern FightWind* g_wind_0030F890;
+PON_REF(0x0030F890, &g_wind_0030F890);
+PON_REF(0x00136580, &FightWind::Query_00136580);
+
+// Quaternion from a matrix's rotation and matrix from a quaternion and a
+// translation (thiscall, the fight code after this file).
+void __thiscall Quat_FromMatrix_00067D16(Quat* q, const Mat4* m);
+PON_REF(0x00067D16, &Quat_FromMatrix_00067D16);
+void __thiscall Mat4_FromQuatTrans_000690D0(Mat4* m, const Quat* q, const Vec3* t);
+PON_REF(0x000690D0, &Mat4_FromQuatTrans_000690D0);
+
+// The frame of a segment (another file, cdecl): translation `from`, z axis
+// towards `to`, x and y from cross products, normalized with 0x00056D17.
+void Mat4_FromSegment_00068BB2(Mat4* out, const Vec3* from, const Vec3* to);
+PON_REF(0x00068BB2, &Mat4_FromSegment_00068BB2);
+
 // Mat4 identity (thiscall, the fight code after this file; Camera.h calls it
 // CFightingCam::InitState_00068257).
 void __thiscall Mat4_SetIdentity_00068257(Mat4* m);
@@ -96,6 +113,23 @@ extern f32 g_fightAI_2CFA54;
 PON_REF(0x002CFA54, &g_fightAI_2CFA54);
 
 // ---- data --------------------------------------------------------------------------------
+// ClothStep: a ground capsule for level 7, load point 0 (half length, height, radius).
+PON_DATA(0x002CF9F4) f32 g_clothGroundHalfLength = 500.0f;
+PON_DATA(0x002CF9F8) f32 g_clothGroundY = -1.0f;
+PON_DATA(0x002CF9FC) f32 g_clothGroundRadius = 25000.0f;
+// ClothStep's function-local statics: the first group's settings, read once
+// (MSVC's guard bits in s_clothInit: 1 damping, 2 iterations, 4 gravity, 8 blend
+// base, 0x10 blend scale, 0x20 the wind copy, 0x40 a static without effect), and
+// the wind (written by the wind query).
+PON_DATA(0x002F39D0) Vec3 s_clothWind;
+PON_DATA(0x002F39DC) Vec3 s_clothWindCopy;
+PON_DATA(0x002F39E8) f32 s_clothBlendScale;
+PON_DATA(0x002F39EC) f32 s_clothBlendBase;
+PON_DATA(0x002F39F0) Vec3 s_clothGravity;
+PON_DATA(0x002F39FC) s32 s_clothIterations;
+PON_DATA(0x002F3A00) f32 s_clothDamping;
+PON_DATA(0x002F3A04) u32 s_clothInit;
+
 // Slot distances by direction (ints; FightCom::SlotOffset).
 PON_DATA(0x002CFA0C) s32 g_fightSlotDistNear = 240;
 PON_DATA(0x002CFA10) s32 g_fightSlotDistFar = 340;
@@ -184,6 +218,799 @@ PON_FUNC(0x00056D17) void __thiscall Vec3_Normalize_00056D17(Vec3* v) {
 PON_FUNC(0x00056D97) void ClampMin3_00056D97(s32* value) {
     if (*value < 3)
         *value = 3;
+}
+
+// ==== cloth ================================================================================
+// Bind pose of bone `bone` -> world: p = bones[bone] * (R * (v - offset)), with
+// the association orders of the original's inline expansions (they differ).
+#define CLOTH_SUB(a, b) ((a) - FpKeep(b))
+
+// One cloth update: places the collision capsules on the skeleton; while
+// *settle counts down, the particles are reset to their bind positions (with a
+// previous position that keeps them moving with the skeleton); otherwise the
+// particles follow the root's movement (blended by how much it turned), then
+// `iterations` (+1 when dt > 3) Verlet steps run: integration with damping,
+// gravity and wind (along each particle's m_18), pinned particles put back on
+// their bones, the span constraints, and the capsules (interpolated over the
+// step) pushing the cloth out. *depth, *stretch and *windWork sum the last
+// step's capsule depth, constraint corrections and wind.
+// "cloth": one group (0x4E000000) of three links (0x4E100000: particles 0-2 on
+// bones 0-2, link 2 pinned) and the pin list, two spans (0x4E200000), one
+// capsule (0x4E300000); bind pose 0x4E400000 (rotations 0x4E500000, offsets
+// 0x4E600000); bones (arg 7) identity-like matrices with translations.
+// PON_FIXTURE cloth: poke=0x40200110:{1|1|2} poke=0x40200114:0x4E000000
+// PON_FIXTURE cloth: poke=0x4E000000:2 poke=0x4E000004:0x4E200000 poke=0x4E000008:{1|1|0} poke=0x4E00000C:0x4E300000
+// PON_FIXTURE cloth: poke=0x4E000010:{3|2|0} poke=0x4E000014:0x4E100000 poke=0x4E000018:{1|0} poke=0x4E00001C:0x4E700000
+// PON_FIXTURE cloth: poke=0x4E000060:{0x3D4CCCCD|0x3E4CCCCD} poke=0x4E000064:0x3F800000 poke=0x4E000068:{0x3E99999A|0x3F000000|0x3DCCCCCD}
+// PON_FIXTURE cloth: poke=0x4E00006C:{0x3F000000|0x3F19999A} poke=0x4E000070:{1|2} poke=0x4E000074:0 poke=0x4E000078:{0xBF800000|0xC0000000} poke=0x4E00007C:0
+// PON_FIXTURE cloth: poke=0x4E700000:2
+// PON_FIXTURE cloth: poke=0x4E000080:1 poke=0x4E000084:0x4E200018 poke=0x4E000088:0 poke=0x4E000090:{1|0} poke=0x4E000094:0x4E100050
+// PON_FIXTURE cloth: poke=0x4E000098:0
+// PON_FIXTURE cloth: poke=0x4E100000:0 poke=0x4E100018:{0|0x41200000} poke=0x4E10001C:{0x42C80000|0x42480000} poke=0x4E100020:{0|0xC1200000}
+// PON_FIXTURE cloth: poke=0x4E100048:{0|1} poke=0x4E10004C:{0|0|1}
+// PON_FIXTURE cloth: poke=0x4E100050:1 poke=0x4E100068:{0x41200000|0x41A00000} poke=0x4E10006C:{0x42A00000|0x42700000} poke=0x4E100070:{0|0x41200000}
+// PON_FIXTURE cloth: poke=0x4E100098:{1|2} poke=0x4E10009C:0
+// PON_FIXTURE cloth: poke=0x4E1000A0:2 poke=0x4E1000B8:{0x41F00000|0} poke=0x4E1000BC:{0x42480000|0x42200000} poke=0x4E1000C0:{0x40A00000|0}
+// PON_FIXTURE cloth: poke=0x4E1000E8:2 poke=0x4E1000EC:{1|0}
+// PON_FIXTURE cloth: poke=0x4E200000:{0|1|0|9} poke=0x4E200004:{0x3F000000|0x3F800000} poke=0x4E200008:{0x3F000000|0x3E800000}
+// PON_FIXTURE cloth: poke=0x4E20000C:0 poke=0x4E200010:1 poke=0x4E200014:{0x42C80000|0x43480000|0x41200000}
+// PON_FIXTURE cloth: poke=0x4E200018:{1|0|1} poke=0x4E20001C:{0x3F000000|0x3F800000} poke=0x4E200020:{0x3F000000|0x3F400000}
+// PON_FIXTURE cloth: poke=0x4E200024:1 poke=0x4E200028:2 poke=0x4E20002C:{0x43C80000|0x41200000}
+// PON_FIXTURE cloth: poke=0x4E300000:0 poke=0x4E300004:{0x42C80000|0x42480000} poke=0x4E300008:0 poke=0x4E30000C:{0x41A00000|0x42700000}
+// PON_FIXTURE cloth: poke=0x4E300010:0 poke=0x4E300014:{0|0x41200000} poke=0x4E300018:{0x41200000|0} poke=0x4E30001C:{0|1} poke=0x4E300020:{1|2}
+// PON_FIXTURE cloth: poke=0x4E400018:0x4E500000 poke=0x4E400020:0x4E600000
+// PON_FIXTURE cloth: poke=0x4E500000:0x3F800000 poke=0x4E500004:0 poke=0x4E500008:0 poke=0x4E50000C:0 poke=0x4E500010:0x3F800000
+// PON_FIXTURE cloth: poke=0x4E500014:0 poke=0x4E500018:0 poke=0x4E50001C:0 poke=0x4E500020:0x3F800000
+// PON_FIXTURE cloth: poke=0x4E500024:0x3F3504F3 poke=0x4E500028:0 poke=0x4E50002C:0x3F3504F3 poke=0x4E500030:0 poke=0x4E500034:0x3F800000
+// PON_FIXTURE cloth: poke=0x4E500038:0 poke=0x4E50003C:0xBF3504F3 poke=0x4E500040:0 poke=0x4E500044:0x3F3504F3
+// PON_FIXTURE cloth: poke=0x4E500048:0x3F800000 poke=0x4E50004C:0 poke=0x4E500050:0 poke=0x4E500054:0 poke=0x4E500058:0x3F800000
+// PON_FIXTURE cloth: poke=0x4E50005C:0 poke=0x4E500060:0 poke=0x4E500064:0 poke=0x4E500068:0x3F800000
+// PON_FIXTURE cloth: poke=0x4E600000:0 poke=0x4E600004:{0|0x41200000} poke=0x4E600008:0 poke=0x4E60000C:{0x41200000|0} poke=0x4E600010:0x42C80000
+// PON_FIXTURE cloth: poke=0x4E600014:0 poke=0x4E600018:0 poke=0x4E60001C:{0x42480000|0} poke=0x4E600020:{0|0x40A00000}
+// PON_FIXTURE cloth: poke=0x40500100:0x3F800000 poke=0x40500104:0 poke=0x40500108:0 poke=0x4050010C:0 poke=0x40500110:0
+// PON_FIXTURE cloth: poke=0x40500114:0x3F800000 poke=0x40500118:0 poke=0x4050011C:0 poke=0x40500120:0 poke=0x40500124:0
+// PON_FIXTURE cloth: poke=0x40500128:0x3F800000 poke=0x4050012C:0 poke=0x40500130:{0|0x41200000} poke=0x40500134:0 poke=0x40500138:{0|0xC1200000} poke=0x4050013C:0x3F800000
+// PON_FIXTURE cloth: poke=0x40600100:0x3F800000 poke=0x40600104:0 poke=0x40600108:0 poke=0x4060010C:0 poke=0x40600110:0
+// PON_FIXTURE cloth: poke=0x40600114:0x3F800000 poke=0x40600118:0 poke=0x4060011C:0 poke=0x40600120:0 poke=0x40600124:0
+// PON_FIXTURE cloth: poke=0x40600128:0x3F800000 poke=0x4060012C:0 poke=0x40600130:0x40A00000 poke=0x40600134:0x42C80000 poke=0x40600138:0 poke=0x4060013C:0x3F800000
+// PON_FIXTURE cloth: poke=0x40600140:0x3F3504F3 poke=0x40600144:0 poke=0x40600148:0xBF3504F3 poke=0x4060014C:0 poke=0x40600150:0
+// PON_FIXTURE cloth: poke=0x40600154:0x3F800000 poke=0x40600158:0 poke=0x4060015C:0 poke=0x40600160:0x3F3504F3 poke=0x40600164:0
+// PON_FIXTURE cloth: poke=0x40600168:0x3F3504F3 poke=0x4060016C:0 poke=0x40600170:0x41200000 poke=0x40600174:0x42480000 poke=0x40600178:0x40A00000 poke=0x4060017C:0x3F800000
+// PON_FIXTURE cloth: poke=0x40600180:0 poke=0x40600184:0 poke=0x40600188:0x3F800000 poke=0x4060018C:0 poke=0x40600190:0
+// PON_FIXTURE cloth: poke=0x40600194:0x3F800000 poke=0x40600198:0 poke=0x4060019C:0 poke=0x406001A0:0xBF800000 poke=0x406001A4:0
+// PON_FIXTURE cloth: poke=0x406001A8:0 poke=0x406001AC:0 poke=0x406001B0:{0|0x41200000} poke=0x406001B4:0x42F00000 poke=0x406001B8:{0|0x41A00000} poke=0x406001BC:0x3F800000
+// PON_FIXTURE cloth: poke=0x40000100:{0|0x41200000} poke=0x40000104:{0x42C80000|0x42700000} poke=0x40000108:{0|0x40A00000}
+// PON_FIXTURE cloth: poke=0x4000010C:{0|0x41100000} poke=0x40000110:{0x42C80000|0x42B40000} poke=0x40000114:{0|0x40800000}
+// PON_FIXTURE cloth: poke=0x40000118:{0|0x3F800000} poke=0x4000011C:0 poke=0x40000120:{0x3F800000|0}
+// PON_FIXTURE cloth: poke=0x40000130:{0x41200000|0x41A00000} poke=0x40000134:{0x42A00000|0x42700000} poke=0x40000138:{0|0x7FC00000|0x41200000}
+// PON_FIXTURE cloth: poke=0x4000013C:{0x41200000|0x41900000} poke=0x40000140:{0x42A00000|0x42800000} poke=0x40000144:0
+// PON_FIXTURE cloth: poke=0x40000148:0x3F800000 poke=0x4000014C:0 poke=0x40000150:0
+// PON_FIXTURE cloth: poke=0x40000160:{0x41F00000|0} poke=0x40000164:{0x42480000|0x42200000} poke=0x40000168:{0x40A00000|0}
+// PON_FIXTURE cloth: poke=0x4000016C:{0x41F00000|0x41E00000} poke=0x40000170:0x42480000 poke=0x40000174:0x40A00000
+// PON_FIXTURE cloth: poke=0x40000178:0 poke=0x4000017C:0x3F800000 poke=0x40000180:0
+// PON_FIXTURE cloth: poke=0x40300100:{0|0|1|2} poke=0x002F3A04:{0|0x7F|0x7F|0x3} poke=0x002F3A00:{0x3D4CCCCD|0x3E000000}
+// PON_FIXTURE cloth: poke=0x002F39FC:{1|2} poke=0x002F39F0:{0|0x3F800000} poke=0x002F39F4:{0xBF800000|0xC0000000} poke=0x002F39F8:0
+// PON_FIXTURE cloth: poke=0x002F39EC:{0x3E99999A|0x3F000000|0x3DCCCCCD} poke=0x002F39E8:{0x3F000000|0x3F4CCCCD}
+// PON_FIXTURE cloth: poke=0x0030F890:{0|0x4D300000|0x4D300000} poke=0x002F39D0:{0|0x3F800000} poke=0x002F39D4:0 poke=0x002F39D8:{0|0xBF000000}
+// PON_FIXTURE cloth: poke=0x002EEC54:0x4D000000 poke=0x4D000120:{7|7|1} poke=0x4D000124:{0|1}
+// PON_TEST: args=ptr,ptr,{0x40200100|0x40200100|0},ptr,{0x3F800000|0x3F000000|0x40800000|0x40400000},ptr,ptr,int,{0x4E400000},ptr,ptr,ptr
+// PON_TEST: ret=void use=cloth seeds=512 stub=0x00136580:{0|1|1}
+// PON_TEST: execute=0x00067D16,0x000690D0,0x00067A31,0x00067731,0x00057DBB,0x00023F1D,0x001FA764,0x001FA0A4,0x001F91A8
+PON_FUNC(0x00057F17) void ClothStep(FightPoint* pts, FightCapsuleState* caps, const FightSkeleton* skel, s32* settle,
+                                    f32 dt, Mat4* prevRoot, Mat4* bones, s32, const FightBind* bind, f32* depth,
+                                    f32* stretch, f32* windWork) {
+    if (skel == NULL)
+        return;
+    *depth = 0.0f;
+    *stretch = 0.0f;
+    *windWork = 0.0f;
+    const FightBoneGroup* g0 = skel->groups;
+    if (!(s_clothInit & 1)) {
+        s_clothInit |= 1;
+        s_clothDamping = g0->damping;
+    }
+    if (!(s_clothInit & 2)) {
+        s_clothInit |= 2;
+        s_clothIterations = g0->iterations;
+    }
+    if (!(s_clothInit & 4)) {
+        s_clothInit |= 4;
+        s_clothGravity = g0->gravity;
+    }
+    if (!(s_clothInit & 8)) {
+        s_clothInit |= 8;
+        s_clothBlendBase = g0->blendBase;
+    }
+    if (!(s_clothInit & 0x10)) {
+        s_clothInit |= 0x10;
+        s_clothBlendScale = g0->blendScale;
+    }
+    if (!(s_clothInit & 0x20)) {
+        s_clothInit |= 0x20;
+        s_clothWindCopy.x = 0.0f;
+        s_clothWindCopy.y = 0.0f;
+        s_clothWindCopy.z = 0.0f;
+    }
+    if (!(s_clothInit & 0x40))
+        s_clothInit |= 0x40;
+    f32 windStrength = g0->windStrength;
+    Vec3 p0 = pts[0].pos;
+    if (g_wind_0030F890 == NULL ||
+        g_wind_0030F890->Query_00136580(&p0, 100.0f, windStrength, &s_clothWind, 0, 0x400, 0) == 0) {
+        s_clothWind.x = 0.0f;
+        s_clothWind.y = 0.0f;
+        s_clothWind.z = 0.0f;
+    }
+    Vec3 wind = s_clothWind;
+    s_clothWindCopy = wind;
+    Vec3 gravity = s_clothGravity;
+
+    // The capsules on the skeleton.
+    for (s32 g = 0; g < skel->count; g++) {
+        FightCapsuleState* cs = caps;
+        for (s32 k = 0; k < skel->groups[g].capsuleCount; k++, cs++) {
+            const FightCapsule* c = &skel->groups[g].capsules[k];
+            Vec3 ea = c->a;
+            Vec3 eb = c->b;
+            f32 wa[3], wb[3];
+            {
+                s32 bone = c->boneA;
+                const Vec3* o = &bind->offsets[bone];
+                f32 dx = ea.x - o->x;
+                f32 dy = ea.y - o->y;
+                f32 dz = ea.z - o->z;
+                const f32* r = bind->rot[bone];
+                f32 x = r[2] * dz + r[1] * dy + r[0] * dx;
+                f32 y = r[3] * dx + r[5] * dz + r[4] * dy;
+                f32 z = r[6] * dx + r[8] * dz + r[7] * dy;
+                const f32* m = bones[bone].m;
+                wa[0] = m[4] * y + m[8] * z + m[0] * x + m[12];
+                wa[1] = m[5] * y + m[1] * x + m[9] * z + m[13];
+                wa[2] = m[6] * y + m[2] * x + m[10] * z + m[14];
+            }
+            {
+                s32 bone = c->boneB;
+                const Vec3* o = &bind->offsets[bone];
+                f32 dy = eb.y - o->y;
+                f32 dz = eb.z - o->z;
+                f32 dx = eb.x - o->x;
+                const f32* r = bind->rot[bone];
+                f32 x = r[2] * dz + r[1] * dy + r[0] * dx;
+                f32 y = r[3] * dx + r[5] * dz + r[4] * dy;
+                f32 z = r[6] * dx + r[8] * dz + r[7] * dy;
+                const f32* m = bones[bone].m;
+                wb[0] = m[4] * y + m[8] * z + m[0] * x + m[12];
+                wb[1] = m[5] * y + m[1] * x + m[9] * z + m[13];
+                wb[2] = m[6] * y + m[2] * x + m[10] * z + m[14];
+            }
+            cs->prevA = cs->a;
+            cs->prevB = cs->b;
+            cs->a.x = wa[0];
+            cs->a.y = wa[1];
+            cs->a.z = wa[2];
+            cs->b.x = wb[0];
+            cs->b.y = wb[1];
+            cs->b.z = wb[2];
+        }
+    }
+
+    if (*settle != 0) {
+        // Settling: the particles sit on their bind positions.
+        *settle = *settle - 1;
+        for (s32 g = 0; g < skel->count; g++) {
+            const FightBoneGroup* group = &skel->groups[g];
+            const FightBoneLink* link = group->links;
+            if (group->count > 0) {
+                f32 k = (1.0f - dt) / dt;
+                for (s32 j = 0; j < group->count; j++, link++) {
+                    FightPoint* p = &pts[link->point];
+                    p->prev = p->pos;
+                    p->pos = link->rest;
+                    const Vec3* o = &bind->offsets[link->bone];
+                    p->pos.x = p->pos.x - o->x;
+                    p->pos.y = p->pos.y - o->y;
+                    p->pos.z = p->pos.z - o->z;
+                    const f32* r = bind->rot[link->bone];
+                    f32 x = r[1] * p->pos.y + r[2] * p->pos.z + r[0] * p->pos.x;
+                    f32 y = r[3] * p->pos.x + r[4] * p->pos.y + r[5] * p->pos.z;
+                    f32 z = r[6] * p->pos.x + r[7] * p->pos.y + r[8] * p->pos.z;
+                    p->pos.x = x;
+                    p->pos.y = y;
+                    p->pos.z = z;
+                    const f32* m = bones[link->bone].m;
+                    f32 wx = m[8] * z + m[4] * p->pos.y + m[0] * p->pos.x + m[12];
+                    f32 wy = m[1] * p->pos.x + m[9] * p->pos.z + m[5] * p->pos.y + m[13];
+                    f32 wz = m[2] * p->pos.x + m[10] * p->pos.z + m[6] * p->pos.y + m[14];
+                    p->pos.x = wx;
+                    p->pos.z = wz;
+                    p->pos.y = wy;
+                    f32 px = CLOTH_SUB(p->prev.x, (wx - p->prev.x) * k);
+                    p->prev.y = CLOTH_SUB(p->prev.y, (wy - p->prev.y) * k);
+                    p->prev.x = px;
+                    p->prev.z = CLOTH_SUB(p->prev.z, (wz - p->prev.z) * k);
+                }
+            }
+        }
+        for (s32 g = 0; g < skel->count; g++) {
+            if (skel->groups[g].capsuleCount > 0) {
+                f32 k = (1.0f - dt) / dt;
+                FightCapsuleState* cs = caps;
+                for (s32 j = 0; j < skel->groups[g].capsuleCount; j++, cs++) {
+                    f32 dx = cs->a.x - cs->prevA.x;
+                    f32 dy = cs->a.y - cs->prevA.y;
+                    f32 dz = cs->a.z - cs->prevA.z;
+                    cs->prevA.x = CLOTH_SUB(cs->prevA.x, dx * k);
+                    cs->prevA.y = CLOTH_SUB(cs->prevA.y, dy * k);
+                    cs->prevA.z = CLOTH_SUB(cs->prevA.z, dz * k);
+                    dx = cs->b.x - cs->prevB.x;
+                    dy = cs->b.y - cs->prevB.y;
+                    dz = cs->b.z - cs->prevB.z;
+                    f32 bx = CLOTH_SUB(cs->prevB.x, dx * k);
+                    cs->prevB.y = CLOTH_SUB(cs->prevB.y, dy * k);
+                    cs->prevB.x = bx;
+                    cs->prevB.z = CLOTH_SUB(cs->prevB.z, dz * k);
+                }
+            }
+        }
+        Mat4_Assign_00056CDB(prevRoot, &bones[2]);
+        return;
+    }
+
+    // The root's movement since the last update, blended by how much it turned.
+    const Mat4* root = &bones[2];
+    f32 c = (root->m[6] * prevRoot->m[6] + prevRoot->m[10] * root->m[10] + root->m[5] * prevRoot->m[5] +
+             prevRoot->m[9] * root->m[9] + root->m[2] * prevRoot->m[2] + root->m[1] * prevRoot->m[1] +
+             root->m[4] * prevRoot->m[4] + prevRoot->m[8] * root->m[8] + prevRoot->m[0] * root->m[0]) *
+            0.333f;
+    f32 blend = (1.0f - c * c * c) * s_clothBlendScale / dt + s_clothBlendBase;
+    if (0.2f > blend)
+        blend = 0.2f;
+    if (blend > 0.8f)
+        blend = 0.8f;
+    s32 steps = s_clothIterations;
+    if (dt > 3.0f)
+        steps++;
+    f32 fsteps = (f32)steps;
+    f32 step = 1.0f - dt / fsteps;
+    Quat qNow, qPrev, q;
+    Quat_FromMatrix_00067D16(&qNow, root);
+    Quat_FromMatrix_00067D16(&qPrev, prevRoot);
+    Quat_Slerp_00057DBB(&q, &qPrev, &qNow, blend);
+    Vec3 t;
+    t.x = (root->m[12] - prevRoot->m[12]) * blend + prevRoot->m[12];
+    t.y = (root->m[13] - prevRoot->m[13]) * blend + prevRoot->m[13];
+    t.z = (root->m[14] - prevRoot->m[14]) * blend + prevRoot->m[14];
+    Mat4 r;
+    Mat4_FromQuatTrans_000690D0(&r, &q, &t);
+    const f32* pm = prevRoot->m;
+    for (s32 g = 0; g < skel->count; g++) {
+        const FightBoneGroup* group = &skel->groups[g];
+        const FightBoneLink* link = group->links;
+        for (s32 j = 0; j < group->count; j++, link++) {
+            if (link->pinned)
+                continue;
+            FightPoint* p = &pts[link->point];
+            {
+                Vec3 v = p->prev;
+                f32 dy = v.y - pm[13];
+                f32 dz = v.z - pm[14];
+                f32 dx = v.x - pm[12];
+                f32 lx = dz * pm[2] + dy * pm[1] + pm[0] * dx;
+                f32 ly = dx * pm[4] + dz * pm[6] + dy * pm[5];
+                f32 lz = dz * pm[10] + dy * pm[9] + dx * pm[8];
+                p->prev.x = r.m[8] * lz + r.m[0] * lx + r.m[4] * ly + r.m[12];
+                p->prev.y = r.m[9] * lz + r.m[5] * ly + r.m[1] * lx + r.m[13];
+                p->prev.z = r.m[10] * lz + r.m[6] * ly + r.m[2] * lx + r.m[14];
+            }
+            {
+                f32 dx = p->pos.x - pm[12];
+                f32 dy = p->pos.y - pm[13];
+                f32 dz = p->pos.z - pm[14];
+                f32 lx = dz * pm[2] + dy * pm[1] + pm[0] * dx;
+                f32 ly = dx * pm[4] + dz * pm[6] + dy * pm[5];
+                f32 lz = dz * pm[10] + dy * pm[9] + dx * pm[8];
+                p->pos.x = r.m[8] * lz + lx * r.m[0] + r.m[4] * ly + r.m[12];
+                p->pos.y = r.m[9] * lz + r.m[5] * ly + r.m[1] * lx + r.m[13];
+                p->pos.z = r.m[10] * lz + r.m[6] * ly + r.m[2] * lx + r.m[14];
+            }
+        }
+        // The capsules' previous ends (the first group's count, for every group).
+        Vec3* e = &caps->prevA;
+        for (s32 i = 0; i < skel->groups->capsuleCount * 2; i++, e = (Vec3*)((u8*)e + 0x18)) {
+            Vec3 v = *e;
+            f32 dy = v.y - pm[13];
+            f32 dz = v.z - pm[14];
+            f32 dx = v.x - pm[12];
+            f32 lx = dz * pm[2] + dy * pm[1] + pm[0] * dx;
+            f32 ly = dx * pm[4] + dz * pm[6] + dy * pm[5];
+            f32 lz = dz * pm[10] + dy * pm[9] + dx * pm[8];
+            e->x = lz * r.m[8] + lx * r.m[0] + r.m[4] * ly + r.m[12];
+            e->y = lz * r.m[9] + r.m[5] * ly + r.m[1] * lx + r.m[13];
+            e->z = lz * r.m[10] + r.m[6] * ly + r.m[2] * lx + r.m[14];
+        }
+    }
+    Mat4_Assign_00056CDB(prevRoot, &bones[2]);
+
+    f32 damping = 1.0f - s_clothDamping;
+    for (s32 it = 0; it < steps; it++) {
+        f32 f = ((f32)it + 1.0f) / fsteps;
+        *windWork = 0.0f;
+        *stretch = 0.0f;
+        *depth = 0.0f;
+        // Verlet integration with damping, gravity and wind.
+        for (s32 g = 0; g < skel->count; g++) {
+            const FightBoneGroup* group = &skel->groups[g];
+            const FightBoneLink* link = group->links;
+            for (s32 j = 0; j < group->count; j++, link++) {
+                if (link->pinned)
+                    continue;
+                FightPoint* p = &pts[link->point];
+                Vec3 q0 = p->prev;
+                Vec3 p1 = p->pos;
+                f32 vz = (p1.z - q0.z) * step;
+                f32 vx = (p1.x - q0.x) * step;
+                f32 nx = CLOTH_SUB(p1.x, vx);
+                f32 nz = CLOTH_SUB(p1.z, vz);
+                p->prev.x = nx;
+                p->prev.z = nz;
+                f32 vy = (p1.y - q0.y) * step;
+                f32 ny = CLOTH_SUB(p1.y, vy);
+                p->prev.y = ny;
+                p->pos.x = nx;
+                p->pos.y = ny;
+                p->pos.z = nz;
+                f32 x = (nx - CLOTH_SUB(q0.x, vx)) * damping + p->pos.x + gravity.x;
+                f32 y = (ny - CLOTH_SUB(q0.y, vy)) * damping + p->pos.y + gravity.y;
+                f32 z = (nz - CLOTH_SUB(q0.z, vz)) * damping + p->pos.z + gravity.z;
+                x87 w = fabs((double)((x87)wind.z * p->m_18.z + (x87)wind.y * p->m_18.y + (x87)wind.x * p->m_18.x));
+                f32 wf = (f32)w;
+                *windWork = (f32)(w + *windWork);
+                p->pos.x = wind.x * wf + x;
+                p->pos.y = wind.y * wf + y;
+                p->pos.z = wind.z * wf + z;
+            }
+        }
+        // Pinned particles back on their bones.
+        for (s32 g = 0; g < skel->count; g++) {
+            const FightBoneGroup* group = &skel->groups[g];
+            for (s32 j = 0; j < group->pinnedCount; j++) {
+                const FightBoneLink* link = &group->links[group->pinned[j]];
+                FightPoint* p = &pts[link->point];
+                p->pos = link->rest;
+                const Vec3* o = &bind->offsets[link->bone];
+                p->pos.x = p->pos.x - o->x;
+                p->pos.y = p->pos.y - o->y;
+                p->pos.z = p->pos.z - o->z;
+                const f32* rr = bind->rot[link->bone];
+                f32 x = rr[2] * p->pos.z + rr[1] * p->pos.y + p->pos.x * rr[0];
+                f32 y = rr[5] * p->pos.z + rr[4] * p->pos.y + rr[3] * p->pos.x;
+                f32 z = rr[8] * p->pos.z + rr[7] * p->pos.y + rr[6] * p->pos.x;
+                p->pos.x = x;
+                p->pos.y = y;
+                p->pos.z = z;
+                const f32* m = bones[link->bone].m;
+                f32 wx = m[8] * z + m[4] * p->pos.y + m[0] * p->pos.x + m[12];
+                f32 wy = m[9] * z + m[5] * p->pos.y + m[1] * p->pos.x + m[13];
+                f32 wz = m[10] * p->pos.z + m[6] * p->pos.y + m[2] * p->pos.x + m[14];
+                p->pos.z = wz;
+                p->pos.x = wx;
+                p->pos.y = wy;
+            }
+        }
+        // Constraints and capsules.
+        for (s32 g = 0; g < skel->count; g++) {
+            const FightBoneGroup* group = &skel->groups[g];
+            const FightBoneSpan* span = group->spans;
+            for (s32 i = 0; i < group->spanCount; i++, span++) {
+                u32 type = span->flags & 7;
+                if (type == 0) {
+                    FightPoint* b = &pts[span->b];
+                    f32 w0 = span->w0;
+                    FightPoint* a = &pts[span->a];
+                    f32 dx = b->pos.x - a->pos.x;
+                    f32 dy = b->pos.y - a->pos.y;
+                    f32 dz = b->pos.z - a->pos.z;
+                    f32 ax = a->pos.x;
+                    f32 s = span->rest / (dz * dz + dy * dy + dx * dx + span->rest) - 0.5f;
+                    dy = dy * s;
+                    dz = dz * s;
+                    dx = dx * s;
+                    a->pos.x = CLOTH_SUB(ax, span->w0 * dx);
+                    a->pos.y = CLOTH_SUB(a->pos.y, span->w0 * dy);
+                    a->pos.z = CLOTH_SUB(a->pos.z, w0 * dz);
+                    dy = dy * span->w1;
+                    dz = dz * span->w1;
+                    dx = dx * span->w1;
+                    b = &pts[span->b];
+                    b->pos.x = b->pos.x + dx;
+                    b->pos.y = dy + b->pos.y;
+                    b->pos.z = dz + b->pos.z;
+                    *stretch = dz * dz + dy * dy + dx * dx + *stretch;
+                } else if (type == 1) {
+                    FightPoint* b = &pts[span->b];
+                    f32 bx = b->pos.x, by = b->pos.y, bz = b->pos.z;
+                    FightPoint* a = &pts[span->a];
+                    f32 dy = by - a->pos.y;
+                    f32 dz = bz - a->pos.z;
+                    f32 dx = bx - a->pos.x;
+                    f32 s = span->rest / (dz * dz + dy * dy + dx * dx + span->rest) - 0.5f;
+                    if (s > 0.0f) {
+                        f32 ax = a->pos.x;
+                        dx = dx * s;
+                        dy = dy * s;
+                        dz = dz * s;
+                        a->pos.x = CLOTH_SUB(ax, span->w0 * dx);
+                        a->pos.y = CLOTH_SUB(a->pos.y, span->w0 * dy);
+                        a->pos.z = CLOTH_SUB(a->pos.z, span->w0 * dz);
+                        b = &pts[span->b];
+                        dx = dx * span->w1;
+                        dy = dy * span->w1;
+                        dz = dz * span->w1;
+                        b->pos.x = dx + b->pos.x;
+                        b->pos.y = dy + b->pos.y;
+                        b->pos.z = dz + b->pos.z;
+                    }
+                }
+            }
+            // The spans a capsule tests: from the last one down to the first
+            // without flags.
+            s32 n = group->spanCount;
+            for (s32 i = 0; i < group->spanCount; i++) {
+                if (group->spans[i].flags == 0) {
+                    n -= i;
+                    break;
+                }
+            }
+            const FightCapsuleState* cs = caps;
+            for (s32 k = 0; k < group->capsuleCount; k++, cs++) {
+                f32 radius = skel->groups[g].capsules[k].radius;
+                Vec3 a;
+                a.x = (cs->a.x - cs->prevA.x) * f + cs->prevA.x;
+                a.y = cs->prevA.y + f * (cs->a.y - cs->prevA.y);
+                a.z = cs->prevA.z + f * (cs->a.z - cs->prevA.z);
+                Vec3 b;
+                b.x = (cs->b.x - cs->prevB.x) * f + cs->prevB.x;
+                b.y = cs->prevB.y + f * (cs->b.y - cs->prevB.y);
+                b.z = cs->prevB.z + f * (cs->b.z - cs->prevB.z);
+                PushBonesOutOfCapsule(&a, &b, radius, group, pts, depth, radius > 35.0f, n);
+            }
+            if (g_gamePointers->level == 7 && g_gamePointers->loadpoint == 0) {
+                Vec3 a, b;
+                a.x = bones[0].m[12];
+                a.y = g_clothGroundY - g_clothGroundRadius;
+                a.z = bones[0].m[14] - g_clothGroundHalfLength;
+                b.x = bones[0].m[12];
+                b.y = a.y;
+                b.z = bones[0].m[14] + g_clothGroundHalfLength;
+                PushBonesOutOfCapsule(&a, &b, g_clothGroundRadius, group, pts, depth, 1, n);
+            }
+        }
+    }
+}
+
+// ==== capsule against bone spans ===========================================================
+// Pushes bone spans out of the capsule `start`-`end` (radius `radius`): the
+// group's points are moved into the capsule's frame (local z along the axis,
+// FightPoint::local; *end is replaced by its local position), then the spans
+// from the group's last span downwards (at most spanCount, until one has flags set)
+// are tested against the end sphere, the start sphere and the cylinder. A hit
+// adds its depth to *depth and moves both points (local and world positions)
+// out to the surface, shared by the span's weights around where along the span
+// the overlap lies. Without anyDirection a push against point a's m_18 axis is
+// reversed and scaled by -0.3 (adding 0.3 x depth).
+// "cap": start (0, 0, 0) / end (0, 0, 100) or tilted, radius 10..50; the group
+// at 0x40300100 (spans 0x4E000000, links 0x4E100000 -> points 0-3).
+// (weighted towards a span whose upper end lies inside the end sphere short of
+// its centre: points 2 and 3 at (-30, 6.5, 99) and (-6, 6.5, 100.5), radius 10)
+// PON_FIXTURE cap: poke=0x40000100:{0|0|0|0x41200000} poke=0x40000104:0 poke=0x40000108:{0|0|0|0xC1200000}
+// PON_FIXTURE cap: poke=0x40100100:{0|0|0|0x41A00000} poke=0x40100104:{0|0|0|0x40A00000}
+// PON_FIXTURE cap: poke=0x40100108:{0x42C80000|0x42C80000|0x42C80000|0x3C23D70A|0}
+// PON_FIXTURE cap: poke=0x40300100:{1|1|2|3} poke=0x40300104:0x4E000000 poke=0x40300110:{2|3|4} poke=0x40300114:0x4E100000
+// PON_FIXTURE cap: poke=0x4E100000:0 poke=0x4E100050:1 poke=0x4E1000A0:2 poke=0x4E1000F0:3
+// PON_FIXTURE cap: poke=0x4E000000:{0|0|0|1} poke=0x4E000004:{0x3F000000|0x3F800000|0x3E99999A} poke=0x4E000008:{0x3F000000|0x3F800000|0x3F333333}
+// PON_FIXTURE cap: poke=0x4E00000C:{2|2|0|1} poke=0x4E000010:{3|3|1|2}
+// PON_FIXTURE cap: poke=0x4E000018:{0|0|1} poke=0x4E00001C:{0x3F000000|0x3F800000} poke=0x4E000020:{0x3F000000|0x40000000}
+// PON_FIXTURE cap: poke=0x4E000024:{2|3|0} poke=0x4E000028:{3|0|1}
+// PON_FIXTURE cap: poke=0x4E000030:0 poke=0x4E000034:{0x3F800000|0x3F000000} poke=0x4E000038:{0x3F800000|0x3E800000}
+// PON_FIXTURE cap: poke=0x4E00003C:{1|3} poke=0x4E000040:{0|2}
+// PON_FIXTURE cap: poke=0x40400100:{0x40A00000|0x41F00000|0} poke=0x40400104:{0x40400000|0|0x41200000} poke=0x40400108:{0x42480000|0x42F00000|0xC1200000}
+// PON_FIXTURE cap: poke=0x40400130:{0xC1000000|0x40000000|0x42200000} poke=0x40400134:{0x40000000|0xC0A00000} poke=0x40400138:{0x42F00000|0x42480000|0x40A00000}
+// PON_FIXTURE cap: poke=0x40400160:{0xC1F00000|0xC1F00000|0xC1F00000|0x41F00000|0x3F800000} poke=0x40400164:{0x40D00000|0x40D00000|0x40D00000|0|0x40400000}
+// PON_FIXTURE cap: poke=0x40400168:{0x42C60000|0x42C60000|0x42C60000|0xC1200000|0x42C80000|0x43200000}
+// PON_FIXTURE cap: poke=0x40400190:{0xC0C00000|0xC0C00000|0xC0C00000|0x41A00000} poke=0x40400194:{0x40D00000|0x40D00000|0x40D00000|0xC1A00000}
+// PON_FIXTURE cap: poke=0x40400198:{0x42C90000|0x42C90000|0x42C90000|0x42700000|0xC1F00000}
+// PON_FIXTURE cap: poke=0x40400118:{0x3F800000|0xBF800000|0} poke=0x4040011C:{0|0x3F800000} poke=0x40400120:{0|0xBF800000}
+// PON_FIXTURE cap: poke=0x40400148:{0x3F800000|0xBF800000|0} poke=0x4040014C:{0|0x3F800000} poke=0x40400150:{0|0x3F800000}
+// PON_FIXTURE cap: poke=0x40400178:{0xBF800000|0x3F800000} poke=0x4040017C:0 poke=0x40400180:{0|0x3F800000}
+// PON_FIXTURE cap: poke=0x40500100:{0|0x3F800000} poke=0x002EF594:0x4D100000 poke=0x4D1001B8:{0|0|1}
+// PON_TEST: args=ptr,ptr,{0x41200000|0x41200000|0x41A00000|0x42480000|0x41F00000},ptr,ptr,ptr,{0|1|0x100},{1|1|2|3|0|-1}
+// PON_TEST: ret=void use=cap seeds=2048
+// PON_TEST: execute=0x00068BB2,0x00068257,0x00056D17,0x00019E36,0x001F91A8
+PON_FUNC(0x00056DA5) void PushBonesOutOfCapsule(const Vec3* start, Vec3* end, f32 radius, const FightBoneGroup* group,
+                                                FightPoint* pts, f32* depth, u8 anyDirection, s32 spanCount) {
+    if (g_debugSettings->m_1B8 != 0) {
+        DebugDraw9_00023ECD(2, 0, start, radius, 0.0f, 0.0f, 0, 0, 5.0f);
+        DebugDraw9_00023ECD(2, 0, end, radius, 0.0f, 0.0f, 0, 0, 5.0f);
+        DebugDraw5_00023ECD(2, start, end, 0, 5.0f);
+    }
+    Mat4 m;
+    Mat4_FromSegment_00068BB2(&m, start, end);
+    Vec3 o = *start;
+
+    // The group's points and the end in the capsule's frame.
+    const FightBoneLink* link = group->links;
+    for (s32 k = group->count; k > 0; k--, link++) {
+        FightPoint* p = &pts[link->point];
+        f32 dx = p->pos.x - o.x;
+        f32 dz = p->pos.z - o.z;
+        f32 dy = p->pos.y - o.y;
+        p->local.x = m.m[0] * dx + m.m[2] * dz + m.m[1] * dy;
+        p->local.y = m.m[6] * dz + m.m[5] * dy + m.m[4] * dx;
+        p->local.z = m.m[10] * dz + m.m[9] * dy + m.m[8] * dx;
+    }
+    {
+        f32 dz = end->z - o.z;
+        f32 dx = end->x - o.x;
+        f32 dy = end->y - o.y;
+        f32 x = m.m[0] * dx + m.m[2] * dz + m.m[1] * dy;
+        f32 y = m.m[6] * dz + m.m[5] * dy + m.m[4] * dx;
+        f32 z = m.m[10] * dz + m.m[9] * dy + m.m[8] * dx;
+        end->x = x;
+        end->y = y;
+        end->z = z;
+    }
+    Vec3 e = *end;
+    f32 len = e.z;
+    if (1e-4f > e.z)
+        len = 1e-4f;
+    f32 lenR = len + radius;
+    f32 negR = 0.0f - radius;
+    f32 r2 = radius * radius;
+
+    const FightBoneSpan* span = &group->spans[group->spanCount - 1];
+    for (s32 k = spanCount - 1; k >= 0; k--, span--) {
+        if (span->flags != 0)
+            return;
+        FightPoint* a = &pts[span->a];
+        FightPoint* b = &pts[span->b];
+        Vec3 lo, hi;
+        bool swapped;
+        if (a->local.z > b->local.z) {
+            if (b->local.z > lenR || negR > a->local.z)
+                continue;
+            lo = b->local;
+            hi = a->local;
+            swapped = true;
+        } else {
+            if (a->local.z > lenR || negR > b->local.z)
+                continue;
+            lo = a->local;
+            hi = b->local;
+            swapped = false;
+        }
+        f32 best = 0.0f;
+        f32 tmin = 1.0f;
+        f32 tmax = 0.0f;
+        Vec3 near;
+        bool hit = false;
+
+        // The sphere at the end.
+        if (hi.z >= len) {
+            f32 dz = hi.z - lo.z;
+            f32 dy = hi.y - lo.y;
+            f32 dx = hi.x - lo.x;
+            Vec3 q = lo;
+            f32 dd = dz * dz + dy * dy + dx * dx;
+            q.z = q.z - len;
+            f32 inv = 1.0f / dd;
+            f32 t = 0.0f - (dx * q.x + dz * q.z + q.y * dy) * inv;
+            f32 tc = t;
+            if (0.0f > tc)
+                tc = 0.0f;
+            if (tc > 1.0f)
+                tc = 1.0f;
+            f32 cx = dx * tc + q.x;
+            f32 cy = dy * tc + q.y;
+            f32 cz = dz * tc + q.z;
+            f32 dsq = cy * cy + cz * cz + cx * cx;
+            if (r2 > dsq) {
+                if (0.001f > dsq)
+                    continue;
+                f32 f = dsq / r2;
+                best = f;
+                f32 h = (f32)(sqrt((double)((1.0L - f) * inv)) * radius);
+                near.x = cx;
+                near.y = cy;
+                near.z = cz;
+                hit = true;
+                tmin = t - h;
+                tmax = (f32)((x87)h + t);
+                if (dz * tmin + lo.z > len)
+                    goto response;
+            } else if (cz > 0.0f) {
+                continue;
+            }
+        }
+        // The sphere at the start.
+        if (0.0f >= lo.z) {
+            f32 dz = hi.z - lo.z;
+            f32 dy = hi.y - lo.y;
+            f32 dx = hi.x - lo.x;
+            f32 dd = dz * dz + dy * dy + dx * dx;
+            f32 inv = 1.0f / dd;
+            f32 t = 0.0f - (dy * lo.y + dz * lo.z + dx * lo.x) * inv;
+            f32 tc = t;
+            if (0.0f > tc)
+                tc = 0.0f;
+            if (tc > 1.0f)
+                tc = 1.0f;
+            f32 cx = dx * tc + lo.x;
+            f32 cy = dy * tc + lo.y;
+            f32 cz = dz * tc + lo.z;
+            f32 dsq = cy * cy + cz * cz + cx * cx;
+            if (r2 > dsq) {
+                if (0.001f > dsq)
+                    continue;
+                f32 f = dsq / r2;
+                if (f > best) {
+                    best = f;
+                    near.x = cx;
+                    near.y = cy;
+                    near.z = cz;
+                }
+                f32 h = (f32)(sqrt((double)((1.0L - f) * inv)) * radius);
+                f32 t0 = t - h;
+                f32 t1 = (f32)((x87)h + t);
+                if (tmin > t0)
+                    tmin = t0;
+                if (t1 > tmax)
+                    tmax = t1;
+                hit = true;
+                if (0.0f > dz * tmax + lo.z)
+                    goto response;
+            } else if (0.0f > cz) {
+                continue;
+            }
+        }
+        // The cylinder: the part of the span between the planes z = 0 and z = len.
+        if (len > lo.z && hi.z > 0.0f) {
+            f32 u, p0x, p0y;
+            if (0.0f > lo.z) {
+                u = (0.0f - lo.z) / (hi.z - lo.z);
+                p0x = (hi.x - lo.x) * u + lo.x;
+                p0y = (hi.y - lo.y) * u + lo.y;
+            } else {
+                p0x = lo.x;
+                p0y = lo.y;
+                u = 0.0f;
+            }
+            f32 v, p1x, p1y;
+            if (hi.z > len) {
+                v = (len - lo.z) / (hi.z - lo.z);
+                p1x = (hi.x - lo.x) * v + lo.x;
+                p1y = (hi.y - lo.y) * v + lo.y;
+            } else {
+                p1x = hi.x;
+                p1y = hi.y;
+                v = 1.0f;
+            }
+            f32 ey = p1y - p0y;
+            f32 ex = p1x - p0x;
+            f32 ee = ey * ey + ex * ex;
+            f32 inv = 1.0f / ee;
+            f32 t = 0.0f - (ey * p0y + ex * p0x) * inv;
+            f32 tc = t;
+            if (0.0f > tc)
+                tc = 0.0f;
+            if (tc > 1.0f)
+                tc = 1.0f;
+            f32 cy = ey * tc + p0y;
+            f32 cx = ex * tc + p0x;
+            f32 dsq = cy * cy + cx * cx;
+            if (r2 > dsq) {
+                if (0.001f > dsq)
+                    continue;
+                f32 invR2 = 1.0f / r2;
+                f32 f = invR2 * dsq;
+                if (f > best) {
+                    near.x = cx;
+                    best = f;
+                    near.y = cy;
+                    near.z = 0.0f;
+                }
+                f32 qy = ey * t + p0y;
+                f32 qx = ex * t + p0x;
+                x87 qq = (x87)qy * qy + (x87)qx * qx;
+                f32 w = v - u;
+                f32 zt = w * t + u;
+                f32 h = (f32)(sqrt((double)((1.0L - qq * invR2) * inv)) * radius * w);
+                f32 t0 = zt - h;
+                if (u > t0)
+                    t0 = u;
+                f32 t1 = h + zt;
+                if (t1 > v)
+                    t1 = v;
+                if (tmin > t0)
+                    tmin = t0;
+                if (t1 > tmax)
+                    tmax = t1;
+                if (t0 > 1.0f || 0.0f > t1)
+                    continue;
+                goto response;
+            }
+        }
+        if (!hit)
+            continue;
+
+    response:
+        if (0.0f > tmin)
+            tmin = 0.0f;
+        if (tmax > 1.0f)
+            tmax = 1.0f;
+        if (tmin > 1.0f)
+            tmin = 1.0f;
+        if (0.0f > tmax)
+            tmax = 0.0f;
+        {
+            f32 s = (f32)sqrt((double)best);
+            f32 k = 1.0f / s - 1.0f;
+            f32 pz = near.z * k;
+            f32 py = near.y * k;
+            f32 px = near.x * k;
+            f32 wx = px * m.m[0] + py * m.m[4] + pz * m.m[8];
+            f32 wy = py * m.m[5] + pz * m.m[9] + m.m[1] * px;
+            f32 wz = py * m.m[6] + pz * m.m[10] + m.m[2] * px;
+            if (!anyDirection) {
+                const Vec3* n = &pts[span->a].m_18;
+                f32 dot = n->z * wz + n->y * wy + wx * n->x;
+                if (!(dot > 0.0f)) {
+                    *depth = s * 0.3f + *depth;
+                    py = py * -0.3f;
+                    px = px * -0.3f;
+                    pz = pz * -0.3f;
+                    wx = wx * -0.3f;
+                    wy = wy * -0.3f;
+                    wz = wz * -0.3f;
+                    goto apply;
+                }
+            }
+            *depth = *depth + s;
+        apply:
+            f32 t1;
+            if (swapped) {
+                f32 t0 = tmin;
+                tmin = 1.0f - tmax;
+                t1 = 1.0f - t0;
+            } else {
+                t1 = tmax;
+            }
+            f32 mid = span->w0 / (span->w1 + span->w0) * (t1 - tmin) + tmin;
+            f32 m5 = mid - 0.5f;
+            f32 ga = m5 * mid * 2.0f;
+            f32 gb = (mid - 1.0f) * m5 * 2.0f;
+            f32 invW1 = 1.0f / span->w1;
+            f32 kb = (1.0f - gb) * invW1;
+            f32 ka = (1.0f - ga) * invW1;
+            a->local.x = px * span->w0 * ka + a->local.x;
+            a->local.y = py * span->w0 * ka + a->local.y;
+            a->local.z = pz * span->w0 * ka + a->local.z;
+            b->local.x = px * span->w1 * kb + b->local.x;
+            b->local.y = py * span->w1 * kb + b->local.y;
+            b->local.z = pz * span->w1 * kb + b->local.z;
+            f32 ax = wx * span->w0 * ka;
+            f32 ay = wy * span->w0 * ka;
+            f32 az = wz * span->w0 * ka;
+            a->pos.x = a->pos.x + ax;
+            a->pos.y = a->pos.y + ay;
+            a->pos.z = a->pos.z + az;
+            f32 bx = wx * span->w1 * kb;
+            f32 by = wy * span->w1 * kb;
+            f32 bz = wz * span->w1 * kb;
+            b->pos.x = b->pos.x + bx;
+            b->pos.y = by + b->pos.y;
+            b->pos.z = bz + b->pos.z;
+        }
+    }
 }
 
 // ==== bone frames ===========================================================================

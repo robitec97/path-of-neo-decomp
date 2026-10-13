@@ -1,6 +1,6 @@
 start	end	label	status	when
-0x00011019	0x00016D90	ChainInstances@af8352812297a3156	active	2026-10-13 21:29
-0x00038AF6	0x0003B089	ScripterCamsRIMovie@aa4e384f79cd740be	active	2026-10-13 21:00
+0x00011019	0x00016D90	ChainInstances@af8352812297a3156	finished	2026-10-13 22:45
+0x00038AF6	0x0003B089	ScripterCamsRIMovie@aa4e384f79cd740be	finished	2026-10-13 22:45
 0x0003B089	0x0003DBA4	MemCardLoadSave@abdcd902d31efe6d9	finished	2026-10-13 21:28
 0x0003C000	0x0003F9F6	MoviePlayerRpg@af44ff434f1b4a2a9	interrupted	2026-10-13 09:09
 0x0003C000	0x0003F9F6	MoviePlayerRpg-resume@a2abf3c7d3c68214a	finished	2026-10-13 20:04
@@ -8,7 +8,7 @@ start	end	label	status	when
 0x0004B22B	0x0004CD01	SXCamera.cpp@ad0637adbd7acb1d3	finished	2026-10-13 04:03
 0x0004CAB7	0x00055000	AnimEdCamera@aee4f1ea73cb3f9e9	finished	2026-10-13 10:05
 0x00056CDB	0x000629AD	FightAI@a60eb724c91c045ef	active	2026-10-13 21:15
-0x000629AD	0x00066AC4	FightScene@ad9c9d71a8ea4f3cd	active	2026-10-13 21:15
+0x000629AD	0x00066AC4	FightScene@ad9c9d71a8ea4f3cd	finished	2026-10-13 22:45
 0x000EE400	0x000F0400	Heap.cpp@a3c28c31a92787d89	finished	2026-10-13 09:33
 0x000F0243	0x000F44C6	NP3ThreadDiskMan@a2d3549f7202bb50e	interrupted	2026-10-13 09:35
 0x000F0243	0x000F44C6	NP3ThreadDiskMan-resume@ae9965858876c5fee	finished	2026-10-13 21:13

@@ -57,6 +57,28 @@ PON_REF(0x002EECA4, &g_frameTime_002EECA4);
 void Actor_Event_00086C6A(FightActor* actor, s32 event, s32 a3);
 PON_REF(0x00086C6A, &Actor_Event_00086C6A);
 
+// The player's move scale: the player's FightAI mood +0x4A / 100, times its
+// +0x5C / 100 while the player's AI has flag 0x100 (another file; a float in
+// ST0, config/callee_types.d/FightAI.tsv).
+x87 PlayerMoveScale_000AFE45();
+PON_REF(0x000AFE45, &PlayerMoveScale_000AFE45);
+
+// Whether actor `a` can reach `b` (mode 5; another file, hypothesis).
+bool Actor_CanReach_00083602(FightActor* a, FightActor* b, s32 mode, s32 a4);
+PON_REF(0x00083602, &Actor_CanReach_00083602);
+
+// Actor function used for evades of class 0x300005 (another file).
+void Actor_Fn_00086CE0(FightActor* actor);
+PON_REF(0x00086CE0, &Actor_Fn_00086CE0);
+
+// A word of the flight-fight file (FlightFight.cpp: g_flySmithChase), cleared
+// by every performed move.
+extern s32 g_fightAI_2F3AB8;
+PON_REF(0x002F3AB8, &g_fightAI_2F3AB8);
+
+// |a - b| (AITutorialScript.cpp); the CRT sqrt's ST0 result.
+x87 __thiscall Vec3_Distance_00011030(const Vec3* self, const Vec3* other);
+
 // Vec3 == (0, 0, 0) (FightAI_Geometry part of this file).
 bool __thiscall Vec3_IsZero_00059611(const Vec3* v);
 
@@ -85,10 +107,20 @@ PON_DATA(0x002F3A0C) s32 g_moodCount;
 PON_DATA(0x002F3A18) FightStrategy* g_strategies;
 PON_DATA(0x002F3A1C) s32 g_strategyCount;
 
+// The move sequences: g_moveSequenceCount records of 0x18 bytes (loaded by
+// other code, 0x0003FD23 in SX2Game.cpp).
+PON_DATA(0x002F3A20) FightMoveSequence* g_moveSequences;
+PON_DATA(0x002F3A24) s32 g_moveSequenceCount;
+
 // Tunables (.data).
+PON_DATA(0x002CFA28) s32 g_strategyTimeout_2CFA28 = 60;   // RunStrategy gives up after this much frame time (m_434)
+PON_DATA(0x002CFA4C) f32 g_strategyGrappleReach_2CFA4C = 65.0f;   // added to m_3B4[1] for grapple events
+PON_DATA(0x002CFA48) f32 g_slotRetries_2CFA48 = 2.0f;   // MayAttack goes to a free slot after this many failed tries
 PON_DATA(0x002CFA50) f32 g_fightAIDisarmStun_2CFA50 = 150.0f;   // stun after a disarm (ReactToGrapple / ReactToStrike)
 PON_DATA(0x002CFA54) f32 g_fightAI_2CFA54 = 5.0f;   // compared with FightAI::m_490
 PON_DATA(0x002CFA58) f32 g_fightAI_2CFA58 = 15.0f;  // compared with the opponent's +0x290 (ReactToGrapple)
+PON_DATA(0x002CFA5C) f32 g_minAttackDelay_2CFA5C = 800.0f;   // m_43C is raised to this while the AI waits
+PON_DATA(0x002CFA7C) f32 g_fightMaxMoveDistance_2CFA7C = 600.0f;   // no move beyond this distance (DecideMove)
 
 // ---- test fixtures -----------------------------------------------------------------------
 // `this` (a FightAI) is 0x4F000100; its owner (actor AI) 0x4E000000, the actor
@@ -1427,7 +1459,7 @@ PON_FUNC(0x0005FEEE) bool FightAI::PickStrategy(s32 type) {
 PON_FUNC(0x0006016D) bool FightAI::ChooseStrategy() {
     if (m_39C->stun > 0.0f && m_3B0 == 0) {
         if (!(m_3AC & 1) && PickStrategy(0xF)) {
-            u32 flags = StrategyToActorFlags(m_strategy->strategy);
+            u32 flags = StrategyToActorFlags(m_strategy->events[0]);
             if (flags != 0xFFFFFFFF) {
                 ResetMove();
                 m_owner->actor->m_0B0[0] = 0;
@@ -1456,7 +1488,6 @@ PON_FUNC(0x0006016D) bool FightAI::ChooseStrategy() {
 // and 10 (not in level 5, load point 0); the sum is returned unrounded in ST0.
 // PON_TEST: conv=thiscall ret=double seeds=256 use=owner poke=0x002EEC54:0x41000000
 // PON_TEST: poke=0x41000120:{5|5|3} poke=0x41000124:{0|1} poke=0x4F000188:{0x00640014|0x0014000A|0x00050005|0xFFF60064}
-// PON_TEST: stub=0x00021E6B:{0x3F800000|0x3FC00000|0x3E4CCCCD|0x42C80000}
 PON_FUNC(0x00060270) x87 FightAI::RandomStatRange() {
     FightBrain* brain = m_owner->actor->m_brain;
     f32 lo = (f32)m_mood.m_7A;
@@ -1779,7 +1810,7 @@ PON_FUNC(0x00060F2C) bool FightAI::EnterFight() {
         }
         if (m_4AC == 0 && PickStrategy(7)) {
             FightStrategy* strategy = m_strategy;
-            s32 kind = StrategyToMoveKind(strategy->strategy);
+            s32 kind = StrategyToMoveKind(strategy->events[0]);
             if (kind != -1) {
                 if (MoveMoodChance(kind) <= 0) {
                     m_strategy = NULL;
@@ -1791,7 +1822,7 @@ PON_FUNC(0x00060F2C) bool FightAI::EnterFight() {
                 m_434 = 0.0f;
                 m_3B0 = 1;
                 m_4B1 = 1;
-                u32 flags = StrategyToActorFlags(strategy->strategy);
+                u32 flags = StrategyToActorFlags(strategy->events[0]);
                 m_owner->actor->m_flagsA0 |= flags;
                 m_owner->m_flags5E0 |= flags;
                 return false;
@@ -1805,7 +1836,7 @@ PON_FUNC(0x00060F2C) bool FightAI::EnterFight() {
     m_fightMessages = messages & ~0x10u;
     if (!PickStrategy(0xE))
         return true;
-    s32 kind = StrategyToMoveKind(m_strategy->strategy);
+    s32 kind = StrategyToMoveKind(m_strategy->events[0]);
     if (kind == -1 || MoveMoodChance(kind) <= 0) {
         m_strategy = NULL;
         return true;
@@ -1829,7 +1860,7 @@ PON_FUNC(0x00060F2C) bool FightAI::EnterFight() {
 // PON_TEST: poke=0x4E8005D4:{0|0x100|0x800|0x900} poke=0x002EF594:0x41800000 poke=0x41800314:{0|0|4}
 // PON_TEST: poke=0x4F00017C:{0|0x00640000|0x00320000|0x009C0000} poke=0x4F000198:{0|0x0A|0x64|0x64|0xC0}
 // PON_TEST: poke=0x4F0001A0:{0|0x0A000000|0x64000000|0x9C000000} poke=0x4F000564:{0|0x41200000|0x7FC00000} poke=0x4F000570:{0|0x41200000}
-// PON_TEST: stub=0x00021E6B:{0x3F800000|0x3FC00000|0x3E4CCCCD} stub=0x001F9A11:{0|1|5|50|99|0x7FFF}
+// PON_TEST: stub=0x001F9A11:{0|1|5|50|99|0x7FFF}
 // PON_TEST: poke=0x002EEC54:0x41000000 poke=0x41000520:{0|8}
 PON_FUNC(0x0005CBBF) bool FightAI::TryDodge_0005CBBF() {
     FightActorAI* opponent = m_39C;
@@ -1882,8 +1913,8 @@ static inline void FightAI_DisarmGun(FightActor* weapon) {
 // (x87, rounded once), 1 otherwise.
 // PON_FIXTURE react: use=owner poke=0x4F00049C:0x4E800000 poke=0x4E80041C:0x4D800000 stub=0x000AF083:{0|1}
 // PON_FIXTURE react: poke=0x4E8005D4:{0|0x100|0x800|0x900|0x200000} poke=0x002EF594:0x41800000 poke=0x41800314:{0|0|4}
-// PON_FIXTURE react: poke=0x4F00017C:{0|0x00640000|0x00320000|0x009C0000} stub=0x00021E6B:{0x3F800000|0x3FC00000|0x3E4CCCCD}
-// PON_FIXTURE react: stub=0x001F9A11:{0|1|5|50|99|0x7FFF} poke=0x4D000144:0x4D900000 poke=0x4D900044:{0x2E0005|0x2E0005|0x13}
+// PON_FIXTURE react: poke=0x4F00017C:{0|0x00640000|0x00320000|0x009C0000}
+// PON_FIXTURE react: stub=0x001F9A11:{0|1|5|10|10|20|50|99|0x7FFF} poke=0x4D000144:0x4D900000 poke=0x4D900044:{0x2E0005|0x2E0005|0x13}
 // PON_FIXTURE react: stub=0x0005C9E2:{-1|0|1} poke=0x4D800420:{0|0x4D400000} poke=0x4D80041C:{0|0x4D500000}
 // PON_FIXTURE react: poke=0x4D400144:0x4DA00000 poke=0x4D500144:0x4DA00000 poke=0x4D400088:{0|4} poke=0x4D500088:{0|4}
 // PON_FIXTURE react: stub=0x00049856:{0|1} poke=0x4F000558:{0x41200000|0|0x7FC00000|0x42C80000}
@@ -1918,7 +1949,7 @@ PON_FUNC(0x0005CD29) bool FightAI::ReactToGrapple_0005CD29() {
     } else if (m_3A0 != m_owner->actor) {
         return false;
     }
-    if (m_480 > 2)
+    if (m_480 >= 2)
         return false;
     f32 scale = 1.0f;
     if (m_39C->actor->IsPlayer_000AF083() && (m_39C->m_flags5D4 & 0x100))
@@ -2046,4 +2077,636 @@ PON_FUNC(0x0005D00E) bool FightAI::ReactToStrike_0005D00E() {
         }
     }
     return false;
+}
+
+// The parameters of move `move` from the merged mood: its value (scaled by the
+// mood's +0x4A percent, or with `scaleByPlayer` by the player's scale
+// 0x000AFE45 except for categories 2 and 6) and its two bytes; returns the
+// move's category (0 for unknown moves). The switch of the original names the
+// move records: moves 0x32-0x42 use records 0x33-0x43 and move 0x43 record
+// 0x32; moves 0x19 and 0x32 take their second byte from record 0.
+#define FIGHTAI_MOVE(k, rec, rec2, cat)            \
+    case k:                                         \
+        *value = (f32)m_mood.moves[rec].value;      \
+        *b3 = (f32)m_mood.moves[rec].m_3;           \
+        b2 = m_mood.moves[rec2].m_2;                \
+        category = cat;                             \
+        break;
+// PON_TEST: conv=thiscall args={0x0|0x1|0x2|0x3|0x4|0x5|0x6|0x7|0x8|0x9|0xa|0xb|0xc|0xd|0xe|0xf|0x10|0x11|0x12|0x13|0x14|0x15|0x16|0x17|0x18|0x19|0x1a|0x1b|0x1c|0x1d|0x1e|0x1f|0x20|0x21|0x22|0x23|0x24|0x25|0x26|0x27|0x28|0x29|0x2a|0x2b|0x2c|0x2d|0x2e|0x2f|0x30|0x31|0x32|0x33|0x34|0x35|0x36|0x37|0x38|0x39|0x3a|0x3b|0x3c|0x3d|0x3e|0x3f|0x40|0x41|0x42|0x43|0x44|0x45|-1|0x7FFFFFFF},ptr,ptr,ptr,bool
+// PON_TEST: ret=int seeds=1024
+// PON_TEST: poke=0x4F000168:{0|0x00640000|0x00320000|0xFF9C0000}
+PON_FUNC(0x0005D31A) s32 FightAI::GetMoveParams(s32 move, f32* value, f32* b3, f32* b2out, bool scaleByPlayer) {
+    s32 category = 0;
+    s32 b2;
+    *value = 0.0f;
+    *b3 = 0.0f;
+    *b2out = 0.0f;
+    switch (move) {
+    FIGHTAI_MOVE(0x00, 0, 0, 0);
+    FIGHTAI_MOVE(0x01, 1, 1, 0);
+    FIGHTAI_MOVE(0x02, 2, 2, 0);
+    FIGHTAI_MOVE(0x03, 3, 3, 0);
+    FIGHTAI_MOVE(0x04, 4, 4, 0);
+    FIGHTAI_MOVE(0x05, 5, 5, 0);
+    FIGHTAI_MOVE(0x06, 6, 6, 0);
+    FIGHTAI_MOVE(0x07, 7, 7, 0);
+    FIGHTAI_MOVE(0x08, 8, 8, 4);
+    FIGHTAI_MOVE(0x09, 9, 9, 4);
+    FIGHTAI_MOVE(0x0A, 10, 10, 4);
+    FIGHTAI_MOVE(0x0B, 11, 11, 0);
+    FIGHTAI_MOVE(0x0C, 12, 12, 0);
+    FIGHTAI_MOVE(0x0D, 13, 13, 0);
+    FIGHTAI_MOVE(0x0E, 14, 14, 0);
+    FIGHTAI_MOVE(0x0F, 15, 15, 0);
+    FIGHTAI_MOVE(0x10, 16, 16, 0);
+    FIGHTAI_MOVE(0x11, 17, 17, 0);
+    FIGHTAI_MOVE(0x12, 18, 18, 0);
+    FIGHTAI_MOVE(0x13, 19, 19, 0);
+    FIGHTAI_MOVE(0x14, 20, 20, 0);
+    FIGHTAI_MOVE(0x15, 21, 21, 0);
+    FIGHTAI_MOVE(0x16, 22, 22, 0);
+    FIGHTAI_MOVE(0x17, 23, 23, 0);
+    FIGHTAI_MOVE(0x18, 24, 24, 0);
+    FIGHTAI_MOVE(0x19, 25, 0, 0);   // original: m_2 of move record 0
+    FIGHTAI_MOVE(0x1A, 26, 26, 0);
+    FIGHTAI_MOVE(0x1B, 27, 27, 0);
+    FIGHTAI_MOVE(0x1C, 28, 28, 0);
+    FIGHTAI_MOVE(0x1D, 29, 29, 0);
+    FIGHTAI_MOVE(0x1E, 30, 30, 4);
+    FIGHTAI_MOVE(0x1F, 31, 31, 4);
+    FIGHTAI_MOVE(0x20, 32, 32, 4);
+    FIGHTAI_MOVE(0x21, 33, 33, 0);
+    FIGHTAI_MOVE(0x22, 34, 34, 0);
+    FIGHTAI_MOVE(0x23, 35, 35, 0);
+    FIGHTAI_MOVE(0x24, 36, 36, 0);
+    FIGHTAI_MOVE(0x25, 37, 37, 0);
+    FIGHTAI_MOVE(0x26, 38, 38, 0);
+    FIGHTAI_MOVE(0x27, 39, 39, 0);
+    FIGHTAI_MOVE(0x28, 40, 40, 0);
+    FIGHTAI_MOVE(0x29, 41, 41, 4);
+    FIGHTAI_MOVE(0x2A, 42, 42, 4);
+    FIGHTAI_MOVE(0x2B, 43, 43, 4);
+    FIGHTAI_MOVE(0x2C, 44, 44, -1);
+    FIGHTAI_MOVE(0x2D, 45, 45, -1);
+    FIGHTAI_MOVE(0x2E, 46, 46, -1);
+    FIGHTAI_MOVE(0x2F, 47, 47, -1);
+    FIGHTAI_MOVE(0x30, 48, 48, 1);
+    FIGHTAI_MOVE(0x31, 49, 49, 1);
+    FIGHTAI_MOVE(0x32, 51, 0, 1);   // original: m_2 of move record 0
+    FIGHTAI_MOVE(0x33, 52, 52, 1);
+    FIGHTAI_MOVE(0x34, 53, 53, 5);
+    FIGHTAI_MOVE(0x35, 54, 54, 5);
+    FIGHTAI_MOVE(0x36, 55, 55, 2);
+    FIGHTAI_MOVE(0x37, 56, 56, 2);
+    FIGHTAI_MOVE(0x38, 57, 57, 2);
+    FIGHTAI_MOVE(0x39, 58, 58, 6);
+    FIGHTAI_MOVE(0x3A, 59, 59, 6);
+    FIGHTAI_MOVE(0x3B, 60, 60, 6);
+    FIGHTAI_MOVE(0x3C, 61, 61, 8);
+    FIGHTAI_MOVE(0x3D, 62, 62, 8);
+    FIGHTAI_MOVE(0x3E, 63, 63, 8);
+    FIGHTAI_MOVE(0x3F, 64, 64, 9);
+    FIGHTAI_MOVE(0x40, 65, 65, 9);
+    FIGHTAI_MOVE(0x41, 66, 66, 9);
+    FIGHTAI_MOVE(0x42, 67, 67, -1);
+    FIGHTAI_MOVE(0x43, 50, 50, 1);
+    default:
+        goto scale;
+    }
+    *b2out = (f32)b2;
+scale:
+    if (!scaleByPlayer || category == 2 || category == 6)
+        *value = (f32)m_mood.m_4A * *value * 0.01f;
+    else
+        *value = (f32)(PlayerMoveScale_000AFE45() * (x87)*value);
+    return category;
+}
+#undef FIGHTAI_MOVE
+
+// Picks the next move from move sequence `sequence` (-1: the mood's +0x6C;
+// only the low byte counts): draws the attack delay (m_43C, m_494) first; the
+// moves are tried in order with their mood chance, strikes and grapples only
+// in range (m_3B4[0] / [1]) and on the same plane (height difference within
+// m_3B4[11]..m_3B4[10]); off the plane only moves 4-6, or a forced jumpstrike
+// (4) / aerial killing blow (6), else the actor goes to a free triangle slot.
+// Against an opponent with a fight triangle and m_444 the mood's +0x7C chance
+// gives move 0. Returns true when a move was chosen (m_438).
+// PON_FIXTURE seqs: poke=0x002F3A20:0x46000000 poke=0x002F3A24:{0|1|2|2}
+// PON_FIXTURE seqs: poke=0x46000000:{0|1|4|0xE} poke=0x46000004:{1|0|5|0xE|2} poke=0x46000008:{0|1|6|7}
+// PON_FIXTURE seqs: poke=0x4600000C:{0|1|4|0xE} poke=0x46000010:{1|0|2|8} poke=0x46000014:{0|1|10|12}
+// PON_FIXTURE seqs: poke=0x46000018:{0|1|4} poke=0x4600001C:{1|0|0xE} poke=0x46000020:{1|5}
+// PON_FIXTURE seqs: poke=0x46000024:{0|1|4} poke=0x46000028:{1|0|0xE} poke=0x4600002C:{1|6}
+// PON_TEST: conv=thiscall args={-1|-1|0|1|2|0x101|-2} ret=bool seeds=4096 use=owner,react
+// PON_TEST: use=seqs stub=0x0005CB37:{1|1|1|0}
+// PON_TEST: poke=0x4F0004B0:{0|0|0|1} poke=0x4F0004B1:{0|0|0x0100|0x0001} poke=0x4E00026C:{0|0x3F800000}
+// PON_TEST: poke=0x4F000584:{0|0|0|1} poke=0x4B000084:{0|0|0x08000000|0x10000000} poke=0x4B00008C:{0|0|0x10000000}
+// PON_TEST: poke=0x4F0005A4:{2|2|2|0} poke=0x4F00017C:{0|1|2|0xFF} poke=0x4F000544:{0|0|1}
+// PON_TEST: poke=0x4D8000D0:{0|0x42C80000|0xC2C80000|0xC2C80000|0x43960000|0x42480000|0xC1F00000} poke=0x4D0000D0:0 poke=0x418002B4:{0|1}
+// PON_TEST: poke=0x4F000198:{0x0A0A0A0A|0x64646464|0} poke=0x4F00019C:{0x0A0A0A0A|0x64646464|0}
+// PON_TEST: poke=0x4F0001A0:{0x0A0A0A0A|0x64646464|0} poke=0x4F00018C:{0x0A0A0A0A|0x64646464|0}
+// PON_TEST: poke=0x4F000190:{0x0A0A0A0A|0x64646464|0} poke=0x4F000194:{0x0A0A0A0A|0x64646464|0}
+// PON_TEST: poke=0x4F0004DC:{0x42480000|0x42480000|0x7FC00000} poke=0x4F0004E0:{0xC1F00000|0xC1F00000|0x7FC00000}
+// PON_TEST: poke=0x4F0004B4:{0x43990000|0x447A0000|0} poke=0x4F0004B8:{0x43660000|0x447A0000|0} stub=0x0005E5ED:{-1|1}
+// PON_TEST: execute=0x0005CAC8,0x0005CB94
+PON_FUNC(0x00060325) bool FightAI::DecideMove(s32 sequence) {
+    m_438 = -1;
+    x87 delay = RandomStatRange();
+    m_43C = (f32)delay;
+    m_494 = (f32)delay;
+    m_4A0 = 0;
+    m_owner->m_1F4 = 0;
+    if (m_3B0 != 0)
+        return false;
+    if (m_3B1 != 0) {
+        if (m_owner->m_26C == 0.0f)
+            return true;
+        m_3B1 = 0;
+    }
+    if (m_484 != 0)
+        return false;
+    m_4B1 = 0;
+    bool canMove = true;
+    if (g_debugSettings->m_314 != 4) {
+        FightActorAI* ai = m_owner;
+        if (ai != NULL && ai->actor != NULL && ai->actor->m_brain != NULL) {
+            FightAgent* agent = ai->actor->m_brain->agent;
+            if ((agent->m_08C | agent->m_084) & 0x08000000)
+                return false;
+        }
+        FightAgent* agent = ai->actor->m_brain->agent;
+        canMove = !((agent->m_08C | agent->m_084) & 0x10000000);
+    }
+    if (m_4A4 == 0 || !CheckOpponentMessage20())
+        return false;
+    s8 index = (s8)(sequence == -1 ? m_mood.m_6C : sequence);
+    if (index < 0 || index >= g_moveSequenceCount)
+        return false;
+    FightMoveSequence* seq = &g_moveSequences[index];
+    if (seq == NULL)
+        return false;
+    FightActor* opponent = m_39C->actor;
+    FightActor* self = m_owner->actor;
+    f32 dy = opponent->pos.y - self->pos.y;
+    f32 dist = (f32)Vec3_Distance_00011030(&self->pos, &opponent->pos);
+    bool opponentFlag800 = (m_39C->m_flags5D4 >> 11) & 1;
+    bool offPlane = dy > m_3B4[10] || m_3B4[11] > dy;
+    if (dist >= g_fightMaxMoveDistance_2CFA7C) {
+        if (g_debugSettings->m_314 == 4)
+            m_43C = 0.0f;
+        return false;
+    }
+    if (canMove) {
+        if (m_39C->actor->fightCom != NULL && m_444 != 0 && m_mood.m_82 == 0) {
+            s32 r = rand() % 100;
+            s8 chance = m_mood.m_7C;
+            if (chance > 0 && chance >= r) {
+                m_49C = 6;
+                m_438 = 0;
+                m_490 = 0.0f;
+                return true;
+            }
+        } else {
+            for (s32 i = 0; i < 6; i++) {
+                s32 move = seq->moves[i];
+                s32 chance = MoveMoodChance(move);
+                if (chance == 0)
+                    continue;
+                if (offPlane && !opponentFlag800 && !IsMoveKind4To6(move))
+                    continue;
+                if (move == 1) {
+                    if (dist >= m_3B4[1] || offPlane)
+                        continue;
+                } else if (move == 0) {
+                    if (dist >= m_3B4[0] || offPlane)
+                        continue;
+                } else if (move == 0xE) {
+                    if (g_debugSettings->m_314 == 4)
+                        continue;
+                    move = 10;
+                }
+                s32 r = rand() % 100;
+                if (chance >= r) {
+                    if (g_debugSettings->m_2B4 != 0)
+                        RimTrace("Actor %d decided to do move %d\n", m_owner->actor->id, move);
+                    m_49C = 5;
+                    m_438 = move;
+                    m_490 = 0.0f;
+                    return true;
+                }
+            }
+            if (offPlane && !opponentFlag800) {
+                if (m_mood.m_8F > 0 && dy > 0.0f) {
+                    if (g_debugSettings->m_2B4 != 0)
+                        RimTrace("Actor %d forced to do a jumpstrike because enemy is not on same plane\n",
+                                 m_owner->actor->id);
+                    m_49C = 5;
+                    m_438 = 4;
+                    m_490 = 0.0f;
+                    return true;
+                }
+                if (m_mood.m_92 > 0) {
+                    if (g_debugSettings->m_2B4 != 0)
+                        RimTrace("Actor %d forced to do an aerial killing blow because enemy is not on same plane\n",
+                                 m_owner->actor->id);
+                    m_49C = 5;
+                    m_438 = 6;
+                    m_490 = 0.0f;
+                    return true;
+                }
+                GoToFreeSlot();
+            }
+        }
+    }
+    if (g_debugSettings->m_2B4 != 0)
+        RimTrace("Actor %d couldn't pick a move\n", m_owner->actor->id);
+    m_438 = -1;
+    return false;
+}
+
+// Runs the picked strategy (m_3B0 set): each call raises the strategy's next
+// actor event (m_4B1 counts the steps; -1 ends the strategy). The strategy is
+// dropped when the opponent is gone, out of reach (600, or for strike / grapple
+// events m_3B4[4] / m_3B4[1] + 65 and the same plane), its +0x264 timer is 0,
+// the AI has flags 0x800400, or (while the actor's +0xB0 / +0xB4 are not
+// positive) after g_strategyTimeout_2CFA28 frame time. Without m_3B0 only a
+// pending grapple (m_3AC bit 2) is finished. ResetMove is executed: the
+// original keeps a pointer in EDX across that call.
+// PON_TEST: conv=thiscall ret=bool seeds=4096 use=owner,react execute=0x0005E234,0x0005E6AE,0x0005DF94
+// PON_TEST: poke=0x4F0004B0:{0|1|1|1|1} poke=0x4F0005B1:{0|0|0|0|1|2|3|4|5|6|7|8|9|10} poke=0x4E80026C:{0|0x3F800000|0x3F800000}
+// PON_TEST: poke=0x4F0004AC:{0|2|3|0x12|0x22|0x13} poke=0x4E0005D4:{0|0|0|0x400} poke=0x4E800264:{0x3F800000|0x3F800000|0}
+// PON_TEST: poke=0x4F000108:{0x47000000|0x47000000|0x47000000|0} poke=0x47000014:{0x0B000000|0x12000000|0x24000000|0xFF000000}
+// PON_TEST: poke=0x47000018:{0x2125FF0B|0x12210B24|0x0BFF2112} poke=0x4700001C:{0x12FF0B21|0xFF250B12}
+// PON_TEST: poke=0x47000020:{0xFF|0x0B|0x12} poke=0x4D0000B0:{0|1|1|-1} poke=0x4D0000B4:{0|0|1}
+// PON_TEST: poke=0x4F000534:{0|0x42700000|0x42C80000|0x7FC00000} poke=0x002EEC5C:0x41400000 poke=0x414002B0:{0x3F800000|0x42700000}
+// PON_TEST: poke=0x4E000268:{0|0|0x3F800000} poke=0x4E000260:{0x3F800000|0} poke=0x4E000264:{0x3F800000|0}
+// PON_TEST: poke=0x4E00026C:{0x3F800000|0} poke=0x4E000270:{0x3F800000|0}
+// PON_TEST: poke=0x4D8000D0:{0|0x42C80000|0xC2C80000} poke=0x4D0000D0:0 poke=0x4F0004DC:0x42480000 poke=0x4F0004E0:0xC1F00000
+// PON_TEST: poke=0x4F0004B8:{0x43660000|0|0x447A0000} poke=0x4F0004C4:{0x43A00000|0|0x447A0000}
+PON_FUNC(0x00060A3C) bool FightAI::RunStrategy() {
+    u32 aiFlags = m_owner->m_flags5D4;
+    if (m_3B0 == 0) {
+        if (g_debugSettings->m_314 == 4)
+            return false;
+        FightActorAI* ai = m_owner;
+        if (!(ai->actor->m_0B0[0] > 0) && !(ai->actor->m_0B0[1] > 0))
+            return false;
+        if (!(m_3AC & 2) || ai->m_268 != 0.0f)
+            return false;
+        m_3AC &= ~2u;
+        f32 dist = (f32)Vec3_Distance_00011030(&ai->actor->pos, &m_39C->actor->pos);
+        FightActor* self = m_owner->actor;
+        f32 dy = m_39C->actor->pos.y - self->pos.y;
+        bool offPlane = dy > m_3B4[10] || m_3B4[11] > dy;
+        if (dist >= m_3B4[1] + g_strategyGrappleReach_2CFA4C || offPlane) {
+            self->m_0B0[0] = 0;
+            m_owner->actor->m_0B0[1] = 0;
+            m_owner->actor->m_0B0[2] = 0;
+            m_owner->actor->m_0B0[3] = 0;
+            ResetMove();
+            m_strategy = NULL;
+            return false;
+        }
+        if (m_3AC & 0x10) {
+            Actor_Event_00086C6A(self, 0x24, 0);
+            m_3AC &= ~0x10u;
+        } else if (m_3AC & 0x20) {
+            Actor_Event_00086C6A(self, 0x25, 0);
+            m_3AC &= ~0x20u;
+        } else {
+            Actor_Event_00086C6A(self, 0x12, 0);
+        }
+        return true;
+    }
+    m_438 = -1;
+    if (g_debugSettings->m_314 != 4 && IsIdle26C(m_39C)) {
+        s8 saved = m_481;
+        ResetMove();
+        m_3AC &= ~1u;
+        m_481 = saved;
+        m_strategy = NULL;
+        m_owner->actor->m_0B0[0] = 0;
+        m_owner->actor->m_0B0[1] = 0;
+        m_owner->actor->m_0B0[2] = 0;
+        m_owner->actor->m_0B0[3] = 0;
+    }
+    f32 dist = (f32)Vec3_Distance_00011030(&m_owner->actor->pos, &m_39C->actor->pos);
+    FightActorAI* opponent = m_39C;
+    FightActorAI* ai = m_owner;
+    FightActor* self = ai->actor;
+    f32 dy = opponent->actor->pos.y - self->pos.y;
+    if (opponent == NULL || (aiFlags & 0x800400) || m_strategy == NULL || dist >= g_fightMaxMoveDistance_2CFA7C ||
+        opponent->m_264 == 0.0f) {
+        ResetMove();
+        m_3AC &= ~1u;
+        m_strategy = NULL;
+        return false;
+    }
+    if (!(self->m_0B0[0] > 0) && !(self->m_0B0[1] > 0)) {
+        if (!IsBusy(1))
+            m_434 = g_fightViewport_002EEC5C->m_2B0 + m_434;
+        if (m_434 >= (f32)g_strategyTimeout_2CFA28) {
+            m_434 = 0.0f;
+            ResetMove();
+            m_strategy = NULL;
+        }
+        return true;
+    }
+    u8 step = m_4B1;
+    s32 event = 0;
+    m_434 = 0.0f;
+    if (step < 10)
+        event = m_strategy->events[step];
+    if (g_debugSettings->m_314 != 4 && (m_3AC & 2) && ai->m_268 == 0.0f) {
+        u32 flags = m_3AC & ~2u;
+        m_3AC = flags;
+        if (step == 0) {
+            if (flags & 1) {
+                Actor_Event_00086C6A(ai->actor, event, 0);
+                m_4B1++;
+                return true;
+            }
+            if (dist >= m_3B4[1] + g_strategyGrappleReach_2CFA4C) {
+                ResetMove();
+                m_strategy = NULL;
+                return false;
+            }
+            if (flags & 0x10) {
+                Actor_Event_00086C6A(ai->actor, 0x24, 0);
+                m_3AC &= ~0x10u;
+            } else if (flags & 0x20) {
+                Actor_Event_00086C6A(ai->actor, 0x25, 0);
+                m_3AC &= ~0x20u;
+            } else {
+                Actor_Event_00086C6A(ai->actor, 0x12, 0);
+            }
+            return true;
+        }
+    }
+    bool offPlane = dy > m_3B4[10] || m_3B4[11] > dy;
+    if (event == 0xB || event == 0x21) {
+        if (dist >= m_3B4[4] || offPlane) {
+            ResetMove();
+            m_strategy = NULL;
+            return true;
+        }
+    } else if (event == 0x12 || event == 0x24 || event == 0x25) {
+        if (dist >= m_3B4[1] + g_strategyGrappleReach_2CFA4C || offPlane) {
+            ResetMove();
+            m_strategy = NULL;
+            return true;
+        }
+    }
+    if (event != -1) {
+        Actor_Event_00086C6A(ai->actor, event, 0);
+    } else {
+        ai->actor->m_0B0[0] = 0;
+        m_owner->actor->m_0B0[1] = 0;
+        m_strategy = NULL;
+    }
+    m_4B1++;
+    return true;
+}
+
+// Whether the AI may start an attack now: every fighter on the opponent's
+// fight triangle can act, the AI has no flags 0x4800 (outside level type 4),
+// the opponent is not busy (Fn_0005E6D0 / Fn_0005E740 / +0x26C timer / flag
+// 0x4000 / flag 0x400 unstunned) and the path to it is clear (nav test, else
+// 0x00083602) and not blocked (0x0006D63C). Otherwise the attack delay m_43C
+// is raised to at least 800, or with the opponent's triangle (and no m_444)
+// every second failure sends the AI to a free slot. IsIdle26C is executed:
+// the original keeps m_39C in EDX across that call.
+// PON_FIXTURE others: poke=0x4D8004A8:{0x4C400000|0x4C400000|0} poke=0x4C40001C:{0|0x4C600000}
+// PON_FIXTURE others: poke=0x4C400060:{0|0x4C600000} poke=0x4C4000A4:0 poke=0x4C4000E8:0 poke=0x4C40012C:0
+// PON_FIXTURE others: poke=0x4C400170:0 poke=0x4C4001B4:0 poke=0x4C600178:0x4C700000 poke=0x4C700864:0x4C800100
+// PON_FIXTURE others: poke=0x4C800100:0x4C700000 poke=0x4C700260:{0x3F800000|0x3F800000|0} poke=0x4C700264:0x3F800000
+// PON_FIXTURE others: poke=0x4C700268:0x3F800000 poke=0x4C70026C:0x3F800000 poke=0x4C700270:{0x3F800000|0}
+// PON_FIXTURE others: poke=0x4C7006D4:0 poke=0x4C70041C:0x4C600000 poke=0x4C800590:{0x41000000|0} poke=0x4C8004B0:{0|1}
+// PON_TEST: conv=thiscall ret=bool seeds=2048 use=owner,react,others execute=0x0005E6AE
+// PON_TEST: stub=0x0005E6D0:{0|0|0|1} stub=0x0005E740:{0|0|0|1} poke=0x4E0005D4:{0|0|0|0x800}
+// PON_TEST: poke=0x4E80026C:{0x3F800000|0x3F800000|0x3F800000|0} poke=0x4E8005D4:{0|0|0x4000|0x400|0x800}
+// PON_TEST: poke=0x4E8002B8:{0|0x3F800000} poke=0x4E80041C:{0x4D800000|0x4D800000|0x4D800000|0}
+// PON_TEST: poke=0x4B000244:{0|0x4BC00000} stub=0x000A1DDB:{0|1} stub=0x00083602:{0|1} stub=0x0006D63C:{0|0|1}
+// PON_TEST: poke=0x4F000544:{0|0|1} poke=0x4F0005A0:{0|1|5} poke=0x4F00053C:{0|0x44480000|0x447A0000|0x7FC00000}
+PON_FUNC(0x000610A6) bool FightAI::MayAttack() {
+    if (m_39C->actor->fightCom != NULL) {
+        for (s32 i = 0; i < 6; i++) {
+            FightActor* occupant = m_39C->actor->fightCom->slots[i].occupant;
+            if (occupant == NULL)
+                continue;
+            FightAI* other = occupant->ai->fightAI;
+            FightActorAI* ai = other->m_owner;
+            if (ai->m_260 == 0.0f || ai->m_264 == 0.0f || ai->m_268 == 0.0f || ai->m_26C == 0.0f)
+                return false;
+            if (g_debugSettings->m_314 != 4 && ai->m_270 == 0.0f)
+                return false;
+            if (ai->animState != NULL && ai->animState->m_60 != 0)
+                return false;
+            if (!ai->actor->IsPlayer_000AF083() && g_fightAI_2CFA54 >= other->m_490)
+                return false;
+            if (!other->m_owner->actor->IsPlayer_000AF083() && other->m_3B0 == 1)
+                return false;
+        }
+    }
+    if (g_debugSettings->m_314 != 4 && (m_owner->m_flags5D4 & 0x4800))
+        return false;
+    FightActorAI* opponent = m_39C;
+    if (!Fn_0005E6D0(opponent) && !Fn_0005E740(opponent)) {
+        FightActorAI* o = m_39C;
+        if (!IsIdle26C(o) && !(o->m_flags5D4 & 0x4000) && !((o->m_flags5D4 & 0x400) && o->stun == 0.0f)) {
+            FightActor* target = o->actor;
+            if (target == NULL)
+                return false;
+            FightActor* self = m_owner->actor;
+            if (self == NULL || self->m_brain == NULL)
+                return false;
+            FightAgent* agent = self->m_brain->agent;
+            bool clear;
+            if (agent->m_244 != NULL &&
+                agent->m_244->TestPath_000A1DDB(&self->pos, &target->pos, agent->m_25C, -1) == 0) {
+                clear = true;
+            } else {
+                clear = Actor_CanReach_00083602(m_owner->actor, m_39C->actor, 5, 0);
+                if (!clear)
+                    goto noPath;
+            }
+            if (m_owner->Fn_0006D63C(m_39C, 0))
+                clear = false;
+            if (clear)
+                return true;
+        noPath:
+            if (m_39C->actor->fightCom != NULL && m_444 == 0) {
+                m_4A0++;
+                if ((f32)m_4A0 >= g_slotRetries_2CFA48) {
+                    GoToFreeSlot();
+                    m_4A0 = 0;
+                }
+                return false;
+            }
+            goto delay;
+        }
+    }
+    if (m_39C->actor->fightCom != NULL && m_444 == 0)
+        return false;
+delay:
+    if (g_minAttackDelay_2CFA5C >= m_43C)
+        m_43C = g_minAttackDelay_2CFA5C;
+    return false;
+}
+
+// Performs move `move` (0 strike, 1 grapple, 2 killing blow, 4 jumpstrike,
+// 5 aerial grapple, 6 aerial killing blow, 10-14 evade) by setting the actor
+// (+0xA0) and AI (+0x5E0) move flags; strikes and grapples need range
+// (m_3B4[0] / [1]) unless m_3B2, the jumpstrike m_3B4[4]. Without a target
+// (AI +0x660, or brain +0x1B4 for non-players) fight message 1 ends the fight.
+// A pick of strategy `move` happens first when none runs. The second argument
+// is not used. The harness counts three argument words for the evade message
+// (its push analysis is misled by the `push 4; pop edi` before the shared
+// tail); RimTrace reads only the id, so the third word is masked.
+// PON_TEST: conv=thiscall args={-1|0|1|2|3|4|5|6|10|11|12|13|14|15},int ret=void seeds=4096 use=owner,react
+// PON_TEST: poke=0x4E000660:{0|0x4E800000|0x4E800000} stub=0x000AF083:{0|1} poke=0x4C0001B4:{0|0x4D800000}
+// PON_TEST: poke=0x4B000084:{0|0|0x08000000} poke=0x4B00008C:{0|0x08000000|0} poke=0x4F0004B0:{0|0|1}
+// PON_TEST: poke=0x4F0004B2:{0|0|1} poke=0x4F0005B0:{0|0|1} stub=0x0005FEEE:{0|1} poke=0x418002B4:{0|1}
+// PON_TEST: poke=0x4F0004B4:{0x43990000|0|0x7FC00000} poke=0x4F0004B8:{0x43660000|0} poke=0x4F0004C4:{0x43A00000|0}
+// PON_TEST: poke=0x4F000544:{0|1|2|3} poke=0x4E0005E8:{0|0|0x2A} poke=0x4D900044:{0x13|0x300005|0x1F|0x10|0x18}
+// PON_TEST: poke=0x4D000060:{0x3F800000|0|0x80000000} poke=0x4D000068:{0|0x3F800000|0xBF800000}
+// PON_TEST: poke=0x4B000244:0x4BC00000 stub=0x000A1DDB:{0|1} execute=0x00023E46,0x00019E36,0x001F91A8
+// PON_TEST: argmask=0x00117227:2:0 deref=0x000A1DDB:1:12 poke=0x4D8004A8:{0x4C400000|0x4C400000|0}
+// PON_TEST: poke=0x4F00053C:{0x3DCCCCCD|0x4B800001|0x44480000|0x7FC00000} poke=0x4D0000CC:{0x3DCCCCCD|0x447A0000}
+// PON_TEST: poke=0x4D0000D4:{0x3F800000|0xC47A0000} poke=0x4D0000D0:{0|0x41200000}
+PON_FUNC(0x00061725) void FightAI::PerformMove(s32 move, s32 unused) {
+    m_owner->actor->m_flagsA0 &= 0xFFF8B7FF;
+    m_owner->m_flags5E0 &= 0xFFF8B7FF;
+    m_3AC &= ~2u;
+    FightActorAI* ai = m_owner;
+    FightActor* target = ai->m_660 != NULL ? ai->m_660->actor : NULL;
+    if (target == NULL) {
+        if (ai->actor->IsPlayer_000AF083() || (target = m_owner->actor->m_brain->m_1B4) == NULL) {
+            m_fightMessages |= 1;
+            return;
+        }
+    }
+    f32 dist = (f32)Vec3_Distance_00011030(&m_owner->actor->pos, &target->pos);
+    if (g_debugSettings->m_314 != 4) {
+        FightActorAI* a = m_owner;
+        if (a != NULL && a->actor != NULL && a->actor->m_brain != NULL &&
+            ((a->actor->m_brain->agent->m_08C | a->actor->m_brain->agent->m_084) & 0x08000000))
+            return;
+    }
+    if (m_3B0 == 0) {
+        if (move == -1)
+            return;
+        if (m_3B2 == 0 && m_4B0 == 0 && PickStrategy(move)) {
+            m_434 = 0.0f;
+            m_3B0 = 1;
+        }
+    }
+    if (move == -1)
+        return;
+    switch (move) {
+    case 2:
+        if (g_debugSettings->m_2B4 != 0)
+            RimTrace("Actor %d successfully performs killing blow\n", m_owner->actor->id);
+        m_owner->actor->m_flagsA0 |= 0x20000;
+        m_owner->m_flags5E0 |= 0x20000;
+        m_owner->actor->m_flagsA0 &= ~0x400u;
+        m_owner->m_flags5E0 &= ~0x400u;
+        m_3B1 = 1;
+        break;
+    case 1:
+        if (dist > m_3B4[1] && m_3B2 == 0)
+            break;
+        if (g_debugSettings->m_2B4 != 0)
+            RimTrace("Actor %d successfully performs grapple\n", m_owner->actor->id);
+        m_owner->actor->m_flagsA0 |= 0x800;
+        m_owner->m_flags5E0 |= 0x800;
+        m_owner->actor->m_flagsA0 &= ~0x400u;
+        m_owner->m_flags5E0 &= ~0x400u;
+        m_3AC |= 2;
+        if (m_3B2 != 0)
+            Actor_Event_00086C6A(m_owner->actor, 0x12, 1);
+        break;
+    case 0:
+        if (dist > m_3B4[0] && m_3B2 == 0)
+            break;
+        if (g_debugSettings->m_2B4 != 0)
+            RimTrace("Actor %d successfully performs strike\n", m_owner->actor->id);
+        m_owner->actor->m_flagsA0 |= 0x10000;
+        Actor_Event_00086C6A(m_owner->actor, 0x29, 1);
+        m_owner->m_flags5E0 |= 0x10000;
+        m_owner->actor->m_flagsA0 &= ~0x400u;
+        m_owner->m_flags5E0 &= ~0x400u;
+        if (m_39C->actor->fightCom != NULL && (m_444 == 1 || m_444 == 2))
+            m_43C = (f32)(rand() % 2000) + m_43C - 1000.0f;
+        break;
+    case 4:
+        if (dist > m_3B4[4])
+            break;
+        if (g_debugSettings->m_2B4 != 0)
+            RimTrace("Actor %d successfully performs jumpstrike\n", m_owner->actor->id);
+        m_owner->actor->m_flagsA0 |= 0x10400;
+        m_owner->m_flags5E0 |= 0x10400;
+        break;
+    case 5:
+        if (g_debugSettings->m_2B4 != 0)
+            RimTrace("Actor %d successfully performs aerial grapple\n", m_owner->actor->id);
+        m_owner->actor->m_flagsA0 |= 0xC00;
+        m_owner->m_flags5E0 |= 0xC00;
+        break;
+    case 6:
+        if (g_debugSettings->m_2B4 != 0)
+            RimTrace("Actor %d successfully performs aerial killing blow\n", m_owner->actor->id);
+        m_owner->actor->m_flagsA0 |= 0x20400;
+        m_owner->m_flags5E0 |= 0x20400;
+        m_3B1 = 1;
+        break;
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14: {
+        FightActor* self = m_owner->actor;
+        u32 cls = self->m_class->charType;
+        if (cls == 0x300005) {
+            Actor_Fn_00086CE0(self);
+            break;
+        }
+        u32 dir = 0;
+        if (m_owner->m_5E8 == 0x2A) {
+            dir = 1;
+        } else if (move == 10) {
+            dir = (cls & 0xF) != 0 ? 4 : 1;
+        } else if (move == 11) {
+            dir = 4;
+            if (g_debugSettings->m_314 != 4) {
+                FightActor* a = m_owner->actor;
+                Vec3 back;
+                back.x = 0.0f - a->dir.x;
+                back.y = 0.0f;
+                back.z = 0.0f - a->dir.z;
+                back.Normalize_00023E46();
+                a = m_owner->actor;
+                Vec3 to;
+                to.x = back.x * 250.0f + a->pos.x;
+                to.z = a->pos.z + back.z * 250.0f;
+                to.y = a->pos.y + back.y * 250.0f;
+                FightAgent* agent = a->m_brain->agent;
+                s32 blocked = agent->m_244->TestPath_000A1DDB(&a->pos, &to, agent->m_25C, -1);
+                dir = blocked != 0 ? 4 : 2;
+            }
+        } else if (move == 12) {
+            dir = 4;
+        } else if (move == 13) {
+            dir = 8;
+        }
+        if (g_debugSettings->m_2B4 != 0)
+            RimTrace("Actor %d successfully performs evade\n", m_owner->actor->id);
+        if (m_3B2 != 0 && g_debugSettings->m_314 == 4)
+            dir = 0;
+        m_owner->actor->m_flagsA0 |= dir | 0x4000;
+        m_owner->m_flags5E0 |= dir | 0x4000;
+        m_fightMessages |= 0x10;
+        break;
+    }
+    }
+    g_fightAI_2F3AB8 = 0;
 }

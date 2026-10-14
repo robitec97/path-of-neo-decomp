@@ -1,12 +1,6 @@
 # Names of src/NoisePilot3/unknown/NP3.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
 address	name	kind
 # evidence: descriptive (behaviour; see NP3.cpp)
-0x000C9C01	CNP3::getIsGroupMuted	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000C9C22	CNP3::getIsGroupPaused	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000C9C43	CNP3::getIsCategoryPaused	function
-# evidence: descriptive (behaviour; see NP3.cpp)
 0x000C9CAA	CAudioManVector::operator==	function
 # evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
 0x000C9CE5	CAudioManVector::scalarDeletingDestructor	function

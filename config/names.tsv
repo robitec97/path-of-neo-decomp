@@ -2701,9 +2701,9 @@ address	name	source
 0x000C8779	CIMS::vf00	rtti-vf
 0x000C9ABF	NP3Batch_Hash_000C9ABF	manual
 0x000C9B2E	NP3Batch_Find_000C9B2E	manual
-0x000C9C01	CNP3::getIsGroupMuted	manual
-0x000C9C22	CNP3::getIsGroupPaused	manual
-0x000C9C43	CNP3::getIsCategoryPaused	manual
+0x000C9C01	CNP3::getIsGroupMuted	recon
+0x000C9C22	CNP3::getIsGroupPaused	recon
+0x000C9C43	CNP3::getIsCategoryPaused	recon
 0x000C9CAA	CAudioManVector::operator==	manual
 0x000C9CE5	CAudioManVector::scalarDeletingDestructor	manual
 0x000C9D01	CNP3::getIsPresetLoaded	manual
@@ -6523,7 +6523,12 @@ address	name	source
 0x0015A4A3	mgDisplayGame::DrawParticleVolumes	recon
 0x0015A59B	mgUpdateWeather	recon
 0x0015A5AC	mgDisplayGame::ApplyFeedbackMotionBlur	recon
+0x0015AAA7	mgDisplayGame::ApplyWarpEffect	recon
+0x0015B108	mgDisplayGame::LoadNormalMap	recon
 0x0015B274	mgDisplayGame::`scalar_deleting_destructor'	recon
+0x0015B290	mgDisplayGame::RenderMainScene	recon
+0x0015B77B	mgDisplayGame::LoadPossessionTexture	recon
+0x0015B7B6	mgDisplayGame::LoadBulletTrailTexture	recon
 0x0015B7F1	mgDisplayGame::vf04	rtti-vf
 0x0015C219	mgDripDrop::mgDripDrop	manual
 0x0015C23A	mgDripDrop::Start	manual

@@ -38,7 +38,9 @@ static inline __attribute__((always_inline)) void np3InstanceDefaults(CNP3Instan
 // carries the real CAudioManVector vftable.
 // PON_FIXTURE instance: poke=0x4F000104:{0|1|3|0x100} poke=0x4F00011C:0x0028A95C
 
-// PON_TEST: conv=thiscall ret=ptr
+// The position's operator= is called through the vptr its (stubbed) constructor
+// would store: the real CAudioManVector vftable, so the call pops its argument.
+// PON_TEST: conv=thiscall ret=ptr poke=0x4F00011C:0x0028A95C
 PON_FUNC(0x000D1B61) CNP3Instance::CNP3Instance() {
     m_index = -1;
     m_soundId = 0xFFFF;
@@ -358,4 +360,14 @@ PON_FUNC(0x000D2154) BOOL CNP3Instance::setChannelGains(f32 g0, f32 g1, f32 g2, 
         m_channelGains[i] = v;
     }
     return TRUE;
+}
+
+// Slot 0: the compiler's scalar deleting destructor (written out: clang emits
+// a trap for an abstract class's own).
+// PON_TEST: conv=thiscall args={0|1} ret=ptr stub=0x000D1D9B:{1}
+PON_FUNC(0x000D2220) void* CNP3Instance::scalarDeletingDestructor(u32 flags) {
+    this->CNP3Instance::~CNP3Instance();
+    if (flags & 1)
+        CHeapBase::operator delete(this);
+    return this;
 }

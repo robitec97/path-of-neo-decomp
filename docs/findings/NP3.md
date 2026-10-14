@@ -1,4 +1,4 @@
-## NoisePilot3 sound engine, first part (`NP3.cpp`, `NP3Group.cpp`, `NP3Instance.cpp`, `NP3MiscMan.cpp`, `NP3MixMan.cpp`), `0x000C9C01`–`0x000D3453`
+## NoisePilot3 sound engine, first part (`NP3.cpp`, `NP3Group.cpp`, `NP3Instance.cpp`, `NP3MiscMan.cpp`, `NP3MixMan.cpp`), `0x000C9CAA`–`0x000D3453`
 
 Sources in `src/NoisePilot3/unknown/` (no `__FILE__` strings: file names follow
 the RTTI classes and are hypotheses); headers `NP3.h`, `NP3Chains.h`,
@@ -8,16 +8,16 @@ resource manager, audio manager front end, CIMS, reverb manager).
 
 ### Bounds (observed, from `.rdata` order)
 
-- **NP3.cpp** `0x000C9C01`–`0x000D128F`: its `.rdata` starts with the
+- **NP3.cpp** `0x000C9CAA`–`0x000D128F`: its `.rdata` starts with the
   CAudioManVector vftable (`0x0028A95C`, right after CIMS's last message
   `0x0028A934`) and ends with the last "CNP3::capturePresetForPresetInstance()"
-  message (`0x0028E638`). The CChain / CTrain instance vftables
-  (`0x0028CF44`–`0x0028D054`) and the CNP3 / CSingleton<CNP3> vftables sit among
-  its messages. **Hypothesis**: the header helpers `0x000C9996`–`0x000C9BF1`
-  (CAudioManConfig name setters, CNP3Preset refcount / state helpers, the batch
-  hash, CNP3 group gain / mute) belong to this object too (only this file and
-  later ones call most of them), but they lie before `0x000C9C00` and were left
-  to the previous range; NP3.cpp binds them with PON_REF.
+  message (`0x0028E638`); the code starts with CAudioManVector::operator==. The
+  CChain / CTrain instance vftables (`0x0028CF44`–`0x0028D054`) and the CNP3 /
+  CSingleton<CNP3> vftables sit among its messages. The header helpers before it
+  (`0x000C9996`–`0x000C9C43`: CAudioManConfig name setters, CNP3Preset refcount /
+  state helpers, the batch hash, CNP3 group gain / mute / pause queries) are the
+  tail of CIMS's file (`0x000C78CC`–`0x000C9C43`); NP3.cpp binds them with
+  PON_REF.
 - **NP3Group.cpp** `0x000D1290`–`0x000D1B60`: CNP3PresetData / CNP3SequenceData
   messages, then the CNP3Group vftable and messages (`0x0028E678`–`0x0028E7FB`).
 - **NP3Instance.cpp** `0x000D1B61`–`0x000D223B`: the float 1e9 (`0x0028E7FC`,

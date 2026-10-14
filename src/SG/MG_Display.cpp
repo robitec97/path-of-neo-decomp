@@ -250,8 +250,8 @@ PON_FUNC(0x00157BCA) void mgDisplayGame::Update() {
 }
 
 // Default device state (state caching off while it is set).
-// PON_TEST: conv=cdecl ret=void poke=0x003282D8:0x40000000 poke=0x40000000:0x002AD89C
-PON_FUNC(0x00157C1C) void mgResetDeviceState() {
+// PON_TEST: conv=thiscall ret=void poke=0x003282D8:0x40000000 poke=0x40000000:0x002AD89C
+PON_FUNC(0x00157C1C) void mgDisplayGame::ResetDeviceState() {
     mgDevice* device = g_mgDevice_003282D8;
     device->SetStateCaching(0);
     device->SetBlendMode(0);
@@ -464,8 +464,8 @@ PON_FUNC(0x0015802C) void mgDisplayGame::DownsampleFramebufferQuarter() {
 
 // Restores some device state when 0x0031268D is set (the render target's slot 1
 // fills a rectangle that is not used).
-// PON_TEST: conv=cdecl ret=void use=dev use=rtf poke=0x0031268D:{0|1}
-PON_FUNC(0x00158709) void mgRestoreDeviceState() {
+// PON_TEST: conv=thiscall ret=void use=dev use=rtf poke=0x0031268D:{0|1}
+PON_FUNC(0x00158709) void mgDisplayGame::RestoreDeviceState() {
     if (!g_mg_0031268D) return;
     mgDevice* d = g_mgDevice_003282D8;
     mgRect rect;
@@ -525,14 +525,14 @@ PON_REF(0x002E23C4, &g_mgShader_002E23C4);
 
 // The colour-control screen shader over the whole frame: colour A shifted by
 // shift * (brightness - 1).
-// PON_TEST: conv=cdecl ret=void poke=0x003282D8:0x40000000 poke=0x40000000:0x002AD89C
+// PON_TEST: conv=thiscall ret=void poke=0x003282D8:0x40000000 poke=0x40000000:0x002AD89C
 // PON_TEST: poke=0x002E1099:{0|1|1} poke=0x002E1144:{0x3F000000|0x3DCCCCCD} poke=0x002EF5CC:{0x3F800000|0x3FC00000|0x3F333333}
 // PON_TEST: poke=0x00326EB0:0x3E800000 poke=0x00326EB4:0x3F000000 poke=0x00326EB8:0x3F400000
 // PON_TEST: poke=0x00326EBC:0x3DCCCCCD poke=0x00326EC0:0x3F99999A poke=0x00326EC4:0x3C23D70A
 // PON_TEST: use=rtf out=0x0015F39B:0@8:{0x44200000|0x43200000}
 // PON_TEST: out=0x0015F39B:0@12:{0x43F00000|0x42F00000} deref=0x00176219:0:16 deref=0x00176251:0:16
 // PON_TEST: deref=0x001606F6:0:8 deref=0x001606F6:1:8
-PON_FUNC(0x00158125) void mgApplyColourCorrection() {
+PON_FUNC(0x00158125) void mgDisplayGame::ApplyColourCorrection() {
     if (!g_mgColourCorrection_002E1099) return;
     f32 shift = g_mgColourShift_002E1144;
     f32 adjust = shift * g_mgBrightness_002EF5CC - shift;
@@ -989,7 +989,9 @@ struct mgDofTexture {
 class mgDepthDevice {                           // sgGraphicsDevice's depth range (non-virtual)
 public:
     void GetDepthRange_001603A7(f32* nearZ, f32* farZ);
+    void SetDepthRangeParams_001602F5(int index, f32 allocation, f32 nearZ, f32 farZ);
 };
+PON_REF(0x001602F5, &mgDepthDevice::SetDepthRangeParams_001602F5);
 PON_REF(0x001603A7, &mgDepthDevice::GetDepthRange_001603A7);
 struct mgMat4 {
     void TransformPoint_00038AF6(Vec3* out, const Vec3* in);
@@ -1568,8 +1570,8 @@ PON_REF(0x000AB91F, &SX3WeatherSystem_UpdateAll_000AB91F);
 extern f32 g_rimFrameStep_002EECC4;
 PON_REF(0x002EECC4, &g_rimFrameStep_002EECC4);
 
-// PON_TEST: conv=cdecl ret=void
-PON_FUNC(0x0015A59B) void mgUpdateWeather() {
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0015A59B) void mgDisplayGame::UpdateWeather() {
     SX3WeatherSystem_UpdateAll_000AB91F(g_rimFrameStep_002EECC4);
 }
 
@@ -1700,4 +1702,374 @@ PON_FUNC(0x0015A5AC) void mgDisplayGame::ApplyFeedbackMotionBlur() {
     d->SetColourWriteMask(0xF);
     sgDebugMessage_001604AE(0, "BLANK");
     d->vf35(1);
+}
+
+// ---- the spinning double image ---------------------------------------------------------------
+x87 SXWrap(f32 value, f32 range);                       // 0x00110024 (ShinyMath.cpp)
+PON_REF(0x00110024, &SXWrap);
+void Critter_SinCos(f32 angle, f32* s, f32* c);        // 0x000BB51E (SX3Critters.cpp)
+PON_REF(0x000BB51E, &Critter_SinCos);
+struct mgColourF {
+    f32 r, g, b, a;
+    u32 PackARGB_00117251() const;                      // ColourF::PackARGB (RimTrace.cpp)
+};
+PON_REF(0x00117251, &mgColourF::PackARGB_00117251);
+extern f32 g_mgWarpAngle_002E1208;
+PON_REF(0x002E1208, &g_mgWarpAngle_002E1208);
+extern f32 g_mgWarpSpin_00312764;
+PON_REF(0x00312764, &g_mgWarpSpin_00312764);
+extern f32 g_mgWarpZoom_002E1200;
+PON_REF(0x002E1200, &g_mgWarpZoom_002E1200);
+extern f32 g_mgWarpZoomStep_002E1204;
+PON_REF(0x002E1204, &g_mgWarpZoomStep_002E1204);
+extern f32 g_mgWarpJumpChance_00312758;
+PON_REF(0x00312758, &g_mgWarpJumpChance_00312758);
+extern f32 g_mgWarpJump_002E11FC;
+PON_REF(0x002E11FC, &g_mgWarpJump_002E11FC);
+extern f32 g_mgWarpAlpha_002E11F8;
+PON_REF(0x002E11F8, &g_mgWarpAlpha_002E11F8);
+PON_DATA(0x00312754) s32 g_mgWarpFrame;
+PON_DATA(0x0031275C) SXRandom g_mgWarpRandom;          // a function-local static (seeded once)
+PON_DATA(0x00312760) u32 g_mgWarpRandomGuard;
+
+// A pre-transformed vertex: position, z, colour, texture coordinates.
+struct mgWarpVertex {
+    f32 x, y, z;
+    u32 colour;
+    f32 u, v;
+};
+
+// With 0x0031268D: the frame drawn as two rotated, zoomed copies into the effect
+// buffer (angle and zoom drift each frame, the zoom jumps at random), every
+// other frame faded, then copied back over the frame.
+// PON_TEST: conv=thiscall ret=void use=dev use=surf poke=0x4F02B0A0:0x40300000 poke=0x0031268D:{0|1|1|1}
+// PON_TEST: poke=0x00312760:{0|1} poke=0x00312758:{0|0x3F000000|0x3F800000} poke=0x00312754:{0|1|7}
+// PON_TEST: poke=0x00312764:{0|0x3DCCCCCD} poke=0x002E1200:{0x3E99999A|0x40A00000|0xC0000000}
+// PON_TEST: out=0x0015F39B:0@8:{0x44200000|0x43200000} out=0x0015F39B:0@12:{0x43F00000|0x42F00000}
+// PON_TEST: stub=0x00110024:f{0.5|-0.25|3} stub=0x00047C7D:f{0.9|0.1|4.5|0} out=0x000BB51E:1:{0x3F000000|0xBF5DB3D7}
+// PON_TEST: out=0x000BB51E:2:{0x3F5DB3D7|0x3F000000} deref=0x00161E8A:1:96 deref=0x00117251:ecx:16
+PON_FUNC(0x0015AAA7) void mgDisplayGame::ApplyWarpEffect() {
+    if (!g_mg_0031268D) return;
+    g_mgWarpAngle_002E1208 = (f32)SXWrap(g_mgWarpSpin_00312764 + g_mgWarpAngle_002E1208, 6.28318548f);
+    if (!(g_mgWarpRandomGuard & 1)) {
+        g_mgWarpRandomGuard |= 1;
+        g_mgWarpRandom.m_seed = 0xB3C39;
+    }
+    g_mgWarpZoom_002E1200 = g_mgWarpZoomStep_002E1204 + g_mgWarpZoom_002E1200;
+    f32 zoom;
+    if (g_mgWarpRandom.FloatRange(0.0f, 1.0f) > (x87)1.0f - (x87)g_mgWarpJumpChance_00312758) {
+        int jumps = (int)g_mgWarpRandom.FloatRange(0.0f, 5.0f);
+        zoom = g_mgWarpZoom_002E1200 - (f32)jumps * g_mgWarpJump_002E11FC;
+        g_mgWarpZoom_002E1200 = zoom;
+    } else {
+        zoom = g_mgWarpZoom_002E1200;
+    }
+    g_mgWarpZoom_002E1200 = (f32)SXWrap(zoom + 10.0f, 1.0f);
+    int frame = g_mgWarpFrame++;
+    f32 alpha = 1.0f;
+    if (frame % 2 == 0) alpha = g_mgWarpAlpha_002E11F8;
+    mgDevice* d = g_mgDevice_003282D8;
+    mgRenderTarget* target = d->GetRenderTarget();
+    f32 r[4];
+    target->vf01(r);
+    mgRenderTarget* effect = m_effectBuffer;
+    effect->Begin();
+    d->SetBlendMode(0);
+    d->SetZEnable(0);
+    d->SetZWriteEnable(0);
+    d->SetTextureAddress(0, 0, 0);
+    d->Clear(g_mgClearColour_002D6F50, 1.0f, g_mgClearFlags_002AD45C);
+    SetViewport(0);
+    f32 e[4];
+    effect->vf01(e);
+    f32 w = r[2];
+    f32 h = r[3];
+    f32 scale = 1.0f - g_mgWarpZoom_002E1200 * 2.0f;
+    f32 s, c;
+    Critter_SinCos(g_mgWarpAngle_002E1208, &s, &c);
+    const f32 K = -0.800000012f;
+    const f32 M = 0.800000012f;
+    const f32 D = 2.20000005f;
+    f32 cs = c * scale;
+    f32 ck = c * K;
+    f32 ss = s * scale;
+    f32 sk = s * K;
+    f32 p0y = (sk + cs + 1.0f) * 0.5f * e[3];
+    f32 p0x = (ck - ss + 1.0f) * 0.5f * e[2];
+    f32 cm = c * M;
+    f32 p1x = (cm - ss + 1.0f) * 0.5f * e[2];
+    f32 sm = s * M;
+    f32 p1y = (sm + cs + 1.0f) * 0.5f * e[3];
+    f32 sd = scale + D;
+    f32 p2y = (sd * c + sk + 1.0f) * 0.5f * e[3];
+    f32 p2x = (ck - sd * s + 1.0f) * 0.5f * e[2];
+    f32 p3y_ = sd * c + sm;
+    f32 p3x = (cm - sd * s + 1.0f) * 0.5f * e[2];
+    f32 smd = scale - D;
+    f32 p3y = (p3y_ + 1.0f) * 0.5f * e[3];
+    f32 p4x = (ck - smd * s + 1.0f) * 0.5f * e[2];
+    f32 p4y = (smd * c + sk + 1.0f) * 0.5f * e[3];
+    f32 p5x = (cm - smd * s + 1.0f) * 0.5f * e[2];
+    f32 p5y = (smd * c + sm + 1.0f) * 0.5f * e[3];
+    mgColourF colour = {alpha, alpha, alpha, 1.0f};
+    u32 packed = colour.PackARGB_00117251();
+    mgWarpVertex v[4];
+    v[0].x = p2x;
+    v[0].y = p2y;
+    v[1].x = p3x;
+    v[1].y = p3y;
+    v[2].x = p0x;
+    v[2].y = p0y;
+    v[3].x = p1x;
+    v[3].y = p1y;
+    for (int i = 0; i < 4; i++) {
+        v[i].z = 0.1f;
+        v[i].colour = packed;
+    }
+    v[0].u = 0.0f;
+    v[0].v = h;
+    v[1].u = w;
+    v[1].v = h;
+    v[2].u = 0.0f;
+    v[2].v = 0.0f;
+    v[3].u = w;
+    v[3].v = 0.0f;
+    d->SetTexture(0, target->vf02());
+    d->vf35(0);
+    d->SetVertexShader(g_sgShader_Screen_id, 0);
+    d->DrawVerticesUP(2, v, 4, 0);
+    d->vf35(1);
+    v[0].x = p0x;
+    v[0].y = p0y;
+    v[1].x = p1x;
+    v[1].y = p1y;
+    v[2].x = p4x;
+    v[2].y = p4y;
+    v[3].x = p5x;
+    v[3].y = p5y;
+    d->SetTexture(0, target->vf02());
+    d->vf35(0);
+    d->SetVertexShader(g_sgShader_Screen_id, 0);
+    d->DrawVerticesUP(2, v, 4, 0);
+    d->vf35(1);
+    effect->End();
+    d->SetVertexShader(g_sgShader_Screen_id, 0);
+    sgSurface_Copy_00169C6F(target, effect, g_mgWhite_002D6F40);
+}
+
+// ---- normal-map textures -------------------------------------------------------------------
+// Loads a 32-bit TGA into a new surface: compressed (format 8, XGCompressRect)
+// or swizzled by hand. More than one level is never compressed.
+// PON_TEST: conv=thiscall args=str:D:\\Shaders\\x.tga,{1|4},{0|1|0x100} ret=ptr use=dev use=surf
+// PON_TEST: stub=0x00154D61:{0|1|1} out=0x00154E08:0@12:{0x00040004|0x00020008|0x00010001} stub=0x00046D5B:0x4C000000
+// PON_TEST: poke=0x4C000000:0x11111111 poke=0x4C000004:0x22222222 poke=0x4C000008:0x33333333 poke=0x4C00000C:0x44444444
+// PON_TEST: poke=0x4C000010:0x55555555 poke=0x4C00001C:0x66666666 poke=0x4C00003C:0x77777777 stub=0x00157CF1:0x4D000000
+// PON_TEST: execute=0x00157864
+PON_FUNC(0x0015B108) mgRenderTarget* mgDisplayGame::LoadNormalMap(const char* name, int levels, u8 compress) {
+    if (levels > 1) compress = 0;
+    sfFile_SXSystem file;
+    mgRenderTarget* texture = NULL;
+    if (file.Open(name, g_sfOpenModeRead_002A0B30)) {
+        u8 header[0x12];
+        memset(header, 0, sizeof(header));
+        file.Read(header, sizeof(header));
+        u32 height = *(u16*)(header + 0xE);
+        u32 width = *(u16*)(header + 0xC);
+        texture = g_mgDevice_003282D8->CreateSurface(width, height, compress ? 8 : 0, compress == 0, levels, 0);
+        u32 size = height * width * 4;
+        u32* pixels = (u32*)operator new(size + 0x10, MG_DISPLAY_FILE, 0x1121);
+        file.Read(pixels, size);
+        u32* bits = (u32*)texture->vf05();
+        if (compress) {
+            XGCompressRect(bits, 0xF, 0, width, height, pixels, 0x12, width * 4, 0.0f, 0);
+        } else {
+            Swizzler swizzler;
+            swizzler.Set(width, height, 0);
+            swizzler.SetV(0);
+            u32* row = pixels;
+            for (int y = height; y > 0; y--) {
+                swizzler.SetU(0);
+                u32* src = row;
+                for (int x = width; x > 0; x--) {
+                    u32 pixel = *src++;
+                    u32 index = swizzler.Get2D();
+                    swizzler.IncU();
+                    bits[index] = pixel;
+                }
+                row += width;
+                swizzler.IncV();
+            }
+        }
+        operator delete(pixels);
+    }
+    return texture;
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F02B0B4:{0|0|7} stub=0x0015B108:{0|0x40300000} poke=0x40300000:0x40310000
+// PON_TEST: poke=0x40310038:0x00157CF1
+PON_FUNC(0x0015B77B) void mgDisplayGame::LoadPossessionTexture() {
+    if (m_2AFB4 != NULL) {
+        RimTrace("mgDisplayGame::LoadBulletTrailTexture() - Bullettrail texture already loaded\n");
+        return;
+    }
+    m_2AFB4 = LoadNormalMap("D:\\Shaders\\PossesionBubbles_NMap_OceanRipple_128.tga", 1, 1);
+    if (m_2AFB4) m_2AFB4->vf0E();
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F02B0B0:{0|0|7} stub=0x0015B108:{0|0x40300000} poke=0x40300000:0x40310000
+// PON_TEST: poke=0x40310038:0x00157CF1
+PON_FUNC(0x0015B7B6) void mgDisplayGame::LoadBulletTrailTexture() {
+    if (m_2AFB0 != NULL) {
+        RimTrace("mgDisplayGame::LoadBulletTrailTexture() - Bullettrail texture already loaded\n");
+        return;
+    }
+    m_2AFB0 = LoadNormalMap("D:\\Shaders\\BulletTrail_NMap_128_ring3.tga", 4, 0);
+    if (m_2AFB0) m_2AFB0->vf0E();
+}
+
+// ---- the main scene --------------------------------------------------------------------------
+void mgBuildShadowRenderList_0015D307();
+PON_REF(0x0015D307, &mgBuildShadowRenderList_0015D307);
+void Goo_Draw_000F9F57(void* gamePointers);
+PON_REF(0x000F9F57, &Goo_Draw_000F9F57);
+void mgFn_00166215();
+PON_REF(0x00166215, &mgFn_00166215);
+void SX2Game_UpdateSwooshes();          // 0x00041D82 (SX2Game.cpp)
+PON_REF(0x00041D82, &SX2Game_UpdateSwooshes);
+extern f32 g_mgFadeStart_002E1220;
+PON_REF(0x002E1220, &g_mgFadeStart_002E1220);
+extern f32 g_mgFadeScale_002E121C;
+PON_REF(0x002E121C, &g_mgFadeScale_002E121C);
+extern f32 g_mgDepthBg_002E1218;
+PON_REF(0x002E1218, &g_mgDepthBg_002E1218);
+extern f32 g_mgDepthChar_002E1214;
+PON_REF(0x002E1214, &g_mgDepthChar_002E1214);
+extern u8 g_mgDepthSorted_002E1210;
+PON_REF(0x002E1210, &g_mgDepthSorted_002E1210);
+extern f32 g_mgDepthSort_00312768;
+PON_REF(0x00312768, &g_mgDepthSort_00312768);
+extern f32 g_mgDepthAdd_002E120C;
+PON_REF(0x002E120C, &g_mgDepthAdd_002E120C);
+extern u8 g_mgCharZWrite_00312670;
+PON_REF(0x00312670, &g_mgCharZWrite_00312670);
+extern f32 g_mgFadeExtra_00312680;
+PON_REF(0x00312680, &g_mgFadeExtra_00312680);
+
+// The scene's render lists in order: background (2), characters (4, 5), the
+// normal-map passes, goo, the mirror (0x13, into the frame copy), depth-sorted
+// (0xD), depth only (0xC), projected shadows (0x12), alpha-additive (0xE), code
+// vision, 0x14. 0x0031267C is the depth offset the lists draw with.
+// PON_TEST: conv=thiscall ret=void use=dev use=surf poke=0x4F02B060:0x40300000 poke=0x4F02B08C:{0|1}
+// PON_TEST: stub=0x0015E590:f{0|0.75|1|nan} poke=0x00312670:{0|1|0x100} poke=0x002E1210:{0|1}
+// PON_TEST: stub=0x0015F39B:0x40800000 poke=0x40800000:0x40810000 poke=0x40810014:0x00157CF1
+// PON_TEST: stub=0x00157CF1:{0|1|-1} deref=0x00161D1E:0:64
+PON_FUNC(0x0015B290) void mgDisplayGame::RenderMainScene() {
+    if (!m_fullScreenEffect) EnableFullScreenEffectBuffer();
+    mgBuildShadowRenderList_0015D307();
+    mgDevice* d = g_mgDevice_003282D8;
+    d->SetZEnable(0);
+    d->SetZWriteEnable(0);
+    d->SetColourWriteMask(0xF);
+    SetViewport(0);
+    ((mgDepthDevice*)d)->SetDepthRangeParams_001602F5(1, 0.99000001f, 10.0f, 1000000.0f);
+    d->SetRenderState39(2);
+    d->SetTextureAddress(0, 2, 2);
+    d->SetTextureAddress(1, 2, 2);
+    f32 fade = (f32)mgEffectFade_0015E590();
+    f32 extra;
+    if (fade > g_mgFadeStart_002E1220)
+        extra = (fade - g_mgFadeStart_002E1220) / (1.0f - g_mgFadeStart_002E1220) * g_mgFadeScale_002E121C;
+    else
+        extra = 0.0f;
+    g_mgFadeExtra_00312680 = extra;
+    g_mg_0031267C = g_mgDepthBg_002E1218 + extra;
+    d->vf29(0, 0);
+    d->SetZEnable(1);
+    d->SetZWriteEnable(g_mgCharZWrite_00312670 == 0);
+    d->SetBlendMode(0);
+    sgDebugMessage_001604AE(2, "Background Render");
+    DrawRenderList(2);
+    d->SetRenderState3C(0);
+    d->SetDepthBias(0.0f);
+    g_mg_0031267C = g_mgDepthChar_002E1214 + g_mgFadeExtra_00312680;
+    mgClearTextures();
+    d->SetZEnable(1);
+    d->SetZWriteEnable(g_mgCharZWrite_00312670);
+    d->SetBlendMode(0);
+    sgDebugMessage_001604AE(1, "Character Render");
+    DrawRenderList(4);
+    d->SetRenderState3C(0);
+    d->SetDepthBias(0.0f);
+    mgClearTextures();
+    sgDebugMessage_001604AE(0x1D37, "Fast Character Render");
+    d->SetCullMode(0);
+    DrawRenderList(5);
+    d->SetRenderState3C(0);
+    d->SetDepthBias(0.0f);
+    RenderNormalMapPasses();
+    SetViewport(0);
+    sgDebugMessage_001604AE(0x37, "SX2UpdateGoo()");
+    Mat4 transform(m_viewProj);
+    transform.Transpose();
+    d->SetTransform(&transform);
+    d->SetDepthBias(1.0f);
+    Goo_Draw_000F9F57(g_mgGamePointers_002EEC54);
+    mgFn_00166215();
+    d->SetDepthBias(0.0f);
+    d->SetRenderState3C(0);
+    d->SetDepthBias(0.0f);
+    if (GetRenderList(0x13)->GetCount() > 0) {
+        sgDebugMessage_001604AE(0x14D, "Mirror Render");
+        d->vf29(0, 0);
+        d->SetZEnable(1);
+        d->SetZWriteEnable(g_mgCharZWrite_00312670 == 0);
+        d->SetBlendMode(0);
+        mgRenderTarget* copy = m_2AF60;
+        copy->Begin();
+        d->Clear(g_mgClearColour_002D6F50, 1.0f, g_mgClearFlags_002AD45C);
+        DrawRenderList(0x13);
+        copy->End();
+        SetViewport(0);
+    }
+    if (g_mgDepthSorted_002E1210) {
+        f32 saved = g_mg_0031267C;
+        g_mg_0031267C = g_mgDepthSort_00312768 + g_mgFadeExtra_00312680;
+        d->SetTextureAddress(0, 2, 2);
+        d->SetTextureAddress(1, 2, 2);
+        d->SetZEnable(1);
+        d->SetZWriteEnable(0);
+        d->SetBlendMode(1);
+        sgDebugMessage_001604AE(4, "DepthSorted Render");
+        DrawRenderList(0xD);
+        SX2Game_UpdateSwooshes();
+        g_mg_0031267C = saved;
+    }
+    sgDebugMessage_001604AE(0xC8, "DrawRenderList() DepthOnly");
+    d->SetTexture(0, NULL);
+    d->SetTexture(1, NULL);
+    d->SetColourWriteMask(0);
+    d->SetZWriteEnable(1);
+    d->SetZEnable(1);
+    DrawRenderList(0xC);
+    d->SetColourWriteMask(0xF);
+    SetViewport(0);
+    sgDebugMessage_001604AE(3, "ProjectedShadow Render");
+    DrawRenderList(0x12);
+    SetViewport(0);
+    d->SetTextureAddress(0, 2, 2);
+    f32 saved = g_mg_0031267C;
+    g_mg_0031267C = g_mgDepthAdd_002E120C + g_mgFadeExtra_00312680;
+    d->SetRenderState39(2);
+    d->SetCullMode(0);
+    sgDebugMessage_001604AE(0x2A, "AlphaAdditive Render");
+    DrawRenderList(0xE);
+    d->SetDepthBias(0.0f);
+    g_mg_0031267C = saved;
+    RenderCodeVision();
+    DrawRenderList(0x14);
+    d->SetZEnable(0);
+    d->SetTexture(0, NULL);
+    d->SetTexture(1, NULL);
+    d->SetTextureAddress(0, 2, 2);
+    d->SetTextureAddress(1, 2, 2);
 }

@@ -635,9 +635,13 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   MapNewButtonIcon's messages name the wrong variables.
   [file](findings/LouieFile.md), [font](findings/LouieFont.md),
   [hooks](findings/LouieHooks.md)
-- **Matrix\Shared\AI\SX2AI.cpp (first part)** (`0x00089B8B`–`0x0009006B`, 30
-  of ~75 functions, `src/Matrix/Shared/AI/SX2AI.cpp`, `SX2AI.h`): perception,
-  side scoring, cover state machine, lock-on. SX2AI.cpp ends at `0x00097863`;
+- **Matrix\Shared\AI\SX2AI.cpp** (`0x00089B8B`–`0x00097863`, all 72
+  functions, `src/Matrix/Shared/AI/SX2AI.cpp`, `SX2AI.h`): perception, side
+  scoring, cover state machine, lock-on, the player's lock-on
+  (`0x0009042C`), OnDeath / OnHurt / Steer / Kill, `SX2AIHeader::Update`
+  (`0x000925B2`, 13 KB) and the route network (`0x00095A30`–`0x00097839`:
+  breadth-first route search, link planes, zone-to-zone search, "APathHdr" /
+  "APNodes" route records, AI_FindPath, CeilingHeight). SX2AI.cpp ends at `0x00097863`;
   the next TU (`0x00097864`, no `__FILE__`; SX3AIEntity, SX3AICombatantBase,
   SX3AIBrain, SX3AIFactionController; `.rdata` triple `0x002879AC`, type
   descriptor `0x002D08BC`) may run past `0x0009CB8C` (hypothesis: it is
@@ -646,7 +650,14 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   counter tests a flag never set; side scoring wraps angles by 180°;
   `0x0008BABB` passes its own actor parameter's address as an output id; a
   65000-update cover wait is unreachable; a lock that is neither actor nor
-  object leaves a stale point. [findings](findings/SX2AI.md)
+  object leaves a stale point; the player lock-on updates the first weapon's
+  hit chance twice when nothing is locked (and can read address 0x60); with
+  the debug "melee kills" setting OnHurt passes the victim as its own killer;
+  Update calls `TryMelee(NULL)`; AI_RouteSearch leaves nodes marked visited
+  after a failure; AI_ZonePath records deeper routes but returns false;
+  AI_NearestNodeInZone resets its best distance per group; AI_FindPath skips
+  the previous path before scoring it; AI_FindRoute uses one static goal node
+  for every AI. [findings](findings/SX2AI.md)
 - **Character scripts, Matrix\Scripts\MainScript.cpp, script setup**
   (`0x0001F0AE`–`0x0002D386`, 96 + 40 + 77 functions,
   `src/unknown/CharacterScripts.cpp`, `src/Matrix/Scripts/MainScript.cpp`,

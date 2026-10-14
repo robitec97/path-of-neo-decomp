@@ -24,7 +24,10 @@
 class CNP3MixManProgram {
 public:
     CNP3MixManProgram();                                                    // 0x000D3139
-    virtual ~CNP3MixManProgram();                                           // slot 0 (0x000D2E8A); 0x000D2B09
+    // Inline: the vector deleting destructor (slot 0, 0x000D2E8A) inlines it;
+    // the out-of-line copy (0x000D2B09, a generated function) is what the eh
+    // vector iterators get. The empty statement keeps clang's vptr store.
+    __attribute__((used)) virtual ~CNP3MixManProgram() { ; }
     virtual CNP3MixManProgram& operator=(const CNP3MixManProgram& other);   // slot 1, 0x000D2B10
 
     x87 getAttenuationDb(u32 bus);                   // 0x000D2ABB (ST0)

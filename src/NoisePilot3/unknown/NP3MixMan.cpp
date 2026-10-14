@@ -84,12 +84,6 @@ PON_FUNC(0x000D2AF3) s32 CNP3MixMan::getActiveProgram() {
 
 // ==== CNP3MixManProgram (2/2) ==================================================================
 
-// The destructor (empty: its vptr store), out of line for the eh vector iterators.
-// PON_TEST: conv=thiscall ret=void
-PON_FUNC(0x000D2B09) CNP3MixManProgram::~CNP3MixManProgram() {
-    ;
-}
-
 // vftable slot 1.
 // PON_TEST: conv=thiscall args={0x4F000100|0x40000100} ret=ptr
 PON_FUNC(0x000D2B10) CNP3MixManProgram& CNP3MixManProgram::operator=(const CNP3MixManProgram& other) {

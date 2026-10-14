@@ -47,6 +47,9 @@ class CNP3Instance : public CHeapBase {
 public:
     CNP3Instance();                                                          // 0x000D1B61
     virtual ~CNP3Instance();                                                 // slot 0 (0x000D2220); 0x000D1FA4
+    // Slot 0, the compiler's scalar deleting destructor, written out: clang
+    // emits a trap for an abstract class's own.
+    void* scalarDeletingDestructor(u32 flags);                               // 0x000D2220
     virtual CNP3Instance& operator=(const CNP3Instance& other);              // slot 1, 0x000D1C28
     virtual BOOL equalsFlags(const CNP3Instance& other);                     // slot 2, 0x000E3304 (folded)
     virtual BOOL setup(s32 index, u16 soundId, NP3InstanceCallback callback, u32 user1, u32 user2);  // slot 3

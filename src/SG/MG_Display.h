@@ -88,7 +88,7 @@ public:
     virtual void SetTextureAddress(int stage, int u, int v);   // 38 (0x98)
     virtual void SetTextureFilter(int stage, int mode);         // 39 (0x9C)
     virtual void SetTextureStageFloat(int stage, f32 value);    // 40 (0xA0): stage state 6
-    virtual void vf29();
+    virtual void vf29(int a, int b);                            // 41 (0xA4)
     virtual void SetTexture(int stage, void* texture);          // 42 (0xA8)
     virtual void vf2B();
     virtual void vf2C();
@@ -98,7 +98,7 @@ public:
     virtual void vf30();
     virtual void SetViewport(const mgRect* rect);              // 49 (0xC4)
     virtual void vf32();
-    virtual void vf33();
+    virtual void SetTransform(const Mat4* matrix);              // 51 (0xCC)
     virtual void vf34();
     virtual void vf35(u8 on);                                   // 53 (0xD4)
     virtual void vf36();
@@ -106,6 +106,9 @@ public:
     virtual void vf38();
     virtual void BeginScene();                                  // 57 (0xE4)
     virtual void EndScene();                                    // 58 (0xE8)
+    virtual void vf3B();
+    virtual void vf3C();
+    virtual void DrawVerticesUP(int type, const void* vertices, int count, int a4);   // 61 (0xF4)
 };
 
 extern mgDevice* g_mgDevice_003282D8;
@@ -115,6 +118,11 @@ class sgRenderList {
 public:
     sgRenderList(int capacity);                                 // 0x001687C0 (another file)
     virtual ~sgRenderList();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual int GetCount();                                     // 5 (0x14): +0xC
     u8 m_04[0x14 - 0x04];
 };
 
@@ -136,6 +144,12 @@ struct Swizzler {
     u32 m_u, m_v, m_w;                  // 0x18
     // (Not compiled as a constructor here: it returns the last bit, not this.)
     void Set(u32 width, u32 height, u32 depth);                 // 0x00157864
+    // The xgraphics.h inline helpers.
+    void SetU(u32 u) { m_u = u; }
+    void SetV(u32 v) { m_v = v; }
+    void IncU() { m_u = (m_u - m_maskU) & m_maskU; }
+    void IncV() { m_v = (m_v - m_maskV) & m_maskV; }
+    u32 Get2D() const { return m_u | m_v; }
 };
 PON_SIZE(Swizzler, 0x24);
 
@@ -213,6 +227,11 @@ public:
     void ApplyGlow();                                           // 0x00159F33
     void DrawParticleVolumes(const Vec3* centre, int count);    // 0x0015A4A3
     void ApplyFeedbackMotionBlur();                             // 0x0015A5AC
+    void ApplyWarpEffect();                                     // 0x0015AAA7
+    mgRenderTarget* LoadNormalMap(const char* name, int levels, u8 compress);   // 0x0015B108
+    void LoadPossessionTexture();                               // 0x0015B77B
+    void LoadBulletTrailTexture();                              // 0x0015B7B6
+    void RenderMainScene();                                     // 0x0015B290
 
     mgRenderTarget* m_feedback;         // 0x2AF58: the motion-blur feedback buffer
     mgRenderTarget* m_blurHalf;         // 0x2AF5C: "BlurBufferHalf"

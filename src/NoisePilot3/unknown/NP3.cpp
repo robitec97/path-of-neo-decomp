@@ -10,12 +10,11 @@
 // CAudioManVector vftable (0x0028A95C, right after CIMS's last message
 // 0x0028A934) and runs to the last "CNP3::capturePresetForPresetInstance()"
 // message (0x0028E638); NP3Group.cpp's messages follow (0x0028E678). The code
-// starts with header helpers: 0x000C9996-0x000C9BF1 (CAudioManConfig name
-// setters, CNP3Preset helpers, the WAD batch hash, CNP3 group gain / mute) are
-// most likely this unit's too (only CNP3 code and later files call most of
-// them), but they lie before 0x000C9C00 and belong to the previous range; this
-// file starts at 0x000C9C01. It ends with 0x000D1278 (NP3Group.cpp starts with
-// CNP3IndexEntry at 0x000D1290).
+// starts at 0x000C9CAA (CAudioManVector::operator==): CIMS's file runs
+// 0x000C78CC-0x000C9C43 and ends with header helpers it emitted (CAudioManConfig
+// name setters, CNP3Preset helpers, the WAD batch hash, CNP3 group gain / mute
+// queries), bound here with PON_REF. It ends with 0x000D1278 (NP3Group.cpp
+// starts with CNP3IndexEntry at 0x000D1290).
 #include "NoisePilot3/unknown/NP3.h"
 
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/ChainImpl.h"

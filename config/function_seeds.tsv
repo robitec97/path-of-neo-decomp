@@ -2468,9 +2468,6 @@ address	name
 0x000C8A4F	sub_000C8A4F
 0x000C9ABF	NP3Batch_Hash_000C9ABF
 0x000C9B2E	NP3Batch_Find_000C9B2E
-0x000C9C01	CNP3::getIsGroupMuted
-0x000C9C22	CNP3::getIsGroupPaused
-0x000C9C43	CNP3::getIsCategoryPaused
 0x000C9CAA	CAudioManVector::operator==
 0x000C9CE5	CAudioManVector::scalarDeletingDestructor
 0x000C9D01	CNP3::getIsPresetLoaded

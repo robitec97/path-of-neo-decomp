@@ -95,6 +95,9 @@ struct SkFaction {
 struct SkBrain {                // actor+0x16C
     u8 m_00[0x5C];
     SkFaction* faction;         // 0x5C
+
+    // Records a hit by `attacker` (another file).
+    void NoteHit_00091BCD(SkActor* attacker, s32 damage, s32 flag);
 };
 PON_OFFSET(SkBrain, faction, 0x5C);
 
@@ -158,6 +161,10 @@ struct SkFightAI {              // ai+0x864 (FightAI.h)
 
     // FightAI::GetMoveParams (FightAI.cpp).
     s32 GetMoveParams_0005D31A(s32 move, f32* value, f32* b3, f32* b2, bool scaleByPlayer);
+    // FightAI::Update (FightAI.cpp): once per frame.
+    void Update_000626CE(s32 mode);
+    // FightAI::AdaptToDamage (FightAI.cpp).
+    void AdaptToDamage_0005A6BD(s32 damageType);
 };
 PON_OFFSET(SkFightAI, m_84, 0x84);
 PON_OFFSET(SkFightAI, flags3AC, 0x3AC);
@@ -543,3 +550,67 @@ void Mat4_FromZAxis(Mat4* out, const Vec3* dir, const Vec3* up);         // 0x00
 // relative to `ref`), carrying bones[parent] and bones[child] along with it.
 void __stdcall Sk_AimBone(Mat4* bones, const Vec3* target, s32 bone, s32 parent, s32 child,
                           s32 unused, const Mat4* ref);                    // 0x0006F30A
+// Poses a three-bone aiming rig (bones 0, 2 and 6): pitch and yaw towards the
+// brain's target object (+0x1B4) from the actor's position; follows the mount
+// matrix (actor +0x170) when there is one (hypothesis: a turret).
+void __thiscall SkAI_PoseAimRig(SkAI* self, Mat4* bones);                   // 0x0006F578
+// Same rig posed from stored angles (state +0xE8 pitch, +0xEC yaw, +0xF0 bone 6's
+// turn); stores bone 2 into state +0xA5 with rows 1 and 2 swapped, all negated.
+void __thiscall SkAI_PoseAimRigFrom(SkAI* self, Mat4* bones, u8* state);   // 0x0006F810
+void __thiscall SkAI_ClampMin608(SkAI* self);                             // 0x0006FA41: +0x608 >= 3 when there is a skeleton
+// Back to the starting state: skeleton for the current model, no ragdoll,
+// identity +0x100 quaternion, and (outside the flying levels) the 14 points
+// at +0x754 reset to the position raised by each action's height.
+void __thiscall SkAI_Reset(SkAI* self);                                   // 0x0006FA58
+void __thiscall SkAI_UpdateFightAI(SkAI* self, s32 mode);                 // 0x0006FB8A
+// The model's hardpoint `id` (0x94-byte records at model +0x44, count u16 at +0x40):
+// +0 id, +4 bone, +8 offset matrix.
+s32* __thiscall SkAI_FindHardpoint(SkAI* self, s32 id);                   // 0x0006FBAA
+// World matrix of hardpoint `id` (flags & 1: translation only); false without one.
+bool __thiscall SkAI_GetHardpointMatrix(SkAI* self, s32 id, Mat4* out, u8 flags);   // 0x0006FBDE
+// World position of hardpoint `id` (flags & 1: offset translation only).
+bool __thiscall SkAI_GetHardpointPos(SkAI* self, s32 id, Vec3* out, u8 flags);   // 0x0006FD17
+// The nearest (or with `first` the first) of the actor's points (actor +0x1A0:
+// +0x34 count, +0x6C 0x88-byte records) of the query's type (+0x28) inside the
+// query's distance, height, bearing and heading windows; NULL if none.
+u8* __thiscall SkAI_FindPoint(SkAI* self, const u8* query, u8 first);   // 0x0006FE57
+// The first AI (or `only`) passing the query's tests (faction, chain, flag mask
+// +0x24/+0x28, priority +0, distance, height, bearing, heading windows, line of
+// sight); with a preferred one (+0x660) keeps looking for it.
+SkAI* __thiscall SkAI_FindTarget(SkAI* self, const u8* query, SkAI* only);   // 0x00070144
+// Rotation of a four-key track at time t: s16 key times at +4..+0xA, quaternions
+// at +0xC/+0x1C/+0x2C/+0x3C, slerped within the key span holding t.
+void Sk_SampleQuatTrack4(const u8* track, Quat* out, f32 t);              // 0x0007056D
+// The same track sampled smoothly: spline weights for the four key rotations
+// (span ratios adjust the parameter), blended by successive slerps; a key whose
+// weight is exactly 1 is copied.
+void Sk_SampleQuatTrack4Smooth(const u8* track, Quat* out, f32 t);        // 0x000705FA
+// Per frame: re-normalizes one row or column of the placement (cycling with the
+// animation frame), then places the AI at its anchor (+0x214) plus the
+// animation's root motion (scaled by the height) and sets +0x234 (root height).
+void __thiscall SkAI_ApplyRootMotion(SkAI* self);                         // 0x00070A4C
+// Moves the owner's anchor (+0x214) by the animation's root motion so far (the
+// whole animation's at its last frame), or back with `undo`.
+void __thiscall SkAnimInst_CommitRootMotion(SkAnimInst* self, u8 undo);   // 0x00070E37
+// SkAI_BestVariant of *list (NULL without a list).
+u8* __thiscall SkAI_BestVariantOf(SkAI* self, u8** list);                // 0x00071193
+// Restarts the animation with motion variant `variant` (-1: chosen by the
+// target's position or at random by the variants' weights; -2: keeps the
+// current motion): commits the root motion so far, decodes the first keys.
+void __thiscall SkAnimInst_Restart(SkAnimInst* self, s32 variant);        // 0x000711A9
+// Stops an animation instance: commits its root motion, unlinks it from the
+// AI's list (+0x6D4 first, +0x6D8 last, +0x6DC count), releases its cache and
+// recycles it (deleted when more than 20 are spare).
+void __thiscall SkAI_StopAnim(SkAI* self, SkAnimInst* inst);              // 0x00071332
+// Not reconstructed yet: runs the animation's events between two frames.
+void __thiscall SkAI_Fn_0007AF15(SkAI* self, SkAnimInst* inst, u8* events, s32 frame, s32 prevFrame, u32* flags);
+// Advances one animation instance by a frame: its four fades (+4..+0x20), the
+// frame (speed +0x40), the blend in/out (+0x4C, stops the animation below 0),
+// the action's turn (+0x214), then its events. Nested calls are limited to 7.
+void __thiscall SkAI_UpdateAnim(SkAI* self, SkAnimInst* inst);            // 0x000713E4
+// Strike event: while its window lasts turns (and steps) the AI towards its
+// target (+0x668); when its frames are crossed sweeps the strike point
+// (physics impulse) and hits the AIs found in reach (blocked strikes, damage,
+// hit reactions).
+void __thiscall SkAI_EventStrike(SkAI* self, u8* ev, SkAnimInst* inst, s32 from, s32 to, s32 unused, u8* state,
+                                 u8* flags);                              // 0x0007184D

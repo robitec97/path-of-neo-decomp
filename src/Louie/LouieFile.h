@@ -21,21 +21,11 @@
 #include "SU/SUString.h"
 #include "SU/SU_LinkList.h"
 #include "SU/SUList.h"
+#include "Louie/LouieFont.h"
 #include "Louie/LouieTree.h"
 #include "Louie/LouieTextSource.h"
 
 class LouieFile;
-
-// SUString (SU/SUString.h) where this file's code calls the out-of-line constructor and
-// destructor (0x00117671 / 0x00117479; config/symbols.d/LouieFile.tsv maps the view's).
-class LouieFileString {
-public:
-    LouieFileString();                     // 0x00117671
-    ~LouieFileString();                    // 0x00117479
-    SUString* Str() { return (SUString*)this; }
-    char* m_str;
-};
-PON_SIZE(LouieFileString, 4);
 
 // ---- resource list elements (vftable slot 0: Serialise) ---------------------------------
 class CLouieResourceElement {
@@ -148,16 +138,6 @@ public:
 };
 PON_SIZE(LouieLayerGroup, 0xD0);
 
-// ---- fonts (Louie\LouieFont.cpp) --------------------------------------------------------
-class LouieFont {
-public:
-    ~LouieFont();                                     // 0x0013C9E3
-    void RemapButtonIcons();                          // 0x0013C5FE
-    u8 m_00[0xBC];
-};
-// The fonts of all files (0x0030F93C, keyed by id) and the text source (0x0030F914).
-typedef LouieTree<LouieFont> LouieFontTree;
-PON_SIZE(LouieTreeNode<LouieFont>, 0xD0);
 
 // ---- variables, messages, hooks ---------------------------------------------------------
 // A variable object ("VariableObjID", "Name"); the lists at +0x17C / +0x19C / +0x1BC hold the
@@ -255,7 +235,7 @@ public:
     void StopOldMovies();                             // 0x001386D8
     void StopAllMovies();                             // 0x0013875A
     void ApplyPendingGroup();                         // 0x00138816
-    SUString* GetResourceFilePath(CLouieResourceElement* element, s32 localised);   // 0x00138D07
+    SUString* GetResourceFilePath(CLouieResourceElement* element, s32 plain);   // 0x00138D07
     void Reset();                                     // 0x00138DCA
     void ApplyInputMessages();                        // 0x00138EBA
     LouieLayerGroup* FindLayerGroup(s32 id);          // 0x001391C7
@@ -335,14 +315,6 @@ PON_OFFSET(LouieFile, m_scenes, 0x274);
 PON_OFFSET(LouieFile, m_buttonMap, 0x28C);
 PON_SIZE(LouieFile, 0x2C0);
 
-// The texture library of a file (MoviePlayer.h's MovieTexture records).
-struct LouieMaterialLib {
-    virtual void Delete(u32 flags);                   // slot 0: deleting destructor
-    u8 m_04[0x74 - 0x04];
-    s32 m_count;                  // 0x74
-    MovieTexture* FindByCrc(s32 crc, s32 a2);        // 0x000A8F8A
-    MovieTexture* GetAt(s32 index, s32 a2);          // 0x000A8DD9
-};
 
 // ---- free functions ---------------------------------------------------------------------
 void ScheduleLoadLevel(s32 level, s32 loadpoint, s32 unused, s32 loadGame);   // 0x001383B3

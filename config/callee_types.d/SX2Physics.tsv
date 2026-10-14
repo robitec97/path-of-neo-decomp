@@ -1,0 +1,4 @@
+# Callee types for src/Matrix/Shared/havok/SX2Physics.cpp (columns as config/callee_types.tsv)
+address	ret	args	evidence
+0x00103514		ptr,ptr,bool	SX2Physics::AttachConstraintEnd: the flag is tested as a byte (`cmp byte [ebp+0x10], 0`); AddBody pushes it from dl with stale upper bits
+0x00103346		ptr,ptr,bool	SX2Physics::ReleaseConstraintEnd: the flag is tested as a byte

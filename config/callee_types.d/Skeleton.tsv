@@ -3,3 +3,4 @@ address	ret	args	note
 0x001FACD4	double		CRT fmod: result in ST0
 0x0002E04A	float		WsAI::ChainMax238 (WeaponScript.cpp): returns a float in ST0
 0x001F9F1B	double		CRT fabs: result in ST0
+0x001F9E64	double		CRT acos (error record "acos"; 0x001FA764 is asin): result in ST0

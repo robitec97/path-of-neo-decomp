@@ -1,0 +1,10 @@
+# symbol	address	note: symbols of src/Matrix/Shared/havok/SX2Physics.cpp that PON_REF cannot name
+symbol	address	note
+??0hkRagdollConstraintCinfo@@QAE@XZ	0x001ADEF0	Havok ragdoll constraint construction info constructor (library): locals of 0x00103346 / 0x00103514 / 0x0010989A
+??0hkLimitedHingeConstraintCinfo@@QAE@XZ	0x001AE710	Havok limited hinge construction info constructor (library): locals of 0x00103346 / 0x00103514 / 0x0010989A
+??0hkWorldCinfo@@QAE@XZ	0x001AF730	Havok world construction info constructor (library): the SX2Physics constructor's local
+??0SX2ObjHeaderBody@@QAE@PBXPAX@Z	0x0010D060	SX2ObjHeaderBody constructor (SX2ObjHeaderBody's file): SX2RigidBody(cinfo, 8), vftable 0x0029FB64, +0xD0 = header, ret 8
+??1SX2ObjHeaderBody@@UAE@XZ	0x0010D0C0	SX2ObjHeaderBody destructor (SX2ObjHeaderBody's file): vftable, then jmp ~SX2RigidBody
+?vf05@SX2KeyFrameObjHeaderBody@@UAEXXZ	0x00023ECD	SX2KeyFrameObjHeaderBody vftable slot 5 (0x0029F454 + 0x14): the folded empty `ret`
+?vf0A@SX2KeyFrameObjHeaderBody@@UAE_NXZ	0x000A8D8C	SX2KeyFrameObjHeaderBody vftable slot 10: the folded `mov al, 1; ret`
+?GetActor@SX2ObjHeaderBody@@UAEPAUSX2ActorPhysicsView@@XZ	0x001B60E0	SX2ObjHeaderBody vftable slot 11 (0x0029FB64 + 0x2C): library code the linker folded with it

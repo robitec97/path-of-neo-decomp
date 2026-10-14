@@ -1,2 +1,7 @@
 address	ret	args	evidence
 0x001132E8	double		Vec3_DistanceSq (VectorMath.cpp): x87 result left in ST0, AI_NearestListed 0x00089D66 compares it unrounded
+0x001132C5	double		Vec3_LengthSq (VectorMath.cpp): x87 result in ST0; AI_Explosion 0x0008C340 compares it unrounded
+0x00083485	double		AI_ScaledStat (AIHeader.cpp): result in ST0, stored with fstp dword by AI_Explosion
+0x000833DF	double		AIActor::ChestHeight (AIHeader.cpp): ST0 result, used unrounded by fadd in 0x0008D896
+0x00112CEF	double		Vec2::HeadingDegreesUnit (VectorMath.cpp): x87 result, used unrounded by fadd in 0x0008D7D5
+0x00088911	double		AIHeader::AngleTo (AIHeader.cpp): x87 angle in ST0, passed to fabs as a double by 0x0008DB0C

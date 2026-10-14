@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: SX3NavLoad.cpp; RimTrace "Nav Trigger Link: linked destination not in mesh..." (descriptive)
+0x0009F523	NavLoad_LinkTrigger	function
+# evidence: RimTrace "%i special link triggers were found in mesh." (descriptive)
+0x0009F636	NavLoad_LinkSpecialTriggers	function
+# evidence: __FILE__ SX3NavLoad.cpp, allocation tag "AI_NavMesh", "Auto-pulling NavMesh", "Creating Path data.." (descriptive)
+0x0009F707	NavLoad_LoadMesh	function
+# evidence: RimTrace "Loading Nav Mesh # %i, %s", "Created %i nav meshes", "Connecting Mesh Portals..." (descriptive)
+0x0009FB0B	NavLoad_LoadMeshes	function
+# evidence: RimTrace "Loading Table for mesh %i, size %i, NumEntries %i, TableVariation %x", "No Nav Tables coming in from Edward data" (descriptive)
+0x0009FBE1	NavLoad_LoadNavTables	function
+# evidence: NavLoad_LoadMeshes stores the object id of the source being loaded (initial value -1) (descriptive)
+0x002D0D68	g_navLoadObject_002D0D68	data
+# evidence: NavLoad_LoadNavTables: "Streamed data for NavTables exists, but DEBUG_CALCULATENAVTABLESONGAMESIDE is overriding" (descriptive)
+0x003007D5	g_navCalcTablesOnGameSide_003007D5	data
+# evidence: SX3NavMesh.cpp's manager; NavLoad indexes its mesh pointers and link slots (descriptive)
+0x00300830	g_navMeshes	data

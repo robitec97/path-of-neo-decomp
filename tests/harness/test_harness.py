@@ -426,3 +426,28 @@ def test_thiscall_without_stack_arguments_owns_no_pushes():
     assert counts[0x00034CD6] == 0          # GetZone
     counts = IMAGE.push_counts(0x00046AC8)
     assert counts[0x00046B2B] == 1          # Stub_000187A3(1)
+
+
+def test_shallow_tail_jump_into_another_shallow_callee():
+    """main: call A; mov eax, 7; ret.  A: jmp B.  B: mov eax, 1; ret.  With A and B
+    shallow, the code after `call A` is main's own again (not a call)."""
+    import struct
+    from unicorn.x86_const import UC_X86_REG_EAX
+    from emu.machine import RECON_BASE, Machine
+    a, b = RECON_BASE + 0x20, RECON_BASE + 0x40
+    blob = bytearray(b"\x90" * 0x60)
+    blob[0:5] = b"\xE8" + struct.pack("<i", a - (RECON_BASE + 5))      # call A
+    blob[5:11] = b"\xB8\x07\x00\x00\x00\xC3"                            # mov eax, 7; ret
+    blob[0x20:0x25] = b"\xE9" + struct.pack("<i", b - (a + 5))          # A: jmp B
+    blob[0x40:0x46] = b"\xB8\x01\x00\x00\x00\xC3"                       # B: mov eax, 1; ret
+
+    class Img:
+        def __getattr__(self, name):
+            return getattr(IMAGE, name)
+        def body(self, addr):
+            return {a: [(a, a + 5)], b: [(b, b + 6)]}[addr]
+    m = Machine(Img(), 0, extra=((RECON_BASE, bytes(blob)),), signatures={})
+    m.shallow = {a, b}
+    assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + 11)], {}, []) == "returned"
+    assert [c[0] for c in m.calls] == [a, b]
+    assert m.uc.reg_read(UC_X86_REG_EAX) == 7

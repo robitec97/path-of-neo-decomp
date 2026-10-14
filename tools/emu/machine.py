@@ -200,7 +200,10 @@ class Machine:
         if self._passthrough:
             ret, body = self._passthrough[-1]
             if address == ret:
-                self._passthrough.pop()
+                # A tail jump from one shallow callee into another leaves two frames
+                # with the same return address: both end here.
+                while self._passthrough and self._passthrough[-1][0] == ret:
+                    self._passthrough.pop()
                 if self._passthrough:
                     return               # back inside an outer executed/shallow callee
             elif body is None or STUB_PAGE <= address < STUB_PAGE + PAGE or \

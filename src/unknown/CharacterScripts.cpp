@@ -866,25 +866,10 @@ PON_FUNC(0x00021E6B) x87 Cs_Stat(LsBrain* brain, s32 index) {
 // stats' +0x7C (while actor +0xA0 bit 18 is set it counts first and then clears
 // the bit), then +0x124 counts a pause of stat 14 x stats +0x80 frames before
 // both restart. (Only the fourth argument is used.)
-struct LsWeaponStats {           // WeaponStats.h's WeaponStatsRecord
-    u8 m_00[0x7C];
-    s32 m_7C;                    // 0x7C: shots in a burst
-    s32 m_80;                    // 0x80: pause (x stat 14)
-};
-struct LsWeaponFX {              // WeaponStats.h's WeaponFX
-    u8 m_000[0x9C];
-    s16 m_ammo;                  // 0x09C
-    s16 m_reserve;               // 0x09E (WeaponStats.h: hypothesis reserve)
-    u8 m_0A0[0x122 - 0xA0];
-    s16 m_122;                   // 0x122: shots of this burst
-    s16 m_124;                   // 0x124: frames of this pause
-    u8 m_126[0x128 - 0x126];
-    LsWeaponStats* stats;        // 0x128
-};
-PON_OFFSET(LsWeaponFX, stats, 0x128);
-// PON_FIXTURE burst: poke=0x40300520:{0|0x40400000|0x40400000|0x40400000} poke=0x4040053C:{0|0x40500000|0x40500000}
-// PON_FIXTURE burst: poke=0x40500628:0x40600000 poke=0x4060017C:{3|5} poke=0x40600180:{2|10}
-// PON_FIXTURE burst: poke=0x40500620:{0x20000|0x30000|0x50000|0x40000|0x60000|0x00010003|0x00050002}
+// PON_FIXTURE burst: poke=0x40300520:{0|0x40400000|0x40400000|0x40400000} poke=0x4040043C:{0|0x40500000|0x40500000}
+// PON_FIXTURE burst: poke=0x40500128:0x40600000 poke=0x4060007C:{3|5} poke=0x40600080:{2|10}
+// PON_FIXTURE burst: poke=0x40500120:{0x20000|0x30000|0x50000|0x40000|0x60000|0x00010003|0x00050002}
+// PON_FIXTURE burst: poke=0x40500124:{0|2|5|0x10|0x14|0x15|0xFFFF}
 // PON_FIXTURE burst: poke=0x403001A0:{0|0x40000|0x40001} poke=0x4030026C:0x40800000 poke=0x4080005C:0x40900000
 // PON_FIXTURE burst: poke=0x40900098:{1|6|3} stub=0x00021E6B:f{0.5|1|2.75|1e10}
 // PON_TEST: args=ptr,ptr,ptr,ptr ret=int seeds=128 use=burst
@@ -1542,9 +1527,9 @@ PON_REF(0x00054C97, &LsCamBlender::FindCamera);
 // PON_FIXTURE pl: poke=0x002CF220:0x40500000 poke=0x40500004:{0|5|7} stub=0x000428FE:{0|1|2} poke=0x0030ACB0:0x40600000
 // PON_FIXTURE pl: poke=0x40600000:0x11223344 poke=0x40600004:0x55667788 poke=0x40600008:0x99AABBCC
 // PON_FIXTURE pl: poke=0x002EA6D8:{0|0x41000000} poke=0x002EA6DC:{0|0x41100000}
-// PON_FIXTURE pl: poke=0x401001A0:{0|0x800000|0x80000F|0x800080|0x800041|0x8000C1} poke=0x401004E0:{0|0x40E00000|0x40E00000}
-// PON_FIXTURE pl: poke=0x40E00008:{0x40F00000|0x40F00000|0} poke=0x40F00088:{0|0x10} poke=0x40800244:{0x45800000|0xC5800000|0x42C80000}
-// PON_FIXTURE pl: poke=0x40800238:{0x43C80000|0x43200000|0x43480000|0x7FC00000} poke=0x401001A8:0x3F800000
+// PON_FIXTURE pl: poke=0x401001A0:{0|0x80000F|0x800080|0x800041|0x8000C1|0x80000F} poke=0x401004E0:{0|0x40E00000|0x40E00000}
+// PON_FIXTURE pl: poke=0x40E00008:{0x40F00000|0x40F00000|0} poke=0x40F00088:{0|0x10} poke=0x40800244:{0x45800000|0xC5800000|0x429B6666|0x42F6CCCD|0x425E0000|0x42C7CCCD}
+// PON_FIXTURE pl: poke=0x40800238:{0x43200000|0x7FC00000|0x43A6A666|0x432BB333|0x43C88CCD|0x449A5000} poke=0x401001A8:{0|0|0x3F800000}
 // PON_FIXTURE pl: poke=0x4010026C:0x41200000 poke=0x40200120:{0|0x00018760} poke=0x002EEC54:0x40C00000 poke=0x40C00000:{0|0x10}
 // PON_FIXTURE pl: stub=0x0002B8B6:{0xC8E|5} poke=0x002EB710:0x41300000 poke=0x413000DC:{25|100}
 // PON_FIXTURE pl: poke=0x002EEC5C:0x41400000 poke=0x414002B0:0x3F800000 poke=0x002EECA4:0x41F00000 poke=0x414002AC:0x41500000
@@ -1554,7 +1539,7 @@ PON_REF(0x00054C97, &LsCamBlender::FindCamera);
 // PON_FIXTURE pl: poke=0x41800028:{0xD|0x11|0x17|0x18|0x19|0x1E} poke=0x40C001D8:{0|0x4000|0x8000|0x10000|0x1C000}
 // PON_FIXTURE pl: poke=0x40100520:{0|0x41900000} poke=0x41900084:{0|0x41A00000} poke=0x41900148:{3|4} poke=0x41A00148:3
 // PON_FIXTURE pl: stub=0x000B5077:{0|0x41B00000} poke=0x41B00144:{0|0x41C00000} poke=0x41C00028:{0x1E|5}
-// PON_FIXTURE pl: poke=0x41B0053C:0x41D00000 poke=0x41D0009C:{1|2|0x10001} poke=0x41D0009E:{1|0|0xFFFF}
+// PON_FIXTURE pl: poke=0x41B0043C:0x41D00000 poke=0x41D0009C:{1|2|0x10001} poke=0x41D0009E:{1|0|0xFFFF}
 // PON_FIXTURE pl: poke=0x002EB57C:0 poke=0x002EB6AC:0x41E00000 poke=0x40000104:{0|1}
 // PON_TEST: args=ptr,ptr,ptr ret=int seeds=512 use=pl
 PON_FUNC(0x00022E46) int Cs_PlayerUpdate(LsGame* game, LsActor* actor, LsState* state) {
@@ -1676,4 +1661,63 @@ PON_FUNC(0x00022E46) int Cs_PlayerUpdate(LsGame* game, LsActor* actor, LsState* 
     Script_CameraTweak_00024347(game, actor, state, NULL);
     Cs_Inventory_ReleaseSpare_0003B31F((void*)g_lsPlayer_002CF220->m_D8, actor);
     return 0;
+}
+
+// ==== Neo's script ================================================================================
+u8 __thiscall Cs_Player_IsFlag94Set_00047DAB(LsPlayerState* player, s32 bit);   // SX3Player.cpp
+PON_REF(0x00047DAB, &Cs_Player_IsFlag94Set_00047DAB);
+void __thiscall Cs_Actor_Fn_0002A905(LsActor* actor, f32 a);                   // ScriptSetup.cpp
+PON_REF(0x0002A905, &Cs_Actor_Fn_0002A905);
+u8 Cs_Fn_0002B630(LsGame* game);                                                // ScriptSetup.cpp
+PON_REF(0x0002B630, &Cs_Fn_0002B630);
+
+// Neo's update: the first frame sets the brain up (behaviour 3; +0x188 unless
+// the player object's flag 0x2C is set); while 0x0002B630 says so (hypothesis:
+// another character plays Neo) the common character update runs, else the
+// player update.
+// PON_TEST: ret=int seeds=96 poke=0x40100194:{0|0|5} poke=0x40200110:0x40800000
+// PON_TEST: stub=0x00047DAB:{0|1|0x100} stub=0x0002B630:{0|1|0x100} poke=0x40200120:{0|0x00018760}
+// PON_TEST: args={0x40000100|0x40000100|0},ptr,ptr poke=0x002EED30:8
+PON_FUNC(0x000233DC) int Cs_NeoUpdate(LsGame* game, LsActor* actor, LsState* state) {
+    Cs_Actor_PrintSection(actor, "Neo");
+    if (actor->m_094 == 0) {
+        Cs_AddFlags30000000(actor);
+        actor->m_458 = 1.0f;
+        actor->m_flags88 |= 0x20000;
+        state->brain->m_0B8 = 3;
+        state->brain->m_0C0 = 10000.0f;
+        state->brain->m_0C4 = 1.0f;
+        if (!Cs_Player_IsFlag94Set_00047DAB(g_lsPlayer_002CF220, 0x2C))
+            state->brain->m_188 = 1;
+        state->brain->m_0C8 = 60.0f;
+        Cs_Actor_Fn_0002A905(actor, 100.0f);
+    }
+    if (Cs_Fn_0002B630(game)) {
+        Cs_Update_000220E1(game, actor, state);
+        if (state->callback != NULL && game != NULL)
+            state->callback(game, actor, state);
+    } else {
+        Cs_PlayerUpdate(game, actor, state);
+    }
+    return 0;
+}
+
+// PON_TEST: conv=thiscall args={0x40000100|0x40000100|0},ptr ret=void seeds=96 use=cs
+PON_FUNC(0x000234C2) void LsActorLocalVar::Script_000234C2(LsGame* game, LsActor* actor) {
+    LsState st;
+    if (!Cs_Enter(this, actor, &st))
+        return;
+    if (actor->m_094 == 0) {
+        st.brain->m_0B8 = 3;
+        st.callback = Script_GetActorScript(game, actor, &st);
+        update = st.update;
+        callback = st.callback;
+    }
+    Cs_NeoUpdate(game, actor, &st);
+    Cs_Leave(this, &st);
+}
+
+// PON_TEST: args=ptr,ptr,ptr ret=void use=create
+PON_FUNC(0x0002355A) void Cs_Create_0002355A(LsGame* game, LsActor* actor, LsState*) {
+    Cs_Create<LsActorLocalVar>(game, actor, &LsActorLocalVar::Script_000234C2);
 }

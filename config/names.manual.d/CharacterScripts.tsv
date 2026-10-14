@@ -1,0 +1,190 @@
+# Names of src/unknown/CharacterScripts.cpp (the character ActorLocalVar scripts and their helpers). All names descriptive.
+address	name	kind
+# evidence: agent flag helper: AddFlags_00017B23(0x30000000) on actor->brain->agent; first frame of Neo and one script
+0x0001F0AE	Cs_AddFlags30000000	function
+# evidence: SetLock_0009BE11(0x4000000), agent flags 0x2004 / 0x4000 / 0x20000000, agent +0x336 |= 0xC0
+0x0001F0C6	Cs_LockAndAddFlags	function
+# evidence: AddFlags_00017B23(0x2004) on actor->brain->agent
+0x0001F12D	Cs_AddFlags2004	function
+# evidence: "Error!! Fight AI Has no base!!!" (RimTrace) when the fight AI +0x04 is 0; adds / removes fight AI mood layer 0xEB by the left weapon (+0x41C)
+0x0001F145	Cs_FightAIBase	function
+# evidence: agent kind (+0x98) -> 0 (6), 1 (1, 5, 8), 2: the row of the difficulty table 0x002D09B8
+0x00021E48	Cs_DifficultyClass	function
+# evidence: fld of table 0x002D09B8[(class + 0x002D0D60 * 3) * 26 + index]; other files call it Brain_GetStat
+0x00021E6B	Cs_Stat	function
+# evidence: right weapon +0x43C +0x122 / +0x124 counters against the stats +0x7C / +0x80 x stat 14 (burst / pause)
+0x00021E99	Cs_WeaponBurst	function
+# evidence: AI 0x00080328 with the animation +0x454 (or 0xCE5) when actor +0x88 bit 7; 0xC8E action while +0x464 runs; +0x464 countdown
+0x00021F79	Cs_UpdateEffects	function
+# evidence: the update every character script runs after the first frame: health steps (fight AI +0x62 / +0x64), effects, brain 0x000925B2, weapon bursts, 0x00022992 / 0x00022AC3, inventory ReleaseSpare
+0x000220E1	Cs_Update_000220E1	function
+# evidence: random (25 in 100) teleport of the actor to a teleport target trigger (+0x31 bit 5) 50..150 units from the player; next time 240..720 later
+0x000222BB	Cs_Fn_000222BB	function
+# evidence: clamp of floats returned with fld (SG_Shader_Skeleton.cpp calls it)
+0x000223F8	Cs_Clamp	function
+# evidence: scripted slide of the actor (+0x90 bit 0) between itself and a teleport target trigger 300..1000 units away (Vec3_Lerp, AddActorRim 0x64E67098)
+0x00022427	Cs_Fn_00022427	function
+# evidence: preloads resources 0x5C, 0, 0x6E (0x0002BEE1)
+0x000226A5	Cs_Preload_000226A5	function
+# evidence: init of level 1.7 (the dispatcher 0x00025BDB): preload, state update = the AI tests clock update 0x0001CAC6
+0x000226C0	Cs_Init_000226C0	function
+# evidence: thiscall sqrt(x*x + y*y) through the CRT, ST0
+0x000226E1	Vec2_Length_000226E1	function
+# evidence: 105 or 130 by 0x000AF095 (thiscall on the actor); added to the actor y when firing at the eyes
+0x0002276B	Cs_Actor_EyeHeight	function
+# evidence: "%s Section: %s (%.2f,%.2f,%.2f)" with the zone name +0x10 and the position unless 0x002EED30 bit 3
+0x00022792	Cs_Actor_PrintSection	function
+# evidence: if 0x002EB57C: 0x0002A9FE(a), true
+0x000227D9	Cs_Fn_000227D9	function
+# evidence: the player version of the health steps (own timer 0x002EA6D0) and AI_AlertPlayerAttackers every 120 units of AI +0x5D7 bit 0 (0x002EA6D4)
+0x000227F5	Cs_PlayerHealthSteps	function
+# evidence: Weapon_Fire of the left / right weapon at AI +0x784 / +0x790 or the eyes when actor +0x88 bit 28 (bit 23: left)
+0x00022992	Cs_Fn_00022992	function
+# evidence: takes the pending weapons +0x428 / +0x42C into the hands (0x000B58D2, 0x000B59FB)
+0x00022AC3	Cs_Fn_00022AC3	function
+# evidence: NP3New pattern (count ? new[] : new, CHeap::trackAlloc) for 0x430-byte CNP3 (constructor 0x000CEEDE)
+0x00022B83	NP3New<CNP3>	function
+# evidence: NP3New pattern for 0x2230-byte CNP3MixMan (constructor 0x000D314B)
+0x00022C31	NP3New<CNP3MixMan>	function
+# evidence: CNP3 vftable 0x0028D528 slot 0 (RTTI)
+0x00022CDF	CNP3::vectorDeletingDestructor	function
+# evidence: CNP3MixMan vftable 0x0028EDE0 slot 0 (RTTI)
+0x00022D2D	CNP3MixMan::vectorDeletingDestructor	function
+# evidence: Vec2(-x, -z) of an object +0x60, normalized unless |y| < 1e-6; returned by hidden pointer
+0x00022DA9	Cs_Fn_00022DA9	function
+# evidence: if (!0x002EA6D8) NP3New<CNP3>(0x002EA6D8, 0); return 1
+0x00022E10	CSingleton<CNP3>::create	function
+# evidence: if (!0x002EA6DC) NP3New<CNP3MixMan>(0x002EA6DC, 0); return 1
+0x00022E2B	CSingleton<CNP3MixMan>::create	function
+# evidence: the player update: section music (CNP3 / CNP3MixMan, 0x0030ACB0), aim drift, target, hint flags 0x4000/0x8000/0x10000, weapons, camera tweak
+0x00022E46	Cs_PlayerUpdate	function
+# evidence: "Neo" section print; first frame sets behaviour 3; 0x0002B630 ? the common update : the player update
+0x000233DC	Cs_NeoUpdate	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001F373	LsActorLocalVar::Script_0001F373	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001F49C	LsActorLocalVar::Script_0001F49C	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001F61B	LsActorLocalVar::Script_0001F61B	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001F75A	LsActorLocalVar::Script_0001F75A	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001F879	LsActorLocalVar::Script_0001F879	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001F998	LsActorLocalVar::Script_0001F998	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001FAB7	CsClockVars::Script_0001FAB7	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001FBF1	LsActorLocalVar::Script_0001FBF1	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001FD10	LsActorLocalVar::Script_0001FD10	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001FE2F	LsActorLocalVar::Script_0001FE2F	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0001FF61	LsActorLocalVar::Script_0001FF61	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x000200BA	LsActorLocalVar::Script_000200BA	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x000201E5	LsActorLocalVar::Script_000201E5	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020341	LsActorLocalVar::Script_00020341	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0002046A	LsActorLocalVar::Script_0002046A	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x000205F3	LsActorLocalVar::Script_000205F3	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0002071C	LsActorLocalVar::Script_0002071C	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020845	LsActorLocalVar::Script_00020845	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020973	LsActorLocalVar::Script_00020973	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020A9C	LsActorLocalVar::Script_00020A9C	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020B99	LsActorLocalVar::Script_00020B99	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020CB8	CsClockVars::Script_00020CB8	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020DFB	LsActorLocalVar::Script_00020DFB	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00020F24	CsVars2C::Script_00020F24	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0002109C	LsActorLocalVar::Script_0002109C	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00021140	LsActorLocalVar::Script_00021140	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00021223	LsActorLocalVar::Script_00021223	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x00021342	LsActorLocalVar::Script_00021342	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0002138D	LsActorLocalVar::Script_0002138D	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0002147B	LsActorLocalVar::Script_0002147B	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x0002159A	LsActorLocalVar::Script_0002159A	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021688	Cs_Create_00021688	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x000216C8	Cs_Create_000216C8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021708	Cs_Create_00021708	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021748	Cs_Create_00021748	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021788	Cs_Create_00021788	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x000217C8	Cs_Create_000217C8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021808	Cs_Create_00021808	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021848	Cs_Create_00021848	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021888	Cs_Create_00021888	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x000218C8	Cs_Create_000218C8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021908	Cs_Create_00021908	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021948	Cs_Create_00021948	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021988	Cs_Create_00021988	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x000219C8	Cs_Create_000219C8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021A08	Cs_Create_00021A08	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021A48	Cs_Create_00021A48	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021A88	Cs_Create_00021A88	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021AC8	Cs_Create_00021AC8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021B08	Cs_Create_00021B08	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021B48	Cs_Create_00021B48	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021B88	Cs_Create_00021B88	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021BC8	Cs_Create_00021BC8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021C08	Cs_Create_00021C08	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021C48	Cs_Create_00021C48	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021C88	Cs_Create_00021C88	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021CC8	Cs_Create_00021CC8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021D08	Cs_Create_00021D08	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021D48	Cs_Create_00021D48	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021D88	Cs_Create_00021D88	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021DC8	Cs_Create_00021DC8	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x00021E08	Cs_Create_00021E08	function
+# evidence: ActorLocalVar script (thiscall game, actor; ret 8): first frame sets the brain up and asks the level getter 0x000245C3 for the callback
+0x000234C2	LsActorLocalVar::Script_000234C2	function
+# evidence: creator stored in character records (+0x24) by 0x00027565: allocates the "ActorLocalVar" (actor +0x164) and runs its script
+0x0002355A	Cs_Create_0002355A	function

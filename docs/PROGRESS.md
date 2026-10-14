@@ -6,17 +6,17 @@ Scope: 8425 game functions, 1,470,807 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 4018 |
-| PARTIAL | 3 |
-| RECONSTRUCTED | 235 |
-| NAMED | 860 |
-| UNKNOWN | 3309 |
+| VALIDATED | 4442 |
+| PARTIAL | 0 |
+| RECONSTRUCTED | 137 |
+| NAMED | 840 |
+| UNKNOWN | 3006 |
 
-Validated code: 658,293 of 1,470,807 bytes (44.76%).
+Validated code: 754,772 of 1,470,807 bytes (51.32%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 126/129 validated
+### `(compiler-generated)` — 135/137 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -36,6 +36,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00014FA0` | 26 | VALIDATED | `CChainLink<CNP3SequenceInstance>::CChainLink` |
 | `0x0001B5BB` | 11 | VALIDATED | `CChain<SX3NP3Resource>::~CChain` |
 | `0x0001BCCF` | 26 | VALIDATED | `CChainLink<SX3NP3Resource>::CChainLink` |
+| `0x00023F5A` | 28 | VALIDATED | `CLiftNearEdgeTweaker::`scalar_deleting_destructor'` |
 | `0x0003965F` | 28 | VALIDATED | `CTrackTriggerCamera::`scalar_deleting_destructor'` |
 | `0x0003A58F` | 28 | VALIDATED | `CRIMovie::`scalar_deleting_destructor'` |
 | `0x0003C0F1` | 29 | VALIDATED | `CMemoryCard::`scalar_deleting_destructor'` |
@@ -123,6 +124,13 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00102102` | 40 | VALIDATED | `SX2LevitateContinuousAddRegion::`scalar_deleting_destructor'` |
 | `0x001029B4` | 28 | VALIDATED | `SX2LevitateSystemController::`scalar_deleting_destructor'` |
 | `0x001029D0` | 28 | VALIDATED | `SX2LevitateLaunchController::`scalar_deleting_destructor'` |
+| `0x00102EB8` | 29 | VALIDATED | `hkEntityActivationListener::`scalar_deleting_destructor'` |
+| `0x00102ED5` | 29 | VALIDATED | `hkConstraintListener::`scalar_deleting_destructor'` |
+| `0x00103A22` | 40 | VALIDATED | `SX2KeyFrameObjHeaderBody::`scalar_deleting_destructor'` |
+| `0x00103CCF` | 40 | VALIDATED | `hkConvexWelderShape::`scalar_deleting_destructor'` |
+| `0x00104118` | 28 | RECONSTRUCTED | `SX2EntityActivationListener::vf00` |
+| `0x00104176` | 28 | VALIDATED | `SX2ConstraintListener::`scalar_deleting_destructor'` |
+| `0x0010590F` | 28 | VALIDATED | `SX2Physics::`scalar_deleting_destructor'` |
 | `0x00114872` | 29 | VALIDATED | `suDataSet::`scalar_deleting_destructor'` |
 | `0x00115719` | 28 | VALIDATED | `sgShader::`scalar_deleting_destructor'` |
 | `0x00115B17` | 29 | VALIDATED | `suDataSetRecord::`scalar_deleting_destructor'` |
@@ -140,8 +148,8 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x0012C73F` | 5 | VALIDATED | `SU_LinkList<RimLoadData>::~SU_LinkList` |
 | `0x0012CD1F` | 5 | VALIDATED | `SU_LinkList<RimActorRim>::~SU_LinkList` |
 | `0x0013C296` | 28 | RECONSTRUCTED | `LouieFile::vf00` |
-| `0x001488A9` | 29 | RECONSTRUCTED | `CDialogTracker::vf00` |
-| `0x001498A4` | 28 | RECONSTRUCTED | `CDialogMan::vf00` |
+| `0x001488A9` | 29 | VALIDATED | `CDialogTracker::`scalar_deleting_destructor'` |
+| `0x001498A4` | 28 | VALIDATED | `CDialogMan::`scalar_deleting_destructor'` |
 | `0x00171A88` | 28 | VALIDATED | `sgPixelShaderOverride::`scalar_deleting_destructor'` |
 | `0x00172987` | 28 | VALIDATED | `sgShaderManager::`scalar_deleting_destructor'` |
 | `0x00172C63` | 28 | VALIDATED | `sgShaderManager_Xbox::`scalar_deleting_destructor'` |
@@ -384,7 +392,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 72/101 validated
+### `src/AnimEd/Skeleton.cpp` — 110/120 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -460,37 +468,56 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x0006B85C` | 221 | VALIDATED | `SkAnimInst_ReleaseCache` |
 | `0x0006B939` | 554 | VALIDATED | `SkAnimInst_DecodeKeys` |
 | `0x0006BB63` | 345 | VALIDATED | `SkAnimInst_StreamKeys` |
-| `0x0006BCBC` | 158 | RECONSTRUCTED | `SkAI_EndSlowMotion` |
-| `0x0006BD5A` | 734 | RECONSTRUCTED | `SkAI_PrepareAction` |
-| `0x0006C038` | 44 | RECONSTRUCTED | `FUN_0006c038` |
-| `0x0006C064` | 543 | RECONSTRUCTED | `FUN_0006c064` |
-| `0x0006C283` | 751 | RECONSTRUCTED | `FUN_0006c283` |
-| `0x0006C572` | 3124 | RECONSTRUCTED | `FUN_0006c572` |
-| `0x0006D1A6` | 889 | RECONSTRUCTED | `FUN_0006d1a6` |
-| `0x0006D51F` | 285 | RECONSTRUCTED | `FUN_0006d51f` |
-| `0x0006D63C` | 770 | RECONSTRUCTED | `FUN_0006d63c` |
-| `0x0006D93E` | 183 | RECONSTRUCTED | `FUN_0006d93e` |
-| `0x0006D9F5` | 407 | RECONSTRUCTED | `FUN_0006d9f5` |
-| `0x0006DB8C` | 28 | RECONSTRUCTED | `FUN_0006db8c` |
-| `0x0006DBA8` | 92 | RECONSTRUCTED | `FUN_0006dba8` |
-| `0x0006DC04` | 108 | RECONSTRUCTED | `FUN_0006dc04` |
-| `0x0006DC70` | 556 | RECONSTRUCTED | `FUN_0006dc70` |
-| `0x0006DE9C` | 167 | RECONSTRUCTED | `FUN_0006de9c` |
-| `0x0006DF43` | 278 | RECONSTRUCTED | `FUN_0006df43` |
-| `0x0006E059` | 950 | RECONSTRUCTED | `FUN_0006e059` |
-| `0x0006E40F` | 1249 | RECONSTRUCTED | `FUN_0006e40f` |
-| `0x0006E8F0` | 1334 | RECONSTRUCTED | `FUN_0006e8f0` |
-| `0x0006EE26` | 41 | RECONSTRUCTED | `FUN_0006ee26` |
-| `0x0006EE4F` | 200 | RECONSTRUCTED | `FUN_0006ee4f` |
-| `0x0006EF17` | 143 | RECONSTRUCTED | `FUN_0006ef17` |
-| `0x0006EFA6` | 42 | RECONSTRUCTED | `FUN_0006efa6` |
-| `0x0006EFD0` | 223 | RECONSTRUCTED | `FUN_0006efd0` |
-| `0x0006F0AF` | 112 | RECONSTRUCTED | `FUN_0006f0af` |
-| `0x0006F11F` | 269 | RECONSTRUCTED | `FUN_0006f11f` |
-| `0x0006F22C` | 222 | RECONSTRUCTED | `FUN_0006f22c` |
-| `0x0006F30A` | 622 | RECONSTRUCTED | `FUN_0006f30a` |
+| `0x0006BCBC` | 158 | VALIDATED | `SkAI_EndSlowMotion` |
+| `0x0006BD5A` | 734 | VALIDATED | `SkAI_PrepareAction` |
+| `0x0006C038` | 44 | VALIDATED | `SkAI_ActiveAnimFlags` |
+| `0x0006C064` | 543 | VALIDATED | `SkAI_ChooseAnimForTarget` |
+| `0x0006C283` | 751 | VALIDATED | `SkAI_SetMotion` |
+| `0x0006C572` | 3124 | VALIDATED | `SkAI_AlignWith` |
+| `0x0006D1A6` | 889 | VALIDATED | `SkAI_AlignTargetWith` |
+| `0x0006D51F` | 285 | VALIDATED | `SkAI_Unchain` |
+| `0x0006D63C` | 770 | VALIDATED | `SkAI_IsLineBlocked` |
+| `0x0006D93E` | 183 | VALIDATED | `SkAI_TurnTowards` |
+| `0x0006D9F5` | 407 | VALIDATED | `SkAI_TurnTowardsLimited` |
+| `0x0006DB8C` | 28 | VALIDATED | `SkAI_ActionPriority` |
+| `0x0006DBA8` | 92 | VALIDATED | `SkAI_BestVariant` |
+| `0x0006DC04` | 108 | VALIDATED | `SkAI_FindKeyedRecord` |
+| `0x0006DC70` | 556 | VALIDATED | `SkAI_Chain` |
+| `0x0006DE9C` | 167 | VALIDATED | `SkAI_SetTurn` |
+| `0x0006DF43` | 278 | VALIDATED | `SkAI_CorridorDistance` |
+| `0x0006E059` | 950 | VALIDATED | `SkAI_UpdatePhysicsState` |
+| `0x0006E40F` | 1249 | VALIDATED | `SkAI_ProbeWall` |
+| `0x0006E8F0` | 1334 | VALIDATED | `SkAI_BlendFocus` |
+| `0x0006EE26` | 41 | VALIDATED | `SkLib_FindSkeleton` |
+| `0x0006EE4F` | 200 | VALIDATED | `SkLib_AddSkeleton` |
+| `0x0006EF17` | 143 | VALIDATED | `SkLib_ReleaseSet` |
+| `0x0006EFA6` | 42 | VALIDATED | `SkLib_FindActionFile` |
+| `0x0006EFD0` | 223 | VALIDATED | `SkLib_AddActionFile` |
+| `0x0006F0AF` | 112 | VALIDATED | `SkLib_ReleaseActionFile` |
+| `0x0006F11F` | 269 | VALIDATED | `Mat4_FromYAxis` |
+| `0x0006F22C` | 222 | VALIDATED | `Mat4_FromZAxis` |
+| `0x0006F30A` | 622 | VALIDATED | `Sk_AimBone` |
+| `0x0006F578` | 664 | VALIDATED | `SkAI_PoseAimRig` |
+| `0x0006F810` | 561 | VALIDATED | `SkAI_PoseAimRigFrom` |
+| `0x0006FA41` | 23 | VALIDATED | `SkAI_ClampMin608` |
+| `0x0006FA58` | 306 | VALIDATED | `SkAI_Reset` |
+| `0x0006FB8A` | 32 | VALIDATED | `SkAI_UpdateFightAI` |
+| `0x0006FBAA` | 52 | VALIDATED | `SkAI_FindHardpoint` |
+| `0x0006FBDE` | 313 | VALIDATED | `SkAI_GetHardpointMatrix` |
+| `0x0006FD17` | 320 | VALIDATED | `SkAI_GetHardpointPos` |
+| `0x0006FE57` | 748 | VALIDATED | `SkAI_FindPoint` |
+| `0x00070144` | 1065 | RECONSTRUCTED | `SkAI_FindTarget` |
+| `0x0007056D` | 141 | RECONSTRUCTED | `Sk_SampleQuatTrack4` |
+| `0x000705FA` | 1106 | RECONSTRUCTED | `Sk_SampleQuatTrack4Smooth` |
+| `0x00070A4C` | 1003 | RECONSTRUCTED | `SkAI_ApplyRootMotion` |
+| `0x00070E37` | 860 | RECONSTRUCTED | `FUN_00070e37` |
+| `0x00071193` | 22 | RECONSTRUCTED | `FUN_00071193` |
+| `0x000711A9` | 393 | RECONSTRUCTED | `FUN_000711a9` |
+| `0x00071332` | 178 | RECONSTRUCTED | `FUN_00071332` |
+| `0x000713E4` | 1129 | RECONSTRUCTED | `FUN_000713e4` |
+| `0x0007184D` | 4513 | RECONSTRUCTED | `FUN_0007184d` |
 
-### `src/Louie/LouieFile.cpp` — 25/176 validated
+### `src/Louie/LouieFile.cpp` — 161/176 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -519,159 +546,265 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00138A7F` | 50 | VALIDATED | `LouieMaterialListElement::Serialise` |
 | `0x00138AB1` | 10 | VALIDATED | `LouiePair::LouiePair` |
 | `0x00138ABB` | 101 | VALIDATED | `LouiePairArray::LouiePairArray` |
-| `0x00138B20` | 22 | RECONSTRUCTED | `FUN_00138b20` |
-| `0x00138B36` | 5 | RECONSTRUCTED | `sub_00138B36` |
-| `0x00138B3B` | 5 | RECONSTRUCTED | `sub_00138B3B` |
-| `0x00138B45` | 33 | RECONSTRUCTED | `FUN_00138b45` |
-| `0x00138B66` | 22 | RECONSTRUCTED | `FUN_00138b66` |
-| `0x00138B7C` | 22 | RECONSTRUCTED | `FUN_00138b7c` |
-| `0x00138B97` | 119 | RECONSTRUCTED | `FUN_00138b97` |
-| `0x00138C0E` | 8 | RECONSTRUCTED | `FUN_00138c0e` |
-| `0x00138C16` | 53 | RECONSTRUCTED | `FUN_00138c16` |
-| `0x00138C4B` | 15 | RECONSTRUCTED | `FUN_00138c4b` |
-| `0x00138C5A` | 8 | RECONSTRUCTED | `FUN_00138c5a` |
-| `0x00138C62` | 67 | RECONSTRUCTED | `FUN_00138c62` |
-| `0x00138CA5` | 16 | RECONSTRUCTED | `FUN_00138ca5` |
-| `0x00138CB5` | 53 | RECONSTRUCTED | `FUN_00138cb5` |
-| `0x00138CEA` | 29 | RECONSTRUCTED | `FUN_00138cea` |
-| `0x00138D07` | 144 | RECONSTRUCTED | `FUN_00138d07` |
-| `0x00138D97` | 43 | RECONSTRUCTED | `FUN_00138d97` |
-| `0x00138DC2` | 8 | RECONSTRUCTED | `FUN_00138dc2` |
-| `0x00138DCA` | 240 | RECONSTRUCTED | `FUN_00138dca` |
-| `0x00138EBA` | 592 | RECONSTRUCTED | `FUN_00138eba` |
-| `0x0013910A` | 113 | RECONSTRUCTED | `FUN_0013910a` |
-| `0x0013917B` | 50 | RECONSTRUCTED | `FUN_0013917b` |
-| `0x001391AD` | 26 | RECONSTRUCTED | `FUN_001391ad` |
-| `0x001391C7` | 56 | RECONSTRUCTED | `FUN_001391c7` |
-| `0x001391FF` | 18 | RECONSTRUCTED | `FUN_001391ff` |
-| `0x00139211` | 39 | RECONSTRUCTED | `FUN_00139211` |
-| `0x00139238` | 110 | RECONSTRUCTED | `FUN_00139238` |
-| `0x001392A6` | 78 | RECONSTRUCTED | `FUN_001392a6` |
-| `0x001392F4` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x0013933F` | 5 | RECONSTRUCTED | `thunk_FUN_00138c16` |
-| `0x00139344` | 5 | RECONSTRUCTED | `FUN_00139344` |
-| `0x00139349` | 177 | RECONSTRUCTED | `FUN_00139349` |
-| `0x001393FA` | 112 | RECONSTRUCTED | `FUN_001393fa` |
-| `0x0013946A` | 15 | RECONSTRUCTED | `FUN_0013946a` |
-| `0x00139479` | 8 | RECONSTRUCTED | `FUN_00139479` |
-| `0x00139481` | 15 | RECONSTRUCTED | `FUN_00139481` |
-| `0x00139490` | 15 | RECONSTRUCTED | `FUN_00139490` |
-| `0x0013949F` | 12 | RECONSTRUCTED | `FUN_0013949f` |
-| `0x001394AB` | 78 | RECONSTRUCTED | `FUN_001394ab` |
-| `0x001394F9` | 8 | RECONSTRUCTED | `FUN_001394f9` |
-| `0x00139501` | 160 | RECONSTRUCTED | `FUN_00139501` |
-| `0x001395A1` | 162 | RECONSTRUCTED | `FUN_001395a1` |
-| `0x00139643` | 12 | RECONSTRUCTED | `FUN_00139643` |
-| `0x0013964F` | 46 | RECONSTRUCTED | `FUN_0013964f` |
-| `0x0013967D` | 92 | RECONSTRUCTED | `FUN_0013967d` |
-| `0x001396D9` | 21 | RECONSTRUCTED | `FUN_001396d9` |
-| `0x001396EE` | 21 | RECONSTRUCTED | `FUN_001396ee` |
-| `0x00139703` | 162 | RECONSTRUCTED | `FUN_00139703` |
-| `0x001397A5` | 55 | RECONSTRUCTED | `FUN_001397a5` |
-| `0x001397DC` | 16 | RECONSTRUCTED | `FUN_001397dc` |
-| `0x001397EC` | 143 | RECONSTRUCTED | `FUN_001397ec` |
-| `0x0013987B` | 113 | RECONSTRUCTED | `FUN_0013987b` |
-| `0x001398EC` | 116 | RECONSTRUCTED | `FUN_001398ec` |
-| `0x00139960` | 66 | RECONSTRUCTED | `FUN_00139960` |
-| `0x001399A2` | 109 | RECONSTRUCTED | `FUN_001399a2` |
-| `0x00139A0F` | 139 | RECONSTRUCTED | `FUN_00139a0f` |
-| `0x00139A9A` | 14 | RECONSTRUCTED | `FUN_00139a9a` |
-| `0x00139AA8` | 203 | RECONSTRUCTED | `FUN_00139aa8` |
-| `0x00139B73` | 69 | RECONSTRUCTED | `FUN_00139b73` |
-| `0x00139BB8` | 52 | RECONSTRUCTED | `FUN_00139bb8` |
-| `0x00139BEC` | 34 | RECONSTRUCTED | `FUN_00139bec` |
-| `0x00139C0E` | 39 | RECONSTRUCTED | `FUN_00139c0e` |
-| `0x00139C35` | 33 | RECONSTRUCTED | `FUN_00139c35` |
-| `0x00139C56` | 75 | RECONSTRUCTED | `CODBCFieldInfo::`vector_deleting_destructor'` |
-| `0x00139CA1` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x00139CEC` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x00139D37` | 164 | RECONSTRUCTED | `FUN_00139d37` |
-| `0x00139DDB` | 164 | RECONSTRUCTED | `FUN_00139ddb` |
-| `0x00139E7F` | 163 | RECONSTRUCTED | `FUN_00139e7f` |
-| `0x00139F22` | 160 | RECONSTRUCTED | `FUN_00139f22` |
-| `0x00139FC2` | 72 | RECONSTRUCTED | `FUN_00139fc2` |
-| `0x0013A00A` | 69 | RECONSTRUCTED | `FUN_0013a00a` |
-| `0x0013A04F` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x0013A09A` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x0013A0E5` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x0013A130` | 162 | RECONSTRUCTED | `FUN_0013a130` |
-| `0x0013A1D2` | 40 | RECONSTRUCTED | `FUN_0013a1d2` |
-| `0x0013A1FA` | 48 | RECONSTRUCTED | `FUN_0013a1fa` |
-| `0x0013A22A` | 335 | RECONSTRUCTED | `FUN_0013a22a` |
-| `0x0013A379` | 147 | RECONSTRUCTED | `FUN_0013a379` |
-| `0x0013A40C` | 89 | RECONSTRUCTED | `FUN_0013a40c` |
-| `0x0013A465` | 41 | RECONSTRUCTED | `FUN_0013a465` |
-| `0x0013A48E` | 39 | RECONSTRUCTED | `FUN_0013a48e` |
-| `0x0013A4B5` | 19 | RECONSTRUCTED | `FUN_0013a4b5` |
-| `0x0013A4C8` | 167 | RECONSTRUCTED | `FUN_0013a4c8` |
-| `0x0013A56F` | 91 | RECONSTRUCTED | `FUN_0013a56f` |
-| `0x0013A5CA` | 39 | RECONSTRUCTED | `FUN_0013a5ca` |
-| `0x0013A5F1` | 33 | RECONSTRUCTED | `FUN_0013a5f1` |
-| `0x0013A612` | 33 | RECONSTRUCTED | `FUN_0013a612` |
-| `0x0013A633` | 33 | RECONSTRUCTED | `FUN_0013a633` |
-| `0x0013A654` | 39 | RECONSTRUCTED | `FUN_0013a654` |
-| `0x0013A67B` | 39 | RECONSTRUCTED | `FUN_0013a67b` |
-| `0x0013A6A2` | 39 | RECONSTRUCTED | `FUN_0013a6a2` |
-| `0x0013A6C9` | 72 | RECONSTRUCTED | `FUN_0013a6c9` |
-| `0x0013A711` | 69 | RECONSTRUCTED | `FUN_0013a711` |
-| `0x0013A756` | 69 | RECONSTRUCTED | `FUN_0013a756` |
-| `0x0013A79B` | 69 | RECONSTRUCTED | `FUN_0013a79b` |
-| `0x0013A7E0` | 72 | RECONSTRUCTED | `FUN_0013a7e0` |
-| `0x0013A828` | 72 | RECONSTRUCTED | `FUN_0013a828` |
-| `0x0013A870` | 72 | RECONSTRUCTED | `FUN_0013a870` |
-| `0x0013A8B8` | 69 | RECONSTRUCTED | `FUN_0013a8b8` |
-| `0x0013A8FD` | 148 | RECONSTRUCTED | `FUN_0013a8fd` |
-| `0x0013A991` | 155 | RECONSTRUCTED | `FUN_0013a991` |
-| `0x0013AA2C` | 5 | RECONSTRUCTED | `sub_0013AA2C` |
-| `0x0013AA31` | 5 | RECONSTRUCTED | `sub_0013AA31` |
-| `0x0013AA36` | 48 | RECONSTRUCTED | `FUN_0013aa36` |
-| `0x0013AA66` | 142 | RECONSTRUCTED | `FUN_0013aa66` |
-| `0x0013AAF4` | 16 | RECONSTRUCTED | `FUN_0013aaf4` |
-| `0x0013AB04` | 316 | RECONSTRUCTED | `FUN_0013ab04` |
-| `0x0013AC40` | 70 | RECONSTRUCTED | `FUN_0013ac40` |
-| `0x0013AC86` | 148 | RECONSTRUCTED | `FUN_0013ac86` |
-| `0x0013AD1A` | 148 | RECONSTRUCTED | `FUN_0013ad1a` |
-| `0x0013ADAE` | 148 | RECONSTRUCTED | `FUN_0013adae` |
-| `0x0013AE42` | 67 | RECONSTRUCTED | `FUN_0013ae42` |
-| `0x0013AE85` | 155 | RECONSTRUCTED | `FUN_0013ae85` |
-| `0x0013AF20` | 186 | RECONSTRUCTED | `FUN_0013af20` |
-| `0x0013AFDA` | 155 | RECONSTRUCTED | `FUN_0013afda` |
-| `0x0013B075` | 155 | RECONSTRUCTED | `FUN_0013b075` |
-| `0x0013B110` | 325 | RECONSTRUCTED | `FUN_0013b110` |
-| `0x0013B255` | 17 | RECONSTRUCTED | `LouieFile::vf01` |
-| `0x0013B266` | 122 | RECONSTRUCTED | `FUN_0013b266` |
-| `0x0013B2E0` | 68 | RECONSTRUCTED | `FUN_0013b2e0` |
-| `0x0013B324` | 70 | RECONSTRUCTED | `FUN_0013b324` |
-| `0x0013B36A` | 70 | RECONSTRUCTED | `FUN_0013b36a` |
-| `0x0013B3B0` | 70 | RECONSTRUCTED | `FUN_0013b3b0` |
-| `0x0013B3F6` | 112 | RECONSTRUCTED | `FUN_0013b3f6` |
-| `0x0013B466` | 67 | RECONSTRUCTED | `FUN_0013b466` |
-| `0x0013B4A9` | 67 | RECONSTRUCTED | `FUN_0013b4a9` |
-| `0x0013B4EC` | 67 | RECONSTRUCTED | `FUN_0013b4ec` |
-| `0x0013B52F` | 300 | RECONSTRUCTED | `FUN_0013b52f` |
-| `0x0013B65B` | 34 | RECONSTRUCTED | `FUN_0013b65b` |
-| `0x0013B67D` | 8 | RECONSTRUCTED | `FUN_0013b67d` |
-| `0x0013B685` | 112 | RECONSTRUCTED | `FUN_0013b685` |
-| `0x0013B6F5` | 112 | RECONSTRUCTED | `FUN_0013b6f5` |
-| `0x0013B765` | 112 | RECONSTRUCTED | `FUN_0013b765` |
-| `0x0013B7D5` | 62 | RECONSTRUCTED | `FUN_0013b7d5` |
-| `0x0013B813` | 196 | RECONSTRUCTED | `FUN_0013b813` |
-| `0x0013B8D7` | 196 | RECONSTRUCTED | `FUN_0013b8d7` |
-| `0x0013B99B` | 196 | RECONSTRUCTED | `FUN_0013b99b` |
-| `0x0013BA5F` | 34 | RECONSTRUCTED | `FUN_0013ba5f` |
-| `0x0013BA81` | 34 | RECONSTRUCTED | `FUN_0013ba81` |
-| `0x0013BAA3` | 34 | RECONSTRUCTED | `FUN_0013baa3` |
-| `0x0013BAC5` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x0013BB10` | 62 | RECONSTRUCTED | `FUN_0013bb10` |
-| `0x0013BB4E` | 62 | RECONSTRUCTED | `FUN_0013bb4e` |
-| `0x0013BB8C` | 62 | RECONSTRUCTED | `FUN_0013bb8c` |
-| `0x0013BBCA` | 1344 | RECONSTRUCTED | `FUN_0013bbca` |
-| `0x0013C10A` | 69 | RECONSTRUCTED | `FUN_0013c10a` |
-| `0x0013C14F` | 5 | RECONSTRUCTED | `sub_0013C14F` |
-| `0x0013C154` | 20 | RECONSTRUCTED | `FUN_0013c154` |
-| `0x0013C168` | 302 | RECONSTRUCTED | `FUN_0013c168` |
+| `0x00138B20` | 22 | VALIDATED | `LouieMessageList::GetTotalCount` |
+| `0x00138B36` | 5 | VALIDATED | `LouieFontListTree_Destroy` |
+| `0x00138B3B` | 5 | VALIDATED | `LouieTextListTree_Destroy` |
+| `0x00138B45` | 33 | VALIDATED | `LouieHookList::ReleaseAll` |
+| `0x00138B66` | 22 | VALIDATED | `LouieHookList::GetTotalCount` |
+| `0x00138B7C` | 22 | VALIDATED | `LouieFloatVariableList::GetTotalCount` |
+| `0x00138B97` | 119 | VALIDATED | `LouieIntVariable::Serialise` |
+| `0x00138C0E` | 8 | VALIDATED | `LouieFontNode_Destruct` |
+| `0x00138C16` | 53 | VALIDATED | `LouieStringVariable::~LouieStringVariable` |
+| `0x00138C4B` | 15 | VALIDATED | `LouieSymbolNode_Construct` |
+| `0x00138C5A` | 8 | VALIDATED | `LouieSymbolNode_Destruct` |
+| `0x00138C62` | 67 | VALIDATED | `LouieHookList::GetFreeNode` |
+| `0x00138CA5` | 16 | VALIDATED | `LouieIntVariableNode_Construct` |
+| `0x00138CB5` | 53 | VALIDATED | `LouieStringVariable::LouieStringVariable` |
+| `0x00138CEA` | 29 | VALIDATED | `LouieNameList_GetAt` |
+| `0x00138D07` | 144 | VALIDATED | `LouieFile::GetResourceFilePath` |
+| `0x00138D97` | 43 | VALIDATED | `LouieNameList::NewNode` |
+| `0x00138DC2` | 8 | VALIDATED | `SULinkNode<LouieLayerGroup>::~SULinkNode` |
+| `0x00138DCA` | 240 | VALIDATED | `LouieFile::Reset` |
+| `0x00138EBA` | 592 | VALIDATED | `LouieFile::ApplyInputMessages` |
+| `0x0013910A` | 113 | VALIDATED | `Louie_LoadMaterials` |
+| `0x0013917B` | 50 | VALIDATED | `Louie_FindAvailableOverlay` |
+| `0x001391AD` | 26 | VALIDATED | `Louie_GetAvailableOverlay` |
+| `0x001391C7` | 56 | VALIDATED | `LouieFile::FindLayerGroup` |
+| `0x001391FF` | 18 | VALIDATED | `LouieFontListElement::LouieFontListElement` |
+| `0x00139211` | 39 | VALIDATED | `LouieNameList_DeleteAll` |
+| `0x00139238` | 110 | VALIDATED | `LouieActorMaterialMap::Reset` |
+| `0x001392A6` | 78 | VALIDATED | `LouieFontNode_VectorDeletingDtor` |
+| `0x001392F4` | 75 | VALIDATED | `LouieIntVariableNode_VectorDeletingDtor` |
+| `0x0013933F` | 5 | VALIDATED | `LouieStringVariableNode_Destruct` |
+| `0x00139344` | 5 | VALIDATED | `LouieNode_DestructName` |
+| `0x00139349` | 177 | VALIDATED | `LouieSymbolTree::AllocNodes` |
+| `0x001393FA` | 112 | VALIDATED | `LouieHookList::Iterator::Insert` |
+| `0x0013946A` | 15 | VALIDATED | `LouieFontListNode_Construct` |
+| `0x00139479` | 8 | VALIDATED | `LouieResourceNode_Destruct` |
+| `0x00139481` | 15 | VALIDATED | `LouieTextListNode_Construct` |
+| `0x00139490` | 15 | VALIDATED | `LouieMaterialListNode_Construct` |
+| `0x0013949F` | 12 | VALIDATED | `LouieNode_ConstructName` |
+| `0x001394AB` | 78 | VALIDATED | `LouieSymbolNode_VectorDeletingDtor` |
+| `0x001394F9` | 8 | VALIDATED | `LouieTextNode_Destruct_001394F9` |
+| `0x00139501` | 160 | VALIDATED | `LouieMessageList::AllocNodes` |
+| `0x001395A1` | 162 | VALIDATED | `LouieIntVariableList::AllocNodes` |
+| `0x00139643` | 12 | VALIDATED | `LouieStringVariableNode_Construct` |
+| `0x0013964F` | 46 | VALIDATED | `LouieNameList::AddTailRef` |
+| `0x0013967D` | 92 | VALIDATED | `LouieSceneList::NewNode` |
+| `0x001396D9` | 21 | VALIDATED | `LouieFile::GetHookValue` |
+| `0x001396EE` | 21 | VALIDATED | `LouieFile::GetFloatHookValue` |
+| `0x00139703` | 162 | VALIDATED | `Louie_LoadMaterialsForPath` |
+| `0x001397A5` | 55 | VALIDATED | `Louie_RemapFontIcons` |
+| `0x001397DC` | 16 | VALIDATED | `LouieLinkList_Construct` |
+| `0x001397EC` | 143 | VALIDATED | `LouieFile::PrepareGroups` |
+| `0x0013987B` | 113 | VALIDATED | `LouieFile::FindFontId` |
+| `0x001398EC` | 116 | VALIDATED | `LouieFile::Restart` |
+| `0x00139960` | 66 | VALIDATED | `LouieFile::ClearSymbolStates` |
+| `0x001399A2` | 109 | VALIDATED | `LouieFile::StopGroups` |
+| `0x00139A0F` | 139 | VALIDATED | `LouieFile::SendEvent` |
+| `0x00139A9A` | 14 | VALIDATED | `LouieActorMaterialMap::LouieActorMaterialMap` |
+| `0x00139AA8` | 203 | VALIDATED | `LouieActorMaterialMap::Serialise` |
+| `0x00139B73` | 69 | VALIDATED | `LouieFontTree::Clear` |
+| `0x00139BB8` | 52 | VALIDATED | `LouieTree_GetPayloadAt` |
+| `0x00139BEC` | 34 | VALIDATED | `LouieHookList_Append` |
+| `0x00139C0E` | 39 | VALIDATED | `LouieIntVariableList::~SUList` |
+| `0x00139C35` | 33 | VALIDATED | `LouieSymbolTree::AddBlock` |
+| `0x00139C56` | 75 | VALIDATED | `LouieMessageNode_VectorDeletingDtor` |
+| `0x00139CA1` | 75 | VALIDATED | `LouieHookNode_VectorDeletingDtor` |
+| `0x00139CEC` | 75 | VALIDATED | `LouieStringVariableNode_VectorDeletingDtor` |
+| `0x00139D37` | 164 | VALIDATED | `LouieFontListTree::AllocNodes` |
+| `0x00139DDB` | 164 | VALIDATED | `LouieTextListTree::AllocNodes` |
+| `0x00139E7F` | 163 | VALIDATED | `LouieMaterialListTree::AllocNodes` |
+| `0x00139F22` | 160 | VALIDATED | `LouieHookList::AllocNodes` |
+| `0x00139FC2` | 72 | VALIDATED | `LouieIntVariableList::Clear` |
+| `0x0013A00A` | 69 | VALIDATED | `LouieSymbolTree::Clear` |
+| `0x0013A04F` | 75 | VALIDATED | `LouieResourceNode_VectorDeletingDtor` |
+| `0x0013A09A` | 75 | VALIDATED | `LouieMaterialNode_VectorDeletingDtor` |
+| `0x0013A0E5` | 75 | VALIDATED | `LouieTextNode_VectorDeletingDtor` |
+| `0x0013A130` | 162 | VALIDATED | `LouieStringVariableList::AllocNodes` |
+| `0x0013A1D2` | 40 | VALIDATED | `LouieSceneList::AddTail` |
+| `0x0013A1FA` | 48 | VALIDATED | `LouieSceneList::Clear` |
+| `0x0013A22A` | 335 | VALIDATED | `Louie_LoadAvailableOverlays` |
+| `0x0013A379` | 147 | VALIDATED | `LouieFile::ResolveFonts` |
+| `0x0013A40C` | 89 | VALIDATED | `LouieFile::ResolveTextFont` |
+| `0x0013A465` | 41 | VALIDATED | `LouieFile::FindSymbol` |
+| `0x0013A48E` | 39 | VALIDATED | `LouieFile::Tick` |
+| `0x0013A4B5` | 19 | VALIDATED | `LouieFile::Idle` |
+| `0x0013A4C8` | 167 | VALIDATED | `LouieFile::SerialiseScenes` |
+| `0x0013A56F` | 91 | VALIDATED | `LouieFile::OnButton` |
+| `0x0013A5CA` | 39 | VALIDATED | `LouieMessageList::~SUList` |
+| `0x0013A5F1` | 33 | VALIDATED | `LouieFontListTree::AddBlock` |
+| `0x0013A612` | 33 | VALIDATED | `LouieTextListTree::AddBlock` |
+| `0x0013A633` | 33 | VALIDATED | `LouieMaterialListTree::AddBlock` |
+| `0x0013A654` | 39 | VALIDATED | `LouieHookList::~SUList` |
+| `0x0013A67B` | 39 | VALIDATED | `LouieStringVariableList::~SUList` |
+| `0x0013A6A2` | 39 | VALIDATED | `LouieFloatVariableList::~SUList` |
+| `0x0013A6C9` | 72 | VALIDATED | `LouieMessageList::Clear` |
+| `0x0013A711` | 69 | VALIDATED | `LouieFontListTree::Clear` |
+| `0x0013A756` | 69 | VALIDATED | `LouieTextListTree::Clear` |
+| `0x0013A79B` | 69 | VALIDATED | `LouieMaterialListTree::Clear` |
+| `0x0013A7E0` | 72 | VALIDATED | `LouieHookList::Clear` |
+| `0x0013A828` | 72 | VALIDATED | `LouieStringVariableList::Clear` |
+| `0x0013A870` | 72 | VALIDATED | `LouieFloatVariableList::Clear` |
+| `0x0013A8B8` | 69 | VALIDATED | `LouieTextTree::Clear` |
+| `0x0013A8FD` | 148 | VALIDATED | `LouieSymbolTree::Grow` |
+| `0x0013A991` | 155 | VALIDATED | `LouieIntVariableList::AddBlock` |
+| `0x0013AA2C` | 5 | VALIDATED | `LouieFontTree_Destroy` |
+| `0x0013AA31` | 5 | VALIDATED | `LouieSceneList_Destroy` |
+| `0x0013AA36` | 48 | VALIDATED | `LouieFile::HandleInput` |
+| `0x0013AA66` | 142 | VALIDATED | `LouieFile::ResolveTexts` |
+| `0x0013AAF4` | 16 | VALIDATED | `LouieFile::ResolveResources` |
+| `0x0013AB04` | 316 | VALIDATED | `Louie_LoadHooks` |
+| `0x0013AC40` | 70 | VALIDATED | `LouieSymbolTree::GetFreeNode` |
+| `0x0013AC86` | 148 | VALIDATED | `LouieFontListTree::Grow` |
+| `0x0013AD1A` | 148 | VALIDATED | `LouieTextListTree::Grow` |
+| `0x0013ADAE` | 148 | VALIDATED | `LouieMaterialListTree::Grow` |
+| `0x0013AE42` | 67 | VALIDATED | `LouieIntVariableList::GetFreeNode` |
+| `0x0013AE85` | 155 | VALIDATED | `LouieMessageList::AddBlock` |
+| `0x0013AF20` | 186 | VALIDATED | `LouieHookList::AddBlock` |
+| `0x0013AFDA` | 155 | VALIDATED | `LouieStringVariableList::AddBlock` |
+| `0x0013B075` | 155 | VALIDATED | `LouieFloatVariableList::AddBlock` |
+| `0x0013B110` | 325 | VALIDATED | `LouieFile::LouieFile` |
+| `0x0013B255` | 17 | VALIDATED | `LouieFile::Update` |
+| `0x0013B266` | 122 | VALIDATED | `Louie_InitHooks` |
+| `0x0013B2E0` | 68 | VALIDATED | `LouieTextGroup_Destruct` |
+| `0x0013B324` | 70 | VALIDATED | `LouieFontListTree::GetFreeNode` |
+| `0x0013B36A` | 70 | VALIDATED | `LouieTextListTree::GetFreeNode` |
+| `0x0013B3B0` | 70 | VALIDATED | `LouieMaterialListTree::GetFreeNode` |
+| `0x0013B3F6` | 112 | VALIDATED | `LouieIntVariableList::Iterator::Insert` |
+| `0x0013B466` | 67 | VALIDATED | `LouieMessageList::GetFreeNode` |
+| `0x0013B4A9` | 67 | VALIDATED | `LouieStringVariableList::GetFreeNode` |
+| `0x0013B4EC` | 67 | VALIDATED | `LouieFloatVariableList::GetFreeNode` |
+| `0x0013B52F` | 300 | VALIDATED | `LouieFile::SerialiseSymbols` |
+| `0x0013B65B` | 34 | VALIDATED | `LouieIntVariableList_Append` |
+| `0x0013B67D` | 8 | VALIDATED | `LouieTextGroupNode_Destruct_0013B67D` |
+| `0x0013B685` | 112 | VALIDATED | `LouieMessageList::Iterator::Insert` |
+| `0x0013B6F5` | 112 | VALIDATED | `LouieStringVariableList::Iterator::Insert` |
+| `0x0013B765` | 112 | VALIDATED | `LouieFloatVariableList::Iterator::Insert` |
+| `0x0013B7D5` | 62 | VALIDATED | `LouieIntVariableList_InitBlock` |
+| `0x0013B813` | 196 | RECONSTRUCTED | `LouieFile::SerialiseMaterials` |
+| `0x0013B8D7` | 196 | RECONSTRUCTED | `LouieFile::SerialiseTexts` |
+| `0x0013B99B` | 196 | RECONSTRUCTED | `LouieFile::SerialiseFonts` |
+| `0x0013BA5F` | 34 | RECONSTRUCTED | `LouieMessageList_Append` |
+| `0x0013BA81` | 34 | RECONSTRUCTED | `LouieStringVariableList_Append` |
+| `0x0013BAA3` | 34 | RECONSTRUCTED | `LouieFloatVariableList_Append` |
+| `0x0013BAC5` | 75 | RECONSTRUCTED | `LouieTextGroupNode_VectorDeletingDtor` |
+| `0x0013BB10` | 62 | RECONSTRUCTED | `LouieMessageList_InitBlock` |
+| `0x0013BB4E` | 62 | RECONSTRUCTED | `LouieStringVariableList_InitBlock` |
+| `0x0013BB8C` | 62 | RECONSTRUCTED | `LouieFloatVariableList_InitBlock` |
+| `0x0013BBCA` | 1344 | RECONSTRUCTED | `LouieFile::Load` |
+| `0x0013C10A` | 69 | RECONSTRUCTED | `LouieTextGroupTree::Clear` |
+| `0x0013C14F` | 5 | RECONSTRUCTED | `LouieTextGroupTree_Destroy` |
+| `0x0013C154` | 20 | RECONSTRUCTED | `Louie_FreeShared` |
+| `0x0013C168` | 302 | RECONSTRUCTED | `LouieFile::~LouieFile` |
 
-### `src/Louie/LouieManager.cpp` — 69/70 validated
+### `src/Louie/LouieFont.cpp` — 1/42 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0013C2B2` | 8 | RECONSTRUCTED | `LouieFontPage_Destruct` |
+| `0x0013C2BA` | 61 | RECONSTRUCTED | `LouieFontPage::operator=` |
+| `0x0013C2F7` | 30 | RECONSTRUCTED | `LouieFont::GetPageMaterialChecked` |
+| `0x0013C315` | 25 | RECONSTRUCTED | `LouieFont_GetInputIconSlot` |
+| `0x0013C32E` | 96 | RECONSTRUCTED | `MapNewButtonIcon` |
+| `0x0013C38E` | 21 | RECONSTRUCTED | `LouieFont::GetPageMaterial` |
+| `0x0013C3A3` | 14 | RECONSTRUCTED | `LouieFont::ReleaseMaterials` |
+| `0x0013C3B1` | 50 | RECONSTRUCTED | `LouieGlyph::LouieGlyph` |
+| `0x0013C3E3` | 173 | RECONSTRUCTED | `LouieGlyph::Serialise` |
+| `0x0013C490` | 38 | RECONSTRUCTED | `LouieFontPage::LouieFontPage` |
+| `0x0013C4B6` | 150 | RECONSTRUCTED | `LouieFontPage::Serialise` |
+| `0x0013C54C` | 20 | RECONSTRUCTED | `LouieFontPage::IsForThisPlatform` |
+| `0x0013C565` | 107 | RECONSTRUCTED | `LouieGlyphTree::Insert` |
+| `0x0013C5D0` | 23 | RECONSTRUCTED | `LouieTextIter::Begin` |
+| `0x0013C5E7` | 15 | RECONSTRUCTED | `LouieGlyphNode_Construct` |
+| `0x0013C5F6` | 8 | RECONSTRUCTED | `SULinkNode<LouieFontPage>::~SULinkNode` |
+| `0x0013C5FE` | 61 | RECONSTRUCTED | `LouieFont::RemapButtonIcons` |
+| `0x0013C63B` | 127 | RECONSTRUCTED | `LouieFont::BuildMaterialMap` |
+| `0x0013C6BA` | 32 | RECONSTRUCTED | `LouieGlyphTree::FindNode` |
+| `0x0013C6DA` | 69 | RECONSTRUCTED | `LouieTree<LouieGlyph>::Clear` |
+| `0x0013C71F` | 152 | RECONSTRUCTED | `LouieTree<LouieGlyph>::AllocNodes` |
+| `0x0013C7B7` | 89 | RECONSTRUCTED | `SU_LinkList<LouieFontPage>::NewNode` |
+| `0x0013C810` | 33 | RECONSTRUCTED | `LouieTree<LouieGlyph>::AddBlock` |
+| `0x0013C831` | 39 | RECONSTRUCTED | `LouieGlyphTree::Find` |
+| `0x0013C858` | 148 | RECONSTRUCTED | `LouieTree<LouieGlyph>::Grow` |
+| `0x0013C8EC` | 40 | RECONSTRUCTED | `SU_LinkList<LouieFontPage>::AddTail` |
+| `0x0013C914` | 48 | RECONSTRUCTED | `SU_LinkList<LouieFontPage>::Clear` |
+| `0x0013C944` | 84 | RECONSTRUCTED | `LouieFontSource::GetGlyph` |
+| `0x0013C998` | 70 | RECONSTRUCTED | `LouieTree<LouieGlyph>::GetFreeNode` |
+| `0x0013C9DE` | 5 | RECONSTRUCTED | `LouieFontPageList_Destroy` |
+| `0x0013C9E3` | 94 | RECONSTRUCTED | `LouieFont::~LouieFont` |
+| `0x0013CA41` | 105 | RECONSTRUCTED | `LouieFont::LouieFont` |
+| `0x0013CAAA` | 621 | RECONSTRUCTED | `LouieFont::Serialise` |
+| `0x0013CD17` | 15 | RECONSTRUCTED | `LouieFontNode_Construct` |
+| `0x0013CD26` | 177 | RECONSTRUCTED | `LouieTree<LouieFont>::AllocNodes` |
+| `0x0013CDD7` | 33 | RECONSTRUCTED | `LouieTree<LouieFont>::AddBlock` |
+| `0x0013CDF8` | 30 | RECONSTRUCTED | `LouieFontSource::LouieFontSource` |
+| `0x0013CE16` | 148 | RECONSTRUCTED | `LouieTree<LouieFont>::Grow` |
+| `0x0013CEAA` | 70 | RECONSTRUCTED | `LouieTree<LouieFont>::GetFreeNode` |
+| `0x0013CEF0` | 245 | VALIDATED | `LouieFontSource::Serialise` |
+| `0x0013CFE5` | 245 | RECONSTRUCTED | `LouieFontSource::LoadFile` |
+| `0x0013D0DA` | 38 | RECONSTRUCTED | `LouieFontSource::LoadFileString` |
+
+### `src/Louie/LouieHooks.cpp` — 0/54 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0013D100` | 89 | RECONSTRUCTED | `FUN_0013d100` |
+| `0x0013D159` | 196 | RECONSTRUCTED | `FUN_0013d159` |
+| `0x0013D21D` | 31 | RECONSTRUCTED | `FUN_0013d21d` |
+| `0x0013D23C` | 305 | RECONSTRUCTED | `FUN_0013d23c` |
+| `0x0013D36D` | 175 | RECONSTRUCTED | `FUN_0013d36d` |
+| `0x0013D41C` | 20 | RECONSTRUCTED | `FUN_0013d41c` |
+| `0x0013D430` | 166 | RECONSTRUCTED | `FUN_0013d430` |
+| `0x0013D4D6` | 16 | RECONSTRUCTED | `FUN_0013d4d6` |
+| `0x0013D4E6` | 396 | RECONSTRUCTED | `FUN_0013d4e6` |
+| `0x0013D672` | 50 | RECONSTRUCTED | `FUN_0013d672` |
+| `0x0013D6A4` | 328 | RECONSTRUCTED | `FUN_0013d6a4` |
+| `0x0013D7EC` | 93 | RECONSTRUCTED | `FUN_0013d7ec` |
+| `0x0013D849` | 33 | RECONSTRUCTED | `FUN_0013d849` |
+| `0x0013D86A` | 173 | RECONSTRUCTED | `FUN_0013d86a` |
+| `0x0013D917` | 225 | RECONSTRUCTED | `FUN_0013d917` |
+| `0x0013D9F8` | 17 | RECONSTRUCTED | `FUN_0013d9f8` |
+| `0x0013DA09` | 43 | RECONSTRUCTED | `FUN_0013da09` |
+| `0x0013DA34` | 45 | RECONSTRUCTED | `FUN_0013da34` |
+| `0x0013DA61` | 24 | RECONSTRUCTED | `FUN_0013da61` |
+| `0x0013DA79` | 49 | RECONSTRUCTED | `FUN_0013da79` |
+| `0x0013DAAA` | 16 | RECONSTRUCTED | `FUN_0013daaa` |
+| `0x0013DABA` | 25 | RECONSTRUCTED | `FUN_0013daba` |
+| `0x0013DAD3` | 17 | RECONSTRUCTED | `FUN_0013dad3` |
+| `0x0013DAE4` | 25 | RECONSTRUCTED | `FUN_0013dae4` |
+| `0x0013DAFD` | 25 | RECONSTRUCTED | `FUN_0013dafd` |
+| `0x0013DB16` | 119 | RECONSTRUCTED | `FUN_0013db16` |
+| `0x0013DB8D` | 99 | RECONSTRUCTED | `FUN_0013db8d` |
+| `0x0013DBF0` | 191 | RECONSTRUCTED | `FUN_0013dbf0` |
+| `0x0013DCAF` | 149 | RECONSTRUCTED | `FUN_0013dcaf` |
+| `0x0013DD44` | 39 | RECONSTRUCTED | `FUN_0013dd44` |
+| `0x0013DD6B` | 43 | RECONSTRUCTED | `FUN_0013dd6b` |
+| `0x0013DD96` | 52 | RECONSTRUCTED | `FUN_0013dd96` |
+| `0x0013DDCA` | 66 | RECONSTRUCTED | `FUN_0013ddca` |
+| `0x0013DE0C` | 56 | RECONSTRUCTED | `FUN_0013de0c` |
+| `0x0013DE44` | 52 | RECONSTRUCTED | `FUN_0013de44` |
+| `0x0013DE78` | 52 | RECONSTRUCTED | `FUN_0013de78` |
+| `0x0013DEAC` | 25 | RECONSTRUCTED | `FUN_0013deac` |
+| `0x0013DEC5` | 23 | RECONSTRUCTED | `FUN_0013dec5` |
+| `0x0013DEDC` | 46 | RECONSTRUCTED | `FUN_0013dedc` |
+| `0x0013DF0A` | 20 | RECONSTRUCTED | `FUN_0013df0a` |
+| `0x0013DF1E` | 61 | RECONSTRUCTED | `FUN_0013df1e` |
+| `0x0013DF5B` | 85 | RECONSTRUCTED | `FUN_0013df5b` |
+| `0x0013DFB0` | 53 | RECONSTRUCTED | `FUN_0013dfb0` |
+| `0x0013DFE5` | 28 | RECONSTRUCTED | `FUN_0013dfe5` |
+| `0x0013E001` | 52 | RECONSTRUCTED | `FUN_0013e001` |
+| `0x0013E035` | 140 | RECONSTRUCTED | `FUN_0013e035` |
+| `0x0013E0C1` | 291 | RECONSTRUCTED | `FUN_0013e0c1` |
+| `0x0013E228` | 25 | RECONSTRUCTED | `FUN_0013e228` |
+| `0x0013E241` | 690 | RECONSTRUCTED | `FUN_0013e241` |
+| `0x0013E4F3` | 35 | RECONSTRUCTED | `FUN_0013e4f3` |
+| `0x0013E516` | 92 | RECONSTRUCTED | `FUN_0013e516` |
+| `0x0013E572` | 59 | RECONSTRUCTED | `FUN_0013e572` |
+| `0x0013E5AD` | 651 | RECONSTRUCTED | `FUN_0013e5ad` |
+| `0x0013E87C` | 69 | RECONSTRUCTED | `FUN_0013e87c` |
+
+### `src/Louie/LouieManager.cpp` — 70/70 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -729,7 +862,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x001458C0` | 106 | VALIDATED | `LouieManager::Render` |
 | `0x0014592A` | 96 | VALIDATED | `LouieManager::LoadFileByName` |
 | `0x0014598A` | 73 | VALIDATED | `LouieManager::PushModal` |
-| `0x001459D3` | 90 | PARTIAL | `LouieManager::ReleaseFocus` |
+| `0x001459D3` | 90 | VALIDATED | `LouieManager::ReleaseFocus` |
 | `0x00145A2D` | 136 | VALIDATED | `LouieManager::StartFile` |
 | `0x00145AB5` | 90 | VALIDATED | `LouieManager::StopFile` |
 | `0x00145B0F` | 109 | VALIDATED | `LouieManager::UpdatePending` |
@@ -844,6 +977,50 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00148523` | 102 | VALIDATED | `LouieViewport::~LouieViewport` |
 | `0x00148589` | 173 | VALIDATED | `LouieViewport::AddObject` |
 
+### `src/Matrix/Scripts/MainScript.cpp` — 39/39 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0002359A` | 281 | VALIDATED | `Ms_CreateWeaponInfo` |
+| `0x000236B3` | 218 | VALIDATED | `Ms_DropPickup` |
+| `0x0002378D` | 515 | VALIDATED | `MsPowerUp60::Script_0002378D` |
+| `0x00023990` | 454 | VALIDATED | `MsPowerUpTimed::Script_00023990` |
+| `0x00023B56` | 374 | VALIDATED | `MsPowerUpTimed::Script_00023B56` |
+| `0x00023CCC` | 88 | VALIDATED | `MsLocalVar::Script_00023CCC` |
+| `0x00023D24` | 64 | VALIDATED | `Ms_Create_00023D24` |
+| `0x00023D64` | 64 | VALIDATED | `Ms_Create_00023D64` |
+| `0x00023DA4` | 64 | VALIDATED | `Ms_Create_00023DA4` |
+| `0x00023DE4` | 64 | VALIDATED | `Ms_Create_00023DE4` |
+| `0x00023E24` | 17 | VALIDATED | `Ms_Acosf_00023E24` |
+| `0x00023E35` | 17 | VALIDATED | `Fabsf_00023E35` |
+| `0x00023E46` | 103 | VALIDATED | `Vec3::Normalize_00023E46` |
+| `0x00023EAD` | 32 | VALIDATED | `Plane_Distance_00023EAD` |
+| `0x00023ECD` | 1 | VALIDATED | `DebugDrawSweep` |
+| `0x00023ECE` | 32 | VALIDATED | `Ms_TestBit_00023ECE` |
+| `0x00023EEE` | 36 | VALIDATED | `CLiftNearEdgeTweaker::CLiftNearEdgeTweaker` |
+| `0x00023F12` | 11 | VALIDATED | `CLiftNearEdgeTweaker::~CLiftNearEdgeTweaker` |
+| `0x00023F1D` | 61 | VALIDATED | `Acos_00023F1D` |
+| `0x00023F76` | 977 | VALIDATED | `LiftNearEdge_Apply_00023F76` |
+| `0x00024347` | 405 | VALIDATED | `Script_CameraTweak_00024347` |
+| `0x000244DC` | 27 | VALIDATED | `CLiftNearEdgeTweaker::Apply` |
+| `0x000244F7` | 34 | VALIDATED | `Player_MergeFlags98_000244F7` |
+| `0x00024519` | 34 | VALIDATED | `Player_MergeFlagsAC_00024519` |
+| `0x0002453B` | 34 | VALIDATED | `Player_MergeFlagsC0_0002453B` |
+| `0x0002455D` | 34 | VALIDATED | `Player_AssignFlags98_0002455D` |
+| `0x0002457F` | 34 | VALIDATED | `Player_AssignFlagsAC_0002457F` |
+| `0x000245A1` | 34 | VALIDATED | `Player_AssignFlagsC0_000245A1` |
+| `0x000245C3` | 4421 | VALIDATED | `Script_GetActorScript` |
+| `0x00025708` | 1235 | VALIDATED | `Script_UpdateLockMode` |
+| `0x00025BDB` | 3815 | VALIDATED | `Script_InitLevel` |
+| `0x00026AC2` | 1214 | VALIDATED | `Script_RestorePlayer` |
+| `0x00026F80` | 1021 | VALIDATED | `MsLocalVar::Script_00026F80` |
+| `0x0002737D` | 64 | VALIDATED | `Ms_Create_0002737D` |
+| `0x000273BD` | 176 | VALIDATED | `LsActor::Fn_000273BD` |
+| `0x0002746D` | 187 | VALIDATED | `Script_HurtActor_0002746D` |
+| `0x00027528` | 27 | VALIDATED | `Atan2_00027528` |
+| `0x00027543` | 17 | VALIDATED | `Cosf_00027543` |
+| `0x00027554` | 17 | VALIDATED | `Sinf_00027554` |
+
 ### `src/Matrix/Scripts/ScriptObjects.cpp` — 60/60 validated
 
 | Address | Size | Status | Name |
@@ -938,7 +1115,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00039EBB` | 1214 | VALIDATED | `CRimCamera::Update` |
 | `0x0003A379` | 104 | VALIDATED | `CTrackTriggerCamera::SetActor` |
 
-### `src/Matrix/Scripts/WeaponScript.cpp` — 149/149 validated
+### `src/Matrix/Scripts/WeaponScript.cpp` — 151/151 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -980,6 +1157,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00030407` | 64 | VALIDATED | `WS_Script_Idle` |
 | `0x00030447` | 64 | VALIDATED | `WS_Script_PickupFlash` |
 | `0x00030487` | 663 | VALIDATED | `WS_BulletImpact` |
+| `0x0003071E` | 3375 | VALIDATED | `WS_BulletFlight` |
 | `0x0003144D` | 572 | VALIDATED | `WS_ShotEffects` |
 | `0x00031689` | 209 | VALIDATED | `WS_WeaponSoundPos` |
 | `0x0003175A` | 2995 | VALIDATED | `WS_GunScript` |
@@ -1037,6 +1215,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00036C36` | 353 | VALIDATED | `WsLocalVars::RunGun_00036C36` |
 | `0x00036D97` | 351 | VALIDATED | `WsLocalVars::RunGun_00036D97` |
 | `0x00036EF6` | 1118 | VALIDATED | `WsLocalVars::RunTurret_00036EF6` |
+| `0x00037354` | 2594 | VALIDATED | `WsLocalVars::RunMountedGun_00037354` |
 | `0x00037D76` | 64 | VALIDATED | `WS_Script_00037D76` |
 | `0x00037DB6` | 64 | VALIDATED | `WS_Script_00037DB6` |
 | `0x00037DF6` | 64 | VALIDATED | `WS_Script_00037DF6` |
@@ -1092,7 +1271,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 8/9 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 24/24 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1104,71 +1283,176 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x0008A297` | 825 | VALIDATED | `AI_AlertEnemies` |
 | `0x0008A5D0` | 629 | VALIDATED | `AI_SideScore` |
 | `0x0008A845` | 674 | VALIDATED | `AI_LockWeapons` |
-| `0x0008AAE7` | 4052 | PARTIAL | `AI_FindLockTarget` |
+| `0x0008AAE7` | 4052 | VALIDATED | `AI_FindLockTarget` |
+| `0x0008BABB` | 2181 | VALIDATED | `AI_UpdateAim` |
+| `0x0008C340` | 2155 | VALIDATED | `AI_Explosion` |
+| `0x0008CBAB` | 1734 | VALIDATED | `AI_ActorImpulse` |
+| `0x0008D271` | 168 | VALIDATED | `SX2AIHeader::EnterMelee` |
+| `0x0008D319` | 172 | VALIDATED | `SX2AIHeader::TryMelee` |
+| `0x0008D3C5` | 297 | VALIDATED | `SX2AIHeader::UpdateMelee` |
+| `0x0008D4EE` | 305 | VALIDATED | `SX2AIHeader::Forget` |
+| `0x0008D61F` | 294 | VALIDATED | `SX2AIHeader::OnAttacked` |
+| `0x0008D745` | 144 | VALIDATED | `SX2AIHeader::OnSeenAttack` |
+| `0x0008D7D5` | 193 | VALIDATED | `SX2AIHeader::SetLookPoint` |
+| `0x0008D896` | 630 | VALIDATED | `SX2AIHeader::UpdateLook` |
+| `0x0008DB0C` | 285 | VALIDATED | `SX2AIHeader::CanEngage` |
+| `0x0008DC29` | 197 | VALIDATED | `SX2AIHeader::SetPathNode` |
+| `0x0008DCEE` | 385 | VALIDATED | `SX2AIHeader::ShiftCorridorSlot` |
+| `0x0008DE6F` | 740 | VALIDATED | `SX2AIHeader::FindCoverPoint` |
 
-### `src/Matrix/Shared/AI/SX3NavLoad.cpp` — 2/2 validated
+### `src/Matrix/Shared/AI/SX3NavLoad.cpp` — 5/5 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x0009F523` | 275 | VALIDATED | `NavLoad_LinkTrigger` |
 | `0x0009F636` | 209 | VALIDATED | `NavLoad_LinkSpecialTriggers` |
+| `0x0009F707` | 1028 | VALIDATED | `NavLoad_LoadMesh` |
+| `0x0009FB0B` | 214 | VALIDATED | `NavLoad_LoadMeshes` |
+| `0x0009FBE1` | 267 | VALIDATED | `NavLoad_LoadNavTables` |
 
-### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 0/52 validated
+### `src/Matrix/Shared/AI/SX3NavMesh.cpp` — 73/82 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x00148636` | 45 | RECONSTRUCTED | `FUN_00148636` |
-| `0x00148663` | 67 | RECONSTRUCTED | `FUN_00148663` |
-| `0x001486A6` | 37 | RECONSTRUCTED | `FUN_001486a6` |
-| `0x001486CB` | 97 | RECONSTRUCTED | `FUN_001486cb` |
-| `0x0014872C` | 39 | RECONSTRUCTED | `FUN_0014872c` |
-| `0x00148753` | 7 | RECONSTRUCTED | `FUN_00148753` |
-| `0x0014875A` | 67 | RECONSTRUCTED | `FUN_0014875a` |
-| `0x0014879D` | 22 | RECONSTRUCTED | `FUN_0014879d` |
-| `0x001487B3` | 22 | RECONSTRUCTED | `FUN_001487b3` |
-| `0x001487C9` | 22 | RECONSTRUCTED | `FUN_001487c9` |
-| `0x001487DF` | 12 | RECONSTRUCTED | `FUN_001487df` |
-| `0x001487EB` | 96 | RECONSTRUCTED | `FUN_001487eb` |
-| `0x0014884B` | 94 | RECONSTRUCTED | `FUN_0014884b` |
-| `0x001488C6` | 125 | RECONSTRUCTED | `FUN_001488c6` |
-| `0x00148943` | 42 | RECONSTRUCTED | `FUN_00148943` |
-| `0x0014896D` | 72 | RECONSTRUCTED | `FUN_0014896d` |
-| `0x001489B5` | 112 | RECONSTRUCTED | `FUN_001489b5` |
-| `0x00148A25` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
-| `0x00148A70` | 161 | RECONSTRUCTED | `FUN_00148a70` |
-| `0x00148B11` | 26 | RECONSTRUCTED | `FUN_00148b11` |
-| `0x00148B2B` | 39 | RECONSTRUCTED | `FUN_00148b2b` |
-| `0x00148B52` | 19 | RECONSTRUCTED | `FUN_00148b52` |
-| `0x00148B65` | 186 | RECONSTRUCTED | `FUN_00148b65` |
-| `0x00148C1F` | 320 | RECONSTRUCTED | `FUN_00148c1f` |
-| `0x00148D5F` | 72 | RECONSTRUCTED | `FUN_00148d5f` |
-| `0x00148DA7` | 47 | RECONSTRUCTED | `FUN_00148da7` |
-| `0x00148DD6` | 168 | RECONSTRUCTED | `FUN_00148dd6` |
-| `0x00148E7E` | 78 | RECONSTRUCTED | `FUN_00148e7e` |
-| `0x00148ECC` | 72 | RECONSTRUCTED | `FUN_00148ecc` |
-| `0x00148F14` | 33 | RECONSTRUCTED | `FUN_00148f14` |
-| `0x00148F35` | 67 | RECONSTRUCTED | `FUN_00148f35` |
-| `0x00148F78` | 102 | RECONSTRUCTED | `FUN_00148f78` |
-| `0x00148FDE` | 132 | RECONSTRUCTED | `FUN_00148fde` |
-| `0x00149062` | 118 | RECONSTRUCTED | `FUN_00149062` |
-| `0x001490D8` | 170 | RECONSTRUCTED | `FUN_001490d8` |
-| `0x00149182` | 126 | RECONSTRUCTED | `FUN_00149182` |
-| `0x00149200` | 112 | RECONSTRUCTED | `FUN_00149200` |
-| `0x00149270` | 186 | RECONSTRUCTED | `FUN_00149270` |
-| `0x0014932A` | 300 | RECONSTRUCTED | `FUN_0014932a` |
-| `0x00149456` | 74 | RECONSTRUCTED | `FUN_00149456` |
-| `0x001494A0` | 162 | RECONSTRUCTED | `FUN_001494a0` |
-| `0x00149542` | 115 | RECONSTRUCTED | `FUN_00149542` |
-| `0x001495B5` | 109 | RECONSTRUCTED | `FUN_001495b5` |
-| `0x00149622` | 236 | RECONSTRUCTED | `FUN_00149622` |
-| `0x0014970E` | 57 | RECONSTRUCTED | `FUN_0014970e` |
-| `0x00149747` | 11 | RECONSTRUCTED | `FUN_00149747` |
-| `0x00149752` | 338 | RECONSTRUCTED | `FUN_00149752` |
-| `0x001498C0` | 666 | RECONSTRUCTED | `FUN_001498c0` |
-| `0x00149B5A` | 377 | RECONSTRUCTED | `FUN_00149b5a` |
-| `0x00149CD3` | 806 | RECONSTRUCTED | `FUN_00149cd3` |
-| `0x00149FF9` | 185 | RECONSTRUCTED | `FUN_00149ff9` |
-| `0x0014A0B2` | 134 | RECONSTRUCTED | `FUN_0014a0b2` |
+| `0x0009FCEC` | 36 | VALIDATED | `NavPoly::GetVertex` |
+| `0x0009FD10` | 62 | VALIDATED | `NavPoly::InRadius` |
+| `0x0009FD4E` | 27 | VALIDATED | `NavPoly::GetNeighbor` |
+| `0x0009FD69` | 61 | VALIDATED | `NavPoly::EdgeOf` |
+| `0x0009FDA6` | 77 | VALIDATED | `NavNibbleGrid::Set` |
+| `0x0009FDF3` | 49 | VALIDATED | `NavMesh_HasVariation` |
+| `0x0009FE24` | 73 | VALIDATED | `NavMesh_AddVariation` |
+| `0x0009FE6D` | 36 | VALIDATED | `NavRoute::Reset` |
+| `0x0009FE91` | 70 | VALIDATED | `NavRoute::Init` |
+| `0x0009FED7` | 9 | VALIDATED | `NavRoute::ClearState` |
+| `0x0009FEE0` | 428 | VALIDATED | `SX3NavMeshManager::SX3NavMeshManager` |
+| `0x000A008C` | 108 | VALIDATED | `SX3NavMeshManager::Add` |
+| `0x000A00F8` | 178 | VALIDATED | `Nav_Side` |
+| `0x000A01AA` | 58 | VALIDATED | `NavPoly::SetRadiusOuter` |
+| `0x000A01E4` | 140 | VALIDATED | `NavPoly::ComputeRadius` |
+| `0x000A0270` | 124 | VALIDATED | `NavPoly::ComputeCenter` |
+| `0x000A02EC` | 196 | VALIDATED | `NavPoly::GetNormal` |
+| `0x000A03B0` | 390 | VALIDATED | `NavPoly::Contains` |
+| `0x000A0536` | 85 | VALIDATED | `SX3NavMesh::SX3NavMesh` |
+| `0x000A058B` | 49 | VALIDATED | `SX3NavMesh::AddTable` |
+| `0x000A05BC` | 84 | VALIDATED | `SX3NavMesh::GetDefaultTable` |
+| `0x000A0610` | 217 | VALIDATED | `SX3NavMesh::GetTable` |
+| `0x000A06E9` | 50 | VALIDATED | `SX3NavMesh::IsPolyOpen` |
+| `0x000A071B` | 65 | VALIDATED | `SX3NavMesh::IsPolyOpenFor` |
+| `0x000A075C` | 98 | VALIDATED | `SX3NavMesh::Block` |
+| `0x000A07BE` | 65 | VALIDATED | `SX3NavMesh::Unblock` |
+| `0x000A07FF` | 216 | VALIDATED | `SX3NavMesh::ProjectOntoPoly` |
+| `0x000A08D7` | 74 | VALIDATED | `SX3NavMesh::ClampToPoly` |
+| `0x000A0921` | 340 | VALIDATED | `SX3NavMesh::FindPoly` |
+| `0x000A0A75` | 462 | VALIDATED | `SX3NavMesh::FindNearestEdgePoly` |
+| `0x000A0C43` | 55 | VALIDATED | `SX3NavMesh::Connect` |
+| `0x000A0C7A` | 74 | VALIDATED | `SX3NavMesh::MarkDownFacing` |
+| `0x000A0CC4` | 128 | VALIDATED | `SX3NavMesh::DescribePoly` |
+| `0x000A0D44` | 47 | VALIDATED | `SX3NavMesh::PrintPoly` |
+| `0x000A0D73` | 82 | VALIDATED | `SX3NavMesh::WarnPoly` |
+| `0x000A0DC5` | 902 | VALIDATED | `SX3NavMesh::AutoPull` |
+| `0x000A114B` | 622 | VALIDATED | `SX3NavMesh::DrawFlipped` |
+| `0x000A13B9` | 448 | VALIDATED | `SX3NavMesh::DrawVariations` |
+| `0x000A1579` | 409 | VALIDATED | `SX3NavMesh::DrawLinks` |
+| `0x000A1712` | 311 | VALIDATED | `SX3NavMesh::DrawEdges` |
+| `0x000A1849` | 249 | VALIDATED | `SX3NavMesh::DrawOpenEdges` |
+| `0x000A1942` | 1177 | VALIDATED | `SX3NavMesh::FurthestVisible` |
+| `0x000A1DDB` | 665 | VALIDATED | `SX3NavMesh::Walk` |
+| `0x000A2074` | 165 | VALIDATED | `NavPathFormer::CanStep` |
+| `0x000A2119` | 38 | VALIDATED | `NavPathFormer::DistSq` |
+| `0x000A213F` | 93 | VALIDATED | `NavPathFormer::Dist` |
+| `0x000A219C` | 26 | VALIDATED | `NavPathFormer::Cost` |
+| `0x000A21B6` | 45 | VALIDATED | `NavPathFormer::ClearMarks` |
+| `0x000A21E3` | 113 | VALIDATED | `NavPathFormer::StepCost` |
+| `0x000A2254` | 65 | VALIDATED | `NavPathFormer::BestOpen` |
+| `0x000A2295` | 32 | VALIDATED | `NavPathFormer::NextInB` |
+| `0x000A22B5` | 32 | VALIDATED | `NavPathFormer::NextInC` |
+| `0x000A22D5` | 137 | VALIDATED | `NavPathFormer::BuildEdges` |
+| `0x000A235E` | 31 | VALIDATED | `NavPathFormer::FirstNotInC` |
+| `0x000A237D` | 61 | VALIDATED | `NavPathFormer::SwapAB` |
+| `0x000A23BA` | 60 | VALIDATED | `SX3NavMeshManager::BlockMesh` |
+| `0x000A23F6` | 60 | VALIDATED | `SX3NavMeshManager::UnblockMesh` |
+| `0x000A2432` | 430 | VALIDATED | `SX3NavMeshManager::DrawPortals` |
+| `0x000A25E0` | 477 | VALIDATED | `SX3NavMeshManager::DrawLinks` |
+| `0x000A27BD` | 49 | VALIDATED | `SX3NavMeshManager::AddLink` |
+| `0x000A27EE` | 71 | VALIDATED | `SX3NavMeshManager::LinkPortals` |
+| `0x000A2835` | 37 | VALIDATED | `SX3NavMeshManager::PortalIndex` |
+| `0x000A285A` | 183 | VALIDATED | `SX3NavMeshManager::NearestPortal` |
+| `0x000A2911` | 52 | VALIDATED | `SX3NavMeshManager::HasPortal` |
+| `0x000A2945` | 45 | VALIDATED | `NavNibbleGrid::NavNibbleGrid` |
+| `0x000A2972` | 14 | VALIDATED | `NavNibbleGrid::~NavNibbleGrid` |
+| `0x000A2980` | 29 | VALIDATED | `NavTrigger_Other` |
+| `0x000A299D` | 36 | VALIDATED | `Nav_EdgeBetween` |
+| `0x000A29C1` | 1270 | VALIDATED | `SX3NavMeshManager::FindMesh` |
+| `0x000A2EB7` | 53 | VALIDATED | `SX3NavMeshManager::FindMeshAnyZone` |
+| `0x000A2EEC` | 125 | VALIDATED | `SX3NavMesh::FormPoly` |
+| `0x000A2F69` | 341 | VALIDATED | `SX3NavMesh::ConnectPolys` |
+| `0x000A30BE` | 240 | VALIDATED | `SX3NavMesh::CheckObtuse` |
+| `0x000A31AE` | 126 | RECONSTRUCTED | `FUN_000a31ae` |
+| `0x000A322C` | 888 | RECONSTRUCTED | `FUN_000a322c` |
+| `0x000A35A4` | 428 | RECONSTRUCTED | `FUN_000a35a4` |
+| `0x000A3750` | 73 | RECONSTRUCTED | `FUN_000a3750` |
+| `0x000A3799` | 160 | RECONSTRUCTED | `FUN_000a3799` |
+| `0x000A39A7` | 42 | RECONSTRUCTED | `FUN_000a39a7` |
+| `0x000A48D0` | 38 | RECONSTRUCTED | `FUN_000a48d0` |
+| `0x000A48F6` | 227 | RECONSTRUCTED | `FUN_000a48f6` |
+| `0x000A49D9` | 343 | RECONSTRUCTED | `FUN_000a49d9` |
+
+### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 52/52 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00148636` | 45 | VALIDATED | `CDialogTracker::CDialogTracker` |
+| `0x00148663` | 67 | VALIDATED | `CDialogTracker::operator=` |
+| `0x001486A6` | 37 | VALIDATED | `CDialogMan::registerCallback` |
+| `0x001486CB` | 97 | VALIDATED | `CDialogMan::resetDefaultRepeatTimeoutGlobal` |
+| `0x0014872C` | 39 | VALIDATED | `SUList<DialogLine>::~SUList` |
+| `0x00148753` | 7 | VALIDATED | `DialogTrackerNode_Destruct` |
+| `0x0014875A` | 67 | VALIDATED | `SUList<CDialogTracker>::GetFreeNode` |
+| `0x0014879D` | 22 | VALIDATED | `SUList<CDialogTracker>::GetTotalCapacity` |
+| `0x001487B3` | 22 | VALIDATED | `SUList<CDialogTracker>::GetTotalCount` |
+| `0x001487C9` | 22 | VALIDATED | `SUList<DialogLine>::GetTotalCount` |
+| `0x001487DF` | 12 | VALIDATED | `DialogTrackerNode_Construct` |
+| `0x001487EB` | 96 | VALIDATED | `SUList<CDialogTracker>::RemoveNode` |
+| `0x0014884B` | 94 | VALIDATED | `SUList<DialogLine>::AllocNodes` |
+| `0x001488C6` | 125 | VALIDATED | `CDialogMan::resetDefaultRepeatTimeout` |
+| `0x00148943` | 42 | VALIDATED | `SUList<CDialogTracker>::IsFull` |
+| `0x0014896D` | 72 | VALIDATED | `SUList<DialogLine>::Clear` |
+| `0x001489B5` | 112 | VALIDATED | `SUList<CDialogTracker>::Iterator::Insert` |
+| `0x00148A25` | 75 | VALIDATED | `DialogTrackerNode_VectorDelete` |
+| `0x00148A70` | 161 | VALIDATED | `SUList<CDialogTracker>::AllocNodes` |
+| `0x00148B11` | 26 | VALIDATED | `CDialogMan::IsVoiceLoaded` |
+| `0x00148B2B` | 39 | VALIDATED | `SUList<CDialogTracker>::~SUList` |
+| `0x00148B52` | 19 | VALIDATED | `DialogLineList_Construct` |
+| `0x00148B65` | 186 | VALIDATED | `SUList<DialogLine>::AddBlock` |
+| `0x00148C1F` | 320 | VALIDATED | `CDialogMan::Update` |
+| `0x00148D5F` | 72 | VALIDATED | `CDialogMan::IsCustomLoaded` |
+| `0x00148DA7` | 47 | VALIDATED | `CDialogMan::PauseShout` |
+| `0x00148DD6` | 168 | VALIDATED | `CDialogMan::StopShout` |
+| `0x00148E7E` | 78 | VALIDATED | `CDialogMan::UpdateShout` |
+| `0x00148ECC` | 72 | VALIDATED | `SUList<CDialogTracker>::Clear` |
+| `0x00148F14` | 33 | VALIDATED | `SUList<CDialogTracker>::RemoveAt` |
+| `0x00148F35` | 67 | VALIDATED | `SUList<DialogLine>::GetFreeNode` |
+| `0x00148F78` | 102 | VALIDATED | `CDialogMan::stifleDefault` |
+| `0x00148FDE` | 132 | VALIDATED | `CDialogMan::stifleCustom` |
+| `0x00149062` | 118 | VALIDATED | `CDialogMan::stifleCustomActorless` |
+| `0x001490D8` | 170 | VALIDATED | `CDialogMan::getIsShoutingCustom` |
+| `0x00149182` | 126 | VALIDATED | `CDialogMan::getIsShoutingCustomActorless` |
+| `0x00149200` | 112 | VALIDATED | `SUList<DialogLine>::Iterator::Insert` |
+| `0x00149270` | 186 | VALIDATED | `SUList<CDialogTracker>::AddBlock` |
+| `0x0014932A` | 300 | VALIDATED | `CDialogMan::loadLinesFromBuffer` |
+| `0x00149456` | 74 | VALIDATED | `CDialogMan::unloadLines` |
+| `0x001494A0` | 162 | VALIDATED | `CDialogMan::CDialogMan` |
+| `0x00149542` | 115 | VALIDATED | `CDialogMan::Create` |
+| `0x001495B5` | 109 | VALIDATED | `CDialogMan::shutdown` |
+| `0x00149622` | 236 | VALIDATED | `CDialogMan::loadLines` |
+| `0x0014970E` | 57 | VALIDATED | `CDialogMan::~CDialogMan` |
+| `0x00149747` | 11 | VALIDATED | `CDialogMan::GetInstance` |
+| `0x00149752` | 338 | VALIDATED | `CDialogMan::setup` |
+| `0x001498C0` | 666 | VALIDATED | `CDialogMan::SoundCallback` |
+| `0x00149B5A` | 377 | VALIDATED | `CDialogMan::shout` |
+| `0x00149CD3` | 806 | VALIDATED | `CDialogMan::shoutDefault` |
+| `0x00149FF9` | 185 | VALIDATED | `CDialogMan::shoutCustom` |
+| `0x0014A0B2` | 134 | VALIDATED | `CDialogMan::shoutCustomActorless` |
 
 ### `src/Matrix/Shared/General/MoviePlayer.cpp` — 26/26 validated
 
@@ -1745,6 +2029,67 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x001029EC` | 407 | VALIDATED | `SX2LevitateLaunchController::CreateRegion` |
 | `0x00102B83` | 505 | VALIDATED | `SX2LevitateLaunchController::CreateShellBody` |
 | `0x00102D7C` | 169 | VALIDATED | `SX2LevitateLaunchController::SX2LevitateLaunchController` |
+
+### `src/Matrix/Shared/havok/SX2Physics.cpp` — 50/56 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00102E25` | 28 | VALIDATED | `hkRigidBodyPhysicsView::IsNotSimulated` |
+| `0x00102E41` | 44 | VALIDATED | `hkRigidBodyPhysicsView::SetPosition` |
+| `0x00102E6D` | 27 | VALIDATED | `SX2BodyPair::IsEqual` |
+| `0x00102E88` | 28 | VALIDATED | `SX2KeyFrameObjHeaderBody::SX2KeyFrameObjHeaderBody` |
+| `0x00102EA4` | 20 | VALIDATED | `HavokClass22Size50_OperatorDelete` |
+| `0x00102EF2` | 26 | VALIDATED | `hkConstraint_OperatorDelete` |
+| `0x00102F0C` | 578 | VALIDATED | `hkRagdollConstraintCinfo::setInWorldSpace` |
+| `0x0010314E` | 26 | VALIDATED | `hkRagdollConstraintCinfo::setPlaneMaxAngularLimit` |
+| `0x00103168` | 26 | VALIDATED | `hkRagdollConstraintCinfo::setPlaneMinAngularLimit` |
+| `0x00103182` | 26 | VALIDATED | `hkRagdollConstraintCinfo::setConeAngularLimit` |
+| `0x0010319C` | 231 | VALIDATED | `hkWorldCinfo::setupSolverInfo` |
+| `0x001032DB` | 19 | VALIDATED | `SX2Physics_Destroy` |
+| `0x001032EE` | 33 | VALIDATED | `SXCollisionWorld::Sweep` |
+| `0x0010330F` | 55 | VALIDATED | `SX2PhysicsRecord_GetKind` |
+| `0x00103346` | 462 | VALIDATED | `SX2Physics::ReleaseConstraintEnd` |
+| `0x00103514` | 456 | VALIDATED | `SX2Physics::AttachConstraintEnd` |
+| `0x001036DC` | 182 | VALIDATED | `SX2Physics::SetObjectFrozen` |
+| `0x00103792` | 41 | VALIDATED | `SX2Physics::RemovePhantom` |
+| `0x001037BB` | 17 | VALIDATED | `SX2EntityActivationListener::entityDeactivatedCallback` |
+| `0x001037D1` | 104 | VALIDATED | `SX2ShapeTree::Insert` |
+| `0x00103839` | 43 | VALIDATED | `SU_LinkList<...>::NewNode_00103839` |
+| `0x00103864` | 17 | VALIDATED | `operator?8` |
+| `0x00103875` | 210 | VALIDATED | `hkVector4Rotate::setRotatedDir` |
+| `0x00103947` | 219 | VALIDATED | `hkVector4Rotate::setRotatedInverseDir` |
+| `0x00103A4A` | 5 | VALIDATED | `SX2KeyFrameObjHeaderBody::~SX2KeyFrameObjHeaderBody` |
+| `0x00103A4F` | 598 | VALIDATED | `hkLimitedHingeConstraintCinfo::setInWorldSpace` |
+| `0x00103CA5` | 42 | VALIDATED | `hkConvexWelderShape::hkConvexWelderShape` |
+| `0x00103CF7` | 71 | VALIDATED | `hkConvexWelderShape::~hkConvexWelderShape` |
+| `0x00103D3E` | 64 | VALIDATED | `SX2Physics_RemoveAntiGravityRegions` |
+| `0x00103D7E` | 185 | VALIDATED | `SX2Physics::ApplyImpulse` |
+| `0x00103E37` | 571 | VALIDATED | `SX2Physics::AddBody` |
+| `0x00104072` | 75 | VALIDATED | `SX2Physics::FlushRemovedBodies` |
+| `0x001040BD` | 49 | VALIDATED | `SX2Physics::FlushRemovedConstraints` |
+| `0x001040EE` | 42 | VALIDATED | `SX2Physics::FlushRemovedActions` |
+| `0x00104134` | 7 | VALIDATED | `SX2EntityActivationListener::~SX2EntityActivationListener` |
+| `0x0010413B` | 59 | VALIDATED | `SX2ConstraintListener::SX2ConstraintListener` |
+| `0x00104192` | 7 | VALIDATED | `SX2ConstraintListener::~SX2ConstraintListener` |
+| `0x00104199` | 69 | VALIDATED | `SX2ShapeTree::Clear` |
+| `0x001041DE` | 44 | VALIDATED | `SU_LinkList<...>::AddTailValue` |
+| `0x0010420A` | 52 | VALIDATED | `SU_LinkList<...>::Find` |
+| `0x0010423E` | 59 | VALIDATED | `SU_LinkList<...>::NewNode_0010423E` |
+| `0x00104279` | 139 | VALIDATED | `SX2Physics::UpdateActiveBodies` |
+| `0x00104304` | 108 | VALIDATED | `SX2Physics::RemoveRigidBody_00104304` |
+| `0x00104370` | 46 | VALIDATED | `SX2Physics::RemoveConstraint` |
+| `0x0010439E` | 79 | VALIDATED | `SX2Physics::ActionFired` |
+| `0x001043ED` | 270 | VALIDATED | `SX2Physics::RemoveLoadedObject_001043ED` |
+| `0x001044FB` | 148 | VALIDATED | `SX2ShapeTree::Grow` |
+| `0x0010458F` | 33 | VALIDATED | `hkArray_Destructor1` |
+| `0x001045B0` | 40 | VALIDATED | `SU_LinkList<...>::AddTail` |
+| `0x001045D8` | 1093 | VALIDATED | `SX2Physics::~SX2Physics` |
+| `0x00104A1D` | 699 | RECONSTRUCTED | `FUN_00104a1d` |
+| `0x00104CD8` | 558 | RECONSTRUCTED | `FUN_00104cd8` |
+| `0x00104F06` | 108 | RECONSTRUCTED | `FUN_00104f06` |
+| `0x00104F72` | 106 | RECONSTRUCTED | `FUN_00104f72` |
+| `0x00104FDC` | 36 | RECONSTRUCTED | `FUN_00104fdc` |
+| `0x00105000` | 23 | RECONSTRUCTED | `FUN_00105000` |
 
 ### `src/Matrix/xbox/Code/Graphics/XBRender.cpp` — 12/12 validated
 
@@ -3125,7 +3470,7 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x000113EE` | 730 | VALIDATED | `AITutorial_UpdateTutor` |
 | `0x00011729` | 43 | VALIDATED | `AITutorial_Update` |
 
-### `src/unknown/CharacterScripts.cpp` — 92/93 validated
+### `src/unknown/CharacterScripts.cpp` — 96/96 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -3213,15 +3558,18 @@ Validated code: 658,293 of 1,470,807 bytes (44.76%).
 | `0x000227F5` | 413 | VALIDATED | `Cs_PlayerHealthSteps` |
 | `0x00022992` | 305 | VALIDATED | `Cs_Fn_00022992` |
 | `0x00022AC3` | 192 | VALIDATED | `Cs_Fn_00022AC3` |
-| `0x00022B83` | 174 | VALIDATED | `VCNP3::NP3New::operator?$` |
-| `0x00022C31` | 174 | VALIDATED | `VCNP3MixMan::NP3New::operator?$` |
+| `0x00022B83` | 174 | VALIDATED | `NP3New<CNP3>` |
+| `0x00022C31` | 174 | VALIDATED | `NP3New<CNP3MixMan>` |
 | `0x00022CDF` | 78 | VALIDATED | `CNP3::vectorDeletingDestructor` |
 | `0x00022D2D` | 78 | VALIDATED | `CNP3MixMan::vectorDeletingDestructor` |
 | `0x00022D7B` | 46 | VALIDATED | `FloatNearlyEqual_00022D7B` |
 | `0x00022DA9` | 103 | VALIDATED | `Cs_Fn_00022DA9` |
-| `0x00022E10` | 27 | VALIDATED | `CSingleton<...>::create_00022E10` |
-| `0x00022E2B` | 27 | VALIDATED | `CSingleton<...>::create_00022E2B` |
-| `0x00022E46` | 1430 | PARTIAL | `Cs_PlayerUpdate` |
+| `0x00022E10` | 27 | VALIDATED | `CSingleton<CNP3>::create` |
+| `0x00022E2B` | 27 | VALIDATED | `CSingleton<CNP3MixMan>::create` |
+| `0x00022E46` | 1430 | VALIDATED | `Cs_PlayerUpdate` |
+| `0x000233DC` | 230 | VALIDATED | `Cs_NeoUpdate` |
+| `0x000234C2` | 152 | VALIDATED | `LsActorLocalVar::Script_000234C2` |
+| `0x0002355A` | 64 | VALIDATED | `Cs_Create_0002355A` |
 
 ### `src/unknown/ControllerSettings.cpp` — 7/7 validated
 

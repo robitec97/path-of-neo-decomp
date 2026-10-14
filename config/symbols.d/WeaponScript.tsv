@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note (WeaponScript.cpp)
+symbol	address	note
+??0WsAttractorList@@QAE@XZ	0x0002C194	"bulletAttractor" list constructor (MainScript.cpp's code, not reconstructed): clears {head, count}; the bullet flight 0x0003071E builds one in its frame (EH state 0)
+??1WsAttractorList@@QAE@XZ	0x0002C19E	its destructor: frees every node through the platform free callback (0x002EFB0C); called at EH state -1 in 0x0003071E

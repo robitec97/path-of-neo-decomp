@@ -1,0 +1,6 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv): src/Louie/LouieFont.cpp
+address	ret	args	evidence
+0x0013C565		ptr,u16	glyph tree Insert: stores and compares only the key's low 16 bits (mov word ptr [eax+0x10], di / cmp di, word ptr [edx+0x10])
+0x0013C6BA		u16	glyph tree FindNode: cmp cx, word ptr [esp+4]
+0x0013C831		ptr,u16	glyph tree Find: passes its (u16) key word on to FindNode
+0x0013C944		int,u16	LouieFontSource::GetGlyph: passes the character word on to the glyph tree's Find

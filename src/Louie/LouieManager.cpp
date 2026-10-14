@@ -1017,13 +1017,13 @@ PON_FUNC(0x0014598A) BOOL LouieManager::PushModal(LouieFile* file) {
     return FALSE;
 }
 
-// Not covered: the "stack now empty" branch (0x00145A16-0x00145A24) needs Pop to
-// run (Pop tail-jumps to RemoveHead, whose DeleteNode decrements the count): as
-// shallow callees the tail jump leaves two pass-through entries with one return
-// address and the harness takes the caller's next block for a call; executed for
-// real, operator delete fails on arena memory. A stubbed Top would clobber EDX,
-// which the original keeps across it.
+// The "stack now empty" branch (0x00145A16-0x00145A24) needs Pop to run: Pop
+// tail-jumps to RemoveHead, whose DeleteNode decrements the count, so all three
+// run as shallow callees (operator delete stays a stub; executed for real it
+// fails on arena memory). A stubbed Top would clobber EDX, which the original
+// keeps across it.
 // PON_TEST: conv=thiscall args={0x4E100000|0x4E200000} ret=void use=gp,flags,modal execute=0x0014570B
+// PON_TEST: shallow=0x0014572A,0x00144F76,0x0014AA73
 PON_FUNC(0x001459D3) void LouieManager::ReleaseFocus(LouieFile* file) {
     u32 flags = file->m_flags;
     if (flags & 0x40) {

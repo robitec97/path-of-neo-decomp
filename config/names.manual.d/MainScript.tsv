@@ -1,0 +1,74 @@
+# Names of src/Matrix/Scripts/MainScript.cpp (power-ups, camera tweaker, level-script dispatchers, the main script). Names descriptive unless RTTI gives them.
+address	name	kind
+# evidence: allocates the 0x17C-byte "atmanWeaponInfo" at actor +0x43C, AI_CreateAimData, clears it, stats = 0x002EB714, -1 fields
+0x0002359A	Ms_CreateWeaponInfo	function
+# evidence: used-up pick-up (+0x88 bit 30): Inventory::RemoveItem from its holder (+0x3F4), ClearLastRemoved, 0x000ABDDA; 0x0013D21D for the player
+0x000236B3	Ms_DropPickup	function
+# evidence: ActorLocalVar script (0x10 bytes): 3 charges; player object flag 0x25 for 60 units of GamePointers +0x6B0; animation 0x3AB3; 0x000B0F00 on fighters within 10000 units
+0x0002378D	MsPowerUp60::Script_0002378D	function
+# evidence: ActorLocalVar script (0x14 bytes): 1 charge; flag 0x26 for 300 units; animation 0x3AB4; fight AI mood layer 0xE5
+0x00023990	MsPowerUpTimed::Script_00023990	function
+# evidence: ActorLocalVar script (0x14 bytes): 3 charges; flag 0x28 for 300 units; animation 0x3AB5
+0x00023B56	MsPowerUpTimed::Script_00023B56	function
+# evidence: ActorLocalVar script: only the weapon info on the first frame
+0x00023CCC	MsLocalVar::Script_00023CCC	function
+# evidence: creator ("ActorLocalVar", 0x10 bytes) of 0x0002378D; stored in character records by 0x00027565
+0x00023D24	Ms_Create_00023D24	function
+# evidence: creator (0x14 bytes) of 0x00023990
+0x00023D64	Ms_Create_00023D64	function
+# evidence: creator (0x14 bytes) of 0x00023B56
+0x00023DA4	Ms_Create_00023DA4	function
+# evidence: creator (8 bytes) of 0x00023CCC
+0x00023DE4	Ms_Create_00023DE4	function
+# evidence: acos (CRT 0x001F9E64) of a float, ST0
+0x00023E24	Ms_Acosf_00023E24	function
+# evidence: fabs of a float, ST0 (gameRimExeGlobal.cpp name)
+0x00023E35	Fabsf_00023E35	function
+# evidence: p . n + d on the x87 stack (SXCamera.cpp / SX2Game.cpp callers)
+0x00023EAD	Plane_Distance_00023EAD	function
+# evidence: bit test of the words at obj +0xE4 (Skeleton.cpp calls it)
+0x00023ECE	Ms_TestBit_00023ECE	function
+# evidence: RTTI CLiftNearEdgeTweaker (vftable 0x0027F1D0, base CCameraTweaker): CCameraTweaker constructor, vptr
+0x00023EEE	CLiftNearEdgeTweaker::CLiftNearEdgeTweaker	function
+# evidence: vptr 0x0027F1D0, then ~CCameraTweaker (jmp)
+0x00023F12	CLiftNearEdgeTweaker::~CLiftNearEdgeTweaker	function
+# evidence: called by vftable slot 3: lifts the camera eye at lift edge triggers (planes of trigger +0x5C), CBaseCamera::ProbeView
+0x00023F76	LiftNearEdge_Apply_00023F76	function
+# evidence: creates / deletes the lift-near-edge tweaker (CBaseCamera::CreateTweaker, slot 1 delete), camera offset triggers 0x2B
+0x00024347	Script_CameraTweak_00024347	function
+# evidence: vftable 0x0027F1D0 slot 3: forwards five arguments to 0x00023F76
+0x000244DC	CLiftNearEdgeTweaker::Apply	function
+# evidence: Flags_0003A3E1::Merge on player object +0x98 (thiscall, 0x14-byte argument)
+0x000244F7	Player_MergeFlags98_000244F7	function
+# evidence: Merge on +0xAC
+0x00024519	Player_MergeFlagsAC_00024519	function
+# evidence: Merge on +0xC0
+0x0002453B	Player_MergeFlagsC0_0002453B	function
+# evidence: Flags_0003A3E1::Assign on +0x98
+0x0002455D	Player_AssignFlags98_0002455D	function
+# evidence: Assign on +0xAC
+0x0002457F	Player_AssignFlagsAC_0002457F	function
+# evidence: Assign on +0xC0
+0x000245A1	Player_AssignFlagsC0_000245A1	function
+# evidence: calls the level getters by GamePointers +0x120 / +0x124 with (game, actor, state, &callback, state +0x10 -> +0xB8); returns the callback
+0x000245C3	Script_GetActorScript	function
+# evidence: CSX3Player +0x1A8 (0..3) lock-on modes; cameras 0 / 1 / 2 / 9 (FindCamera), CTargetLockCamera::Release
+0x00025708	Script_UpdateLockMode	function
+# evidence: calls the level inits by GamePointers +0x120 / +0x124
+0x00025BDB	Script_InitLevel	function
+# evidence: level start: player object values and flag sets, then health and weapons of the level save 0x002EED60 (except levels 19.1, 10.9, 11.7)
+0x00026AC2	Script_RestorePlayer	function
+# evidence: the main script: __FILE__ MainScript.cpp, "camTrackList"; level set-up on the first frame (0x0002AB8B, 0x00025BDB, 0x00026AC2), per-frame update / script objects / lock mode
+0x00026F80	MsLocalVar::Script_00026F80	function
+# evidence: creator of the main script; 0x00027565 stores it in GamePointers +0x17C
+0x0002737D	Ms_Create_0002737D	function
+# evidence: brain +0x1B4 = target, +0x1D0 / +0x220 its zone, +0x1C0 its position, +0x214 too when aiming; GamePointers +0x1D8 bit 3 for the player
+0x000273BD	LsActor::Fn_000273BD	function
+# evidence: hurt by an amount scaled by difficulty 0x002EF598 (Neo 0.7 / 1.2, others 2 / 0.5) through AI 0x000B65AB with type 0x002D0668
+0x0002746D	Script_HurtActor_0002746D	function
+# evidence: atan2 (CRT 0x001F9FCC) of floats, ST0 (Matrix.cpp name)
+0x00027528	Atan2_00027528	function
+# evidence: cos of a float, ST0
+0x00027543	Cosf_00027543	function
+# evidence: sin of a float, ST0
+0x00027554	Sinf_00027554	function

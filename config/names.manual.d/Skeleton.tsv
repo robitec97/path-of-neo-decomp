@@ -101,3 +101,83 @@ address	name	kind
 0x002FBB2C	g_skOrigin	data
 # evidence: NULL-terminated list of face bone names used by Sk_FindFaceBones
 0x002D0644	g_skFaceBoneNames	data
+# evidence: returns the active animation's flag word (anim +0x34 -> flags) or 0 without one
+0x0006C038	SkAI_ActiveAnimFlags	function
+# evidence: picks an animation id from the action table by the target's relative position
+0x0006C064	SkAI_ChooseAnimForTarget	function
+# evidence: sets the motion vector/speed and recurses down the +0x680 chain
+0x0006C283	SkAI_SetMotion	function
+# evidence: rotates and places this AI relative to another AI's matrix with a local offset
+0x0006C572	SkAI_AlignWith	function
+# evidence: as SkAI_AlignWith but moves the +0x214 anchor
+0x0006D1A6	SkAI_AlignTargetWith	function
+# evidence: clears the +0x680/+0x684 links of a chain and its 0x80 flags
+0x0006D51F	SkAI_Unchain	function
+# evidence: sweeps the collision between two AIs (optional offset); true when blocked
+0x0006D63C	SkAI_IsLineBlocked	function
+# evidence: turns the placement towards a point (heading difference)
+0x0006D93E	SkAI_TurnTowards	function
+# evidence: same with a maximum turn per call
+0x0006D9F5	SkAI_TurnTowardsLimited	function
+# evidence: signed byte at table +0x6C [row * table +0x68 + column]
+0x0006DB8C	SkAI_ActionPriority	function
+# evidence: walks the +0x2C variant list and keeps the highest SkAI_ActionPriority
+0x0006DBA8	SkAI_BestVariant	function
+# evidence: best-priority 0x4C-byte record with the key; writes record +0xC and +8 through the out pointers
+0x0006DC04	SkAI_FindKeyedRecord	function
+# evidence: links two AIs (+0x680 next, +0x684 parent, 0x80 flags), computes the chain root (+0x660)
+0x0006DC70	SkAI_Chain	function
+# evidence: sets the turn state fields from an angle
+0x0006DE9C	SkAI_SetTurn	function
+# evidence: distance along a corridor between two points
+0x0006DF43	SkAI_CorridorDistance	function
+# evidence: per-frame physics state update of the AI (controller/ragdoll flags)
+0x0006E059	SkAI_UpdatePhysicsState	function
+# evidence: probes collision ahead of the AI; returns the wall point
+0x0006E40F	SkAI_ProbeWall	function
+# evidence: blends the focus (look) vector towards a target over time
+0x0006E8F0	SkAI_BlendFocus	function
+# evidence: case-insensitive name lookup in the skeleton set list
+0x0006EE26	SkLib_FindSkeleton	function
+# evidence: allocates/registers a skeleton set (reference counted at +0x38)
+0x0006EE4F	SkLib_AddSkeleton	function
+# evidence: drops a reference; at zero unregisters and frees all action files and the set
+0x0006EF17	SkLib_ReleaseSet	function
+# evidence: case-insensitive lookup of an action file (name at +8) in the set's +0x30 list
+0x0006EFA6	SkLib_FindActionFile	function
+# evidence: adds (or re-registers) an action file to a set: fixups, registration
+0x0006EFD0	SkLib_AddActionFile	function
+# evidence: unregisters and frees the named action file of a set
+0x0006F0AF	SkLib_ReleaseActionFile	function
+# evidence: identity; translation = from; y = normalize(from - to); x = y cross up; z = x cross y
+0x0006F11F	Mat4_FromYAxis	function
+# evidence: identity; z = normalize(dir); x = up cross z; y = z cross x
+0x0006F22C	Mat4_FromZAxis	function
+# evidence: aims bones[bone] at a target, clamps yaw to +-40 and pitch to +-8 degrees, carries two bones along
+0x0006F30A	Sk_AimBone	function
+# evidence: three bones (0, 2, 6) posed from pitch/yaw (acos) towards brain +0x1B4's position
+0x0006F578	SkAI_PoseAimRig	function
+# evidence: same bones posed from stored angles (+0xE8/+0xEC/+0xF0); writes bone 2 to +0xA5
+0x0006F810	SkAI_PoseAimRigFrom	function
+# evidence: ClampMin3(&ai +0x608) when ai +0x5FC is set
+0x0006FA41	SkAI_ClampMin608	function
+# evidence: InitSkeleton when the model changed, deactivates the ragdoll, resets +0x100 quaternion and +0x754 points
+0x0006FA58	SkAI_Reset	function
+# evidence: tail-calls FightAI::Update (0x000626CE) unless debug +0xB4 is set
+0x0006FB8A	SkAI_UpdateFightAI	function
+# evidence: 0x94-byte records at model +0x44 (u16 count +0x40), matched on +0
+0x0006FBAA	SkAI_FindHardpoint	function
+# evidence: hardpoint offset matrix times its bone's matrix (ai +0x7FC), or translation only
+0x0006FBDE	SkAI_GetHardpointMatrix	function
+# evidence: translation of the same product
+0x0006FD17	SkAI_GetHardpointPos	function
+# evidence: nearest 0x88-byte point record (actor +0x1A0 +0x6C) passing the query's windows
+0x0006FE57	SkAI_FindPoint	function
+# evidence: walks the game's actor list with the same query tests plus faction, flags and line of sight
+0x00070144	SkAI_FindTarget	function
+# evidence: four s16 key times at +4, quaternions at +0xC.., Quat_Slerp in the span holding t
+0x0007056D	Sk_SampleQuatTrack4	function
+# evidence: spline weights (0.5, 2, 3, 4 constants) over the four keys, successive slerps
+0x000705FA	Sk_SampleQuatTrack4Smooth	function
+# evidence: re-normalizes one matrix row/column per frame, adds root motion (Sk_PathSpline) to the +0x214 anchor
+0x00070A4C	SkAI_ApplyRootMotion	function

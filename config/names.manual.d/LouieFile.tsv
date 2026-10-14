@@ -1,4 +1,4 @@
-# Names of src/Louie/LouieFile.cpp (Z:\M3\Code\Louie\LouieFile.cpp, from 0x001383B3; reconstructed up to 0x00138B1F so far). Class names from RTTI; others descriptive unless noted.
+# Names of src/Louie/LouieFile.cpp (Z:\M3\Code\Louie\LouieFile.cpp, from 0x001383B3; 0x001383B3-0x0013C2B1). Class names from RTTI; others descriptive unless noted.
 address	name	kind
 # evidence: messages "ScheduleLoadLevel: [%d,%d]" / "Waiting on Memory card.  ScheduleLoadLevel: ..."; sets 0x002EED4C / 0x002EED50 (next level / loadpoint) or queues in CLoadSaveManager::SetPendingLoad
 0x001383B3	ScheduleLoadLevel	function
@@ -50,3 +50,321 @@ address	name	kind
 0x00138AB1	LouiePair::LouiePair	function
 # evidence: count 0, capacity, new[capacity] of 8-byte pairs ("SU_CommonFunctions.h" line 338); LouieFile +0x21C (0x00139A9A)
 0x00138ABB	LouiePairArray::LouiePairArray	function
+
+# ---- 0x00138B20-0x0013C2B1 (the rest of the file) ----
+# evidence: SUList.h GetTotalCount instance (m_count + recursion through m_nextBlock); recursion stops ICF folding
+0x00138B20	LouieMessageList::GetTotalCount	function
+# evidence: out-of-line container destructor (jmp to the container's Clear), referenced by EH unwind code / static destructors
+0x00138B36	LouieFontListTree_Destroy	function
+# evidence: out-of-line container destructor (jmp to the container's Clear), referenced by EH unwind code / static destructors
+0x00138B3B	LouieTextListTree_Destroy	function
+# evidence: SUList.h ReleaseAll instance (only the tail node goes back to the free list); folded with SX3Player's SUList<SX3PlayerGoal> (same node size); Louie_InitHooks 0x0013B266 calls it on the hook list
+0x00138B45	LouieHookList::ReleaseAll	function
+# evidence: SUList.h GetTotalCount instance (m_count + recursion through m_nextBlock); recursion stops ICF folding
+0x00138B66	LouieHookList::GetTotalCount	function
+# evidence: SUList.h GetTotalCount instance (m_count + recursion through m_nextBlock); recursion stops ICF folding
+0x00138B7C	LouieFloatVariableList::GetTotalCount	function
+# evidence: "Begin Variable Object": VariableObjID, NameLength, Name; one folded body for the int / string / float variable lists
+0x00138B97	LouieIntVariable::Serialise	function
+# evidence: node destructor passed to the vector iterators: destroys the payload (add ecx, N; jmp to the payload / SUString destructor)
+0x00138C0E	LouieFontNode_Destruct	function
+# evidence: destroys two SUStrings (+4, +0) under EH: the string variable (list +0x19C)
+0x00138C16	LouieStringVariable::~LouieStringVariable	function
+# evidence: node constructor passed to the eh vector constructor iterator: constructs the payload at the payload offset, returns the node
+0x00138C4B	LouieSymbolNode_Construct	function
+# evidence: node destructor passed to the vector iterators: destroys the payload (add ecx, N; jmp to the payload / SUString destructor)
+0x00138C5A	LouieSymbolNode_Destruct	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x00138C62	LouieHookList::GetFreeNode	function
+# evidence: node constructor passed to the eh vector constructor iterator: constructs the payload at the payload offset, returns the node
+0x00138CA5	LouieIntVariableNode_Construct	function
+# evidence: two SUString constructors, +8 = -1: the string variable's constructor
+0x00138CB5	LouieStringVariable::LouieStringVariable	function
+# evidence: index-th node of an SU_LinkList (NULL outside 0..count-1); used on the overlay name list 0x0030F960
+0x00138CEA	LouieNameList_GetAt	function
+# evidence: message "LouieFile::GetResourceFilePath -- Test level detected.  Using default beat1 text."; format "common\Louie\Text\%s\B%d_%d\OverlayText%s"
+0x00138D07	LouieFile::GetResourceFilePath	function
+# evidence: SU_LinkList.h NewNode instance (new at "z:/m3/code/SU/su_linklist.h" line 0x14D, links, counts)
+0x00138D97	LouieNameList::NewNode	function
+# evidence: SU_LinkList node destructor instance (payload at +8)
+0x00138DC2	SULinkNode<LouieLayerGroup>::~SULinkNode	function
+# evidence: called at the end of the constructor 0x0013B110: default background 0x7F3F14, version 28, 640x480, safe area (0,0)-(1,1), button map -1
+0x00138DCA	LouieFile::Reset	function
+# evidence: compares the message names with "inputup", "inputdown", ... "inputr1" and fills the button map +0x28C
+0x00138EBA	LouieFile::ApplyInputMessages	function
+# evidence: strips the path, formats it (0x000A8E35) and loads it through the resource manager 0x0030FDE8 (0x0016B321)
+0x0013910A	Louie_LoadMaterials	function
+# evidence: _stricmp over the names of the list 0x0030F960 ("ActiveOverlays"), returns the index
+0x0013917B	Louie_FindAvailableOverlay	function
+# evidence: name of the index-th node of the list 0x0030F960
+0x001391AD	Louie_GetAvailableOverlay	function
+# evidence: -1: +0x1EC; the file's own group id (+0x6C); else the scenes list +0x274 by id (+0x68 of a layer group)
+0x001391C7	LouieFile::FindLayerGroup	function
+# evidence: base constructor 0x001388AB, vftable 0x002A7EB4 (RTTI LouieFontListElement)
+0x001391FF	LouieFontListElement::LouieFontListElement	function
+# evidence: deletes every node's string, then SU_LinkList Clear 0x0014A9F7: the overlay name list's destructor
+0x00139211	LouieNameList_DeleteAll	function
+# evidence: frees (0x0016A70A) and reallocates the pair array ("SU_CommonFunctions.h" line 0x175)
+0x00139238	LouieActorMaterialMap::Reset	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x001392A6	LouieFontNode_VectorDeletingDtor	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x001392F4	LouieIntVariableNode_VectorDeletingDtor	function
+# evidence: node destructor passed to the vector iterators: destroys the payload (add ecx, N; jmp to the payload / SUString destructor)
+0x0013933F	LouieStringVariableNode_Destruct	function
+# evidence: node destructor passed to the vector iterators: destroys the payload (add ecx, N; jmp to the payload / SUString destructor)
+0x00139344	LouieNode_DestructName	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x00139349	LouieSymbolTree::AllocNodes	function
+# evidence: SUList.h iterator insert instance (GetFreeNode, link before the iterator's node or at the tail)
+0x001393FA	LouieHookList::Iterator::Insert	function
+# evidence: node constructor passed to the eh vector constructor iterator: constructs the payload at the payload offset, returns the node
+0x0013946A	LouieFontListNode_Construct	function
+# evidence: node destructor passed to the vector iterators: destroys the payload (add ecx, N; jmp to the payload / SUString destructor)
+0x00139479	LouieResourceNode_Destruct	function
+# evidence: node constructor passed to the eh vector constructor iterator: constructs the payload at the payload offset, returns the node
+0x00139481	LouieTextListNode_Construct	function
+# evidence: node constructor passed to the eh vector constructor iterator: constructs the payload at the payload offset, returns the node
+0x00139490	LouieMaterialListNode_Construct	function
+# evidence: node constructor passed to the eh vector constructor iterator: constructs the payload at the payload offset, returns the node
+0x0013949F	LouieNode_ConstructName	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x001394AB	LouieSymbolNode_VectorDeletingDtor	function
+# evidence: node destructor passed to the vector iterators: destroys the payload (add ecx, N; jmp to the payload / SUString destructor)
+0x001394F9	LouieTextNode_Destruct_001394F9	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x00139501	LouieMessageList::AllocNodes	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x001395A1	LouieIntVariableList::AllocNodes	function
+# evidence: node constructor passed to the eh vector constructor iterator: constructs the payload at the payload offset, returns the node
+0x00139643	LouieStringVariableNode_Construct	function
+# evidence: SU_LinkList.h AddTail instance
+0x0013964F	LouieNameList::AddTailRef	function
+# evidence: SU_LinkList.h NewNode instance (new at "z:/m3/code/SU/su_linklist.h" line 0x14D, links, counts)
+0x0013967D	LouieSceneList::NewNode	function
+# evidence: &GetAt(index)->value of the int variable list +0x17C (Overlays.h: GetHookValue)
+0x001396D9	LouieFile::GetHookValue	function
+# evidence: &GetAt(index)->value of the float variable list +0x1BC
+0x001396EE	LouieFile::GetFloatHookValue	function
+# evidence: load index from 0x0030F8E8 (incremented), Louie_LoadMaterials; heap 0 for level 0x13 loadpoint 2
+0x00139703	Louie_LoadMaterialsForPath	function
+# evidence: calls 0x0013C5FE (font icon remap) for every node of the font table 0x0030F93C
+0x001397A5	Louie_RemapFontIcons	function
+# evidence: out-of-line SU_LinkList constructor (stores +8, +0xC, +4, +0; SU_LinkList.h)
+0x001397DC	LouieLinkList_Construct	function
+# evidence: two passes of 0x00143E9F(first) over the symbol tree +0x22C, the scenes +0x274 and the file's own group
+0x001397EC	LouieFile::PrepareGroups	function
+# evidence: finds the font list element (+0x11C) whose path matches (CompareNoCase), returns its +0x18
+0x0013987B	LouieFile::FindFontId	function
+# evidence: 0x00142D7D on the file's group, 0x00142A4C on the scenes, 0x00142D7D on the symbols; current group = own group (LouieManager.cpp's Restart)
+0x001398EC	LouieFile::Restart	function
+# evidence: clears +0x20 of the current group and of every symbol
+0x00139960	LouieFile::ClearSymbolStates	function
+# evidence: 0x0014241A on the file's group, the scenes and the symbols, then the viewport 0x0030F8F0 (0x001480CB)
+0x001399A2	LouieFile::StopGroups	function
+# evidence: event to the current group (0x00140A52) and to every active symbol; first linked symbol (0x0013FC89) forwards it (0x0014231D) (LoadSaveManager.h / Overlays.h: SendEvent)
+0x00139A0F	LouieFile::SendEvent	function
+# evidence: LouiePairArray(100) on this: the actor/material map +0x21C (constructor 0x0013B110)
+0x00139A9A	LouieActorMaterialMap::LouieActorMaterialMap	function
+# evidence: "Begin ActorIDToLMT Map", "Num Map Entries", "Actor ID", "Material CRC" (versions > 27)
+0x00139AA8	LouieActorMaterialMap::Serialise	function
+# evidence: Clear of the tree 0x0030F93C (nodes 0xD0: LouieFont payload, vector deleting destructor 0x001392A6)
+0x00139B73	LouieFontTree::Clear	function
+# evidence: iterates a tree index times and returns node + 0x14 (the payload); used on 0x0030F914 and 0x0030F93C
+0x00139BB8	LouieTree_GetPayloadAt	function
+# evidence: SUList append: iterator at the tail's next (NULL), Insert
+0x00139BEC	LouieHookList_Append	function
+# evidence: SUList.h destructor instance (node array, chained block)
+0x00139C0E	LouieIntVariableList::~SUList	function
+# evidence: SUTree.h block initialisation instance (AllocNodes, can-grow 0, free list = pool)
+0x00139C35	LouieSymbolTree::AddBlock	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x00139C56	LouieMessageNode_VectorDeletingDtor	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x00139CA1	LouieHookNode_VectorDeletingDtor	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x00139CEC	LouieStringVariableNode_VectorDeletingDtor	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x00139D37	LouieFontListTree::AllocNodes	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x00139DDB	LouieTextListTree::AllocNodes	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x00139E7F	LouieMaterialListTree::AllocNodes	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x00139F22	LouieHookList::AllocNodes	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x00139FC2	LouieIntVariableList::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A00A	LouieSymbolTree::Clear	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x0013A04F	LouieResourceNode_VectorDeletingDtor	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x0013A09A	LouieMaterialNode_VectorDeletingDtor	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x0013A0E5	LouieTextNode_VectorDeletingDtor	function
+# evidence: SUList.h / SUTree.h node block allocation instance (new[] with count cookie at line 111 / 950, links nodes, adds to capacity)
+0x0013A130	LouieStringVariableList::AllocNodes	function
+# evidence: SU_LinkList.h AddTail instance
+0x0013A1D2	LouieSceneList::AddTail	function
+# evidence: SU_LinkList Clear instance for the scenes (+0x274): node destructor 0x00138DC2, operator delete
+0x0013A1FA	LouieSceneList::Clear	function
+# evidence: "louie_available_overlays", "Begin Available Overlays Data", "NumAvailOverlays", "FileName", "ActiveOverlays"
+0x0013A22A	Louie_LoadAvailableOverlays	function
+# evidence: font list elements get the shared fonts' ids (0x0030F93C) or load them (0x0013D0DA) and build their material maps (0x0013C63B)
+0x0013A379	LouieFile::ResolveFonts	function
+# evidence: the text source group (0x0030F914) with the given id gets the font id of its font file (0x0013987B)
+0x0013A40C	LouieFile::ResolveTextFont	function
+# evidence: Find (0x000F7E2F) on the symbol tree +0x22C, returns the payload (Overlays.h: FindObject)
+0x0013A465	LouieFile::FindSymbol	function
+# evidence: ApplyPendingGroup, then clears symbol states and updates the current group (0x00141ACE) (LouieManager.cpp calls it for active files)
+0x0013A48E	LouieFile::Tick	function
+# evidence: ++m_210 == 2 stops the groups (LouieManager.cpp calls it for inactive files)
+0x0013A4B5	LouieFile::Idle	function
+# evidence: "Begin Scenes Data", "NumScenes", AddTail("LouieLayerGroup") with type 2 when reading (versions > 17)
+0x0013A4C8	LouieFile::SerialiseScenes	function
+# evidence: button map +0x28C entry != -1: SendEvent; clears the pad input (0x00040C29) for flags 0x42 or level 0x13 loadpoints 1/2
+0x0013A56F	LouieFile::OnButton	function
+# evidence: SUList.h destructor instance (node array, chained block)
+0x0013A5CA	LouieMessageList::~SUList	function
+# evidence: SUTree.h block initialisation instance (AllocNodes, can-grow 0, free list = pool)
+0x0013A5F1	LouieFontListTree::AddBlock	function
+# evidence: SUTree.h block initialisation instance (AllocNodes, can-grow 0, free list = pool)
+0x0013A612	LouieTextListTree::AddBlock	function
+# evidence: SUTree.h block initialisation instance (AllocNodes, can-grow 0, free list = pool)
+0x0013A633	LouieMaterialListTree::AddBlock	function
+# evidence: SUList.h destructor instance (node array, chained block)
+0x0013A654	LouieHookList::~SUList	function
+# evidence: SUList.h destructor instance (node array, chained block)
+0x0013A67B	LouieStringVariableList::~SUList	function
+# evidence: SUList.h destructor instance (node array, chained block)
+0x0013A6A2	LouieFloatVariableList::~SUList	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A6C9	LouieMessageList::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A711	LouieFontListTree::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A756	LouieTextListTree::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A79B	LouieMaterialListTree::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A7E0	LouieHookList::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A828	LouieStringVariableList::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A870	LouieFloatVariableList::Clear	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013A8B8	LouieTextTree::Clear	function
+# evidence: SUTree.h overflow instance (AddBlock / recurse / new overflow tree at line 0x2A6)
+0x0013A8FD	LouieSymbolTree::Grow	function
+# evidence: SUList.h AddBlock instance (first block, chained block, or new block via new at line 602 = 0x25A)
+0x0013A991	LouieIntVariableList::AddBlock	function
+# evidence: out-of-line container destructor (jmp to the container's Clear), referenced by EH unwind code / static destructors
+0x0013AA2C	LouieFontTree_Destroy	function
+# evidence: out-of-line container destructor (jmp to the container's Clear), referenced by EH unwind code / static destructors
+0x0013AA31	LouieSceneList_Destroy	function
+# evidence: for buttons 0..24 pressed (Pad::IsPressed 0x0003A84C) calls 0x0013A56F; only while flag 1 (Overlays.h: Animate)
+0x0013AA36	LouieFile::HandleInput	function
+# evidence: text list elements get the text source groups' ids or load them (LouieTextSource::LoadFile 0x001480AD) and resolve their fonts
+0x0013AA66	LouieFile::ResolveTexts	function
+# evidence: ResolveFonts then ResolveTexts (LouieManager.cpp: RefreshText)
+0x0013AAF4	LouieFile::ResolveResources	function
+# evidence: "louie_hooks", "Begin Hook Data", "NumHooks" into the hook list 0x0030F8F4
+0x0013AB04	Louie_LoadHooks	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013AC40	LouieSymbolTree::GetFreeNode	function
+# evidence: SUTree.h overflow instance (AddBlock / recurse / new overflow tree at line 0x2A6)
+0x0013AC86	LouieFontListTree::Grow	function
+# evidence: SUTree.h overflow instance (AddBlock / recurse / new overflow tree at line 0x2A6)
+0x0013AD1A	LouieTextListTree::Grow	function
+# evidence: SUTree.h overflow instance (AddBlock / recurse / new overflow tree at line 0x2A6)
+0x0013ADAE	LouieMaterialListTree::Grow	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013AE42	LouieIntVariableList::GetFreeNode	function
+# evidence: SUList.h AddBlock instance (first block, chained block, or new block via new at line 602 = 0x25A)
+0x0013AE85	LouieMessageList::AddBlock	function
+# evidence: SUList.h AddBlock instance (first block, chained block, or new block via new at line 602 = 0x25A)
+0x0013AF20	LouieHookList::AddBlock	function
+# evidence: SUList.h AddBlock instance (first block, chained block, or new block via new at line 602 = 0x25A)
+0x0013AFDA	LouieStringVariableList::AddBlock	function
+# evidence: SUList.h AddBlock instance (first block, chained block, or new block via new at line 602 = 0x25A)
+0x0013B075	LouieFloatVariableList::AddBlock	function
+# evidence: vptr 0x002A8070 (RTTI LouieFile), LouieLayerGroup base 0x001434F6, member lists / trees, Reset 0x00138DCA
+0x0013B110	LouieFile::LouieFile	function
+# evidence: LouieFile vftable slot 1: runs 0x0013AA36 while +0x204 is set
+0x0013B255	LouieFile::Update	function
+# evidence: "%sHooks.hok_%d" with "common\Louie\" and 28; loads the hooks once (count <= 0)
+0x0013B266	Louie_InitHooks	function
+# evidence: EH destructor of a 0x38-byte text source group: text tree Clear 0x0013A8B8 at +0x14, SUStrings +8, +0 (LouieTextSource.h's LouieTextGroup)
+0x0013B2E0	LouieTextGroup_Destruct	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013B324	LouieFontListTree::GetFreeNode	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013B36A	LouieTextListTree::GetFreeNode	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013B3B0	LouieMaterialListTree::GetFreeNode	function
+# evidence: SUList.h iterator insert instance (GetFreeNode, link before the iterator's node or at the tail)
+0x0013B3F6	LouieIntVariableList::Iterator::Insert	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013B466	LouieMessageList::GetFreeNode	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013B4A9	LouieStringVariableList::GetFreeNode	function
+# evidence: SUList.h / SUTree.h free-node instance (walks the block chain, grows by 10)
+0x0013B4EC	LouieFloatVariableList::GetFreeNode	function
+# evidence: "Begin Symbol Data", "NumSymbols", "LastSymbolSuffix" (versions > 6 / > 7); read symbols inserted by their id +0x68
+0x0013B52F	LouieFile::SerialiseSymbols	function
+# evidence: SUList append: iterator at the tail's next (NULL), Insert
+0x0013B65B	LouieIntVariableList_Append	function
+# evidence: node destructor passed to the vector iterators: destroys the payload (add ecx, N; jmp to the payload / SUString destructor)
+0x0013B67D	LouieTextGroupNode_Destruct_0013B67D	function
+# evidence: SUList.h iterator insert instance (GetFreeNode, link before the iterator's node or at the tail)
+0x0013B685	LouieMessageList::Iterator::Insert	function
+# evidence: SUList.h iterator insert instance (GetFreeNode, link before the iterator's node or at the tail)
+0x0013B6F5	LouieStringVariableList::Iterator::Insert	function
+# evidence: SUList.h iterator insert instance (GetFreeNode, link before the iterator's node or at the tail)
+0x0013B765	LouieFloatVariableList::Iterator::Insert	function
+# evidence: out-of-line SUList block initialisation (AllocNodes, free list, can-grow = !fixed, optional append loop); called by AddBlock
+0x0013B7D5	LouieIntVariableList_InitBlock	function
+# evidence: "Begin Material Data", "NumMaterials" (tree +0x15C)
+0x0013B813	LouieFile::SerialiseMaterials	function
+# evidence: "Begin Text Data", "NumText" (tree +0x13C)
+0x0013B8D7	LouieFile::SerialiseTexts	function
+# evidence: "Begin Font Data", "NumFonts" (tree +0x11C)
+0x0013B99B	LouieFile::SerialiseFonts	function
+# evidence: SUList append: iterator at the tail's next (NULL), Insert
+0x0013BA5F	LouieMessageList_Append	function
+# evidence: SUList append: iterator at the tail's next (NULL), Insert
+0x0013BA81	LouieStringVariableList_Append	function
+# evidence: SUList append: iterator at the tail's next (NULL), Insert
+0x0013BAA3	LouieFloatVariableList_Append	function
+# evidence: compiler-generated vector deleting destructor of a node array (flags & 2: eh vector destructor iterator 0x001F92F8 over the count cookie, flags & 1: operator delete); the node type from the Clear that calls it
+0x0013BAC5	LouieTextGroupNode_VectorDeletingDtor	function
+# evidence: out-of-line SUList block initialisation (AllocNodes, free list, can-grow = !fixed, optional append loop); called by AddBlock
+0x0013BB10	LouieMessageList_InitBlock	function
+# evidence: out-of-line SUList block initialisation (AllocNodes, free list, can-grow = !fixed, optional append loop); called by AddBlock
+0x0013BB4E	LouieStringVariableList_InitBlock	function
+# evidence: out-of-line SUList block initialisation (AllocNodes, free list, can-grow = !fixed, optional append loop); called by AddBlock
+0x0013BB8C	LouieFloatVariableList_InitBlock	function
+# evidence: __FILE__ "Z:\M3\Code\Louie\LouieFile.cpp", file identifier "Louie", every block of the file; LouieManager.cpp's Load
+0x0013BBCA	LouieFile::Load	function
+# evidence: container Clear instance (node array through its vector deleting destructor, chained block / overflow tree, reset)
+0x0013C10A	LouieTextGroupTree::Clear	function
+# evidence: out-of-line container destructor (jmp to the container's Clear), referenced by EH unwind code / static destructors
+0x0013C14F	LouieTextGroupTree_Destroy	function
+# evidence: clears the trees 0x0030F93C and 0x0030F914 (called by ~LouieFile when files were loaded)
+0x0013C154	Louie_FreeShared	function
+# evidence: vptr 0x002A8070, deletes the texture library and the viewport 0x0030F8F0, destroys the members (Overlays: ~LouieFile)
+0x0013C168	LouieFile::~LouieFile	function
+# evidence: incremented by 0x00139703 (a file's load index), reset by ~LouieFile which then frees the shared tables
+0x0030F8E8	g_louieLoadCount	data
+# evidence: cleared at the start of LouieFile::Load 0x0013BBCA (use unknown)
+0x0030F8EC	g_louie_0030F8EC	data
+# evidence: the UI viewport: new(0xB0) LouieViewport(500, 1000) by the first load, deleted by ~LouieFile
+0x0030F8F0	g_louieViewport	data
+# evidence: SUList of 0x14-byte hooks read by 0x0013AB04 ("Begin Hook Data") from Hooks.hok_28
+0x0030F8F4	g_louieHooks	data
+# evidence: the text source tree cleared by 0x0013C154; LouieTextSource.h says 0x0030F914 is the game's text source
+0x0030F914	g_louieTextSource	data
+# evidence: the "LouieFontSource" table (fonts by id) loaded through 0x0013D0DA, cleared by 0x0013C154
+0x0030F93C	g_louieFonts	data
+# evidence: SU_LinkList of overlay names read by 0x0013A22A ("ActiveOverlays", "NumAvailOverlays")
+0x0030F960	g_louieOverlays	data

@@ -283,3 +283,15 @@ address	name	kind
 0x000353C3	WsLocalVars::RunRocket_000353C3	function
 # evidence: trigger chosen by the charge gun (written by 0x000365CA only)
 0x002EB730	s_chargeTarget	data
+# evidence: called by every gun runner and the charge gun (0x000365CA) last; follows the holder (matrix, 50 behind, eye height 0x0002276B), reload / shot / lock-out logic (0x0002E957, 0x0002E5DA, 0x0002E7FE, 0x0003144D), glow on the ground (0x1589..0x159E)
+0x0003175A	WS_GunScript	function
+# evidence: the bullet runner's (0x00035BAC) script: "bulletAttractor" list (0x0002C194 / 0x0002C701 / 0x0002C273 / 0x0002C19E), range = bullet info +0x18, hit damage through 0x0002746D, impact 0x00030487
+0x0003071E	WS_BulletFlight	function
+# evidence: charge gun runner: 120 charge at fx +0xA0, 150-frame cool-down, target triggers (zone +0x6C, flags 0x2000) kept in s_chargeTarget, then the gun script
+0x000365CA	WsLocalVars::RunCharge_000365CA	function
+# evidence: runner (16-byte locals) of a gun seen through turret camera 12 (FindCamera(0xC); CTurretCam +0xA5 frame, +0xF4 spin, +0x118 sound): heat in var2 up to 30, shots of type 0xB9 (0x0002B9C1), spin loop sound 0x1A28 with WS_CameraEvent as callback; name a hypothesis
+0x00037354	WsLocalVars::RunMountedGun_00037354	function
+# evidence: only reference in the binary is the read in 0x0003071E (cmp byte [0x2EB72C], 0): never set; gates bullets pushing / breaking background objects
+0x002EB72C	s_bulletsHitObjects	data
+# evidence: {5, 15, 1 (byte), 1.0f} read only by 0x00037354 as (motor, frames, fade, strength) for 0x0002BC56 (Pad1_Rumble)
+0x002CDB80	s_mountedGunRumble	data

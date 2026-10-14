@@ -1,0 +1,108 @@
+# Names of src/Matrix/Shared/Dialog/DialogMan.cpp. Classes from RTTI; method names from messages where noted.
+address	name	kind
+# evidence: stores the CDialogTracker vftable 0x002A9B18 (RTTI)
+0x00148636	CDialogTracker::CDialogTracker	function
+# evidence: field copy unless self
+0x00148663	CDialogTracker::operator=	function
+# evidence: message "CDialogMan::registerCallback() - FAILED - CDialogMan is not setup"
+0x001486A6	CDialogMan::registerCallback	function
+# evidence: messages "CDialogMan::resetDefaultRepeatTimeoutGlobal()"
+0x001486CB	CDialogMan::resetDefaultRepeatTimeoutGlobal	function
+# evidence: frees the node block and the chained lists (SUList.h)
+0x0014872C	SUList<DialogLine>::~SUList	function
+# evidence: tracker node destructor (vptr store) passed to the vector iterators
+0x00148753	DialogTrackerNode_Destruct	function
+# evidence: SUList.h free-node walk, AddBlock(10)
+0x0014875A	SUList<CDialogTracker>::GetFreeNode	function
+# evidence: sums +4 over the chained blocks
+0x0014879D	SUList<CDialogTracker>::GetTotalCapacity	function
+# evidence: sums +0x10 over the chained blocks
+0x001487B3	SUList<CDialogTracker>::GetTotalCount	function
+# evidence: sums +0x10 over the chained blocks
+0x001487C9	SUList<DialogLine>::GetTotalCount	function
+# evidence: tracker node constructor passed to the vector iterator
+0x001487DF	DialogTrackerNode_Construct	function
+# evidence: unlinks a node onto the free list
+0x001487EB	SUList<CDialogTracker>::RemoveNode	function
+# evidence: new of 0x1C-byte nodes at z:/m3/code/SU/SUList.h line 111
+0x0014884B	SUList<DialogLine>::AllocNodes	function
+# evidence: message "CDialogMan::resetDefaultRepeatTimeout()"
+0x001488C6	CDialogMan::resetDefaultRepeatTimeout	function
+# evidence: cannot grow and count == capacity ("Out of dialog trackers!")
+0x00148943	SUList<CDialogTracker>::IsFull	function
+# evidence: SUList.h Clear
+0x0014896D	SUList<DialogLine>::Clear	function
+# evidence: SUList.h iterator insert
+0x001489B5	SUList<CDialogTracker>::Iterator::Insert	function
+# evidence: vector deleting destructor of tracker nodes (eh vector destructor iterator)
+0x00148A25	DialogTrackerNode_VectorDelete	function
+# evidence: new[] of 0x30-byte nodes with constructor 0x001487DF
+0x00148A70	SUList<CDialogTracker>::AllocNodes	function
+# evidence: voice list count != 0 (loadLines skips loaded voices)
+0x00148B11	CDialogMan::IsVoiceLoaded	function
+# evidence: vector deleting destructor (flags 3) of the node block, chained lists
+0x00148B2B	SUList<CDialogTracker>::~SUList	function
+# evidence: SUList<DialogLine> constructor passed to the vector iterator (CDialogMan constructor)
+0x00148B52	DialogLineList_Construct	function
+# evidence: SUList.h AddBlock (new SUList at line 602)
+0x00148B65	SUList<DialogLine>::AddBlock	function
+# evidence: per-frame update of trackers, line and dialog timers
+0x00148C1F	CDialogMan::Update	function
+# evidence: custom line preset loaded (0x000D0D51)
+0x00148D5F	CDialogMan::IsCustomLoaded	function
+# evidence: pauses the shout sound (0x000CAD68), frames -1
+0x00148DA7	CDialogMan::PauseShout	function
+# evidence: hides the subtitle, callback states 2/3, stops and releases the sound
+0x00148DD6	CDialogMan::StopShout	function
+# evidence: pauses a finished-but-playing sound (0x000C9C22 state 4)
+0x00148E7E	CDialogMan::UpdateShout	function
+# evidence: SUList.h Clear with the vector deleting destructor
+0x00148ECC	SUList<CDialogTracker>::Clear	function
+# evidence: RemoveNode of the index-th node
+0x00148F14	SUList<CDialogTracker>::RemoveAt	function
+# evidence: SUList.h free-node walk
+0x00148F35	SUList<DialogLine>::GetFreeNode	function
+# evidence: stops default shouts by actor / voice / dialog id (used by stifle and shoutDefault)
+0x00148F78	CDialogMan::stifleDefault	function
+# evidence: message "CDialogMan::stifleCustom():  Invalid DialogID"
+0x00148FDE	CDialogMan::stifleCustom	function
+# evidence: message "CDialogMan::stifleCustomActorless():  Invalid DialogID"
+0x00149062	CDialogMan::stifleCustomActorless	function
+# evidence: message "CDialogMan::getIsShoutingCustom():  Invalid DialogID"
+0x001490D8	CDialogMan::getIsShoutingCustom	function
+# evidence: actorless variant of getIsShoutingCustom
+0x00149182	CDialogMan::getIsShoutingCustomActorless	function
+# evidence: SUList.h iterator insert
+0x00149200	SUList<DialogLine>::Iterator::Insert	function
+# evidence: SUList.h AddBlock
+0x00149270	SUList<CDialogTracker>::AddBlock	function
+# evidence: messages "CDialogMan::loadLines():  Line for voiceID %i, dialogID %i, has weights"
+0x0014932A	CDialogMan::loadLinesFromBuffer	function
+# evidence: stifles and clears a voice list (-1: all)
+0x00149456	CDialogMan::unloadLines	function
+# evidence: stores the CDialogMan vftable 0x002A9E40 (RTTI); new[] of 67 voice lists (DialogMan.cpp line 0xB57)
+0x001494A0	CDialogMan::CDialogMan	function
+# evidence: new CDialogMan (0x264, line 0x1C3) into 0x0030FDE4, debug name "DialogMan"
+0x00149542	CDialogMan::Create	function
+# evidence: frees the custom lines and timeouts through the platform free callback
+0x001495B5	CDialogMan::shutdown	function
+# evidence: messages "CDialogMan::loadLines():  Failed to load lines ..."
+0x00149622	CDialogMan::loadLines	function
+# evidence: shutdown, then ~SUList of the trackers
+0x0014970E	CDialogMan::~CDialogMan	function
+# evidence: Create, returns 0x0030FDE4
+0x00149747	CDialogMan::GetInstance	function
+# evidence: messages "CDialogMan::setup(): ..."; CustomLinesV2.bin, RepeatTimeouts.bin
+0x00149752	CDialogMan::setup	function
+# evidence: callback passed to the sound engine play (0x000CB7B3) by shout
+0x001498C0	CDialogMan::SoundCallback	function
+# evidence: message "CDialogMan::shout():  Out of dialog trackers!"
+0x00149B5A	CDialogMan::shout	function
+# evidence: message "CDialogMan::shoutDefault():  Failed to determine if Preset %i is loaded!"
+0x00149CD3	CDialogMan::shoutDefault	function
+# evidence: custom line shout with an actor (priority against the actor shout)
+0x00149FF9	CDialogMan::shoutCustom	function
+# evidence: message "CDialogMan::shoutCustomActorless():  Invalid DialogID"
+0x0014A0B2	CDialogMan::shoutCustomActorless	function
+# evidence: CDialogMan::Create stores the instance; GetInstance returns it
+0x0030FDE4	g_dialogMan	data

@@ -542,13 +542,17 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   flags, kill triggers; `0x0002D387` may still be MainScript.cpp's), and the
   weapon scripts: dropped / decaying weapons, shots (recoil, rumble, sound),
   bullet info ("BulletDamageTable"), impacts, grenades, remote charge,
-  rockets, melee, turret, gun runners; 61 "ActorLocalVar" thunks. Open: the
-  bullet flight script `0x0003071E`, the gun script `0x0003175A`,
-  `0x00037354`, and the charge-gun runner `0x000365CA` (written, `#if 0`:
-  every run times out in both builds). Original quirks: the bullet particle
+  rockets, melee, turret, gun runners; 61 "ActorLocalVar" thunks. All 151
+  WeaponScript.cpp functions VALIDATED (a second agent finished the bullet
+  flight `0x0003071E`, gun script `0x0003175A`, mounted gun `0x00037354` and
+  charge-gun runner `0x000365CA`, whose "timeouts" were a fixture writing 0x100
+  bytes too far). `0x002EB72C` is never written, so bullets pushing/breaking
+  background objects is dead code in this build. Original quirks: the bullet particle
   list reads 16 shorts from 24-byte records; the rocket's impulse gets the
   damage as its 4th argument; `HandleWeaponDrop` discards `Weapon_IsGun`;
-  routine 10 writes to a NULL actor on one path.
+  routine 10 writes to a NULL actor on one path; the bullet's second
+  following effect is tested through the first; the mounted gun copies the
+  player's shot sounds into the others' slots.
   [paths](findings/PathRoutines.md), [weapons](findings/WeaponScript.md)
 - **Leftovers 2026-10-14**: CDiskManRequestFront (7 functions,
   `src/NoisePilot3/unknown/DiskManRequestFront.cpp`; the folded
@@ -596,6 +600,25 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   [mesh](findings/SX2CollisionMesh.md), [constraints](findings/SX2Constraints.md),
   [contacts](findings/SX2ContactEventHandler.md),
   [levitate](findings/SX2LevitateSystemController.md)
+- **Louie manager, render objects, text sources, viewports + DialogMan.cpp**
+  (`0x001446C0`–`0x0014A137`, 70 + 39 + 27 + 17 + 54 functions,
+  `src/Louie/{LouieManager,LouieRenderObject,LouieTextSource,LouieViewport}.cpp`,
+  `src/Louie/LouieTree.h` (int-key SUTree part), `src/Matrix/Shared/Dialog/`):
+  LouieManager.cpp starts at `0x001446C0` (before the planned range). The
+  UI manager (modal file stack, focus, pause, subtitles), blit/quad/text
+  render objects, text groups and viewports; DialogMan (actor lines, shouts,
+  subtitle timing). `SU_LinkList.h` / `SUList.h` gained members (additive).
+  Original quirks: the subtitle index check allows 69 of a 69-entry table
+  (index 69 reads "%s%s_%d"); `GetText` returns the group's first text, or
+  address 0x14 for an empty group, when the id and fallback 0x76 are both
+  missing; dialog line timers compare with their own sign and never
+  advance; a shout starts only within 10 units; `LoadFileData` drops the
+  first character of a path without a backslash. Open: `LouieManager.h`,
+  `Overlays.h`, `LoadSaveManager.h` and `LouieFile.h` each define their own
+  `LouieFile` view (merge them when LouieFile.cpp is finished).
+  [manager](findings/LouieManager.md), [render](findings/LouieRenderObject.md),
+  [text](findings/LouieTextSource.md), [viewport](findings/LouieViewport.md),
+  [dialog](findings/DialogMan.md)
 
 ## Harness (`tools/emu/`)
 
@@ -686,6 +709,11 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   cleanup). 161 functions changed counts (165 call sites up); the 79
   validated ones re-validate (WeaponScript's gun script `0x0003175A` was
   being rewritten at the time).
+- **fixed** (2026-10-14) A `shallow=` callee that tail-jumps into another
+  shallow callee left two pass-through frames with one return address, and
+  the caller's next block was taken for a call (`LouieManager::ReleaseFocus`
+  `0x001459D3`: Pop jumps to RemoveHead). Both frames now end at that
+  address; ReleaseFocus validates.
 
 ## Coordinator open items (2026-10-13)
 
@@ -715,7 +743,9 @@ briefing gives a `perl alarm` substitute for `timeout`.
 DONE (2026-10-14): argument counts across an intervening thiscall (see the
 harness section).
 
-Harness requests, not done yet: a seed that reaches the lazy-page limit
+Harness requests, not done yet: `push ecx; movss [esp], xmm0; call
+0x000E3853` gets 0 argument words (the slot is reused by the next call;
+WeaponScript); a seed that reaches the lazy-page limit
 passes (both builds trap alike) but takes ~3 minutes; data reachable only
 through a pointer field of a stubbed callee's argument is not compared
 (`deref=` reads one level); transparent CRT functions (`fabs`) ignore

@@ -1,0 +1,3 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv): src/Matrix/Scripts/MainScript.cpp
+address	symbol	spec	evidence
+0x00023F5A	??_GCLiftNearEdgeTweaker@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x4F000100:0x0027F1D0	CLiftNearEdgeTweaker's scalar deleting destructor (RTTI vftable 0x0027F1D0 slot 1): ~CLiftNearEdgeTweaker 0x00023F12, then operator delete 0x0004697B when flags & 1

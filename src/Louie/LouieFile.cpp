@@ -452,13 +452,8 @@ bool __thiscall sfFileDataBlock_Open_00117BB0(void* self, u8* data, int size, in
 PON_REF(0x00117BB0, &sfFileDataBlock_Open_00117BB0);
 PON_REF(0x0003A84C, &LouiePadView::IsPressed);
 PON_REF(0x0013C5FE, &LouieFont::RemapButtonIcons);
-// The shared font table's loader (LouieFont.cpp): the id of the font at `path`, *font its object.
-struct LouieFontTreeView {
-    s32 Load_0013D0DA(SUString* path, s32 a2, s32 a3, LouieFont** font);   // 0x0013D0DA
-};
-PON_REF(0x0013D0DA, &LouieFontTreeView::Load_0013D0DA);
-void __thiscall LouieFont_Prepare_0013C63B(LouieFont* font);   // 0x0013C63B
-PON_REF(0x0013C63B, &LouieFont_Prepare_0013C63B);
+PON_REF(0x0013C63B, &LouieFont::BuildMaterialMap);
+PON_REF(0x0013D0DA, static_cast<s32 (LouieFontSource::*)(SUString*, s32, s32, LouieFont**)>(&LouieFontSource::LoadFile));
 // Level 0x13, loadpoint 2 (0x0013F031, LouieKeyframe.cpp area).
 u8 Louie_IsLevel13Point2_0013F031();
 PON_REF(0x0013F031, &Louie_IsLevel13Point2_0013F031);
@@ -483,7 +478,7 @@ extern LouieHookList g_louieHooks;                        // 0x0030F8F4
 PON_REF(0x0030F8F4, &g_louieHooks);
 extern LouieTextSource g_louieTextSource;                 // 0x0030F914
 PON_REF(0x0030F914, &g_louieTextSource);
-extern LouieFontTree g_louieFonts;                        // 0x0030F93C
+extern LouieFontSource g_louieFonts;                      // 0x0030F93C
 PON_REF(0x0030F93C, &g_louieFonts);
 extern LouieNameList g_louieOverlays;                     // 0x0030F960: "ActiveOverlays"
 PON_REF(0x0030F960, &g_louieOverlays);
@@ -630,7 +625,7 @@ PON_REF(0x0014A9F7, &LouieNameList::Clear);
 // ---- template instance bodies used here ----------------------------------------------------------
 // MSVC's "vector deleting destructor" of a node type (`delete[]` passes 3: the count is in
 // the word before the array).
-inline void* LouieVectorDeletingDtor(void* nodes, u32 flags, u32 size, SUVectorDtor dtor) {
+__forceinline void* LouieVectorDeletingDtor(void* nodes, u32 flags, u32 size, SUVectorDtor dtor) {
     if (flags & 2) {
         s32* cookie = (s32*)nodes - 1;
         SU_EhVectorDestructorIterator(nodes, size, *cookie, dtor);
@@ -645,7 +640,7 @@ inline void* LouieVectorDeletingDtor(void* nodes, u32 flags, u32 size, SUVectorD
 }
 
 template <class T>
-inline void LouieListAllocBody(SUList<T>* list, SUListNode<T>** out, s32 count, SUVectorCtor ctor, SUVectorDtor dtor) {
+__forceinline void LouieListAllocBody(SUList<T>* list, SUListNode<T>** out, s32 count, SUVectorCtor ctor, SUVectorDtor dtor) {
     typedef SUListNode<T> Node;
     s32* block = (s32*)operator new(count * sizeof(Node) + 4, LOUIE_SULIST_FILE, 111);
     Node* nodes;
@@ -671,7 +666,7 @@ inline void LouieListAllocBody(SUList<T>* list, SUListNode<T>** out, s32 count, 
 }
 
 template <class T>
-inline void LouieListDestroyBody(SUList<T>* list, void* (__thiscall* vdd)(SUListNode<T>*, u32)) {
+__forceinline void LouieListDestroyBody(SUList<T>* list, void* (__thiscall* vdd)(SUListNode<T>*, u32)) {
     if (list->m_pool != NULL)
         vdd(list->m_pool, 3);
     if (list->m_nextBlock != NULL)
@@ -679,7 +674,7 @@ inline void LouieListDestroyBody(SUList<T>* list, void* (__thiscall* vdd)(SUList
 }
 
 template <class T>
-inline void LouieListClearBody(SUList<T>* list, void* (__thiscall* vdd)(SUListNode<T>*, u32)) {
+__forceinline void LouieListClearBody(SUList<T>* list, void* (__thiscall* vdd)(SUListNode<T>*, u32)) {
     if (list->m_pool != NULL)
         vdd(list->m_pool, 3);
     if (list->m_nextBlock != NULL)
@@ -695,7 +690,7 @@ inline void LouieListClearBody(SUList<T>* list, void* (__thiscall* vdd)(SUListNo
 }
 
 template <class T>
-inline void LouieListInitBlockBody(SUList<T>* list, s32 count, s32 append, s32 fixed,
+__forceinline void LouieListInitBlockBody(SUList<T>* list, s32 count, s32 append, s32 fixed,
                                    SUListNode<T>* (__thiscall* appendNode)(SUList<T>*)) {
     if (count != 0) {
         list->AllocNodes(&list->m_pool, count);
@@ -709,7 +704,7 @@ inline void LouieListInitBlockBody(SUList<T>* list, s32 count, s32 append, s32 f
 }
 
 template <class T>
-inline void LouieListAddBlockBody(SUList<T>* list, s32 count,
+__forceinline void LouieListAddBlockBody(SUList<T>* list, s32 count,
                                   void (__thiscall* initBlock)(SUList<T>*, s32, s32, s32)) {
     if (list->m_pool == NULL) {
         initBlock(list, count, 0, 0);
@@ -726,14 +721,14 @@ inline void LouieListAddBlockBody(SUList<T>* list, s32 count,
 
 // Appends at the iterator one past the tail (the tail's next: NULL).
 template <class T>
-inline SUListNode<T>* LouieListAppendBody(SUList<T>* list) {
+__forceinline SUListNode<T>* LouieListAppendBody(SUList<T>* list) {
     typename SUList<T>::Iterator it(list);
     it.m_node = list->m_tail != NULL ? list->m_tail->m_next : NULL;
     return it.Insert();
 }
 
 template <class T>
-inline void LouieTreeClearNodesBody(LouieTree<T>* tree, void* (__thiscall* vdd)(LouieTreeNode<T>*, u32)) {
+__forceinline void LouieTreeClearNodesBody(LouieTree<T>* tree, void* (__thiscall* vdd)(LouieTreeNode<T>*, u32)) {
     if (tree->m_pool != NULL)
         vdd(tree->m_pool, 3);
     LouieTree<T>* next = tree->m_next;
@@ -860,7 +855,7 @@ PON_FUNC(0x00138C5A) void __thiscall LouieSymbolNode_Destruct(void* node) {
 // PON_FIXTURE free: poke=0x4F000114:{0|0x40500000} poke=0x4F000118:{0|0x40300000} poke=0x4F00011C:{0|1}
 // PON_FIXTURE free: poke=0x40300014:{0|0x40600000} poke=0x40300018:{0|0x40310000} poke=0x4030001C:{0|1}
 // PON_FIXTURE free: poke=0x40310014:{0|0x40700000} poke=0x40310018:0 poke=0x4031001C:{1|0}
-// PON_TEST: conv=thiscall ret=ptr use=free
+// PON_TEST: conv=thiscall ret=ptr use=free out=0x0013AF20:ecx@0x14:{0x4E0000C0}
 template <> PON_FUNC(0x00138C62) LouieHookList::Node* LouieHookList::GetFreeNode() {
     return GetFreeNodeBody();
 }
@@ -891,13 +886,13 @@ PON_FUNC(0x00138CEA) LouieNameList::Node* __thiscall LouieNameList_GetAt(LouieNa
 }
 
 // ---- the file: resource paths ---------------------------------------------------------------
-// A localised resource's path is replaced by the overlay text of the current level
-// ("common\Louie\Text\<language>\B<level>_<part>\OverlayText<extension>"); a test level
-// (no subtitle file) gets beat 15 part 2.
+// The element's path, or (`plain` = 0: the first font / text of a file) the overlay text of
+// the current level ("common\Louie\Text\<language>\B<beat>_<part>\OverlayText<extension>",
+// written into the element's path); a test level (no subtitle file) gets beat 15 part 2.
 // PON_TEST: conv=thiscall args=ptr,{0|1|1|2} ret=ptr stub=0x0014487A:{0|1} out=0x0014487A:0:{3|0xF} out=0x0014487A:1:{1|2}
 // PON_TEST: stub=0x0013890E:{0x40500000} poke=0x40500000:0x40600000 poke=0x40600000:{0x2E747874|0x00747874|0x632E6261}
-PON_FUNC(0x00138D07) SUString* LouieFile::GetResourceFilePath(CLouieResourceElement* element, s32 localised) {
-    if (localised == 0)
+PON_FUNC(0x00138D07) SUString* LouieFile::GetResourceFilePath(CLouieResourceElement* element, s32 plain) {
+    if (plain != 0)
         return element->GetPath();
     s32 beat = -1;
     s32 part = -1;
@@ -959,14 +954,12 @@ PON_FUNC(0x00138DCA) void LouieFile::Reset() {
 // Maps the "input..." messages to buttons (up / down / left / right also to the d-pad;
 // select and cancel follow the controller configuration); notes whether the map changed
 // and whether all four directions were given.
-// The four message names are the (unused) stack arguments' strings (0x40000100 + i * 0x100000).
-// PON_FIXTURE messages: poke=0x4F0001DC:0x40500000 poke=0x40500000:0x40000100 poke=0x40500004:{7|0x10007}
-// PON_FIXTURE messages: poke=0x4050000C:0x40510000 poke=0x40510000:0x40100100 poke=0x40510004:{9|3}
-// PON_FIXTURE messages: poke=0x4051000C:{0x40520000|0} poke=0x40520000:0x40200100 poke=0x40520004:{11|5}
-// PON_FIXTURE messages: poke=0x4052000C:{0x40530000|0} poke=0x40530000:0x40300100 poke=0x40530004:12 poke=0x4053000C:0
-// PON_TEST: conv=thiscall ret=void use=messages seeds=128 poke=0x002FBE10:{0|0x40600000} poke=0x40600028:{1|9} poke=0x4060002C:{2|7}
-// PON_TEST: args=str:inputup|inputdpadup|inputselect|inputstart|InputCancel|inputl1|x,str:inputdown|inputdpaddown|inputrbdown|inputcancel|inputr1|inputDPADRIGHT,str:inputleft|inputdpadleft|inputright|inputselect,str:inputright|inputdpadright|inputup|inputleft|inputr1
-// PON_TEST: poke=0x4F00038C:{0xFFFFFFFF|0x00070007}
+// CompareNoCase is stubbed (nonzero mostly: the later names are reached too).
+// PON_FIXTURE messages: poke=0x4F0001DC:0x40500000 poke=0x40500004:{7|0x10007} poke=0x4050000C:0x40510000
+// PON_FIXTURE messages: poke=0x40510004:{9|3} poke=0x4051000C:{0x40520000|0} poke=0x40520004:{11|5}
+// PON_FIXTURE messages: poke=0x4052000C:{0x40530000|0} poke=0x40530004:12 poke=0x4053000C:0
+// PON_TEST: conv=thiscall ret=void use=messages seeds=256 poke=0x002FBE10:{0|0x40600000} poke=0x40600028:{1|9} poke=0x4060002C:{2|7}
+// PON_TEST: stub=0x001177C0:{1|1|1|1|1|0} poke=0x4F00038C:{0xFFFFFFFF|0x00070007}
 PON_FUNC(0x00138EBA) void LouieFile::ApplyInputMessages() {
     s16 saved[25];
     memcpy(saved, m_buttonMap, sizeof(saved));
@@ -1021,7 +1014,8 @@ PON_FUNC(0x00138EBA) void LouieFile::ApplyInputMessages() {
 // ---- texture libraries and overlays ----------------------------------------------------------
 // Loads a file's texture library (from the path after its first backslash when `strip`).
 // PON_TEST: args=ptr,ptr,int,{0|1|0x101} ret=void poke=0x0030FDE8:0x40600000 stub=0x0016B321:{0x40700000}
-// PON_TEST: poke=0x40000100:0x40300000 poke=0x40300000:{0x5C6E6F6D|0x00616263|0x5C5C6261} execute=0x001385D4,0x001FA1D0,0x001FB120
+// PON_TEST: poke=0x40000100:0x40300000 poke=0x40300000:{0x5C6E6F6D|0x00616263|0x5C5C6261} poke=0x40300004:{0x0063625C|0x00000062|0x00000061}
+// PON_TEST: execute=0x001385D4,0x001FA1D0,0x001FB120
 PON_FUNC(0x0013910A) void Louie_LoadMaterials(SUString* path, LouieMaterialLib** out, s32 index, s32 strip) {
     char stripped[0x104];
     char name[0x200];
@@ -1240,7 +1234,7 @@ PON_FUNC(0x00139703) void Louie_LoadMaterialsForPath(const char* path, LouieMate
 PON_FUNC(0x001397A5) void Louie_RemapFontIcons() {
     LouieTextIter it;
     it.m_node = NULL;
-    it.m_tree = &g_louieFonts;
+    it.m_tree = &g_louieFonts.m_fonts;
     it.Begin();
     while (it.m_node != NULL) {
         ((LouieTreeNode<LouieFont>*)it.m_node)->m_data.RemapButtonIcons();
@@ -1440,6 +1434,7 @@ PON_FUNC(0x00139BEC) LouieHookList::Node* __thiscall LouieHookList_Append(LouieH
 }
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400018:0
 template <> PON_FUNC(0x00139C0E) LouieIntVariableList::~SUList() {
     LouieListDestroyBody(this, LouieIntVariableNode_VectorDeletingDtor);
 }
@@ -1528,8 +1523,7 @@ template <> PON_FUNC(0x0013A1FA) void LouieSceneList::Clear() {
 // Reads the names of the available overlays (the read buffer is not freed). A non-zero
 // second argument hangs (an endless loop).
 // PON_TEST: args=ptr,{0|0|0|0|0|0|0|1} ret=void poke=0x002EFB04:0x7C100000 stub=0x7C100000:{0x40600000}
-// PON_TEST: poke=0x002EB708:0x40300000 stub=0x001572E0:{0x100} shallow=0x001186F6 execute=0x001181A4
-// PON_TEST: poke=0x40000104:0x40700000 poke=0x40700000:0x002A0C74 poke=0x40700004:{0|1}
+// PON_TEST: poke=0x002EB708:0x40300000 stub=0x001572E0:{0x100}
 // PON_TEST: poke=0x0030F968:{0|2} out=0x001184D9:0:{2|0|3} stub=0x00046D5B:{0x40800000|0x40810000}
 // PON_TEST: deref=0x0013964F:0:4
 PON_FUNC(0x0013A22A) void Louie_LoadAvailableOverlays(const char* name, s32 a2) {
@@ -1565,7 +1559,7 @@ PON_FUNC(0x0013A22A) void Louie_LoadAvailableOverlays(const char* name, s32 a2) 
 // PON_TEST: conv=thiscall ret=void use=fontlist stub=0x000A8DC3:{0|1|5} stub=0x00139BB8:{0x40700000}
 // PON_TEST: stub=0x00138D07:{0x40800000} stub=0x0013D0DA:{3|7} out=0x0013D0DA:3:{0x40900000}
 PON_FUNC(0x0013A379) void LouieFile::ResolveFonts() {
-    s32 shared = g_louieFonts.GetTotalCount();
+    s32 shared = g_louieFonts.m_fonts.GetTotalCount();
     LouieTextIter it;
     it.m_node = NULL;
     it.m_tree = &m_fonts;
@@ -1573,11 +1567,11 @@ PON_FUNC(0x0013A379) void LouieFile::ResolveFonts() {
     for (s32 i = 0; it.m_node != NULL; i++) {
         LouieFontListElement* element = &((LouieFontListTree::Node*)it.m_node)->m_data;
         if (i < shared) {
-            element->m_fontId = ((s32*)LouieTree_GetPayloadAt(&g_louieFonts, i))[1];
+            element->m_fontId = ((LouieFont*)LouieTree_GetPayloadAt(&g_louieFonts, i))->m_id;
         } else {
             LouieFont* font;
-            element->m_fontId = ((LouieFontTreeView*)&g_louieFonts)->Load_0013D0DA(GetResourceFilePath(element, i > 0), 0, -1, &font);
-            LouieFont_Prepare_0013C63B(font);
+            element->m_fontId = g_louieFonts.LoadFile(GetResourceFilePath(element, i > 0), 0, -1, &font);
+            font->BuildMaterialMap();
         }
         it.Next(0);
     }
@@ -1668,6 +1662,7 @@ PON_FUNC(0x0013A56F) void LouieFile::OnButton(s32 button) {
 }
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400018:0
 template <> PON_FUNC(0x0013A5CA) LouieMessageList::~SUList() {
     LouieListDestroyBody(this, LouieMessageNode_VectorDeletingDtor);
 }
@@ -1688,16 +1683,19 @@ template <> PON_FUNC(0x0013A633) void LouieMaterialListTree::AddBlock(s32 count)
 }
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400018:0
 template <> PON_FUNC(0x0013A654) LouieHookList::~SUList() {
     LouieListDestroyBody(this, LouieHookNode_VectorDeletingDtor);
 }
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400018:0
 template <> PON_FUNC(0x0013A67B) LouieStringVariableList::~SUList() {
     LouieListDestroyBody(this, LouieStringVariableNode_VectorDeletingDtor);
 }
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400018:0
 template <> PON_FUNC(0x0013A6A2) LouieFloatVariableList::~SUList() {
     LouieListDestroyBody(this, LouieFloatVariableNode_VectorDeletingDtor);
 }
@@ -1705,6 +1703,7 @@ template <> PON_FUNC(0x0013A6A2) LouieFloatVariableList::~SUList() {
 // "listclear" / "treeclear": a pool and a chained block / overflow tree, or none.
 // PON_FIXTURE listclear: poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
 // PON_FIXTURE treeclear: poke=0x4F000100:{0|0x40300000} poke=0x4F000114:{0|0x40400000}
+// PON_FIXTURE treeclear: poke=0x40400000:{0|0x40500000} poke=0x40400014:0
 // PON_TEST: conv=thiscall ret=void use=listclear
 template <> PON_FUNC(0x0013A6C9) void LouieMessageList::Clear() {
     LouieListClearBody(this, LouieMessageNode_VectorDeletingDtor);
@@ -1747,13 +1746,13 @@ template <> PON_FUNC(0x0013A8B8) void LouieTextTree::Clear() {
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000114:{0|0x4E100000}
-// PON_TEST: stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4E100000:{0|0x4E300000} poke=0x4E100014:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013A8FD) void LouieSymbolTree::Grow(s32 count) {
     LouieTreeGrowBody(this, count);
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
-// PON_TEST: poke=0x4F00011C:{0|1} stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4F00011C:{0|1} poke=0x4E100000:{0|0x4E300000} poke=0x4E100018:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013A991) void LouieIntVariableList::AddBlock(s32 count) {
     LouieListAddBlockBody(this, count, LouieIntVariableList_InitBlock);
 }
@@ -1812,8 +1811,7 @@ PON_FUNC(0x0013AAF4) void LouieFile::ResolveResources() {
 
 // Reads the shared hooks (the read buffer is not freed). A non-zero second argument hangs.
 // PON_TEST: args=ptr,{0|0|0|0|0|0|0|1} ret=void poke=0x002EFB04:0x7C100000 stub=0x7C100000:{0x40600000}
-// PON_TEST: poke=0x002EB708:0x40300000 stub=0x001572E0:{0x100} shallow=0x001186F6 execute=0x001181A4
-// PON_TEST: poke=0x40000104:0x40700000 poke=0x40700000:0x002A0C74 poke=0x40700004:{0|1}
+// PON_TEST: poke=0x002EB708:0x40300000 stub=0x001572E0:{0x100}
 // PON_TEST: out=0x001184D9:0:{2|0|3} stub=0x00138B66:{0|2} stub=0x00139BEC:{0x40800000|0x40810000}
 PON_FUNC(0x0013AB04) void Louie_LoadHooks(const char* name, s32 a2) {
     if (a2 != 0) {
@@ -1842,43 +1840,43 @@ PON_FUNC(0x0013AB04) void Louie_LoadHooks(const char* name, s32 a2) {
     s.EndBlock("End Hook Data");
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=treefree
+// PON_TEST: conv=thiscall ret=ptr use=treefree out=0x0013A8FD:ecx@0x10:{0x4E0000C0}
 template <> PON_FUNC(0x0013AC40) LouieSymbolTree::Node* LouieSymbolTree::GetFreeNode() {
     return LouieTreeGetFreeNodeBody(this);
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000114:{0|0x4E100000}
-// PON_TEST: stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4E100000:{0|0x4E300000} poke=0x4E100014:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013AC86) void LouieFontListTree::Grow(s32 count) {
     LouieTreeGrowBody(this, count);
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000114:{0|0x4E100000}
-// PON_TEST: stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4E100000:{0|0x4E300000} poke=0x4E100014:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013AD1A) void LouieTextListTree::Grow(s32 count) {
     LouieTreeGrowBody(this, count);
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000114:{0|0x4E100000}
-// PON_TEST: stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4E100000:{0|0x4E300000} poke=0x4E100014:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013ADAE) void LouieMaterialListTree::Grow(s32 count) {
     LouieTreeGrowBody(this, count);
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=free
+// PON_TEST: conv=thiscall ret=ptr use=free out=0x0013A991:ecx@0x14:{0x4E0000C0}
 template <> PON_FUNC(0x0013AE42) LouieIntVariableList::Node* LouieIntVariableList::GetFreeNode() {
     return GetFreeNodeBody();
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
-// PON_TEST: poke=0x4F00011C:{0|1} stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4F00011C:{0|1} poke=0x4E100000:{0|0x4E300000} poke=0x4E100018:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013AE85) void LouieMessageList::AddBlock(s32 count) {
     LouieListAddBlockBody(this, count, LouieMessageList_InitBlock);
 }
 
 // The hook list's AddBlock initialises its blocks inline (as SUList.h's body).
 // PON_TEST: conv=thiscall args={0|4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
-// PON_TEST: poke=0x4F00011C:{0|1} stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4F00011C:{0|1} poke=0x4E100000:{0|0x4E300000} poke=0x4E100018:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013AF20) void LouieHookList::AddBlock(s32 count) {
     if (m_pool == NULL) {
         if (count != 0) {
@@ -1902,13 +1900,13 @@ template <> PON_FUNC(0x0013AF20) void LouieHookList::AddBlock(s32 count) {
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
-// PON_TEST: poke=0x4F00011C:{0|1} stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4F00011C:{0|1} poke=0x4E100000:{0|0x4E300000} poke=0x4E100018:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013AFDA) void LouieStringVariableList::AddBlock(s32 count) {
     LouieListAddBlockBody(this, count, LouieStringVariableList_InitBlock);
 }
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
-// PON_TEST: poke=0x4F00011C:{0|1} stub=0x00046D5B:{0x4E200000|0}
+// PON_TEST: poke=0x4F00011C:{0|1} poke=0x4E100000:{0|0x4E300000} poke=0x4E100018:0 stub=0x00046D5B:{0x4E200000|0}
 template <> PON_FUNC(0x0013B075) void LouieFloatVariableList::AddBlock(s32 count) {
     LouieListAddBlockBody(this, count, LouieFloatVariableList_InitBlock);
 }
@@ -1952,17 +1950,17 @@ PON_FUNC(0x0013B2E0) void __thiscall LouieTextGroup_Destruct(LouieTextGroup* gro
 // PON_FIXTURE treefree: poke=0x4F000110:{0|0x4E000000} poke=0x4F000114:{0|0x4E100000} poke=0x4F000118:{0|1}
 // PON_FIXTURE treefree: poke=0x4E100010:{0|0x4E000040} poke=0x4E100014:{0|0x4E200000} poke=0x4E100018:{0|1}
 // PON_FIXTURE treefree: poke=0x4E200010:{0|0x4E000080} poke=0x4E200014:0 poke=0x4E200018:{0|1}
-// PON_TEST: conv=thiscall ret=ptr use=treefree
+// PON_TEST: conv=thiscall ret=ptr use=treefree out=0x0013AC86:ecx@0x10:{0x4E0000C0}
 template <> PON_FUNC(0x0013B324) LouieFontListTree::Node* LouieFontListTree::GetFreeNode() {
     return LouieTreeGetFreeNodeBody(this);
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=treefree
+// PON_TEST: conv=thiscall ret=ptr use=treefree out=0x0013AD1A:ecx@0x10:{0x4E0000C0}
 template <> PON_FUNC(0x0013B36A) LouieTextListTree::Node* LouieTextListTree::GetFreeNode() {
     return LouieTreeGetFreeNodeBody(this);
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=treefree
+// PON_TEST: conv=thiscall ret=ptr use=treefree out=0x0013ADAE:ecx@0x10:{0x4E0000C0}
 template <> PON_FUNC(0x0013B3B0) LouieMaterialListTree::Node* LouieMaterialListTree::GetFreeNode() {
     return LouieTreeGetFreeNodeBody(this);
 }
@@ -1972,17 +1970,17 @@ template <> PON_FUNC(0x0013B3F6) LouieIntVariableList::Node* LouieIntVariableLis
     return InsertBody();
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=free
+// PON_TEST: conv=thiscall ret=ptr use=free out=0x0013AE85:ecx@0x14:{0x4E0000C0}
 template <> PON_FUNC(0x0013B466) LouieMessageList::Node* LouieMessageList::GetFreeNode() {
     return GetFreeNodeBody();
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=free
+// PON_TEST: conv=thiscall ret=ptr use=free out=0x0013AFDA:ecx@0x14:{0x4E0000C0}
 template <> PON_FUNC(0x0013B4A9) LouieStringVariableList::Node* LouieStringVariableList::GetFreeNode() {
     return GetFreeNodeBody();
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=free
+// PON_TEST: conv=thiscall ret=ptr use=free out=0x0013B075:ecx@0x14:{0x4E0000C0}
 template <> PON_FUNC(0x0013B4EC) LouieFloatVariableList::Node* LouieFloatVariableList::GetFreeNode() {
     return GetFreeNodeBody();
 }
@@ -2061,7 +2059,7 @@ PON_FUNC(0x0013B7D5) void __thiscall LouieIntVariableList_InitBlock(LouieIntVari
 // The font, text and material lists ("... Data"): read elements are numbered by position
 // (their serialised ID is overwritten) and inserted under that number.
 template <class E>
-inline void LouieSerialiseResources(LouieTree<E>* tree, sfSerialiser* s, sfFileHeader* header, const char* begin,
+__forceinline void LouieSerialiseResources(LouieTree<E>* tree, sfSerialiser* s, sfFileHeader* header, const char* begin,
                                     const char* countLabel, const char* end) {
     s->BeginBlock(begin);
     s32 count = tree->GetTotalCount();
@@ -2091,18 +2089,18 @@ inline void LouieSerialiseResources(LouieTree<E>* tree, sfSerialiser* s, sfFileH
 // "resources": the stubbed count / free node; the free node's element has a vftable whose
 // slot 0 is the material element's Serialise (stubbed).
 // PON_FIXTURE resources: stub=0x0011818F:{1|0} out=0x001184D9:0:{2|1|0}
-// PON_FIXTURE resources: poke=0x40800014:0x002A7CD8 poke=0x40810014:0x002A7CD8 use=fontlist
-// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources stub=0x0013B3B0:{0x40800000|0x40810000}
+// PON_FIXTURE resources: poke=0x40800014:0x002A7CD8 poke=0x40810014:0x002A7CD8
+// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources,fontlist stub=0x0013B3B0:{0x40800000|0x40810000}
 PON_FUNC(0x0013B813) void LouieFile::SerialiseMaterials(sfSerialiser* s, sfFileHeader* header, s32) {
     LouieSerialiseResources(&m_materialList, s, header, "Begin Material Data", "NumMaterials:\t", "End Material Data");
 }
 
-// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources stub=0x0013B36A:{0x40800000|0x40810000}
+// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources,fontlist stub=0x0013B36A:{0x40800000|0x40810000}
 PON_FUNC(0x0013B8D7) void LouieFile::SerialiseTexts(sfSerialiser* s, sfFileHeader* header, s32) {
     LouieSerialiseResources(&m_texts, s, header, "Begin Text Data", "NumText:\t", "End Text Data");
 }
 
-// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources stub=0x0013B324:{0x40800000|0x40810000}
+// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources,fontlist stub=0x0013B324:{0x40800000|0x40810000}
 PON_FUNC(0x0013B99B) void LouieFile::SerialiseFonts(sfSerialiser* s, sfFileHeader* header, s32) {
     LouieSerialiseResources(&m_fonts, s, header, "Begin Font Data", "NumFonts:\t", "End Font Data");
 }
@@ -2151,6 +2149,15 @@ PON_FUNC(0x0013BB8C) void __thiscall LouieFloatVariableList_InitBlock(LouieFloat
 // for sub-files), the variables, scenes, symbols and the file's own timeline; reading
 // resolves the fonts and texts. The first load creates the viewport; loading also reads the
 // shared hooks once.
+// The header version comes from the stubbed sfFileHeader::Serialise (out= through ECX).
+// PON_TEST: conv=thiscall args=ptr,{0|1},int,int,{0|0x40400100} ret=int seeds=128
+// PON_TEST: out=0x001186F6:ecx@0x34:{0x1C|0x1D|0x18|2} stub=0x00046D5B:{0x40600000} poke=0x40600000:0x002A0C74
+// PON_TEST: stub=0x00118196:{0|1} stub=0x0011818F:{0|1} stub=0x00138B20:{0|2} stub=0x000F6A20:{0|2}
+// PON_TEST: stub=0x000F6A36:{0|2} stub=0x00138B7C:{0|2} stub=0x0013BA5F:{0x40800000} stub=0x0013B65B:{0x40810000}
+// PON_TEST: stub=0x0013BA81:{0x40820000} stub=0x0013BAA3:{0x40830000}
+// PON_TEST: poke=0x4F0001DC:{0|0x40900000} poke=0x4090000C:0 poke=0x4F000284:{0|0x40910000} poke=0x40910010:0
+// PON_TEST: poke=0x4F0002A4:{0|0x40920000} poke=0x40920010:0 poke=0x4F0002C4:{0|0x40930000} poke=0x40930010:0
+// PON_TEST: poke=0x4F00030C:{0|1|2} stub=0x00144028:{0|1|1} poke=0x0030F8F0:{0|0x40A00000} poke=0x4F00035C:{0|2|0x13}
 PON_FUNC(0x0013BBCA) s32 LouieFile::Load(SUString* path, s32 write, s32 a3, s32, sfSerialiser* s) {
     g_louie_0030F8EC = 0;
     sfFileHeader header;
@@ -2293,7 +2300,7 @@ PON_FUNC(0x0013C14F) void __thiscall LouieTextGroupTree_Destroy(LouieTextGroupTr
 // Frees the shared fonts and texts (the last file is gone).
 // PON_TEST: ret=void
 PON_FUNC(0x0013C154) void Louie_FreeShared() {
-    g_louieFonts.Clear();
+    g_louieFonts.m_fonts.Clear();
     g_louieTextSource.m_groups.Clear();
 }
 

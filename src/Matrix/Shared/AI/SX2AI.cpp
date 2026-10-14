@@ -249,8 +249,22 @@ struct SX2AIObjectList {
     SX2AILockObject* objects;   // 0x68
 };
 // The current viewport (g_viewport), its camera blender at +0x2AC.
+// The viewport's camera state (+0x288).
+struct SX2AICameraState {
+    u8 m_000[0x2D4];
+    s32 mode;                   // 0x2D4: 3 and 4 aim along the camera (AIHeader.h), 5 too (farther)
+};
 struct SX2AIViewport {
-    u8 m_000[0x2AC];
+    u8 m_000[0x240];
+    f32 m_240;                  // 0x240: the camera's view direction (x, y, z at a stride of 0x10)
+    u8 m_244[0x250 - 0x244];
+    f32 m_250;                  // 0x250
+    u8 m_254[0x260 - 0x254];
+    f32 m_260;                  // 0x260
+    u8 m_264[0x27C - 0x264];
+    Vec3 camPos;                // 0x27C: the camera position
+    SX2AICameraState* camera;   // 0x288
+    u8 m_28C[0x2AC - 0x28C];
     struct SX2AICamBlender* blender;    // 0x2AC
     u8 m_2B0[0x2E4 - 0x2B0];
     s32 listCount;              // 0x2E4
@@ -704,8 +718,8 @@ static inline void SX2AI_InsertScored(SX2AIScored* list, void* ptr, f32 score) {
 // left; 0 otherwise. Returns 1 only when the actor's AI adopted a target
 // (its +0x660), which is returned at once.
 // PON_FIXTURE lockon: poke=0x002CF220:0x40100000 poke=0x401001A4:{0|1|0|1}
-// PON_FIXTURE lockon: poke=0x401001A0:{1|0x01000001|0x100|0x01000100|0x10100|0|0x10001|0x01010101|0x01000001}
-// PON_FIXTURE lockon: poke=0x00002EEC88:{30|1|0|60} poke=0x40000178:0x40200000 poke=0x402005D4:{0|0x900|0x104|0x800|4}
+// PON_FIXTURE lockon: poke=0x401001A0:{1|0x01000001|0x100|0x01000100|0x10100|0|0x10001|0x01010101|0x01010001|0x100|0x01000001|0x01000001}
+// PON_FIXTURE lockon: poke=0x002EEC88:{30|1|7|60|1|1} poke=0x40000178:0x40200000 poke=0x402005D4:{0|0x900|0x104|0x800|4|0x100|0x100}
 // PON_FIXTURE lockon: poke=0x40200660:{0|0x40300000|0} poke=0x4030041C:0x40400000
 // PON_FIXTURE lockon: poke=0x40000088:{0|0|0|0x10} poke=0x400000A0:{0|0x800000|0}
 // PON_FIXTURE lockon: poke=0x4000016C:0x40500000 poke=0x4050005C:0x40600000
@@ -717,28 +731,33 @@ static inline void SX2AI_InsertScored(SX2AIScored* list, void* ptr, f32 score) {
 // PON_FIXTURE lockon: poke=0x002EEC54:0x40B00000 poke=0x40B0014C:{0x41000000|0x41000000|0}
 // PON_FIXTURE lockon: poke=0x41000080:{0x41100000|0x41100000|0} poke=0x41100080:{0x41200000|0}
 // PON_FIXTURE lockon: poke=0x41200080:0 poke=0x41000498:{1|1|0} poke=0x41100498:1 poke=0x41200498:1
-// PON_FIXTURE lockon: poke=0x41000088:{0x40000|0|0x40010} poke=0x41100088:0x40000 poke=0x41200088:{0x44000|0x10}
+// PON_FIXTURE lockon: poke=0x41000088:{0x40000|0x40000|0x40010|0} poke=0x41100088:0x40000 poke=0x41200088:{0x44000|0x10}
 // PON_FIXTURE lockon: poke=0x41000178:0x41300000 poke=0x41100178:0x41300000 poke=0x41200178:0x41300000
 // PON_FIXTURE lockon: poke=0x413005D4:{0|0|0x200} poke=0x410004C8:{1|1|0x11} poke=0x411004C8:1 poke=0x412004C8:{1|0}
 // PON_FIXTURE lockon: stub=0x000AF083:{0|0|0|1|0} poke=0x41000144:0x41400000 poke=0x41100144:0x41500000
-// PON_FIXTURE lockon: poke=0x41200144:0x41400000 poke=0x4140002C:0xB7 poke=0x4150002C:{3|0xB7}
-// PON_FIXTURE lockon: poke=0x410000D0:{0|0x43C80000} poke=0x411000D0:{0x43960000|0} poke=0x412000D0:0x42C80000
+// PON_FIXTURE lockon: poke=0x41200144:0x41500000 poke=0x4140002C:0xB7 poke=0x4150002C:{3|0xB7|3}
+// PON_FIXTURE lockon: poke=0x410000D0:{0|0x43C80000} poke=0x411000D0:{0x43960000|0x43960000|0} poke=0x412000D0:0x43C80000
+// PON_FIXTURE lockon: poke=0x400000D0:0
 // PON_FIXTURE lockon: poke=0x410000CC:{0x42C80000|0} poke=0x411000CC:{0x44160000|0x3F800000} poke=0x411000D4:{0|0x43480000}
 // PON_FIXTURE lockon: stub=0x0027528:f{0.5|1.4|0.1} stub=0x001F91A8:f{100|0|500|10}
-// PON_FIXTURE lockon: stub=0x00113E24:f{1|-1|0.5|0|-0.25} stub=0x0009C2D5:{1|1|0|1}
-// PON_FIXTURE lockon: stub=0x0008A059:f{5|0|2.5|-1|0.5|9|-3} stub=0x0008A5D0:f{0|3|-2|8}
+// PON_FIXTURE lockon: stub=0x00113E24:f{1|-1|0.5|0|-0.25|2|3} stub=0x0009C2D5:{1|1|0|1|1|1}
+// PON_FIXTURE lockon: stub=0x0008A059:f{5|0|2.5|-1|0.5|9|-3} stub=0x0008A5D0:f{0|3|-2|8|0}
 // PON_FIXTURE lockon: poke=0x400003E0:{0x41600000|0x41600000|0x41600000|0} poke=0x41600000:{1|2|3}
 // PON_FIXTURE lockon: poke=0x41600004:{0x41700000|0x41900000} poke=0x41600008:{0x41200000|0x41100000}
 // PON_FIXTURE lockon: poke=0x408002E4:{1|2|0} poke=0x408002EC:0x41800000 poke=0x408002F0:0x41800000
-// PON_FIXTURE lockon: poke=0x41800030:{2|1|0} poke=0x41800068:0x41900000
+// PON_FIXTURE lockon: poke=0x41800030:{2|1|0|16|16} poke=0x41800068:0x41900000
+// PON_FIXTURE lockon: poke=0x41900170:0x10000 poke=0x41900200:0x10000 poke=0x41900290:0x10000 poke=0x41900320:0x10000
+// PON_FIXTURE lockon: poke=0x419003B0:0x10000 poke=0x41900440:0x10000 poke=0x419004D0:0x10000 poke=0x41900560:0x10000
+// PON_FIXTURE lockon: poke=0x419005F0:0x10000 poke=0x41900680:0x10000 poke=0x41900710:0x10000 poke=0x419007A0:0x10000
+// PON_FIXTURE lockon: poke=0x41900830:0x10000 poke=0x419008C0:0x10000
 // PON_FIXTURE lockon: poke=0x41900050:{0x10000|0x10080|0} poke=0x419000E0:{0x10000|0x10000}
-// PON_FIXTURE lockon: stub=0x00023F1D:f{1|3.5|-4|0.5} stub=0x00019E36:f{100|0.5|7}
+// PON_FIXTURE lockon: stub=0x00023F1D:f{1|3.5|-4|0.5} stub=0x00019E36:f{100|0.5|7|0.01|0.4}
 // PON_FIXTURE lockon: poke=0x40100124:{1|2|0|1} poke=0x40100128:{0x41000000|0x41900000|0x41000000}
 // PON_FIXTURE lockon: poke=0x4010012C:{2|1|0} poke=0x40100130:{0x41900000|0|0x41100000}
-// PON_FIXTURE lockon: poke=0x4010019C:{0|1|14|15|13} stub=0x00047263:0x41A00000
+// PON_FIXTURE lockon: poke=0x4010019C:{0|1|14|15|13|15} stub=0x00047263:0x41A00000
 // PON_FIXTURE lockon: poke=0x41A000BC:{0|1|1} poke=0x41A000E0:{0x41900000|0}
-// PON_TEST: args=0x40000000,int,0x40C00000,0x40C00010,0x40C00020 ret=bool seeds=512 use=lockon
-// PON_TEST: dead=0x0008B778-0x0008B77E
+// PON_TEST: args=0x40000000,int,0x40C00000,0x40C00010,0x40C00020 ret=bool seeds=2048 use=lockon
+// PON_TEST: dead=0x0008B778-0x0008B77E deref=0x0008A059:3:8
 PON_FUNC(0x0008AAE7) bool AI_FindLockTarget(SX2AIActor* actor, s32 unused, SX2AIActor** outActor, void** outObject,
                                             s32* outType) {
     SX2AIActorAI* ai = actor->ai;
@@ -1110,4 +1129,1283 @@ done:
     *outObject = lockObject;
     *outType = 2;
     return false;
+}
+
+// ---- aiming ------------------------------------------------------------------------------------
+
+void AI_CreateAimData_00085E89(SX2AIActor* actor);      // AIHeader.cpp: "aimdata"
+PON_REF(0x00085E89, &AI_CreateAimData_00085E89);
+// AIHeader.cpp: aims a weapon's aim data at `target` (or the point), true when it can.
+bool AI_AimWeapon_000862E3(SX2AIAimData* aim, SX2AIActor* target, Vec3* targetPos, s32* id, SX2AIActor* weapon,
+                           SX2AIActor* shooter, Vec3* out);
+PON_REF(0x000862E3, &AI_AimWeapon_000862E3);
+extern "C" double fabs(double x);           // CRT 0x001F9F1B (transparent)
+extern s32 g_aiPlatform_002EED68;           // platform interface +0xE0: bit 31 / 0x800000 allow choosing targets
+PON_REF(0x002EED68, &g_aiPlatform_002EED68);
+extern DebugSettings* g_debugSettings;
+PON_REF(0x002EF594, &g_debugSettings);
+
+// Updates where the actor (or the owner of a weapon actor) aims, once per
+// update (actor +0x88 bit 0x2000000 marks it done; then the "weapon locked"
+// bit 0x400 is returned). A locked-on player keeps a dead-flagged (0x10)
+// target only while the header's +0x244 angle is below 180 degrees (or when
+// the AI allows it, +0x5D5 bit 3), otherwise the lock is dropped. Targets:
+// the header's listed actors scored by AI_TargetScore (best and second best)
+// when the actor chooses (+0x88 bit 0x20000), else the header's target; then
+// both weapons aim at the best one (the player's second weapon at the second
+// best when the scores are within a factor of two). Without a target the
+// weapons stop aiming and the player aims along the camera (modes 3-5) or its
+// facing, at whatever a sweep hits. Returns whether a target is aimed at (the
+// player) or the weapon-locked bit (others).
+// PON_FIXTURE aim: poke=0x40000000:{0|0|0|0x41F00000} poke=0x400003F4:{0|0x40100000|0}
+// PON_FIXTURE aim: poke=0x40000088:{0x20000|0x20400|0x2000000|0|0x20410} poke=0x40100088:{0x20400|0x20000|0}
+// PON_FIXTURE aim: poke=0x400000A0:{0x800000|0|0x800000} poke=0x401000A0:{0x800000|0}
+// PON_FIXTURE aim: poke=0x400003E0:{0x40200000|0|0x40200000} poke=0x401003E0:{0x40200000|0}
+// PON_FIXTURE aim: poke=0x40200008:{0x40300000|0|0x40300000} poke=0x40300088:{0x10|0|0x10}
+// PON_FIXTURE aim: poke=0x40000178:0x40400000 poke=0x40100178:0x40400000 poke=0x404005D4:{0|0x800|0x800}
+// PON_FIXTURE aim: poke=0x404005D8:{0|0x4000000|0} poke=0x4000016C:0x40500000 poke=0x4010016C:0x40500000
+// PON_FIXTURE aim: poke=0x40500244:{0x42C80000|0x43960000|0xC3480000}
+// PON_FIXTURE aim: stub=0x000B5077:{0x40600000|0|0x40600000} stub=0x000B5059:{0x40700000|0|0x40700000|0}
+// PON_FIXTURE aim: poke=0x406003E8:0x40800000 poke=0x407003E8:0x40900000 poke=0x40800060:{0x3F800000|0|0xBF800000}
+// PON_FIXTURE aim: poke=0x40900060:{0|0x40000000} poke=0x400003E8:{0x40A00000|0} poke=0x401003E8:{0x40A00000|0x40A00000|0}
+// PON_FIXTURE aim: poke=0x40A00000:{0|4|0} poke=0x002EED68:{0|0x80000000|0x80800000|5}
+// PON_FIXTURE aim: poke=0x405000DC:{2|1|3|0} poke=0x405000E0:{0x40B00000|0x40C00000} poke=0x405000E4:{3|1|0|2}
+// PON_FIXTURE aim: poke=0x405000E8:{0x40C00000|0x40B00000|0} poke=0x405000EC:{2|4|0x10002}
+// PON_FIXTURE aim: poke=0x405000F0:{0x40D00000|0x40C00000} poke=0x405000F4:{8|2}
+// PON_FIXTURE aim: poke=0x40B00088:{0|0x14|0} poke=0x40C00088:0 poke=0x40D00088:{0|4}
+// PON_FIXTURE aim: poke=0x40B00144:0x40E00000 poke=0x40C00144:0x40F00000 poke=0x40D00144:0x40E00000
+// PON_FIXTURE aim: poke=0x40E00000:{1|1|0} poke=0x40F00000:1 poke=0x40E0002C:{0xB7|3|0xB2} poke=0x40F0002C:{3|0xB2}
+// PON_FIXTURE aim: poke=0x40B0016C:0x41000000 poke=0x40C0016C:0x41000000 poke=0x40D0016C:0x41000000
+// PON_FIXTURE aim: poke=0x410000B8:{0|0x80|0} poke=0x405001B4:{0x40C00000|0|0x40B00000}
+// PON_FIXTURE aim: stub=0x0008A059:f{5|0|2|11|4.5|1|30|4.5|4} poke=0x40B00178:{0x41100000|0} poke=0x40C00178:{0x41100000|0}
+// PON_FIXTURE aim: poke=0x40D00178:{0|0x41100000}
+// PON_FIXTURE aim: stub=0x000862E3:{1|0|1} poke=0x002EEC54:0x41200000 poke=0x41200144:{0x40000000|0|0x40100000}
+// PON_FIXTURE aim: poke=0x002EEC5C:0x41300000 poke=0x41300288:0x41400000 poke=0x414002D4:{0|3|4|5|1}
+// PON_FIXTURE aim: poke=0x002EF594:0x41500000 poke=0x41500398:{0|0|1} stub=0x00047263:0x41600000
+// PON_FIXTURE aim: poke=0x416000BC:{0|1} poke=0x416000DC:{0x3F800000|0|0xBF800000} poke=0x416000E0:{0|0x41700000}
+// PON_FIXTURE aim: poke=0x416000CC:{0x3F800000|0x3E000000} poke=0x416000C0:{0x45000000|0x447A0000}
+// PON_FIXTURE aim: poke=0x40000070:0x41200000 poke=0x40000060:{0x3F800000|0} poke=0x40000068:{0|0x3F800000}
+// The second best is never above twice the best (it is at most the best, which
+// is positive whenever there is a second), so the swap 0x0008C072-0x0008C07A
+// cannot run.
+// The aim point handed to AI_AimWeapon is stale stack when there is no target
+// but the aim data has flag 4, so only the id is compared (deref); the aim
+// point was checked with deref=0x000862E3:2:12 on a run without that path.
+// PON_TEST: args={0x40000000|0x40000000|0x40000000|0},{0|0x41800000} ret=bool seeds=2048 use=aim
+// PON_TEST: deref=0x000862E3:3:4 deref=0x0008A059:3:8
+// PON_TEST: dead=0x0008C072-0x0008C07A
+PON_FUNC(0x0008BABB) bool AI_UpdateAim(SX2AIActor* actor, Vec3* out) {
+    SX2AIActor* best = NULL;
+    SX2AIActor* second = NULL;
+    if (actor == NULL)
+        return false;
+    SX2AIActor* a = actor->owner;
+    if (a == NULL)
+        a = actor;
+    u32 f = a->m_88;
+    if (f & 0x2000000)
+        return (f >> 10) & 1;
+    f |= 0x2000000;
+    a->m_88 = f;
+    SX2AIAimData* lock;
+    if ((f & 0x20400) == 0x20400 && (a->m_A0 & 0x800000) && (lock = a->m_3E0) != NULL && lock->target != NULL) {
+        SX2AIActor* t = lock->target;
+        best = t;
+        if (!(t->m_88 & 0x10)) {
+            a->m_88 = f & ~0x400u;
+            lock->flags &= ~0x10u;
+            a->m_3E0 = NULL;
+            a->m_3E4 = NULL;
+        } else if ((f & 0x20000) && (a->ai->m_5D4 & 0x800)) {
+            lock->flags |= 0x10;
+            a->m_3E4 = NULL;
+        } else if (180.0 > fabs((f64)a->header->m_244)) {
+            a->m_3E0->flags |= 0x10;
+            a->m_3E4 = NULL;
+        }
+    } else {
+        a->m_88 = f & ~0x400u;
+    }
+    SX2AIActor* w = Actor_Weapon_000B5077(a);
+    SX2AIActor* w2 = Actor_Weapon2_000B5059(a);
+    SX2AIHeader* h = a->header;
+    f32 bestScore = 0.0f;
+    f32 secondScore = 0.0f;
+    s32 bestId = 0;
+    s32 secondId = 0;
+    Vec3 local;
+    local.x = 0.0f;
+    local.y = 0.0f;
+    local.z = 0.0f;
+    GamePointers* gp = g_gamePointers;
+    if (out == NULL)
+        out = &local;
+    if (a->aim == NULL)
+        AI_CreateAimData_00085E89(a);
+    s32* idp = (s32*)&actor;    // AI_TargetScore's id output is the actor parameter's slot
+    Vec2 facing;
+    facing.x = 0.0f - a->matrix[2][0];
+    facing.y = 0.0f - a->matrix[2][2];
+    Vec3 aimPt;
+    if (a->m_88 & 0x10)
+        goto check;
+    if (!(a->m_88 & 0x20000) || (g_aiPlatform_002EED68 < 0 && !(g_aiPlatform_002EED68 & 0x800000))) {
+        SX2AIActor* t = h->m_1B4;
+        if (t == NULL)
+            goto check;
+        best = t;
+    } else {
+        for (s32 i = 0; i < h->entryCount; i++) {
+            SX2AIHeaderEntry* e = &h->entries[i];
+            if (e->flags == 0 || (e->flags & 1))
+                continue;
+            SX2AIActor* t = e->actor;
+            if (t == NULL || (t->m_88 & 0x14) || !(t->typeInfo->flags & 1) || (t->header->m_B8 & 0x80))
+                continue;
+            f32 score = AI_TargetScore((s32)w, (s32)w2, a, &facing, idp, t);
+            if ((x87)score > (x87)bestScore && score != 0.0f) {
+                secondScore = bestScore;
+                secondId = bestId;
+                second = best;
+                bestScore = score;
+                bestId = *idp;
+                best = t;
+            } else if (score > secondScore && score != 0.0f) {
+                secondScore = score;
+                second = t;
+                secondId = *idp;
+            }
+        }
+    }
+    if (bestScore != 0.0f)
+        goto chosen;
+check:
+    if (a->ai->m_5D8 & 0x4000000) {
+        a->m_3E0 = NULL;
+        a->m_3E4 = NULL;
+        h->m_1B4 = NULL;
+        best = NULL;
+        second = NULL;
+    }
+chosen:
+    if (best != NULL) {
+        if (best->ai == NULL) {
+            aimPt = best->m_120;
+        } else if (best->typeInfo->m_2C == 0xB7 || best->typeInfo->m_2C == 0xB2) {
+            aimPt.x = best->pos.x;
+            aimPt.y = best->pos.y + 100.0f;
+            aimPt.z = best->pos.z;
+        } else {
+            SX2AIActorAI* ai = best->ai;
+            aimPt.x = (ai->m_754.x + ai->eye.x) * 0.5f;
+            aimPt.y = (ai->m_754.y + ai->eye.y) * 0.5f;
+            aimPt.z = (ai->m_754.z + ai->eye.z) * 0.5f;
+        }
+    } else if (!(a->aim->flags & 4)) {
+        goto none;
+    }
+    if (second != NULL) {
+        if (bestScore > secondScore * 2.0f) {
+            second = NULL;
+        } else if (secondScore > bestScore * 2.0f) {
+            best = second;
+            bestId = secondId;
+        }
+    }
+    {
+        s32 slot = 0;
+        if (a != (SX2AIActor*)gp->playerActor) {
+            if (w != NULL) {
+                if (AI_AimWeapon_000862E3(w->aim, best, &aimPt, &bestId, w, a, out)) {
+                    a->m_3E0 = w->aim;
+                    slot = 1;
+                } else {
+                    best = NULL;
+                }
+            }
+            if (w2 != NULL && AI_AimWeapon_000862E3(w2->aim, best, &aimPt, &bestId, w2, a, out))
+                (&a->m_3E0)[slot] = w2->aim;
+            return (a->m_88 >> 10) & 1;
+        }
+        if (w != NULL) {
+            if (AI_AimWeapon_000862E3(w->aim, best, &aimPt, &bestId, w, a, out)) {
+                a->m_3E0 = w->aim;
+                slot = 1;
+            } else {
+                best = NULL;
+            }
+        }
+        if (w2 != NULL) {
+            bool ok;
+            if (second != NULL)
+                ok = AI_AimWeapon_000862E3(w2->aim, second, &second->m_120, &secondId, w2, a, out);
+            else if (best != NULL)
+                ok = AI_AimWeapon_000862E3(w2->aim, best, &aimPt, &bestId, w2, a, out);
+            else
+                goto aimed;
+            if (ok)
+                (&a->m_3E0)[slot] = w2->aim;
+            else
+                best = NULL;
+        }
+    aimed:
+        s32 mode = g_aiViewport_002EEC5C->camera->mode;
+        if (best != NULL && mode != 4 && mode != 3 && mode != 5)
+            return true;
+    }
+none:
+    if (w != NULL) {
+        w->m_88 &= ~0x400u;
+        w->aim->target = NULL;
+        if (w->aim->m_60 > 0.0f)
+            w->aim->m_60 = 0.0f;
+    }
+    if (w2 != NULL) {
+        w2->m_88 &= ~0x400u;
+        w2->aim->target = NULL;
+        if (w2->aim->m_60 > 0.0f)
+            w2->aim->m_60 = 0.0f;
+    }
+    if (a != (SX2AIActor*)gp->playerActor)
+        return false;
+    {
+        SX2AIViewport* vp = g_aiViewport_002EEC5C;
+        s32 mode = vp->camera->mode;
+        if (mode == 4 || mode == 3 || *(s32*)((u8*)g_debugSettings + 0x398) != 0) {
+            f32 k = 3000.0f;
+            if (mode == 5)
+                k = 10000.0f;
+            Vec3 from = vp->camPos;
+            Vec3 to;
+            to.x = vp->m_240 * k + from.x;
+            to.y = vp->m_250 * k + from.y;
+            to.z = vp->m_260 * k + from.z;
+            SX3Collide* hit = SX2AI_Sweep_00047263(&from, &to, 0.0f, 0, 0, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+            if (!(hit->flags & 1)) {
+                hit->firstHitPos = to;
+                hit->firstHit[0] = 0;
+            }
+            if (w == NULL)
+                return false;
+            bestId = 0;
+            AI_AimWeapon_000862E3(a->aim, NULL, &hit->firstHitPos, &bestId, w, a, out);
+            SX2AIAimData* own = a->aim;
+            a->m_3E0 = w->aim;
+            own->object = (void*)hit->firstHit[0];
+            if (hit->firstHit[0] != 0)
+                a->aim->flags = 2;
+            else
+                a->aim->flags = 0;
+            return true;
+        }
+        Vec3 from = *(Vec3*)((u8*)actor + 0x70);
+        Vec3 to;
+        to.x = from.x - a->matrix[2][0] * 20000.0f;
+        to.y = from.y;
+        to.z = from.z - a->matrix[2][2] * 20000.0f;
+        SX3Collide* hit = SX2AI_Sweep_00047263(&from, &to, 0.0f, 0, 1, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+        if (!(hit->firstT > 0.0f) || w == NULL)
+            return false;
+        bestId = 0;
+        AI_AimWeapon_000862E3(a->aim, NULL, &hit->firstHitPos, &bestId, w, a, out);
+        if (2000.0f > hit->t * hit->length) {
+            a->m_3E0 = a->aim;
+            a->aim->flags = 2;
+            a->aim->object = (void*)hit->firstHit[0];
+        } else {
+            a->m_3E0 = w->aim;
+        }
+        return true;
+    }
+}
+
+// ---- blasts ------------------------------------------------------------------------------------
+
+PON_REF(0x0008000B, &SX2AIActorAI::Fn_0008000B);
+PON_REF(0x000615C2, &SX2AIFightAI::AddMoodLayer);
+PON_REF(0x000AF0A2, &SX2AIActor::Fn_000AF0A2);
+PON_REF(0x000629AD, &SX3AIBrain::SetFlags_000629AD);
+PON_REF(0x00097D67, &SX3AIBrain::Fn_00097D67);
+PON_REF(0x0009A7EB, &SX3AIBrain::Fn_0009A7EB);
+x87 AI_Stat_00021E6B(SX2AIHeader* h, s32 row);          // a stat of the actor, in ST0
+PON_REF(0x00021E6B, &AI_Stat_00021E6B);
+x87 AI_ScaledStat_00083485(SX2AIActor* actor);          // AIHeader.cpp, in ST0
+PON_REF(0x00083485, &AI_ScaledStat_00083485);
+s32 AI_RandomRange_0004BDF5(s32 lo, s32 hi);            // SXCamera.cpp's Random_Range
+PON_REF(0x0004BDF5, &AI_RandomRange_0004BDF5);
+void AI_ActorEvent_000A54E5(SX2AIActor* actor, s32 id, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);
+PON_REF(0x000A54E5, &AI_ActorEvent_000A54E5);
+f32 Actor_Hurt_000B65AB(s32 type, SX2AIActorAI* ai, s32* amount);   // result dropped here
+PON_REF(0x000B65AB, &Actor_Hurt_000B65AB);
+void Pad_Rumble_0003A682(s32 a1, f32 strength, s32 a3, bool a4, s32 a5);
+PON_REF(0x0003A682, &Pad_Rumble_0003A682);
+struct SX2AIShake {             // the viewport's +0x4BC -> +0x94 (camera shake, hypothesis)
+    void Start_000A9FDA(f32 a1, f32 a2, f32 a3, s32 a4);
+};
+PON_REF(0x000A9FDA, &SX2AIShake::Start_000A9FDA);
+extern s32 g_hurtType_002D0668;
+PON_REF(0x002D0668, &g_hurtType_002D0668);
+
+// A blast of `radius` at `source` (or at `center` when there is none): every
+// living actor within it takes damage falling off with the squared distance
+// (at least minDamage; scaled by the source's owner's stat 0x16, by
+// playerScale for gp's player else otherScale, by AI_ScaledStat and, when the
+// actor's FightAI avoids it (chance +0x55 of 80), by +0x56 percent). The
+// player is spared when the blast's line to it (and to 25 units either side)
+// is blocked. Friends of the source's owner without master/slave links get
+// 3/4 of the radius. Blasts of class 0xF knock actors facing them over
+// (-225..135 degrees), class 0x10 sets +0x464; the player gets rumble and a
+// camera shake.
+// PON_FIXTURE blast: poke=0x40000000:0 poke=0x4000014C:{0x41000000|0x41000000|0} poke=0x40000144:{0x41000000|0}
+// PON_FIXTURE blast: poke=0x41000080:{0x41100000|0} poke=0x41100080:0 poke=0x41000178:{0x41200000|0x41200000|0}
+// PON_FIXTURE blast: poke=0x41100178:0x41300000 poke=0x412005D4:{0|0x200|0x100|0x800000} poke=0x413005D4:{0|0x100}
+// PON_FIXTURE blast: poke=0x40100144:0x41400000 poke=0x4140002C:{0xF|0x10|3|0xF} poke=0x401003F8:{0x41500000|0}
+// PON_FIXTURE blast: poke=0x4150016C:{0x41600000|0} poke=0x4160005C:0x41700000 poke=0x4100016C:{0x41800000|0}
+// PON_FIXTURE blast: poke=0x4110016C:0x41800000 poke=0x4180005C:0x41900000 stub=0x0009C2D5:{0|1|0}
+// PON_FIXTURE blast: poke=0x41200680:{0|0x1000} poke=0x41200684:{0|0|4} poke=0x41300680:0 poke=0x41300684:0
+// PON_FIXTURE blast: poke=0x410000CC:{0x41200000|0x43480000} poke=0x410000D0:0 poke=0x410000D4:{0|0x42C80000}
+// PON_FIXTURE blast: poke=0x411000CC:{0x44FA0000|0x40000000} poke=0x411000D0:0x41200000 poke=0x411000D4:0
+// PON_FIXTURE blast: poke=0x401000CC:0 poke=0x401000D0:0 poke=0x401000D4:{0|0x42200000}
+// PON_FIXTURE blast: execute=0x0011319D execute=0x001132C5 execute=0x00113207
+// PON_FIXTURE blast: stub=0x000AF083:{0|1|0|1} stub=0x00047263:0x41A00000 poke=0x41A000DC:{0|0x3F800000|0x3F000000}
+// PON_FIXTURE blast: stub=0x001F91A8:f{10|100|7} out=0x00022DA9:0@0:{0x3F800000|0|0xBF800000} out=0x00022DA9:0@4:{0|0x3F800000}
+// PON_FIXTURE blast: stub=0x00112D1D:f{10|200|-200|400|-500|90|-100|130|-220} stub=0x000AF0A2:{0|0|1|0}
+// PON_FIXTURE blast: poke=0x41200864:0x41B00000 poke=0x41300864:0x41B00000 poke=0x41B00054:{0x00003200|0|0x00501400|0x000A7F00}
+// PON_FIXTURE blast: stub=0x0004BDF5:{10|70|40} stub=0x00097D67:{0|1|0} poke=0x41000498:{1|1|0} poke=0x41100498:1
+// PON_FIXTURE blast: poke=0x41900334:{0|0x400000|0x800000|0} poke=0x40100438:{0x41C00000|0|0x41C00000}
+// PON_FIXTURE blast: poke=0x41C0006C:{0x41D00000|0} poke=0x41D0002C:{5|200} poke=0x41D00058:7
+// PON_FIXTURE blast: poke=0x41D0005C:{0x3F800000|0x40000000} poke=0x41D00060:3 poke=0x41D00064:{0|1}
+// PON_FIXTURE blast: poke=0x002EEC54:0x41E00000 poke=0x41E00144:{0x41000000|0x41100000|0}
+// PON_FIXTURE blast: stub=0x00021E6B:f{1.5|0.5|1} stub=0x00083485:f{0|0.25|-1|0.5}
+// PON_FIXTURE blast: poke=0x002EEC5C:0x41F00000 poke=0x41F004BC:0x42000000 deref=0x000B65AB:2:4
+// PON_TEST: args=0x40000000,{0x40100000|0x40100000|0},{0x43480000|0x447A0000|0x41200000},{0x42C80000|0x41200000},{0|0x41200000},{0|0x42C80000},{0x40A00000|0},{0x41A00000|0x40A00000|0x7F7FFFFF},{0x3F800000|0x40000000},{0x3F000000|0x3F800000},{0x123|0}
+// PON_TEST: ret=void seeds=768 use=blast
+PON_FUNC(0x0008C340) void AI_Explosion(GamePointers* gp, SX2AIActor* source, f32 radius, f32 damage, Vec3 center,
+                                       f32 minDamage, f32 playerScale, f32 otherScale, s32 attacker) {
+    for (SX2AIActor* a = (SX2AIActor*)gp->m_14C; a != NULL; a = a->next) {
+        if (a->ai == NULL || (a->ai->m_5D4 & 0x200))
+            continue;
+        f32 r = radius;
+        SX2AI_OPAQUE(source);
+        if (source != NULL && source->m_3F8 != NULL && source->m_3F8->header != NULL && a->header != NULL &&
+            !source->m_3F8->header->brain->Hates_0009C2D5(a->header->brain) && a->ai->m_684 == NULL &&
+            a->ai->m_680 == NULL)
+            r = radius * 0.75f;
+        r = r * r;
+        Vec3 d;
+        Vec3 c;
+        Vec3* pos = &a->pos;
+        SX2AI_OPAQUE(source);
+        if (source != NULL) {
+            Vec3_SubTo(&d, pos, &source->pos);
+            c = source->pos;
+        } else {
+            Vec3_SubTo(&d, pos, &center);
+            c = center;
+        }
+        x87 lsq = Vec3_LengthSq(&d);
+        f32 distSq = (f32)lsq;
+        if (!((x87)r > lsq))
+            continue;
+        if (a->IsPlayer_000AF083()) {
+            Vec3 to;
+            to.x = pos->x;
+            to.y = a->pos.y + 100.0f;
+            to.z = a->pos.z;
+            SX3Collide* hit = SX2AI_Sweep_00047263(&c, &to, 0.0f, 0, 1, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+            if (hit->firstT > 0.0f) {
+                Vec3 dir;
+                dir.x = to.x - c.x;
+                dir.y = to.y - c.y;
+                dir.z = to.z - c.z;
+                dir.Normalize_00023E46();
+                dir.y = dir.y * 25.0f;
+                dir.x = dir.x * 25.0f;
+                dir.z = dir.z * 25.0f;
+                to.y = a->pos.y;
+                to.x = dir.x + pos->x;
+                to.z = a->pos.z + dir.z;
+                hit = SX2AI_Sweep_00047263(&c, &to, 0.0f, 0, 1, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+                if (hit->firstT > 0.0f) {
+                    to.x = pos->x - dir.x;
+                    to.y = a->pos.y;
+                    to.z = a->pos.z - dir.z;
+                    hit = SX2AI_Sweep_00047263(&c, &to, 0.0f, 0, 1, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+                    if (hit->firstT > 0.0f)
+                        continue;
+                }
+            }
+        }
+        Vec3_Scale(&d, (f32)((x87)1.0f / sqrt((f64)distSq)));
+        Vec2 back;
+        back.x = 0.0f - d.x;
+        back.y = 0.0f - d.z;
+        Vec2 face;
+        AI_FlatFacing_00022DA9(&face, a);
+        f32 angle = (f32)Vec2_SignedAngleDegrees(&back, &face);
+        while (angle > 180.0f)
+            angle -= 360.0f;
+        while (-180.0f > angle)
+            angle += 360.0f;
+        a->ai->m_6A0 = angle;
+        a->ai->m_6A8 = angle;
+        a->ai->m_69C = angle;
+        u8 avoided = 0;
+        if (a->Fn_000AF0A2()) {
+            avoided = 1;
+        } else {
+            f32 chance = (f32)a->ai->fightAI->m_55;
+            if (chance > 0.0f && chance > (f32)AI_RandomRange_0004BDF5(0, 0x50) &&
+                (avoided = a->header->brain->Fn_00097D67(source)) != 0) {
+                a->m_A0 |= 0x80000;
+            } else if (a->m_498) {
+                s32 cls = source->typeInfo->m_2C;
+                if (cls == 0xF) {
+                    if (135.0f > angle && angle > -225.0f && !(a->header->brain->m_334 & 0x400000)) {
+                        a->ai->Fn_0008000B(attacker, 0, 0, 0);
+                        if (a->ai->m_680 != NULL)
+                            a->ai->Fn_0008000B(attacker, 0, 0, 0);
+                        a->header->brain->SetFlags_000629AD(0x400000);
+                        a->header->brain->SetFlags_000629AD(0x200000);
+                        AI_ActorEvent_000A54E5(a, 0x2A, 0xAA, 0x400000, 0, 0, 0);
+                        if (a->ai != NULL) {
+                            a->ai->fightAI->AddMoodLayer(0xD9, true);
+                            AI_ActorEvent_000A54E5(a, 0x33, 0xAA, 0xD9, 0, 0, 0);
+                        }
+                    }
+                } else if (cls == 0x10) {
+                    SX2AIBlast* blast = source->m_438->blast;
+                    if (a == (SX2AIActor*)g_gamePointers->playerActor) {
+                        a->m_464 = (f32)blast->m_2C;
+                    } else {
+                        s32 v = blast->m_2C;
+                        if (!(a->header->brain->m_334 & 0x800000)) {
+                            a->m_464 = (f32)v;
+                            a->ai->Fn_0008000B(attacker, 0, 0, 0);
+                            if (a->ai->m_680 != NULL)
+                                a->ai->Fn_0008000B(attacker, 0, 0, 0);
+                            a->header->brain->Fn_0009A7EB(source, attacker);
+                            a->header->brain->SetFlags_000629AD(0x800000);
+                            a->header->brain->SetFlags_000629AD(0x200000);
+                            AI_ActorEvent_000A54E5(a, 0x2A, v, 0x800000, 0, 0, 0);
+                            if (a->ai != NULL) {
+                                a->ai->fightAI->AddMoodLayer(0xD8, true);
+                                AI_ActorEvent_000A54E5(a, 0x33, v, 0xD8, 0, 0, 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        f32 frac = distSq / r;
+        f32 dmg = damage;
+        SX2AI_OPAQUE(source);
+        if (source != NULL && source->m_3F8 != NULL && source->m_3F8->header != NULL)
+            dmg = (f32)(AI_Stat_00021E6B(source->m_3F8->header, 0x16) * (x87)damage);
+        f32 k = 1.0f - frac;
+        f32 v = k * dmg;
+        if (minDamage > v)
+            v = minDamage;
+        if ((SX2AIActor*)gp->playerActor == a)
+            v = v * playerScale;
+        else
+            v = v * otherScale;
+        SX2AIActorAI* ai = a->ai;
+        s32 amount = (s32)(v * 0.0099999998f);
+        if (ai != NULL) {
+            f32 s = (f32)AI_ScaledStat_00083485(a);
+            if (s > 0.0f)
+                amount = (s32)((1.0f - s) * (f32)amount);
+            if (avoided)
+                amount = (s32)((1.0f - (f32)ai->fightAI->m_56 * 0.0099999998f) * (f32)amount);
+        }
+        s32 cls = source->typeInfo->m_2C;
+        if (cls != 0xF) {
+            SX2AIActor* pl = (SX2AIActor*)g_gamePointers->playerActor;
+            if (a != pl || cls != 0x10 || ((pl->ai->m_5D4 & 0x800000) && !(pl->ai->m_5D4 & 0x100)))
+                Actor_Hurt_000B65AB(g_hurtType_002D0668, ai, &amount);
+        }
+        SX2AIBlast* blast;
+        if (source->m_438 != NULL && (blast = source->m_438->blast) != NULL &&
+            a == (SX2AIActor*)g_gamePointers->playerActor) {
+            f32 kk = k;
+            Pad_Rumble_0003A682(blast->m_58, blast->m_5C * k, blast->m_60, blast->m_64 != 0, 0);
+            f32 z;
+            if (source->typeInfo->m_2C == 0xF && 135.0f > angle && angle > -225.0f)
+                z = 25500.0f;
+            else
+                z = 0.0f;
+            f32 x = blast->m_5C * kk;
+            ((SX2AIShake*)((u8*)*(void**)((u8*)g_aiViewport_002EEC5C + 0x4BC) + 0x94))
+                ->Start_000A9FDA(x * 10.0f, x * 100.0f, z, blast->m_60);
+        }
+    }
+}
+
+PON_REF(0x000AF515, &SX2AIActor::Fn_000AF515);
+
+// The RIM command ActorImpulse (gameRimExeAI.cpp's name): a push of `radius`
+// from `source` (or `center`) on every actor with an AI (only the player when
+// `playerOnly`; not the player when `skipPlayer` or gamepointers' first byte
+// has 0x10; not those `source`'s 0x000AF515 accepts when `checkSource`): the
+// actor gets the push direction (+0x114) and the angle it came from, is
+// knocked over (message 0x931 beyond half the radius unless its brain's
+// +0x334 bit 22 is set, 0x63B within it) unless its FightAI avoids it, and
+// takes damage as in AI_Explosion unless `damage` is -1 (`damageForPlayer`,
+// unless -1, replaces it for the player and every actor after it). Returns
+// the player's falloff (1 - distance^2 / radius^2), 0 if not reached.
+// PON_FIXTURE push: poke=0x4000014C:{0x41000000|0x41000000|0} poke=0x40000144:{0x41000000|0}
+// PON_FIXTURE push: poke=0x41000080:{0x41100000|0} poke=0x41100080:0 poke=0x41000178:{0x41200000|0x41200000|0}
+// PON_FIXTURE push: poke=0x41100178:0x41300000 poke=0x40100144:0x41400000 poke=0x401003F8:{0x41500000|0}
+// PON_FIXTURE push: poke=0x4150016C:{0x41600000|0} poke=0x4160005C:0x41700000 poke=0x4100016C:{0x41800000|0}
+// PON_FIXTURE push: poke=0x4110016C:0x41800000 poke=0x4180005C:0x41900000 stub=0x0009C2D5:{0|1|0}
+// PON_FIXTURE push: poke=0x41200680:{0|0x41300000} poke=0x41200684:{0|0|4} poke=0x41300680:0 poke=0x41300684:0
+// PON_FIXTURE push: poke=0x410000CC:{0x41200000|0x43480000} poke=0x410000D0:0 poke=0x410000D4:{0|0x42C80000}
+// PON_FIXTURE push: poke=0x411000CC:{0x44FA0000|0x40000000|0x3F800000} poke=0x411000D0:0x41200000 poke=0x411000D4:0
+// PON_FIXTURE push: poke=0x401000CC:{0|0x3F800000} poke=0x401000D0:{0|0x41200000} poke=0x401000D4:{0|0x42200000}
+// PON_FIXTURE push: execute=0x0011319D execute=0x001132C5 execute=0x00113207
+// PON_FIXTURE push: stub=0x000AF083:{0|1|0|1} stub=0x00047263:0x41A00000 poke=0x41A000DC:{0|0x3F800000|0x3F000000}
+// PON_FIXTURE push: stub=0x001F91A8:f{10|100|7} out=0x00022DA9:0@0:{0x3F800000|0|0xBF800000} out=0x00022DA9:0@4:{0|0x3F800000}
+// PON_FIXTURE push: stub=0x00112D1D:f{10|200|-200|400|-500|90|-100} stub=0x000AF0A2:{0|0|1|0}
+// PON_FIXTURE push: poke=0x41200864:0x41B00000 poke=0x41300864:0x41B00000 poke=0x41B00054:{0x00003200|0|0x00501400|0x000A7F00}
+// PON_FIXTURE push: stub=0x0004BDF5:{10|70|40} stub=0x00097D67:{0|1|0} poke=0x41000498:{1|1|0} poke=0x41100498:1
+// PON_FIXTURE push: poke=0x41900334:{0|0x400000|0} poke=0x002EEC54:0x41E00000 poke=0x41E00144:{0x41000000|0x41100000|0}
+// PON_FIXTURE push: poke=0x41E00000:{0|0x10|0} stub=0x000AF515:{0|1|0}
+// PON_FIXTURE push: stub=0x00021E6B:f{1.5|0.5|1} stub=0x00083485:f{0|0.25|-1|0.5} deref=0x000B65AB:2:4
+// PON_TEST: args=0x40000000,{0x40100000|0x40100000|0},{0x43480000|0x447A0000|0x41200000},{0x42C80000|0x41200000|0xBF800000},{0|0x41200000},{0|0x42C80000},{0x40A00000|0},{-1|-1|50},{0|0|1},{0x41A00000|0x40A00000|0x7F7FFFFF},{0x3F800000|0x40000000},{0x3F000000|0x3F800000},{0|0|1|0x100},{0|1|0}
+// PON_TEST: ret=double seeds=768 use=push
+PON_FUNC(0x0008CBAB) f32 AI_ActorImpulse(GamePointers* gp, SX2AIActor* source, f32 radius, f32 damage, Vec3 center,
+                                         s32 damageForPlayer, bool playerOnly, f32 minDamage, f32 playerScale,
+                                         f32 otherScale, bool skipPlayer, bool checkSource) {
+    f32 result = 0.0f;
+    for (SX2AIActor* a = (SX2AIActor*)gp->m_14C; a != NULL; a = a->next) {
+        if (playerOnly && a != (SX2AIActor*)g_gamePointers->playerActor)
+            continue;
+        if (a->ai == NULL)
+            continue;
+        f32 r = radius;
+        f32 r2 = radius * 0.5f;
+        u8 skip = 0;
+        SX2AI_OPAQUE(source);
+        if (source != NULL && source->m_3F8 != NULL && source->m_3F8->header != NULL && a->header != NULL &&
+            a->m_498 && !source->m_3F8->header->brain->Hates_0009C2D5(a->header->brain) && a->ai->m_684 == NULL &&
+            a->ai->m_680 == NULL) {
+            r = radius * 0.75f;
+            r2 = r2 * 0.75f;
+        }
+        r = r * r;
+        r2 = r2 * r2;
+        if (skipPlayer && a == (SX2AIActor*)g_gamePointers->playerActor)
+            skip = 1;
+        SX2AI_OPAQUE(source);
+        if (checkSource && source != NULL && source->Fn_000AF515(a))
+            skip = 1;
+        if (a == (SX2AIActor*)g_gamePointers->playerActor && (*(u8*)g_gamePointers & 0x10))
+            skip = 1;
+        if (skip)
+            continue;
+        Vec3 d;
+        Vec3 c;
+        Vec3* pos = &a->pos;
+        SX2AI_OPAQUE(source);
+        if (source != NULL) {
+            Vec3_SubTo(&d, pos, &source->pos);
+            c = source->pos;
+        } else {
+            Vec3_SubTo(&d, pos, &center);
+            c = center;
+        }
+        f32 distSq = (f32)Vec3_LengthSq(&d);
+        if (distSq == 0.0f)
+            distSq = 1.0f;
+        if (!(r > distSq))
+            continue;
+        if (a->IsPlayer_000AF083()) {
+            Vec3 to;
+            to.x = pos->x;
+            to.y = a->pos.y + 100.0f;
+            to.z = a->pos.z;
+            SX3Collide* hit = SX2AI_Sweep_00047263(&c, &to, 0.0f, 0, 1, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+            if (hit->firstT > 0.0f) {
+                Vec3 dir;
+                dir.x = to.x - c.x;
+                dir.y = to.y - c.y;
+                dir.z = to.z - c.z;
+                dir.Normalize_00023E46();
+                dir.y = dir.y * 25.0f;
+                dir.x = dir.x * 25.0f;
+                dir.z = dir.z * 25.0f;
+                to.x = pos->x + dir.x;
+                to.y = a->pos.y;
+                to.z = a->pos.z + dir.z;
+                hit = SX2AI_Sweep_00047263(&c, &to, 0.0f, 0, 1, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+                if (hit->firstT > 0.0f) {
+                    to.x = pos->x - dir.x;
+                    to.y = a->pos.y;
+                    to.z = a->pos.z - dir.z;
+                    hit = SX2AI_Sweep_00047263(&c, &to, 0.0f, 0, 1, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0);
+                    if (hit->firstT > 0.0f)
+                        continue;
+                }
+            }
+        }
+        Vec3_Scale(&d, (f32)((x87)1.0f / sqrt((f64)distSq)));
+        Vec2 back;
+        back.x = 0.0f - d.x;
+        back.y = 0.0f - d.z;
+        Vec2 face;
+        AI_FlatFacing_00022DA9(&face, a);
+        f32 angle = (f32)Vec2_SignedAngleDegrees(&back, &face);
+        while (angle > 180.0f)
+            angle -= 360.0f;
+        while (-180.0f > angle)
+            angle += 360.0f;
+        a->m_114.x = d.x;
+        a->m_114.y = 0.75f;
+        a->m_114.z = d.z;
+        a->ai->m_6A0 = angle;
+        a->ai->m_6A8 = angle;
+        a->ai->m_69C = angle;
+        u8 avoided = 0;
+        if (a->Fn_000AF0A2()) {
+            avoided = 1;
+        } else {
+            f32 chance = (f32)a->ai->fightAI->m_55;
+            if (chance > 0.0f && chance > (f32)AI_RandomRange_0004BDF5(0, 0x50) &&
+                (avoided = a->header->brain->Fn_00097D67(source)) != 0) {
+                a->m_A0 |= 0x80000;
+            } else {
+                s32 id;
+                if (distSq > r2) {
+                    if (a->header->brain->m_334 & 0x400000)
+                        goto hurt;
+                    id = 0x931;
+                } else {
+                    id = 0x63B;
+                }
+                a->ai->Fn_0008000B(id, 0, 0, 0);
+                SX2AIActorAI* master = (SX2AIActorAI*)a->ai->m_680;
+                if (master != NULL)
+                    master->Fn_0008000B(id, 0, 0, 0);
+            }
+        }
+    hurt:
+        if (damageForPlayer != -1 && a == (SX2AIActor*)g_gamePointers->playerActor)
+            damage = (f32)damageForPlayer;
+        f32 k = 1.0f - distSq / r;
+        f32 dmg = k * damage;
+        SX2AI_OPAQUE(source);
+        if (source != NULL && source->m_3F8 != NULL && source->m_3F8->header != NULL)
+            dmg = (f32)(AI_Stat_00021E6B(source->m_3F8->header, 0x16) * (x87)dmg);
+        if (minDamage > dmg)
+            dmg = minDamage;
+        if ((SX2AIActor*)gp->playerActor == a)
+            dmg = dmg * playerScale;
+        else
+            dmg = dmg * otherScale;
+        SX2AIActorAI* ai = a->ai;
+        s32 amount = (s32)(dmg * 0.0099999998f);
+        if (ai != NULL) {
+            f32 s = (f32)AI_ScaledStat_00083485(a);
+            if (s > 0.0f)
+                amount = (s32)((1.0f - s) * (f32)amount);
+            if (avoided)
+                amount = (s32)((1.0f - (f32)ai->fightAI->m_56 * 0.0099999998f) * (f32)amount);
+        }
+        if (a == (SX2AIActor*)g_gamePointers->playerActor)
+            result = k;
+        if (damage != -1.0f)
+            Actor_Hurt_000B65AB(g_hurtType_002D0668, ai, &amount);
+    }
+    return result;
+}
+
+// ---- melee and bookkeeping (aiheader methods) --------------------------------------------------
+
+PON_REF(0x000836DE, &SX2AIHeader::CanActAlone);
+PON_REF(0x00083B15, &SX2AIHeader::Flinch);
+PON_REF(0x0008790F, &SX2AIHeader::MeleeOff);
+PON_REF(0x0005E7F1, &SX2AIActorAI::StartFight_0005E7F1);
+PON_REF(0x0006FB8A, &SX2AIActorAI::UpdateFightAI_0006FB8A);
+PON_REF(0x0009C298, &SX3AIBrain::Notify_0009C298);
+PON_REF(0x0009BF82, &SX3AIBrain::ClearFlags_0009BF82);
+PON_REF(0x00097B2A, &SX3AIBrain::Fn_00097B2A);
+PON_REF(0x00097945, &SX3AIBrain::SetMove_00097945);
+PON_REF(0x0009AA64, &SX3AIBrain::Event_0009AA64);
+PON_REF(0x00097EE0, &SX3AIBrain::Fn_00097EE0);
+PON_REF(0x0009C11E, &SX3AIOpinions::Remove_0009C11E);
+PON_REF(0x0009C457, &SX3AIOpinions::Add_0009C457);
+PON_REF(0x0009C570, &SX3AIOpinions::Fn_0009C570);
+bool AI_Bark_0008309E(SX2AIActor* actor, s32 event, SX2AIActor* target, s32 a4, BOOL noWait);   // AIHeader.cpp
+PON_REF(0x0008309E, &AI_Bark_0008309E);
+void RimTrace(const char* fmt, ...);        // 0x00117227
+PON_REF(0x00117227, &RimTrace);
+
+// .bss of SX2AI.cpp (statics of its functions, in address order; AIHeader.cpp's end at 0x002FBE3E).
+PON_DATA(0x002FBE40) s32 g_aiNoMelee;       // UpdateMelee: while set the fight mode keeps "no melee"
+
+// Puts the actor into melee with `target` (unless the brain's +0x330 bit 21
+// forbids it; a new target only unless blocked by bit 10): the brain's
+// navigation is told (0x00097B2A), its movement stopped when not busy, the
+// FightAI started, and bark 7 played.
+// PON_FIXTURE melee: poke=0x4F00015C:0x40000000 poke=0x40000330:{0|0x200000|0} poke=0x4F0002B4:{0x40100000|0|0x40200000}
+// PON_FIXTURE melee: poke=0x40000084:{0|0x400|0} poke=0x4000008C:{0|0|0x400} poke=0x40000008:{0|0x100|0xF00|0x1000}
+// PON_FIXTURE melee: poke=0x4F000160:0x40300000 poke=0x40300178:0x40400000 poke=0x404005D4:{0|0x80|0x81}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0x40100000|0|0x40500000} ret=void seeds=128 use=melee
+PON_FUNC(0x0008D271) void SX2AIHeader::EnterMelee(SX2AIActor* target) {
+    SX3AIBrain* b = brain;
+    if (b->m_330 & 0x200000)
+        return;
+    if (target != NULL && m_1B4 != target) {
+        if (AI_Blocked(b, 10))
+            return;
+        SetTarget(target, false);
+    }
+    brain->Fn_00097B2A(1, 0);
+    if (!(brain->flags & 0xF00))
+        brain->SetMove_00097945(0, 0, 0);
+    actor->ai->StartFight_0005E7F1();
+    if (actor->ai->m_5D4 & 0x80)
+        actor->m_A0 |= 0x1000;
+    AI_Bark_0008309E(actor, 7, NULL, 0, 0);
+}
+
+// Enters melee with `target` when the actor may act alone, its melee state
+// (+0x315) is not 0 or 10, the brain is not in state 3 or forbidding melee,
+// it has a reach or vortex, is not held back (+0x33C with block 13, unless
+// state +0x314 is 5) and has courage. Returns whether it did.
+// PON_FIXTURE trymelee: stub=0x000836DE:{1|1|0|1} poke=0x4F000414:{0x0501|0x0A01|0x0105|0x0001|0x0201}
+// PON_FIXTURE trymelee: poke=0x4F00015C:0x40000000 poke=0x400002A8:{0|3|1|0} poke=0x40000330:{0|0x200000|0}
+// PON_FIXTURE trymelee: poke=0x4F000418:{0|0x43700000|0x7FC00000} poke=0x4F00041C:{0|0x43F50000|0}
+// PON_FIXTURE trymelee: poke=0x4000033C:{0|1|0x100|1} poke=0x40000084:{0|0x2000|0} poke=0x4000008C:{0x2000|0}
+// PON_FIXTURE trymelee: poke=0x40000238:{0x3C28|0|0x3C01}
+// PON_TEST: conv=thiscall this=0x4F000100 args=ptr ret=bool seeds=192 use=trymelee
+PON_FUNC(0x0008D319) bool SX2AIHeader::TryMelee(SX2AIActor* target) {
+    if (!CanActAlone())
+        return false;
+    u8 s = m_315;
+    if (s == 0 || s == 10)
+        return false;
+    SX3AIBrain* b = brain;
+    if (b->state == 3 || (b->m_330 & 0x200000))
+        return false;
+    if (m_318 == 0.0f && m_31C == 0.0f)
+        return false;
+    if (b->m_33C != 0 && AI_Blocked(b, 13) && m_314 != 5)
+        return false;
+    if (b->courageFlag == 0)
+        return false;
+    EnterMelee(target);
+    return true;
+}
+
+// Per-update melee: leaves melee in brain state 3 (fight mode 3); otherwise
+// complains about actors without reach and vortex, and runs the FightAI in
+// mode 1 (attack), 2 (defend: blocked by bit 13, busy moving or acting) or 3
+// (both), 0 when neither; mode 3 also when the actor acted in the last update.
+// PON_FIXTURE upmelee: poke=0x4F00015C:0x40000000 poke=0x400002A8:{0|3|1|0} stub=0x00083751:{0|1|1}
+// PON_FIXTURE upmelee: poke=0x4F000418:{0|0x43700000|0x7FC00000} poke=0x4F00041C:{0|0x43F50000|0}
+// PON_FIXTURE upmelee: poke=0x40000084:{0|0x2000|0x8000000|0} poke=0x4000008C:{0|0x8000000|0x2000|0}
+// PON_FIXTURE upmelee: poke=0x40000490:{1|2|1} poke=0x40000494:{1|1} poke=0x40000008:{0|0x300|0|0}
+// PON_FIXTURE upmelee: poke=0x4000033C:{0|1|0} poke=0x4F000414:{0x0500|0x0100} poke=0x002FBE40:{0|0|1}
+// PON_FIXTURE upmelee: poke=0x4F000160:0x40300000 poke=0x40300178:0x40400000
+// PON_TEST: conv=thiscall this=0x4F000100 ret=bool seeds=256 use=upmelee
+PON_FUNC(0x0008D3C5) bool SX2AIHeader::UpdateMelee() {
+    if (brain->state == 3) {
+        MeleeOff(0);
+        actor->ai->UpdateFightAI_0006FB8A(3);
+        return false;
+    }
+    if (m_318 == 0.0f && m_31C == 0.0f) {
+        RimTrace("A character that should not be able to enter melee is in melee. d'oh!\n");
+        MeleeOff(0);
+    }
+    SX3AIBrain* b = brain;
+    u8 attack = 0;
+    if (AI_Blocked(b, 27))
+        attack = 1;
+    u8 defend;
+    if (AI_Blocked(b, 13) || b->m_490 != b->m_494)
+        defend = 1;
+    else
+        defend = 0;
+    if (b->flags & 0xF00) {
+        defend = 1;
+        attack = 1;
+    }
+    if (b->m_33C != 0 && m_315 != 5)
+        attack = 1;
+    if (g_aiNoMelee != 0)
+        attack = 0;
+    s32 mode = 0;
+    if (attack)
+        mode = defend ? 3 : 1;
+    else if (defend)
+        mode = 2;
+    if (!IsRecent(1))
+        mode = 3;
+    actor->ai->UpdateFightAI_0006FB8A(mode);
+    return true;
+}
+
+// Drops every reference the header keeps to `who` (target, preferred and
+// second targets, +0x1D8/+0x1DC, the pickup it goes for, the brain's opinion,
+// head tracking, the brain's +0x6D0 link, +0x310 and the actor's bark target).
+// PON_FIXTURE forget: poke=0x4F0002B4:{0x40000000|0|0x40000000} poke=0x4F0002B8:{0|0x40000000|0x40100000}
+// PON_FIXTURE forget: poke=0x4F0002BC:{0x40000000|0} poke=0x4F0002D8:{0x40000000|0} poke=0x4F0002DC:{0|0x40000000}
+// PON_FIXTURE forget: poke=0x4F00040C:{0x40000000|0} poke=0x4F00015C:{0x40200000|0x40200000|0} poke=0x4000016C:0x40300000
+// PON_FIXTURE forget: poke=0x4F000188:{0x40000000|0|0x40000000} poke=0x4F000190:{4|2|4} poke=0x4F000194:{4|0|1}
+// PON_FIXTURE forget: poke=0x402006DA:{1|0|2|1} poke=0x402006D0:{0x40000000|0x40000000|0} poke=0x4F000410:{0x40000000|0}
+// PON_FIXTURE forget: poke=0x40200008:{0x200000|0} poke=0x4F000160:0x40400000 poke=0x404004B8:{0x40000000|0}
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000000 ret=void seeds=192 use=forget
+PON_FUNC(0x0008D4EE) void SX2AIHeader::Forget(SX2AIActor* who) {
+    if (m_1B4 == who) {
+        brain->Event_0009AA64(0xA, 0, NULL, NULL);
+        SetTarget(NULL, true);
+    }
+    SX2AIActor* t = m_1B8;
+    if (t == NULL)
+        t = m_1B4;
+    if (t == who)
+        m_1B8 = NULL;
+    if (m_1BC == who)
+        m_1BC = NULL;
+    if (m_1D8 == who)
+        m_1D8 = NULL;
+    if (m_1DC == who)
+        m_1DC = NULL;
+    if (m_30C == who)
+        brain->SetMove_00097945(0, 0, 0);
+    SX3AIBrain* b = brain;
+    SX2AI_OPAQUE(b);
+    if (b != NULL)
+        b->opinions.Remove_0009C11E(who->header);
+    if (lookActor == who) {
+        s32 mode = headMode;
+        lookActor = NULL;
+        if (mode == 4) {
+            headSaved = 0;
+            headMode = 0;
+        }
+        if (headSaved == 4)
+            headSaved = 0;
+    }
+    b = brain;
+    u8 c = b->m_6DA;
+    if (c != 0 && c == 1 && b->m_6D0 == who) {
+        b->m_6D0 = NULL;
+        b->m_6CC = 0;
+        b->m_6DA = 0;
+    }
+    if (m_310 == who) {
+        m_310 = NULL;
+        if (brain->flags & 0x200000)
+            brain->Fn_00097EE0();
+    }
+    if (actor->barkTarget == who) {
+        actor->barkTarget = NULL;
+        actor->barkTime = 0;
+        actor->barkWaiting = 0;
+        actor->barkEvent = 0;
+    }
+}
+
+// The actor was attacked by `attacker` (second argument unused): unless dead
+// or ignoring it (AI +0x5D6 bit 6), a non-allied attacker is remembered
+// (+0x1F0), targeted when there is none, and flinched from; the brain's
+// flags 8 and 0x20 are cleared; an attacker of another, non-allied faction
+// sets +0x1F8 to the level time, the AI's +0x5D6 bit 0 and, with option
+// 0x4000, the virtual pad bits 0x1010.
+// PON_FIXTURE attacked: poke=0x4F000160:0x40000000 poke=0x40000498:{1|1|0|1} poke=0x40000178:{0x40100000|0x40100000|0}
+// PON_FIXTURE attacked: poke=0x401005D4:{0|0x400000|0} poke=0x4020016C:{0x40300000|0x40300000|0}
+// PON_FIXTURE attacked: poke=0x4030005C:0x40400000 poke=0x4F00015C:0x40500000 stub=0x0009C298:{0|1|0|0}
+// PON_FIXTURE attacked: poke=0x4F0002B4:{0|0x40600000} poke=0x40500084:{0|0x400|0} poke=0x4050008C:0
+// PON_FIXTURE attacked: poke=0x40500008:{0|0x10} poke=0x40500088:{0|8|0x20|0x28} poke=0x40500098:{1|2}
+// PON_FIXTURE attacked: poke=0x40400098:{1|3} poke=0x40500330:{0x4000|0} poke=0x002EEC54:0x40700000 poke=0x407006B0:{77|5}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0x40200000|0x40200000|0},int ret=void seeds=192 use=attacked
+PON_FUNC(0x0008D61F) void SX2AIHeader::OnAttacked(SX2AIActor* attacker, s32 unused) {
+    if (!actor->m_498)
+        return;
+    SX2AIActorAI* ai = actor->ai;
+    if (ai == NULL || (ai->m_5D4 & 0x400000))
+        return;
+    SX2AI_OPAQUE(attacker);
+    if (attacker != NULL && attacker->header != NULL && !brain->Notify_0009C298(attacker->header->brain)) {
+        SX2AIActor* t = m_1B4;
+        m_1F0 = attacker;
+        if (t == NULL && !AI_Blocked(brain, 10))
+            SetTarget(attacker, false);
+        if (!(brain->flags & 0x10))
+            Flinch(attacker->header, 8);
+    }
+    if (brain->m_88 & 8)
+        brain->ClearFlags_0009BF82(8);
+    if (brain->m_88 & 0x20)
+        brain->ClearFlags_0009BF82(0x20);
+    SX3AIBrain* other = attacker->header->brain;
+    SX3AIBrain* b = brain;
+    if (b->faction == other->faction)
+        return;
+    if (b->Notify_0009C298(other))
+        return;
+    m_1F8 = SX2AI_LevelTime();
+    actor->ai->m_5D4 |= 0x10000;
+    b = brain;
+    if (b->m_330 & 0x4000)
+        b->m_320 |= 0x1010;
+}
+
+// `other` was seen attacking (hypothesis): the brain remembers it (opinion
+// record with its position, 10), the actor flinches, and without a target
+// (and not blocked by bit 10) targets it and sets brain flag 2.
+// PON_FIXTURE seen: poke=0x40000060:0x40100000 poke=0x401000CC:0x3F800000 poke=0x401000D0:0x40000000
+// PON_FIXTURE seen: poke=0x401000D4:0x40400000 poke=0x4F00015C:0x40200000 poke=0x40200084:{0|0x400|0}
+// PON_FIXTURE seen: poke=0x4020008C:{0|0|0x400} poke=0x4F0002B4:{0|0x40300000|0}
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000000 ret=void seeds=128 use=seen
+PON_FUNC(0x0008D745) void SX2AIHeader::OnSeenAttack(SX2AIHeader* other) {
+    brain->opinions.Add_0009C457(other, other->actor->pos, 10, 0);
+    brain->opinions.Fn_0009C570(other);
+    Flinch(other, 10);
+    if (!AI_Blocked(brain, 10) && m_1B4 == NULL) {
+        SetTarget(other->actor, false);
+        brain->SetFlags_000629AD(2);
+    }
+}
+
+PON_REF(0x0002E030, &SX2AIHeader::YawTo_0002E030);
+PON_REF(0x000833DF, &SX2AIActor::ChestHeight_000833DF);
+PON_REF(0x00098C1E, &SX3AIBrain::TargetVector_00098C1E);
+
+// Looks at `p`: the look vector (+0x250), its length, the yaw to it, the
+// resulting heading and the pitch (90 - its angle to the up axis).
+// PON_FIXTURE look: stub=0x0008444F:0x40000000 poke=0x40000000:{0|0x41200000} poke=0x40000004:{0|0x3F800000}
+// PON_FIXTURE look: poke=0x40000008:{0|0xC1200000} poke=0x4F000160:0x40100000
+// PON_FIXTURE look: stub=0x00023E46:f{10|0|3.5} stub=0x0002E030:f{45|-30.25|180} stub=0x00022DA9:0x40200000
+// PON_FIXTURE look: stub=0x00112CEF:f{10|-170.5|0} stub=0x00023F1D:f{0|1.5|3.1}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0x41200000|0},{0x42C80000|0x3F800000},{0|0xC2480000} ret=void
+// PON_TEST: seeds=128 use=look
+PON_FUNC(0x0008D7D5) void SX2AIHeader::SetLookPoint(Vec3 p) {
+    Vec3 d;
+    Vec3* pos = GetPosition(&d);
+    f32 x = p.x - pos->x;
+    f32 y = p.y - pos->y;
+    f32 z = p.z - pos->z;
+    lookVector.x = x;
+    lookVector.y = y;
+    lookVector.z = z;
+    d.x = x;
+    d.y = lookVector.y;
+    d.z = z;
+    lookDistance = (f32)d.Normalize_00023E46();
+    m_244 = (f32)YawTo_0002E030(&p);
+    Vec2 tmp;
+    lookHeading = (f32)(AI_FlatFacing_00022DA9(&tmp, actor)->HeadingDegreesUnit() + (x87)m_244);
+    lookPitch = (f32)((x87)90.0f - Acos_00023F1D(d.y) * (x87)57.2957763671875f);
+}
+
+// Updates the look point: without a target 1000 units ahead of the actor
+// (the player keeps its point); the player looks at the target; others at
+// where their brain believes the target is (also kept for the current
+// target), else 1000 units ahead (kept without looking). The look point is
+// raised by the target's chest height.
+// PON_FIXTURE uplook: poke=0x4F000160:0x40000000 stub=0x000AF083:{0|1|0} poke=0x40000060:{0x3F800000|0}
+// PON_FIXTURE uplook: poke=0x40000064:{0|0x3F000000} poke=0x40000068:{0xBF800000|0x3F800000}
+// PON_FIXTURE uplook: poke=0x4F0002C0:0x41200000 poke=0x4F0002C4:0x41A00000 poke=0x4F0002C8:0x41F00000
+// PON_FIXTURE uplook: stub=0x0008444F:0x40100000 poke=0x40100000:0x42C80000 poke=0x40100004:0x40000000 poke=0x40100008:0
+// PON_FIXTURE uplook: poke=0x402000CC:0x40400000 poke=0x402000D0:0x40800000 poke=0x402000D4:0x40A00000
+// PON_FIXTURE uplook: poke=0x4020016C:0x40300000 poke=0x4F00015C:0x40400000 stub=0x00098C1E:{1|0|1}
+// PON_FIXTURE uplook: out=0x00098C1E:1@0:{0x3F800000|0x42C80000} out=0x00098C1E:1@4:0x40000000 out=0x00098C1E:1@8:0
+// PON_FIXTURE uplook: poke=0x4F0002B4:{0x40200000|0} stub=0x000833DF:f{100|62.25|0}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|0x40200000|0x40200000} ret=void seeds=192 use=uplook
+PON_FUNC(0x0008D896) void SX2AIHeader::UpdateLook(SX2AIActor* target) {
+    if (target == NULL) {
+        if (actor->IsPlayer_000AF083()) {
+            SetLookPoint(lookPoint);
+            return;
+        }
+        SX2AIActor* a = actor;
+        lookPoint.x = 0.0f - a->matrix[2][0];
+        lookPoint.z = 0.0f - a->matrix[2][2];
+        lookPoint.y = 0.0f - a->matrix[2][1];
+        lookPoint.x = lookPoint.x * 1000.0f;
+        lookPoint.y = lookPoint.y * 1000.0f;
+        lookPoint.z = lookPoint.z * 1000.0f;
+        Vec3 tmp;
+        Vec3* pos = GetPosition(&tmp);
+        lookPoint.x = pos->x + lookPoint.x;
+        lookPoint.y = pos->y + lookPoint.y;
+        lookPoint.z = pos->z + lookPoint.z;
+        SetLookPoint(lookPoint);
+        return;
+    }
+    Vec3 p = lookPoint;
+    if (actor->IsPlayer_000AF083()) {
+        p = target->pos;
+    } else if (!brain->TargetVector_00098C1E(target->header, &p)) {
+        SX2AIActor* a = actor;
+        Vec3 v;
+        v.x = (0.0f - a->matrix[2][0]) * 1000.0f;
+        v.y = (0.0f - a->matrix[2][1]) * 1000.0f;
+        v.z = (0.0f - a->matrix[2][2]) * 1000.0f;
+        Vec3 tmp;
+        Vec3* pos = GetPosition(&tmp);
+        f32 x = v.x + pos->x;
+        f32 y = pos->y + v.y;
+        f32 z = pos->z + v.z;
+        lookPoint.x = x;
+        lookPoint.y = y;
+        lookPoint.z = z;
+        return;
+    } else if (target == m_1B4) {
+        lookPoint = p;
+    }
+    p.y = (f32)(target->ChestHeight_000833DF() + (x87)p.y);
+    SetLookPoint(p);
+}
+
+// ---- engaging, path nodes, corridors -----------------------------------------------------------
+
+PON_REF(0x000844BD, &SX2AIHeader::GetEyePosition);
+PON_REF(0x00088911, &SX2AIHeader::AngleTo);
+PON_REF(0x00097D02, &SX3AIBrain::Event_00097D02);
+PON_REF(0x00099E77, &SX3AIBrain::GoTo_00099E77);
+bool Actor_CanReach_00083602(SX2AIActor* a, SX2AIActor* b, s32 range, bool fallback);   // AIHeader.cpp
+PON_REF(0x00083602, &Actor_CanReach_00083602);
+struct SX2AIPathNode* PathNext_000A2980(struct SX2AIPathNode* node, struct SX2AIPathNode* prev);   // SX3NavMesh.cpp
+PON_REF(0x000A2980, &PathNext_000A2980);
+x87 AI_WrapDegrees_00017DEF(f32 degrees);       // into -180..180, in ST0
+PON_REF(0x00017DEF, &AI_WrapDegrees_00017DEF);
+void AI_ActorAnim_000AC5A0(SX2AIActor* actor, s32 id, s32 a3);
+PON_REF(0x000AC5A0, &AI_ActorAnim_000AC5A0);
+void AI_SetCorridorSlot_0008574C(SX2AIHeader* h, s32 slot);    // AIHeader.cpp
+PON_REF(0x0008574C, &AI_SetCorridorSlot_0008574C);
+bool Actor_WeaponCheck_00049DAC(SX2AIActor* actor);    // WeaponStats.cpp
+PON_REF(0x00049DAC, &Actor_WeaponCheck_00049DAC);
+
+// A path node (0x3C bytes per AIHeader.h): position at +0x38.
+struct SX2AIPathNode {
+    u8 m_00[0x38];
+    Vec3 pos;                   // 0x38
+};
+
+// Whether the actor can engage `t`: not a disabled one (+0x88 bit 4), not the
+// unreachable player (debugsettings +0xF4), not blocked by bit 0; unless the
+// brain's option 1 is set, `t` must lie within the field of view (+0xC8
+// degrees, 12 more while flinched) except when it is the target being
+// tracked (brain flags 0x10 and 2 without 8); option 2 then accepts at once,
+// else `t` must lie within +0xC0 and be reachable (Actor_CanReach, range 3).
+// PON_FIXTURE engage: poke=0x40000088:{0|4|0} poke=0x002EF594:0x40100000 poke=0x401000F4:{0|1|0}
+// PON_FIXTURE engage: poke=0x002EEC54:0x40200000 poke=0x40200144:{0x40000000|0} poke=0x4F00015C:0x40300000
+// PON_FIXTURE engage: poke=0x40300084:{0|1|0|0} poke=0x4030008C:{0|0|0x100|0} poke=0x40300330:{0|1|2|0|3}
+// PON_FIXTURE engage: poke=0x40300008:{0|0x12|0x1A|0x10|2} poke=0x4F0002B4:{0x40000000|0}
+// PON_FIXTURE engage: poke=0x4000016C:0x40400000 out=0x000844BD:0@0:0x3F800000 out=0x000844BD:0@4:0x40000000
+// PON_FIXTURE engage: out=0x000844BD:0@8:0x40400000 stub=0x00088911:f{10|-70|60.5|nan|-200}
+// PON_FIXTURE engage: poke=0x4F0001C8:{0x427C0000|0x42C80000} poke=0x4F0001C0:{0x45FA0000|0x41200000}
+// PON_FIXTURE engage: poke=0x4F000160:0x40500000 stub=0x00017DC0:f{100|1e9|64000000} stub=0x00083602:{1|0|1}
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000000 ret=bool seeds=256 use=engage
+PON_FUNC(0x0008DB0C) bool SX2AIHeader::CanEngage(SX2AIActor* t) {
+    if (t->m_88 & 4)
+        return false;
+    if (*(s32*)((u8*)g_debugSettings + 0xF4) != 0 && t == (SX2AIActor*)g_gamePointers->playerActor)
+        return false;
+    SX3AIBrain* b = brain;
+    if (((u8)b->m_8C | (u8)b->m_84) & 1)
+        return false;
+    if (!(b->m_330 & 1)) {
+        u32 f = b->flags;
+        if (!((f & 0x10) && (f & 2) && t == m_1B4 && !(f & 8))) {
+            Vec3 eye;
+            t->header->GetEyePosition(&eye);
+            x87 angle = AngleTo(eye);
+            f32 limit = m_C8;
+            if (brain->flags & 0x10)
+                limit = m_C8 + 12.0f;
+            if (!((x87)limit > fabs((f64)angle)))
+                return false;
+        }
+    }
+    if (brain->m_330 & 2)
+        return true;
+    f32 r = reach;
+    if (Vec3_DistanceSq_00017DC0(&actor->pos, &t->pos) > (x87)r * r)
+        return false;
+    return Actor_CanReach_00083602(actor, t, 3, false) ? true : false;
+}
+
+// Moves on to path node `node`: the next node after it becomes the target
+// node (+0x25C its position), the yaw to it is the actor's turn (+0xAC), its
+// heading is kept wrapped (+0x240), animation 0x327B is requested and the
+// brain gets event 3.
+// PON_FIXTURE node: stub=0x000A2980:0x40000000 poke=0x40000038:{0x3F800000|0x41200000} poke=0x4000003C:0x40000000
+// PON_FIXTURE node: poke=0x40000040:{0|0xC2C80000} stub=0x0002E030:f{30|-45.5|170} poke=0x4F000160:0x40100000
+// PON_FIXTURE node: out=0x00022DA9:0@0:{0x3F800000|0} out=0x00022DA9:0@4:{0|0x3F800000}
+// PON_FIXTURE node: stub=0x00112CEF:f{10|175|-90} stub=0x00017DEF:f{40|-170|0} poke=0x4F00015C:0x40200000
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40300000 ret=void seeds=96 use=node
+PON_FUNC(0x0008DC29) void SX2AIHeader::SetPathNode(SX2AIPathNode* n) {
+    node = n;
+    nextNode = PathNext_000A2980(n, NULL);
+    nodePos = nextNode->pos;
+    Vec3 p = nextNode->pos;
+    x87 yaw = YawTo_0002E030(&p);
+    m_23C = (f32)yaw;
+    actor->turn = (f32)yaw;
+    Vec2 facing;
+    AI_FlatFacing_00022DA9(&facing, actor);
+    m_240 = (f32)AI_WrapDegrees_00017DEF((f32)(facing.HeadingDegreesUnit() + (x87)m_23C));
+    AI_ActorAnim_000AC5A0(actor, 0x327B, 0);
+    brain->Event_00097D02(3);
+}
+
+// Every fourth update (staggered by the AI's number) an armed actor with a
+// target moves to the corridor slot towards it: the middle of the slot's
+// side plus 30 times the slot's point offset. Unarmed actors that are free
+// stop moving instead (returns true). Returns whether a move was made.
+// PON_FIXTURE shift: stub=0x00049DAC:{1|0|1|1} poke=0x4F00015C:0x40000000 poke=0x40000084:{0|0x2000|0}
+// PON_FIXTURE shift: poke=0x4000008C:0 poke=0x40000008:{0|0x100|0} poke=0x002EEC54:0x40100000
+// PON_FIXTURE shift: poke=0x40100004:{4|5|8|1} poke=0x40000094:{0|1|0} poke=0x4F0002B4:{0x40200000|0|0x40200000}
+// PON_FIXTURE shift: poke=0x402000CC:0x41200000 poke=0x402000D0:0x41A00000 poke=0x402000D4:0x41F00000
+// PON_FIXTURE shift: poke=0x4F0003C8:0x40300000 poke=0x40300038:0x40400000 stub=0x00089A78:{1|2|3|0|-1}
+// PON_FIXTURE shift: poke=0x4F000400:{2|1|0} deref=0x00099E77:0:12
+// PON_FIXTURE shift: poke=0x40400000:0x3F800000 poke=0x4040000C:0x40000000 poke=0x40400018:0x40400000
+// PON_FIXTURE shift: poke=0x40400024:0x40800000 poke=0x40400004:0x41200000 poke=0x40400010:0xC1200000
+// PON_FIXTURE shift: poke=0x4040001C:0x3F000000 poke=0x40400028:0x41A00000 poke=0x40400008:0x42C80000
+// PON_FIXTURE shift: poke=0x40400014:0x42480000 poke=0x40400020:0x3E800000 poke=0x4040002C:0xC2C80000
+// PON_FIXTURE shift: poke=0x40400080:0x3F800000 poke=0x40400090:0xBF800000 poke=0x404000A0:0x3F000000
+// PON_FIXTURE shift: poke=0x404000B0:0x40000000 poke=0x40400084:0x3DCCCCCD poke=0x40400094:0
+// PON_FIXTURE shift: poke=0x404000A4:0x40400000 poke=0x404000B4:0x3F800000
+// PON_TEST: conv=thiscall this=0x4F000100 ret=bool seeds=256 use=shift
+PON_FUNC(0x0008DCEE) bool SX2AIHeader::ShiftCorridorSlot() {
+    if (!Actor_WeaponCheck_00049DAC(actor) && !AI_Blocked(brain, 13) && !(brain->flags & 0xF00)) {
+        brain->SetMove_00097945(0, 0, 0);
+        return true;
+    }
+    if ((*(s32*)((u8*)g_gamePointers + 4) ^ brain->id) & 3)
+        return false;
+    SX2AIActor* t = m_1B4;
+    if (t == NULL)
+        return false;
+    s32 slot = AI_CorridorSlotFor_00089A78(this, path, t->pos, 0);
+    if (slot == corridorSlot || slot == -1)
+        return false;
+    AI_SetCorridorSlot_0008574C(this, slot);
+    SX2AIPathInfo* info = path->info;
+    s32 next = (slot + 1) % 4;
+    Vec3 mid;
+    mid.x = (info->corners[next].x + info->corners[slot].x) * 0.5f;
+    mid.y = (info->corners[next].y + info->corners[slot].y) * 0.5f;
+    mid.z = (info->corners[next].z + info->corners[slot].z) * 0.5f;
+    SX2AIPathPoint* pt = &path->info->points[slot];
+    mid.x = pt->x * 30.0f + mid.x;
+    mid.y = pt->y * 30.0f + mid.y;
+    mid.z = pt->z * 30.0f + mid.z;
+    brain->GoTo_00099E77(&mid, 4);
+    return true;
+}
+
+// ---- cover -------------------------------------------------------------------------------------
+
+PON_REF(0x00098C7F, &SX3AIBrain::Accepts_00098C7F);
+bool AI_PathUsable_00096238(SX2AIPath* path, SX2AIHeader* h);     // SX2AI.cpp, below
+PON_REF(0x00096238, &AI_PathUsable_00096238);
+SX2AIPath* AI_FindPath_0009686F(SX2AIHeader* h, struct SX2AITeam* team, Vec3 from, Vec3 aim, s32 mode, f32 radius,
+                                s32 a7);                         // SX2AI.cpp, below
+PON_REF(0x0009686F, &AI_FindPath_0009686F);
+s32 AI_CorridorSlot_00085205(SX2AIActor* actor);                  // AIHeader.cpp
+PON_REF(0x00085205, &AI_CorridorSlot_00085205);
+
+// The point to take cover at: the `hint` path when it is usable and the brain
+// accepts its position, else a path found from `from` (or the actor) away
+// from the target (or the look point), in `mode` (-1: by the brain's courage:
+// 3 from 90, 1 from 60, else 0); the actor enters the path's corridor and the
+// result is its corridor slot's point (middle of the slot's side plus 51
+// times the slot offset); (0, 0, 0) when there is none.
+// PON_FIXTURE cover: out=0x0008444F:0@0:{0x41200000|0} out=0x0008444F:0@4:0x40000000 out=0x0008444F:0@8:0xC1200000
+// PON_FIXTURE cover: stub=0x0008444F:0x40000000 poke=0x40000000:0x3F800000 poke=0x40000004:0x40400000 poke=0x40000008:0
+// PON_FIXTURE cover: poke=0x4F0002B4:{0x40100000|0} poke=0x401000CC:0x42C80000 poke=0x401000D0:0 poke=0x401000D4:0x41F00000
+// PON_FIXTURE cover: poke=0x4F0002C0:0x41000000 poke=0x4F0002C4:0x41100000 poke=0x4F0002C8:0x41200000
+// PON_FIXTURE cover: stub=0x00096238:{1|0|1|1} poke=0x40200000:{0|0x100|0} poke=0x40200038:{0x40300000|0x40300000|0}
+// PON_FIXTURE cover: poke=0x40200004:0x40A00000 poke=0x40200008:0x40C00000 poke=0x4020000C:0x40E00000
+// PON_FIXTURE cover: poke=0x4F00015C:0x40400000 stub=0x00098C7F:{1|0|1} poke=0x40400238:{100|70|30}
+// PON_FIXTURE cover: stub=0x0009686F:{0x40200000|0|0x40500000} poke=0x40500038:0x40300000
+// PON_FIXTURE cover: poke=0x4F0003C8:{0x40200000|0|0x40500000} poke=0x4F000160:0x40600000 poke=0x406001A0:0x40700000
+// PON_FIXTURE cover: stub=0x00085205:{1|3|-1|0} poke=0x40300000:0x3F800000 poke=0x4030000C:0x40000000
+// PON_FIXTURE cover: poke=0x40300018:0x40400000 poke=0x40300024:0x40800000 poke=0x40300004:0x41200000
+// PON_FIXTURE cover: poke=0x40300010:0xC1200000 poke=0x4030001C:0x3F000000 poke=0x40300028:0x41A00000
+// PON_FIXTURE cover: poke=0x40300008:0x42C80000 poke=0x40300014:0x42480000 poke=0x40300020:0x3E800000
+// PON_FIXTURE cover: poke=0x4030002C:0xC2C80000 poke=0x40300080:0x3F800000 poke=0x40300090:0xBF800000
+// PON_FIXTURE cover: poke=0x403000A0:0x3F000000 poke=0x403000B0:0x40000000 poke=0x40300084:0x3DCCCCCD
+// PON_FIXTURE cover: poke=0x40300094:0 poke=0x403000A4:0x40400000 poke=0x403000B4:0x3F800000
+// PON_FIXTURE cover: poke=0x40300088:0x3F800000 poke=0x40300098:0x40000000 poke=0x403000A8:0xBF800000 poke=0x403000B8:0
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40800000,{-1|-1|2|0},{0x40200000|0|0x40200000},{0x44160000|0x43480000},{0|0x40900000}
+// PON_TEST: ret=ptr seeds=256 use=cover poke=0x40900000:0x41700000 poke=0x40900004:0x41800000 poke=0x40900008:0x41880000
+PON_FUNC(0x0008DE6F) Vec3* SX2AIHeader::FindCoverPoint(Vec3* out, s32 mode, SX2AIPath* hint, f32 radius, Vec3* from) {
+    SX2AIPath* found = NULL;
+    SX2AIPath* p = hint;
+    Vec3 tmp;
+    GetPosition(&tmp);
+    Vec3 src;
+    if (from != NULL)
+        src = *from;
+    else
+        src = tmp;
+    SX2AIActor* t = m_1B4;
+    s32 m = 0;
+    Vec3 aim;
+    if (t != NULL) {
+        aim = lookPoint;
+    } else {
+        Vec3 tmp2;
+        aim = *GetPosition(&tmp2);
+    }
+    if (hint != NULL) {
+        if (AI_PathUsable_00096238(hint, this) && !(hint->flags & 0x100) && hint->info != NULL &&
+            brain->Accepts_00098C7F(&hint->pos, 4, 0.0f)) {
+            found = hint;
+        } else {
+            p = NULL;
+        }
+        if (p != NULL)
+            goto have;
+        src = hint->pos;
+    } else if (mode != -1) {
+        m = mode;
+    } else if (t != NULL) {
+        aim = t->pos;
+        s8 c = (s8)brain->courageFlag;
+        if (c >= 90)
+            m = 3;
+        else
+            m = c >= 60;
+    } else {
+        Vec3 tmp2;
+        aim = *GetPosition(&tmp2);
+        m = 0;
+    }
+    found = AI_FindPath_0009686F(this, actor->team, src, aim, m, radius, 2);
+have:
+    if (found != NULL) {
+        if (found != path)
+            AI_EnterCorridor(found, actor);
+        if (path != NULL) {
+            SX2AIActor* a = actor;
+            s32 slot = AI_CorridorSlot_00085205(a);
+            if (slot != -1) {
+                SX2AIPathInfo* info = path->info;
+                s32 next = (slot + 1) % 4;
+                f32 mx = info->corners[next].x + info->corners[slot].x;
+                f32 my = info->corners[next].y + info->corners[slot].y;
+                f32 mz = info->corners[next].z + info->corners[slot].z;
+                SX2AIPathPoint* pt = &path->info->points[slot];
+                out->x = pt->x * 51.0f + mx * 0.5f;
+                out->y = pt->y * 51.0f + my * 0.5f;
+                out->z = pt->z * 51.0f + mz * 0.5f;
+                return out;
+            }
+            AI_LeavePath_00085D77(found->info, a);
+        }
+    }
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    return out;
 }

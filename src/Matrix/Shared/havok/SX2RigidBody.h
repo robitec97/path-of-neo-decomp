@@ -38,21 +38,9 @@ PON_OFFSET(SX2ActorPhysicsView, m_0E4, 0xE4);
 PON_OFFSET(SX2ActorPhysicsView, m_ai, 0x178);
 PON_OFFSET(SX2ActorPhysicsView, m_body, 0x46C);
 
-// The game's physics manager (RTTI SX2Physics, vftable 0x0029F560; its code is
-// around 0x00103000-0x00105A00). +0x10 is the hkWorld. Methods descriptive.
-class SX2Physics {
-public:
-    void RemoveRigidBody_00104304(hkRigidBody* body);       // queues the body (array at +0x44)
-    void RemoveLoadedObject_001043ED(void* object, s32 a2);
-    void RemoveActorBody_00105000(SX2ActorPhysicsView* actor);   // its m_body, if any
-
-    u8 m_00[0x10];
-    hkWorld* m_world;     // 0x10
-};
-PON_OFFSET(SX2Physics, m_world, 0x10);
-PON_REF(0x00104304, &SX2Physics::RemoveRigidBody_00104304);
-PON_REF(0x001043ED, &SX2Physics::RemoveLoadedObject_001043ED);
-PON_REF(0x00105000, &SX2Physics::RemoveActorBody_00105000);
+// The game's physics manager (RTTI SX2Physics, vftable 0x0029F560): declared in
+// SX2Physics.h (SX2Physics.cpp, 0x00102E25-0x0010A6B8). +0x10 is the hkWorld.
+#include "Matrix/Shared/havok/SX2Physics.h"
 
 class SX2RigidBody : public hkRigidBody {
 public:

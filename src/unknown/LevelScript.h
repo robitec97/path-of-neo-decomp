@@ -55,8 +55,21 @@ PON_SIZE(LsBgObject, 0x90);
 PON_OFFSET(LsBgObject, flags, 0x50);
 PON_OFFSET(LsBgObject, anim, 0x64);
 
-struct LsTrigger {               // gameRimExeAI.h's RimTrigger, 0x88 bytes
+// A trigger's shape (trigger +0x5C): two planes (normal, distance) the lift-near-edge
+// camera tweaker measures the player against (MainScript.cpp).
+struct LsTriggerShape {
     u8 m_00[0x30];
+    f32 plane0[4];               // 0x30
+    u8 m_40[0x50 - 0x40];
+    f32 plane1[4];               // 0x50
+};
+
+struct LsTrigger {               // gameRimExeAI.h's RimTrigger, 0x88 bytes
+    u8 m_00[0x20];
+    s32 m_20;                    // 0x20: parameters (MainScript.cpp: camera offset x / lift height)
+    s32 m_24;                    // 0x24: (camera offset y / lift mode 0, 100 or a percentage)
+    s32 m_28;                    // 0x28: (camera offset z)
+    u8 m_2C[0x30 - 0x2C];
     u8 m_flags30;                // 0x30: 0x40 = fired (AITutorialScript.cpp)
     u8 m_flags31;                // 0x31: 2 = flagged by a script; 0x20 = a teleport target (B13)
     u8 m_32[0x34 - 0x32];
@@ -64,7 +77,11 @@ struct LsTrigger {               // gameRimExeAI.h's RimTrigger, 0x88 bytes
     Vec3 pos;                    // 0x38
     u8 m_44[0x48 - 0x44];
     Vec3 dir;                    // 0x48: orientation
-    u8 m_54[0x7C - 0x54];
+    u8 m_54[0x5C - 0x54];
+    LsTriggerShape* shape;       // 0x5C
+    u8 m_60[0x64 - 0x60];
+    u16 kind;                    // 0x64: trigger type (0x20-0x22 lift edges, 0x2B camera offset; MainScript.cpp)
+    u8 m_66[0x7C - 0x66];
     u16* objects;                // 0x7C: indices of linked objects of its zone (doors use [0], [1])
     u8 m_80[0x88 - 0x80];
 };
@@ -73,6 +90,7 @@ PON_OFFSET(LsTrigger, pos, 0x38);
 PON_OFFSET(LsTrigger, objects, 0x7C);
 PON_OFFSET(LsTrigger, handle, 0x34);
 PON_OFFSET(LsTrigger, dir, 0x48);
+PON_OFFSET(LsTrigger, kind, 0x64);
 
 struct LsZone {                  // gameRimExeAI.h's RimZone, 0xF0 bytes
     u32 m_00;
@@ -82,7 +100,9 @@ struct LsZone {                  // gameRimExeAI.h's RimZone, 0xF0 bytes
     u8 m_38[0x68 - 0x38];
     LsBgObject* objects;         // 0x68
     LsTrigger* triggers;         // 0x6C
-    u8 m_70[0xF0 - 0x70];
+    u8 m_70[0xE8 - 0x70];
+    u32 m_E8;                    // 0xE8: bits 0-2: the zone has camera triggers (MainScript.cpp, hypothesis)
+    u8 m_EC[0xF0 - 0xEC];
 };
 PON_SIZE(LsZone, 0xF0);
 PON_OFFSET(LsZone, objects, 0x68);
@@ -229,7 +249,10 @@ struct LsBrain {                 // actor+0x16C (gameRimExeAI.h's RimActorBrain,
     u8 m_0BC[0xC0 - 0xBC];
     f32 m_0C0;                   // 0x0C0 (AIHeader.h: 8000 by AI_ResetHeader)
     f32 m_0C4;                   // 0x0C4 (AIHeader.h: 1)
-    u8 m_0C8[0x18E - 0xC8];
+    f32 m_0C8;                   // 0x0C8 (AIHeader.h: 63; Neo's script sets 60)
+    u8 m_0CC[0x188 - 0xCC];
+    u8 m_188;                    // 0x188: set for Neo unless the player object's flag 0x2C is set (WeaponStats.h: special weapons)
+    u8 m_189[0x18E - 0x189];
     u16 m_18E;                   // 0x18E: high half of AIHeader.h's route flags +0x18C
     u8 m_190[0x1B4 - 0x190];
     LsActor* m_1B4;              // 0x1B4: the B13 Mega Smith points it at the player
@@ -237,7 +260,10 @@ struct LsBrain {                 // actor+0x16C (gameRimExeAI.h's RimActorBrain,
     Vec3 m_1C0;                  // 0x1C0: the player's target position (CharacterScripts.cpp)
     u8 m_1CC[0x1D0 - 0x1CC];
     LsZone* m_1D0;               // 0x1D0: the target's zone
-    u8 m_1D4[0x238 - 0x1D4];
+    u8 m_1D4[0x214 - 0x1D4];
+    Vec3 m_214;                  // 0x214: a second target point (AIHeader.h)
+    LsZone* m_220;               // 0x220: the target's zone again (AIHeader.h's s32 m_220)
+    u8 m_224[0x238 - 0x224];
     f32 m_238;                   // 0x238 (AIHeader.h)
     u8 m_23C[0x244 - 0x23C];
     f32 m_244;                   // 0x244 (AIHeader.h)
@@ -266,12 +292,58 @@ PON_OFFSET(LsBrain, agent, 0x5C);
 PON_OFFSET(LsBrain, m_270, 0x270);
 PON_OFFSET(LsBrain, m_2C8, 0x2C8);
 
+struct LsItemInfo {              // actor class +0x48 / character record +0x48
+    u8 m_00[0x40];
+    s32 m_40;                    // 0x40: the item may be carried (MainScript.cpp's restore, hypothesis)
+};
+
 struct LsActorClass {            // actor+0x144
     u8 m_00[0x24];
     s32 m_24;                    // 0x24: copied to a character spawned in the player's place
     s32 m_28;                    // 0x28: category (WeaponStats.h's m_category)
     s32 id;                      // 0x2C
+    u8 m_30[0x48 - 0x30];
+    LsItemInfo* item;            // 0x48
 };
+
+// A weapon's stats record (WeaponStats.h's WeaponStatsRecord, 0xF4 bytes).
+struct LsWeaponStats {
+    u8 m_00[0x7C];
+    s32 m_7C;                    // 0x7C: shots in a burst (CharacterScripts.cpp)
+    s32 m_80;                    // 0x80: pause between bursts (x difficulty stat 14)
+};
+// A weapon's "atmanWeaponInfo" (0x17C bytes at actor+0x43C; WeaponStats.h's WeaponFX),
+// set up by MainScript.cpp's 0x0002359A.
+struct LsWeaponFX {
+    u8 m_000[0x0C];
+    s16 m_00C;                   // 0x00C: -1 at creation
+    s16 m_00E;                   // 0x00E: -1
+    u8 m_010[0x18 - 0x10];
+    s16 m_018;                   // 0x018: -1
+    u8 m_01A[0x4A - 0x1A];
+    s16 m_04A[11];               // 0x04A-0x05F: -1 at creation, except [4] (+0x52)
+    s32 m_060;                   // 0x060: -1
+    u8 m_064[0x98 - 0x64];
+    f32 m_098;                   // 0x098: 300 when the item is dropped (MainScript.cpp)
+    s16 m_ammo;                  // 0x09C
+    s16 m_reserve;               // 0x09E (WeaponStats.h: hypothesis reserve)
+    f32 m_0A0;                   // 0x0A0
+    u8 m_0A4[0x11C - 0xA4];
+    s16 m_11C;                   // 0x11C: 0 at creation
+    s16 m_11E;                   // 0x11E: 1
+    s16 m_120;                   // 0x120: 1
+    s16 m_122;                   // 0x122: shots of the current burst (CharacterScripts.cpp)
+    s16 m_124;                   // 0x124: frames of the current pause
+    u8 m_126[0x128 - 0x126];
+    LsWeaponStats* stats;        // 0x128
+    s32 m_12C;                   // 0x12C (WeaponStats.h: the grenade stats)
+    u8 m_130[0x17C - 0x130];
+};
+PON_SIZE(LsWeaponFX, 0x17C);
+PON_OFFSET(LsWeaponFX, m_060, 0x60);
+PON_OFFSET(LsWeaponFX, m_ammo, 0x9C);
+PON_OFFSET(LsWeaponFX, m_11C, 0x11C);
+PON_OFFSET(LsWeaponFX, stats, 0x128);
 
 // actor+0x3E0 (WeaponStats.h's WeaponActorTarget): what the actor aims at.
 struct LsActorTarget {
@@ -290,7 +362,7 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     u32 m_flags90;               // 0x090: bit 0 set by the AI test walk scripts once the agent arrived
     s32 m_094;                   // 0x094: frames the actor's script has run (scripts reset it when < 0)
     f32 m_098;                   // 0x098: cleared with +0x94
-    u8 m_09C[0xA0 - 0x9C];
+    u32 m_09C;                   // 0x09C: flags (0x40000 tested with +0xA0's by MainScript.cpp)
     u32 m_flagsA0;               // 0x0A0
     u8 m_0A4[0xA8 - 0xA4];
     f32 m_0A8;                   // 0x0A8: the player's aim drift (CharacterScripts.cpp 0x00022E46)
@@ -320,11 +392,17 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     f32 m_1A8;                   // 0x1A8: time since the last health step (CharacterScripts.cpp)
     u8 m_1AC[0x3C0 - 0x1AC];
     f32 health;                  // 0x3C0
-    u8 m_3C4[0x3C8 - 0x3C4];
+    f32 m_3C4;                   // 0x3C4: restored with the health from the level save (maximum, hypothesis)
     s16 m_3C8;                   // 0x3C8: passed (as a float) with the animation +0x454 to the AI's 0x00080328
-    u8 m_3CA[0x3E0 - 0x3CA];
+    u8 m_3CA[0x3D0 - 0x3CA];
+    s32 m_3D0;                   // 0x3D0: restored from the level save (+0x78)
+    u8 m_3D4[0x3E0 - 0x3D4];
     struct LsActorTarget* target;   // 0x3E0 (WeaponStats.h's m_target)
-    u8 m_3E4[0x41C - 0x3E4];
+    s32 m_3E4;                   // 0x3E4: cleared with the target (MainScript.cpp)
+    struct LsActorTarget* m_3E8; // 0x3E8: its +0x08 is cleared when a restored weapon is put away
+    u8 m_3EC[0x3F4 - 0x3EC];
+    LsActor* holder;             // 0x3F4: of a weapon / pick-up: the actor holding it (MainScript.cpp)
+    u8 m_3F8[0x41C - 0x3F8];
     LsActor* leftWeapon;         // 0x41C (WeaponStats.h: hypothesis left hand)
     LsActor* rightWeapon;        // 0x420 (WeaponStats.h: hypothesis right hand)
     s32 m_424;                   // 0x424: takes +0x430 unless the AI's 0x0006C038 has bit 4
@@ -344,7 +422,8 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     f32 m_464;                   // 0x464: a countdown (frame time / GamePointers... per frame, CharacterScripts.cpp)
     u8 m_468[0x498 - 0x468];
     u8 m_498;                    // 0x498
-    u8 m_499[0x4A0 - 0x499];
+    u8 m_499[0x4C8 - 0x499];
+    u32 m_4C8;                   // 0x4C8: bit 2 keeps the player's camera mode (MainScript.cpp 0x00025708)
 
     u8 IsPlayer_000AF083();      // == GamePointers +0x144
     // MainScript.cpp: trigger `index` of zone `zone` (*zoneOut = the zone); when
@@ -412,7 +491,9 @@ struct LsGame {
     LsActor* actors;             // 0x14C: linked through actor+0x80
     u8 m_150[0x154 - 0x150];
     u8* characters;              // 0x154: GamePointers.h's m_154 (100-byte records; +0x28 their kind)
-    u8 m_158[0x1BC - 0x158];
+    u8 m_158[0x18C - 0x158];
+    struct LsLevelList* levels;  // 0x18C: the level lists (12-byte records; ScriptSetup.cpp builds them)
+    u8 m_190[0x1BC - 0x190];
     LsCollisionWorld* collisionWorld;   // 0x1BC
     u8 m_1C0[0x1D8 - 0x1C0];
     u32 m_1D8;                   // 0x1D8: hint flags the player script sets once (0x4000 / 0x8000 / 0x10000; hypothesis)
@@ -423,6 +504,9 @@ struct LsGame {
     LsConditionFn condition;     // 0x6A4: the level's script condition callback
     LsEventFn event;             // 0x6A8: the level's script event callback
     s32 m_6AC;                   // 0x6AC: while set, no health steps for anyone (CharacterScripts.cpp)
+    s32 m_6B0;                   // 0x6B0: the game time (MainScript.cpp's power-ups time themselves with it)
+    s32 m_6B4;                   // 0x6B4: cleared at a level start (MainScript.cpp)
+    f32 m_6B8;                   // 0x6B8: cleared at a level start
 };
 PON_OFFSET(LsGame, event, 0x6A8);
 PON_OFFSET(LsGame, collisionWorld, 0x1BC);
@@ -471,6 +555,8 @@ struct LsViewport {              // SXCamera.h's SXViewport
     u8 camera[0x2AC - 0x234];    // 0x234: the camera object (SXCamera.h; 0x0004B3BB sets its target)
     LsCamBlender* blender;       // 0x2AC
     f32 m_2B0;                   // 0x2B0 (AITutorialScript.cpp scales the space warp by it)
+    u8 m_2B4[0x4C0 - 0x2B4];
+    s32 m_4C0;                   // 0x4C0: set by the main script while 0x002EED30 bit 5 is set (MainScript.cpp)
 };
 PON_OFFSET(LsViewport, nearClip, 0x70);
 PON_OFFSET(LsViewport, blender, 0x2AC);
@@ -481,7 +567,13 @@ PON_REF(0x002EEC5C, &g_lsViewport_002EEC5C);
 struct LsPlayerState {
     u8 m_00[4];
     s32 m_04;                    // 0x04: the current section (CharacterScripts.cpp switches the music when it changes)
-    u8 m_08[0x8C - 0x08];
+    u8 m_08[0x24 - 0x08];
+    s32 m_24;                    // 0x24: restored at a level start (MainScript.cpp 0x00026AC2)
+    s32 m_28;                    // 0x28
+    u8 m_2C[0x40 - 0x2C];
+    s32 m_40;                    // 0x40: from the level save +0x08
+    s32 m_44;                    // 0x44: from the level save +0x0C
+    u8 m_48[0x8C - 0x48];
     LsActor* m_8C;               // 0x8C: set to the type-0x96 actor by Hallway Warehouse Loft (B7)
     u8 m_90[0xD8 - 0x90];
     s32 m_D8;                    // 0xD8
@@ -504,9 +596,13 @@ PON_REF(0x00047D6D, &LsPlayerState::ClearFlag98);
 struct LsDebugSettings {
     u8 m_000[0x0B0];
     s32 m_0B0;                   // 0x0B0: the player's weapons use no ammo while set (GamePointers.h)
-    u8 m_0B4[0x1AC - 0x0B4];
+    u8 m_0B4[0x120 - 0x0B4];
+    s32 m_120;                   // 0x120: cleared at a level start (MainScript.cpp)
+    u8 m_124[0x1AC - 0x124];
     s32 m_1AC;                   // 0x1AC: CSX3Player::Update() sets every flag of its unlock table
-    u8 m_1B0[0x314 - 0x1B0];
+    u8 m_1B0[0x2A8 - 0x1B0];
+    s32 m_2A8;                   // 0x2A8: hurts of non-Neo actors are 30000 unless their behaviour is 0x4000080 (MainScript.cpp)
+    u8 m_2AC[0x314 - 0x2AC];
     s32 m_314;                   // 0x314: no health steps while set (CharacterScripts.cpp)
 };
 PON_OFFSET(LsDebugSettings, m_1AC, 0x1AC);

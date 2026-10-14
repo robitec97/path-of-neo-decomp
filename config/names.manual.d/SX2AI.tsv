@@ -1,0 +1,33 @@
+address	name	kind
+# evidence: allocates the 0x360-byte "aiheader" (actor+0x16C) and, for actor types with flag 1, the "AI_Brain" (new with SX2AI.cpp's __FILE__, SX3AIBrain constructor 0x00099861); first function of SX2AI.cpp (descriptive)
+0x00089B8B	AI_CreateHeader	function
+# evidence: nearest actor of the header's +0xE0 list matching a flag mask whose line of sight (Actor_LOSBlocked) is clear (descriptive)
+0x00089D66	AI_NearestListed	function
+# evidence: Vec2_SignedAngleDegrees between the actor's flat facing and the XZ direction to another actor (descriptive)
+0x00089E20	AI_AngleToActor	function
+# evidence: links an "A2Hide" record (actor, slot -1) into a path's corridor list, after AI_LeavePath from the old one, and picks the corridor slot (descriptive)
+0x00089E9B	AI_EnterCorridor	function
+# evidence: weighted sum of the camera-view angle, a distance term and the angle to a direction; called by the player's lock-on code for every candidate (hypothesis: target score)
+0x0008A059	AI_TargetScore	function
+# evidence: brains that hate the given header's brain raise their opinion of it (0x0009C524/0x0009C547) and may target it (AIHeader::SetTarget); returns the number alerted (descriptive)
+0x0008A297	AI_AlertEnemies	function
+# evidence: angle-based score for the side a target lies on relative to the current lock (0 for the wrong side, angle or 1/angle), used while switching targets (descriptive)
+0x0008A5D0	AI_SideScore	function
+# evidence: points the actor's weapons' "aimdata" at an actor or an object and stores them in actor+0x3E0/+0x3E4 (descriptive)
+0x0008A845	AI_LockWeapons	function
+# evidence: rebuilds and walks the player object's 15 lock candidates (CSX3Player +0x124..+0x1A4), scoring actors with AI_TargetScore / AI_SideScore and lockable objects of the viewport (descriptive)
+0x0008AAE7	AI_FindLockTarget	function
+# evidence: once per update (+0x88 bit 0x2000000) chooses the target (scores of the header's list) and aims both weapons through AI_AimWeapon; the player aims along the camera without a target (descriptive)
+0x0008BABB	AI_UpdateAim	function
+# evidence: radial damage to every living actor (falloff with squared distance, minimum, player/other scale, Actor_Hurt), knock-over for blast class 0xF, rumble and camera shake for the player (descriptive)
+0x0008C340	AI_Explosion	function
+# evidence: gameRimExeAI.cpp's RIM command ActorImpulse calls it: push direction (+0x114), knock-over messages 0x931/0x63B, optional damage; returns the player's falloff
+0x0008CBAB	AI_ActorImpulse	function
+# evidence: .data of SX2AI.cpp read by AI_TargetScore (weights 20, 40, 30, bias 2, minimum angle 7) (descriptive)
+0x002D0890	g_aiScoreViewWeight	data
+0x002D0894	g_aiScoreDistWeight	data
+0x002D0898	g_aiScoreDirWeight	data
+0x002D089C	g_aiScoreDistBias	data
+0x002D08A0	g_aiScoreMinAngle	data
+# evidence: set to 1 / 0 by AI_FindLockTarget when it locks an actor / an object (descriptive)
+0x002D08A4	g_aiLockedActor	data

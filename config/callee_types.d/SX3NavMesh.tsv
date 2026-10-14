@@ -1,0 +1,20 @@
+address	ret	args	evidence
+0x000A213F	float		NavPathFormer::Dist: fld dword [cached distance] (returns a float in ST0)
+0x000A219C	double		NavPathFormer::Cost: Dist() * factor left unrounded in ST0
+0x000A21E3	float		NavPathFormer::StepCost: fld dword [ebp+0xc] (a float in ST0)
+0x000A2119	double		NavPathFormer::DistSq: forwards Vec3_DistanceSq's unrounded ST0
+0x0009FDA6		int,int,u8	NavNibbleGrid::Set reads byte ptr [ebp+0x10] only
+0x0009FE91		int,u16	NavRoute::Init reads word ptr [esp+8]
+0x000A058B		int,bool	SX3NavMesh::AddTable tests byte ptr [esp+8]
+0x000A0921		int,int,int,int,bool	SX3NavMesh::FindPoly(Vec3, hint, bool): cmp/mov byte ptr [ebp+0x18]
+0x000A0A75		int,int,int,bool	SX3NavMesh::FindNearestEdgePoly(Vec3, bool): cmp byte ptr [ebp+0x14]
+0x000A0C43		int,int,int,int,bool	SX3NavMesh::Connect: cmp byte ptr [ebp+0x18]
+0x000A071B		int,u16	SX3NavMesh::IsPolyOpenFor: movzx ecx, word ptr [esp+8]
+0x000A075C		u16	SX3NavMesh::Block: or/and word ptr [esi+0x84] with the argument
+0x000A07BE		u16	SX3NavMesh::Unblock: and word ptr [esi+0x84], ax
+0x000A0610		u16	SX3NavMesh::GetTable: or di, word ptr [ebp+8]
+0x000A0D73		int,int,bool	SX3NavMesh::WarnPoly: cmp byte ptr [ebp+0x10]
+0x000A114B		int,bool	SX3NavMesh::DrawFlipped: cmp byte ptr [ebp+0xc]
+0x000A25E0		int,bool	SX3NavMeshManager::DrawLinks: cmp byte ptr [ebp+0xc]
+0x0009F707		int,int,int,int,bool,bool,bool	NavLoad_LoadMesh: cmp byte ptr [ebp+0x18/0x1c/0x20]
+0x0009FB0B		int,bool,bool,bool,bool	NavLoad_LoadMeshes: passes its flags on as dwords, tests byte ptr [ebp+0x18]

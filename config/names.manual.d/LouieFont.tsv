@@ -1,0 +1,90 @@
+# Names of src/Louie/LouieFont.cpp (0x0013C2B2-0x0013D0FF; file name a hypothesis). Class names descriptive unless noted.
+address	name	kind
+# evidence: out-of-line implicit destructor of the 0x1C-byte font page (its SUString at +0x10)
+0x0013C2B2	LouieFontPage_Destruct	function
+# evidence: copies the font page fields (SUString::operator= 0x00117708 for +0x10); used by the font reader to append pages
+0x0013C2BA	LouieFontPage::operator=	function
+# evidence: FontMapArray (+0x54) entry for pages 0..21, else 0 (Overlays.cpp calls it)
+0x0013C2F7	LouieFont::GetPageMaterialChecked	function
+# evidence: table 0x002A8380 for game inputs 0..15, else -1; MapNewButtonIcon's "not re-mappable" check
+0x0013C315	LouieFont_GetInputIconSlot	function
+# evidence: messages "MapNewButtonIcon -- ..." (name from the messages)
+0x0013C32E	MapNewButtonIcon	function
+# evidence: FontMapArray (+0x54) entry without range check (LouieRenderObject.cpp: GetPageMaterial)
+0x0013C38E	LouieFont::GetPageMaterial	function
+# evidence: deletes the texture library at +0x4C through its virtual deleting destructor
+0x0013C3A3	LouieFont::ReleaseMaterials	function
+# evidence: zeroes the 0x2C-byte glyph (LouieRenderObject.h: LouieGlyph)
+0x0013C3B1	LouieGlyph::LouieGlyph	function
+# evidence: "ID", "SizeX", "SizeY", "PreAdvance", "PostAdvance", "CharWidth", "FontPage", "XCoord", "YCoord"
+0x0013C3E3	LouieGlyph::Serialise	function
+# evidence: four words -1, SUString, +0x14 = 0, +0x18 = -1; node payload of the page list
+0x0013C490	LouieFontPage::LouieFontPage	function
+# evidence: "Font Path Length", "Font Path", "Material Height", "Material Width", "Platform", "CRC"
+0x0013C4B6	LouieFontPage::Serialise	function
+# evidence: platform +0xC is 2 or -1; the reader keeps only such pages
+0x0013C54C	LouieFontPage::IsForThisPlatform	function
+# evidence: SUTree insert with a u16 key (SUTree.h: "u16 (0x0013C565)"), InsertFixup 0x0011786C
+0x0013C565	LouieGlyphTree::Insert	function
+# evidence: leftmost node of the iterator's tree (LouieTree.h / Overlays.h: Begin)
+0x0013C5D0	LouieTextIter::Begin	function
+# evidence: glyph tree node constructor (LouieGlyph at +0x14), passed to the vector constructor iterator
+0x0013C5E7	LouieGlyphNode_Construct	function
+# evidence: page list node destructor (SUString at +0x18)
+0x0013C5F6	SULinkNode<LouieFontPage>::~SULinkNode	function
+# evidence: MapNewButtonIcon for the 16 inputs of the controller configuration 0x002FBE10
+0x0013C5FE	LouieFont::RemapButtonIcons	function
+# evidence: "FontMapArray": the page CRCs, a 100-byte copy at +0x58, then the icon remap
+0x0013C63B	LouieFont::BuildMaterialMap	function
+# evidence: u16 key search in the glyph tree
+0x0013C6BA	LouieGlyphTree::FindNode	function
+# evidence: SUTree Clear instance with trivial nodes (operator delete of the pool)
+0x0013C6DA	LouieTree<LouieGlyph>::Clear	function
+# evidence: new[] of 0x40-byte nodes ("SUTree.h" line 950), vector constructor iterator 0x00011087
+0x0013C71F	LouieTree<LouieGlyph>::AllocNodes	function
+# evidence: new 0x24 ("su_linklist.h" line 0x14D), page constructor 0x0013C490
+0x0013C7B7	SU_LinkList<LouieFontPage>::NewNode	function
+# evidence: SUTree block initialisation instance
+0x0013C810	LouieTree<LouieGlyph>::AddBlock	function
+# evidence: iterator {node, tree} or {0, 0} from FindNode 0x0013C6BA
+0x0013C831	LouieGlyphTree::Find	function
+# evidence: SUTree overflow instance (line 0x2A6)
+0x0013C858	LouieTree<LouieGlyph>::Grow	function
+# evidence: SU_LinkList AddTail instance ("LouieFontPageList")
+0x0013C8EC	SU_LinkList<LouieFontPage>::AddTail	function
+# evidence: SU_LinkList Clear instance (node destructor 0x0013C5F6)
+0x0013C914	SU_LinkList<LouieFontPage>::Clear	function
+# evidence: font by id (else the first), glyph by character (else the first); LouieRenderObject.cpp: GetGlyph
+0x0013C944	LouieFontSource::GetGlyph	function
+# evidence: SUTree free-node instance
+0x0013C998	LouieTree<LouieGlyph>::GetFreeNode	function
+# evidence: out-of-line page list destructor (jmp Clear)
+0x0013C9DE	LouieFontPageList_Destroy	function
+# evidence: frees FontMapArray, releases the materials, destroys pages, glyphs and name; the font tree node destructor 0x00138C0E calls it
+0x0013C9E3	LouieFont::~LouieFont	function
+# evidence: 0xBC-byte font: name, id -1, glyph tree (grow by 10), page list, material index -1
+0x0013CA41	LouieFont::LouieFont	function
+# evidence: "NameLength", "Name", "BitDepth", "NumChrs", "PointSize", "NumFontPages", "MaxTextHeight", "Begin Font Pages", "Num Font LMTs", "LouieFontPageList"
+0x0013CAAA	LouieFont::Serialise	function
+# evidence: font tree node constructor (LouieFont at +0x14)
+0x0013CD17	LouieFontNode_Construct	function
+# evidence: new[] of 0xD0-byte nodes with count cookie ("SUTree.h" line 950), eh vector constructor iterator
+0x0013CD26	LouieTree<LouieFont>::AllocNodes	function
+# evidence: SUTree block initialisation instance
+0x0013CDD7	LouieTree<LouieFont>::AddBlock	function
+# evidence: font tree (grow by 10, Clear 0x00139B73) and version +0x20 = 0: the table 0x0030F93C
+0x0013CDF8	LouieFontSource::LouieFontSource	function
+# evidence: SUTree overflow instance
+0x0013CE16	LouieTree<LouieFont>::Grow	function
+# evidence: SUTree free-node instance
+0x0013CEAA	LouieTree<LouieFont>::GetFreeNode	function
+# evidence: file identifier "LouieFontSource" (version 28), new font id = last id + 1
+0x0013CEF0	LouieFontSource::Serialise	function
+# evidence: "louie_font_file" read buffer, texture library 0x00139703
+0x0013CFE5	LouieFontSource::LoadFile	function
+# evidence: LoadFile(name->GetBuffer(0), ...); LouieFile::ResolveFonts calls it
+0x0013D0DA	LouieFontSource::LoadFileString	function
+# evidence: icon (font page) of the joypad inputs 0..24, read by MapNewButtonIcon 0x0013C32E
+0x002A8318	g_louieJoyInputIcons	data
+# evidence: font page of the 16 game inputs, read by 0x0013C315
+0x002A8380	g_louieInputIconSlots	data

@@ -30,7 +30,9 @@ struct WsActor;
 struct WsAI {                    // actor +0x178 (RimActorAI)
     u8 m_000[0x238];
     f32 m_238;                   // 0x238: a size; the largest over a master chain (0x0002E04A)
-    u8 m_23C[0x38C - 0x23C];
+    u8 m_23C[0x294 - 0x23C];
+    f32 m_294;                   // 0x294: 0 makes an actor immune to bullets (0x0003071E)
+    u8 m_298[0x38C - 0x298];
     f32 recoil[12];              // 0x38C: a shot's kick (0x0002E5DA), +0x3BC for flags88 bit 23
     f32 recoilAlt[12];           // 0x3BC
     u8 m_3EC[0x5D4 - 0x3EC];
@@ -39,7 +41,9 @@ struct WsAI {                    // actor +0x178 (RimActorAI)
     u8 flags5DB;                 // 0x5DB: 4 = the size is not scaled by the viewport's +0x2C8
     u8 m_5DC[0x5F0 - 0x5DC];
     x87 (*m_5F0)(s32 a, WsAI* ai, s32 c);   // 0x5F0: gameRimExeAI.h's RimAIFunc5F0 (float in ST0)
-    u8 m_5F4[0x680 - 0x5F4];
+    u8 m_5F4[0x5F8 - 0x5F4];
+    u32 m_5F8;                   // 0x5F8: bit 2 cleared by the mounted gun's first frame
+    u8 m_5FC[0x680 - 0x5FC];
     WsAI* master;                // 0x680
     WsAI* slave;                 // 0x684
     u8 m_688[0x6C4 - 0x688];
@@ -50,9 +54,17 @@ struct WsAI {                    // actor +0x178 (RimActorAI)
     Vec3 m_760;                  // 0x760: the muzzle / hand position (hypothesis)
     u8 m_76C[0x864 - 0x76C];
     struct WsFightAI* fightAI;   // 0x864: FightAI (AnimEd/FightAI.h)
+    s32 m_868;                   // 0x868-0x874: a bullet hit's record: 0x44, 0, the damage, the
+    f32 m_86C;                   //              shooter's +0x14C (-1 without a shooter)
+    f32 m_870;
+    s32 m_874;
 
     f32 ChainMax238();
+    void PlayEffect_00080328(s32 anim, f32 a, f32 b);   // SX2CharacterController.h's PlayEffect
 };
+PON_REF(0x00080328, &WsAI::PlayEffect_00080328);
+PON_OFFSET(WsAI, m_294, 0x294);
+PON_OFFSET(WsAI, m_874, 0x874);
 PON_OFFSET(WsAI, m_238, 0x238);
 PON_OFFSET(WsAI, recoil, 0x38C);
 PON_OFFSET(WsAI, recoilAlt, 0x3BC);
@@ -80,8 +92,17 @@ struct WsAgent {                 // brain +0x5C
     u8 m_00[0x0A];
     u8 m_0A;                     // 0x0A: bits 6-7 make 0x0002E5DA shoot without its flag
     u8 m_0B[0x98 - 0x0B];
-    s16 m_98;                    // 0x98: copied to a bullet's info (+0x36)
+    s16 m_98;                    // 0x98: copied to a bullet's info (+0x36); its dword is 3 for an actor
+                                 //       that deflects bullets (0x0003071E)
+    u8 m_9A[0x324 - 0x9A];
+    u16 m_324;                   // 0x324: 0x1010 with +0x330 bit 14: bullets are deflected (0x0003071E)
+    u8 m_326[0x330 - 0x326];
+    u32 m_330;                   // 0x330: bit 14 (see +0x324)
+
+    u8 Check_0009C298(WsAgent* other);   // true: the bullet's damage is cut to 15% (hypothesis: allies)
 };
+PON_REF(0x0009C298, &WsAgent::Check_0009C298);
+PON_OFFSET(WsAgent, m_330, 0x330);
 PON_OFFSET(WsAgent, m_98, 0x98);
 
 struct WsBrain {                 // actor +0x16C
@@ -91,7 +112,11 @@ struct WsBrain {                 // actor +0x16C
     u32 m_0B0;                   // 0x0B0: bit 14 read by 0x0002E0D8
     u8 m_0B4[0xB8 - 0xB4];
     s32 m_0B8;                   // 0x0B8: 8 for a weapon lying on the ground (0x0002F30D)
-    u8 m_0BC[0x180 - 0xBC];
+    u8 m_0BC[0xC0 - 0xBC];
+    f32 m_0C0;                   // 0x0C0-0x0C8: 50000, 1, 90 for the mounted gun (0x00037354)
+    f32 m_0C4;
+    f32 m_0C8;
+    u8 m_0CC[0x180 - 0xCC];
     f32 m_180;                   // 0x180: 0 on a gun's first frame (0x0003175A)
     f32 m_184;                   // 0x184: the gun's stats +0x40 on its first frame
     u8 m_188;                    // 0x188: non-zero: reloads take the ammo from the reserve (0x0003175A)
@@ -260,10 +285,11 @@ PON_OFFSET(WsWeaponFX, stats, 0x128);
 struct WsActor {
     u8 m_000[0x40];
     Mat4 matrix;                 // 0x040: rows 0-2 the axes (row 2, 0x60, forward), row 3 (0x70) the position
-    u8 m_080[0x88 - 0x80];
+    WsActor* next;               // 0x080: the next actor of gamepointers +0x14C's list
+    u8 m_084[0x88 - 0x84];
     u32 flags88;                 // 0x088: bit 23 picks the alternative recoil/animations, bit 24 a pending
                                  //        shot, bit 27 the flag of the shoot call
-    u8 m_08C[0x90 - 0x8C];
+    u32 m_08C;                   // 0x08C: bit 11 keeps a bullet's first frame from calling 0x0015ED61
     s32 m_090;                   // 0x090: a grenade's fuse (it explodes when +0x94 reaches it)
     s32 m_094;                   // 0x094: -1 for a removed (dropped and faded) weapon
     f32 m_098;                   // 0x098: a dropped weapon's age in frames (-1 when removed)
@@ -278,17 +304,22 @@ struct WsActor {
     u8 m_12C[0x144 - 0x12C];
     WsClass* m_class;            // 0x144
     s32 type;                    // 0x148: the actor type (weapons 0xAE, 0xAF, 0x117, ...)
-    u8 m_14C[0x164 - 0x14C];
+    s32 m_14C;                   // 0x14C: copied into a victim's AI +0x874 by a bullet (hypothesis: an id)
+    u8 m_150[0x164 - 0x150];
     struct WsLocalVars* localVars;   // 0x164: "ActorLocalVar" (8 bytes, allocated by the script thunks)
     u8 m_168[0x16C - 0x168];
     WsBrain* brain;              // 0x16C
     u8 m_170[0x178 - 0x170];
     WsAI* ai;                    // 0x178
-    u8 m_17C[0x1B0 - 0x17C];
+    u8 m_17C[0x1A0 - 0x17C];
+    void* zone;                  // 0x1A0: the actor's zone (0x000110A9 returns the holder's)
+    u8 m_1A4[0x1B0 - 0x1A4];
     struct WsHit* hit;           // 0x1B0: a projectile's last collision
-    u8 m_1B4[0x3C0 - 0x1B4];
+    u8 colour[4];                // 0x1B4: RGBA; the mounted gun shows its heat in red
+    u8 m_1B8[0x3C0 - 0x1B8];
     f32 m_3C0;                   // 0x3C0: health; a gun's ammo (WeaponStats.h)
-    u8 m_3C4[0x3CA - 0x3C4];
+    f32 m_3C4;                   // 0x3C4: the maximum of +0x3C0 (hypothesis)
+    u8 m_3C8[0x3CA - 0x3C8];
     u8 m_3CA;
     u8 m_3CB_;
     s32 m_3CC;                   // 0x3CC: the damage of the last melee hit taken (0x0003230D)                    // 0x3CA: selects the effect pair of a body hit (0x0002E2A1)
@@ -308,7 +339,8 @@ struct WsActor {
     struct WsBulletInfo* bulletInfo;   // 0x438: "SX2BulletInfo" (WeaponStats.h's BulletFX)
     WsWeaponFX* weaponFX;        // 0x43C
     struct WsInventory* inventory;   // 0x440
-    u8 m_444[0x45C - 0x444];
+    u8 m_444[0x458 - 0x444];
+    f32 m_458;                   // 0x458: 1 for the mounted gun
     f32 m_45C;                   // 0x45C: a holder's +0x98 copied when its gun fires
     s32 kills;                   // 0x460: incremented for a grenade's shooter when it explodes (hypothesis)
     u8 m_464[0x498 - 0x464];
@@ -357,7 +389,9 @@ PON_OFFSET(WsActor, weaponFX, 0x43C);
 
 // The current viewport (SXCamera.h's SXViewport; these fields are not named there).
 struct WsViewport {
-    u8 m_000[0x2B0];
+    u8 m_000[0x288];
+    struct WsViewCamera* m_288;  // 0x288: its +0x2D4 is a camera mode (6, 3, 4: a bullet's damage index 0)
+    u8 m_28C[0x2B0 - 0x28C];
     f32 frameTime;               // 0x2B0: divided by 0x002EECA4 to give frames (hypothesis)
     u8 m_2B4[0x2C8 - 0x2B4];
     f32 m_2C8;                   // 0x2C8: scales actor sizes
@@ -542,7 +576,7 @@ PON_FUNC(0x0002E26C) x87 WS_Stat4Scaled(WsActor* actor) {
 // The body-hit particle pair of the hit actor (+0x400): looked up by its class
 // key in "BulletOnBodyEffects" (the last matching record wins), the pair chosen
 // by its +0x3CA (0 -> 1, 1 -> 0, 2..5 -> 3, 6..9 -> 2, else 0) and started at
-// hit +0x3C facing back along the shooter's forward axis.
+// the bullet info's +0x3C (start) facing back along the bullet's forward axis.
 // PON_FIXTURE bodyfx: poke=0x002EB724:0x40800000 poke=0x002EB728:{3|1|0|3|-1}
 // PON_FIXTURE bodyfx: poke=0x40800000:{7|5|7} poke=0x4080002C:{5|7|9} poke=0x40800058:{9|7|5}
 // PON_FIXTURE bodyfx: poke=0x40800004:{0x111|-1} poke=0x40800008:{-1|0x222} poke=0x40800030:{0x333|-1|0x12}
@@ -554,8 +588,8 @@ PON_FUNC(0x0002E26C) x87 WS_Stat4Scaled(WsActor* actor) {
 // PON_FIXTURE bodyfx: poke=0x40100194:{0|-1|0|0} poke=0x40100160:float poke=0x40100164:float poke=0x40100168:float
 // PON_TEST: args=ptr,ptr,ptr,{0x40300100|0x40300100|0} ret=int seeds=256 use=bodyfx execute=0x001138EA
 // PON_TEST: deref=0x0002B6B9:3@0:12 deref=0x0002B6B9:3@0x10:12 deref=0x0002B6B9:3@0x20:12 deref=0x0002B6B9:3@0x30:12
-PON_FUNC(0x0002E2A1) s32 WS_BodyHitEffects(void*, WsActor* actor, void*, WsActor* hit) {
-    if (hit == NULL)
+PON_FUNC(0x0002E2A1) s32 WS_BodyHitEffects(void*, WsActor* actor, void*, struct WsBulletInfo* info, s32) {
+    if (info == NULL)
         return 0;
     if (actor->m_094 == -1)
         return 0;
@@ -565,7 +599,7 @@ PON_FUNC(0x0002E2A1) s32 WS_BodyHitEffects(void*, WsActor* actor, void*, WsActor
     back.z = 0.0f - actor->matrix.m[10];
     Mat4 m;
     Mat4_FromDirection(&back, &m);
-    const Vec3* pos = (const Vec3*)((u8*)hit + 0x3C);
+    const Vec3* pos = (const Vec3*)((u8*)info + 0x3C);   // WsBulletInfo::start
     m.m[12] = pos->x;
     m.m[13] = pos->y;
     m.m[14] = pos->z;
@@ -1015,7 +1049,7 @@ struct WsLocalVars {
     void RunMelee_000337CE(GamePointers* gp, WsActor* actor);
     void RunMelee_00033840(GamePointers* gp, WsActor* actor);
     void RunMelee_000338B5(GamePointers* gp, WsActor* actor);
-    void Run_00037354(GamePointers* gp, WsActor* actor);
+    void RunMountedGun_00037354(GamePointers* gp, WsActor* actor);
 };
 
 static inline void WS_StartGlow(WsActor* weapon, s32 effect, s32 i) {
@@ -1142,7 +1176,15 @@ void WS_AttachEffect_000AFC62(WsActor* actor, s32 effect, s32 bone, u8 on, void*
 PON_REF(0x000AFC62, &WS_AttachEffect_000AFC62);
 // The player object (SX3Player.h).
 struct WsPlayer {
+    u8 m_00[0x7B];
+    u8 m_7B;                     // 0x7B: non-zero after SlowActor (bullet time)
+
     u8 IsFlag94Set_00047DAB(s32 bit);
+    void TurnActorToPoint7C_00047E57(WsActor* actor);
+    void DeflectActor_00047F4D(WsActor* actor);
+    void StopActorNear8C_000480A2(WsActor* actor);
+    s32 IsPlayerFlag5D5_00048399();
+    void SlowActor_00048C94(WsActor* actor, f32 unused);
 };
 PON_REF(0x00047DAB, &WsPlayer::IsFlag94Set_00047DAB);
 extern WsPlayer* g_wsPlayer_002CF220;
@@ -1251,8 +1293,10 @@ drop:
 // A particle emitter (SoGlo ParticleEffect.h's PfxEmitter).
 struct WsEmitter {
     void Stop_0013054B(s32 force);
+    void SetSector_00130511(void* zone);
 };
 PON_REF(0x0013054B, &WsEmitter::Stop_0013054B);
+PON_REF(0x00130511, &WsEmitter::SetSector_00130511);
 
 // The decaying weapon with three beam effects on bone 0x24 (0x133F, 0x1340,
 // 0x1343) that are stopped while flags88 bit 2 is set.
@@ -1376,9 +1420,11 @@ struct WsBulletInfo {
     }
     void* trail;                 // 0x00: a grenade's trail effect (0x741)
     void* trail2;                // 0x04: a rocket's second trail effect
-    u8 m_08[0x14 - 0x08];
-    f32 m_14;                    // 0x14: stats +0x3C minus a random part (0x00035BAC)
-    s32 m_18;                    // 0x18: stats +0x40
+    struct WsEmitter* m_08;      // 0x08, 0x0C: effects that follow a bullet (stopped without force)
+    struct WsEmitter* m_0C;
+    s32 sound;                   // 0x10: a bullet's sound handle (-1 = none)
+    f32 m_14;                    // 0x14: stats +0x3C minus a random part (0x00035BAC): a bullet's speed
+    s32 m_18;                    // 0x18: stats +0x40: a bullet's range (read as unsigned)
     f32 damage[3];               // 0x1C: from the weapon's stats by the shooter
     s16 sounds[4];               // 0x28: by the projectile type (+0x34; hypothesis: hit sounds)
     s16 m_30;                    // 0x30, 0x32: the fx's +0x0C / +0x0E
@@ -1391,8 +1437,9 @@ struct WsBulletInfo {
     u8 m_60;                     // 0x60: bit 3: a grenade that does not explode (hypothesis: a dud); 0xC tested by 0x000B3285
     u8 m_61;
     s16 m_62;                    // 0x62: min(stats limit, damage) as a short
-    s32 m_64;                    // 0x64: stats +0xA4
-    s32 m_68;                    // 0x68, 0x6C: cleared by the constructor
+    s32 m_64;                    // 0x64: stats +0xA4: a bullet's damage loss per unit of distance (float)
+    s32 m_68;                    // 0x68, 0x6C: cleared by the constructor; +0x68 points to a float at +0x10
+                                 //             that can raise a bullet's near distance (0x0003071E)
     s32 m_6C;
     u8 m_70[0x74 - 0x70];
 };
@@ -1590,7 +1637,7 @@ PON_FUNC(0x00030167) void WsLocalVars::RunPickupFlash(GamePointers* gp, WsActor*
 // Camera blender (AnimEd/Camera.h's CCamBlender).
 struct WsCamera {
     u8 m_000[0x118];
-    s32 m_118;                   // 0x118: set to -1 (hypothesis: release the camera's hold)
+    s32 m_118;                   // 0x118: the turret camera's spin loop sound (WsTurretCam::sound)
 };
 struct WsCamBlender {
     WsCamera* FindCamera_00054C97(s32 id, u8 create, f32 blend);
@@ -1603,7 +1650,8 @@ struct WsViewport590 {           // 0x002EF590 (gameRimExeGlobal.cpp's g_rimView
 extern WsViewport590* g_wsViewport_002EF590;
 PON_REF(0x002EF590, &g_wsViewport_002EF590);
 
-// A callback (reached through a pointer): event 9 makes camera 12's +0x118 -1.
+// The NP3 callback of the mounted gun's spin loop sound (0x1A28, 0x00037354):
+// event 9 (hypothesis: the sound ended) clears turret camera 12's sound handle.
 // PON_TEST: args={9|9|8|0|-9},ptr ret=void poke=0x002EF590:0x40800000 poke=0x408002AC:0x40900000
 // PON_TEST: stub=0x00054C97:{0x40A00100|0|0x40A00100}
 PON_FUNC(0x0003029A) void WS_CameraEvent(s32 event, void*) {
@@ -1672,7 +1720,9 @@ struct WsHitSurface {
 struct WsHit {
     u8 m_00[0x70];
     Vec3 normal;                 // 0x70
-    u8 m_7C[0xE8 - 0x7C];
+    u8 m_7C[0xE0 - 0x7C];
+    struct WsBgObj* object;      // 0xE0: the background object hit (NULL: the level)
+    u8 m_E4[0xE8 - 0xE4];
     WsHitSurface* surface;       // 0xE8: an object's surface, else the level's (+0xF4)
     u8 m_EC[0xF4 - 0xEC];
     u32 m_F4;                    // 0xF4: index into the level's material table; replaced by the material
@@ -1686,7 +1736,11 @@ struct WsLevelGeometry {
 struct WsCollisionWorld {
     u8 m_0[4];
     WsLevelGeometry* geometry;   // 0x04
+
+    // Pushes a background object's physics body at `at` (0x00103D7E; hypothesis).
+    void Impulse_00103D7E(struct WsBgObj* object, const Vec3* at, const Vec3* impulse);
 };
+PON_REF(0x00103D7E, &WsCollisionWorld::Impulse_00103D7E);
 
 // Bullet hit tables (loaded by SX2Game.cpp's 0x0003FD5F; names from there):
 // records indexed by surface kind * 8 + variant, each with shorts at +8.
@@ -1737,8 +1791,8 @@ PON_REF(0x00022E10, &WS_SoundEnsure_00022E10);
 // PON_FIXTURE impact: out=0x000CB7B3:5 deref=0x0002B6B9:1:12 execute=0x001138EA deref=0x0002B6B9:3@0:12
 // PON_FIXTURE impact: deref=0x0002B6B9:3@0x10:12 deref=0x0002B6B9:3@0x20:12 deref=0x0002B6B9:3@0x30:12
 // PON_TEST: args=ptr,ptr,ptr,{0x40300100|0x40300100|0} ret=int seeds=400 use=impact
-PON_FUNC(0x00030487) s32 WS_BulletImpact(void*, WsActor* bullet, void*, void* collision) {
-    if (collision == NULL)
+PON_FUNC(0x00030487) s32 WS_BulletImpact(void*, WsActor* bullet, void*, struct WsBulletInfo* info, s32) {
+    if (info == NULL)
         return 0;
     if (bullet->m_094 == -1)
         return 0;
@@ -2046,8 +2100,6 @@ PON_FUNC(0x000338B5) void WsLocalVars::RunMelee_000338B5(GamePointers* gp, WsAct
     WS_MELEE_RUNNER(18, -1, 0x931)
 }
 
-// Script runners defined further down (not reconstructed yet).
-PON_REF(0x00037354, &WsLocalVars::Run_00037354);
 
 // ---- the script thunks of this file's end (one per runner) ----------------------------------
 
@@ -2318,7 +2370,7 @@ PON_FUNC(0x00038A76) void WS_Script_00038A76(GamePointers* gp, WsActor* actor) {
 
 // PON_TEST: args=ptr,ptr ret=void use=thunk
 PON_FUNC(0x00038AB6) void WS_Script_00038AB6(GamePointers* gp, WsActor* actor) {
-    WS_LocalVars(actor, 0x10)->Run_00037354(gp, actor);
+    WS_LocalVars(actor, 0x10)->RunMountedGun_00037354(gp, actor);
 }
 
 // Moves the weapon's looping sound (fx +0x60) to its muzzle (kind 2 with fx
@@ -3026,9 +3078,461 @@ PON_FUNC(0x00036D97) void WsLocalVars::RunGun_00036D97(GamePointers* gp, WsActor
 // MainScript.cpp: rand() % n, 0 for n == 0.
 s32 WS_RandomMod_0002C89F(s32 n);
 PON_REF(0x0002C89F, &WS_RandomMod_0002C89F);
-// The bullet's flight (defined further down; not reconstructed yet).
-s32 WS_BulletFlight(GamePointers* gp, WsActor* bullet, WsScriptState* state, WsBulletInfo* info);
-PON_REF(0x0003071E, &WS_BulletFlight);
+// ---- the bullet's flight -----------------------------------------------------------------
+// Declared with their mappings further down (grenades, charge gun).
+void WS_Fn_000B2F4F(WsActor* actor);
+u8 WS_ProjectileHit_000B3285(WsActor* actor, s32 sound, s32 a3);
+x87 WS_DistanceSq_00017DC0(const Vec3* a, const Vec3* b);
+// The "bulletAttractor" list (MainScript.cpp's code before this file): {head,
+// count}; the constructor (0x0002C194) clears it, the destructor (0x0002C19E)
+// frees its nodes through the platform free callback. Mapped by mangled name in
+// config/symbols.d/WeaponScript.tsv.
+struct WsAttractorList {
+    void* head;
+    s32 count;
+
+    WsAttractorList();
+    ~WsAttractorList();
+    // The nearest attractor whose capture distance (+0x54) the frame's path
+    // passes within `range`: its position (+0x38) and the closest point.
+    u8 Nearest_0002C273(Vec3* pos, Vec3* closest, const Mat4* frame, f32 range);
+};
+PON_REF(0x0002C273, &WsAttractorList::Nearest_0002C273);
+// Collects the attractor triggers (type 0x27) of the zone and of the zone at the
+// end of the bullet's path (`range` along the frame's forward axis).
+void WS_FindAttractors_0002C701(void* zone, const Mat4* frame, WsAttractorList* list, f32 range);
+PON_REF(0x0002C701, &WS_FindAttractors_0002C701);
+// Actor helpers of other files (names of other translation units where known).
+void WS_Fn_0015ED61(WsActor* actor);   // Actor_Fn_0015ED61: called for a bullet in focus mode
+PON_REF(0x0015ED61, &WS_Fn_0015ED61);
+void WS_Fn_0015EAAA(WsActor* actor);   // Actor_Fn_0015EAAA: called for a removed bullet
+PON_REF(0x0015EAAA, &WS_Fn_0015EAAA);
+// Moves an effect to a position (mode 1 / 2 / else pick 0x0012FF28 / 0x00130131 / 0x0012FE9E).
+void WS_MoveEffect_0002BB14(WsEmitter* effect, const Vec3* pos, s32 mode);
+PON_REF(0x0002BB14, &WS_MoveEffect_0002BB14);
+// The hit sound of a victim (kind 4 for bullets) by its class (+0x44) in the table at 0x003069D8.
+void WS_HitSound_0002D2A3(WsActor* victim, s32 kind, WsActor* bullet);
+PON_REF(0x0002D2A3, &WS_HitSound_0002D2A3);
+// AIHeader.h's AI_FlatFacing_00022DA9: the actor's facing in the XZ plane.
+Vec2* WS_FlatFacing_00022DA9(Vec2* out, WsActor* actor);
+PON_REF(0x00022DA9, &WS_FlatFacing_00022DA9);
+// A background object's helpers (gameRimExe*.cpp names: Obj_Activate, BgObj_StartAnim).
+void WS_ObjActivate_000C3260(struct WsBgObj* object);
+PON_REF(0x000C3260, &WS_ObjActivate_000C3260);
+void WS_ObjFn_0002AD5F(struct WsBgObj* object, f32 a, f32 b, f32 c);
+PON_REF(0x0002AD5F, &WS_ObjFn_0002AD5F);
+void WS_ObjStartAnim_0002AD86(struct WsBgObj* object, s32 anim);
+PON_REF(0x0002AD86, &WS_ObjStartAnim_0002AD86);
+
+// More of the player object (SX3Player.h's CSX3Player methods).
+PON_REF(0x00047E57, &WsPlayer::TurnActorToPoint7C_00047E57);
+PON_REF(0x00047F4D, &WsPlayer::DeflectActor_00047F4D);
+PON_REF(0x000480A2, &WsPlayer::StopActorNear8C_000480A2);
+PON_REF(0x00048399, &WsPlayer::IsPlayerFlag5D5_00048399);
+PON_REF(0x00048C94, &WsPlayer::SlowActor_00048C94);
+
+// A background object as a bullet damages it (actor-like; names descriptive).
+struct WsBgObjState {
+    f32 m_00;                    // 0x00: must be 0 for flag 0x80000 objects to break
+    u8 m_04[0x0C - 0x04];
+    u32 flags;                   // 0x0C: 0x20000 breakable, 0x80000 only when +0x00 is 0
+};
+struct WsBgObjAnim {
+    u8 m_00[0x4C];
+    WsBgObjState* state;         // 0x4C
+};
+struct WsBgObj {
+    u8 m_00[0x50];
+    u32 flags;                   // 0x50: 0x10000000 bullets damage it; 0x2000 / not 0x40000: it can break
+    u8 m_54[0x64 - 0x54];
+    WsBgObjAnim* anim;           // 0x64
+    u8 m_68[0x70 - 0x68];
+    s16 health;                  // 0x70: lowered by a quarter of a bullet's damage
+    u8 m_72[0x80 - 0x72];
+    s32* body;                   // 0x80: physics body (pushed when *body is neither 0 nor -1)
+};
+PON_OFFSET(WsBgObj, health, 0x70);
+PON_OFFSET(WsBgObj, body, 0x80);
+struct WsViewCamera {
+    u8 m_000[0x2D4];
+    s32 mode;                    // 0x2D4
+};
+
+// Never written in this build (the only reference is the read below): bullets
+// push and break background objects only while it is set (a debug switch).
+PON_DATA(0x002EB72C) static u8 s_bulletsHitObjects;
+
+static inline void WS_StopBulletEffects(WsBulletInfo* info) {
+    if (info->trail != NULL) {
+        WS_StopEffect_0002B709(info->trail, 1);
+        info->trail = NULL;
+    }
+    if (info->trail2 != NULL) {
+        WS_StopEffect_0002B709(info->trail2, 1);
+        info->trail2 = NULL;
+    }
+    if (info->m_08 != NULL) {
+        WS_StopEffect_0002B709(info->m_08, 0);
+        info->m_08 = NULL;
+    }
+    if (info->m_0C != NULL) {
+        WS_StopEffect_0002B709(info->m_0C, 0);
+        info->m_0C = NULL;
+    }
+    if (info->sound != -1) {
+        WS_SoundEnsure_00022E10();
+        ((WsSoundEngine2*)g_wsSound_002EA6D8)->Fn_000CB2B9(info->sound, 2, 0, 0, 0);
+        WS_SoundEnsure_00022E10();
+        ((WsSoundEngine2*)g_wsSound_002EA6D8)->Fn_000CABF9(info->sound, 2);
+        info->sound = -1;
+    }
+}
+
+static inline u8 WS_PlayerInFocus() {
+    WsActor* player = (WsActor*)g_gamePointers->playerActor;
+    return player != NULL && (player->ai->flags5D4 & 0x100);
+}
+
+// The bullet's flight. First frame: in focus mode (or with gamepointers flag
+// 0x400) 0x0015ED61 runs for the bullet; the nearest "bulletAttractor" within
+// range turns the bullet towards it (a new frame from the direction and the up
+// axis); outside focus mode the two trail effects (info +0x30 / +0x32) are
+// attached. Later frames move the sound with the bullet and drop the trails in
+// focus mode. Every frame: flags88 bit 1, the player's bullet-time hooks
+// (SlowActor, TurnActorToPoint7C for info +0x60 bits 2-3, DeflectActor,
+// StopActorNear8C), the move along the forward axis by the speed (+0x14) and
+// the following effects (+0x08 / +0x0C; the second is tested through the
+// first, an original slip). Past its range (+0x18, age * speed) the bullet is
+// removed; otherwise a hit (0x000B3285, near / far sound of info +0x28..+0x2E)
+// on an actor (+0x400) deals the damage of the shooter's class (player: index
+// 1) minus the loss over the distance, at least +0x62, scaled by the victim's
+// stat 4 and the shooter's stat 2 (15% for 0x0009C298), unless the victim
+// deflects it, is immune (AI +0x294 == 0) or the bullet's brain flag 14 is
+// set; 0xB2 / 0xB7 victims spark (0x387-0x389). With flags88 bit 9 the bullet
+// alerts nearby actors (500 units), hits the scenery (0x00030487) unless info
+// +0x60 bit 6, ends its effects and spawns an impact; with the debug switch
+// 0x002EB72C it also pushes and damages a background object. Otherwise it
+// stays at +0xE4. Info +0x60 bit 2 bullets live for 300 frames.
+// PON_FIXTURE flight: args=ptr,0x40100100,0x40200100,{0x40300100|0x40300100|0x40300100|0x40300100|0x40300100|0} ret=int
+// PON_FIXTURE flight: seeds=1200 poke=0x40100194:{0|0|5|5|5|301|300|-1} poke=0x40100198:{0|0x3F800000|0x40400000|0x41200000|0x7FC00000|0x40E00000|0x40E00000}
+// PON_FIXTURE flight: poke=0x40100188:{0|0x200|0x200|0x200|2} poke=0x4010018C:{0|0x800} poke=0x40100248:{0xB9|0x10}
+// PON_FIXTURE flight: poke=0x40100160:float poke=0x40100164:float poke=0x40100168:float poke=0x401001CC:float
+// PON_FIXTURE flight: poke=0x401001D0:float poke=0x401001D4:float poke=0x401001E4:float poke=0x401001E8:float poke=0x401001EC:float
+// PON_FIXTURE flight: poke=0x401002A0:int poke=0x401002B0:0x40900000 poke=0x409000E0:{0x40A00000|0x40A00000|0x40A00000|0}
+// PON_FIXTURE flight: poke=0x401004F8:{0x40B00000|0x40B00000|0} poke=0x40B00088:{0|0x20000} poke=0x40B0016C:{0x40C00000|0}
+// PON_FIXTURE flight: poke=0x40B0024C:int poke=0x40C0005C:0x40D00000 poke=0x40100500:0x40E00000
+// PON_FIXTURE flight: poke=0x40E00178:{0x40F00000|0x40F00000|0} poke=0x40F00294:{0x3F800000|0x3F800000|0|0x7FC00000}
+// PON_FIXTURE flight: poke=0x40E00144:{0x41000000|0x41000000|0} poke=0x4100002C:{0xB2|0xB7|0x12|0x12}
+// PON_FIXTURE flight: poke=0x40E0016C:{0x41100000|0x41100000|0} poke=0x4110005C:0x41200000 poke=0x41200330:{0x4000|0}
+// PON_FIXTURE flight: poke=0x41200324:{0x1010|0|0x10} poke=0x41200098:{3|0|3} poke=0x40100538:0x40300100
+// PON_FIXTURE flight: poke=0x40300100:{0|0x41300000} poke=0x40300104:{0x41310000|0} poke=0x40300108:{0|0x41320000}
+// PON_FIXTURE flight: poke=0x4030010C:{0x41330000|0} poke=0x40300110:{-1|7}
+// PON_FIXTURE flight: poke=0x40300114:{0x41200000|0x41200000|0x3F000000|0x42C80000|0x40400000|0x3DCCCCCD}
+// PON_FIXTURE flight: poke=0x40300118:{100|30|100|0xFFFFFF00|0|1000|1}
+// PON_FIXTURE flight: poke=0x4030011C:{0x41400000|0x42200000|0x42C80000|0x42200000|0x80000000|0x3DCCCCCD|0xC1200000}
+// PON_FIXTURE flight: poke=0x40300120:{0x41400000|0x42200000|0x42C80000|0x42200000|0x80000000|0x3DCCCCCD|0xC1200000}
+// PON_FIXTURE flight: poke=0x40300124:{0x41400000|0x42200000|0x42C80000|0x42200000|0x80000000|0x3DCCCCCD|0xC1200000}
+// PON_FIXTURE flight: poke=0x40300128:int poke=0x4030012C:int poke=0x40300130:int poke=0x4030013C:float poke=0x40300140:float
+// PON_FIXTURE flight: poke=0x40300144:float poke=0x40300160:{0|4|0x40|0xC|0x00640044|0xFFFB0000|0x00050008}
+// PON_FIXTURE flight: poke=0x40300164:{0x3D4CCCCD|0|0x3F800000} poke=0x40300168:{0|0x41400000} poke=0x41400010:float
+// PON_FIXTURE flight: poke=0x002EEC54:0x41500000 poke=0x41500144:{0x41600000|0x41600000|0} poke=0x41600178:0x41700000
+// PON_FIXTURE flight: poke=0x417005D4:{0|0x100} poke=0x41500000:{0|0x400} poke=0x4150014C:{0x41800000|0}
+// PON_FIXTURE flight: poke=0x41800080:{0x41900000|0x40B00000|0} poke=0x41900080:0 poke=0x40B00080:0
+// PON_FIXTURE flight: poke=0x4180016C:{0x41A00000|0} poke=0x4190016C:0x41A00000 poke=0x415001BC:0x41B00000
+// PON_FIXTURE flight: poke=0x002CF220:0x41C00000 poke=0x41C00078:{0|0x01000000} poke=0x002EA6D8:0x41D00000
+// PON_FIXTURE flight: poke=0x002EEC5C:0x41E00000 poke=0x41E00288:0x41F00000 poke=0x41F002D4:{6|3|4|1}
+// PON_FIXTURE flight: poke=0x002EB72C:{0|1|1|1} poke=0x40A00050:{0x10000000|0x10002000|0x10042000|0|0x10002000}
+// PON_FIXTURE flight: poke=0x40A00064:{0x42000000|0x42000000|0} poke=0x4200004C:{0x42100000|0} poke=0x4210000C:{0x20000|0xA0000|0}
+// PON_FIXTURE flight: poke=0x42100000:{0|0x3F800000} poke=0x40A00070:{100|5|0} poke=0x40A00080:{0x42200000|0}
+// PON_FIXTURE flight: poke=0x42200000:{1|0|-1} poke=0x002EB710:0x42300000 poke=0x423015B8:int poke=0x423015BC:float
+// PON_FIXTURE flight: poke=0x423015C0:int poke=0x423015C4:{0|1}
+// PON_FIXTURE flight: stub=0x0002C273:{0|1} out=0x0002C273:0:float out=0x0002C273:0@4:float out=0x0002C273:0@8:float
+// PON_FIXTURE flight: execute=0x00023E46 execute=0x00113317 execute=0x0011012B stub=0x000B3285:{0|1|1}
+// PON_FIXTURE flight: stub=0x0002E0D8:{0|0|1} stub=0x0002E26C:f{0|0.25|-0.5|1.5|0.3333333333} stub=0x00021E6B:f{1|0.5|1.3333333333}
+// PON_FIXTURE flight: stub=0x0009C298:{0|1} stub=0x00048399:{0|1} stub=0x000AF083:{0|1}
+// PON_FIXTURE flight: out=0x00022DA9:0:float out=0x00022DA9:0@4:float stub=0x00112CEF:f{0|90.5|-45.25|179.99999999}
+// PON_FIXTURE flight: stub=0x00017DC0:f{0|1000|250000|300000|1e9} deref=0x0002B6B9:3:64 deref=0x00103D7E:1:12
+// PON_FIXTURE flight: deref=0x00103D7E:2:12 deref=0x00112CEF:ecx:8 deref=0x00017DC0:0:12
+// PON_TEST: use=flight
+PON_FUNC(0x0003071E) s32 WS_BulletFlight(GamePointers* gp, WsActor* b, WsScriptState* state, WsBulletInfo* info) {
+    if (info == NULL) {
+        b->m_094 = -1;
+        return 0;
+    }
+    if (b->m_094 == 0) {
+        WsActor* player = (WsActor*)g_gamePointers->playerActor;
+        if (player != NULL && ((player->ai->flags5D4 & 0x100) || (g_gamePointers->m_000 & 0x400)) &&
+            !(b->m_08C & 0x800))
+            WS_Fn_0015ED61(b);
+        {
+            WsAttractorList list;
+            WS_FindAttractors_0002C701(b->zone, &b->matrix, &list, (f32)(u32)info->m_18);
+            Vec3 at;
+            Vec3 closest;
+            if (list.Nearest_0002C273(&at, &closest, &b->matrix, (f32)(u32)info->m_18)) {
+                Vec3 dir;
+                dir.x = at.x - b->pos.x;
+                dir.y = at.y - b->pos.y;
+                dir.z = at.z - b->pos.z;
+                dir.Normalize_00023E46();
+                Vec3 up;
+                up.y = 1.0f;
+                b->matrix.m[8] = 0.0f - dir.x;
+                b->matrix.m[9] = dir.y;
+                up.x = 0.0f;
+                up.z = 0.0f;
+                b->matrix.m[10] = 0.0f - dir.z;
+                b->matrix.m[11] = 0.0f;
+                Vec3 side;
+                Vec3_Cross(&dir, &up, &side);
+                Vec3_Cross(&dir, &side, &up);
+                b->matrix.m[0] = side.x;
+                b->matrix.m[1] = side.y;
+                *(u32*)&b->matrix.m[12] = *(u32*)&b->pos.x;
+                b->matrix.m[2] = side.z;
+                b->matrix.m[4] = up.x;
+                *(u32*)&b->matrix.m[13] = *(u32*)&b->pos.y;
+                b->matrix.m[3] = 0.0f;
+                b->matrix.m[5] = up.y;
+                b->matrix.m[6] = up.z;
+                b->matrix.m[7] = 0.0f;
+                *(u32*)&b->matrix.m[14] = *(u32*)&b->pos.z;
+                b->matrix.m[15] = 1.0f;
+            }
+            player = (WsActor*)g_gamePointers->playerActor;
+            if (player != NULL && !(player->ai->flags5D4 & 0x100)) {
+                WS_AttachEffect_000AFC62(b, info->m_30, 10, 1, &info->trail);
+                WS_AttachEffect_000AFC62(b, info->m_32, 10, 1, &info->trail2);
+            }
+        }
+    } else {
+        if (info->sound != -1) {
+            WS_SoundEnsure_00022E10();
+            g_wsSound_002EA6D8->SetPosition_000CAF7C(info->sound, 2, b->pos.x, b->pos.y, b->pos.z);
+        }
+        if (WS_PlayerInFocus()) {
+            if (info->trail != NULL) {
+                WS_StopEffect_0002B709(info->trail, 1);
+                info->trail = NULL;
+            }
+            if (info->trail2 != NULL) {
+                WS_StopEffect_0002B709(info->trail2, 1);
+                info->trail2 = NULL;
+            }
+        }
+    }
+    b->flags88 |= 2;
+    if (g_wsPlayer_002CF220->m_7B != 0) {
+        if (b->bulletInfo->m_60 & 0xC)
+            g_wsPlayer_002CF220->TurnActorToPoint7C_00047E57(b);
+    } else {
+        g_wsPlayer_002CF220->SlowActor_00048C94(b, 0.0f);
+        if (g_wsPlayer_002CF220->m_7B != 0 && (b->bulletInfo->m_60 & 0xC))
+            g_wsPlayer_002CF220->TurnActorToPoint7C_00047E57(b);
+    }
+    g_wsPlayer_002CF220->DeflectActor_00047F4D(b);
+    g_wsPlayer_002CF220->StopActorNear8C_000480A2(b);
+    b->AdvanceAlongForward(info->m_14);
+    if (info->m_08 != NULL) {
+        WS_MoveEffect_0002BB14(info->m_08, &b->pos, 0);
+        if (info->m_08 != NULL)
+            info->m_08->SetSector_00130511(b->GetZone_000110A9());
+    }
+    if (info->m_08 != NULL) {
+        WS_MoveEffect_0002BB14(info->m_0C, &b->pos, 0);
+        if (info->m_0C != NULL)
+            info->m_0C->SetSector_00130511(b->GetZone_000110A9());
+    }
+    if ((x87)b->m_098 * (x87)info->m_14 > (x87)(u32)info->m_18) {
+        WS_StopBulletEffects(info);
+        goto remove;
+    }
+    WS_Fn_000B2F4F(b);
+    {
+        f32 nearDist = info->m_14 * 1.1f;
+        f32* extra = *(f32**)&info->m_68;
+        if (extra != NULL && extra[4] > nearDist)
+            nearDist = extra[4];
+        WsActor* player = (WsActor*)g_gamePointers->playerActor;
+        s32 sound;
+        if (nearDist >= b->m_098 * info->m_14) {
+            sound = info->sounds[2];
+            if (player != NULL && (player->ai->flags5D4 & 0x100))
+                sound = info->sounds[3];
+        } else {
+            sound = info->sounds[0];
+            if (player != NULL && (player->ai->flags5D4 & 0x100))
+                sound = info->sounds[1];
+        }
+        if (WS_ProjectileHit_000B3285(b, sound, 0)) {
+            s32 idx = 2;
+            if (b->shooter != NULL && (b->shooter->flags88 & 0x20000))
+                idx = 1;
+            f32 damage = info->damage[idx] - (b->m_098 + 1.0f) * info->m_14 * *(f32*)&info->m_64;
+            u8 hurts = 1;
+            f32 least = (f32)info->m_62;
+            if (least > damage)
+                damage = least;
+            if (b->BrainFlag14()) {
+                damage = 0.0f;
+                hurts = 0;
+            }
+            WsActor* v = b->m_400;
+            u8 deflected = 0;
+            u8 immune = 0;
+            if (v->ai != NULL && v->ai->m_294 == 0.0f)
+                immune = 1;
+            if (v->m_class != NULL && (v->m_class->type == 0xB2 || v->m_class->type == 0xB7)) {
+                b->bulletInfo->start.y = b->bulletInfo->start.y + 100.0f;
+                Mat4 m(b->matrix);
+                Vec3* at = &b->bulletInfo->start;
+                m.m[12] = at->x;
+                m.m[13] = at->y;
+                m.m[14] = at->z;
+                WS_StartParticle_0002B6B9(0x387, at, 0, &m, 0x8000000, b->GetZone_000110A9(), NULL);
+                WS_StartParticle_0002B6B9(0x388, &b->bulletInfo->start, 0, &m, 0x8000000, b->GetZone_000110A9(), NULL);
+                WS_StartParticle_0002B6B9(0x389, &b->bulletInfo->start, 0, &m, 0x8000000, b->GetZone_000110A9(), NULL);
+            }
+            if (v->brain != NULL && ((v->brain->agent->m_330 >> 14) & 1) &&
+                ((v->brain->agent->m_324 & 0x1010) || *(s32*)&v->brain->agent->m_98 == 3)) {
+                if (b->type == 0xB9 && (u8)g_wsPlayer_002CF220->IsPlayerFlag5D5_00048399()) {
+                    deflected = 0;
+                } else {
+                    WsAgent* agent = v->brain->agent;
+                    if (*(s32*)&agent->m_98 == 3 && ((agent->m_330 >> 14) & 1)) {
+                        deflected = 1;
+                        Vec2 facing;
+                        WS_FlatFacing_00022DA9(&facing, b);
+                        facing.x = facing.x * -1.0f;
+                        facing.y = facing.y * -1.0f;
+                        v->ai->PlayEffect_00080328(0xCE5, 20.0f, (f32)facing.HeadingDegreesUnit());
+                    }
+                }
+            }
+            if (v->ai != NULL) {
+                f32 resist = (f32)WS_Stat4Scaled(v);
+                if (resist > 0.0f)
+                    damage = (1.0f - resist) * damage;
+            }
+            if (!deflected && hurts && !immune) {
+                v->m_3CC = (s32)damage;
+                WS_HitSound_0002D2A3(v, 4, b);
+                if (b->shooter != NULL) {
+                    WsBrain* sb = b->shooter->brain;
+                    if (sb != NULL) {
+                        damage = (f32)(WS_BrainStat_00021E6B(sb, 2) * (x87)damage);
+                        if (sb->agent->Check_0009C298(v->brain->agent))
+                            damage = damage * 0.15f;
+                    }
+                }
+                if (v->ai != NULL) {
+                    v->ai->m_868 = 0x44;
+                    v->ai->m_86C = 0.0f;
+                    v->ai->m_870 = damage;
+                    v->ai->m_874 = -1;
+                    if (b->shooter != NULL)
+                        v->ai->m_874 = b->shooter->m_14C;
+                }
+                b->Hit_0002746D(v, damage);
+                if (v->IsPlayer_000AF083()) {
+                    WsGrenadeStats* g = &g_wsGrenadeStats_002EB710[38];
+                    WS_Pad1Rumble_0003A682(g->rumbleMotor, g->rumbleStrength, g->rumbleFrames, g->rumbleFade != 0, 0);
+                }
+                WS_BodyHitEffects(gp, b, state, info, 0);
+                b->m_094 = -1;
+                b->m_098 = -1.0f;
+            }
+        }
+    }
+    if (b->flags88 & 0x200) {
+        Vec3 p;
+        p.x = b->pos.x;
+        p.y = b->pos.y;
+        p.z = b->pos.z;
+        for (WsActor* a = (WsActor*)g_gamePointers->m_14C; a != NULL; a = a->next) {
+            if ((x87)250000.0f > WS_DistanceSq_00017DC0(&p, &a->pos) && a->brain != NULL && b->shooter != NULL &&
+                a != b->shooter)
+                a->brain->Fn_0008D61F(b->shooter, 8);
+        }
+        u8 f = info->m_60;
+        if (f & 4) {
+            if (b->m_094 > 300) {
+                b->m_094 = -1;
+                b->m_098 = -1.0f;
+            }
+        } else {
+            if (!(f & 0x40))
+                WS_BulletImpact(gp, b, state, info, 0);
+            b->m_094 = -1;
+            b->m_098 = -1.0f;
+        }
+        WS_StopBulletEffects(info);
+        b->SpawnEffect(gp, 10.0f, info->damage[1], (s32)&b->pos);
+        WsBgObj* obj;
+        if (s_bulletsHitObjects != 0 && (obj = b->hit->object) != NULL && (obj->flags & 0x10000000)) {
+            if (obj->body != NULL && *obj->body != 0 && *obj->body != -1) {
+                Vec3 at;
+                at.x = b->pos.x;
+                at.y = b->pos.y;
+                at.z = b->pos.z;
+                f32 k = b->bulletInfo->damage[1] * b->bulletInfo->m_14 * 0.1f;
+                Vec3 push;
+                push.x = b->matrix.m[8] * k;
+                push.y = b->matrix.m[9] * k;
+                push.z = b->matrix.m[10] * k;
+                ((WsCollisionWorld*)g_gamePointers->collisionWorld)->Impulse_00103D7E(obj, &at, &push);
+            }
+            WsBgObjAnim* anim;
+            WsBgObjState* st;
+            u32 sf;
+            if ((obj->flags & 0x2000) && !(obj->flags & 0x40000) && (anim = obj->anim) != NULL &&
+                (st = anim->state) != NULL && ((sf = st->flags) & 0x20000) &&
+                (!(sf & 0x80000) || anim->state->m_00 == 0.0f)) {
+                WS_ObjActivate_000C3260(obj);
+                WS_ObjFn_0002AD5F(obj, 0.0f, -1.0f, 1.0f);
+                WS_ObjStartAnim_0002AD86(obj, 2);
+            }
+            s32 idx = 2;
+            if (b->shooter != NULL && (b->shooter->flags88 & 0x20000)) {
+                s32 mode = g_wsViewport_002EEC5C->m_288->mode;
+                idx = (mode == 6 || mode == 3 || mode == 4) ? 0 : 1;
+            }
+            f32* dmg = &info->damage[idx];
+            f32 least = *dmg * 0.1f;
+            f32 v = (f32)(((x87)1.0f - ((x87)b->m_098 + (x87)1.0f) * (x87)info->m_14 / (x87)(u32)info->m_18) *
+                          (x87)*dmg);
+            if (least > v)
+                v = least;
+            obj->health += (s16)(s32)(v * -0.25f);
+            if (obj->health < 0)
+                obj->health = 0;
+        }
+    } else {
+        b->pos.x = b->m_0E4.x;
+        b->pos.y = b->m_0E4.y;
+        b->pos.z = b->m_0E4.z;
+        b->matrix.m[12] = b->m_0E4.x;
+        b->matrix.m[13] = b->m_0E4.y;
+        b->matrix.m[14] = b->m_0E4.z;
+        if (!(info->m_60 & 4))
+            goto last;
+        if (b->m_094 > 300)
+            goto remove;
+    }
+    goto ending;
+remove:
+    b->m_094 = -1;
+    b->m_098 = -1.0f;
+ending:
+    if (info->m_60 & 4) {
+        WS_StopBulletEffects(info);
+        WS_Fn_0015EAAA(b);
+    }
+last:
+    if (b->m_094 == -1)
+        WS_Fn_0015EAAA(b);
+    return 0;
+}
 
 // Runner of a bullet: removed without info or fx; on its first frame the
 // range loses a random part of up to a quarter (kept in var2), +0x18 is set and
@@ -4042,6 +4546,343 @@ done:
         WS_StopBeams(fx);
     }
     WS_GunScript(gp, w, &state, fx);
+    var0 = state.var0;
+    var1 = state.var1;
+}
+
+// ---- the mounted gun (0x00037354) -------------------------------------------------------
+// ScriptSetup.cpp / LevelScripts helpers (names of those files).
+struct WsScriptActor {
+    void Fn_0002A905(f32 a);     // Cs_Actor_Fn_0002A905
+    s32 Section_0002A829();      // Cs_Actor_Section_0002A829
+};
+PON_REF(0x0002A905, &WsScriptActor::Fn_0002A905);
+PON_REF(0x0002A829, &WsScriptActor::Section_0002A829);
+// Script_GetActorScript (LevelScript.h): the actor's script function.
+s32 WS_GetActorScript_000245C3(GamePointers* gp, WsActor* actor, WsScriptState* state);
+PON_REF(0x000245C3, &WS_GetActorScript_000245C3);
+void WS_SetRouteFlags_00086B4E(WsActor* actor, u32 flags);   // AI_SetRouteFlags
+PON_REF(0x00086B4E, &WS_SetRouteFlags_00086B4E);
+s32 WS_CheckpointNumber_000428FE();                        // SX2Game_CheckpointNumber
+PON_REF(0x000428FE, &WS_CheckpointNumber_000428FE);
+s32 WS_MixManEnsure_00022E2B();                            // CSingleton<CNP3MixMan>::create
+PON_REF(0x00022E2B, &WS_MixManEnsure_00022E2B);
+// Forwards to Pad1_Rumble (MainScript.cpp).
+void WS_Rumble_0002BC56(s32 motor, f32 strength, s32 frames, u8 fade, s32 slot);
+PON_REF(0x0002BC56, &WS_Rumble_0002BC56);
+// A pitch ratio from semitones (0.25..4; NP3).
+x87 WS_SemitoneRatio_000E3853(f32 semitones);
+PON_REF(0x000E3853, &WS_SemitoneRatio_000E3853);
+struct WsSoundEngine3 {
+    s32 ActivateMode_000CC55C(s32 mode);
+    s32 DeactivateMode_000CC577(s32 mode, s32 a2);
+    s32 SetVolume_000CADE2(s32 handle, s32 kind, f32 volume);
+    s32 SetPitch_000CAE9F(s32 handle, s32 kind, f32 ratio);
+};
+PON_REF(0x000CC55C, &WsSoundEngine3::ActivateMode_000CC55C);
+PON_REF(0x000CC577, &WsSoundEngine3::DeactivateMode_000CC577);
+PON_REF(0x000CADE2, &WsSoundEngine3::SetVolume_000CADE2);
+PON_REF(0x000CAE9F, &WsSoundEngine3::SetPitch_000CAE9F);
+// The NP3 mix manager (CSingleton<CNP3MixMan>, 0x002EA6DC).
+struct WsMixMan {
+    s32 StartProgram_000D2F39(s32 program, s32 a2, s32 a3);
+    s32 Fn_000D3097(s32 config, s32 a2, s32 a3);
+};
+PON_REF(0x000D2F39, &WsMixMan::StartProgram_000D2F39);
+PON_REF(0x000D3097, &WsMixMan::Fn_000D3097);
+extern WsMixMan* g_wsMixMan_002EA6DC;
+PON_REF(0x002EA6DC, &g_wsMixMan_002EA6DC);
+// 4-byte mix configurations by checkpoint (byte 1: the program).
+extern u8* g_wsCheckpointMix_0030ACB0;
+PON_REF(0x0030ACB0, &g_wsCheckpointMix_0030ACB0);
+void Mat4_TransformPoint(const Vec3* v, Vec3* out, const Mat4* m);   // Matrix.cpp (0x001115A2)
+PON_REF(0x001115A2, &Mat4_TransformPoint);
+
+// CTurretCam (AnimEd/Camera.h, byte-packed): the fields the mounted gun uses.
+#pragma pack(push, 1)
+struct WsTurretCam {
+    u8 m_000[0xA5];
+    Mat4 frame;                  // 0xA5: the aim frame; its translation (0xD5) is the gun's position
+    u8 m_E5[0xF4 - 0xE5];
+    f32 m_F4;                    // 0xF4: 0..128: the barrel's spin (loop sound volume / 128, pitch)
+    u8 m_F8[0x100 - 0xF8];
+    f32 m_100;                   // 0x100: the spin-up (shoots from m_10C on)
+    f32 m_104;                   // 0x104: the overheat lock (120 frames)
+    u8 m_108[0x10C - 0x108];
+    f32 m_10C;                   // 0x10C: 600
+    f32 m_110;                   // 0x110: 90
+    f32 m_114;                   // 0x114: m_F4 of the last frame
+    s32 sound;                   // 0x118: the spin loop sound (-1; WS_CameraEvent clears it)
+    s32 firing;                  // 0x11C: the firing state of the last frame
+};
+#pragma pack(pop)
+PON_OFFSET(WsTurretCam, m_F4, 0xF4);
+PON_OFFSET(WsTurretCam, firing, 0x11C);
+
+// Pad 1's rumble for a mounted gun's shot (this file's .data; only read).
+struct WsRumble {
+    s32 motor;
+    s32 frames;
+    u8 fade;
+    u8 m_09[3];
+    f32 strength;
+};
+PON_DATA(0x002CDB80) static WsRumble s_mountedGunRumble = {5, 15, 1, {0, 0, 0}, 1.0f};
+
+static inline void WS_PlayAt(s32 id, WsActor* w) {
+    s32 handle = -1;
+    WS_SoundEnsure_00022E10();
+    if (g_wsSound_002EA6D8->Play_000CB7B3(id, 2, NULL, NULL, 0, &handle) == 1) {
+        WS_SoundEnsure_00022E10();
+        g_wsSound_002EA6D8->SetPosition_000CAF7C(handle, 2, w->pos.x, w->pos.y, w->pos.z);
+    }
+}
+
+// A mounted gun (16-byte locals: var2 the heat, var3 the music section) seen
+// through turret camera 12: the first frame sets up the gun actor (health
+// 20000, the actor's script in var1, weapon record 7, muzzle (0, -25, 80), shot
+// type 0xB9, sounds of record 7, effects) and var2 = stats +0x34. Each frame
+// the gun takes the camera's aim frame and position for the frame's work (they
+// are restored at the end): an overheat lock (+0x104) runs down (sound 0x4D7
+// when it ends); with the barrel spun up (+0x100 >= +0x10C) the muzzle effect
+// plays and the heat rises by a quarter frame per frame up to 30 (then sound
+// 0x4C8 and a 120-frame lock), else it falls; the heat never drops below stats
+// +0x34. The player's gun shows the spin in its red colour, switches the music
+// by the actor's section and rumbles; a firing gun (+0xA0 bits 18/24) without
+// lock-out (fx +0x14) fires (type 0xB9 from the transformed muzzle), with shot
+// and muzzle effects. The spin loop (0x1A28) follows +0xF4 in volume and pitch;
+// sounds 0x1A29 / 0x1A2A mark firing starting / stopping.
+// PON_FIXTURE mounted: conv=thiscall args=ptr,0x40100100 ret=void seeds=800 poke=0x4F000100:int poke=0x4F000104:int
+// PON_FIXTURE mounted: poke=0x4F000108:{0|0x41200000|0x41EF3333|0x41F00000|0xBF800000|0x41EE0000|0x80000000} poke=0x4F00010C:{0|1|2}
+// PON_FIXTURE mounted: poke=0x40000104:{0|1} poke=0x40100194:{0|5|5|5|5|-1} poke=0x4010026C:0x40800000 poke=0x4010053C:0x40900000
+// PON_FIXTURE mounted: poke=0x40100244:0x40A00000 poke=0x40100278:{0x40B00000|0} poke=0x401001A0:{0|0x40000|0x1000000|0x1040000|0xFFFFFFFF}
+// PON_FIXTURE mounted: poke=0x40100140:float poke=0x40100144:float poke=0x40100150:float poke=0x40100160:float
+// PON_FIXTURE mounted: poke=0x40100170:float poke=0x40100174:float poke=0x40100178:float poke=0x401001CC:float
+// PON_FIXTURE mounted: poke=0x401001D0:float poke=0x401001D4:float poke=0x40900000:float poke=0x40900004:float
+// PON_FIXTURE mounted: poke=0x40900008:float poke=0x40900050:{0xFFFF0194|0xFFFFFFFF}
+// PON_FIXTURE mounted: poke=0x40900014:{0|0x40000000|0xBF800000|0x7FC00000|0x3C23D70A|0} poke=0x40900128:0x40C00000
+// PON_FIXTURE mounted: poke=0x40C00034:{3|10|0|40} poke=0x002EB714:0x40D00000 poke=0x40D006D8:int poke=0x40D006DC:int
+// PON_FIXTURE mounted: poke=0x40D006E0:{3|10|0} poke=0x003069D0:0x40E00000 poke=0x40E003C8:int poke=0x40E003CC:int
+// PON_FIXTURE mounted: poke=0x40E003D0:int poke=0x002EF590:0x40F00000 poke=0x40F002AC:0x41000000
+// PON_FIXTURE mounted: stub=0x00054C97:{0x41100000|0x41100000|0x41100000|0} poke=0x411000D5:float poke=0x411000D9:float
+// PON_FIXTURE mounted: poke=0x411000DD:float poke=0x411000A5:float poke=0x411000C5:float
+// PON_FIXTURE mounted: poke=0x411000F4:{0|0x42800000|0x43000000|0x7FC00000|0}
+// PON_FIXTURE mounted: poke=0x41100100:{0|0x43960000|0x44160000|0x442F0000|0x44160000} poke=0x41100104:{0|0x3C23D70A|0x40A00000|0xBF800000|0}
+// PON_FIXTURE mounted: poke=0x4110010C:{0x44160000|0|0x44160000} poke=0x41100110:{0x42B40000|0x40000000}
+// PON_FIXTURE mounted: poke=0x41100114:{0|0x42800000|0x7FC00000|0} poke=0x41100118:{-1|5} poke=0x4110011C:{0|1|2}
+// PON_FIXTURE mounted: poke=0x002EEC54:0x41200000 poke=0x41200144:{0x40100100|0x40100100|0} poke=0x002EEC5C:0x41300000
+// PON_FIXTURE mounted: poke=0x413002B0:{0x3C888889|0x3F800000|0x40000000|0} poke=0x002EECA4:{0x3C888889|0x3F800000|0x3C888889|0x3F800000|0}
+// PON_FIXTURE mounted: poke=0x002EA6D8:0x41400000 poke=0x002EA6DC:0x41500000 poke=0x0030ACB0:0x41600000
+// PON_FIXTURE mounted: poke=0x41600000:int poke=0x41600004:int poke=0x41600008:int poke=0x4160000C:int
+// PON_FIXTURE mounted: stub=0x000428FE:{0|1|2|3} stub=0x0002A829:{0|1|2} stub=0x000CB7B3:{1|0|1} out=0x000CB7B3:5
+// PON_FIXTURE mounted: stub=0x000E3853:f{1|0.5|2|1.0000001} execute=0x0011012B execute=0x001101ED execute=0x001115A2
+// PON_FIXTURE mounted: deref=0x0002B6B9:1:12 deref=0x0002B9C1:2:12 deref=0x0002B9C1:3:64 deref=0x0002E7FE:5:12
+// PON_FIXTURE mounted: deref=0x0003144D:2@0x10:4 deref=0x0003144D:2@0x1C:8 deref=0x000245C3:2@0x10:4 deref=0x000245C3:2@0x1C:8
+// PON_FIXTURE mounted: deref=0x00031689:2@0x10:4 deref=0x00031689:2@0x1C:8
+// PON_TEST: use=mounted
+PON_FUNC(0x00037354) void WsLocalVars::RunMountedGun_00037354(GamePointers* gp, WsActor* w) {
+    WsScriptState state;
+    state.brain = w->brain;
+    state.var0 = var0;
+    state.var1 = var1;
+    s32 n = w->m_094;
+    if (!((n > 0 && ((s32*)gp)[1] != 0) || n >= 0)) {
+        w->m_094 = 0;
+        w->m_098 = 0.0f;
+        return;
+    }
+    WsWeaponFX* fx = w->weaponFX;
+    if (w->m_094 == 0) {
+        *(u32*)w->m_class |= 0x10;
+        w->flags88 |= 0x20000;
+        state.brain->m_0B8 = 3;
+        state.brain->m_0C8 = 90.0f;
+        ((WsScriptActor*)w)->Fn_0002A905(100.0f);
+        w->m_458 = 1.0f;
+        state.brain->m_0C0 = 50000.0f;
+        state.brain->m_0C4 = 1.0f;
+        s32 script = WS_GetActorScript_000245C3(gp, w, &state);
+        state.var1 = script;
+        var0 = state.var0;
+        var1 = script;
+        WS_SetRouteFlags_00086B4E(w, 0x800000);
+        *(u32*)&state.brain->m_2D4 = 0x404000;
+        w->m_3C0 = 20000.0f;
+        w->m_3C4 = 20000.0f;
+        w->flags88 |= 2;
+        fx->muzzle.y = -25.0f;
+        fx->muzzle.x = 0.0f;
+        fx->muzzle.z = 80.0f;
+        fx->m_0C = 0xC6A;
+        fx->shotType = 0xB9;
+        fx->m_0E = -1;
+        fx->shotSounds[0] = g_wsSoundIds_003069D0[7].shotSounds[0];
+        fx->shotSounds[1] = g_wsSoundIds_003069D0[7].shotSounds[1];
+        fx->shotSounds[2] = g_wsSoundIds_003069D0[7].shotSounds[0];
+        fx->shotSounds[3] = g_wsSoundIds_003069D0[7].shotSounds[1];
+        fx->soundDelay = 0;
+        fx->soundDelayPlayer = g_wsSoundIds_003069D0[7].delayPlayer;
+        fx->soundDelayOther = g_wsSoundIds_003069D0[7].delayPlayer;
+        fx->effectHit = 0xDCA;
+        fx->effectHitAlt = -1;
+        fx->effectMuzzle = 0x194;
+        fx->m_52 = -1;
+        fx->fireEffects[0] = 0x135E;
+        fx->fireEffects[1] = 0x135F;
+        fx->fireEffects[2] = 0x1360;
+        fx->fireEffects[3] = 0x1361;
+        fx->fireEffects[4] = 0x1362;
+        fx->fireEffects[5] = 0x1363;
+        fx->fireEffects[6] = 0x1365;
+        fx->fireEffects[7] = 0x1367;
+        fx->fireEffects[8] = 0x1368;
+        fx->fireEffects[10] = -1;
+        fx->effectMuzzle2 = -1;
+        fx->m_4A = -1;
+        fx->fireEffects[9] = 0x1364;
+        fx->m_94 = 0xC;
+        fx->m_14 = 0.0f;
+        w->weaponFX = fx;
+        fx->stats = &g_wsWeaponStats_002EB714[7];
+        w->weaponFX->reserve = (s16)w->weaponFX->stats->m_2C;
+        w->weaponFX->ammo = (s16)w->weaponFX->stats->m_30;
+        *(f32*)&var2 = (f32)fx->stats->m_34;
+        if (w->ai != NULL)
+            w->ai->m_5F8 &= 0xFFFFFFFB;
+    }
+    WsTurretCam* cam = (WsTurretCam*)g_wsViewport_002EF590->blender->FindCamera_00054C97(0xC, 0, 1.0f);
+    if (cam != NULL) {
+        Mat4 saved(w->matrix);
+        Vec3 savedPos;
+        savedPos.x = w->pos.x;
+        savedPos.y = w->pos.y;
+        savedPos.z = w->pos.z;
+        w->matrix = cam->frame;
+        *(u32*)&w->pos.x = *(u32*)&cam->frame.m[12];
+        *(u32*)&w->pos.y = *(u32*)&cam->frame.m[13];
+        *(u32*)&w->pos.z = *(u32*)&cam->frame.m[14];
+        if (cam->m_104 > 0.0f) {
+            cam->m_104 = cam->m_104 - g_wsViewport_002EEC5C->frameTime / g_wsFrameTime_002EECA4;
+            w->m_0A0 &= 0xFEFBFFFF;
+            if (cam->m_104 <= 0.0f) {
+                WS_PlayAt(0x4D7, w);
+                Mat4 copy(w->matrix);
+            }
+        }
+        f32* heat = (f32*)&var2;
+        if (cam->m_100 >= cam->m_10C) {
+            if (fx->effectMuzzle != -1) {
+                Vec3 at;
+                at.x = fx->muzzle.x;
+                at.y = fx->muzzle.y;
+                at.z = fx->muzzle.z;
+                Mat4 m(w->matrix);
+                at.x = at.x + m.m[12];
+                at.y = at.y + m.m[13];
+                at.z = at.z + m.m[14];
+                WS_StartParticle_0002B6B9(fx->effectMuzzle, &at, 0, &w->matrix, 0x48800000, w->GetZone_000110A9(), NULL);
+            }
+            *heat = g_wsViewport_002EEC5C->frameTime / g_wsFrameTime_002EECA4 * 0.25f + *heat;
+            if (*heat > 30.0f) {
+                cam->m_104 = 120.0f;
+                *heat = 30.0f;
+                WS_PlayAt(0x4C8, w);
+                Mat4 copy(w->matrix);
+            }
+        } else {
+            *heat = *heat - g_wsViewport_002EEC5C->frameTime / g_wsFrameTime_002EECA4;
+        }
+        f32 least = (f32)fx->stats->m_34;
+        if (least > *heat)
+            *heat = least;
+        if ((WsActor*)g_gamePointers->playerActor == w) {
+            f32 spin = 0.0f;
+            f32 half = cam->m_10C * 0.5f;
+            if (cam->m_100 >= half)
+                spin = (cam->m_100 - half) / (cam->m_110 + half) * 127.0f;
+            w->m_08C |= 0x40;
+            w->colour[0] = (u8)((s32)spin + 0x80);
+            w->colour[1] = 0x80;
+            w->colour[2] = 0x80;
+            w->colour[3] = 0xFF;
+            s32 section = ((WsScriptActor*)w)->Section_0002A829();
+            if (section != var3) {
+                if (section != 0) {
+                    s32 cp = WS_CheckpointNumber_000428FE();
+                    WS_SoundEnsure_00022E10();
+                    ((WsSoundEngine3*)g_wsSound_002EA6D8)->ActivateMode_000CC55C(0);
+                    WS_MixManEnsure_00022E2B();
+                    g_wsMixMan_002EA6DC->StartProgram_000D2F39(g_wsCheckpointMix_0030ACB0[cp * 4 + 1], -1, 0);
+                } else {
+                    WS_SoundEnsure_00022E10();
+                    ((WsSoundEngine3*)g_wsSound_002EA6D8)->DeactivateMode_000CC577(0, 0);
+                    WS_MixManEnsure_00022E2B();
+                    g_wsMixMan_002EA6DC->Fn_000D3097(2, -1, 0);
+                }
+                var3 = section;
+            }
+            if ((w->m_0A0 & 0x1040000) && fx->m_14 <= 0.0f)
+                WS_Rumble_0002BC56(s_mountedGunRumble.motor, s_mountedGunRumble.strength, s_mountedGunRumble.frames,
+                                   s_mountedGunRumble.fade, 0);
+        }
+        if ((w->m_0A0 & 0x1040000) && fx->m_14 <= 0.0f) {
+            Mat4 frame;
+            frame = w->matrix;
+            Vec3 at;
+            Mat4_TransformPoint(&fx->muzzle, &at, &w->matrix);
+            frame.m[12] = at.x;
+            frame.m[13] = at.y;
+            frame.m[14] = at.z;
+            w->Fire_0002B9C1(0xB9, 0, &at, &frame);
+            WS_ShotEffects(gp, w, &state, fx);
+            Vec3 flash;
+            flash.x = 10.0f;
+            flash.y = -65.0f;
+            flash.z = 0.0f;
+            WS_MuzzleEffects(gp, w, &state, fx, 1, &flash);
+        }
+        WS_WeaponSoundPos(gp, w, &state, fx, 1);
+        if (fx->m_14 > 0.0f)
+            fx->m_14 = fx->m_14 - g_wsViewport_002EEC5C->frameTime / g_wsFrameTime_002EECA4;
+        else
+            *(s32*)&fx->m_14 = var2;
+        WS_SoundEnsure_00022E10();
+        s32 firing = (w->m_0A0 & 0x1040000) != 0;
+        WsSoundEngine* snd = g_wsSound_002EA6D8;
+        if (cam->m_F4 != 0.0f && cam->m_114 == 0.0f)
+            snd->Play_000CB7B3(0x1A28, 1, (void*)&WS_CameraEvent, NULL, 0, &cam->sound);
+        s32 h = cam->sound;
+        if (h != -1) {
+            if (cam->m_F4 == 0.0f && cam->m_114 != 0.0f) {
+                ((WsSoundEngine2*)snd)->Fn_000CB2B9(h, 1, 0, 0, 0);
+                ((WsSoundEngine2*)snd)->Fn_000CABF9(cam->sound, 1);
+                cam->sound = -1;
+            } else {
+                f32 volume = cam->m_F4 * 0.0078125f;
+                snd->SetPosition_000CAF7C(h, 1, w->pos.x, w->pos.y, w->pos.z);
+                f32 ratio = (f32)WS_SemitoneRatio_000E3853(volume - 0.5f);
+                ((WsSoundEngine3*)snd)->SetVolume_000CADE2(cam->sound, 1, volume);
+                ((WsSoundEngine3*)snd)->SetPitch_000CAE9F(cam->sound, 1, ratio);
+            }
+        }
+        if (firing == 1) {
+            if (cam->firing == 0) {
+                s32 handle = -1;
+                if (snd->Play_000CB7B3(0x1A29, 1, NULL, NULL, 0, &handle) == 1)
+                    snd->SetPosition_000CAF7C(handle, 1, w->pos.x, w->pos.y, w->pos.z);
+            }
+        } else if (cam->firing == 1) {
+            s32 handle = -1;
+            if (snd->Play_000CB7B3(0x1A2A, 1, NULL, NULL, 0, &handle) == 1)
+                snd->SetPosition_000CAF7C(handle, 1, w->pos.x, w->pos.y, w->pos.z);
+        }
+        *(u32*)&cam->m_114 = *(u32*)&cam->m_F4;
+        cam->firing = firing;
+        w->matrix = saved;
+        w->pos.x = savedPos.x;
+        w->pos.y = savedPos.y;
+        w->pos.z = savedPos.z;
+    }
     var0 = state.var0;
     var1 = state.var1;
 }

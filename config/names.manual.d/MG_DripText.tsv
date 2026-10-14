@@ -1,0 +1,55 @@
+address	name	kind
+# evidence: called 30 times by the mgDripText constructor (0x0015C59C) on the 0x28-byte elements it allocates ("Z:\M3\Code\SG\MG_DripText.cpp" line 298); sets +0x24 = 1, +0x25 = 0 (descriptive name)
+0x0015C219	mgDripDrop::mgDripDrop	function
+# evidence: picks column (LCG % 32) and row (LCG % 32/3), speed 16..48, glow 1..2.5 via 0x0015C834, sets +0x25 active; called by mgDripText::Update for the first inactive drop (descriptive name)
+0x0015C23A	mgDripDrop::Start	function
+# evidence: sets the grid cell 0x00312798[column][row] (0x14 bytes) to the drop's +0x18, brightness +4, new character 0x0015C7B9 (descriptive name)
+0x0015C3D9	mgDripDrop::LightCell	function
+# evidence: lifetime -= dt (inactive at 0), progress += dt*speed, per whole step: cell *= 0.3, row = (row+1) % rows, 0x0015C3D9 (descriptive name)
+0x0015C47C	mgDripDrop::Update	function
+# evidence: stores the mgDripText vftable 0x002AD26C, uses __FILE__ "Z:\M3\Code\SG\MG_DripText.cpp" (RTTI class name)
+0x0015C59C	mgDripText::mgDripText	function
+# evidence: called by the deleting destructor (slot 0, 0x0015C780); only stores the vftable 0x002AD26C
+0x0015C7A7	mgDripText::~mgDripText	function
+# evidence: 'A' + (LCG >> 16) % ('e' - 'A') from the object's +8 word; result stored as a cell's glyph index (descriptive name)
+0x0015C7B9	mgDripText::RandomChar	function
+# evidence: fld1; fdiv [0x002E1248] (rows); DrawCell multiplies the row by it (descriptive name)
+0x0015C812	mgDripText::CellHeight	function
+# evidence: fld1; fdiv [0x002E1244] (columns); DrawCell multiplies the column by it (descriptive name)
+0x0015C823	mgDripText::CellWidth	function
+# evidence: lo + (hi - lo) * SXRandom::FloatRange(0, 1) of the object's +8 word (descriptive name)
+0x0015C834	mgDripText::RandomFloat	function
+# evidence: four 0x18-byte vertices of one character quad into 0x003267A8 (flushing at 64), glyph rectangle of the font (+0xD14), colour from HSV (descriptive name)
+0x0015C877	mgDripText::DrawCell	function
+# evidence: device slot 61 (0x00161E8A, kind 5) with 0x003267A8 and the count 0x00312778, then clears the count (descriptive name)
+0x0015CD7D	mgDripText::FlushVertices	function
+# evidence: deactivates the 30 drops, +0xD10 = step 0x002E1228, re-initialises every cell; also called by MG_Display.cpp 0x001587CA (descriptive name)
+0x0015CDB8	mgDripText::Reset	function
+# evidence: cell life = maxLife = random 1..4, char 0x0015C7B9, brightness random 0.45*0.35..0.35, fade 0.08 / max(0.01, life) (descriptive name)
+0x0015CE70	mgDripCell::Init	function
+# evidence: returns font (+0xD14) +0x83C, passed to device slot 42 (SetTexture) by Render (descriptive name)
+0x0015CF43	mgDripText::GetTexture	function
+# evidence: RTTI slot 1 of mgDripText: per-frame dt 1/29.97 (0 while 0x0016FCEF), ages cells, steps the drops (descriptive name)
+0x0015CF6B	mgDripText::Update	function
+# evidence: RTTI slot 2 of mgDripText: texture, blend 1, screen shader 0x002E2308, DrawCell for every cell, flush (descriptive name)
+0x0015D1AE	mgDripText::Render	function
+# evidence: constructor run on 0x44 elements of 0x18 bytes at 0x003267A8 by the dynamic initializer 0x00219E0C: xyz 0, colour 0xFFFFFFFF, uv 0 (descriptive name)
+0x0015D29C	mgDripVertex::mgDripVertex	function
+# evidence: tweakable read by mgDripText::Update/Reset: seconds per drop step (0.0266667) (descriptive name)
+0x002E1228	g_dripStep	data
+# evidence: columns of the drip grid (32.0): Render's outer loop, CellWidth, Start's column modulus (descriptive name)
+0x002E1244	g_dripColumns	data
+# evidence: rows of the drip grid (32.0): Render's inner loop, CellHeight, Drop::Update's row modulus (descriptive name)
+0x002E1248	g_dripRows	data
+# evidence: probability per cell and frame of a new character in mgDripText::Update (0.031) (descriptive name)
+0x002E1284	g_dripGlitchChance	data
+# evidence: quads drawn by DrawCell, cleared by Render (descriptive name)
+0x00312770	g_dripQuadCount	data
+# evidence: vertices in the buffer 0x003267A8; FlushVertices draws and clears them (descriptive name)
+0x00312778	g_dripVertexCount	data
+# evidence: 64x64 cells of 0x14 bytes indexed [column][row] by every mgDripText function; initialised by 0x00219E8A (descriptive name)
+0x00312798	g_dripCells	data
+# evidence: {90/255, 1, 65/255, 0} set by the dynamic initializer 0x00219E45; converted to HSV by the mgDripText constructor (descriptive name)
+0x00326798	g_dripColour	data
+# evidence: 0x44 vertices of 0x18 bytes (constructed by 0x00219E0C), drawn by FlushVertices (descriptive name)
+0x003267A8	g_dripVertices	data

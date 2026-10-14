@@ -1,0 +1,2 @@
+address	bytes	evidence
+0x0021C030	8	D3D_AllocContiguousMemory(size, alignment): rewrites its second argument and tail-jumps (both paths) to 0x0017E9F4, which ends in ret 8

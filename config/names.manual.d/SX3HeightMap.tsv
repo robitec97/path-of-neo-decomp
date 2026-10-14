@@ -1,0 +1,19 @@
+address	name	kind
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C01D1	SX3HeightMap::SX3HeightMap	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C0233	SX3HeightMap::~SX3HeightMap	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C0243	SX3HeightMap::Contains	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C02A3	SX3HeightMap::Load	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C033A	SX3HeightMap::Save	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C03AD	SX3HeightMap::Serialise	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C0461	SX3HeightMap_ScalarDeletingDtor	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C047D	SX3HeightMap::GetSample	function
+# evidence: class from RTTI (SX3HeightMap vftable 0x002897C0); serialiser labels; method names descriptive (see src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp)
+0x000C04C6	SX3HeightMap::GetHeight	function

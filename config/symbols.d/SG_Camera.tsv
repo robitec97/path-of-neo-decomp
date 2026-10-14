@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/unknown/SG_Camera.cpp that PON_REF cannot name (constructors, destructors)
+symbol	address	note
+??0sgSceneNode@@QAE@XZ	0x0016FAE9	sgSceneNode's constructor (stores vftable 0x002AE728, clears +4..+0x10); called first by sgCamera's constructor
+??1sgSceneNode@@UAE@XZ	0x0016FC83	sgSceneNode's destructor (stores vftable 0x002AE728, deletes the +8 chain); tail call of sgCamera's destructor
+??1sgCamera@@UAE@XZ	0x0015F1A8	sgCamera's destructor, defined as the free function sgCamera_Destruct (src/unknown/SG_Camera.cpp); called by the deleting destructor 0x0015F18C

@@ -28,7 +28,8 @@ struct XBMapIter {
 
 class XBMap {
 public:
-    XBMap();                                                       // 0x00156841
+    XBMap() { _Init(); }
+    void _Init();                                                  // 0x00156841
     ~XBMap();                                                      // 0x00156B3E
     void _Rrotate(XBMapNode* where);                               // 0x00156585
     void _Lrotate(XBMapNode* where);                               // 0x001565FF
@@ -84,6 +85,7 @@ struct XBPtrVector {
     void** m_last;          // 0x08
     void** m_end;           // 0x0C
     void _Tidy();           // 0x0011608C
+    XBPtrVector() : m_first(NULL), m_last(NULL), m_end(NULL) {}
     ~XBPtrVector() { _Tidy(); }
 };
 PON_SIZE(XBPtrVector, 0x10);

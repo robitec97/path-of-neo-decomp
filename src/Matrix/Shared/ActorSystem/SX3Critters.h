@@ -116,14 +116,17 @@ PON_SIZE(SX3CritterAnimSet, 0x148);
 // sgFastInstanceDraw vftable 0x002AD3E8) as this file uses it.
 class SX3CritterAnimSink {
 public:
-    virtual void vf00();
+    virtual ~SX3CritterAnimSink();                 // 0 (sgFastInstanceDraw: 0x0015FAE9)
     virtual void vf01();
     virtual void AddFrame(s32 index);              // 2
-    virtual void Begin(s32 totalFrames);           // 3
+    virtual void Begin(s32 totalFrames, s32 soundId);   // 3
     virtual void End();                            // 4
     virtual void NextFrame();                      // 5
     virtual void BeginAnim(s32 anim);              // 6
     virtual void Draw(s32 frame, Mat4* matrix);    // 7
+
+    u8 m_04[0xC - 0x4];
+    SX3CritterAnimSet m_anims;     // 0x0C: the set it was registered with (compared by SX3CritterFlock::Spawn)
 };
 
 // ---- targets ------------------------------------------------------------------------------
@@ -137,10 +140,13 @@ struct SX3CritterTarget {
     s32 m_type;              // 0x18: 0 off, 1 point, 2 actor, 4 hardpoint
     s32 m_index;             // 0x1C: position in the flock's list
 
-    SX3CritterTarget();                                         // 0x000BBE1F
+    // Inline (the out-of-line copy 0x000BBE1F serves the vector constructor iterator).
+    SX3CritterTarget() { Clear(); }
+    // Inline copy through the out-of-line assignment.
+    SX3CritterTarget(const SX3CritterTarget& other) { *this = other; }
     SX3CritterTarget& operator=(const SX3CritterTarget& other); // 0x000BBDE8
     void Clear();                                               // 0x000BB7AD (keeps m_index)
-    Vec3 GetPos();                                              // 0x000BB71B
+    Vec3* GetPos(Vec3* result);                                 // 0x000BB71B (a Vec3 by value)
 };
 PON_SIZE(SX3CritterTarget, 0x20);
 
@@ -157,23 +163,26 @@ public:
     virtual void UpdateOrientation();               // 6: 0x000BC454
     virtual void Slot7() = 0;                       // 7: empty in every subclass (0x00023ECD)
     virtual void UpdateTarget();                    // 8: 0x000BED25
-    virtual Vec3 GetPos();                          // 9: 0x0015790E (folded, another file)
+    virtual Vec3* GetPos(Vec3* result);             // 9: 0x0015790E (folded, another file): m_pos by value
 
-    Vec3 RandomDirection();                         // 0x000BB7E8
-    Vec3 Avoid();                                   // 0x000BB879
-    Vec3 GetTargetPos();                            // 0x000BB9A4
+    // Vec3 results are returned by value: the result pointer is explicit
+    // because callers read it back from EAX (see GetTargetPos).
+    Vec3* RandomDirection(Vec3* result);            // 0x000BB7E8
+    Vec3* Cohesion(Vec3* result);                   // 0x000BB879 (EAX not set)
+    Vec3* GetTargetPos(Vec3* result);               // 0x000BB9A4
     void SetMatrix(const Mat4* m, s32 unused);      // 0x000BBABB
     x87 AnimSpeed();                                // 0x000BBB1A
     void DrawIfVisible();                           // 0x000BBB37
     void PickWanderDirection();                     // 0x000BBF42
     bool AtTarget();                                // 0x000BBFA3
-    Vec3 Separate();                                // 0x000BC03C
-    Vec3 Seek();                                    // 0x000BC1FE
+    Vec3* Separation(Vec3* result);                 // 0x000BC03C (EAX not set)
+    Vec3* Seek(Vec3* result);                       // 0x000BC1FE
     void PlayAnim(s32 anim);                        // 0x000BC356
     void Animate();                                 // 0x000BC3B8
     void StartAnim();                               // 0x000BD390
     SX3CritterTarget* FindTarget(s32 index, bool forward);   // 0x000BD3B9
-    void FindNeighbours();                          // 0x000BD404
+    void GatherNeighbours(f32 range);               // 0x000BCC62
+    void FindNeighbours();                          // 0x000BD404: within the kind's maximum speed
     void Move();                                    // 0x000BD41C
     SX3CritterTarget* LastTarget();                 // 0x000BECE5
     SX3CritterTarget* NextTarget();                 // 0x000BECFB
@@ -211,7 +220,7 @@ public:
     s32 m_frame;                   // 0x108: -1 = finished
     f32 m_frameTime;               // 0x10C
     Vec3 m_wander;                 // 0x110
-    SX3CritterAnim* m_transition;  // 0x11C: the transition being played
+    SX3CritterAnim* m_after;       // 0x11C: the animation that follows the transition being played
 };
 PON_SIZE(SX3Critter, 0x120);
 PON_OFFSET(SX3Critter, m_pos, 0x10);
@@ -221,7 +230,7 @@ PON_OFFSET(SX3Critter, m_neighbours, 0x98);
 PON_OFFSET(SX3Critter, m_matrix, 0xA4);
 PON_OFFSET(SX3Critter, m_anim, 0xE4);
 PON_OFFSET(SX3Critter, m_wander, 0x110);
-PON_OFFSET(SX3Critter, m_transition, 0x11C);
+PON_OFFSET(SX3Critter, m_after, 0x11C);
 
 class SX3Critter_Crow : public SX3Critter {
 public:
@@ -240,7 +249,7 @@ public:
     virtual void Update();                          // 0x000BE059
     virtual const SX3CritterParams* GetParams();    // 0x000BBC3C
     virtual void Slot7();                           // 0x00023ECD
-    virtual Vec3 GetPos();                          // 0x000BBC42
+    virtual Vec3* GetPos(Vec3* result);             // 0x000BBC42
 
     f32 m_ground;                  // 0x120: ground height
 };
@@ -253,7 +262,7 @@ public:
     virtual const SX3CritterParams* GetParams();    // 0x000BBC71
     virtual void UpdateOrientation();               // 0x000BEEC7
     virtual void Slot7();                           // 0x00023ECD
-    virtual Vec3 GetPos();                          // 0x000BBC77
+    virtual Vec3* GetPos(Vec3* result);             // 0x000BBC77
 
     f32 m_ground;                  // 0x120: ground height
 };
@@ -283,13 +292,13 @@ public:
     virtual void Update(f32 scale, bool draw);      // 1: 0x000BFE1F
     virtual void Draw();                            // 2: 0x000BC979
 
-    Vec3 GetRandomPointInTrigger(struct CritterTrigger* trigger, f32 margin);   // 0x000BC618
-    Vec3 PickTargetPoint(Vec3 fallback);            // 0x000BC79E
+    Vec3* GetRandomPointInTrigger(Vec3* result, struct CritterTrigger* trigger, f32 margin);   // 0x000BC618
+    Vec3* PickTargetPoint(Vec3* result, const Vec3* current);   // 0x000BC79E: a random point target other than *current
     void SetGoals(const Vec3* goal);                // 0x000BC824
     void SetCritterStates(s32 state);               // 0x000BC85E
     void SetSpeed(f32 speed);                       // 0x000BC88C
     void UpdateSpawning();                          // 0x000BC90C
-    void AddTarget(SX3CritterTarget target);        // 0x000BE7B8
+    void AddTarget(SX3CritterTarget& target);       // 0x000BE7B8: sets its index
     void SetTargetPoint(const Vec3* pos, bool on, f32 radius);         // 0x000BE7E2
     void SetTargetActor(CritterActor* actor, f32 radius, bool on);     // 0x000BE88E
     SX3CritterTarget* FindActorTarget();            // 0x000BE926
@@ -311,8 +320,8 @@ public:
     f32 m_30;
     f32 m_speed;                   // 0x34
     f32 m_38;
-    f32 m_separation;              // 0x3C
-    f32 m_cohesion;                // 0x40
+    f32 m_fastSpeed;               // 0x3C: above it the mode-0 animation (Smiths)
+    f32 m_slowSpeed;               // 0x40: above it the mode-1 animation
     f32 m_damping;                 // 0x44
     f32 m_spawnTime;               // 0x48
     f32 m_spawnRate;               // 0x4C
@@ -321,8 +330,8 @@ public:
     f32 m_fleeRange;               // 0x58
     f32 m_scatter;                 // 0x5C
     f32 m_scatterRange;            // 0x60
-    f32 m_seek;                    // 0x64
-    f32 m_avoid;                   // 0x68
+    f32 m_separationWeight;        // 0x64
+    f32 m_cohesionWeight;          // 0x68
     u8 m_onGround;                 // 0x6C
     u8 m_6D;
     u8 m_pad6E[2];

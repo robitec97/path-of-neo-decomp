@@ -18,8 +18,9 @@
 #define NP3_MIXMAN_LEVELS 8
 
 // A program: per-bus attenuation (hundredths of a dB, 0..8000, in the low 13
-// bits) and flags (bit 13 always / bit 14 with music, bit 15 "keep"; names
-// descriptive), its default fade, its priority level and a flags byte.
+// bits) and flags (bit 13 "mute", bit 14 "unless music", bit 15 "keep the
+// lower level's mix"; names descriptive), its fade-out / fade-in times and its
+// priority level.
 class CNP3MixManProgram {
 public:
     CNP3MixManProgram();                                                    // 0x000D3139
@@ -35,11 +36,19 @@ public:
 
     NP3_CLASS_OPERATORS
 
-    u32 m_flags : 8;     // 0x04 (byte)
-    u32 m_fade : 8;      // 0x05 default fade time
-    u32 m_level : 16;    // 0x06 priority level 0..7 (0xFFFF = none)
+    union {
+        u32 m_header;            // 0x04
+        struct {
+            u32 m_fadeOut : 8;   // 0x04
+            u32 m_fadeIn : 8;    // 0x05
+            u32 m_level : 16;    // 0x06 priority level 0..7 (0xFFFF = none)
+        };
+    };
     u16 m_buses[NP3_MIXMAN_BUSES];   // 0x08
 };
+
+class CNP3MixMan;
+template <> CSingleton<CNP3MixMan>::CSingleton();   // 0x000D2E1C (destructor: inline, NP3MixMan.cpp)
 
 class CNP3MixMan : public CSingleton<CNP3MixMan> {
 public:
@@ -48,7 +57,7 @@ public:
 
     s32 getActiveProgram();                                         // 0x000D2AF3
     BOOL getIsProgramActive(u32 program, BOOL* out);                // 0x000D2B7D
-    BOOL applyProgram(u32 fade, BOOL a2);                           // 0x000D2BC2 (name descriptive)
+    BOOL applyProgram(u32 fade, BOOL keepAbove);                    // 0x000D2BC2 (name descriptive)
     BOOL figureGroupMixingGains();                                  // 0x000D2D39
     BOOL update(f32 dt);                                            // 0x000D2EFC
     BOOL startProgram(u32 program, s32 fade, BOOL a3);              // 0x000D2F39
@@ -59,16 +68,23 @@ public:
     BOOL loadData(s32 fade);                                        // 0x000D32B6
     BOOL setup();                                                   // 0x000D33C4
 
+    // The member arrays are constructed / destroyed with MSVC's eh vector
+    // iterators (written out in the constructor and destructor), so they are
+    // kept as raw storage here.
+    CNP3MixManProgram* programs() { return (CNP3MixManProgram*)m_programData; }
+    CNP3Slider* busGain() { return (CNP3Slider*)m_busGainData; }
+
     u32 m_isSetup;                                          // 0x004
     u32 m_dataLoaded;                                       // 0x008
-    u32 m_groupBus[NP3_MIXMAN_PROGRAMS];                    // 0x00C bus of each group (0 = none)
+    u32 m_groupBus[NP3_MIXMAN_PROGRAMS];                    // 0x00C bus of each group (0 = master only)
     f32 m_groupGain[NP3_MIXMAN_PROGRAMS];                   // 0x18C
-    CNP3MixManProgram m_programs[NP3_MIXMAN_PROGRAMS];      // 0x30C
-    CNP3Slider m_busGain[NP3_MIXMAN_BUSES];                 // 0x1E0C
+    u8 m_programData[NP3_MIXMAN_PROGRAMS * 0x48];           // 0x30C CNP3MixManProgram[0x60]
+    u8 m_busGainData[NP3_MIXMAN_BUSES * 0x20];              // 0x1E0C CNP3Slider[0x20]
     s32 m_levelProgram[NP3_MIXMAN_LEVELS];                  // 0x220C -1 = none
     s32 m_topLevel;                                         // 0x222C -1 = none
 };
 PON_SIZE(CNP3MixManProgram, 0x48);
 PON_SIZE(CNP3MixMan, 0x2230);
-PON_OFFSET(CNP3MixMan, m_programs, 0x30C);
-PON_OFFSET(CNP3MixMan, m_busGain, 0x1E0C);
+PON_OFFSET(CNP3MixMan, m_programData, 0x30C);
+PON_OFFSET(CNP3MixMan, m_busGainData, 0x1E0C);
+PON_OFFSET(CNP3MixMan, m_levelProgram, 0x220C);

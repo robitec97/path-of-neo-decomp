@@ -1,0 +1,52 @@
+# Names of src/NoisePilot3/unknown/NP3MixMan.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2ABB	CNP3MixManProgram::getAttenuationDb	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2ADD	CNP3MixManProgram::getBusGain	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2AF3	CNP3MixMan::getActiveProgram	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D2B09	CNP3MixManProgram::~CNP3MixManProgram	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2B10	CNP3MixManProgram::operator=	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2B3B	CNP3MixManProgram::set	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2B62	CNP3MixManProgram::getHasMusicFlag	function
+# evidence: message "CNP3MixMan::getIsProgramActive()"
+0x000D2B7D	CNP3MixMan::getIsProgramActive	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2BC2	CNP3MixMan::applyProgram	function
+# evidence: message "CNP3MixMan::figureGroupMixingGains()"
+0x000D2D39	CNP3MixMan::figureGroupMixingGains	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D2E1C	CSingleton<CNP3MixMan>::CSingleton	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000D2E39	CSingleton<CNP3MixMan>::scalarDeletingDestructor	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2E55	CNP3MixManProgram::setAttenuation	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2EA7	CNP3MixManProgram::reset	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2EFC	CNP3MixMan::update	function
+# evidence: message "CNP3MixMan::startProgram()"
+0x000D2F39	CNP3MixMan::startProgram	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D2FB5	CNP3MixMan::stopProgram	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D3097	CNP3MixMan::stopLevel	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D30EF	CNP3MixMan::unloadData	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D3139	CNP3MixManProgram::CNP3MixManProgram	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D314B	CNP3MixMan::CNP3MixMan	function
+# evidence: descriptive (behaviour; see NP3MixMan.cpp)
+0x000D31F0	CNP3MixMan::shutdown	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D3243	CNP3MixMan::~CNP3MixMan	function
+# evidence: message "CNP3MixMan::loadData()"
+0x000D32B6	CNP3MixMan::loadData	function
+# evidence: message "CNP3MixMan::setup()"
+0x000D33C4	CNP3MixMan::setup	function

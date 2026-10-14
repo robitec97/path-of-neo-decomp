@@ -1,0 +1,444 @@
+# Names of src/NoisePilot3/unknown/NP3.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000C9C01	CNP3::getIsGroupMuted	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000C9C22	CNP3::getIsGroupPaused	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000C9C43	CNP3::getIsCategoryPaused	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000C9CAA	CAudioManVector::operator==	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000C9CE5	CAudioManVector::scalarDeletingDestructor	function
+# evidence: message "CNP3::getIsPresetLoaded()"
+0x000C9D01	CNP3::getIsPresetLoaded	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000C9D63	CNP3::figureFilename	function
+# evidence: message "CNP3::releasePreset()"
+0x000C9DE7	CNP3::releasePreset	function
+# evidence: message "CNP3::releasePresetByID()"
+0x000C9E19	CNP3::releasePresetByID	function
+# evidence: message "CNP3::getSampleInstance()"
+0x000C9EC4	CNP3::getSampleInstance	function
+# evidence: message "CNP3::getPreset()"
+0x000C9EF8	CNP3::getPreset	function
+# evidence: message "CNP3::getPresetInstance()"
+0x000C9F2E	CNP3::getPresetInstance	function
+# evidence: message "CNP3::getSequence()"
+0x000C9F62	CNP3::getSequence	function
+# evidence: message "CNP3::getSequenceInstance()"
+0x000C9FAA	CNP3::getSequenceInstance	function
+# evidence: message "CNP3::getGroup()"
+0x000C9FDE	CNP3::getGroup	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CA026	CNP3::setIsPresetLoaded	function
+# evidence: message "CNP3::digPresetData()"
+0x000CA063	CNP3::digPresetData	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CA0F5	CNP3::setPresetsLoadingFailed	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CA104	CNP3::setSampleInstancesPlayingFailed	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CA113	CNP3::setIsPresetListed	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CA146	CNP3::getIsPresetListed	function
+# evidence: message "CNP3::addSampleInstance()"
+0x000CA186	CNP3::addSampleInstance	function
+# evidence: message "CNP3::stopSampleInstance()"
+0x000CA263	CNP3::stopSampleInstance	function
+# evidence: message "CNP3::pauseSampleInstance()"
+0x000CA292	CNP3::pauseSampleInstance	function
+# evidence: message "CNP3::resumeSampleInstance()"
+0x000CA2C1	CNP3::resumeSampleInstance	function
+# evidence: message "CNP3::addPresetInstance()"
+0x000CA2F4	CNP3::addPresetInstance	function
+# evidence: message "CNP3::stopPresetInstance()"
+0x000CA3D1	CNP3::stopPresetInstance	function
+# evidence: message "CNP3::pausePresetInstance()"
+0x000CA400	CNP3::pausePresetInstance	function
+# evidence: message "CNP3::resumePresetInstance()"
+0x000CA42F	CNP3::resumePresetInstance	function
+# evidence: message "CNP3::removePresetInstance()"
+0x000CA462	CNP3::removePresetInstance	function
+# evidence: message "CNP3::addSequenceInstance()"
+0x000CA4A2	CNP3::addSequenceInstance	function
+# evidence: message "CNP3::stopSequenceInstance()"
+0x000CA57F	CNP3::stopSequenceInstance	function
+# evidence: message "CNP3::pauseSequenceInstance()"
+0x000CA5AE	CNP3::pauseSequenceInstance	function
+# evidence: message "CNP3::resumeSequenceInstance()"
+0x000CA5DD	CNP3::resumeSequenceInstance	function
+# evidence: message "CNP3::removeSequenceInstance()"
+0x000CA610	CNP3::removeSequenceInstance	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CA650	CSingleton<CNP3>::CSingleton	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CA66D	CChain<CNP3PresetData>::getLast	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000CA684	NP3New<CNP3Sequence>	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000CA723	NP3New<CNP3Group>	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CA7C2	CSingleton<CNP3>::scalarDeletingDestructor	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CA7DE	CNP3Sequence::vectorDeletingDestructor	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CA829	CNP3Group::vectorDeletingDestructor	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CA874	CChain<CNP3PresetData>::isEmpty	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000CA88E	NP3New<CAudioManFront>	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000CA93C	NP3New<CNP3MiscMan>	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000CA9DE	NP3New<CNP3ResourceMan>	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CAA7D	CChainLink<CNP3ResourceManRequest>::~CChainLink	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CAA85	CAudioManFront::vectorDeletingDestructor	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CAAD3	CNP3MiscMan::vectorDeletingDestructor	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CAB1E	CNP3ResourceMan::vectorDeletingDestructor	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CAB69	NP3_ComparePresetDataLess	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CAB7C	NP3_ComparePresetDataGreater	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CAB8F	NP3_ComparePresetLess	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CABA4	NP3_ComparePresetGreater	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CABB9	CNP3::setGroupGain	function
+# evidence: message "CNP3::stop()"
+0x000CABF9	CNP3::stop	function
+# evidence: message "CNP3::enqueueSample()"
+0x000CAC68	CNP3::enqueueSample	function
+# evidence: message "CNP3::dequeueSample()"
+0x000CACB2	CNP3::dequeueSample	function
+# evidence: message "CNP3::pause()"
+0x000CACF9	CNP3::pause	function
+# evidence: message "CNP3::resume()"
+0x000CAD68	CNP3::resume	function
+# evidence: message "CNP3::setGain()"
+0x000CADE2	CNP3::setGain	function
+# evidence: message "CNP3::setPitch()"
+0x000CAE9F	CNP3::setPitch	function
+# evidence: message "CNP3::setPosition()"
+0x000CAF7C	CNP3::setPosition	function
+# evidence: message "CNP3::setMinMaxDistanceMultiplier()"
+0x000CB0B7	CNP3::setMinMaxDistanceMultiplier	function
+# evidence: message "CNP3::setIsFastLoaded()"
+0x000CB165	CNP3::setIsFastLoaded	function
+# evidence: message "CNP3::setIsFasterLoaded()"
+0x000CB20F	CNP3::setIsFasterLoaded	function
+# evidence: message "CNP3::setCallback()"
+0x000CB2B9	CNP3::setCallback	function
+# evidence: message "CNP3::playInternal()"
+0x000CB369	CNP3::playInternal	function
+# evidence: message "CNP3::removePreset()"
+0x000CB43F	CNP3::removePreset	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB494	CChain<CNP3Preset>::isFull	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB4BB	CChain<CNP3PresetData>::isFull	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB4E2	CSingleton<CAudioManFront>::destroy	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB4FD	CChain<CNP3SampleInstance>::getPrev	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB530	CSingleton<CNP3MiscMan>::destroy	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB54B	CSingleton<CNP3ResourceMan>::destroy	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB566	CSingleton<CNP3MixMan>::destroy	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000CB581	NP3Delete<CNP3IndexEntry>	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB5B9	CSingleton<CAudioManFront>::create	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB5D4	CTrain<CNP3Preset>::rotateRight	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB62C	CTrain<CNP3Preset>::rotateLeft	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB684	CSingleton<CNP3MiscMan>::create	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB69F	CSingleton<CNP3ResourceMan>::create	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CB6BA	CChainLink<unsigned_short>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CB6FE	CChainLink<CNP3ResourceManRequest>::vectorDeletingDestructor	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB74C	>	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CB77B	>	function
+# evidence: message "CNP3::play()"
+0x000CB7B3	CNP3::play	function
+# evidence: message "CNP3::stopGlobal()"
+0x000CB82A	CNP3::stopGlobal	function
+# evidence: message "CNP3::pauseGlobal()"
+0x000CB998	CNP3::pauseGlobal	function
+# evidence: message "CNP3::resumeGlobal()"
+0x000CBB4A	CNP3::resumeGlobal	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CBD16	CNP3::pauseAll	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CBD77	CNP3::resumeAll	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CBDE0	CNP3::onGamePaused	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CBDE5	CNP3::onGameResumed	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CBDEA	CNP3::unloadIndex	function
+# evidence: message "CNP3::buryPresetData()"
+0x000CBDFD	CNP3::buryPresetData	function
+# evidence: message "CNP3::onSampleInstanceChangedPriority()"
+0x000CBE88	CNP3::onSampleInstanceChangedPriority	function
+# evidence: message "CNP3::unloadWADPresets()"
+0x000CBF83	CNP3::unloadWADPresets	function
+# evidence: message "CNP3::unloadWADSequences()"
+0x000CBF9F	CNP3::unloadWADSequences	function
+# evidence: message "CNP3::unloadWADGroups()"
+0x000CBFF7	CNP3::unloadWADGroups	function
+# evidence: message "CNP3::updatePresetInstances()"
+0x000CC04F	CNP3::updatePresetInstances	function
+# evidence: message "CNP3::updateSequenceInstances()"
+0x000CC0CA	CNP3::updateSequenceInstances	function
+# evidence: message "CNP3::addPreset()"
+0x000CC13D	CNP3::addPreset	function
+# evidence: message "CNP3::removeSampleInstance()"
+0x000CC1BA	CNP3::removeSampleInstance	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CC242	CChain<unsigned_short>::shutdown	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CC284	CChain<CNP3ResourceManRequest>::shutdown	function
+# evidence: message "CNP3::loadWADLocal()"
+0x000CC2C6	CNP3::loadWADLocal	function
+# evidence: message "CNP3::unloadWADLocal()"
+0x000CC316	CNP3::unloadWADLocal	function
+# evidence: message "CNP3::setWADLocalCallback()"
+0x000CC357	CNP3::setWADLocalCallback	function
+# evidence: message "CNP3::setIsUsingHeadphones()"
+0x000CC396	CNP3::setIsUsingHeadphones	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CC3C9	CNP3::startGameMix	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CC42C	CNP3::startFrontEndMix	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CC494	CNP3::unmuteAndResume	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CC55C	CNP3::activateSoundMode	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CC577	CNP3::deactivateSoundMode	function
+# evidence: message "CNP3::loadLipsyncData()"
+0x000CC592	CNP3::loadLipsyncData	function
+# evidence: message "CNP3::figureFilenameWADSampleGlobal()"
+0x000CC65A	CNP3::figureFilenameWADSampleGlobal	function
+# evidence: message "CNP3::loadIndex()"
+0x000CC739	CNP3::loadIndex	function
+# evidence: message "CNP3::loadIndexSamples()"
+0x000CC833	CNP3::loadIndexSamples	function
+# evidence: message "CNP3::loadIndexLipsync()"
+0x000CC916	CNP3::loadIndexLipsync	function
+# evidence: message "CNP3::releaseSample()"
+0x000CC9F9	CNP3::releaseSample	function
+# evidence: message "CNP3::removeSampleCallback()"
+0x000CCA2E	CNP3::removeSampleCallback	function
+# evidence: message "CNP3::releasePlayState()"
+0x000CCA65	CNP3::releasePlayState	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CCA98	CNP3::getIsMemoryLow	function
+# evidence: message "CNP3::setFilenameSource()"
+0x000CCB52	CNP3::setFilenameSource	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CCC06	CNP3::unloadWAD	function
+# evidence: message "CNP3::loadWADSamples()"
+0x000CCC21	CNP3::loadWADSamples	function
+# evidence: message "CNP3::loadWADPresets()"
+0x000CCC8A	CNP3::loadWADPresets	function
+# evidence: message "CNP3::loadWADSequences()"
+0x000CCDC4	CNP3::loadWADSequences	function
+# evidence: message "CNP3::loadWADGroups()"
+0x000CCF1D	CNP3::loadWADGroups	function
+# evidence: message "CNP3::updateListener()"
+0x000CD03E	CNP3::updateListener	function
+# evidence: message "CNP3::updateSampleInstances()"
+0x000CD177	CNP3::updateSampleInstances	function
+# evidence: message "CNP3::updatePresets()"
+0x000CD1E2	CNP3::updatePresets	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD83A	CChain<unsigned_short>::get	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD86E	CChain<unsigned_short>::getLink	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD8A6	CChain<unsigned_short>::getElement	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD8B5	CChain<unsigned_short>::getLinkFast	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD8D8	CChain<unsigned_short>::remove	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDA05	CChain<unsigned_short>::move	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDB4B	CChain<unsigned_short>::swap	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDC72	CChain<unsigned_short>::find	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDD03	CChain<unsigned_short>::operator==	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDDD9	CChain<unsigned_short>::getCapacity	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDDF2	CChain<unsigned_short>::getNext	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDE25	CChain<unsigned_short>::allocateLinks	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDE87	>	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDF37	CChain<CNP3ResourceManRequest>::get	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDF6B	CChain<CNP3ResourceManRequest>::getLink	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDFA6	CChain<CNP3ResourceManRequest>::getLinkFast	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CDFCC	CChain<CNP3ResourceManRequest>::remove	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE0FE	CChain<CNP3ResourceManRequest>::move	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE244	CChain<CNP3ResourceManRequest>::swap	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE36B	CChain<CNP3ResourceManRequest>::find	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE404	CChain<CNP3ResourceManRequest>::operator==	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE4E0	CChain<CNP3ResourceManRequest>::getCapacity	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE4F9	CChain<CNP3ResourceManRequest>::getNext	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE52C	CChain<CNP3ResourceManRequest>::allocateLinks	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CE591	>	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CE665	CChain<unsigned_short>::vectorDeletingDestructor	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000CE6B6	CChain<CNP3ResourceManRequest>::vectorDeletingDestructor	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CEC2F	CChain<unsigned_short>::operator=	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CECA9	CChain<unsigned_short>::setup	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CED66	CChain<CNP3ResourceManRequest>::operator=	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CEDE0	CChain<CNP3ResourceManRequest>::setup	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF7C1	CChain<unsigned_short>::add	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF8E4	CChain<unsigned_short>::grow	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF9DA	>	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CFA79	CChain<unsigned_short>::CChain	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CFAA8	CChain<CNP3ResourceManRequest>::add	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CFBC3	CChain<CNP3ResourceManRequest>::grow	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CFCC2	>	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CFD61	CChain<CNP3ResourceManRequest>::CChain	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CD26F	CTrain<CNP3Preset>::CTrain	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD292	CTrain<CNP3Preset>::allocateLinks	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD300	>	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD399	CTrain<CNP3Preset>::shutdown	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD3C2	CTrain<CNP3Preset>::remove	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD415	CTrain<CNP3Preset>::clearNodes	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD457	CTrain<CNP3Preset>::removeNode	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD550	CTrain<CNP3Preset>::getPredecessor	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CD588	CTrain<CNP3PresetData>::CTrain	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD5AB	CTrain<CNP3PresetData>::find	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD60A	CTrain<CNP3PresetData>::allocateLinks	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD678	CTrain<CNP3PresetData>::shutdown	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD6A1	CTrain<CNP3PresetData>::remove	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD6F4	CTrain<CNP3PresetData>::clearNodes	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CD736	CTrain<CNP3PresetData>::removeNode	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CEAFF	CTrain<CNP3Preset>::~CTrain	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CEB3D	CTrain<CNP3Preset>::setup	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CEB97	CTrain<CNP3PresetData>::~CTrain	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CEBD5	CTrain<CNP3PresetData>::setup	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF513	CChain<CNP3Preset>::getFreeIndex	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF560	CTrain<CNP3Preset>::operator=	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF5AE	CTrain<CNP3Preset>::add	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF633	CTrain<CNP3PresetData>::operator=	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF681	CTrain<CNP3PresetData>::add	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF706	CTrain<CNP3Preset>::insertNode	function
+# evidence: message "CNP3::unloadAgedPresets()"
+0x000CE707	CNP3::unloadAgedPresets	function
+# evidence: message "CNP3::captureSample()"
+0x000CE7EF	CNP3::captureSample	function
+# evidence: message "CNP3::loadWAD()"
+0x000CE948	CNP3::loadWAD	function
+# evidence: message "CNP3::handleSampleInstancesPlayingFailed()"
+0x000CE9A7	CNP3::handleSampleInstancesPlayingFailed	function
+# evidence: message "CNP3::handlePresetsLoadingFailed()"
+0x000CEA52	CNP3::handlePresetsLoadingFailed	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000CEEDE	CNP3::CNP3	function
+# evidence: message "CNP3::update()"
+0x000CEFF0	CNP3::update	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF1EC	CNP3::stopAllAndUnload	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CF2E7	CNP3::muteAndPause	function
+# evidence: message "CNP3::setLanguageInternal()"
+0x000CF3B3	CNP3::setLanguageInternal	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000CFD90	CNP3::shutdown	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000D00BE	CNP3::setLanguage	function
+# evidence: message "CNP3::capturePreset()"
+0x000D00CE	CNP3::capturePreset	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D0264	CNP3::~CNP3	function
+# evidence: message "CNP3::setup()"
+0x000D02FF	CNP3::setup	function
+# evidence: message "CNP3::callbackPreset()"
+0x000D0820	CNP3::callbackPreset	function
+# evidence: message "CNP3::callbackPresetAutoRelease()"
+0x000D08F4	CNP3::callbackPresetAutoRelease	function
+# evidence: message "CNP3::callbackNP3()"
+0x000D095D	CNP3::callbackNP3	function
+# evidence: message "CNP3::callbackAudioMan()"
+0x000D0C07	CNP3::callbackAudioMan	function
+# evidence: message "CNP3::captureAndReleasePreset()"
+0x000D0D51	CNP3::captureAndReleasePreset	function
+# evidence: message "CNP3::captureSampleForSampleInstance()"
+0x000D0E37	CNP3::captureSampleForSampleInstance	function
+# evidence: message "CNP3::capturePlayState()"
+0x000D0F98	CNP3::capturePlayState	function
+# evidence: message "CNP3::capturePresetForPresetInstance()"
+0x000D10D6	CNP3::capturePresetForPresetInstance	function
+# evidence: descriptive (behaviour; see NP3.cpp)
+0x000D1278	CNP3::setupHeap	function

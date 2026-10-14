@@ -1,0 +1,4 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x000C09B5	esi	Level_UpdateSoundAudible(obj): reads ESI (mov ax, word ptr [esi]) without setting it; its caller 0x000C594C walks the sound objects in ESI and pushes nothing
+0x000C0A94	eax,ecx	Level_SoundCurve(mode, obj, v, out): reads EAX (the mode, mov edx, eax) and ECX (movzx ecx, word ptr [ecx+2]) without setting them; its caller 0x000C5469 loads both before pushing v and out

@@ -1,0 +1,11 @@
+# Corrections to the callee signatures (see config/callee_types.tsv): bool arguments
+# the original passes on as whole words.
+address	ret	args	evidence
+0x000BE7E2		ptr,bool,float	SX3CritterFlock::SetTargetPoint(pos, on, radius): tests byte ptr [ebp+0xC]; 0x000BEB72 forwards its own argument word
+0x000BE88E		ptr,float,bool	SX3CritterFlock::SetTargetActor(actor, radius, on): tests byte ptr [ebp+0x10]
+0x000BE94B		ptr,int,float,bool	SX3CritterFlock::SetTargetBRP(actor, brp, radius, on): tests byte ptr [ebp+0x14]; 0x000BEBC2 and 0x000BEA30 forward their own argument words
+0x000BEA30		ptr,int,float,bool	SX3CritterFlock::SetTargetBRPGroup(actor, group, radius, on): passes the word on to SetTargetBRP
+0x000BBDB7		int,bool	SX3CritterFlockManager::GetFlock(id, warn): cmp byte ptr [esp+8]
+0x000C04C6	double	ptr,bool	SX3HeightMap::GetHeight(p, interpolate): cmp byte ptr [ebp+0xC]; returns the height unrounded in ST0
+0x000C047D	double		SX3HeightMap::GetSample: fild * constant, returned in ST0
+0x000BB4A0	double		SU_Truncate: x - (x - (int)x) on the x87 stack, returned in ST0

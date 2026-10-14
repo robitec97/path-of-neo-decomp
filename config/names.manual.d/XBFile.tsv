@@ -1,0 +1,47 @@
+address	name	kind
+# evidence: clears the console line count, cursor to the home position (descriptive)
+0x00156E91	XBDebug_Home	function
+# evidence: walks a string, draws each char through the empty 0x00023ECD, wraps at width/height (descriptive)
+0x00156EB1	XBDebug_PrintLine	function
+# evidence: vsprintf into a 0x100-byte local when debugsettings +0x32C on and +0x334 off and < 32 lines (descriptive)
+0x00156F2E	XBDebug_Printf	function
+# evidence: prints the 32 queued 0x40-byte lines (0x00311624) and clears the count (descriptive)
+0x00156F6F	XBDebug_Flush	function
+# evidence: "D:\" prefix unless name[1] == ':', '/' -> '\' (descriptive)
+0x00156F9D	XBFile_FullPath	function
+# evidence: XBFile_FullPath into the static buffer 0x00311E60 (descriptive; DiskManFront uses the 0x00312260 twin)
+0x00156FFD	XBFile_FullPathStatic	function
+# evidence: jmp 0x00156FFD
+0x0015700E	XBFile_FullPathStatic2	function
+# evidence: XBFile_FullPath into 0x00312260; NP3_ConvertPath in DiskManFront.cpp
+0x00157013	XBFile_FullPathNP3	function
+# evidence: CreateFileA(GENERIC_READ, OPEN_EXISTING, sequential) retried unless the third argument is set; static record 0x00311E2C (descriptive)
+0x00157024	XBFile_OpenDisc	function
+# evidence: message "File does not exist in wad: %s"; wad first, else the disc record (descriptive)
+0x001570A5	XBFile_Open	function
+# evidence: messages "Read size different from specified..." (descriptive)
+0x0015715A	XBFile_Read	function
+# evidence: message "SeekFile: Illegal seek"
+0x0015723C	XBFile_Seek	function
+# evidence: Wad_CloseFile for 0x7FEExxxx handles, else CloseHandle (descriptive)
+0x00157266	XBFile_Close	function
+# evidence: wad directory lookup, else an open that may fail (descriptive; File_Exists in other files)
+0x00157291	XBFile_Exists	function
+# evidence: messages "GetFileSize Error: file not found in wad: %s", "The file does not exist: %s"
+0x001572E0	XBFile_GetSize	function
+# evidence: thread routine passed to CreateThread by 0x00157536 ("MATRIX_ASYNC_LOAD"); reads queued requests in 0x40000-byte chunks (descriptive)
+0x00157372	XBFile_AsyncThread	function
+# evidence: CreateEventA "MATRIX_ASYNC_LOAD", CreateThread(0x00157372), clears the 0x80 request records (descriptive)
+0x00157536	XBFile_StartAsyncLoad	function
+# evidence: the memory report with "%2.3f  percent of memory is in use." (descriptive)
+0x001575B6	XBFile_PrintMemoryStatus	function
+# evidence: messages "Incbin from wadfile: %s", "Incbin() from wadfile failed: %s"
+0x001576CD	XBFile_Incbin	function
+# evidence: the disc file record returned by XBFile_Open / XBFile_OpenDisc
+0x00311E2C	g_xbDiscFile	data
+# evidence: 0x80 x 0x20-byte requests initialised by XBFile_StartAsyncLoad, read by the thread
+0x003103A8	g_xbAsyncRequests	data
+# evidence: queue head read and unlinked by XBFile_AsyncThread
+0x00311E44	g_xbAsyncHead	data
+# evidence: the thread's loop runs while this byte is clear
+0x00311E58	g_xbAsyncStop	data

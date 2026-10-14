@@ -1,0 +1,45 @@
+address	name	kind
+# evidence: handed to the vector constructor iterator for the display's 0x1C00 12-byte entries (+0x15ED0) by sgDisplay's constructor; sgRenderList::Add (0x00168829) fills them (descriptive name)
+0x0015F1B4	sgRenderEntry_Construct	function
+# evidence: handed to the vector constructor iterator for the display's 25 8-byte render list slots (+4) by sgDisplay's constructor (descriptive name)
+0x0015F1C2	sgRenderListSlot_Construct	function
+# evidence: returns 0x003272AC, which sgDisplay slot 1 sets to this and slot 3 clears (descriptive name)
+0x0015F1CC	sgDisplay::GetCurrent	function
+# evidence: stores the sgDisplay vftable (RTTI 0x002AD3A4); allocates the camera with "Z:\M3\Code\SG\SG_Display.cpp" line 0x23; called by mgDisplayGame's constructor
+0x0015F1D2	sgDisplay::sgDisplay	function
+# evidence: sgDisplay slot 3: clears the current display 0x003272AC (descriptive name)
+0x0015F298	sgDisplay::EndUpdate	function
+# evidence: sgDisplay slot 2: calls the scene node's 0x0016FCAC with the display and +0x2AED4 (descriptive name)
+0x0015F2A0	sgDisplay::DrawScene	function
+# evidence: object slot 2 returns a material whose slot 2 (sgMaterial::AddToRenderLists) gets (key, object, 0) (descriptive name)
+0x0015F2B4	sgDisplay::DrawObject	function
+# evidence: copies a 12-byte record into +0x15ED0[count] (at most 0x1C00) and returns its index; called by sgRenderList::Add (descriptive name)
+0x0015F2D4	sgDisplay::AddEntry	function
+# evidence: copies a Mat4 into +0xCC[count] (at most 0x578) and returns its index; the instance draw and the frame render pass transposed matrices (descriptive name)
+0x0015F30D	sgDisplay::AddMatrix	function
+# evidence: calls slot 8 of each non-NULL list of the 25 slots at +4 (descriptive name)
+0x0015F349	sgDisplay::ResetRenderLists	function
+# evidence: returns &+0x15ED0[(s16)index]; called by sgRenderList code (descriptive name)
+0x0015F365	sgDisplay::GetEntry	function
+# evidence: sets slot[type] = {list, list != 0}; MG_Display.cpp's mgDisplayGame constructor sets its lists through it (descriptive name, as in MG_Display.h)
+0x0015F378	sgDisplay::SetRenderList	function
+# evidence: returns slot[type].list (descriptive name, as in MG_Display.h)
+0x0015F39B	sgDisplay::GetRenderList	function
+# evidence: returns 0x003272B0, the list DrawRenderList is drawing (descriptive name)
+0x0015F3A6	sgDisplay::GetCurrentRenderList	function
+# evidence: returns 0x003272B4, the list type DrawRenderList is drawing; the materials switch over it (descriptive name)
+0x0015F3AC	sgDisplay::GetCurrentRenderListType	function
+# evidence: if slot[type] is enabled and set, records it in 0x003272B4/0x003272B0 and calls its slot 3 with the display; clears both and 0x00367D74 (descriptive name, as in MG_Display.h)
+0x0015F3B2	sgDisplay::DrawRenderList	function
+# evidence: stores the sgDisplay vftable, deletes the camera (+0x2AF54), stores suNonCopyable's vftable; called by sgDisplay's deleting destructor and mgDisplayGame's destructor
+0x0015F3F0	sgDisplay::~sgDisplay	function
+# evidence: sgDisplay slot 1: clears both counts, makes the display current, resets the lists (name as in MG_Display.h)
+0x0015F42B	sgDisplay::Update	function
+# evidence: +0x2AED4 = viewport camera matrix * projection (0x0015F134 into +0x2AF14); adds its transpose with AddMatrix (descriptive name)
+0x0015F444	sgDisplay::SetupView	function
+# evidence: current display 0x003272AC (descriptive name)
+0x003272AC	sgDisplay::s_current	data
+# evidence: the list being drawn 0x003272B0 (descriptive name)
+0x003272B0	sgDisplay::s_currentList	data
+# evidence: the type of the list being drawn 0x003272B4 (descriptive name)
+0x003272B4	sgDisplay::s_currentType	data

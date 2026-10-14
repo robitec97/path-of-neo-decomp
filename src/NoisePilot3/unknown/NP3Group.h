@@ -19,7 +19,13 @@
 class CNP3IndexEntry {
 public:
     CNP3IndexEntry();                              // 0x000D1290
+    ~CNP3IndexEntry();                             // empty, out of line (folded: 0x00023ECD)
     BOOL set(const u32* record);                   // 0x000D1296
+
+    // `delete[]` of an entry array (compiler-generated, emitted in CIMS's range).
+    void* vectorDeletingDestructor(u32 flags);     // 0x000C7E45
+
+    NP3_CLASS_OPERATORS
 
     u32 m_value;   // 0x00
 };
@@ -45,6 +51,16 @@ public:
     CNP3PresetHeader();                                         // 0x000D12A4
     CNP3PresetHeader& operator=(const CNP3PresetHeader& other); // 0x000D12C6
     BOOL set(const u8* record);                                 // 0x000D12FB
+
+    // The constructor's body (inlined into CNP3PresetData::clear()).
+    void reset() {
+        m_id = 0xFFFF;
+        m_06 = 0xFFFF;
+        m_02 = 0;
+        m_numLayers = 0;
+        m_05 = 0;
+        m_08 = 0.0f;
+    }
 
     u16 m_id;          // 0x00 -1 = none
     u16 m_02;          // 0x02
@@ -117,6 +133,7 @@ PON_SIZE(CNP3SequenceData, 0x10);
 class CNP3GroupData {
 public:
     CNP3GroupData();                                            // 0x000D14B5
+    ~CNP3GroupData();                                           // empty, out of line (folded: 0x00023ECD)
     CNP3GroupData& operator=(const CNP3GroupData& other);       // 0x000D14DD
     BOOL set(const u8* record);                                 // 0x000D151A
 

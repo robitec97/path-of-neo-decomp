@@ -8,4 +8,4 @@ address	ret	args	evidence
 0x00011030	double		Vec3 distance: returns the CRT sqrt's ST0 result; Ghidra says void
 0x00049AD3		ptr,ptr,bool	Actor_CanEquip: reads only byte ptr [esp+0x18] of its third argument
 0x000B4F02		ptr,ptr,bool	reads only byte ptr [esp+0x18] of its third argument; Actor_EquipFromInventory pushes a byte local with stale upper bytes
-0x000B59FB		ptr,ptr,bool,int,int	never reads its third argument; Actor_EquipFromInventory pushes a byte local with stale upper bytes
+0x000B59FB		ptr,ptr,bool,u8,int	never reads its third argument; Actor_EquipFromInventory pushes a byte local with stale upper bytes; tests only byte ptr [ebp+0x14] of the 4th (see SX2Actor.tsv)

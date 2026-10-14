@@ -28,3 +28,9 @@ _VirtualAlloc@16	0x0017E3B8	XAPI VirtualAlloc: NtAllocateVirtualMemory; ret 0x10
 _VirtualFree@12	0x0017E3E6	XAPI VirtualFree: NtFreeVirtualMemory; ret 0xC
 _XGetGameRegion@0	0x0017E471	XAPI XGetGameRegion (reads the EEPROM setting through 0x0018288C); SetXboxGameRegion maps 1/2/4 to its messages
 _XGetLanguage@0	0x0017E499	XAPI XGetLanguage (reads the EEPROM setting through 0x0018288C)
+_D3D_AllocContiguousMemory@8	0x0021C030	D3D8 D3D_AllocContiguousMemory(size, alignment) (XbSymbolDatabase name)
+_D3D_FreeContiguousMemory@4	0x0021C070	D3D8 D3D_FreeContiguousMemory(pointer): frees through 0x0017EA94 (XBResource.cpp's Destroy)
+_D3DResource_Register@8	0x0021BF90	D3D8 D3DResource_Register(resource, base) (XbSymbolDatabase name)
+_D3DDevice_GetTile@8	0x0021C320	D3D8 D3DDevice_GetTile(index, tile) (XbSymbolDatabase name); ret 8
+_D3DDevice_SetTile@8	0x0021CC50	D3D8 D3DDevice_SetTile(index, tile) (XbSymbolDatabase name): calls 0x00221C30 then jumps to 0x0021CB70 (stub_stack_bytes.d/MG_Display.tsv: 8)
+_D3DDevice_BlockUntilIdle@0	0x0021C280	D3D8: jmp 0x00221C30 (no arguments, ret 0); called before D3DDevice_GetTile/SetTile (name a hypothesis)

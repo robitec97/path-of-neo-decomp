@@ -1,0 +1,11 @@
+address	name	kind
+# evidence: clears +4..+0x10; dynamic initializer of the bundle 0x00310308 (XBMain.cpp's Initialize loads "D:\Resources.xpr" into it)
+0x00156D4B	XBPackedResource::XBPackedResource	function
+# evidence: __FILE__ XBResource.cpp, "XBSysMemData", magic "XPR0", D3DResource_Register (XDK sample CXBPackedResource::Create pattern)
+0x00156D5C	XBPackedResource::Create	function
+# evidence: frees the system block and the contiguous video block, clears count and tags
+0x00156E5C	XBPackedResource::Destroy	function
+# evidence: jmp Destroy; atexit thunk 0x0021B671 for 0x00310308
+0x00156E8C	XBPackedResource::~XBPackedResource	function
+# evidence: "D:\Resources.xpr" bundle loaded by Initialize, used by the two fonts
+0x00310308	g_xbResources	data

@@ -246,3 +246,23 @@ address	name	kind
 0x0007736C	SkAI_StopAllSounds	function
 # evidence: limits 1000, grabs -1, CreateFightAI, placement identity, cloth buffers new[] (0xDC8/0xDCA lines), SkAI_ResetUnchained(0)
 0x000773CD	SkAI_Reinit	function
+# evidence: x87 result, switch on (arg1 & 0xFF) - 3 through the byte table 0x0007AB93 / jump table 0x0007A9DF (108 commands); bits 8-11 select a chain member (+0x680); recursive call with 0xE0
+0x00077B79	SkAI_ScriptCommand	function
+# evidence: SkAI_ScriptCommand 0x46 stores (rand() & 0xFFF) * 1/4095 here, 0x45 returns it
+0x002FBDE0	g_skScriptRandom_002FBDE0	data
+# evidence: SkAI_ScriptCommand 0x39 sets it from the parameters; 0x29/0x3D add it (turned by the heading) and clear it
+0x002FBDE4	g_skScriptPlaceOffset_002FBDE4	data
+# evidence: SkAI_ScriptCommand 0xC6 sets it; the jump commands (0x60/0x6A/0x6B/0xB7/0xBA/0xBB) add it in the AI's frame and clear it
+0x002FBDF0	g_skScriptJumpOffset_002FBDF0	data
+# evidence: SkAI_ScriptCommand's prologue sets bits 1 and 2 (function-static guards of 0x002FBDE4 / 0x002FBDF0)
+0x002FBDFC	g_skScriptStatics_002FBDFC	data
+# evidence: hkVector4 arrays at +0x38C/+0x754, +0x6EC from arg +0x4C, new[] 64*count ("Skeleton.cpp" line 0x1EAD) to +0x7FC, strncpy name 11 to +0x840, slots 0xFFFF, SkAI_InitSkeleton, SkAI_Reinit, returns this
+0x0007AC8F	SkAI_Construct	function
+# evidence: 0x000BB050(actor), deletes +0x7FC/+0x600/+0x604, clears the camera blender's +0x9C when it is this AI, FightActorAI::DeleteFightAI, SkAI_ResetUnchained(0)
+0x0007ADF3	SkAI_Destruct	function
+# evidence: stores (sub << 16 | id) in the first 0xFFFF slot of +0x3EC; when none is free SkAI_StopSound(0) and the last slot
+0x0007AE65	SkAI_AddSound	function
+# evidence: finds the slot of +0x3EC with the u16 pair (id, sub) and calls SkAI_StopSound on it
+0x0007AEC5	SkAI_StopSoundById	function
+# evidence: event 9 calls SkAI_StopSoundById(arg4, arg3, arg2); event 2 does nothing
+0x0007AEF6	Sk_SoundEvent	function

@@ -1,0 +1,48 @@
+# Names of src/NoisePilot3/unknown/NP3MiscMan.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D223C	CNP3SoundMode::CNP3SoundMode	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D228A	CSingleton<CNP3MiscMan>::CSingleton	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000D22A7	CSingleton<CNP3MiscMan>::scalarDeletingDestructor	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D22C3	CNP3MiscMan::CNP3MiscMan	function
+# evidence: descriptive (behaviour; see NP3MiscMan.cpp)
+0x000D22E3	CNP3SoundMode::stopPart	function
+# evidence: message "CNP3SoundMode::update()"
+0x000D2326	CNP3SoundMode::update	function
+# evidence: message "CNP3SoundMode::onStarted()"
+0x000D23AE	CNP3SoundMode::onStarted	function
+# evidence: descriptive (behaviour; see NP3MiscMan.cpp)
+0x000D2420	CNP3SoundMode::callback	function
+# evidence: descriptive (behaviour; see NP3MiscMan.cpp)
+0x000D2449	CNP3MiscMan::updateSoundModes	function
+# evidence: message "CNP3SoundMode::playPart()"
+0x000D2471	CNP3SoundMode::playPart	function
+# evidence: message "CNP3MiscMan::update()"
+0x000D25E7	CNP3MiscMan::update	function
+# evidence: message "CNP3SoundMode::activate()"
+0x000D2608	CNP3SoundMode::activate	function
+# evidence: message "CNP3SoundMode::deactivate()"
+0x000D264C	CNP3SoundMode::deactivate	function
+# evidence: message "CNP3MiscMan::activateSoundMode()"
+0x000D26FF	CNP3MiscMan::activateSoundMode	function
+# evidence: message "CNP3MiscMan::deactivateSoundMode()"
+0x000D2746	CNP3MiscMan::deactivateSoundMode	function
+# evidence: descriptive (behaviour; see NP3MiscMan.cpp)
+0x000D2791	CNP3SoundMode::shutdown	function
+# evidence: descriptive (behaviour; see NP3MiscMan.cpp)
+0x000D27DA	CNP3MiscMan::shutdown	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D282A	CNP3SoundMode::~CNP3SoundMode	function
+# evidence: message "CNP3SoundMode::setup()"
+0x000D2871	CNP3SoundMode::setup	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D28D1	CNP3MiscMan::~CNP3MiscMan	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000D290F	NP3New<CNP3SoundMode>	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000D29AE	CNP3SoundMode::vectorDeletingDestructor	function
+# evidence: message "CNP3MiscMan::setup()"
+0x000D29F9	CNP3MiscMan::setup	function

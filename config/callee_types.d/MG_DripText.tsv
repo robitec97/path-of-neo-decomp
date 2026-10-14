@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x0015C812	double		mgDripText::CellHeight: fld1; fdiv [0x002E1248]; returns the unrounded x87 quotient (callers fstp it to a float)
+0x0015C823	double		mgDripText::CellWidth: fld1; fdiv [0x002E1244]; returns the unrounded x87 quotient
+0x0015C834	double		mgDripText::RandomFloat: returns a float in ST0 (fld of the SSE result); Ghidra says undefined

@@ -4,7 +4,9 @@
 //
 // Bounds: SX3WeatherSystem.cpp ends with 0x000AB960; this file's .rdata starts
 // with its FLT_EPSILON / FLT_MAX / pi triple (0x00289044) and its .bss after the
-// weather systems (0x003069B8).
+// weather systems (0x003069B8). Its last string is used by 0x000B4160; the
+// weapon helpers up to 0x000B64FA are kept here (no file-local data marks the
+// end before SX2AnimPlayerCallback.cpp's 0x000B65AB).
 #include "Matrix/Shared/ActorSystem/SX2Actor.h"
 
 #include <pon/crt.h>
@@ -174,8 +176,7 @@ void Weapon_SetupStats_00049EA1(SX2Actor* weapon, s32* outProjectile, s32* outCl
 PON_REF(0x00049EA1, &Weapon_SetupStats_00049EA1);
 u8 Weapon_IsThrowable_0004994A(s32 type);
 PON_REF(0x0004994A, &Weapon_IsThrowable_0004994A);
-void Actor_EquipBest(SX2Actor* actor, s32 a2);      // 0x000B58D2 (this file)
-PON_REF(0x000B58D2, &Actor_EquipBest);
+void Actor_Holster(SX2Actor* actor, u8 leftOnly);   // 0x000B58D2 (below)
 PON_REF(0x000FCF5A, &SX2ActorController::SetPositionFromActor);
 void ClampMin3_00056D97(s32* v);
 PON_REF(0x00056D97, &ClampMin3_00056D97);
@@ -715,7 +716,7 @@ PON_FUNC(0x000AC248) void Actor_PurgeInventory(SX2Actor* actor) {
     SX2ActorAI* ai = actor->m_ai;
     SX2ActorInventory* inventory = actor->m_inventory;
     ai->m_event(0x23, ai, 0);
-    Actor_EquipBest(actor, 0);
+    Actor_Holster(actor, 0);
     for (s32 slot = 0; slot < 4; slot++) {
         SX2Actor* item = inventory->GetItem(NULL, slot, 1);
         if (item != NULL && item->m_header->m_category != 0x1E)
@@ -3530,12 +3531,18 @@ struct SX2ActorFightCom {
 class SX2ActorPlayer {
 public:
     void CreateInventory();                    // 0x00048295
+    void AddToInventory(SX2Actor* item);       // 0x000482CF
+    void SetFlagACFor(s32 key);                // 0x000485C8
     u8 m_000[0x1C];
     s32 m_actorId;             // 0x1C
     u8 m_020[0xD8 - 0x20];
     SX2ActorInventory* m_inventory;    // 0xD8
+    u8 m_0DC[0x120 - 0xDC];
+    s32 m_120;                 // 0x120: 5 while a weapon is traded in (0x000B5B63)
 };
 PON_REF(0x00048295, &SX2ActorPlayer::CreateInventory);
+PON_REF(0x000482CF, &SX2ActorPlayer::AddToInventory);
+PON_REF(0x000485C8, &SX2ActorPlayer::SetFlagACFor);
 extern SX2ActorPlayer* g_actorPlayer_002CF220;
 PON_REF(0x002CF220, &g_actorPlayer_002CF220);
 extern s32 g_actorCutscene_002EB6AC;
@@ -4020,7 +4027,7 @@ PON_REF(0x000AE1F8, &SX2ActorMarker::operator=);
 // PON_FIXTURE mk2: poke=0x002EEC54:0x40100000 poke=0x4010014C:{0|0x4A000000} poke=0x4A00014C:{5|1} poke=0x4A000080:0
 // PON_FIXTURE mk2: stub=0x00046D5B:{0x4F800000} execute=0x000AE1F8,0x001101ED
 // PON_FIXTURE mk2: poke=0x4C000000:float poke=0x4C00000C:float poke=0x4C000040:float poke=0x4C000094:float poke=0x4C0000A0:float
-// PON_TEST: args={0x40000000|0x40000000|0},{5|6|-1},{6|5|7|-1} ret=ptr use=mk use=mk2 seeds=256
+// PON_TEST: args=0x40000000,{5|6|-1|0},{6|5|7|-1} ret=ptr use=mk use=mk2 seeds=256
 PON_FUNC(0x000B1E81) SX2Actor* Level_SpawnMarkerAt(SX2ActorMarkerSet* set, s32 id, s32 atId) {
     if (id == -1 || atId == -1)
         return NULL;
@@ -4337,7 +4344,7 @@ static __forceinline void Actor_DropDeadTarget(SX2ActorAI** slot) {
 // PON_FIXTURE upd: poke=0x40600080:0 poke=0x40500094:{0|-1} poke=0x40600094:{5|-1} poke=0x40500144:{0x4B000000|0}
 // PON_FIXTURE upd: poke=0x40600144:0x4B000000 poke=0x40500178:{0|0x4C400000} poke=0x40600178:0 poke=0x4050016C:0x4D100000
 // PON_FIXTURE upd: poke=0x4060016C:0x4D200000 stub=0x0002E04A:f{0|0.5|2} poke=0x4D100050:float poke=0x4D100048:float
-// PON_FIXTURE upd: poke=0x4D200050:float poke=0x4D200048:{0x3F800000|0x40000000|0} poke=0x40100100:{0|0x10}
+// PON_FIXTURE upd: poke=0x4D200050:float poke=0x4D200048:{0x3F800000|0x40000000|0} poke=0x40100000:{0|0|0x10}
 // PON_FIXTURE upd: poke=0x40000498:{0|1} poke=0x40000484:{0|1} poke=0x4000047C:{1|0} poke=0x40000170:{0|0x4A600000}
 // PON_FIXTURE upd: poke=0x400004C4:{0|0x4A700000} poke=0x4A700070:int poke=0x400003C4:float poke=0x4E000028:int
 // PON_TEST: args=0x40000000,{0|1|1},{0|1} ret=void use=upd seeds=1024
@@ -4535,7 +4542,7 @@ static __forceinline u8 Actor_CameraMode346(s32 mode) {
 // PON_FIXTURE vis: poke=0x40000178:{0x4C000000|0} poke=0x002EEC5C:0x4A000000 poke=0x4A000288:0x4A100000
 // PON_FIXTURE vis: poke=0x0030ABAC:{0|0|1} poke=0x4A1002D4:{4|3|6|1} poke=0x4A1002D8:{1|4|3|6|0}
 // PON_FIXTURE vis: poke=0x4A1002EC:{0x3F000000|0x3F333333|0x3E4CCCCD} poke=0x400001A0:0x4E000000 poke=0x4E000000:{0|4|1|5}
-// PON_FIXTURE vis: execute=0x000ABA1B poke=0x40100164:{0|0|0x4A200000} poke=0x4000012C:float poke=0x40100100:{0|0x10}
+// PON_FIXTURE vis: execute=0x000ABA1B poke=0x40100164:{0|0|0x4A200000} poke=0x4000012C:float poke=0x40100000:{0|0|0x10}
 // PON_FIXTURE vis: stub=0x00045180:{0|1|1} stub=0x0004C4B8:{0|1} poke=0x4000017C:int
 // PON_TEST: args=0x40100000,0x40000000 ret=u8 use=vis seeds=512 deref=0x0004C4B8:1:16
 PON_FUNC(0x000B2AD7) u8 Actor_CheckVisible(SX2ActorGamePointers* gp, SX2Actor* a) {
@@ -4915,14 +4922,14 @@ static __forceinline f32 Actor_Wrap180(f32 a) {
 // PON_FIXTURE hit: poke=0x40000144:0x4B000000 poke=0x4B000054:float poke=0x4B00002C:{1|4|7} stub=0x00049764:{0|1}
 // PON_FIXTURE hit: poke=0x002EEC54:0x40100000 poke=0x4010014C:{0x40300000|0x40300000|0} poke=0x40300080:{0|0x40400000} poke=0x40400080:0
 // PON_FIXTURE hit: poke=0x40000438:0x4C000000 poke=0x4C000060:{0|0|0|4} poke=0x002CF220:0x4A000000
-// PON_FIXTURE hit: stub=0x00047DE6:{0|0|1} stub=0x00047DF9:{0|1|0} stub=0x00047E11:{0|0|0|1} stub=0x00048399:{0|1}
+// PON_FIXTURE hit: stub=0x00047DE6:{0|0|0|1} stub=0x00047DF9:{0|0|0|1} stub=0x00047E11:{0|0|0|1} stub=0x00048399:{0|1}
 // PON_FIXTURE hit: poke=0x400003F8:{0x40200000|0|0x40200000} poke=0x4020041C:{0|0x40500000} poke=0x40200420:{0|0x40600000}
 // PON_FIXTURE hit: poke=0x40500088:{0|4} poke=0x40600088:{4|0} poke=0x405003E8:{0|0x4A100000} poke=0x406003E8:{0|0x4A100000}
 // PON_FIXTURE hit: poke=0x4A100060:{0|0xBF800000|0x3F800000} poke=0x4020016C:{0|0x4D200000} poke=0x4D20005C:0x4E200000
 // PON_FIXTURE hit: poke=0x40200088:{0|0x20000} poke=0x40000060:float poke=0x40000064:float poke=0x40000068:float
-// PON_FIXTURE hit: poke=0x002EF594:0x4A300000 poke=0x4A300184:{0|1} poke=0x4A3002A8:{0|1|0}
-// PON_FIXTURE hit: poke=0x40300144:0x4B100000 poke=0x40400144:0x4B100000 poke=0x4B100000:{1|0x11|0|1} poke=0x40100100:{0|0x10}
-// PON_FIXTURE hit: poke=0x40300088:{0|0x20000|0x40|0x10} poke=0x40400088:{0x20000|0} poke=0x4030016C:{0x4D000000|0x4D000000|0}
+// PON_FIXTURE hit: poke=0x002EF594:0x4A300000 poke=0x4A300184:{0|1} poke=0x4A3002A8:{0|0|1}
+// PON_FIXTURE hit: poke=0x40300144:0x4B100000 poke=0x40400144:0x4B100000 poke=0x4B100000:{1|0x11|0|1} poke=0x40100000:{0|0|0x10}
+// PON_FIXTURE hit: poke=0x40300088:{0|0|0x20000|0x40} poke=0x40400088:{0x20000|0} poke=0x4030016C:{0x4D000000|0x4D000000|0}
 // PON_FIXTURE hit: poke=0x4040016C:0x4D100000 poke=0x4D00005C:{0x4E000000|0x4E000000|0} poke=0x4D10005C:0x4E100000
 // PON_FIXTURE hit: stub=0x0009C298:{0|0|1} poke=0x40300178:{0|0x4C300000} poke=0x40400178:{0x4C400000|0}
 // PON_FIXTURE hit: poke=0x4C3005D4:{0|0x1000000} poke=0x4C4005D4:{0x1000000|0} poke=0x40000148:{0xB9|0}
@@ -4932,13 +4939,13 @@ static __forceinline f32 Actor_Wrap180(f32 a) {
 // PON_FIXTURE hit: poke=0x40400120:float poke=0x40400124:float poke=0x40400128:float poke=0x4040012C:{0x447A0000|0x44FA0000}
 // PON_FIXTURE hit: poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float
 // PON_FIXTURE hit: stub=0x000AEC07:{0xFF|3|0} out=0x000AEC07:3:float out=0x000AEC07:3@4:float out=0x000AEC07:3@8:float
-// PON_FIXTURE hit: poke=0x4030041C:{0|0x40700000} poke=0x40700148:{0x4A|1} poke=0x40300040:float poke=0x40300048:float
-// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135}
+// PON_FIXTURE hit: poke=0x4030041C:0x40700000 poke=0x40700148:0x4A poke=0x40300040:float poke=0x40300048:float
+// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135|180|-190}
 // PON_FIXTURE hit: stub=0x00047263:{0x4A400000} poke=0x4A4000BC:{0|0|1} poke=0x002EEC5C:0x4A500000
 // PON_FIXTURE hit: poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}
 // PON_FIXTURE hit: poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}
-// PON_FIXTURE hit: poke=0x4A6000C0:float
-// PON_TEST: args=0x40000000,int,{0|1|0} ret=u8 use=hit seeds=1536 deref=0x00047263:1:12 deref=0x00047263:0:12
+// PON_FIXTURE hit: poke=0x4A6000C0:float poke=0x40200144:0x4B200000 poke=0x4B200028:{0x11|1} poke=0x40200178:{0|0x4C500000} poke=0x4C5005D4:{0|0x400000}
+// PON_TEST: args=0x40000000,int,{0|1|0} ret=u8 use=hit seeds=3072 deref=0x00047263:1:12 deref=0x00047263:0:12
 // PON_TEST: deref=0x000AEC07:1:12 deref=0x000AEC07:2:12
 PON_FUNC(0x000B3285) u8 Bullet_HitActors(SX2Actor* b, u32 hitArg, s32 noInvulnerable) {
     f32 bulletRadius = b->m_header->m_54;
@@ -5442,10 +5449,10 @@ static __forceinline void Actor_ForgetPtr(void* slot, void* who) {
 // "free": the actor 0x40000000 (header 0x4B000000), another actor 0x40200000 (AI 0x4C200000, aiheader 0x4D200000).
 // PON_FIXTURE free: poke=0x40000178:{0|0x4C000000} poke=0x40000144:0x4B000000 poke=0x4B000028:{0xA|0xF|1|0x12}
 // PON_FIXTURE free: poke=0x400004A8:{0|0x4A000000} poke=0x4B000000:{0|1} poke=0x002EEC54:0x40100000 poke=0x401001BC:0x4A100000
-// PON_FIXTURE free: poke=0x40000470:{0|0x4A200000} poke=0x4A200000:0x7C200000 poke=0x400003F4:{0|0x40300000} poke=0x400003EC:0
+// PON_FIXTURE free: poke=0x40000470:{0|0x4A200000} poke=0x4A200000:0x4A210000 poke=0x4A210000:0x7C2D0000 poke=0x400003F4:{0|0x40300000} poke=0x400003EC:0
 // PON_FIXTURE free: poke=0x40000084:{0|0x40400000} poke=0x40400080:0x40000000 poke=0x4010014C:{0x40200000|0x40000000|0}
 // PON_FIXTURE free: poke=0x40100150:{0|0x40200000} poke=0x40200080:{0|0x40000000} poke=0x40000080:{0|0x40500000}
-// PON_FIXTURE free: poke=0x40000088:{0|8} poke=0x40500084:0x40000000 poke=0x402003F8:{0x40000000|0} poke=0x402003FC:{0x40000000|0}
+// PON_FIXTURE free: poke=0x40000088:{0|8} poke=0x40500084:0x40000000 poke=0x40500080:0 poke=0x40500144:0x4B100000 poke=0x4050016C:0 poke=0x402003F8:{0x40000000|0} poke=0x402003FC:{0x40000000|0}
 // PON_FIXTURE free: poke=0x40200178:{0x4C200000|0} poke=0x4C200864:{0x4E200000|0} poke=0x4E20039C:{0x4C000000|0x4C300000}
 // PON_FIXTURE free: poke=0x4C30041C:0x40000000 poke=0x4020016C:{0x4D200000|0} poke=0x40200144:0x4B100000 poke=0x4B100000:{1|0}
 // PON_FIXTURE free: poke=0x4D20005C:{0x4E300000|0} poke=0x4E3006D0:{0x40000000|0} poke=0x4D200088:{0x40000000|0}
@@ -5458,6 +5465,8 @@ static __forceinline void Actor_ForgetPtr(void* slot, void* who) {
 // PON_FIXTURE free: poke=0x002CFB24:{0|1|-1} execute=0x001F9AB0
 // PON_FIXTURE free: poke=0x4C200664:{0x4C000000|0} poke=0x4C200688:{0x4C000000|0} poke=0x4C200410:{0x4C000000|0}
 // PON_FIXTURE free: poke=0x4C200660:{0x4C000000|0} poke=0x4C200674:{0x4C000000|0}
+// PON_FIXTURE free: poke=0x4C200668:{0x4C000000|0} poke=0x4C20066C:{0|0x4C000000} poke=0x4C200650:{0x4C000000|0} poke=0x4C200670:{0|0x4C000000} poke=0x4C20068C:{0x4C000000|0}
+// PON_FIXTURE free: poke=0x4D2001B8:{0x40000000|0} poke=0x4D2001BC:{0|0x40000000} poke=0x4D2001D4:{0x40000000|0} poke=0x4D2001DC:{0|0x40000000} poke=0x4D2001F0:{0x40000000|0} poke=0x4D200310:{0|0x40000000}
 // PON_FIXTURE free: poke=0x002CF220:{0|0x4A700000} poke=0x4A7000D4:{0|0x4A800000} poke=0x4A800008:{0x40000000|0}
 // PON_FIXTURE free: poke=0x40100144:{0x40000000|0x40200000} poke=0x40000440:{0|0x4A900000} poke=0x40100148:{0x40000000|0}
 // PON_FIXTURE free: poke=0x002EEC5C:0x4AA00000 poke=0x4AA00278:{0x40000000|0} poke=0x4AA004BC:0x4AB00000
@@ -5724,6 +5733,7 @@ PON_REF(0x000AED23, &Actor_FlushSector);
 // PON_FIXTURE pass: poke=0x403004A8:{0|0x4A500000} poke=0x403003BE:{0|1|2} poke=0x404003BE:0 poke=0x40300094:{0|-1}
 // PON_FIXTURE pass: poke=0x40300178:{0|0x4C300000} poke=0x40400178:0 poke=0x40400094:0
 // PON_FIXTURE pass: poke=0x403003F4:{0|0x40700000} poke=0x404003F4:{0|0x40700000}
+// PON_FIXTURE pass: out=0x000B24D9:0@0x80:{0x40400000|0x40400000|0x40500000|0} poke=0x40500144:0x4B000000 poke=0x40500080:0 poke=0x405003F4:{0|0x40700000} poke=0x40500438:0x4A600000
 // PON_TEST: args={0|1|0},{0|1},{0|1} ret=void use=pass seeds=512
 PON_FUNC(0x000B4989) void Actors_UpdateAll(u8 playerOnly, s32 readPad, s32 physics) {
     SX2ActorGamePointers* gp = g_actorGamePointers_002EEC54;
@@ -6149,4 +6159,645 @@ PON_FUNC(0x000B50C9) u8 Actor_WantsItem(SX2Actor* a, SX2Actor* item) {
     if (have < cap)
         return 1;
     return 0;
+}
+
+PON_REF(0x000B5059, &Actor_HeldLeft);
+PON_REF(0x000B5077, &Actor_HeldRight);
+
+// Sets the AI's weapon flags (+0x5D8 bits 0x20000-0x800000, 0x4000 riot
+// shield) from the held items' categories, and the actor's flag 0x800 while
+// one of 0xE0000 is set.
+// "wf": the actor 0x40000000 (AI 0x4C000000), right item 0x40100000, left item 0x40200000.
+// PON_FIXTURE wf: poke=0x40000178:0x4C000000 poke=0x4C0005D8:int poke=0x40000088:int execute=0x000B5059,0x000B5077
+// PON_FIXTURE wf: poke=0x40000420:{0x40100000|0x40100000|0} poke=0x4000041C:{0x40200000|0|0x40200000}
+// PON_FIXTURE wf: poke=0x40100088:0 poke=0x40200088:{0|0|4} poke=0x40100144:0x4B000000 poke=0x40200144:0x4B100000
+// PON_FIXTURE wf: poke=0x4B000028:{0xD|0x11|0x17|0x18|0x19|1} poke=0x4B100028:{1|0xD|0x11|0x17|5}
+// PON_FIXTURE wf: poke=0x4020043C:0x4C200000 poke=0x4C200128:0x4C300000 poke=0x4C3000D4:{0|1} poke=0x40200148:{0x4A|1}
+// PON_TEST: args=0x40000000 ret=void use=wf seeds=512
+PON_FUNC(0x000B5780) void Actor_UpdateWeaponFlags(SX2Actor* a) {
+    a->m_ai->m_flags5D8 &= 0xFF01BFFF;
+    SX2Actor* right = Actor_HeldRight(a);
+    SX2Actor* left;
+    if (right != NULL) {
+        switch (right->m_header->m_category) {
+        case 0xD:
+            a->m_ai->m_flags5D8 |= 0x40000;
+            break;
+        case 0x11:
+            left = Actor_HeldLeft(a);
+            if (left != NULL && left->m_weaponFX->m_weaponStats->m_D4 != 0)
+                a->m_ai->m_flags5D8 |= 0x40000;
+            else
+                a->m_ai->m_flags5D8 |= 0x20000;
+            break;
+        case 0x17:
+            a->m_ai->m_flags5D8 |= 0x200000;
+            break;
+        case 0x18:
+            a->m_ai->m_flags5D8 |= 0x800000;
+            break;
+        case 0x19:
+            a->m_ai->m_flags5D8 |= 0x100000;
+            break;
+        }
+        left = Actor_HeldLeft(a);
+        if (left != NULL) {
+            switch (left->m_header->m_category) {
+            case 1:
+                goto shield;
+            case 0xD:
+                a->m_ai->m_flags5D8 |= 0x80000;
+                break;
+            case 0x11:
+                if (left->m_weaponFX->m_weaponStats->m_D4 != 0)
+                    a->m_ai->m_flags5D8 |= 0x80000;
+                break;
+            case 0x17:
+                a->m_ai->m_flags5D8 |= 0x400000;
+                break;
+            }
+        }
+    } else {
+        left = Actor_HeldLeft(a);
+        if (left != NULL) {
+        shield:
+            if (left->m_148 == 0x4A) {
+                a->m_ai->m_flags5D8 |= 0x4000;
+                left->m_flags |= 0x80000000;
+            }
+        }
+    }
+    if (a->m_ai->m_flags5D8 & 0xE0000)
+        a->m_flags |= 0x800;
+    else
+        a->m_flags &= ~0xC00;
+}
+
+PON_REF(0x000B500B, &Actor_DropLock);
+PON_REF(0x000B5780, &Actor_UpdateWeaponFlags);
+
+static __forceinline void Actor_HolsterLeft(SX2Actor* a) {
+    if (a->m_heldLeft->m_lockStore != NULL)
+        a->m_heldLeft->m_lockStore->m_60 = 0.0f;
+    if (a->m_heldLeft->m_header->m_category != 1) {
+        Actor_DropLock(a->m_heldLeft);
+        if (a->m_428 == a->m_heldLeft)
+            a->m_428 = NULL;
+        a->m_heldLeft = NULL;
+    }
+}
+
+// Puts the held items away (with `leftOnly` just the left-hand one; riot
+// shields, category 1, stay), then refreshes the weapon flags and the player's
+// weapon selector.
+// PON_FIXTURE hol: poke=0x40000178:0x4C000000 poke=0x4C0005F8:{0|0|2} poke=0x40000088:int
+// PON_FIXTURE hol: poke=0x4000041C:{0x40100000|0} poke=0x40000420:{0x40200000|0} poke=0x40100144:0x4B000000 poke=0x4B000028:{1|5}
+// PON_FIXTURE hol: poke=0x401003E8:{0|0x4A000000} poke=0x402003E8:{0|0x4A100000} poke=0x40000428:{0x40100000|0}
+// PON_FIXTURE hol: poke=0x4000042C:{0x40200000|0} poke=0x002EEC54:0x40300000 poke=0x40300144:{0x40000000|0}
+// PON_TEST: args=0x40000000,{0|1} ret=void use=hol seeds=256
+PON_FUNC(0x000B58D2) void Actor_Holster(SX2Actor* a, u8 leftOnly) {
+    if (a->m_ai->m_flags5F8 & 2)
+        return;
+    a->m_flags &= ~0x400;
+    if (leftOnly) {
+        if (a->m_heldLeft != NULL)
+            Actor_HolsterLeft(a);
+    } else {
+        if (a->m_heldLeft != NULL)
+            Actor_HolsterLeft(a);
+        if (a->m_heldRight != NULL) {
+            if (a->m_heldRight->m_lockStore != NULL)
+                a->m_heldRight->m_lockStore->m_60 = 0.0f;
+            Actor_DropLock(a->m_heldRight);
+            if (a->m_42C == a->m_heldRight) {
+                a->m_428 = NULL;
+                a->m_42C = NULL;
+            }
+            a->m_heldRight = NULL;
+        }
+    }
+    Actor_UpdateWeaponFlags(a);
+    if (a == g_actorGamePointers_002EEC54->m_player)
+        Louie_RefreshWeaponSelector_Actor_0013D21D();
+}
+
+PON_REF(0x000B4F79, &Actor_ResetHoldPose);
+PON_REF(0x000B4D33, &Actor_SetHoldRecord);
+PON_REF(0x000AF083, &SX2Actor::IsPlayer);
+
+// Puts `item` into a hand: riot shields (category 1) and, beside a right-hand
+// item that allows it (categories 0xD / 0x17, dual stats, or a throwable for
+// AI actors), the left hand (item flag 0x800000); else the right hand. Then
+// resets both hands' poses (`instant`, or +0x434 with a right-hand weapon) or
+// drops their locks, picks the hold record and refreshes the flags.
+// PON_FIXTURE eq: poke=0x40000178:0x4C000000 poke=0x4C0005F8:{0|0|2} poke=0x40000088:int poke=0x40100088:int
+// PON_FIXTURE eq: poke=0x40100144:0x4B000000 poke=0x4B000028:{1|5|0x11} poke=0x4B00002C:int stub=0x0004994A:{0|1}
+// PON_FIXTURE eq: poke=0x40000420:{0x40200000|0|0x40200000} poke=0x40200144:{0x4B100000|0x4B100000|0} poke=0x4B100028:{0xD|0x17|5|0x13}
+// PON_FIXTURE eq: poke=0x4020043C:0x4C200000 poke=0x4C200128:0x4C300000 poke=0x4C3000D4:{0|1} stub=0x000AF083:{0|1}
+// PON_FIXTURE eq: poke=0x4000041C:{0|0x40300000} poke=0x40300144:0x4B200000 poke=0x4B200028:{1|5} poke=0x40000434:{0|1}
+// PON_FIXTURE eq: poke=0x4010016C:0x4D000000 poke=0x002EEC54:0x40400000 poke=0x40400144:{0x40000000|0}
+// PON_TEST: args=0x40000000,0x40100000,int,{0|1|0},{-1|2} ret=void use=eq seeds=512
+PON_FUNC(0x000B59FB) void Actor_Equip(SX2Actor* a, SX2Actor* item, s32 unused, u8 instant, s32 kind) {
+    if (a->m_ai->m_flags5F8 & 2)
+        return;
+    a->m_flags &= ~0x400;
+    if (item->m_header->m_category == 1) {
+        a->m_heldLeft = item;
+    } else {
+        u8 left = 0;
+        SX2Actor* right = a->m_heldRight;
+        if (right != NULL && right->m_header != NULL) {
+            s32 c = right->m_header->m_category;
+            if (c == 0xD || c == 0x17 || right->m_weaponFX->m_weaponStats->m_D4 != 0)
+                left = 1;
+            if (!a->IsPlayer() && Weapon_IsThrowable_0004994A(item->m_header->m_type))
+                left = 1;
+        }
+        if (left) {
+            a->m_heldLeft = item;
+            item->m_flags |= 0x800000;
+        } else {
+            a->m_heldRight = item;
+            item->m_flags &= ~0x800000;
+        }
+    }
+    SX2Actor* right = a->m_heldRight;
+    if (right != NULL && right->m_header->m_category != 0x13 && right->m_header->m_category != 0x1E && a->m_434)
+        instant = 1;
+    if (instant) {
+        if (right != NULL)
+            Actor_ResetHoldPose(right);
+        if (a->m_heldLeft != NULL)
+            Actor_ResetHoldPose(a->m_heldLeft);
+    } else {
+        if (right != NULL)
+            Actor_DropLock(right);
+        SX2Actor* l = a->m_heldLeft;
+        if (l != NULL && l->m_header->m_category != 1)
+            Actor_DropLock(l);
+    }
+    Actor_SetHoldRecord(a, item, kind);
+    item->m_aiHeader->m_48 = 1.0f;
+    Actor_UpdateWeaponFlags(a);
+    if (a == g_actorGamePointers_002EEC54->m_player)
+        Louie_RefreshWeaponSelector_Actor_0013D21D();
+}
+
+u8 Actor_CanEquip_00049AD3(SX2Actor* owner, SX2Actor* item, u8 equip);
+PON_REF(0x00049AD3, &Actor_CanEquip_00049AD3);
+PON_REF(0x000B58D2, &Actor_Holster);
+PON_REF(0x000B4F02, &Actor_SetSecondItem);
+PON_REF(0x000B59FB, &Actor_Equip);
+void Overlays_OnWeaponChanged_000F7EE8(SX2Actor** right, SX2Actor** left, SX2ActorInventory* inventory,
+                                       SX2Actor* owner, SX2Actor* selected);
+PON_REF(0x000F7EE8, &Overlays_OnWeaponChanged_000F7EE8);
+extern "C" int rand(void);   // CRT 0x001F9A11 (config/symbols.d/Perlin.tsv)
+PON_REF(0x0006C038, &SX2ActorAI::ActiveAnimFlags);
+PON_REF(0x0003B0E9, &SX2ActorInventory::Find);
+PON_REF(0x0003B167, &SX2ActorInventory::CanPairWith);
+PON_REF(0x0003B1C0, &SX2ActorInventory::SetAtNextEmptySlot);
+PON_REF(0x000B0F2A, &SX2Actor::AddHealth);
+PON_REF(0x000B40BA, &Actor_PlayHitSound);
+PON_REF(0x000B5252, &Actor_IsPlayerAnd);
+
+// Picks `item` up. Category 3 pick-ups set a player flag, health (0x1C) and
+// focus (0x1D) pick-ups are used at once. A weapon of a type the owner already
+// holds twice (or once, when it does not pair) gives its ammo (the player gets
+// half) and health to the held one(s), which `equip` wields again; otherwise
+// it goes into a free or pairing inventory slot, the spare slot (`useSpare`),
+// or - for the player with a full inventory - replaces the weapon the selector
+// overlay hands back. A better weapon (its weaponFX +0x126 above 0, -10 for
+// AI actors) is then taken into a hand. Returns NULL when the item was used up
+// or merged, else the item.
+// "pu": the owner 0x40000000 (AI 0x4E000000, inventory 0x4A000000), the item 0x40100000 (header 0x4B000000,
+// weapon FX 0x4C000000, stats 0x4C100000, aiheader 0x4D000000), held weapons 0x40200000 / 0x40300000
+// (header 0x4B100000, weapon FX 0x4C200000 / 0x4C300000, stats 0x4C400000, aiheader 0x4D200000).
+// PON_FIXTURE pu: poke=0x40000440:{0x4A000000|0x4A000000|0} poke=0x4A000028:{0|2} poke=0x40000178:0x4E000000
+// PON_FIXTURE pu: poke=0x4E0005F8:{0|0|0|2} poke=0x4E0005D8:{0|0x4000} poke=0x40000098:float
+// PON_FIXTURE pu: poke=0x401003F4:{0|0|0x40500000} poke=0x40100088:int poke=0x40100094:{0|-1|5} poke=0x40100148:int
+// PON_FIXTURE pu: poke=0x40100144:{0x4B000000|0x4B000000|0x4B000000|0} poke=0x4B000034:int poke=0x4B00002C:{7|7|8}
+// PON_FIXTURE pu: poke=0x4B000028:{5|5|0x11|0x13|0x14|1|0x1E|3|0x1C|0x1D}
+// PON_FIXTURE pu: poke=0x4010043C:{0x4C000000|0x4C000000|0x4C000000|0} poke=0x4C00009C:{3|0|30|-5}
+// PON_FIXTURE pu: poke=0x4C00009E:{40|0|7|100} poke=0x4C000126:{1|0|-5|-20} poke=0x4C000128:{0x4C100000|0x4C100000|0}
+// PON_FIXTURE pu: poke=0x4C100030:{10|20} poke=0x4C10002C:{50|5|100} poke=0x401003C0:{0x42200000|0|0xC1200000}
+// PON_FIXTURE pu: poke=0x4010016C:0x4D000000 poke=0x002EEC54:0x40600000 poke=0x40600144:{0x40000000|0}
+// PON_FIXTURE pu: poke=0x400003EC:{0|0x40200000|0x40200000} poke=0x40200080:{0|0x40300000} poke=0x40300080:0
+// PON_FIXTURE pu: poke=0x40200144:0x4B100000 poke=0x40300144:0x4B100000 poke=0x4B10002C:{7|7|8}
+// PON_FIXTURE pu: poke=0x4020043C:0x4C200000 poke=0x4030043C:0x4C300000 poke=0x4C20009C:{1|9} poke=0x4C20009E:{2|45}
+// PON_FIXTURE pu: poke=0x4C30009C:{4|10} poke=0x4C30009E:{8|0} poke=0x4C200128:0x4C400000 poke=0x4C300128:0x4C400000
+// PON_FIXTURE pu: poke=0x4C400030:{10|12} poke=0x4C40002C:{50|48}
+// PON_FIXTURE pu: poke=0x402003C0:{0x42C80000|0x41200000} poke=0x402003C4:{0x42C80000|0x41A00000}
+// PON_FIXTURE pu: poke=0x4020016C:0x4D200000 poke=0x4030016C:0x4D200000 poke=0x002CF220:0x4A100000
+// PON_FIXTURE pu: poke=0x40000420:{0|0x40200000|0x40100000|0x40300000} poke=0x4000041C:{0|0x40300000}
+// PON_FIXTURE pu: poke=0x4000042C:{0|0x40200000|0x40300000}
+// PON_FIXTURE pu: stub=0x0003B13B:{0|1} stub=0x000AF083:{1|0|1} stub=0x0003B089:{0|0x40700000|0x40700000}
+// PON_FIXTURE pu: stub=0x0003B167:{0|0|1} stub=0x0003B1C0:{0|-1|1} stub=0x0003B0E9:{0|1} out=0x0003B0E9:1:{0|2}
+// PON_FIXTURE pu: out=0x000F7EE8:0:{0|0x40800000} out=0x000F7EE8:1:{0|0x40900000} poke=0x40700144:0x4B200000
+// PON_FIXTURE pu: poke=0x4B200028:{5|0x13|0x1E} poke=0x40800088:int poke=0x40900088:int
+// PON_FIXTURE pu: stub=0x000B5252:{0|1} stub=0x0006C038:{0|4|0x20} stub=0x000B4E1C:{0|1}
+// Actor_Equip reads only the low byte of `instant` (byte ptr [ebp+0x14]); the original pushes the
+// dword whose top byte is its `take` flag. (callee_types.d/WeaponStats.tsv's row for 0x000B59FB,
+// which wins over this file's, types that argument int.)
+// PON_TEST: args=0x40000000,0x40100000,{0|1|0},{0|0|1},{-1|2} ret=ptr use=pu seeds=1024 argmask=0x000B59FB:3:0xFF
+PON_FUNC(0x000B5B63) SX2Actor* Actor_PickUp(SX2Actor* owner, SX2Actor* item, u8 equip, u8 useSpare, s32 kind) {
+    SX2ActorInventory* inv = owner->m_inventory;
+    s32 firstWeapon = inv != NULL && inv->m_count == 0;
+    if (owner->m_ai->m_flags5F8 & 2)
+        return NULL;
+    if (item->m_owner != NULL) {
+        Actor_SetOwner(item, NULL, NULL);
+        item->m_flags &= 0xBFFFFFFB;
+    }
+    u8 traded = 0;
+    if (item->m_header != NULL && item->m_header->m_category == 0x1E && !owner->IsPlayer())
+        return NULL;
+    SX2ActorWeaponFX* fx = item->m_weaponFX;
+    if (item->m_94 == -1 && fx != NULL && (fx->m_ammo != 0 || fx->m_9E != 0)) {
+        item->m_94 = 0;
+        item->m_98 = 0.0f;
+    }
+    item->m_flags |= 0x20000000;
+    s32 category = item->m_header->m_category;
+    if (category == 3) {
+        if (!owner->IsPlayer() || item->m_94 == -1)
+            return NULL;
+        Actor_PlayHitSound(item);
+        item->m_94 = -1;
+        item->m_98 = -1.0f;
+        g_actorPlayer_002CF220->SetFlagACFor(item->m_148);
+        return NULL;
+    }
+    if (category == 0x1C || category == 0x1D) {
+        if (item->m_94 == -1)
+            return NULL;
+        if (category == 0x1C) {
+            owner->AddHealth((f32)(s32)item->m_header->m_34);
+        } else {
+            Actor_ResetFocusEmptyTime();
+            owner->AddFocus((f32)(s32)item->m_header->m_34);
+        }
+        item->m_94 = -1;
+        item->m_98 = -1.0f;
+        if (owner->IsPlayer())
+            Actor_PlayHitSound(item);
+        return NULL;
+    }
+
+    owner->m_lastPickupTime = owner->m_98;
+    // The weapons of the same type already held (a second one takes over the
+    // reserve of the first).
+    SX2Actor* first = NULL;
+    SX2Actor* second = NULL;
+    for (SX2Actor* c = owner->m_childHead; c != NULL; c = c->m_next) {
+        if (c->m_header->m_type == item->m_header->m_type) {
+            if (first != NULL) {
+                second = c;
+                first->m_weaponFX->m_9E += c->m_weaponFX->m_9E;
+                c->m_weaponFX->m_9E = 0;
+                break;
+            }
+            first = c;
+        }
+    }
+    s32 shares = 1;
+    if (owner == g_actorGamePointers_002EEC54->m_player) {
+        rand();
+        shares = 2;
+        if (item->m_weaponFX != NULL && !(item->m_flags & 0x4000000) && item->m_header != NULL &&
+            item->m_header->m_category != 0x1E) {
+            item->m_flags |= 0x4000000;
+            // (Both tests always clear the clip: the original's.)
+            if (item->m_header->m_category != 0x13)
+                item->m_weaponFX->m_ammo = 0;
+            if (item->m_header->m_category != 0x14)
+                item->m_weaponFX->m_ammo = 0;
+        }
+    }
+
+    if (second != NULL || (first != NULL && !Inventory_IsPairable_Actor_0003B13B(item))) {
+        // Merge: the ammo goes into the held weapon(s), reserve first.
+        SX2ActorWeaponFX* f = item->m_weaponFX;
+        if (f != NULL && f->m_weaponStats != NULL) {
+            first->m_weaponFX->m_9E += (s16)((f->m_9E + f->m_ammo) / shares);
+            SX2ActorWeaponFX* ff = first->m_weaponFX;
+            s32 over = ff->m_9E - ff->m_weaponStats->m_2C;
+            if (over > 0) {
+                ff->m_9E = (s16)ff->m_weaponStats->m_2C;
+                first->m_weaponFX->m_ammo += (s16)over;
+                ff = first->m_weaponFX;
+                over = ff->m_ammo - ff->m_weaponStats->m_30;
+                if (over > 0) {
+                    ff->m_ammo = (s16)ff->m_weaponStats->m_30;
+                    if (second != NULL) {
+                        second->m_weaponFX->m_ammo += (s16)over;
+                        SX2ActorWeaponFX* sf = second->m_weaponFX;
+                        if (sf->m_ammo > sf->m_weaponStats->m_30)
+                            sf->m_ammo = (s16)sf->m_weaponStats->m_30;
+                    }
+                }
+            }
+        }
+        item->m_weaponFX->m_9E = 0;
+        item->m_weaponFX->m_ammo = 0;
+        if (first != NULL && item->m_health > 0.0f) {
+            f32 health = first->m_health + item->m_health;
+            first->m_health = health;
+            if (health > first->m_healthCap)
+                first->m_health = first->m_healthCap;
+        }
+        if (owner->IsPlayer())
+            Actor_PlayHitSound(item);
+        item->m_94 = -1;
+        if (!equip)
+            return NULL;
+        Actor_Holster(owner, 0);
+        Actor_SetSecondItem(owner, first, 1);
+        if (second != NULL)
+            Actor_SetSecondItem(owner, second, 0);
+        Actor_Equip(owner, first, 1, 1, kind);
+        if (second != NULL)
+            Actor_Equip(owner, second, 0, 1, kind);
+        first->m_aiHeader->m_50 = 0.1f;
+        first->m_aiHeader->m_48 = 0.0f;
+        first->m_aiHeader->m_4C = 0.0f;
+        first->m_world = item->m_world;
+        first->m_aiHeader->m_44 = (u32)-1;
+        return NULL;
+    }
+
+    // Keep it: the reserve goes into the clip, what exceeds the clip into the
+    // held weapon's reserve (or back into its own, a throwable's clip taking
+    // what exceeds that).
+    SX2ActorWeaponFX* f = item->m_weaponFX;
+    if (f != NULL && f->m_weaponStats != NULL) {
+        s32 reserve = f->m_9E;
+        s32 clip = f->m_ammo;
+        f->m_9E = 0;
+        item->m_weaponFX->m_ammo = (s16)(clip + reserve);
+        f = item->m_weaponFX;
+        s32 over = f->m_ammo - f->m_weaponStats->m_30;
+        if (over > 0) {
+            f->m_ammo = (s16)f->m_weaponStats->m_30;
+            if (first != NULL) {
+                first->m_weaponFX->m_9E += (s16)over;
+                SX2ActorWeaponFX* ff = first->m_weaponFX;
+                over = ff->m_9E - ff->m_weaponStats->m_2C;
+                if (over > 0) {
+                    ff->m_9E = (s16)ff->m_weaponStats->m_2C;
+                    first->m_weaponFX->m_ammo += (s16)over;
+                    ff = first->m_weaponFX;
+                    if (ff->m_ammo > ff->m_weaponStats->m_30)
+                        ff->m_ammo = (s16)ff->m_weaponStats->m_30;
+                }
+            } else {
+                item->m_weaponFX->m_9E = (s16)over;
+                f = item->m_weaponFX;
+                if (f->m_9E > f->m_weaponStats->m_2C) {
+                    if (item->m_header->m_category == 0x13)
+                        f->m_ammo = f->m_9E;
+                    if (item->m_header->m_category == 0x14)
+                        item->m_weaponFX->m_ammo = item->m_weaponFX->m_9E;
+                    item->m_weaponFX->m_9E = (s16)item->m_weaponFX->m_weaponStats->m_2C;
+                }
+            }
+        }
+    }
+
+    if (item->m_header->m_category == 0x1E) {
+        g_actorPlayer_002CF220->AddToInventory(item);
+    } else {
+        s32 slot;
+        for (slot = 0; slot < 3; slot++) {
+            SX2Actor* held = inv->GetItem(owner, slot, 1);
+            BOOL pairs = inv->CanPairWith(slot, item);
+            if (held == NULL || pairs)
+                break;
+        }
+        if (slot < 3) {
+            if (owner->IsPlayer())
+                Actor_PlayHitSound(item);
+            if (inv->SetAtNextEmptySlot(owner, item, 0) != -1 && item->m_header->m_category != 1)
+                Actor_DropLock(item);
+        } else if (useSpare) {
+            if (inv->SetAtNextEmptySlot(owner, item, 1) == -1)
+                return item;
+        } else {
+            // Full: the player trades in the weapon the selector hands back.
+            SX2Actor* outRight = NULL;
+            SX2Actor* outLeft = NULL;
+            if (owner != g_actorGamePointers_002EEC54->m_player)
+                return item;
+            g_actorPlayer_002CF220->m_120 = 5;
+            Overlays_OnWeaponChanged_000F7EE8(&outRight, &outLeft, inv, owner, item);
+            if (outRight == NULL)
+                return item;
+            inv->RemoveItem(owner, outRight, 0, 0, 0);
+            if (inv->SetAtNextEmptySlot(owner, item, 0) != -1 && item->m_header->m_category != 1)
+                Actor_DropLock(item);
+            s32 foundSlot;
+            s32 foundHand;
+            if (inv->Find(item, &foundSlot, &foundHand)) {
+                Actor_Holster(owner, 0);
+                SX2Actor* right = inv->GetItem(owner, foundSlot, 1);
+                Actor_SetSecondItem(owner, right, 1);
+                Actor_SetSecondItem(owner, inv->GetItem(owner, foundSlot, 0), 0);
+                if (!(owner->m_ai->m_flags5D8 & 0xFE4000) && right->m_header->m_category != 0x13 &&
+                    right->m_header->m_category != 0x1E)
+                    inv->m_30 = 1;
+            }
+            outRight->m_flags |= 0x40000000;
+            if (outLeft != NULL)
+                outLeft->m_flags |= 0x40000000;
+            traded = 1;
+        }
+    }
+
+    // Take it into a hand when it is better than nothing (or than the held
+    // one of its type), or when asked to.
+    s32 threshold = owner == g_actorGamePointers_002EEC54->m_player ? 0 : -10;
+    u8 asRight = 1;
+    SX2Actor* right = owner->m_heldRight;
+    if (right != NULL && right != item && right->m_header->m_type == item->m_header->m_type)
+        asRight = 0;
+    u8 take = 0;
+    if (item->m_header->m_category == 1) {
+        asRight = 0;
+        take = 1;
+        equip = 1;
+    }
+    if (equip && (inv->GetItem(owner, 3, 1) == NULL || useSpare))
+        take = 1;
+    u8 better = item->m_weaponFX->m_126 > threshold && (first == NULL || first == owner->m_heldRight);
+    if (better && owner->m_42C != NULL && !asRight)
+        take = 1;
+    if (((better && owner->m_42C == NULL) || take) && !traded) {
+        u8 instant = equip ? 1 : 0;
+        if (owner->m_ai->m_flags5D8 & 0xFE4000)
+            instant = 1;
+        if (Actor_IsPlayerAnd(owner, firstWeapon))
+            instant = 1;
+        if (first != NULL && first != owner->m_42C)
+            Actor_SetSecondItem(owner, first, 1);
+        Actor_SetSecondItem(owner, item, asRight);
+        if (first != NULL && first == owner->m_heldRight)
+            equip = 1;
+        if ((equip || !(owner->m_ai->ActiveAnimFlags() & 0x1C)) && (instant || !asRight)) {
+            if (asRight && owner->m_heldRight != NULL)
+                Actor_Holster(owner, 0);
+            else if (owner->m_heldLeft != NULL)
+                Actor_Holster(owner, 1);
+            Actor_Equip(owner, item, asRight, instant, kind);
+            item->m_aiHeader->m_50 = 0.1f;
+            item->m_aiHeader->m_48 = 0.0f;
+            item->m_aiHeader->m_4C = 0.0f;
+            item->m_aiHeader->m_44 = (u32)-1;
+        }
+    }
+    if (first != NULL && first != owner->m_heldRight && first == owner->m_42C && Actor_CanTakeSecond(owner, item))
+        owner->m_428 = item;
+    return item;
+}
+PON_REF(0x000B5B63, &Actor_PickUp);
+
+// Gives `item` to `owner` (with `equip`: the owner's AI gets event 0x23, puts
+// its weapons away, takes the item and wields it when the left hand is free).
+// Returns whether the owner holds it now.
+// PON_TEST: args=0x40000000,0x40100000,{0|1} ret=u8 stub=0x00049AD3:{0|1|1|2} poke=0x40000178:0x4C000000 seeds=512
+// PON_TEST: poke=0x4C0005F0:0x7C500000 stub=0x7C500000:f{0} poke=0x401003F4:{0x40000000|0} poke=0x4000041C:{0|5}
+PON_FUNC(0x000B64FA) u8 Actor_GiveItem(SX2Actor* owner, SX2Actor* item, u8 equip) {
+    if (!Actor_CanEquip_00049AD3(owner, item, equip))
+        return 0;
+    if (!equip) {
+        Actor_PickUp(owner, item, 0, 0, -1);
+        return item->m_owner == owner;
+    }
+    owner->m_ai->m_event(0x23, owner->m_ai, 0);
+    Actor_Holster(owner, 0);
+    Actor_PickUp(owner, item, 0, 0, -1);
+    if (item->m_owner != owner)
+        return 0;
+    if (owner->m_heldLeft == NULL && Actor_CanEquip_00049AD3(owner, item, equip) == 1) {
+        Actor_SetSecondItem(owner, item, 1);
+        Actor_Equip(owner, item, 1, 1, -1);
+    }
+    return item->m_owner == owner;
+}
+
+x87 Vec3_DistanceSq_Actor_001132E8(const Vec3* a, const Vec3* b);
+PON_REF(0x001132E8, &Vec3_DistanceSq_Actor_001132E8);
+PON_REF(0x000B50C9, &Actor_WantsItem);
+
+// The nearest item the actor wants within `range` of its position (moved by
+// `offset` along the world matrix columns): weapons with ammo (any kind with
+// `anyWeapon`, else categories 0xD / 0x17 or dual-wieldable ones) and, for the
+// player, health / focus / category 3 pick-ups; items above are measured from
+// at most 125 below them. *outDist gets the best squared distance; NULL when
+// the level blocks the line from the actor's centre.
+static __forceinline void Actor_PickupCandidate(SX2Actor* a, SX2Actor* o, const Vec3* p, x87 range2, f32* best,
+                                                SX2Actor** found) {
+    Vec3 q = o->m_pos;
+    if (q.y > p->y) {
+        if (q.y > p->y + 125.0f)
+            q.y = q.y - 125.0f;
+        else
+            q.y = p->y;
+    }
+    x87 dist = Vec3_DistanceSq_Actor_001132E8(p, &q);
+    f32 d = (f32)dist;
+    if (range2 > dist && *best > d && Actor_WantsItem(a, o)) {
+        *best = d;
+        *found = o;
+    }
+}
+
+// "pickup": the actor 0x40000000 (aiheader 0x4D000000), items 0x40200000 / 0x40300000 (headers 0x4B000000 / 0x4B100000).
+// PON_FIXTURE pickup: stub=0x000AF083:{1|0|1} poke=0x4000016C:0x4D000000 poke=0x4D000314:{0xA|0} poke=0x002EEC54:0x40100000
+// PON_FIXTURE pickup: poke=0x4010014C:{0x40200000|0} poke=0x40200080:{0x40300000|0} poke=0x40300080:0 poke=0x40100144:{0x40000000|0}
+// PON_FIXTURE pickup: poke=0x400000CC:float poke=0x400000D0:{0|0|0x3F800000} poke=0x400000D4:float poke=0x40000048:float poke=0x40000058:{0|0x3F800000}
+// PON_FIXTURE pickup: poke=0x40000068:float poke=0x40500000:float poke=0x40500004:float poke=0x40500008:float
+// PON_FIXTURE pickup: poke=0x40200498:{0|0|1} poke=0x40300498:0 poke=0x40200144:0x4B000000 poke=0x40300144:0x4B100000
+// PON_FIXTURE pickup: poke=0x4B000028:{0x11|0xD|0x17|0x1C|0x1D|3|0xF|0x1E} poke=0x4B100028:{0x19|0x1C|3|0x13|5}
+// PON_FIXTURE pickup: poke=0x40200094:{0|-1} poke=0x40300094:{0|-1} poke=0x400001A0:0x4E000000 poke=0x402001A0:{0x4E000000|0x4E100000}
+// PON_FIXTURE pickup: poke=0x403001A0:0x4E000000 poke=0x40200088:{0|0x80000000} poke=0x40300088:0
+// PON_FIXTURE pickup: poke=0x4020043C:0x4C200000 poke=0x4030043C:0x4C300000 poke=0x4C200128:0x4C400000 poke=0x4C300128:0x4C400000
+// PON_FIXTURE pickup: poke=0x4C4000D4:{0|1} poke=0x4C20009C:{0|5} poke=0x4C20009E:{0|1} poke=0x4C30009C:{0|5}
+// PON_FIXTURE pickup: poke=0x402000CC:float poke=0x402000D0:{0|0x43480000|0x43C80000|0x42C80000} poke=0x402000D4:float
+// PON_FIXTURE pickup: poke=0x403000CC:float poke=0x403000D0:{0|0x43480000|0x42C80000} poke=0x403000D4:float
+// PON_FIXTURE pickup: execute=0x001132E8 stub=0x000B50C9:{0|1|1} poke=0x40000120:float poke=0x40000124:float poke=0x40000128:float
+// PON_FIXTURE pickup: poke=0x4000012C:float poke=0x40200120:float poke=0x40200124:float poke=0x40200128:float poke=0x4020012C:float
+// PON_FIXTURE pickup: poke=0x40300120:float poke=0x40300124:float poke=0x40300128:float poke=0x4030012C:float
+// PON_FIXTURE pickup: execute=0x00023E46 stub=0x00047263:{0x4A000000} poke=0x4A0000BC:{0|1|0}
+// PON_TEST: args=0x40000000,{0|1},{0|0x40500000},{0x447A0000|0x41200000},{0|0x4F800000},{0|0|1} ret=ptr use=pickup seeds=1024
+// PON_TEST: deref=0x00047263:0:12 deref=0x00047263:1:12
+PON_FUNC(0x000B526E) SX2Actor* Actor_FindPickup(SX2Actor* a, u8 anyWeapon, const Vec3* offset, f32 range, f32* outDist,
+                                               u8 skipAll) {
+    if (!a->IsPlayer() && ((u8*)a->m_aiHeader)[0x314] != 0xA)
+        return NULL;
+    SX2ActorGamePointers* gp = g_actorGamePointers_002EEC54;
+    SX2Actor* o = gp->m_actors;
+    f32 best = 100000000.0f;
+    SX2Actor* found = NULL;
+    Vec3 p = a->m_pos;
+    if (offset != NULL) {
+        p.x = a->m_world.m[2] * offset->x + p.x;
+        p.y = a->m_world.m[6] * offset->y + p.y;
+        p.z = a->m_world.m[10] * offset->z + p.z;
+    }
+    x87 range2 = (x87)(range * range);
+    for (; o != NULL; o = o->m_next) {
+        if (o->m_active)
+            continue;
+        s32 category = o->m_header->m_category;
+        if ((category == 0x1E || category == 0x1C || category == 0x1D || category == 3) && o->m_94 == -1)
+            continue;
+        if (category == 0xF || o->m_zone != a->m_zone)
+            continue;
+        if (a->IsPlayer() && o->m_header->m_category == 0x4A)
+            continue;
+        if ((o->m_flags & 0x80000000) && a != gp->m_player)
+            continue;
+        if (skipAll)
+            continue;
+        if (!anyWeapon && category != 0xD && category != 0x17 && o->m_weaponFX->m_weaponStats->m_D4 == 0)
+            continue;
+        if (category == 0x11 || category == 0xD) {
+            if (o->m_weaponFX->m_ammo == 0 && o->m_weaponFX->m_9E == 0)
+                continue;
+            Actor_PickupCandidate(a, o, &p, range2, &best, &found);
+        } else if (category == 0x19 || category == 0x17 || category == 0x18 || category == 0x13 || category == 0x14) {
+            if (o->m_weaponFX->m_ammo == 0)
+                continue;
+            Actor_PickupCandidate(a, o, &p, range2, &best, &found);
+        }
+        if (category == 0x1C || category == 0x1D) {
+            if (!a->IsPlayer())
+                continue;
+            Actor_PickupCandidate(a, o, &p, range2, &best, &found);
+        }
+        if (category == 3) {
+            if (!a->IsPlayer())
+                continue;
+            Actor_PickupCandidate(a, o, &p, range2, &best, &found);
+        }
+    }
+    if (outDist != NULL)
+        *outDist = best;
+    if (found == NULL)
+        return NULL;
+    Vec3 from = a->m_centre;
+    from.y = a->m_12C * 0.5f + a->m_centre.y;
+    Vec3 to = found->m_centre;
+    to.y = found->m_12C * 0.5f + found->m_centre.y;
+    Vec3 dir;
+    dir.x = from.x - to.x;
+    dir.y = from.y - to.y;
+    dir.z = from.z - to.z;
+    dir.Normalize_00023E46();
+    f32 k = a->m_12C * 0.5f;
+    to.x = dir.x * k + to.x;
+    to.y = dir.y * k + to.y;
+    to.z = dir.z * k + to.z;
+    if (SX3Collide_Sweep_Actor_00047263(&from, &to, 0.0f, 0, 0, 0, NULL, 0xF001, 0x20001000, 0, 0, 0, 0)->m_flags & 1)
+        return NULL;
+    return found;
 }

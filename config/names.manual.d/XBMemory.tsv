@@ -1,0 +1,47 @@
+address	name	kind
+# evidence: Dinkumware _Tree<..>::_Rrotate pattern (node 0x18: links, two words, colour +0x14, isnil +0x15)
+0x00156585	XBMap::_Rrotate	function
+# evidence: _Tree iterator increment (isnil tests, min of right subtree / climb)
+0x001565C9	XBMapIter::_Inc	function
+# evidence: _Tree::_Lrotate pattern
+0x001565FF	XBMap::_Lrotate	function
+# evidence: recursive subtree free (right recursively, left iteratively)
+0x00156641	XBMap::_Erase	function
+# evidence: _Erase(root), head links to itself, size 0
+0x00156673	XBMap::clear	function
+# evidence: new(0x18) via operator new(size), links NULL, colour black
+0x00156699	XBMap::_Buynode	function
+# evidence: head = _Buynode(), isnil, self links, size 0; called by the 0x0031031C constructor
+0x00156841	XBMap::_Init	function
+# evidence: throws out_of_range "invalid map/set<T> iterator", red-black erase
+0x00156866	XBMap::erase	function
+# evidence: clear() for [begin, end), else erase one by one
+0x00156AEB	XBMap::erase_range	function
+# evidence: erase(begin, end), delete head (jumped to by 0x00156B7F)
+0x00156B3E	XBMap::~XBMap	function
+# evidence: dynamic initializer of 0x0031031C (0x00219DA2)
+0x00156B69	XBMemoryMap::XBMemoryMap	function
+# evidence: atexit thunk 0x0021B69E for 0x0031031C
+0x00156B7F	XBMemoryMap::~XBMemoryMap	function
+# evidence: XBBufferAllocator.cpp's XBBlockPool; clears +0
+0x00156B87	XBBlockPool::XBBlockPool	function
+# evidence: clears the counters, VirtualFree(MEM_DECOMMIT); called by ~XBBlockPool
+0x00156B8D	XBBlockPool::Reset	function
+# evidence: free list, else next block with VirtualAlloc(MEM_COMMIT|MEM_NOZERO) (XBBufferAllocator.cpp's name)
+0x00156BAE	XBBlockPool::Alloc_00156BAE	function
+# evidence: called by ~XBStaticMemory; VirtualFree(MEM_DECOMMIT)
+0x00156C1E	XBStaticMemory::Reset	function
+# evidence: config/symbols.d/XBBufferAllocator.tsv; Reset + VirtualFree(MEM_RELEASE)
+0x00156C37	XBBlockPool::~XBBlockPool	function
+# evidence: Reset + VirtualFree(MEM_RELEASE) + vector _Tidy; deleted by the SG code 0x0016D0B3
+0x00156C4F	XBStaticMemory::~XBStaticMemory	function
+# evidence: VirtualAlloc(MEM_RESERVE); constructed after new "XBStaticMemory" ("../Code/General/XBMemory.h") in 0x0016D2D3
+0x00156C6E	XBStaticMemory::XBStaticMemory	function
+# evidence: debugsettings pointer != NULL; slot of the platform interface set by XBRender (0x0017804B) (descriptive)
+0x00156CA4	XB_HasDebugSettings	function
+# evidence: messages "SetXboxGameRegion() - Set to ..."
+0x00156CB0	SetXboxGameRegion	function
+# evidence: XGetLanguage/XGetGameRegion -> 0x002EF59C/0x002EF5A0 (descriptive, by analogy)
+0x00156CF7	SetXboxLanguage	function
+# evidence: global constructed by 0x00156B69, used by the SG code 0x0016D116/0x0016D37F
+0x0031031C	g_xbMemoryMap	data

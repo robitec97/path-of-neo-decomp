@@ -21,9 +21,11 @@ public:
     BOOL setup(f32 value, s32 a2);                   // 0x000D8339
     BOOL update(f32 dt);                             // 0x000D826C
     x87 getValue();                                  // 0x000D82B6 (ST0)
-    BOOL start(f32 target, f32 time, s32 a3);        // 0x000D83B0
+    BOOL start(f32 from, f32 to, f32 time, s32 mode);    // 0x000D83B0 (fade from -> to)
 
-    u8 m_00[0x18];
+    u8 m_00[8];
+    s32 m_mode;      // 0x08 (passed back to start())
+    u8 m_0C[0x18 - 0x0C];
     f32 m_value;     // 0x18
     f32 m_target;    // 0x1C
 };
@@ -59,6 +61,9 @@ public:
     CNP3Slider m_gain;      // 0x1C
 };
 PON_SIZE(CNP3SoundMode, 0x3C);
+
+class CNP3MiscMan;
+template <> CSingleton<CNP3MiscMan>::CSingleton();   // 0x000D228A (destructor: inline, NP3MiscMan.cpp)
 
 class CNP3MiscMan : public CSingleton<CNP3MiscMan> {
 public:

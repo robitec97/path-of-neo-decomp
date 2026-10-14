@@ -1,0 +1,11 @@
+address	name	kind
+# evidence: stores the sgCameraDataSet vftable (RTTI, 0x002AD364) after suDataSet's constructor; called by sgCamera's constructor
+0x0015F0A3	sgCameraDataSet::sgCameraDataSet	function
+# evidence: sets sgCameraDataSet+8 (0.5625 at construction); 0x001593E3 passes the render callbacks' float at 0x002EF270 (descriptive name: the value looks like the screen aspect, hypothesis)
+0x0015F0EF	sgCameraDataSet::SetAspect	function
+# evidence: calls sgSceneNode's constructor, stores the sgCamera vftable (RTTI, 0x002AD374), constructs the data set at +0x14; allocated with SG_Display.cpp line 0x23 (0x44 bytes)
+0x0015F0FD	sgCamera::sgCamera	function
+# evidence: viewport projection (g_viewport+0x94) times an identity matrix with diagonal 1; called by sgDisplay::SetupView and the frame render (descriptive name)
+0x0015F134	sgCamera_GetProjection	function
+# evidence: called only by sgCamera's deleting destructor (slot 0 of 0x002AD374): stores suDataSet's vftable at +0x14 (member) and tail-calls sgSceneNode's destructor
+0x0015F1A8	sgCamera::~sgCamera	function

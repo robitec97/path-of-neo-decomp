@@ -1,0 +1,3 @@
+# Stub stack sizes for SX2Actor.cpp tests (address<TAB>bytes<TAB>evidence)
+address	bytes	evidence
+0x7C2D0000	4	test-only address (Actor_Free test; not 0x7C200000, which many tests use as a cdecl debug-name callback popping nothing): stands for the virtual deleting destructor that 0x000B4160 calls through the vftable of +0x470 with one argument (thiscall, ret 4)

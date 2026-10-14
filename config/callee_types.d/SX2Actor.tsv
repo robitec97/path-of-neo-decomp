@@ -9,3 +9,10 @@ address	ret	args	evidence
 0x000760AD		u8,int	SkAI_UpdateSkeleton(u8 smooth, s32 lod): reads byte ptr [ebp+8] only; 0x000AF5B3 pushes (drawFlags >> 2) & 0xFFFFFF01
 0x000AFC62		ptr,int,int,u8,ptr	Actor_StartEffect: tests byte ptr [ebp+0x14] (follow) only
 0x000B1110		int,int,ptr,u8,u8,int,ptr,u8	Actor_Create: tests byte ptr [ebp+0x14] / [ebp+0x18] and pushes [ebp+0x18] / [ebp+0x24] on as bytes; 0x000B2128 / 0x000B2155 forward their own argument words
+0x000B58D2		ptr,u8	Actor_Holster: tests byte ptr [esp+0x10] (leftOnly)
+0x000B59FB		ptr,ptr,bool,u8,int	Actor_Equip: never reads its third argument; tests byte ptr [ebp+0x14] (instant); 0x000B5B63 pushes the byte in a dword whose top byte is another flag
+0x000B4F02		ptr,ptr,u8	Actor_SetSecondItem: tests byte ptr [esp+0x18]
+0x000B64FA		ptr,ptr,u8	Actor_GiveItem: tests byte ptr [ebp+0x10] and passes it on
+0x000B24D9		ptr,u8,u8	Actor_Update: tests byte ptr [ebp+0xc] / [ebp+0x10]; 0x000B4989 pushes setne cl with stale upper bits
+0x7C500000	double		test-only address (Actor_GiveItem test): stands for the AI event callback (+0x5F0, e.g. 0x000B65AB) whose x87 result 0x000B64FA discards
+0x000B526E		ptr,u8,ptr,float,ptr,u8	Actor_FindPickup: tests byte ptr [ebp+0xc] and [ebp+0x1c]

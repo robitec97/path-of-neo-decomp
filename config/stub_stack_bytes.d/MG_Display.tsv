@@ -1,0 +1,3 @@
+address	bytes	evidence
+0x0021CC50	8	D3DDevice_SetTile: call 0x00221C30 then jmp 0x0021CB70 (SetTile body, stdcall index + tile); callers push two words and do not clean up
+0x00169EE2	0	sgSurface fill (cdecl: callers add esp, 0x18): it ends with a tail jump through the surface vftable, so the harness took a ret 4 from there

@@ -1,0 +1,23 @@
+address	ret	args	evidence
+0x000D67AE		int,u16,int,int,int	CNP3SampleInstance::setup (vftable slot 3): reads word ptr [ebp+0xc] (the sound id); CNP3::addSampleInstance forwards its u16 argument's whole stack word
+0x000D444D		int,u16,int,int,int	CNP3PresetInstance::setup (slot 3): the sound id is a u16 (CNP3Instance::setup 0x000D1CE6 reads word ptr [ebp+0xc])
+0x000D78AD		int,u16,int,int,int	CNP3SequenceInstance::setup (slot 3): the sound id is a u16
+0x000D1CE6		int,u16,int,int,int	CNP3Instance::setup (slot 3): `mov ax, word ptr [ebp+0xc]`
+0x000CA186		u16,int,int,int,int	CNP3::addSampleInstance: the sound id is a u16 (playInternal compares cx with 0xFFFF and pushes ecx)
+0x000CA2F4		u16,int,int,int,int	CNP3::addPresetInstance: the sound id is a u16
+0x000CA4A2		u16,int,int,int,int	CNP3::addSequenceInstance: the sound id is a u16
+0x000CB369		u16,int,int,int,int,int	CNP3::playInternal: `cmp cx, 0xffff` on its first argument (play compares ax with 0x6B2 / 0x2C3 / 0xFFFF / 0x3FFF and pushes eax)
+0x000CB7B3		u16,int,int,int,int,int	CNP3::play: the sound id is a u16
+0x000CA113		u16,int	CNP3::setIsPresetListed: `movzx eax, word ptr [esp+4]`
+0x000CA146		u16,int	CNP3::getIsPresetListed: `movzx esi, word ptr [ebp+8]`
+0x000CA026		u16,int	CNP3::setIsPresetLoaded: `movzx eax, word ptr [esp+4]`
+0x000C9D01		u16,int	CNP3::getIsPresetLoaded: `movzx esi, word ptr [ebp+8]`
+0x000C9E19		u16	CNP3::releasePresetByID: `movzx esi, word ptr [ebp+8]`
+0x000C9F62		u16,int	CNP3::getSequence: `movzx edx, word ptr [esp+4]`
+0x000C9FDE		u16,int	CNP3::getGroup: `movzx edx, word ptr [esp+4]`
+0x000D3FE7		int,u16,int,int,int,int,int,int	CNP3Preset::setup: the preset id (second argument) is a u16 (CNP3::capturePreset pushes its u16 argument's whole stack word)
+0x000D00CE		u16,int,int,int,int,int,int,int	CNP3::capturePreset: `movzx eax, word ptr [ebp+8]`; captureAndReleasePreset forwards its u16 argument's whole stack word
+0x000D82B6	double		CNP3Slider::getValue: returns the slider's value in ST0 (callers store it with fstp into float arguments)
+0x000E3917	double		decibels to a scalar (audio manager's table): returns ST0 unrounded (CNP3MixManProgram::getBusGain 0x000D2ADD returns it as it is)
+0x000D2ABB	double		CNP3MixManProgram::getAttenuationDb: fild / fmul, returns ST0 unrounded
+0x000D2ADD	double		CNP3MixManProgram::getBusGain: returns the scalar table's ST0

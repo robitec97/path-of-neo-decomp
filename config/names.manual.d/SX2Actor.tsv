@@ -133,3 +133,9 @@ address	name	kind
 0x000B50AF	Actor_HeldRightGone	function
 0x000B50C9	Actor_WantsItem	function
 0x000B5252	Actor_IsPlayerAnd	function
+0x000B526E	Actor_FindPickup	function
+0x000B5780	Actor_UpdateWeaponFlags	function
+0x000B58D2	Actor_Holster	function
+0x000B59FB	Actor_Equip	function
+0x000B5B63	Actor_PickUp	function
+0x000B64FA	Actor_GiveItem	function

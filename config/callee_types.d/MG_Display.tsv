@@ -1,0 +1,4 @@
+address	ret	args	evidence
+0x0015E590	double		returns an unrounded x87 value: RenderNormalMapPasses compares ST0 with fld/fcompi
+0x0015E5DD	double		returns an unrounded x87 value (SG_Material.tsv has the same row)
+0x0015E5FF	double		returns an unrounded x87 value (fstp after the call in RenderCodeVision)

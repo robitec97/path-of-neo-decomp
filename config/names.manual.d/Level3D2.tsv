@@ -1,0 +1,45 @@
+address	name	kind
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0617	Level_SetupTrigger	function
+# evidence: RIMTRACE "Loading 3D2-File %s"
+0x000C06D8	Level_Load3D2File	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0792	Level_PickEntry	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C089E	Level_FindObjectSector	function
+# evidence: allocation name "gAnimHeaderCache"
+0x000C08EE	Level_CreateAnimHeaderCache	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0944	Level_UpdateReverb	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C09B5	Level_UpdateSoundAudible	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0A94	Level_SoundCurve	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0B0C	Level_ObjectEvent	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0B2C	Level_FireSoundObject	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0B61	Level_CreateSpaceWarp	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0C20	Level_CreateEmitter	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0D1F	Level_UpdateSpaceWarps	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C0EB9	Level_UpdateEmitters	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C10C1	Level_SpaceWarpAffects	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C117C	Level_CountRenderStats	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C12C0	Level_FadeObjects	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1467	Level_UpdateAttachedTriggers	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1513	Level_GetInfo	function
+# evidence: fade steps / minimum alpha read by Level_FadeObjects (0x000C12C0)
+0x002D4E4C	g_levelFadeInStep	data
+# evidence: fade steps / minimum alpha read by Level_FadeObjects (0x000C12C0)
+0x002D4E4D	g_levelFadeOutStep	data
+# evidence: fade steps / minimum alpha read by Level_FadeObjects (0x000C12C0)
+0x002D4E4E	g_levelFadeMinAlpha	data

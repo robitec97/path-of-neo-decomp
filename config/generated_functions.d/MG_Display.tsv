@@ -1,0 +1,3 @@
+address	symbol	spec	evidence
+0x00158F64	??_GsgRenderList_Character@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of both render-list vftables (0x002AC950, 0x002AC978; identical code folded): calls the destructor 0x00158F5F (a jmp to ~sgRenderList 0x00168D2E), deletes when flag & 1
+0x0015B274	??_GmgDisplayGame@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x003126A4:0	slot 0 of the mgDisplayGame vftable (0x002ACDBC): calls ~mgDisplayGame (0x001592D2), deletes when flag & 1

@@ -9,10 +9,11 @@
 // descriptive (marked). Code: NP3.cpp (0x000C9C01-0x000D128F; see the file
 // comment for the bounds). The file name follows the class (hypothesis).
 #pragma once
-#include "NoisePilot3/Engine/Extras/Common/Source/Heap/Train.h"
+#include "NoisePilot3/unknown/NP3Chains.h"
 #include "NoisePilot3/unknown/NP3Group.h"
 #include "NoisePilot3/unknown/NP3Instance.h"
 #include "NoisePilot3/unknown/Singleton.h"
+#include "NoisePilot3/unknown/DiskManRequest.h"
 
 class CNP3Preset;
 class CNP3SampleInstance;
@@ -29,6 +30,8 @@ enum {
 
 // Number of global groups (gain, mute and pause counts per group).
 #define NP3_NUM_GLOBAL_GROUPS 7
+// Sample instance priorities 0..100.
+#define NP3_MAX_PRIORITY 100
 // Languages 0..10; 11 = none / the global WAD.
 #define NP3_LANGUAGE_GLOBAL 11
 
@@ -64,8 +67,8 @@ public:
     BOOL releasePreset(s32 index);                                   // 0x000C9DE7
     BOOL releasePresetByID(u16 id);                                  // 0x000C9E19
     BOOL digPresetData(CNP3PresetData* data);                        // 0x000CA063
-    BOOL setPresetsChanged();                                        // 0x000CA0F5 (name descriptive)
-    BOOL setPresetInstancesChanged();                                // 0x000CA104 (name descriptive)
+    BOOL setPresetsLoadingFailed();                                  // 0x000CA0F5 (name descriptive)
+    BOOL setSampleInstancesPlayingFailed();                          // 0x000CA104 (name descriptive)
     BOOL removePreset(s32 index);                                    // 0x000CB43F
 
     // ---- instances ----
@@ -104,49 +107,113 @@ public:
     BOOL resumeGlobal(u32 group, BOOL all);                          // 0x000CBB4A
     BOOL pauseAll();                                                 // 0x000CBD16 (name descriptive)
     BOOL resumeAll();                                                // 0x000CBD77 (name descriptive)
+    BOOL buryPresetData(CNP3PresetData* data);                       // 0x000CBDFD
+    BOOL onSampleInstanceChangedPriority(s32 index);                 // 0x000CBE88
+    BOOL unloadWADPresets();                                         // 0x000CBF83
+    BOOL unloadWADSequences();                                       // 0x000CBF9F
+    BOOL unloadWADGroups();                                          // 0x000CBFF7
+    BOOL updatePresetInstances(f32 dt, f32 a2);                      // 0x000CC04F
+    BOOL updateSequenceInstances(f32 dt);                            // 0x000CC0CA
+    BOOL addPreset(const CNP3Preset* preset, s32* outIndex);         // 0x000CC13D
+    BOOL removeSampleInstance(s32 index);                            // 0x000CC1BA
+    BOOL loadWADLocal(const char* name, u32 a2, u32 a3, u32 a4, s32* outHandle);   // 0x000CC2C6
+    BOOL unloadWADLocal(s32 handle);                                 // 0x000CC316
+    BOOL setWADLocalCallback(u32 a1, u32 a2, u32 a3, u32 a4);        // 0x000CC357
+    BOOL setIsUsingHeadphones(BOOL on);                              // 0x000CC396
+    BOOL startGameMix();                                             // 0x000CC3C9 (name descriptive)
+    BOOL startFrontEndMix();                                         // 0x000CC42C (name descriptive)
+    BOOL unmuteAndResume(BOOL group5, BOOL group1);                  // 0x000CC494 (name descriptive)
+    BOOL activateSoundMode(u32 id);                                  // 0x000CC55C
+    BOOL deactivateSoundMode(u32 id, BOOL all);                      // 0x000CC577
+    BOOL loadLipsyncData(s32 handle, u8 priority, void* buffer, u32 size, CDiskManRequest::Callback callback,
+                         void* context, u32 userData);               // 0x000CC592
+    BOOL figureFilenameWADSampleGlobal();                            // 0x000CC65A
+    BOOL loadIndex(CNP3Index** index, const char* name, u32* outUsed);   // 0x000CC739
+    BOOL loadIndexSamples(const char* name, u32* outUsed);           // 0x000CC833
+    BOOL loadIndexLipsync(const char* name, u32* outUsed);           // 0x000CC916
+    BOOL releaseSample(u32 sample);                                  // 0x000CC9F9
+    BOOL removeSampleCallback(u32 a1, u32 a2);                       // 0x000CCA2E
+    BOOL releasePlayState(u32 playState);                            // 0x000CCA65
+    BOOL getIsMemoryLow(BOOL* out);                                  // 0x000CCA98 (name descriptive)
+    BOOL setFilenameSource(u32 index, const char* name, s32 kind);   // 0x000CCB52
+    BOOL unloadWAD();                                                // 0x000CCC06 (name descriptive)
+    BOOL loadWADSamples();                                           // 0x000CCC21
+    BOOL loadWADPresets();                                           // 0x000CCC8A
+    BOOL loadWADSequences();                                         // 0x000CCDC4
+    BOOL loadWADGroups();                                            // 0x000CCF1D
+    BOOL updateListener();                                           // 0x000CD03E
+    BOOL updateSampleInstances();                                    // 0x000CD177
+    BOOL updatePresets(BOOL all);                                    // 0x000CD1E2
+    BOOL unloadAgedPresets(BOOL all);                                // 0x000CE707
+    BOOL captureSample(u32 sampleId, s32 kind, u32 offset, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+                       u32 a11, u32 a12, u32 a13, u32 a14, u32 a15);  // 0x000CE7EF
+    BOOL loadWAD(BOOL samples);                                      // 0x000CE948
+    BOOL handleSampleInstancesPlayingFailed();                       // 0x000CE9A7
+    BOOL handlePresetsLoadingFailed();                               // 0x000CEA52
+    BOOL update(f32 dt, f32 a2);                                     // 0x000CEFF0
+    BOOL stopAllAndUnload();                                         // 0x000CF1EC (name descriptive)
+    BOOL muteAndPause(BOOL group5, BOOL group1);                     // 0x000CF2E7 (name descriptive)
+    BOOL setLanguageInternal(u32 language);                          // 0x000CF3B3
+    BOOL shutdown();                                                 // 0x000CFD90
+    BOOL setLanguage(u32 language);                                  // 0x000D00BE (name descriptive)
+    BOOL capturePreset(u16 id, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, BOOL flag10, BOOL flag20);   // 0x000D00CE
+    BOOL setup(f32 distanceScale, u32 language);                     // 0x000D02FF
+    static void callbackPreset(s32 event, s32 presetIndex, u32 soundId);             // 0x000D0820
+    static void callbackPresetAutoRelease(s32 event, s32 presetIndex, u32 soundId);  // 0x000D08F4
+    static void callbackNP3(s32 event, s32 type, s32 index, u32 user1, u32 user2);   // 0x000D095D
+    static void callbackAudioMan(s32 event, u32 a2, s32 index);                      // 0x000D0C07
+    BOOL captureAndReleasePreset(u16 id, u32 a2, u32 a3);            // 0x000D0D51
+    BOOL captureSampleForSampleInstance(s32 index, u32 sampleId, s32 kind, u32 offset, u32 a5, u32 a6, u32 a7,
+                                        u32 a8, u32 a9, u32 a10, u32 a11, u32 a12, u32 a13);   // 0x000D0E37
+    BOOL capturePlayState(s32 index, u32 a2, u32 a3, u32 a4, s32* outHandle1, s32* outHandle2);   // 0x000D0F98
+    BOOL capturePresetForPresetInstance(s32 instanceIndex, u16 id, u32 a3, u32 a4, u32 a5, s32* outIndex);  // 0x000D10D6
+    static BOOL setupHeap(u32 size, u32 count, u32 align);           // 0x000D1278 (name descriptive)
+    BOOL onGamePaused();                                             // 0x000CBDE0 (name descriptive)
+    BOOL onGameResumed();                                            // 0x000CBDE5 (name descriptive)
+    BOOL unloadIndex(CNP3Index*& index);                             // 0x000CBDEA (name descriptive)
 
-    BOOL getIsPresetTrainFull();                                     // 0x000CB494 (name descriptive)
-    BOOL getIsGraveyardFull();                                       // 0x000CB4BB (name descriptive)
-    s32 getSampleInstanceSampleId(s32 index);                        // 0x000CB4FD (name descriptive)
 
     u32 m_isSetup;                                      // 0x004
-    u32 m_008;                                          // 0x008
-    u32 m_00C;                                          // 0x00C
-    u32 m_010;                                          // 0x010 local WAD handle (-1)
-    f32 m_014;                                          // 0x014 distance scale (setup argument)
-    CNP3Index* m_index018;                              // 0x018
-    CNP3Index* m_index01C;                              // 0x01C
-    u32* m_presetIndex;                                 // 0x020 first word: number of presets
-    u32 m_024;                                          // 0x024
-    u32 m_028;                                          // 0x028
+    u32 m_frame;                                        // 0x008 update() count
+    s32 m_gameState;                                    // 0x00C the game's state word (GamePointers +0x6B0) as last seen
+    s32 m_localWad;                                     // 0x010 handle of the local WAD ("Sound\NP3_PSTL_GameWide"), -1 = none
+    f32 m_distanceScale;                                // 0x014 setup argument: positions are scaled by it
+    CNP3Index* m_sampleIndex;                           // 0x018
+    CNP3Index* m_lipsyncIndex;                          // 0x01C
+    CNP3Index* m_presetIndex;                           // 0x020 (its count = number of preset ids)
+    CNP3Index* m_sequenceIndex;                         // 0x024
+    CNP3Index* m_groupIndex;                            // 0x028
     u32 m_numSequences;                                 // 0x02C
     CNP3Sequence* m_sequences;                          // 0x030
     u32 m_numGroups;                                    // 0x034
     CNP3Group* m_groups;                                // 0x038
     u8* m_presetLoaded;                                 // 0x03C one bit per preset id
-    u8* m_presetListed;                                 // 0x040 one bit per preset id
+    u8* m_presetListed;                                 // 0x040 one bit per preset id: in m_presets
     CTrain<CNP3Preset> m_presets;                       // 0x044 keyed by id
     CTrain<CNP3PresetData> m_graveyard;                 // 0x090 data of released presets, keyed by id
-    u32 m_0DC;                                          // 0x0DC
-    u32 m_presetsChanged;                               // 0x0E0
-    CChain<CNP3SampleInstance> m_sampleInstances;       // 0x0E4
-    s32 m_118[0x65];                                    // 0x118
-    u32 m_presetInstancesChanged;                       // 0x2AC
+    u32 m_0DC;                                          // 0x0DC AlignUp(0x400, 0x40) + 0x40 after setup
+    u32 m_presetsLoadingFailed;                         // 0x0E0
+    CChain<CNP3SampleInstance> m_sampleInstances;       // 0x0E4 sorted by priority
+    s32 m_priorityHead[NP3_MAX_PRIORITY + 1];           // 0x118 last-moved sample instance per priority, -1 = none
+    u32 m_sampleInstancesPlayingFailed;                 // 0x2AC
     CChain<CNP3PresetInstance> m_presetInstances;       // 0x2B0
     CChain<CNP3SequenceInstance> m_sequenceInstances;   // 0x2E4
     f32 m_groupGain[NP3_NUM_GLOBAL_GROUPS];             // 0x318
     u32 m_groupMuteCount[NP3_NUM_GLOBAL_GROUPS];        // 0x334
     u32 m_groupPauseCount[NP3_NUM_GLOBAL_GROUPS];       // 0x350
-    u32 m_36C;                                          // 0x36C
-    u32 m_370;                                          // 0x370
+    u32 m_playerFlag;                                   // 0x36C a flag of the player actor's (+0x178 -> +0x5D5 bit 0), per frame
+    s32 m_checkpoint;                                   // 0x370 checkpoint when the front-end mix started
     u32 m_globalWadVersion;                             // 0x374
     u32 m_languageWadVersion[NP3_LANGUAGE_GLOBAL];      // 0x378
     u32 m_language;                                     // 0x3A4 11 = not set yet
-    char m_3A8[0x60];                                   // 0x3A8
-    u32 m_408;                                          // 0x408
-    s32 m_40C[4];                                       // 0x40C
-    u32 m_41C;                                          // 0x41C
-    u32 m_420[4];                                       // 0x420
+    char m_sampleWadName[0x60];                         // 0x3A8 the global sample WAD's file name
+    u32 m_memoryLow;                                    // 0x408 set once the audio manager used more than the budget
+    s32 m_40C;                                          // 0x40C offset of the presets in a big sample WAD, -1 = own WAD
+    s32 m_sampleFile;                                   // 0x410 batch handle of the global sample WAD
+    s32 m_lipsyncFile;                                  // 0x414 batch handle of the dialog (lipsync) WAD
+    s32 m_presetFile;                                   // 0x418 batch handle of the presets' WAD
+    u32 m_agedUnloaded;                                 // 0x41C aged presets were unloaded this frame
+    u32 m_sourceOffset[4];                              // 0x420 offset of each audio source in its batch file
 };
 PON_SIZE(CNP3, 0x430);
 PON_OFFSET(CNP3, m_presets, 0x44);

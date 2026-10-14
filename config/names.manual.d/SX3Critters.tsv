@@ -1,0 +1,403 @@
+address	name	kind
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB4A0	SU_Truncate	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB4E0	Critter_Vec3NotEqual	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB519	Critter_Vec3Length	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB51E	Critter_SinCos	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB555	SX3CritterAnim::SX3CritterAnim	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB581	Critter_HardpointToWorld	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB5D5	Critter_WorldToHardpoint	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB631	SX3CritterAnimSet::TotalFrames	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB646	SX3CritterAnimSet::Register	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB6B5	SX3CritterFlockManager_ScriptMode	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB71B	SX3CritterTarget::GetPos	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB7AD	SX3CritterTarget::Clear	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB7E8	SX3Critter::RandomDirection	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB86C	SX3Critter::SetState	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB879	SX3Critter::Cohesion	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BB9A4	SX3Critter::GetTargetPos	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBABB	SX3Critter::SetMatrix	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBB1A	SX3Critter::AnimSpeed	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBB37	SX3Critter::DrawIfVisible	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBB9F	SX3Critter::Draw	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBBC9	SX3Critter::UpdateMatrix	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBC24	SX3Critter_Crow::GetParams	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBC2A	SX3Critter_Crow::SetState	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBC3C	SX3Critter_Rat::GetParams	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBC42	SX3Critter_Rat::GetPos	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBC71	SX3Critter_Smith::GetParams	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBC77	SX3Critter_Smith::GetPos	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBCA6	SX3CritterFlockManager_LoadHeightMap	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBD38	SX3CritterFlockManager_SetAnimSound	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBD4D	SX3CritterFlockManager_ClearAnims	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBD67	SX3CritterFlockManager_CompareX	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBD8F	SX3CritterFlockManager_CompareZ	function
+# evidence: RIMTRACE "SX3CritterFlockManager::GetFlock() flock %d does not exist"
+0x000BBDB7	SX3CritterFlockManager::GetFlock	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBDE8	SX3CritterTarget::operator=	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBE1F	SX3CritterTarget_Ctor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBE27	SX3CritterAnimSet::SX3CritterAnimSet	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBE4A	SX3CritterAnimSet::Add	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBE88	SX3CritterAnimSet::Find	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBEB7	SX3CritterAnimSet::FindTransition	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBEE8	SX3CritterAnimSet::FindMode	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBF0C	SX3CritterAnimSet::PickWeighted	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBF42	SX3Critter::PickWanderDirection	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BBFA3	SX3Critter::AtTarget	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC03C	SX3Critter::Separation	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC1FE	SX3Critter::Seek	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC356	SX3Critter::PlayAnim	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC3B8	SX3Critter::Animate	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC454	SX3Critter::UpdateOrientation	function
+# evidence: RIMTRACE "SX3CritterFlock::GetRandomPointInTrigger() - Trigger shape not supported"
+0x000BC618	SX3CritterFlock::GetRandomPointInTrigger	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC79E	SX3CritterFlock::PickTargetPoint	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC824	SX3CritterFlock::SetGoals	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC85E	SX3CritterFlock::SetCritterStates	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC88C	SX3CritterFlock::SetSpeed	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC90C	SX3CritterFlock::UpdateSpawning	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC979	SX3CritterFlock::Draw	function
+# evidence: RIMTRACE "SX3CritterFlockManager::DeleteFlock() - Flock with flock ID %d does not exist"
+0x000BC9A6	SX3CritterFlockManager::DeleteFlock	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC9D2	SX3CritterFlockManager_SetHidden	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BC9EE	SX3CritterFlockManager_SetOnGround	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCA07	SX3CritterFlockManager_Set54	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCA24	SX3CritterFlockManager_SetSpeed	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCA45	SX3CritterFlockManager_SetSeparation	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCA62	SX3CritterFlockManager_SetCohesion	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCA7F	SX3CritterFlockManager_SetFleeRange	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCAA4	SX3CritterFlockManager_Set38	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCAC1	SX3CritterFlockManager_SetDamping	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCADE	SX3CritterFlockManager_SetMarker	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCAFA	SX3CritterFlockManager_AddAnim	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCB23	SX3CritterFlockManager_SetFastSpeed	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCB48	SX3CritterFlockManager_SetSlowSpeed	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCB6D	SX3CritterFlockManager_CompareDistZ	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCBC2	SX3CritterFlockManager_SortCritters	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCC62	SX3Critter::GatherNeighbours	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCF4E	SUArray<SX3CritterTarget>::SUArray	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCFB3	SUArray<SX3CritterTarget>::Add	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BCFD0	SX3CritterAnimSet::AddTransition	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BD010	SX3CritterFlockManager_InitAnimSets	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BD1C2	SX3Critter::SX3Critter	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BD37C	SX3Critter::~SX3Critter	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BD390	SX3Critter::StartAnim	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BD3B9	SX3Critter::FindTarget	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BD404	SX3Critter::FindNeighbours	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BD41C	SX3Critter::Move	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BDEEA	SX3Critter::Update	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BDFC1	SX3Critter_Crow::Update	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE014	SX3Critter_Rat::SX3Critter_Rat	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE059	SX3Critter_Rat::Update	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE07B	SX3Critter_Smith::SX3Critter_Smith	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE0C1	SX3Critter_Smith::Update	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE353	SX3Critter_Smithling::SX3Critter_Smithling	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE3B3	SX3Critter_Smithling::Update	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE5F2	SX3CritterFlock::SX3CritterFlock	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE74B	SX3CritterFlock::~SX3CritterFlock	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE7B8	SX3CritterFlock::AddTarget	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE7E2	SX3CritterFlock::SetTargetPoint	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE88E	SX3CritterFlock::SetTargetActor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BE926	SX3CritterFlock::FindActorTarget	function
+# evidence: RIMTRACE "SX3CritterFlock::SetTargetBRP() - actor %s is missing brp ID: %d"
+0x000BE94B	SX3CritterFlock::SetTargetBRP	function
+# evidence: RIMTRACE "SX3CritterFlock::SetTargetBRP() - actor %s is missing brp ID: %d"
+0x000BEA30	SX3CritterFlock::SetTargetBRPGroup	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEA75	SX3CritterFlock::SetMode	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEAC0	SX3CritterFlock::Scatter	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEAE0	SX3CritterFlock::SetAnimWeight	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEAFD	SX3CritterFlockManager_Shutdown	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEB72	SX3CritterFlockManager_SetTargetPoint	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEB9B	SX3CritterFlockManager_SetTargetActor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEBC2	SX3CritterFlockManager_SetTargetBRP	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEBEE	SX3CritterFlockManager_SetTargetBRPGroup	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEC1A	SX3CritterFlockManager_SetMode	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEC37	SX3CritterFlockManager_SetAnimWeight	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEC5C	SX3CritterFlockManager_Scatter	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEC86	SX3CritterFlockManager_AddTransition	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BECAB	SX3Critter_Crow::SX3Critter_Crow	function
+# evidence: slot 0 of the RTTI vftable(s) (scalar deleting destructor)
+0x000BECC9	SX3Critter_ScalarDeletingDtor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BECE5	SX3Critter::LastTarget	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BECFB	SX3Critter::NextTarget	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BED10	SX3Critter::PrevTarget	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BED25	SX3Critter::UpdateTarget	function
+# evidence: slot 0 of the RTTI vftable(s) (scalar deleting destructor)
+0x000BEEAB	SX3Critter_Rat_ScalarDeletingDtor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BF26E	SX3Critter_Rat::~SX3Critter_Rat	function
+# evidence: slot 0 of the RTTI vftable(s) (scalar deleting destructor)
+0x000BF397	SX3CritterFlock_ScalarDeletingDtor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BEEC7	SX3Critter_Smith::UpdateOrientation	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BF273	SX3Critter_Smithling::UpdateTarget	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BF3B3	SX3CritterFlock::Spawn	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BF672	SX3CritterFlock::SpawnOnActor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BF7FE	SX3CritterFlockManager_CreateFlock	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BF8B8	SX3CritterFlockManager_CreateSmithlings	function
+# evidence: RIMTRACE "SX3CritterFlockManager::UpdateAudio():  Failed to find critter sound ..."
+0x000BF974	SX3CritterFlockManager::UpdateAudio	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BFB70	SX3Critter::ResetToHome	function
+# evidence: RIMTRACE "SX3CritterFlock::TryActivateRealActor() - Activating actor but spawn marker is NULL ..."
+0x000BFB93	SX3CritterFlock::TryActivateRealActor	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BFDDE	SX3CritterFlock::PromoteNear	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000BFE1F	SX3CritterFlock::Update	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000C0062	SX3CritterFlockManager_PromoteNear	function
+# evidence: class names from RTTI (SX3Critter*, SX3CritterFlock) or the RIMTRACE messages (SX3CritterFlockManager); method names descriptive (see src/Matrix/Shared/ActorSystem/SX3Critters.cpp)
+0x000C008A	SX3CritterFlockManager_Update	function
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C50	g_critterUpdateSpread	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C54	g_critterMaxNeighbours	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C58	g_critter_002D4C58	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C5C	g_critterFrameTime	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C60	g_critterAnimScale	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C64	g_critterClosestDistSq	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C68	g_critter_002D4C68	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C6C	g_critter_002D4C6C	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C70	g_critter_002D4C70	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C74	g_critter_002D4C74	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C78	g_crowParams	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4C94	g_ratParams	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CB0	g_smithParams	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CCC	g_critterAvoidRange	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CD0	g_critterCull	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CD4	g_critterDrawOffsetY	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CD8	g_ratDrawHeight	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CDC	g_smithDrawHeight	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CE0	g_critterLandRange	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CE4	g_critterSeekRange	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CE8	g_critterMaxPitch	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CEC	g_critterPitchRate	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CF0	g_critterTurnThreshold	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4CF4	g_critterNeighbourMode	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D14	g_critterStopRange	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D18	g_critterDamping	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D1C	g_smithCircleSpeed	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D20	g_smithTurnDot	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D24	g_smithOuterRing	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D28	g_smithInnerRing	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D2C	g_critterBrakeScale	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D30	g_critterScatterLift	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D34	g_critterUpdateMask	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4D38	g_crowClimbSpeed	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DC0	g_critterBRPRadius	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DE4	g_smithFaceMax	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DE8	g_smithFaceMin	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DEC	g_smithActivateDrop	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DF0	g_critterRetargetDelay0	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DF4	g_critterRetargetSpread0	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DF8	g_critterRetargetDelay1	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x002D4DFC	g_critterRetargetSpread1	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x00307BB0	g_critterByX	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x00308BB0	g_critterFlocks	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x00308FB8	g_critterByZ	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x00309FB8	g_critterDraws	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x00309FF8	g_critterSounds	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x00309FFC	g_critterSoundsCount	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A000	g_critterDrawCount	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A004	g_critterUpdateStep	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A008	g_critterUpdateStart	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A00C	g_critterUpdateEnd	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A010	g_critterUpdates	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A014	g_critterHeightMap	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A018	g_critterFlockUpdateIndex	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A01C	g_critterLastDistSq	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A020	g_critterClosest	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A024	g_critterManager_0030A024	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A028	g_critterFlockCount	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A02C	g_critterCount	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A030	g_critterPass	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A034	g_critterSortZ	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A038	g_critterNeighbourRange	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030A040	g_critterAnimSets	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030AA80	g_critterCandidates	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030AB70	g_critterGravity	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030AB7C	g_critterGravityInit	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030AB80	g_critterRetargetTime0	data
+# evidence: this file's .data/.bss, defined in src/Matrix/Shared/ActorSystem/SX3Critters.cpp (use described there)
+0x0030AB84	g_critterRetargetTime1	data

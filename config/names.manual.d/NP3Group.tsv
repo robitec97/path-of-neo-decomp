@@ -1,0 +1,78 @@
+# Names of src/NoisePilot3/unknown/NP3Group.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D1290	CNP3IndexEntry::CNP3IndexEntry	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1296	CNP3IndexEntry::set	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D12A4	CNP3PresetHeader::CNP3PresetHeader	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D12C6	CNP3PresetHeader::operator=	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D12FB	CNP3PresetHeader::set	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D132D	CNP3PresetLayer::CNP3PresetLayer	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1373	CNP3PresetLayer::operator=	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D13FE	CNP3PresetLayer::set	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D1486	CNP3PresetData::CNP3PresetData	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D1494	CNP3SequenceData::CNP3SequenceData	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D14B5	CNP3GroupData::CNP3GroupData	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D14DD	CNP3GroupData::operator=	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D151A	CNP3GroupData::set	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000D1554	NP3New<CNP3PresetLayer>	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000D15E9	NP3New<unsigned_short>	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000D1618	CNP3PresetLayer::vectorDeletingDestructor	function
+# evidence: message "CNP3PresetData::setup()"
+0x000D165C	CNP3PresetData::setup	function
+# evidence: message "CNP3SequenceData::setup()"
+0x000D16C3	CNP3SequenceData::setup	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1742	CNP3SequenceData::clear	function
+# evidence: message "CNP3SequenceData::set()"
+0x000D1753	CNP3SequenceData::set	function
+# evidence: allocation helper pattern (count ? new T[count] : new T / delete) shared with the other NoisePilot3 files
+0x000D17D2	NP3Delete<CNP3PresetLayer>	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D1801	CNP3Index::~CNP3Index	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D180F	CNP3PresetData::clear	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D183F	CNP3SequenceData::~CNP3SequenceData	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1844	CNP3SequenceData::operator=	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D18B8	CNP3PresetData::~CNP3PresetData	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D18BD	CNP3PresetData::operator=	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D191D	CNP3Group::CNP3Group	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D196A	CNP3Group::operator==	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D198A	CNP3Group::shutdown	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D19A4	CNP3Group::addNumSampleInstancesPlaying	function
+# evidence: message "CNP3Group::subtractNumSampleInstancesPlaying()"
+0x000D19D9	CNP3Group::subtractNumSampleInstancesPlaying	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1A0F	CNP3Group::getGain	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1A27	CNP3Group::getIsFull	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D1A3E	CNP3Group::~CNP3Group	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1A8F	CNP3Group::setup	function
+# evidence: descriptive (behaviour; see NP3Group.cpp)
+0x000D1AC9	CNP3Group::set	function
+# evidence: message "CNP3Group::operator=()"
+0x000D1AFF	CNP3Group::operator=	function

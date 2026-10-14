@@ -76,3 +76,72 @@ address	name	kind
 0x002D084C	g_ai_2D084C	data
 0x002D0850	g_aiCoverSlotMargin	data
 0x002D0854	g_aiCoverExposure	data
+# evidence: calls AI_UpdateVisibility / AI_UpdatePlayerHidden / AI_CheckPlayerLock / AI_FindLockTarget / AI_LockWeapons for the player's actor, switches targets by the stick (player object +0x1A0..+0x1A8) (descriptive)
+0x0009042C	AI_UpdatePlayerLock	function
+# evidence: "Warning, character %s (%i) killed without being passed a death method... assuming death via melee"; barks per death kind, overlord RemoveBrain (descriptive)
+0x000917D4	SX2AIHeader::OnDeath	function
+# evidence: barks per hurt kind, noise 22 on melee hits, sets the attacker as target, debug "melee kills" calls OnDeath(actor, 1) (descriptive)
+0x00091BCD	SX2AIHeader::OnHurt	function
+# evidence: SX3NavMeshManager::SetPosition / SX3NavMesh::Steer on the brain's route, returns the point to walk to (descriptive)
+0x00092262	SX2AIHeader::Steer	function
+# evidence: event time (0x000AE29E / 0x000AE2C0 "EventTime") compared with actor +0x94, then AI_UpdatePerception (descriptive)
+0x00092523	AI_PerceiveWhenDue	function
+# evidence: actor +0x94 = -1, health 0, header +0x208 = how, OnDeath(actor, how) (descriptive)
+0x00092583	SX2AIHeader::Kill	function
+# evidence: the 13 KB per-update function: head tracking, targets, routes, steering, shooting, BeginUpdate at the end (descriptive)
+0x000925B2	SX2AIHeader::Update	function
+# evidence: shifts an array of pointers down by one and returns end - 1 (descriptive)
+0x00095A30	AI_EraseEntry	function
+# evidence: breadth-first search over 0x3C-byte nodes (links at +0x38, count +0x1A, visited bit 31), depth limit 30 (descriptive)
+0x00095A57	AI_RouteSearch	function
+0x00095B68	AI_RouteOnNode	function
+0x00095BC7	AI_RouteOnLink	function
+0x00095D10	AI_RouteLinkSetup	function
+# evidence: frees header +0x2A4 and its +8 with the free hook (the "APathHdr" / "APNodes" blocks of 0x000965E2) (descriptive)
+0x00095EE1	AI_FreeRoute	function
+0x00095F20	AI_FindEdge	function
+0x00095F7F	AI_FindGroupNode	function
+0x00096004	AI_RouteFindFlagged	function
+0x0009606C	AI_NearestNodeWithId	function
+0x00096118	AI_CountActorsAt	function
+0x000961CE	AI_PathActorCount	function
+0x000961EC	AI_PathNextHeader	function
+0x00096238	AI_PathUsable	function
+0x00096297	AI_CountFlag200Nodes	function
+0x000962E8	AI_NextNode	function
+0x000963B8	AI_VolumeAt	function
+0x00096440	AI_RouteLocateInGroup	function
+0x000964DF	AI_KeepNearest	function
+# evidence: allocates "APathHdr" (0x24) and "APNodes" (n * 0x3C) (descriptive)
+0x000965E2	AI_SetRoute	function
+# evidence: AIHeader.cpp's caller 0x00085B6C plans the next node (callee_types row "AI_PlanRoute") (descriptive)
+0x000966E3	AI_PlanRoute	function
+# evidence: called by SX2AIHeader::FindCoverPoint; scores path objects with the .data weights 0x002D08B0-0x002D08B8 (descriptive)
+0x0009686F	AI_FindPath	function
+0x00096E11	AI_NearestFreeNode	function
+0x00096ED4	AI_ZonePath	function
+0x00096FB7	AI_RouteLocate	function
+0x0009707F	AI_RouteGatherNearest	function
+0x000970D9	AI_NearestNodeInZone	function
+0x00097198	AI_ZoneRoute	function
+0x000971F6	AI_BuildRoute	function
+0x000974A9	AI_RouteFindNearest	function
+0x00097533	AI_RouteBetween	function
+0x0009759A	AI_FindRoute	function
+0x00097705	AI_RouteToNode	function
+0x000977F3	AI_RouteToNearest	function
+0x00097839	SX2AIHeader::CeilingHeight	function
+# evidence: .data/.bss read by the functions above (descriptive)
+0x002D08A8	g_aiFatigueStep	data
+0x002D08AC	g_aiFrozenKind_002D08AC	data
+0x002D08B0	g_aiPathWeightAim	data
+0x002D08B4	g_aiPathWeightNear	data
+0x002D08B8	g_aiPathWeightFacing	data
+0x002FBE38	g_aiNoSteer	data
+0x002FBE44	g_aiSwitchHeld	data
+0x002FBE45	g_aiAvoidAll_002FBE45	data
+0x002FBE46	g_aiFrozenOthers_002FBE46	data
+0x002FBE47	g_aiFrozenKind_002FBE47	data
+0x002FBE48	g_aiFrozenAll_002FBE48	data
+0x002FBE4C	g_aiRouteGoal	data
+0x002FBE88	g_aiRouteGoalInit	data

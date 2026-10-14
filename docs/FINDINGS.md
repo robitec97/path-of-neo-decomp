@@ -766,6 +766,41 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   flagged 0x8000 are unlinked when their successor is removed; the ninth
   viewport's shadow list is freed in a loop of eight; background-object
   bounds grow by 0.375 where actors use 0.5. [findings](findings/RenderPlatform.md)
+- **Rendering: SX3Material, SX3MaterialLibrary, SX3PostFX, SX3Prim,
+  SX3WeatherSystem; Matrix\Shared\ActorSystem\SX2Actor.cpp**
+  (`0x000A888B`–`0x000B64FA`, 36 + 15 + 47 + 1 + 8 + 123 functions; 3 PARTIAL:
+  `SX3PostFX_Fan` `0x000A9A25` (unsigned-to-float fix-ups for counts ≥ 2^31),
+  `Bullet_HitActors` `0x000B3285` (a heading wrap loop `0x000B3AE6`),
+  `Actor_Free` `0x000B4160` (the held-item loop needs the real
+  `Actor_SetOwner`; `0x000B4493` is unreachable: aiheader `+0x1F0` is tested
+  twice)): materials and the material library, post-processing effects,
+  weather, and the SX2Actor class (creation, frame tick `0x000B19EC`, equip,
+  pick-up, bullets hitting actors, free). ScripterCams' "ScriptActor" is
+  SX2Actor. `0x000B19C6` is Actor_Create's jump table. Actor_Equip
+  `0x000B59FB` tests only the low byte of its 4th argument (callee_types rows
+  of SX2Actor and WeaponStats now agree: `ptr,ptr,bool,u8,int`). Original
+  quirks: Actor_Free clears the debug flight-list entries of the other actors;
+  `0x000B1DB7` reads a NULL actor's handle; Actor_PickUp always empties the
+  clip of a weapon picked up for the first time (two category checks can
+  never both be false). SX2AnimPlayerCallback.cpp starts at `0x000B65AB`.
+  [material](findings/SX3Material.md), [postfx](findings/SX3PostFX.md),
+  [weather](findings/SX3WeatherSystem.md), [actor](findings/SX2Actor.md)
+- **SX3Critters.cpp, SX3HeightMap.cpp, level file (start)** (`0x000BB4A0`–`0x000C1548`,
+  132 + 9 + 19 functions; 3 PARTIAL: `SX3Critter_Smithling::Update`
+  `0x000BE3B3` 88%, `::UpdateTarget` `0x000BF273` 83%,
+  `SX3CritterFlock::SpawnOnActor` `0x000BF672` 32% — /GL callees `0x000BB581`
+  / `0x000BB5D5` return their result through a pointer in ESI, which no stub
+  can fill; `src/Matrix/Shared/ActorSystem/`, `src/unknown/Level3D2.cpp` (name
+  a guess)): SX3Critters.cpp starts at `0x000BB4A0` (no triple; its `.rdata`
+  from `0x00289474`; `0x000BB380`, actor attachments, ends the previous
+  file). Flock modes, sorted-list neighbour search, Smiths promoted to real
+  actors, Smithlings on actor hardpoints ("BRP"), critter sounds
+  ("CritterSoundsV2.bin"). Original bugs: the lean test compares with +1
+  degree instead of -1; Smiths face the player only when a dot product is
+  exactly -0.4; `SetTargetBRP` ignores its radius; flock modes 0/1 never
+  retarget; `SpawnOnActor` returns false for a flock with a drawer; the height
+  map steps rows by the height instead of the width and mixes up its x/z
+  fractions. [critters](findings/SX3Critters.md), [level](findings/Level3D2.md)
 
 ## Harness (`tools/emu/`)
 
@@ -932,7 +967,13 @@ launch one agent each as slots free up):
   `0x0009F3EA`–`0x0009F519` stay with it (weak evidence). SX3NavLoad.cpp starts
   at `0x0009F523`; the dynamic initializers at `0x00218FBC` follow the same
   TU order.
-- `0x000B1F00`–`0x000BBC00` actor system after SX2Actor.cpp
+- `0x000B64FB`–`0x000BB49F` actor system after SX2Actor.cpp
+  (SX2AnimPlayerCallback.cpp from `0x000B65AB`, ...; actor attachments
+  `0x000BB380` end it)
+- `0x000C1549`–`0x000C78CB` rest of the level file (`src/unknown/Level3D2.cpp`):
+  the level loader `0x000C43E0`, the RIM binder `0x000C1F98`, ~76 functions
+- `0x000C78CC`–`0x000C9C43` CIMS interactive music (~69 functions; ends just
+  past `0x000C9C00`, before the NoisePilot3 agent's first file)
 - `0x000D3000`–`0x000DC000` NoisePilot3: CNP3Preset(Instance), CNP3Sample-,
   CNP3Sequence(Instance), CNP3ResourceManRequest, CChain<CAudioMan*Back>
 - `0x000DC000`–`0x000E4A00` NoisePilot3 audio manager back end (CAudioMan*Back,

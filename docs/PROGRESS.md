@@ -6,17 +6,17 @@ Scope: 8414 game functions, 1,470,320 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 5900 |
-| PARTIAL | 3 |
-| RECONSTRUCTED | 46 |
-| NAMED | 619 |
-| UNKNOWN | 1846 |
+| VALIDATED | 6444 |
+| PARTIAL | 7 |
+| RECONSTRUCTED | 168 |
+| NAMED | 476 |
+| UNKNOWN | 1319 |
 
-Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
+Validated code: 1,161,786 of 1,470,320 bytes (79.02%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 152/152 validated
+### `(compiler-generated)` — 165/169 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -58,10 +58,21 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x000671A3` | 28 | VALIDATED | `LTFFile::`scalar_deleting_destructor'` |
 | `0x000671BF` | 28 | VALIDATED | `LTBFile::`scalar_deleting_destructor'` |
 | `0x000A92C5` | 28 | VALIDATED | `SX3MaterialLibrary::`scalar_deleting_destructor'` |
+| `0x000CA662` | 11 | VALIDATED | `CSingleton<...>::~CSingleton<...>` |
+| `0x000CD82F` | 11 | VALIDATED | `UAE::CChain<...>::~CChain<...>_000CD82F` |
+| `0x000CDF1E` | 14 | VALIDATED | `QAE::CChainLink<...>::CChainLink<...>` |
+| `0x000CDF2C` | 11 | VALIDATED | `CChain<...>::~CChain<...>_000CDF2C` |
+| `0x000CE64B` | 26 | VALIDATED | `CChainLink<...>::CChainLink<...>_000CE64B` |
+| `0x000CEEA6` | 28 | VALIDATED | `CTrain<...>::`scalar_deleting_destructor'_000CEEA6` |
+| `0x000CEEC2` | 28 | VALIDATED | `CTrain<...>::`scalar_deleting_destructor'_000CEEC2` |
+| `0x000D2220` | 28 | RECONSTRUCTED | `CNP3Instance::vf00` |
+| `0x000D229C` | 11 | RECONSTRUCTED | `FUN_000d229c` |
+| `0x000D2E2E` | 11 | RECONSTRUCTED | `FUN_000d2e2e` |
+| `0x000D2E8A` | 29 | RECONSTRUCTED | `CNP3MixManProgram::vf00` |
 | `0x000EE50B` | 28 | VALIDATED | `CHeap::`scalar_deleting_destructor'` |
-| `0x000EF6B1` | 11 | VALIDATED | `CChain<...>::~CChain<...>` |
-| `0x000EF7C2` | 20 | VALIDATED | `CChainLink<...>::CChainLink<...>` |
-| `0x000EFCBD` | 28 | VALIDATED | `CTrain<...>::`scalar_deleting_destructor'` |
+| `0x000EF6B1` | 11 | VALIDATED | `CChain<...>::~CChain<...>_000EF6B1` |
+| `0x000EF7C2` | 20 | VALIDATED | `CChainLink<...>::CChainLink<...>_000EF7C2` |
+| `0x000EFCBD` | 28 | VALIDATED | `CTrain<...>::`scalar_deleting_destructor'_000EFCBD` |
 | `0x000F024C` | 7 | VALIDATED | `CHeapBase::~CHeapBase` |
 | `0x000F02F2` | 29 | VALIDATED | `CHeapBase::`scalar_deleting_destructor'` |
 | `0x000F039E` | 28 | VALIDATED | `CCriticalSection::`scalar_deleting_destructor'` |
@@ -162,9 +173,15 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x001488A9` | 29 | VALIDATED | `CDialogTracker::`scalar_deleting_destructor'` |
 | `0x001498A4` | 28 | VALIDATED | `CDialogMan::`scalar_deleting_destructor'` |
 | `0x0014A7CD` | 38 | VALIDATED | `suCriticalSection::`scalar_deleting_destructor'` |
-| `0x0014C58F` | 11 | VALIDATED | `UAE::CChain<...>::~CChain<...>` |
+| `0x0014C58F` | 11 | VALIDATED | `UAE::CChain<...>::~CChain<...>_0014C58F` |
 | `0x00154ED8` | 28 | VALIDATED | `sfFile_SXSystem::`scalar_deleting_destructor'` |
 | `0x00155224` | 28 | VALIDATED | `sfFile_Xbox::`scalar_deleting_destructor'` |
+| `0x00158F64` | 28 | VALIDATED | `sgRenderList_Character::`scalar_deleting_destructor'` |
+| `0x0015B274` | 28 | VALIDATED | `mgDisplayGame::`scalar_deleting_destructor'` |
+| `0x0015C780` | 39 | VALIDATED | `mgDripText::`scalar_deleting_destructor'` |
+| `0x0015F18C` | 28 | VALIDATED | `sgCamera::`scalar_deleting_destructor'` |
+| `0x0015F49D` | 28 | VALIDATED | `sgDisplay::`scalar_deleting_destructor'` |
+| `0x0016052C` | 28 | VALIDATED | `sgGraphicsDevice::`scalar_deleting_destructor'` |
 | `0x00171A88` | 28 | VALIDATED | `sgPixelShaderOverride::`scalar_deleting_destructor'` |
 | `0x00172987` | 28 | VALIDATED | `sgShaderManager::`scalar_deleting_destructor'` |
 | `0x00172C63` | 28 | VALIDATED | `sgShaderManager_Xbox::`scalar_deleting_destructor'` |
@@ -407,7 +424,7 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 132/135 validated
+### `src/AnimEd/Skeleton.cpp` — 141/141 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -535,17 +552,23 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x00072E21` | 554 | VALIDATED | `SkAI_SteerFromWall` |
 | `0x0007304B` | 885 | VALIDATED | `SkAI_ApplyVelocity` |
 | `0x000733C0` | 249 | VALIDATED | `SkLib_Construct` |
-| `0x000734B9` | 172 | RECONSTRUCTED | `SkLib_Destruct` |
+| `0x000734B9` | 172 | VALIDATED | `SkLib_Destruct` |
 | `0x00073565` | 1386 | VALIDATED | `Sk_SolveTwoBoneIK` |
 | `0x00073ACF` | 1014 | VALIDATED | `SkAI_ApplyLipSync` |
 | `0x00073EC5` | 8680 | VALIDATED | `SkAI_BuildPose` |
-| `0x000760AD` | 3367 | RECONSTRUCTED | `SkAI_UpdateSkeleton` |
+| `0x000760AD` | 3367 | VALIDATED | `SkAI_UpdateSkeleton` |
 | `0x00076DD4` | 916 | VALIDATED | `SkAI_StartAnim` |
 | `0x00077168` | 353 | VALIDATED | `SkAI_ResetState` |
 | `0x000772C9` | 47 | VALIDATED | `SkAI_ResetUnchained` |
-| `0x000772F8` | 116 | RECONSTRUCTED | `SkAI_StopSound` |
+| `0x000772F8` | 116 | VALIDATED | `SkAI_StopSound` |
 | `0x0007736C` | 97 | VALIDATED | `SkAI_StopAllSounds` |
 | `0x000773CD` | 1964 | VALIDATED | `SkAI_Reinit` |
+| `0x00077B79` | 11878 | VALIDATED | `SkAI_ScriptCommand` |
+| `0x0007AC8F` | 356 | VALIDATED | `SkAI_Construct` |
+| `0x0007ADF3` | 114 | VALIDATED | `SkAI_Destruct` |
+| `0x0007AE65` | 96 | VALIDATED | `SkAI_AddSound` |
+| `0x0007AEC5` | 49 | VALIDATED | `SkAI_StopSoundById` |
+| `0x0007AEF6` | 31 | VALIDATED | `Sk_SoundEvent` |
 
 ### `src/Louie/LouieFile.cpp` — 176/176 validated
 
@@ -1542,7 +1565,7 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 39/59 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 56/72 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1583,28 +1606,41 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x00092523` | 96 | VALIDATED | `AI_PerceiveWhenDue` |
 | `0x00092583` | 47 | VALIDATED | `SX2AIHeader::Kill` |
 | `0x000925B2` | 13438 | VALIDATED | `SX2AIHeader::Update` |
-| `0x00095A30` | 39 | RECONSTRUCTED | `FUN_00095a30` |
+| `0x00095A30` | 39 | VALIDATED | `AI_EraseEntry` |
 | `0x00095A57` | 273 | VALIDATED | `AI_RouteSearch` |
-| `0x00095B68` | 95 | RECONSTRUCTED | `FUN_00095b68` |
-| `0x00095BC7` | 329 | RECONSTRUCTED | `FUN_00095bc7` |
-| `0x00095D10` | 465 | RECONSTRUCTED | `FUN_00095d10` |
-| `0x00095EE1` | 63 | RECONSTRUCTED | `FUN_00095ee1` |
-| `0x00095F20` | 95 | RECONSTRUCTED | `FUN_00095f20` |
-| `0x00095F7F` | 133 | RECONSTRUCTED | `FUN_00095f7f` |
+| `0x00095B68` | 95 | VALIDATED | `AI_RouteOnNode` |
+| `0x00095BC7` | 329 | RECONSTRUCTED | `AI_RouteOnLink` |
+| `0x00095D10` | 465 | VALIDATED | `AI_RouteLinkSetup` |
+| `0x00095EE1` | 63 | RECONSTRUCTED | `AI_FreeRoute` |
+| `0x00095F20` | 95 | VALIDATED | `AI_FindEdge` |
+| `0x00095F7F` | 133 | RECONSTRUCTED | `AI_FindGroupNode` |
 | `0x00096004` | 104 | VALIDATED | `AI_RouteFindFlagged` |
-| `0x0009606C` | 172 | RECONSTRUCTED | `FUN_0009606c` |
-| `0x00096118` | 182 | RECONSTRUCTED | `FUN_00096118` |
-| `0x000961CE` | 30 | RECONSTRUCTED | `FUN_000961ce` |
-| `0x000961EC` | 76 | RECONSTRUCTED | `FUN_000961ec` |
-| `0x00096238` | 95 | RECONSTRUCTED | `FUN_00096238` |
-| `0x00096297` | 81 | RECONSTRUCTED | `FUN_00096297` |
-| `0x000962E8` | 208 | RECONSTRUCTED | `FUN_000962e8` |
-| `0x000963B8` | 136 | RECONSTRUCTED | `FUN_000963b8` |
-| `0x00096440` | 159 | RECONSTRUCTED | `FUN_00096440` |
-| `0x000964DF` | 259 | RECONSTRUCTED | `FUN_000964df` |
-| `0x000965E2` | 257 | RECONSTRUCTED | `FUN_000965e2` |
-| `0x000966E3` | 396 | RECONSTRUCTED | `FUN_000966e3` |
-| `0x0009686F` | 1442 | RECONSTRUCTED | `FUN_0009686f` |
+| `0x0009606C` | 172 | RECONSTRUCTED | `AI_NearestNodeWithId` |
+| `0x00096118` | 182 | VALIDATED | `AI_CountActorsAt` |
+| `0x000961CE` | 30 | RECONSTRUCTED | `AI_PathActorCount` |
+| `0x000961EC` | 76 | VALIDATED | `AI_PathNextHeader` |
+| `0x00096238` | 95 | RECONSTRUCTED | `AI_PathUsable` |
+| `0x00096297` | 81 | VALIDATED | `AI_CountFlag200Nodes` |
+| `0x000962E8` | 208 | RECONSTRUCTED | `AI_NextNode` |
+| `0x000963B8` | 136 | VALIDATED | `AI_VolumeAt` |
+| `0x00096440` | 159 | RECONSTRUCTED | `AI_RouteLocateInGroup` |
+| `0x000964DF` | 259 | VALIDATED | `AI_KeepNearest` |
+| `0x000965E2` | 257 | RECONSTRUCTED | `AI_SetRoute` |
+| `0x000966E3` | 396 | VALIDATED | `AI_PlanRoute_000966E3` |
+| `0x0009686F` | 1442 | RECONSTRUCTED | `AI_FindPath` |
+| `0x00096E11` | 195 | VALIDATED | `AI_NearestFreeNode` |
+| `0x00096ED4` | 227 | RECONSTRUCTED | `AI_ZonePath` |
+| `0x00096FB7` | 200 | VALIDATED | `AI_RouteLocate` |
+| `0x0009707F` | 90 | RECONSTRUCTED | `AI_RouteGatherNearest` |
+| `0x000970D9` | 191 | VALIDATED | `AI_NearestNodeInZone` |
+| `0x00097198` | 94 | RECONSTRUCTED | `AI_ZoneRoute` |
+| `0x000971F6` | 691 | VALIDATED | `AI_BuildRoute` |
+| `0x000974A9` | 138 | RECONSTRUCTED | `AI_RouteFindNearest` |
+| `0x00097533` | 103 | VALIDATED | `AI_RouteBetween` |
+| `0x0009759A` | 363 | RECONSTRUCTED | `AI_FindRoute` |
+| `0x00097705` | 238 | VALIDATED | `AI_RouteToNode` |
+| `0x000977F3` | 70 | RECONSTRUCTED | `AI_RouteToNearest` |
+| `0x00097839` | 43 | VALIDATED | `SX2AIHeader::CeilingHeight` |
 
 ### `src/Matrix/Shared/AI/SX3AIOverlord.cpp` — 161/161 validated
 
@@ -1907,7 +1943,7 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x000A54C7` | 30 | VALIDATED | `Scheduler_Replace` |
 | `0x000A54E5` | 28 | VALIDATED | `Scheduler_ReplaceSame` |
 
-### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 92/100 validated
+### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 120/122 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1985,10 +2021,10 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x000B0F7D` | 69 | VALIDATED | `SX2Actor::UseFocus` |
 | `0x000B0FC2` | 275 | VALIDATED | `SX2Actor::DrainFocus` |
 | `0x000B10D5` | 59 | VALIDATED | `SX2Actor::IsFocusRecovering` |
-| `0x000B1110` | 2230 | PARTIAL | `Actor_Create` |
+| `0x000B1110` | 2230 | VALIDATED | `Actor_Create` |
 | `0x000B1ACD` | 746 | VALIDATED | `Actor_SpawnMarker` |
 | `0x000B1DB7` | 202 | VALIDATED | `Level_SpawnMarkerById` |
-| `0x000B1E81` | 355 | RECONSTRUCTED | `Level_SpawnMarkerAt` |
+| `0x000B1E81` | 355 | VALIDATED | `Level_SpawnMarkerAt` |
 | `0x000B1FE4` | 98 | VALIDATED | `Level_SpawnMarkers` |
 | `0x000B2046` | 116 | VALIDATED | `SX2Actor::AddFocus` |
 | `0x000B20BA` | 110 | VALIDATED | `SX2Actor::RegenFocus` |
@@ -2002,35 +2038,188 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x000B3285` | 2558 | PARTIAL | `Bullet_HitActors` |
 | `0x000B3C83` | 215 | VALIDATED | `ActorSequence_Play` |
 | `0x000B3D5A` | 116 | VALIDATED | `ActorSequence_Stop` |
-| `0x000B3DCE` | 85 | RECONSTRUCTED | `ActorSequence_Update` |
+| `0x000B3DCE` | 85 | VALIDATED | `ActorSequence_Update` |
 | `0x000B3E23` | 275 | VALIDATED | `Actors_UpdateLists` |
-| `0x000B3F36` | 388 | RECONSTRUCTED | `SX2Actor::Hurt` |
+| `0x000B3F36` | 388 | VALIDATED | `SX2Actor::Hurt` |
 | `0x000B40BA` | 166 | VALIDATED | `Actor_PlayHitSound` |
-| `0x000B4160` | 1899 | RECONSTRUCTED | `FUN_000b4160` |
-| `0x000B48CB` | 190 | RECONSTRUCTED | `FUN_000b48cb` |
-| `0x000B4989` | 768 | RECONSTRUCTED | `FUN_000b4989` |
+| `0x000B4160` | 1899 | PARTIAL | `Actor_Free` |
+| `0x000B48CB` | 190 | VALIDATED | `Actors_FreeGone` |
+| `0x000B4989` | 768 | VALIDATED | `Actors_UpdateAll` |
+| `0x000B4C89` | 95 | VALIDATED | `SX2Actor::ChangeHealth` |
+| `0x000B4CE8` | 11 | VALIDATED | `SX2ActorByteFlag::SX2ActorByteFlag` |
+| `0x000B4CF3` | 16 | VALIDATED | `Actor_GetHeldLeft` |
+| `0x000B4D03` | 16 | VALIDATED | `Actor_Get424` |
+| `0x000B4D13` | 16 | VALIDATED | `Actor_GetHeldRight` |
+| `0x000B4D23` | 16 | VALIDATED | `Actor_Get428` |
+| `0x000B4D33` | 233 | VALIDATED | `Actor_SetHoldRecord` |
+| `0x000B4E1C` | 230 | VALIDATED | `Actor_CanTakeSecond` |
+| `0x000B4F02` | 119 | VALIDATED | `Actor_SetSecondItem` |
+| `0x000B4F79` | 146 | VALIDATED | `Actor_ResetHoldPose` |
+| `0x000B500B` | 62 | VALIDATED | `Actor_DropLock` |
+| `0x000B5049` | 16 | VALIDATED | `Actor_Get42C` |
 | `0x000B5059` | 30 | VALIDATED | `Actor_HeldLeft` |
 | `0x000B5077` | 30 | VALIDATED | `Actor_HeldRight` |
+| `0x000B5095` | 26 | VALIDATED | `Actor_HeldLeftGone` |
+| `0x000B50AF` | 26 | VALIDATED | `Actor_HeldRightGone` |
+| `0x000B50C9` | 393 | VALIDATED | `Actor_WantsItem` |
+| `0x000B5252` | 28 | VALIDATED | `Actor_IsPlayerAnd` |
+| `0x000B526E` | 1298 | VALIDATED | `Actor_FindPickup` |
+| `0x000B5780` | 338 | VALIDATED | `Actor_UpdateWeaponFlags` |
+| `0x000B58D2` | 297 | VALIDATED | `Actor_Holster` |
+| `0x000B59FB` | 360 | VALIDATED | `Actor_Equip` |
+| `0x000B5B63` | 2455 | VALIDATED | `Actor_PickUp` |
+| `0x000B64FA` | 177 | VALIDATED | `Actor_GiveItem` |
 
-### `src/Matrix/Shared/ActorSystem/SX3Critters.cpp` — 0/15 validated
+### `src/Matrix/Shared/ActorSystem/SX3Critters.cpp` — 129/132 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x000BB4A0` | 64 | RECONSTRUCTED | `FUN_000bb4a0` |
-| `0x000BB4E0` | 57 | RECONSTRUCTED | `FUN_000bb4e0` |
-| `0x000BB519` | 5 | RECONSTRUCTED | `thunk_FUN_00019e36` |
-| `0x000BB51E` | 55 | RECONSTRUCTED | `FUN_000bb51e` |
-| `0x000BB555` | 44 | RECONSTRUCTED | `FUN_000bb555` |
-| `0x000BB581` | 84 | RECONSTRUCTED | `FUN_000bb581` |
-| `0x000BB5D5` | 92 | RECONSTRUCTED | `FUN_000bb5d5` |
-| `0x000BB631` | 21 | RECONSTRUCTED | `FUN_000bb631` |
-| `0x000BB646` | 111 | RECONSTRUCTED | `FUN_000bb646` |
-| `0x000BB6B5` | 58 | RECONSTRUCTED | `FUN_000bb6b5` |
-| `0x000BB71B` | 146 | RECONSTRUCTED | `FUN_000bb71b` |
-| `0x000BB7AD` | 59 | RECONSTRUCTED | `FUN_000bb7ad` |
-| `0x000BB7E8` | 132 | RECONSTRUCTED | `FUN_000bb7e8` |
-| `0x000BB86C` | 13 | RECONSTRUCTED | `SX3Critter::vf03` |
-| `0x000BB879` | 299 | RECONSTRUCTED | `FUN_000bb879` |
+| `0x000BB4A0` | 64 | VALIDATED | `SU_Truncate` |
+| `0x000BB4E0` | 57 | VALIDATED | `Critter_Vec3NotEqual` |
+| `0x000BB519` | 5 | VALIDATED | `Critter_Vec3Length` |
+| `0x000BB51E` | 55 | VALIDATED | `Critter_SinCos` |
+| `0x000BB555` | 44 | VALIDATED | `SX3CritterAnim::SX3CritterAnim` |
+| `0x000BB581` | 84 | VALIDATED | `Critter_HardpointToWorld` |
+| `0x000BB5D5` | 92 | VALIDATED | `Critter_WorldToHardpoint` |
+| `0x000BB631` | 21 | VALIDATED | `SX3CritterAnimSet::TotalFrames` |
+| `0x000BB646` | 111 | VALIDATED | `SX3CritterAnimSet::Register` |
+| `0x000BB6B5` | 58 | VALIDATED | `SX3CritterFlockManager_ScriptMode` |
+| `0x000BB71B` | 146 | VALIDATED | `SX3CritterTarget::GetPos` |
+| `0x000BB7AD` | 59 | VALIDATED | `SX3CritterTarget::Clear` |
+| `0x000BB7E8` | 132 | VALIDATED | `SX3Critter::RandomDirection` |
+| `0x000BB86C` | 13 | VALIDATED | `SX3Critter::SetState` |
+| `0x000BB879` | 299 | VALIDATED | `SX3Critter::Cohesion` |
+| `0x000BB9A4` | 279 | VALIDATED | `SX3Critter::GetTargetPos` |
+| `0x000BBABB` | 95 | VALIDATED | `SX3Critter::SetMatrix` |
+| `0x000BBB1A` | 29 | VALIDATED | `SX3Critter::AnimSpeed` |
+| `0x000BBB37` | 104 | VALIDATED | `SX3Critter::DrawIfVisible` |
+| `0x000BBB9F` | 42 | VALIDATED | `SX3Critter::Draw` |
+| `0x000BBBC9` | 91 | VALIDATED | `SX3Critter::UpdateMatrix` |
+| `0x000BBC24` | 6 | VALIDATED | `SX3Critter_Crow::GetParams` |
+| `0x000BBC2A` | 18 | VALIDATED | `SX3Critter_Crow::SetState` |
+| `0x000BBC3C` | 6 | VALIDATED | `SX3Critter_Rat::GetParams` |
+| `0x000BBC42` | 47 | VALIDATED | `SX3Critter_Rat::GetPos` |
+| `0x000BBC71` | 6 | VALIDATED | `SX3Critter_Smith::GetParams` |
+| `0x000BBC77` | 47 | VALIDATED | `SX3Critter_Smith::GetPos` |
+| `0x000BBCA6` | 146 | VALIDATED | `SX3CritterFlockManager_LoadHeightMap` |
+| `0x000BBD38` | 21 | VALIDATED | `SX3CritterFlockManager_SetAnimSound` |
+| `0x000BBD4D` | 26 | VALIDATED | `SX3CritterFlockManager_ClearAnims` |
+| `0x000BBD67` | 40 | VALIDATED | `SX3CritterFlockManager_CompareX` |
+| `0x000BBD8F` | 40 | VALIDATED | `SX3CritterFlockManager_CompareZ` |
+| `0x000BBDB7` | 49 | VALIDATED | `SX3CritterFlockManager::GetFlock` |
+| `0x000BBDE8` | 55 | VALIDATED | `SX3CritterTarget::operator=` |
+| `0x000BBE1F` | 8 | VALIDATED | `SX3CritterTarget_Ctor` |
+| `0x000BBE27` | 35 | VALIDATED | `SX3CritterAnimSet::SX3CritterAnimSet` |
+| `0x000BBE4A` | 62 | VALIDATED | `SX3CritterAnimSet::Add` |
+| `0x000BBE88` | 47 | VALIDATED | `SX3CritterAnimSet::Find` |
+| `0x000BBEB7` | 49 | VALIDATED | `SX3CritterAnimSet::FindTransition` |
+| `0x000BBEE8` | 36 | VALIDATED | `SX3CritterAnimSet::FindMode` |
+| `0x000BBF0C` | 54 | VALIDATED | `SX3CritterAnimSet::PickWeighted` |
+| `0x000BBF42` | 97 | VALIDATED | `SX3Critter::PickWanderDirection` |
+| `0x000BBFA3` | 153 | VALIDATED | `SX3Critter::AtTarget` |
+| `0x000BC03C` | 450 | VALIDATED | `SX3Critter::Separation` |
+| `0x000BC1FE` | 344 | VALIDATED | `SX3Critter::Seek` |
+| `0x000BC356` | 98 | VALIDATED | `SX3Critter::PlayAnim` |
+| `0x000BC3B8` | 156 | VALIDATED | `SX3Critter::Animate` |
+| `0x000BC454` | 452 | VALIDATED | `SX3Critter::UpdateOrientation` |
+| `0x000BC618` | 390 | VALIDATED | `SX3CritterFlock::GetRandomPointInTrigger` |
+| `0x000BC79E` | 134 | VALIDATED | `SX3CritterFlock::PickTargetPoint` |
+| `0x000BC824` | 58 | VALIDATED | `SX3CritterFlock::SetGoals` |
+| `0x000BC85E` | 46 | VALIDATED | `SX3CritterFlock::SetCritterStates` |
+| `0x000BC88C` | 128 | VALIDATED | `SX3CritterFlock::SetSpeed` |
+| `0x000BC90C` | 109 | VALIDATED | `SX3CritterFlock::UpdateSpawning` |
+| `0x000BC979` | 45 | VALIDATED | `SX3CritterFlock::Draw` |
+| `0x000BC9A6` | 44 | VALIDATED | `SX3CritterFlockManager::DeleteFlock` |
+| `0x000BC9D2` | 28 | VALIDATED | `SX3CritterFlockManager_SetHidden` |
+| `0x000BC9EE` | 25 | VALIDATED | `SX3CritterFlockManager_SetOnGround` |
+| `0x000BCA07` | 29 | VALIDATED | `SX3CritterFlockManager_Set54` |
+| `0x000BCA24` | 33 | VALIDATED | `SX3CritterFlockManager_SetSpeed` |
+| `0x000BCA45` | 29 | VALIDATED | `SX3CritterFlockManager_SetSeparation` |
+| `0x000BCA62` | 29 | VALIDATED | `SX3CritterFlockManager_SetCohesion` |
+| `0x000BCA7F` | 37 | VALIDATED | `SX3CritterFlockManager_SetFleeRange` |
+| `0x000BCAA4` | 29 | VALIDATED | `SX3CritterFlockManager_Set38` |
+| `0x000BCAC1` | 29 | VALIDATED | `SX3CritterFlockManager_SetDamping` |
+| `0x000BCADE` | 28 | VALIDATED | `SX3CritterFlockManager_SetMarker` |
+| `0x000BCAFA` | 41 | VALIDATED | `SX3CritterFlockManager_AddAnim` |
+| `0x000BCB23` | 37 | VALIDATED | `SX3CritterFlockManager_SetFastSpeed` |
+| `0x000BCB48` | 37 | VALIDATED | `SX3CritterFlockManager_SetSlowSpeed` |
+| `0x000BCB6D` | 85 | VALIDATED | `SX3CritterFlockManager_CompareDistZ` |
+| `0x000BCBC2` | 160 | VALIDATED | `SX3CritterFlockManager_SortCritters` |
+| `0x000BCC62` | 748 | VALIDATED | `SX3Critter::GatherNeighbours` |
+| `0x000BCF4E` | 101 | VALIDATED | `SUArray<SX3CritterTarget>::SUArray` |
+| `0x000BCFB3` | 29 | VALIDATED | `SUArray<SX3CritterTarget>::Add` |
+| `0x000BCFD0` | 64 | VALIDATED | `SX3CritterAnimSet::AddTransition` |
+| `0x000BD010` | 434 | VALIDATED | `SX3CritterFlockManager_InitAnimSets` |
+| `0x000BD1C2` | 442 | VALIDATED | `SX3Critter::SX3Critter` |
+| `0x000BD37C` | 20 | VALIDATED | `SX3Critter::~SX3Critter` |
+| `0x000BD390` | 41 | VALIDATED | `SX3Critter::StartAnim` |
+| `0x000BD3B9` | 75 | VALIDATED | `SX3Critter::FindTarget` |
+| `0x000BD404` | 24 | VALIDATED | `SX3Critter::FindNeighbours` |
+| `0x000BD41C` | 2766 | VALIDATED | `SX3Critter::Move` |
+| `0x000BDEEA` | 215 | VALIDATED | `SX3Critter::Update` |
+| `0x000BDFC1` | 83 | VALIDATED | `SX3Critter_Crow::Update` |
+| `0x000BE014` | 69 | VALIDATED | `SX3Critter_Rat::SX3Critter_Rat` |
+| `0x000BE059` | 34 | VALIDATED | `SX3Critter_Rat::Update` |
+| `0x000BE07B` | 70 | VALIDATED | `SX3Critter_Smith::SX3Critter_Smith` |
+| `0x000BE0C1` | 658 | VALIDATED | `SX3Critter_Smith::Update` |
+| `0x000BE353` | 96 | VALIDATED | `SX3Critter_Smithling::SX3Critter_Smithling` |
+| `0x000BE3B3` | 575 | PARTIAL | `SX3Critter_Smithling::Update` |
+| `0x000BE5F2` | 345 | VALIDATED | `SX3CritterFlock::SX3CritterFlock` |
+| `0x000BE74B` | 109 | VALIDATED | `SX3CritterFlock::~SX3CritterFlock` |
+| `0x000BE7B8` | 42 | VALIDATED | `SX3CritterFlock::AddTarget` |
+| `0x000BE7E2` | 172 | VALIDATED | `SX3CritterFlock::SetTargetPoint` |
+| `0x000BE88E` | 152 | VALIDATED | `SX3CritterFlock::SetTargetActor` |
+| `0x000BE926` | 37 | VALIDATED | `SX3CritterFlock::FindActorTarget` |
+| `0x000BE94B` | 229 | VALIDATED | `SX3CritterFlock::SetTargetBRP` |
+| `0x000BEA30` | 69 | VALIDATED | `SX3CritterFlock::SetTargetBRPGroup` |
+| `0x000BEA75` | 75 | VALIDATED | `SX3CritterFlock::SetMode` |
+| `0x000BEAC0` | 32 | VALIDATED | `SX3CritterFlock::Scatter` |
+| `0x000BEAE0` | 29 | VALIDATED | `SX3CritterFlock::SetAnimWeight` |
+| `0x000BEAFD` | 117 | VALIDATED | `SX3CritterFlockManager_Shutdown` |
+| `0x000BEB72` | 41 | VALIDATED | `SX3CritterFlockManager_SetTargetPoint` |
+| `0x000BEB9B` | 39 | VALIDATED | `SX3CritterFlockManager_SetTargetActor` |
+| `0x000BEBC2` | 44 | VALIDATED | `SX3CritterFlockManager_SetTargetBRP` |
+| `0x000BEBEE` | 44 | VALIDATED | `SX3CritterFlockManager_SetTargetBRPGroup` |
+| `0x000BEC1A` | 29 | VALIDATED | `SX3CritterFlockManager_SetMode` |
+| `0x000BEC37` | 37 | VALIDATED | `SX3CritterFlockManager_SetAnimWeight` |
+| `0x000BEC5C` | 42 | VALIDATED | `SX3CritterFlockManager_Scatter` |
+| `0x000BEC86` | 37 | VALIDATED | `SX3CritterFlockManager_AddTransition` |
+| `0x000BECAB` | 30 | VALIDATED | `SX3Critter_Crow::SX3Critter_Crow` |
+| `0x000BECC9` | 28 | VALIDATED | `SX3Critter_ScalarDeletingDtor` |
+| `0x000BECE5` | 22 | VALIDATED | `SX3Critter::LastTarget` |
+| `0x000BECFB` | 21 | VALIDATED | `SX3Critter::NextTarget` |
+| `0x000BED10` | 21 | VALIDATED | `SX3Critter::PrevTarget` |
+| `0x000BED25` | 390 | VALIDATED | `SX3Critter::UpdateTarget` |
+| `0x000BEEAB` | 28 | VALIDATED | `SX3Critter_Rat_ScalarDeletingDtor` |
+| `0x000BEEC7` | 935 | VALIDATED | `SX3Critter_Smith::UpdateOrientation` |
+| `0x000BF26E` | 5 | VALIDATED | `SX3Critter_Rat::~SX3Critter_Rat` |
+| `0x000BF273` | 292 | PARTIAL | `SX3Critter_Smithling::UpdateTarget` |
+| `0x000BF397` | 28 | VALIDATED | `SX3CritterFlock_ScalarDeletingDtor` |
+| `0x000BF3B3` | 703 | VALIDATED | `SX3CritterFlock::Spawn` |
+| `0x000BF672` | 396 | PARTIAL | `SX3CritterFlock::SpawnOnActor` |
+| `0x000BF7FE` | 186 | VALIDATED | `SX3CritterFlockManager_CreateFlock` |
+| `0x000BF8B8` | 188 | VALIDATED | `SX3CritterFlockManager_CreateSmithlings` |
+| `0x000BF974` | 508 | VALIDATED | `SX3CritterFlockManager::UpdateAudio` |
+| `0x000BFB70` | 35 | VALIDATED | `SX3Critter::ResetToHome` |
+| `0x000BFB93` | 587 | VALIDATED | `SX3CritterFlock::TryActivateRealActor` |
+| `0x000BFDDE` | 65 | VALIDATED | `SX3CritterFlock::PromoteNear` |
+| `0x000BFE1F` | 579 | VALIDATED | `SX3CritterFlock::Update` |
+| `0x000C0062` | 40 | VALIDATED | `SX3CritterFlockManager_PromoteNear` |
+| `0x000C008A` | 327 | VALIDATED | `SX3CritterFlockManager_Update` |
+
+### `src/Matrix/Shared/ActorSystem/SX3HeightMap.cpp` — 9/9 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000C01D1` | 98 | VALIDATED | `SX3HeightMap::SX3HeightMap` |
+| `0x000C0233` | 16 | VALIDATED | `SX3HeightMap::~SX3HeightMap` |
+| `0x000C0243` | 96 | VALIDATED | `SX3HeightMap::Contains` |
+| `0x000C02A3` | 151 | VALIDATED | `SX3HeightMap::Load` |
+| `0x000C033A` | 115 | VALIDATED | `SX3HeightMap::Save` |
+| `0x000C03AD` | 180 | VALIDATED | `SX3HeightMap::Serialise` |
+| `0x000C0461` | 28 | VALIDATED | `SX3HeightMap_ScalarDeletingDtor` |
+| `0x000C047D` | 73 | VALIDATED | `SX3HeightMap::GetSample` |
+| `0x000C04C6` | 337 | VALIDATED | `SX3HeightMap::GetHeight` |
 
 ### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 52/52 validated
 
@@ -3135,6 +3324,15 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x0010F891` | 669 | VALIDATED | `SX2Physics::CreateBoxWarpPhantom` |
 | `0x0010FB2E` | 655 | VALIDATED | `SX2Physics::CreateSphereWarpPhantom` |
 
+### `src/Matrix/xbox/Code/General/XBResource.cpp` — 1/4 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00156D4B` | 17 | RECONSTRUCTED | `XBPackedResource::XBPackedResource` |
+| `0x00156D5C` | 256 | VALIDATED | `XBPackedResource::Create` |
+| `0x00156E5C` | 48 | RECONSTRUCTED | `XBPackedResource::Destroy` |
+| `0x00156E8C` | 5 | RECONSTRUCTED | `XBPackedResource::~XBPackedResource` |
+
 ### `src/Matrix/xbox/Code/Graphics/XBRender.cpp` — 12/12 validated
 
 | Address | Size | Status | Name |
@@ -3623,14 +3821,14 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x000F02B2` | 59 | VALIDATED | `CHeapBase::operator_delete` |
 | `0x000F02ED` | 5 | VALIDATED | `CHeapBase::operator_delete[]` |
 
-### `src/NoisePilot3/unknown/NP3.cpp` — 20/21 validated
+### `src/NoisePilot3/unknown/NP3.cpp` — 187/221 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x000C9C01` | 33 | VALIDATED | `CNP3::getIsGroupMuted` |
 | `0x000C9C22` | 33 | VALIDATED | `CNP3::getIsGroupPaused` |
 | `0x000C9C43` | 103 | VALIDATED | `CNP3::getIsCategoryPaused` |
-| `0x000C9CAA` | 59 | VALIDATED | `CAudioManVector::operator?8` |
+| `0x000C9CAA` | 59 | VALIDATED | `CAudioManVector::operator==` |
 | `0x000C9CE5` | 28 | VALIDATED | `CAudioManVector::scalarDeletingDestructor` |
 | `0x000C9D01` | 98 | VALIDATED | `CNP3::getIsPresetLoaded` |
 | `0x000C9D63` | 132 | VALIDATED | `CNP3::figureFilename` |
@@ -3643,11 +3841,341 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x000C9FAA` | 52 | VALIDATED | `CNP3::getSequenceInstance` |
 | `0x000C9FDE` | 72 | VALIDATED | `CNP3::getGroup` |
 | `0x000CA026` | 61 | VALIDATED | `CNP3::setIsPresetLoaded` |
-| `0x000CA063` | 146 | RECONSTRUCTED | `CNP3::digPresetData` |
-| `0x000CA0F5` | 15 | VALIDATED | `CNP3::setPresetsChanged` |
-| `0x000CA104` | 15 | VALIDATED | `CNP3::setPresetInstancesChanged` |
+| `0x000CA063` | 146 | VALIDATED | `CNP3::digPresetData` |
+| `0x000CA0F5` | 15 | VALIDATED | `CNP3::setPresetsLoadingFailed` |
+| `0x000CA104` | 15 | VALIDATED | `CNP3::setSampleInstancesPlayingFailed` |
 | `0x000CA113` | 51 | VALIDATED | `CNP3::setIsPresetListed` |
 | `0x000CA146` | 64 | VALIDATED | `CNP3::getIsPresetListed` |
+| `0x000CA186` | 221 | VALIDATED | `CNP3::addSampleInstance` |
+| `0x000CA263` | 47 | VALIDATED | `CNP3::stopSampleInstance` |
+| `0x000CA292` | 47 | VALIDATED | `CNP3::pauseSampleInstance` |
+| `0x000CA2C1` | 51 | VALIDATED | `CNP3::resumeSampleInstance` |
+| `0x000CA2F4` | 221 | VALIDATED | `CNP3::addPresetInstance` |
+| `0x000CA3D1` | 47 | VALIDATED | `CNP3::stopPresetInstance` |
+| `0x000CA400` | 47 | VALIDATED | `CNP3::pausePresetInstance` |
+| `0x000CA42F` | 51 | VALIDATED | `CNP3::resumePresetInstance` |
+| `0x000CA462` | 64 | VALIDATED | `CNP3::removePresetInstance` |
+| `0x000CA4A2` | 221 | VALIDATED | `CNP3::addSequenceInstance` |
+| `0x000CA57F` | 47 | VALIDATED | `CNP3::stopSequenceInstance` |
+| `0x000CA5AE` | 47 | VALIDATED | `CNP3::pauseSequenceInstance` |
+| `0x000CA5DD` | 51 | VALIDATED | `CNP3::resumeSequenceInstance` |
+| `0x000CA610` | 64 | VALIDATED | `CNP3::removeSequenceInstance` |
+| `0x000CA650` | 18 | VALIDATED | `CSingleton<CNP3>::CSingleton` |
+| `0x000CA66D` | 23 | VALIDATED | `CChain<CNP3PresetData>::getLast` |
+| `0x000CA684` | 159 | VALIDATED | `NP3New<CNP3Sequence>` |
+| `0x000CA723` | 159 | VALIDATED | `NP3New<CNP3Group>` |
+| `0x000CA7C2` | 28 | VALIDATED | `CSingleton<CNP3>::scalarDeletingDestructor` |
+| `0x000CA7DE` | 75 | VALIDATED | `CNP3Sequence::vectorDeletingDestructor` |
+| `0x000CA829` | 75 | VALIDATED | `CNP3Group::vectorDeletingDestructor` |
+| `0x000CA874` | 26 | VALIDATED | `CChain<CNP3PresetData>::isEmpty` |
+| `0x000CA88E` | 174 | VALIDATED | `NP3New<CAudioManFront>` |
+| `0x000CA93C` | 162 | RECONSTRUCTED | `NP3New<CNP3MiscMan>` |
+| `0x000CA9DE` | 159 | VALIDATED | `NP3New<CNP3ResourceMan>` |
+| `0x000CAA7D` | 8 | VALIDATED | `CChainLink<CNP3ResourceManRequest>::~CChainLink` |
+| `0x000CAA85` | 78 | VALIDATED | `CAudioManFront::vectorDeletingDestructor` |
+| `0x000CAAD3` | 75 | RECONSTRUCTED | `CNP3MiscMan::vectorDeletingDestructor` |
+| `0x000CAB1E` | 75 | VALIDATED | `CNP3ResourceMan::vectorDeletingDestructor` |
+| `0x000CAB69` | 19 | VALIDATED | `NP3_ComparePresetDataLess` |
+| `0x000CAB7C` | 19 | VALIDATED | `NP3_ComparePresetDataGreater` |
+| `0x000CAB8F` | 21 | VALIDATED | `NP3_ComparePresetLess` |
+| `0x000CABA4` | 21 | VALIDATED | `NP3_ComparePresetGreater` |
+| `0x000CABB9` | 64 | VALIDATED | `CNP3::setGroupGain` |
+| `0x000CABF9` | 111 | VALIDATED | `CNP3::stop` |
+| `0x000CAC68` | 74 | VALIDATED | `CNP3::enqueueSample` |
+| `0x000CACB2` | 71 | VALIDATED | `CNP3::dequeueSample` |
+| `0x000CACF9` | 111 | VALIDATED | `CNP3::pause` |
+| `0x000CAD68` | 122 | VALIDATED | `CNP3::resume` |
+| `0x000CADE2` | 189 | VALIDATED | `CNP3::setGain` |
+| `0x000CAE9F` | 221 | VALIDATED | `CNP3::setPitch` |
+| `0x000CAF7C` | 315 | VALIDATED | `CNP3::setPosition` |
+| `0x000CB0B7` | 174 | VALIDATED | `CNP3::setMinMaxDistanceMultiplier` |
+| `0x000CB165` | 170 | VALIDATED | `CNP3::setIsFastLoaded` |
+| `0x000CB20F` | 170 | VALIDATED | `CNP3::setIsFasterLoaded` |
+| `0x000CB2B9` | 176 | VALIDATED | `CNP3::setCallback` |
+| `0x000CB369` | 214 | VALIDATED | `CNP3::playInternal` |
+| `0x000CB43F` | 85 | VALIDATED | `CNP3::removePreset` |
+| `0x000CB494` | 39 | VALIDATED | `CChain<CNP3Preset>::isFull` |
+| `0x000CB4BB` | 39 | VALIDATED | `CChain<CNP3PresetData>::isFull` |
+| `0x000CB4E2` | 27 | VALIDATED | `CSingleton<CAudioManFront>::destroy` |
+| `0x000CB4FD` | 51 | VALIDATED | `CChain<CNP3SampleInstance>::getPrev` |
+| `0x000CB530` | 27 | VALIDATED | `CSingleton<CNP3MiscMan>::destroy` |
+| `0x000CB54B` | 27 | VALIDATED | `CSingleton<CNP3ResourceMan>::destroy` |
+| `0x000CB566` | 27 | VALIDATED | `CSingleton<CNP3MixMan>::destroy` |
+| `0x000CB581` | 56 | VALIDATED | `NP3Delete<CNP3IndexEntry>` |
+| `0x000CB5B9` | 27 | VALIDATED | `CSingleton<CAudioManFront>::create` |
+| `0x000CB5D4` | 88 | VALIDATED | `CTrain<CNP3Preset>::rotateRight` |
+| `0x000CB62C` | 88 | VALIDATED | `CTrain<CNP3Preset>::rotateLeft` |
+| `0x000CB684` | 27 | VALIDATED | `CSingleton<CNP3MiscMan>::create` |
+| `0x000CB69F` | 27 | VALIDATED | `CSingleton<CNP3ResourceMan>::create` |
+| `0x000CB6BA` | 68 | VALIDATED | `CChainLink<unsigned_short>::vectorDeletingDestructor` |
+| `0x000CB6FE` | 78 | VALIDATED | `CChainLink<CNP3ResourceManRequest>::vectorDeletingDestructor` |
+| `0x000CB74C` | 47 | VALIDATED | `>_000CB74C` |
+| `0x000CB77B` | 56 | VALIDATED | `>_000CB77B` |
+| `0x000CB7B3` | 119 | VALIDATED | `CNP3::play` |
+| `0x000CB82A` | 366 | VALIDATED | `CNP3::stopGlobal` |
+| `0x000CB998` | 434 | VALIDATED | `CNP3::pauseGlobal` |
+| `0x000CBB4A` | 460 | VALIDATED | `CNP3::resumeGlobal` |
+| `0x000CBD16` | 97 | VALIDATED | `CNP3::pauseAll` |
+| `0x000CBD77` | 105 | VALIDATED | `CNP3::resumeAll` |
+| `0x000CBDE0` | 5 | VALIDATED | `CNP3::onGamePaused` |
+| `0x000CBDE5` | 5 | VALIDATED | `CNP3::onGameResumed` |
+| `0x000CBDEA` | 19 | VALIDATED | `CNP3::unloadIndex` |
+| `0x000CBDFD` | 139 | VALIDATED | `CNP3::buryPresetData` |
+| `0x000CBE88` | 251 | VALIDATED | `CNP3::onSampleInstanceChangedPriority` |
+| `0x000CBF83` | 28 | VALIDATED | `CNP3::unloadWADPresets` |
+| `0x000CBF9F` | 88 | VALIDATED | `CNP3::unloadWADSequences` |
+| `0x000CBFF7` | 88 | VALIDATED | `CNP3::unloadWADGroups` |
+| `0x000CC04F` | 123 | VALIDATED | `CNP3::updatePresetInstances` |
+| `0x000CC0CA` | 115 | VALIDATED | `CNP3::updateSequenceInstances` |
+| `0x000CC13D` | 125 | VALIDATED | `CNP3::addPreset` |
+| `0x000CC1BA` | 136 | VALIDATED | `CNP3::removeSampleInstance` |
+| `0x000CC242` | 66 | VALIDATED | `CChain<unsigned_short>::shutdown` |
+| `0x000CC284` | 66 | VALIDATED | `CChain<CNP3ResourceManRequest>::shutdown` |
+| `0x000CC2C6` | 80 | VALIDATED | `CNP3::loadWADLocal` |
+| `0x000CC316` | 65 | VALIDATED | `CNP3::unloadWADLocal` |
+| `0x000CC357` | 63 | VALIDATED | `CNP3::setWADLocalCallback` |
+| `0x000CC396` | 51 | VALIDATED | `CNP3::setIsUsingHeadphones` |
+| `0x000CC3C9` | 99 | VALIDATED | `CNP3::startGameMix` |
+| `0x000CC42C` | 104 | VALIDATED | `CNP3::startFrontEndMix` |
+| `0x000CC494` | 200 | RECONSTRUCTED | `CNP3::unmuteAndResume` |
+| `0x000CC55C` | 27 | VALIDATED | `CNP3::activateSoundMode` |
+| `0x000CC577` | 27 | VALIDATED | `CNP3::deactivateSoundMode` |
+| `0x000CC592` | 200 | VALIDATED | `CNP3::loadLipsyncData` |
+| `0x000CC65A` | 223 | VALIDATED | `CNP3::figureFilenameWADSampleGlobal` |
+| `0x000CC739` | 250 | VALIDATED | `CNP3::loadIndex` |
+| `0x000CC833` | 227 | VALIDATED | `CNP3::loadIndexSamples` |
+| `0x000CC916` | 227 | VALIDATED | `CNP3::loadIndexLipsync` |
+| `0x000CC9F9` | 53 | VALIDATED | `CNP3::releaseSample` |
+| `0x000CCA2E` | 55 | VALIDATED | `CNP3::removeSampleCallback` |
+| `0x000CCA65` | 51 | VALIDATED | `CNP3::releasePlayState` |
+| `0x000CCA98` | 186 | VALIDATED | `CNP3::getIsMemoryLow` |
+| `0x000CCB52` | 180 | VALIDATED | `CNP3::setFilenameSource` |
+| `0x000CCC06` | 27 | VALIDATED | `CNP3::unloadWAD` |
+| `0x000CCC21` | 105 | VALIDATED | `CNP3::loadWADSamples` |
+| `0x000CCC8A` | 314 | VALIDATED | `CNP3::loadWADPresets` |
+| `0x000CCDC4` | 345 | VALIDATED | `CNP3::loadWADSequences` |
+| `0x000CCF1D` | 289 | VALIDATED | `CNP3::loadWADGroups` |
+| `0x000CD03E` | 313 | VALIDATED | `CNP3::updateListener` |
+| `0x000CD177` | 107 | VALIDATED | `CNP3::updateSampleInstances` |
+| `0x000CD1E2` | 141 | VALIDATED | `CNP3::updatePresets` |
+| `0x000CD26F` | 35 | VALIDATED | `CTrain<CNP3Preset>::CTrain` |
+| `0x000CD292` | 110 | VALIDATED | `CTrain<CNP3Preset>::allocateLinks` |
+| `0x000CD300` | 153 | VALIDATED | `>_000CD300` |
+| `0x000CD399` | 41 | VALIDATED | `CTrain<CNP3Preset>::shutdown` |
+| `0x000CD3C2` | 83 | VALIDATED | `CTrain<CNP3Preset>::remove` |
+| `0x000CD415` | 66 | VALIDATED | `CTrain<CNP3Preset>::clearNodes` |
+| `0x000CD457` | 249 | VALIDATED | `CTrain<CNP3Preset>::removeNode` |
+| `0x000CD550` | 56 | VALIDATED | `CTrain<CNP3Preset>::getPredecessor` |
+| `0x000CD588` | 35 | VALIDATED | `CTrain<CNP3PresetData>::CTrain` |
+| `0x000CD5AB` | 95 | VALIDATED | `CTrain<CNP3PresetData>::find` |
+| `0x000CD60A` | 110 | VALIDATED | `CTrain<CNP3PresetData>::allocateLinks` |
+| `0x000CD678` | 41 | VALIDATED | `CTrain<CNP3PresetData>::shutdown` |
+| `0x000CD6A1` | 83 | VALIDATED | `CTrain<CNP3PresetData>::remove` |
+| `0x000CD6F4` | 66 | VALIDATED | `CTrain<CNP3PresetData>::clearNodes` |
+| `0x000CD736` | 249 | VALIDATED | `CTrain<CNP3PresetData>::removeNode` |
+| `0x000CD83A` | 52 | VALIDATED | `CChain<unsigned_short>::get` |
+| `0x000CD86E` | 56 | VALIDATED | `CChain<unsigned_short>::getLink` |
+| `0x000CD8A6` | 15 | VALIDATED | `CChain<unsigned_short>::getElement` |
+| `0x000CD8B5` | 35 | VALIDATED | `CChain<unsigned_short>::getLinkFast` |
+| `0x000CD8D8` | 301 | VALIDATED | `CChain<unsigned_short>::remove` |
+| `0x000CDA05` | 326 | VALIDATED | `CChain<unsigned_short>::move` |
+| `0x000CDB4B` | 295 | VALIDATED | `CChain<unsigned_short>::swap` |
+| `0x000CDC72` | 145 | VALIDATED | `CChain<unsigned_short>::find` |
+| `0x000CDD03` | 214 | RECONSTRUCTED | `CChain<unsigned_short>::operator==` |
+| `0x000CDDD9` | 25 | VALIDATED | `CChain<unsigned_short>::getCapacity` |
+| `0x000CDDF2` | 51 | VALIDATED | `CChain<unsigned_short>::getNext` |
+| `0x000CDE25` | 98 | VALIDATED | `CChain<unsigned_short>::allocateLinks` |
+| `0x000CDE87` | 151 | VALIDATED | `>_000CDE87` |
+| `0x000CDF37` | 52 | VALIDATED | `CChain<CNP3ResourceManRequest>::get` |
+| `0x000CDF6B` | 59 | VALIDATED | `CChain<CNP3ResourceManRequest>::getLink` |
+| `0x000CDFA6` | 38 | VALIDATED | `CChain<CNP3ResourceManRequest>::getLinkFast` |
+| `0x000CDFCC` | 306 | VALIDATED | `CChain<CNP3ResourceManRequest>::remove` |
+| `0x000CE0FE` | 326 | VALIDATED | `CChain<CNP3ResourceManRequest>::move` |
+| `0x000CE244` | 295 | VALIDATED | `CChain<CNP3ResourceManRequest>::swap` |
+| `0x000CE36B` | 153 | VALIDATED | `CChain<CNP3ResourceManRequest>::find` |
+| `0x000CE404` | 220 | RECONSTRUCTED | `CChain<CNP3ResourceManRequest>::operator==` |
+| `0x000CE4E0` | 25 | VALIDATED | `CChain<CNP3ResourceManRequest>::getCapacity` |
+| `0x000CE4F9` | 51 | VALIDATED | `CChain<CNP3ResourceManRequest>::getNext` |
+| `0x000CE52C` | 101 | VALIDATED | `CChain<CNP3ResourceManRequest>::allocateLinks` |
+| `0x000CE591` | 186 | VALIDATED | `>_000CE591` |
+| `0x000CE665` | 81 | VALIDATED | `CChain<unsigned_short>::vectorDeletingDestructor` |
+| `0x000CE6B6` | 81 | VALIDATED | `CChain<CNP3ResourceManRequest>::vectorDeletingDestructor` |
+| `0x000CE707` | 232 | RECONSTRUCTED | `CNP3::unloadAgedPresets` |
+| `0x000CE7EF` | 345 | RECONSTRUCTED | `CNP3::captureSample` |
+| `0x000CE948` | 95 | RECONSTRUCTED | `CNP3::loadWAD` |
+| `0x000CE9A7` | 171 | RECONSTRUCTED | `CNP3::handleSampleInstancesPlayingFailed` |
+| `0x000CEA52` | 173 | RECONSTRUCTED | `CNP3::handlePresetsLoadingFailed` |
+| `0x000CEAFF` | 62 | VALIDATED | `CTrain<CNP3Preset>::~CTrain` |
+| `0x000CEB3D` | 90 | VALIDATED | `CTrain<CNP3Preset>::setup` |
+| `0x000CEB97` | 62 | VALIDATED | `CTrain<CNP3PresetData>::~CTrain` |
+| `0x000CEBD5` | 90 | VALIDATED | `CTrain<CNP3PresetData>::setup` |
+| `0x000CEC2F` | 122 | RECONSTRUCTED | `CChain<unsigned_short>::operator=` |
+| `0x000CECA9` | 189 | VALIDATED | `CChain<unsigned_short>::setup` |
+| `0x000CED66` | 122 | RECONSTRUCTED | `CChain<CNP3ResourceManRequest>::operator=` |
+| `0x000CEDE0` | 198 | VALIDATED | `CChain<CNP3ResourceManRequest>::setup` |
+| `0x000CEEDE` | 274 | RECONSTRUCTED | `CNP3::CNP3` |
+| `0x000CEFF0` | 508 | RECONSTRUCTED | `CNP3::update` |
+| `0x000CF1EC` | 251 | RECONSTRUCTED | `CNP3::stopAllAndUnload` |
+| `0x000CF2E7` | 204 | RECONSTRUCTED | `CNP3::muteAndPause` |
+| `0x000CF3B3` | 352 | RECONSTRUCTED | `CNP3::setLanguageInternal` |
+| `0x000CF513` | 77 | VALIDATED | `CChain<CNP3Preset>::getFreeIndex` |
+| `0x000CF560` | 78 | VALIDATED | `CTrain<CNP3Preset>::operator=` |
+| `0x000CF5AE` | 133 | VALIDATED | `CTrain<CNP3Preset>::add` |
+| `0x000CF633` | 78 | VALIDATED | `CTrain<CNP3PresetData>::operator=` |
+| `0x000CF681` | 133 | VALIDATED | `CTrain<CNP3PresetData>::add` |
+| `0x000CF706` | 187 | PARTIAL | `CTrain<CNP3Preset>::insertNode` |
+| `0x000CF7C1` | 291 | RECONSTRUCTED | `CChain<unsigned_short>::add` |
+| `0x000CF8E4` | 246 | VALIDATED | `CChain<unsigned_short>::grow` |
+| `0x000CF9DA` | 159 | VALIDATED | `>_000CF9DA` |
+| `0x000CFA79` | 47 | VALIDATED | `CChain<unsigned_short>::CChain` |
+| `0x000CFAA8` | 283 | RECONSTRUCTED | `CChain<CNP3ResourceManRequest>::add` |
+| `0x000CFBC3` | 255 | VALIDATED | `CChain<CNP3ResourceManRequest>::grow` |
+| `0x000CFCC2` | 159 | VALIDATED | `>_000CFCC2` |
+| `0x000CFD61` | 47 | VALIDATED | `CChain<CNP3ResourceManRequest>::CChain` |
+| `0x000CFD90` | 814 | RECONSTRUCTED | `CNP3::shutdown` |
+| `0x000D00BE` | 16 | RECONSTRUCTED | `CNP3::setLanguage` |
+| `0x000D00CE` | 406 | RECONSTRUCTED | `CNP3::capturePreset` |
+| `0x000D0264` | 155 | RECONSTRUCTED | `CNP3::~CNP3` |
+| `0x000D02FF` | 1313 | RECONSTRUCTED | `CNP3::setup` |
+| `0x000D0820` | 212 | RECONSTRUCTED | `CNP3::callbackPreset` |
+| `0x000D08F4` | 105 | RECONSTRUCTED | `CNP3::callbackPresetAutoRelease` |
+| `0x000D095D` | 642 | RECONSTRUCTED | `CNP3::callbackNP3` |
+| `0x000D0C07` | 290 | RECONSTRUCTED | `CNP3::callbackAudioMan` |
+| `0x000D0D51` | 230 | RECONSTRUCTED | `CNP3::captureAndReleasePreset` |
+| `0x000D0E37` | 353 | RECONSTRUCTED | `CNP3::captureSampleForSampleInstance` |
+| `0x000D0F98` | 318 | RECONSTRUCTED | `CNP3::capturePlayState` |
+| `0x000D10D6` | 418 | RECONSTRUCTED | `CNP3::capturePresetForPresetInstance` |
+| `0x000D1278` | 24 | RECONSTRUCTED | `CNP3::setupHeap` |
+
+### `src/NoisePilot3/unknown/NP3Group.cpp` — 0/38 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D1290` | 6 | RECONSTRUCTED | `CNP3IndexEntry::CNP3IndexEntry` |
+| `0x000D1296` | 14 | RECONSTRUCTED | `CNP3IndexEntry::set` |
+| `0x000D12A4` | 34 | RECONSTRUCTED | `CNP3PresetHeader::CNP3PresetHeader` |
+| `0x000D12C6` | 53 | RECONSTRUCTED | `CNP3PresetHeader::operator=` |
+| `0x000D12FB` | 50 | RECONSTRUCTED | `CNP3PresetHeader::set` |
+| `0x000D132D` | 70 | RECONSTRUCTED | `CNP3PresetLayer::CNP3PresetLayer` |
+| `0x000D1373` | 139 | RECONSTRUCTED | `CNP3PresetLayer::operator=` |
+| `0x000D13FE` | 136 | RECONSTRUCTED | `CNP3PresetLayer::set` |
+| `0x000D1486` | 14 | RECONSTRUCTED | `CNP3PresetData::CNP3PresetData` |
+| `0x000D1494` | 33 | RECONSTRUCTED | `CNP3SequenceData::CNP3SequenceData` |
+| `0x000D14B5` | 40 | RECONSTRUCTED | `CNP3GroupData::CNP3GroupData` |
+| `0x000D14DD` | 61 | RECONSTRUCTED | `CNP3GroupData::operator=` |
+| `0x000D151A` | 58 | RECONSTRUCTED | `CNP3GroupData::set` |
+| `0x000D1554` | 149 | RECONSTRUCTED | `NP3New<CNP3PresetLayer>` |
+| `0x000D15E9` | 47 | RECONSTRUCTED | `NP3New<unsigned_short>` |
+| `0x000D1618` | 68 | RECONSTRUCTED | `CNP3PresetLayer::vectorDeletingDestructor` |
+| `0x000D165C` | 103 | RECONSTRUCTED | `CNP3PresetData::setup` |
+| `0x000D16C3` | 127 | RECONSTRUCTED | `CNP3SequenceData::setup` |
+| `0x000D1742` | 17 | RECONSTRUCTED | `CNP3SequenceData::clear` |
+| `0x000D1753` | 127 | RECONSTRUCTED | `CNP3SequenceData::set` |
+| `0x000D17D2` | 47 | RECONSTRUCTED | `NP3Delete<CNP3PresetLayer>` |
+| `0x000D1801` | 14 | RECONSTRUCTED | `CNP3Index::~CNP3Index` |
+| `0x000D180F` | 48 | RECONSTRUCTED | `CNP3PresetData::clear` |
+| `0x000D183F` | 5 | RECONSTRUCTED | `CNP3SequenceData::~CNP3SequenceData` |
+| `0x000D1844` | 116 | RECONSTRUCTED | `CNP3SequenceData::operator=` |
+| `0x000D18B8` | 5 | RECONSTRUCTED | `CNP3PresetData::~CNP3PresetData` |
+| `0x000D18BD` | 96 | RECONSTRUCTED | `CNP3PresetData::operator=` |
+| `0x000D191D` | 77 | RECONSTRUCTED | `CNP3Group::CNP3Group` |
+| `0x000D196A` | 32 | RECONSTRUCTED | `CNP3Group::operator==` |
+| `0x000D198A` | 26 | RECONSTRUCTED | `CNP3Group::shutdown` |
+| `0x000D19A4` | 53 | RECONSTRUCTED | `CNP3Group::addNumSampleInstancesPlaying` |
+| `0x000D19D9` | 54 | RECONSTRUCTED | `CNP3Group::subtractNumSampleInstancesPlaying` |
+| `0x000D1A0F` | 24 | RECONSTRUCTED | `CNP3Group::getGain` |
+| `0x000D1A27` | 23 | RECONSTRUCTED | `CNP3Group::getIsFull` |
+| `0x000D1A3E` | 81 | RECONSTRUCTED | `CNP3Group::~CNP3Group` |
+| `0x000D1A8F` | 58 | RECONSTRUCTED | `CNP3Group::setup` |
+| `0x000D1AC9` | 54 | RECONSTRUCTED | `CNP3Group::set` |
+| `0x000D1AFF` | 98 | RECONSTRUCTED | `CNP3Group::operator=` |
+
+### `src/NoisePilot3/unknown/NP3Instance.cpp` — 0/24 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D1B61` | 199 | RECONSTRUCTED | `CNP3Instance::CNP3Instance` |
+| `0x000D1C28` | 190 | RECONSTRUCTED | `CNP3Instance::operator=` |
+| `0x000D1CE6` | 181 | RECONSTRUCTED | `CNP3Instance::setup` |
+| `0x000D1D9B` | 135 | RECONSTRUCTED | `CNP3Instance::shutdown` |
+| `0x000D1E22` | 16 | RECONSTRUCTED | `CNP3Instance::pause` |
+| `0x000D1E32` | 32 | RECONSTRUCTED | `CNP3Instance::resume` |
+| `0x000D1E52` | 36 | RECONSTRUCTED | `CNP3Instance::setCallback` |
+| `0x000D1E76` | 24 | RECONSTRUCTED | `CNP3Instance::getGain` |
+| `0x000D1E8E` | 24 | RECONSTRUCTED | `CNP3Instance::getPitch` |
+| `0x000D1EA6` | 24 | RECONSTRUCTED | `CNP3Instance::getPan` |
+| `0x000D1EBE` | 31 | RECONSTRUCTED | `CNP3Instance::setPosition` |
+| `0x000D1EDD` | 34 | RECONSTRUCTED | `CNP3Instance::getPosition` |
+| `0x000D1EFF` | 33 | RECONSTRUCTED | `CNP3Instance::getMinMaxDistance` |
+| `0x000D1F20` | 24 | RECONSTRUCTED | `CNP3Instance::getReverbMix` |
+| `0x000D1F38` | 67 | RECONSTRUCTED | `CNP3Instance::getChannelGains` |
+| `0x000D1F7B` | 41 | RECONSTRUCTED | `CNP3Instance::notify` |
+| `0x000D1FA4` | 71 | RECONSTRUCTED | `CNP3Instance::~CNP3Instance` |
+| `0x000D1FEB` | 55 | RECONSTRUCTED | `CNP3Instance::setGain` |
+| `0x000D2022` | 55 | RECONSTRUCTED | `CNP3Instance::setPitch` |
+| `0x000D2059` | 50 | RECONSTRUCTED | `CNP3Instance::setPan` |
+| `0x000D208B` | 55 | RECONSTRUCTED | `CNP3Instance::setMinMaxDistanceMultiplier` |
+| `0x000D20C2` | 96 | RECONSTRUCTED | `CNP3Instance::setMinMaxDistance` |
+| `0x000D2122` | 50 | RECONSTRUCTED | `CNP3Instance::setReverbMix` |
+| `0x000D2154` | 204 | RECONSTRUCTED | `CNP3Instance::setChannelGains` |
+
+### `src/NoisePilot3/unknown/NP3MiscMan.cpp` — 0/23 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D223C` | 78 | RECONSTRUCTED | `CNP3SoundMode::CNP3SoundMode` |
+| `0x000D228A` | 18 | RECONSTRUCTED | `CSingleton<CNP3MiscMan>::CSingleton` |
+| `0x000D22A7` | 28 | RECONSTRUCTED | `CSingleton<CNP3MiscMan>::scalarDeletingDestructor` |
+| `0x000D22C3` | 32 | RECONSTRUCTED | `CNP3MiscMan::CNP3MiscMan` |
+| `0x000D22E3` | 67 | RECONSTRUCTED | `CNP3SoundMode::stopPart` |
+| `0x000D2326` | 136 | RECONSTRUCTED | `CNP3SoundMode::update` |
+| `0x000D23AE` | 114 | RECONSTRUCTED | `CNP3SoundMode::onStarted` |
+| `0x000D2420` | 41 | RECONSTRUCTED | `CNP3SoundMode::callback` |
+| `0x000D2449` | 40 | RECONSTRUCTED | `CNP3MiscMan::updateSoundModes` |
+| `0x000D2471` | 374 | RECONSTRUCTED | `CNP3SoundMode::playPart` |
+| `0x000D25E7` | 33 | RECONSTRUCTED | `CNP3MiscMan::update` |
+| `0x000D2608` | 68 | RECONSTRUCTED | `CNP3SoundMode::activate` |
+| `0x000D264C` | 179 | RECONSTRUCTED | `CNP3SoundMode::deactivate` |
+| `0x000D26FF` | 71 | RECONSTRUCTED | `CNP3MiscMan::activateSoundMode` |
+| `0x000D2746` | 75 | RECONSTRUCTED | `CNP3MiscMan::deactivateSoundMode` |
+| `0x000D2791` | 73 | RECONSTRUCTED | `CNP3SoundMode::shutdown` |
+| `0x000D27DA` | 80 | RECONSTRUCTED | `CNP3MiscMan::shutdown` |
+| `0x000D282A` | 71 | RECONSTRUCTED | `CNP3SoundMode::~CNP3SoundMode` |
+| `0x000D2871` | 96 | RECONSTRUCTED | `CNP3SoundMode::setup` |
+| `0x000D28D1` | 62 | RECONSTRUCTED | `CNP3MiscMan::~CNP3MiscMan` |
+| `0x000D290F` | 159 | RECONSTRUCTED | `NP3New<CNP3SoundMode>` |
+| `0x000D29AE` | 75 | RECONSTRUCTED | `CNP3SoundMode::vectorDeletingDestructor` |
+| `0x000D29F9` | 194 | RECONSTRUCTED | `CNP3MiscMan::setup` |
+
+### `src/NoisePilot3/unknown/NP3MixMan.cpp` — 0/25 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D2ABB` | 34 | RECONSTRUCTED | `CNP3MixManProgram::getAttenuationDb` |
+| `0x000D2ADD` | 22 | RECONSTRUCTED | `CNP3MixManProgram::getBusGain` |
+| `0x000D2AF3` | 22 | RECONSTRUCTED | `CNP3MixMan::getActiveProgram` |
+| `0x000D2B09` | 7 | RECONSTRUCTED | `CNP3MixManProgram::~CNP3MixManProgram` |
+| `0x000D2B10` | 43 | RECONSTRUCTED | `CNP3MixManProgram::operator=` |
+| `0x000D2B3B` | 39 | RECONSTRUCTED | `CNP3MixManProgram::set` |
+| `0x000D2B62` | 27 | RECONSTRUCTED | `CNP3MixManProgram::getHasMusicFlag` |
+| `0x000D2B7D` | 69 | RECONSTRUCTED | `CNP3MixMan::getIsProgramActive` |
+| `0x000D2BC2` | 375 | RECONSTRUCTED | `CNP3MixMan::applyProgram` |
+| `0x000D2D39` | 227 | RECONSTRUCTED | `CNP3MixMan::figureGroupMixingGains` |
+| `0x000D2E1C` | 18 | RECONSTRUCTED | `CSingleton<CNP3MixMan>::CSingleton` |
+| `0x000D2E39` | 28 | RECONSTRUCTED | `CSingleton<CNP3MixMan>::scalarDeletingDestructor` |
+| `0x000D2E55` | 53 | RECONSTRUCTED | `CNP3MixManProgram::setAttenuation` |
+| `0x000D2EA7` | 85 | RECONSTRUCTED | `CNP3MixManProgram::reset` |
+| `0x000D2EFC` | 61 | RECONSTRUCTED | `CNP3MixMan::update` |
+| `0x000D2F39` | 124 | RECONSTRUCTED | `CNP3MixMan::startProgram` |
+| `0x000D2FB5` | 226 | RECONSTRUCTED | `CNP3MixMan::stopProgram` |
+| `0x000D3097` | 88 | RECONSTRUCTED | `CNP3MixMan::stopLevel` |
+| `0x000D30EF` | 74 | RECONSTRUCTED | `CNP3MixMan::unloadData` |
+| `0x000D3139` | 18 | RECONSTRUCTED | `CNP3MixManProgram::CNP3MixManProgram` |
+| `0x000D314B` | 165 | RECONSTRUCTED | `CNP3MixMan::CNP3MixMan` |
+| `0x000D31F0` | 83 | RECONSTRUCTED | `CNP3MixMan::shutdown` |
+| `0x000D3243` | 115 | RECONSTRUCTED | `CNP3MixMan::~CNP3MixMan` |
+| `0x000D32B6` | 270 | RECONSTRUCTED | `CNP3MixMan::loadData` |
+| `0x000D33C4` | 144 | RECONSTRUCTED | `CNP3MixMan::setup` |
 
 ### `src/NoisePilot3/unknown/Sleeper.cpp` — 4/4 validated
 
@@ -3819,6 +4347,132 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x001559D9` | 53 | VALIDATED | `sfMemoryCard_HardDisk::sfMemoryCard_HardDisk` |
 | `0x00155A0E` | 28 | VALIDATED | `sfMemoryCard_HardDisk_DeletingDestructor` |
 | `0x00155A2A` | 106 | VALIDATED | `sfInitialiseMemoryCard_HardDisk` |
+
+### `src/SG/MG_Display.cpp` — 42/42 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00157864` | 97 | VALIDATED | `Swizzler::Set` |
+| `0x001578C5` | 24 | VALIDATED | `sgRenderList_Character::sgRenderList_Character` |
+| `0x001578DD` | 24 | VALIDATED | `sgRenderList_Background::sgRenderList_Background` |
+| `0x001578F5` | 19 | VALIDATED | `mgSharedObject::Release` |
+| `0x00157908` | 6 | VALIDATED | `mgGetShaderUtility` |
+| `0x0015790E` | 24 | VALIDATED | `mgPositioned::GetPosition` |
+| `0x00157926` | 64 | VALIDATED | `mgClearTextures` |
+| `0x00157966` | 324 | VALIDATED | `mgDisplayGame::SetViewport` |
+| `0x00157AAA` | 74 | VALIDATED | `mgUpdateFrameRate` |
+| `0x00157AF4` | 164 | VALIDATED | `mgDisplayGame::EnableFullScreenEffectBuffer` |
+| `0x00157B98` | 50 | VALIDATED | `mgDisplayGame::DisableFullScreenEffectBuffer` |
+| `0x00157BCA` | 82 | VALIDATED | `mgDisplayGame::Update` |
+| `0x00157C1C` | 213 | VALIDATED | `mgResetDeviceState` |
+| `0x00157CF1` | 7 | VALIDATED | `mgDisplayGame::Get2AF60` |
+| `0x00157CF8` | 17 | VALIDATED | `mgDisplayGame::Get2AF94Field4` |
+| `0x00157D09` | 16 | VALIDATED | `mgDisplayGame::Call2AF94` |
+| `0x00157D19` | 787 | VALIDATED | `mgDisplayGame::RenderNormalMapPasses` |
+| `0x0015802C` | 249 | VALIDATED | `mgDisplayGame::DownsampleFramebufferQuarter` |
+| `0x00158125` | 496 | VALIDATED | `mgApplyColourCorrection` |
+| `0x00158462` | 679 | VALIDATED | `mgDisplayGame::ApplyFilmGrain` |
+| `0x00158709` | 86 | VALIDATED | `mgRestoreDeviceState` |
+| `0x0015875F` | 99 | VALIDATED | `mgDisplayGame::ClearBuffer2AF9C` |
+| `0x001587C2` | 8 | VALIDATED | `mgSetFlag_002E10B4` |
+| `0x00158CC1` | 23 | VALIDATED | `mgDisplayGame::Get2AFB0Surface` |
+| `0x00158CD8` | 23 | VALIDATED | `mgDisplayGame::Get2AFB4Surface` |
+| `0x00158CEF` | 228 | VALIDATED | `mgLoadTexture` |
+| `0x00158DD3` | 132 | VALIDATED | `mgDisplayGame::LoadLoadingText` |
+| `0x00158E57` | 132 | VALIDATED | `mgLoadDirtyDiscErrorTexture` |
+| `0x00158EDB` | 132 | VALIDATED | `mgLoadDirtyDiscRecoveredTexture` |
+| `0x00158F5F` | 5 | VALIDATED | `sgRenderList_Character::~sgRenderList_Character` |
+| `0x00158F80` | 134 | VALIDATED | `mgSetGammaRamp` |
+| `0x00159006` | 716 | VALIDATED | `mgDisplayGame::CreateBuffers` |
+| `0x001592D2` | 273 | VALIDATED | `mgDisplayGame::~mgDisplayGame` |
+| `0x001593E3` | 85 | VALIDATED | `mgDisplayGame::UpdateEffects` |
+| `0x00159438` | 152 | VALIDATED | `mgDisplayGame::vf03` |
+| `0x001594D0` | 612 | VALIDATED | `mgDisplayGame::BuildDepthOfFieldTable` |
+| `0x00159734` | 1098 | VALIDATED | `mgDisplayGame::RenderCodeVision` |
+| `0x00159B7E` | 949 | VALIDATED | `mgDisplayGame::ApplyDepthOfField` |
+| `0x00159F33` | 1392 | VALIDATED | `mgDisplayGame::ApplyGlow` |
+| `0x0015A4A3` | 248 | VALIDATED | `mgDisplayGame::DrawParticleVolumes` |
+| `0x0015A59B` | 17 | VALIDATED | `mgUpdateWeather` |
+| `0x0015A5AC` | 1275 | VALIDATED | `mgDisplayGame::ApplyFeedbackMotionBlur` |
+
+### `src/SG/MG_DripText.cpp` — 18/18 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0015C219` | 33 | VALIDATED | `mgDripDrop::mgDripDrop` |
+| `0x0015C23A` | 415 | VALIDATED | `mgDripDrop::Start` |
+| `0x0015C3D9` | 163 | VALIDATED | `mgDripDrop::LightCell` |
+| `0x0015C47C` | 288 | VALIDATED | `mgDripDrop::Update` |
+| `0x0015C59C` | 484 | VALIDATED | `mgDripText::mgDripText` |
+| `0x0015C7A7` | 18 | VALIDATED | `mgDripText::~mgDripText` |
+| `0x0015C7B9` | 89 | VALIDATED | `mgDripText::RandomChar` |
+| `0x0015C812` | 17 | VALIDATED | `mgDripText::CellHeight` |
+| `0x0015C823` | 17 | VALIDATED | `mgDripText::CellWidth` |
+| `0x0015C834` | 67 | VALIDATED | `mgDripText::RandomFloat` |
+| `0x0015C877` | 1286 | VALIDATED | `mgDripText::DrawCell` |
+| `0x0015CD7D` | 59 | VALIDATED | `mgDripText::FlushVertices` |
+| `0x0015CDB8` | 184 | VALIDATED | `mgDripText::Reset` |
+| `0x0015CE70` | 211 | VALIDATED | `mgDripCell::Init` |
+| `0x0015CF43` | 40 | VALIDATED | `mgDripText::GetTexture` |
+| `0x0015CF6B` | 579 | VALIDATED | `mgDripText::Update` |
+| `0x0015D1AE` | 238 | VALIDATED | `mgDripText::Render` |
+| `0x0015D29C` | 107 | VALIDATED | `mgDripVertex::mgDripVertex` |
+
+### `src/SG/SG_Display.cpp` — 19/19 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0015F1B4` | 14 | VALIDATED | `sgRenderEntry_Construct` |
+| `0x0015F1C2` | 10 | VALIDATED | `sgRenderListSlot_Construct` |
+| `0x0015F1CC` | 6 | VALIDATED | `sgDisplay::GetCurrent` |
+| `0x0015F1D2` | 198 | VALIDATED | `sgDisplay::sgDisplay` |
+| `0x0015F298` | 8 | VALIDATED | `sgDisplay::EndUpdate` |
+| `0x0015F2A0` | 20 | VALIDATED | `sgDisplay::DrawScene` |
+| `0x0015F2B4` | 32 | VALIDATED | `sgDisplay::DrawObject` |
+| `0x0015F2D4` | 57 | VALIDATED | `sgDisplay::AddEntry` |
+| `0x0015F30D` | 60 | VALIDATED | `sgDisplay::AddMatrix` |
+| `0x0015F349` | 28 | VALIDATED | `sgDisplay::ResetRenderLists` |
+| `0x0015F365` | 19 | VALIDATED | `sgDisplay::GetEntry` |
+| `0x0015F378` | 35 | VALIDATED | `sgDisplay::SetRenderList` |
+| `0x0015F39B` | 11 | VALIDATED | `sgDisplay::GetRenderList` |
+| `0x0015F3A6` | 6 | VALIDATED | `sgDisplay::GetCurrentRenderList` |
+| `0x0015F3AC` | 6 | VALIDATED | `sgDisplay::GetCurrentRenderListType` |
+| `0x0015F3B2` | 62 | VALIDATED | `sgDisplay::DrawRenderList` |
+| `0x0015F3F0` | 59 | VALIDATED | `sgDisplay::~sgDisplay` |
+| `0x0015F42B` | 25 | VALIDATED | `sgDisplay::Update` |
+| `0x0015F444` | 89 | VALIDATED | `sgDisplay::SetupView` |
+
+### `src/SG/SG_GraphicsDevice.cpp` — 26/27 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00160213` | 30 | VALIDATED | `sgDepthRange_Construct` |
+| `0x00160231` | 19 | VALIDATED | `sgGpu_SetLabel` |
+| `0x00160244` | 18 | VALIDATED | `sgGpu_ResetLabel` |
+| `0x00160256` | 6 | VALIDATED | `sgGpu_GetLabel` |
+| `0x0016025C` | 10 | VALIDATED | `sgGpu_SetCategory` |
+| `0x00160266` | 6 | VALIDATED | `sgGpu_GetCategory` |
+| `0x0016026C` | 19 | VALIDATED | `sgGpu_SetHeap` |
+| `0x0016027F` | 14 | VALIDATED | `sgGpu_GetHeapEnd` |
+| `0x0016028D` | 25 | VALIDATED | `sgGpu_GetRegionOffset` |
+| `0x001602A6` | 38 | VALIDATED | `sgGpu_TakeRegionAddress` |
+| `0x001602CC` | 14 | VALIDATED | `sgGraphicsDevice::~sgGraphicsDevice` |
+| `0x001602DA` | 22 | VALIDATED | `sgGraphicsDevice::BeginScene` |
+| `0x001602F0` | 5 | VALIDATED | `sgGraphicsDevice::EndScene` |
+| `0x001602F5` | 46 | VALIDATED | `sgGraphicsDevice::SetDepthRangeParams` |
+| `0x00160323` | 132 | VALIDATED | `sgGraphicsDevice::GetDepthRangeTransform` |
+| `0x001603A7` | 21 | VALIDATED | `sgGraphicsDevice::GetClipRange` |
+| `0x001603BC` | 216 | VALIDATED | `sgGraphicsDevice::TraceDiagnostics` |
+| `0x00160494` | 6 | VALIDATED | `sgGraphicsDevice::GetTextureFilter` |
+| `0x0016049A` | 9 | VALIDATED | `sgGraphicsDevice::GetMipMapLodBias` |
+| `0x001604A3` | 4 | VALIDATED | `sgGraphicsDevice::GetColourWriteMask` |
+| `0x001604A7` | 7 | VALIDATED | `sgGraphicsDevice::GetDepthBias` |
+| `0x001604AE` | 5 | VALIDATED | `sgGpu_Marker` |
+| `0x001604B3` | 121 | VALIDATED | `sgGraphicsDevice::sgGraphicsDevice` |
+| `0x00160548` | 181 | RECONSTRUCTED | `FUN_00160548` |
+| `0x001605FD` | 249 | VALIDATED | `sgGraphicsDevice::DrawFullScreenTriangle` |
+| `0x001606F6` | 363 | VALIDATED | `sgGraphicsDevice::DrawQuad` |
+| `0x00160861` | 32 | VALIDATED | `sgGraphicsDevice::SetDepthRange` |
 
 ### `src/SG/SG_Material.cpp` — 63/63 validated
 
@@ -4535,7 +5189,7 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x00085879` | 503 | VALIDATED | `Actor_LOSBlocked` |
 | `0x00085A70` | 215 | VALIDATED | `AI_LineBlocked` |
 | `0x00085B47` | 37 | VALIDATED | `AI_ClearTarget` |
-| `0x00085B6C` | 523 | VALIDATED | `AI_PlanRoute` |
+| `0x00085B6C` | 523 | VALIDATED | `AI_PlanRoute_00085B6C` |
 | `0x00085D77` | 201 | VALIDATED | `AI_LeavePath` |
 | `0x00085E40` | 73 | VALIDATED | `AI_ClipFill` |
 | `0x00085E89` | 37 | VALIDATED | `AI_CreateAimData` |
@@ -4735,6 +5389,12 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 |---|---|---|---|
 | `0x0003AF8E` | 251 | VALIDATED | `Font_Load` |
 
+### `src/unknown/FontTexture.cpp` — 1/1 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0015F069` | 58 | VALIDATED | `Font_CreateTexture` |
+
 ### `src/unknown/Goo.cpp` — 7/7 validated
 
 | Address | Size | Status | Name |
@@ -4774,6 +5434,30 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x0003B38F` | 37 | VALIDATED | `Inventory::GetWeaponFX` |
 | `0x0003B3B4` | 284 | VALIDATED | `Inventory::AddItem` |
 | `0x0003B4D0` | 446 | VALIDATED | `Inventory::RemoveItem` |
+
+### `src/unknown/Level3D2.cpp` — 19/19 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000C0617` | 193 | VALIDATED | `Level_SetupTrigger` |
+| `0x000C06D8` | 186 | VALIDATED | `Level_Load3D2File` |
+| `0x000C0792` | 268 | VALIDATED | `Level_PickEntry` |
+| `0x000C089E` | 80 | VALIDATED | `Level_FindObjectSector` |
+| `0x000C08EE` | 86 | VALIDATED | `Level_CreateAnimHeaderCache` |
+| `0x000C0944` | 113 | VALIDATED | `Level_UpdateReverb` |
+| `0x000C09B5` | 223 | VALIDATED | `Level_UpdateSoundAudible` |
+| `0x000C0A94` | 120 | VALIDATED | `Level_SoundCurve` |
+| `0x000C0B0C` | 32 | VALIDATED | `Level_ObjectEvent` |
+| `0x000C0B2C` | 53 | VALIDATED | `Level_FireSoundObject` |
+| `0x000C0B61` | 191 | VALIDATED | `Level_CreateSpaceWarp` |
+| `0x000C0C20` | 255 | VALIDATED | `Level_CreateEmitter` |
+| `0x000C0D1F` | 410 | VALIDATED | `Level_UpdateSpaceWarps` |
+| `0x000C0EB9` | 520 | VALIDATED | `Level_UpdateEmitters` |
+| `0x000C10C1` | 187 | VALIDATED | `Level_SpaceWarpAffects` |
+| `0x000C117C` | 324 | VALIDATED | `Level_CountRenderStats` |
+| `0x000C12C0` | 423 | VALIDATED | `Level_FadeObjects` |
+| `0x000C1467` | 172 | VALIDATED | `Level_UpdateAttachedTriggers` |
+| `0x000C1513` | 54 | VALIDATED | `Level_GetInfo` |
 
 ### `src/unknown/LevelLoadGate.cpp` — 1/1 validated
 
@@ -5817,6 +6501,16 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x0003F4C5` | 63 | VALIDATED | `RpgInterface::RpgInterface` |
 | `0x0003F504` | 1266 | VALIDATED | `RpgInterface::Open` |
 
+### `src/unknown/SG_Camera.cpp` — 5/5 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0015F0A3` | 76 | VALIDATED | `sgCameraDataSet::sgCameraDataSet` |
+| `0x0015F0EF` | 14 | VALIDATED | `sgCameraDataSet::SetAspect` |
+| `0x0015F0FD` | 55 | VALIDATED | `sgCamera::sgCamera` |
+| `0x0015F134` | 88 | VALIDATED | `sgCamera_GetProjection` |
+| `0x0015F1A8` | 12 | VALIDATED | `sgCamera::~sgCamera` |
+
 ### `src/unknown/SG_ShaderRegistration.cpp` — 1/1 validated
 
 | Address | Size | Status | Name |
@@ -6154,6 +6848,30 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x00177CF2` | 30 | VALIDATED | `XBBufferAllocator::InitIndexBuffer` |
 | `0x00177D10` | 97 | VALIDATED | `XBBufferAllocator::InitVertexBuffer` |
 
+### `src/unknown/XBFile.cpp` — 19/19 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00156E91` | 32 | VALIDATED | `XBDebug_Home` |
+| `0x00156EB1` | 125 | VALIDATED | `XBDebug_PrintLine` |
+| `0x00156F2E` | 65 | VALIDATED | `XBDebug_Printf` |
+| `0x00156F6F` | 46 | VALIDATED | `XBDebug_Flush` |
+| `0x00156F9D` | 96 | VALIDATED | `XBFile_FullPath` |
+| `0x00156FFD` | 17 | VALIDATED | `XBFile_FullPathStatic` |
+| `0x0015700E` | 5 | VALIDATED | `XBFile_FullPathStatic2` |
+| `0x00157013` | 17 | VALIDATED | `XBFile_FullPathNP3` |
+| `0x00157024` | 129 | VALIDATED | `XBFile_OpenDisc` |
+| `0x001570A5` | 181 | VALIDATED | `XBFile_Open` |
+| `0x0015715A` | 226 | VALIDATED | `XBFile_Read` |
+| `0x0015723C` | 42 | VALIDATED | `XBFile_Seek` |
+| `0x00157266` | 43 | VALIDATED | `XBFile_Close` |
+| `0x00157291` | 79 | VALIDATED | `XBFile_Exists` |
+| `0x001572E0` | 146 | VALIDATED | `XBFile_GetSize` |
+| `0x00157372` | 452 | VALIDATED | `XBFile_AsyncThread` |
+| `0x00157536` | 128 | VALIDATED | `XBFile_StartAsyncLoad` |
+| `0x001575B6` | 279 | VALIDATED | `XBFile_PrintMemoryStatus` |
+| `0x001576CD` | 407 | VALIDATED | `XBFile_Incbin` |
+
 ### `src/unknown/XBFont.cpp` — 6/6 validated
 
 | Address | Size | Status | Name |
@@ -6195,6 +6913,33 @@ Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 | `0x00156564` | 33 | VALIDATED | `XB_DebugPrintf` |
 | `0x001566C3` | 106 | VALIDATED | `XB_InitDiskMan` |
 | `0x0015672D` | 276 | VALIDATED | `main` |
+
+### `src/unknown/XBMemory.cpp` — 22/22 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00156585` | 68 | VALIDATED | `XBMap::_Rrotate` |
+| `0x001565C9` | 54 | VALIDATED | `XBMapIter::_Inc` |
+| `0x001565FF` | 66 | VALIDATED | `XBMap::_Lrotate` |
+| `0x00156641` | 50 | VALIDATED | `XBMap::_Erase` |
+| `0x00156673` | 38 | VALIDATED | `XBMap::clear` |
+| `0x00156699` | 42 | VALIDATED | `XBMap::_Buynode` |
+| `0x00156841` | 37 | VALIDATED | `XBMap::_Init` |
+| `0x00156866` | 645 | VALIDATED | `XBMap::erase` |
+| `0x00156AEB` | 83 | VALIDATED | `XBMap::erase_range` |
+| `0x00156B3E` | 43 | VALIDATED | `XBMap::~XBMap` |
+| `0x00156B69` | 22 | VALIDATED | `XBMemoryMap::XBMemoryMap` |
+| `0x00156B7F` | 8 | VALIDATED | `XBMemoryMap::~XBMemoryMap` |
+| `0x00156B87` | 6 | VALIDATED | `XBBlockPool::XBBlockPool` |
+| `0x00156B8D` | 33 | VALIDATED | `XBBlockPool::Reset` |
+| `0x00156BAE` | 112 | VALIDATED | `XBBlockPool::Alloc_00156BAE` |
+| `0x00156C1E` | 25 | VALIDATED | `XBStaticMemory::Reset` |
+| `0x00156C37` | 24 | VALIDATED | `XBBlockPool::~XBBlockPool` |
+| `0x00156C4F` | 31 | VALIDATED | `XBStaticMemory::~XBStaticMemory` |
+| `0x00156C6E` | 54 | VALIDATED | `XBStaticMemory::XBStaticMemory` |
+| `0x00156CA4` | 12 | VALIDATED | `XB_HasDebugSettings` |
+| `0x00156CB0` | 71 | VALIDATED | `SetXboxGameRegion` |
+| `0x00156CF7` | 84 | VALIDATED | `SetXboxLanguage` |
 
 ### `src/unknown/gameRimExeAI.cpp` — 201/201 validated
 

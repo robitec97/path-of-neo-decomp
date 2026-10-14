@@ -1,3 +1,49 @@
 symbol	address	note
 ??0CAudioManVector@@QAE@XZ	0x000E3B24	CAudioManVector constructor (audio manager file): x = y = z = 0
 ??1CAudioManVector@@UAE@XZ	0x000E3B6B	CAudioManVector destructor (audio manager file): resets the vptr; called by its scalar deleting destructor 0x000C9CE5 and by CNP3 functions with a local vector
+??1CNP3IndexEntry@@QAE@XZ	0x00023ECD	CNP3IndexEntry destructor: empty, out of line, folded with every other empty function (NP3Delete<CNP3IndexEntry> 0x000CB581 calls it; the vector deleting destructor 0x000C7E45 passes it)
+??1CNP3Sequence@@UAE@XZ	0x000D7676	CNP3Sequence destructor (its file): called by the vector deleting destructor 0x000CA7DE
+??0CNP3Sequence@@QAE@XZ	0x000D75CB	CNP3Sequence constructor (its file): NP3New<CNP3Sequence> 0x000CA684
+??0CAudioManFront@@QAE@XZ	0x000E9A06	CAudioManFront constructor (audio manager front end): NP3New<CAudioManFront> 0x000CA88E
+??1CAudioManFront@@UAE@XZ	0x000EA45F	CAudioManFront destructor: its vector deleting destructor 0x000CAA85
+??0CNP3ResourceMan@@QAE@XZ	0x000D5BD5	CNP3ResourceMan constructor (its file): NP3New<CNP3ResourceMan> 0x000CA9DE
+??1CNP3ResourceMan@@UAE@XZ	0x000D5BF7	CNP3ResourceMan destructor: its vector deleting destructor 0x000CAB1E
+??1CNP3ResourceManRequest@@UAE@XZ	0x000D64F2	CNP3ResourceManRequest destructor (its file): ~CChainLink<CNP3ResourceManRequest> 0x000CAA7D tail-calls it
+??0CNP3ResourceManRequest@@QAE@XZ	0x000D61B5	CNP3ResourceManRequest constructor (its file): CChainLink<CNP3ResourceManRequest>() calls it
+?vectorDeletingDestructor@CNP3IndexEntry@@QAEPAXI@Z	0x000C7E45	CNP3IndexEntry's vector deleting destructor (emitted in CIMS's range; the dtor it passes is 0x00023ECD)
+??$NP3Delete@VCAudioManFront@@@@YAXAAPAVCAudioManFront@@H@Z	0x000D8EED	NP3Delete<CAudioManFront>: one folded body for every class with a virtual destructor
+??$NP3Delete@VCNP3MiscMan@@@@YAXAAPAVCNP3MiscMan@@H@Z	0x000D8EED	NP3Delete<CNP3MiscMan>: one folded body for every class with a virtual destructor
+??$NP3Delete@VCNP3ResourceMan@@@@YAXAAPAVCNP3ResourceMan@@H@Z	0x000D8EED	NP3Delete<CNP3ResourceMan>: one folded body for every class with a virtual destructor
+??$NP3Delete@VCNP3MixMan@@@@YAXAAPAVCNP3MixMan@@H@Z	0x000D8EED	NP3Delete<CNP3MixMan>: one folded body for every class with a virtual destructor
+??$NP3Delete@VCNP3Index@@@@YAXAAPAVCNP3Index@@H@Z	0x000C7E90	NP3Delete<CNP3Index> (emitted in CIMS's range)
+??$NP3Delete@VCNP3Sequence@@@@YAXAAPAVCNP3Sequence@@H@Z	0x000D8EED	NP3Delete<CNP3Sequence>: one folded body for every class with a virtual destructor
+??$NP3Delete@VCNP3Group@@@@YAXAAPAVCNP3Group@@H@Z	0x000D8EED	NP3Delete<CNP3Group>: one folded body for every class with a virtual destructor
+??$NP3New@VCNP3Index@@@@YAXAAPAVCNP3Index@@I@Z	0x000C7C94	NP3New<CNP3Index> (emitted in CIMS's range; the index constructor is a folded one)
+??$NP3New@VCNP3IndexEntry@@@@YAXAAPAVCNP3IndexEntry@@I@Z	0x000C7D5C	NP3New<CNP3IndexEntry> (emitted in CIMS's range; constructor 0x000D1290)
+??$NP3New@E@@YAXAAPAEI@Z	0x000C7D32	NP3New<u8>: byte array from the NoisePilot3 heap (emitted in CIMS's range)
+??$NP3Delete@E@@YAXAAPAEH@Z	0x000E3A19	NP3Delete<u8> (audio manager's range; one body for plain arrays)
+?balance@?$CTrain@VCNP3Preset@@@@QAEHXZ	0x000EEFC0	CTrain<CNP3Preset>::balance: folded with CTrain<CHeapRecord>::balance (Heap.cpp)
+?balance@?$CTrain@VCNP3PresetData@@@@QAEHXZ	0x000EEFC0	CTrain<CNP3PresetData>::balance: folded with CTrain<CHeapRecord>::balance (Heap.cpp)
+??$NP3Delete@V?$CChain@G@@@@YAXAAPAV?$CChain@G@@H@Z	0x000D8EED	NP3Delete<CChain<unsigned short> >: one folded body for every class with a virtual destructor
+??$NP3Delete@V?$CChain@VCNP3ResourceManRequest@@@@@@YAXAAPAV?$CChain@VCNP3ResourceManRequest@@@@H@Z	0x000D8EED	NP3Delete<CChain<CNP3ResourceManRequest> >: one folded body for every class with a virtual destructor
+??$NP3Delete@V?$CTrainLink@VCNP3Preset@@@@@@YAXAAPAV?$CTrainLink@VCNP3Preset@@@@H@Z	0x000F0F5A	NP3Delete<CTrainLink<CNP3Preset> >: folded with the disk manager's NP3Delete of a link array (CTrain<CNP3Preset>::shutdown 0x000CD399)
+??$NP3Delete@V?$CTrainLink@VCNP3PresetData@@@@@@YAXAAPAV?$CTrainLink@VCNP3PresetData@@@@H@Z	0x000F0F5A	NP3Delete<CTrainLink<CNP3PresetData> >: folded (CTrain<CNP3PresetData>::shutdown 0x000CD678)
+?setData@?$CChainLink@VCNP3ResourceManRequest@@@@QAEHABVCNP3ResourceManRequest@@@Z	0x00015ECE	CChainLink<CNP3ResourceManRequest>::setData: folded with CChainLink<CDiskManFrontFile>::setData (ChainInstances.cpp; operator= / operator== in slots 1 / 2)
+?getPredecessor@?$CTrain@VCNP3PresetData@@@@QAEHPAV?$CTrainLink@VCNP3PresetData@@@@PAPAV2@@Z	0x000CD550	CTrain<CNP3PresetData>::getPredecessor: one body with CTrain<CNP3Preset>'s (NP3.cpp)
+?insertNode@?$CTrain@VCNP3PresetData@@@@QAEHPAV?$CTrainLink@VCNP3PresetData@@@@@Z	0x000CF706	CTrain<CNP3PresetData>::insertNode: one body for every CTrain instance (NP3.cpp)
+?rotateRight@?$CTrain@VCNP3PresetData@@@@QAEHPAV?$CTrainLink@VCNP3PresetData@@@@PAPAV2@@Z	0x000CB5D4	CTrain<CNP3PresetData>::rotateRight: one body for every CTrain instance (NP3.cpp)
+?rotateLeft@?$CTrain@VCNP3PresetData@@@@QAEHPAV?$CTrainLink@VCNP3PresetData@@@@PAPAV2@@Z	0x000CB62C	CTrain<CNP3PresetData>::rotateLeft: one body for every CTrain instance (NP3.cpp)
+??$NP3New@V?$CTrainLink@VCNP3PresetData@@@@@@YAXAAPAV?$CTrainLink@VCNP3PresetData@@@@I@Z	0x000CD300	NP3New<CTrainLink<CNP3PresetData> >: one body with CTrainLink<CNP3Preset>'s (NP3.cpp)
+?find@?$CTrain@VCNP3Preset@@@@UAEHPBVCNP3Preset@@PAPAV?$CChainLink@VCNP3Preset@@@@HH@Z	0x000E67E5	CTrain<CNP3Preset>::find: folded with another instance's tree search (another file's range)
+??0CAudioManConfig@@QAE@XZ	0x000E9737	CAudioManConfig constructor (audio manager front end): CNP3::setup 0x000D02FF builds one on its stack
+??1CAudioManConfig@@UAE@XZ	0x000E9785	CAudioManConfig destructor (audio manager front end)
+??1CNP3GroupData@@QAE@XZ	0x00023ECD	CNP3GroupData destructor: empty, out of line, folded with every other empty function (~CNP3Group 0x000D1A3E calls it)
+??0CNP3Slider@@QAE@XZ	0x000D821D	CNP3Slider constructor (its file): CNP3SoundMode() 0x000D223C, CNP3MixMan() 0x000D314B
+??1CNP3Slider@@QAE@XZ	0x000D8319	CNP3Slider destructor (its file): ~CNP3SoundMode 0x000D282A
+??$NP3Delete@VCNP3SoundMode@@@@YAXAAPAVCNP3SoundMode@@H@Z	0x000D8EED	NP3Delete<CNP3SoundMode>: one folded body for every class with a virtual destructor (CNP3MiscMan::shutdown 0x000D27DA)
+?getFirst@?$CChain@G@@QBEHXZ	0x00013833	CChain<unsigned short>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)
+?getFirst@?$CChain@VCNP3ResourceManRequest@@@@QBEHXZ	0x00013833	CChain<CNP3ResourceManRequest>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)
+?allocLink@?$CChain@G@@QAEHPAPAV?$CChainLink@G@@@Z	0x00015BAC	CChain<unsigned short>::allocLink: one folded body for every CChain instance (ChainInstances.cpp)
+?allocLink@?$CChain@VCNP3ResourceManRequest@@@@QAEHPAPAV?$CChainLink@VCNP3ResourceManRequest@@@@@Z	0x00015BAC	CChain<CNP3ResourceManRequest>::allocLink: one folded body for every CChain instance (ChainInstances.cpp)
+?append@?$CChain@G@@UAEHPBGPAH@Z	0x000F18C8	CChain<unsigned short>::append (vftable slot 6): folded (add(data, -1, outIndex))
+?append@?$CChain@VCNP3ResourceManRequest@@@@UAEHPBVCNP3ResourceManRequest@@PAH@Z	0x000F18C8	CChain<CNP3ResourceManRequest>::append (vftable slot 6): folded

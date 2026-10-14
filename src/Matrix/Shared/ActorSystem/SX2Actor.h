@@ -203,8 +203,8 @@ struct SX2ActorAIHeader {
     u32 m_40;                  // 0x040: the hold record's value
     u32 m_44;                  // 0x044: copy of m_40
     f32 m_48;                  // 0x048: held items: raised by the owner's ChainMax238, at most 1
-    u8 m_4C[0x50 - 0x4C];
-    f32 m_50;                  // 0x050
+    f32 m_4C;                  // 0x04C: 0 when an item is picked up (0x000B5B63)
+    f32 m_50;                  // 0x050: 0.1 when an item is picked up
     Mat4* m_holdRecord;        // 0x054: the hold record (SkAI_FindKeyedRecord)
     Mat4* m_58;                // 0x058: copy of m_holdRecord
     SX2ActorBrain* m_brain;    // 0x5C
@@ -293,6 +293,7 @@ struct SX2ActorAI {
     u8 GetHardpointMatrix(s32 id, Mat4* out, s32 flags);   // 0x0006FBDE (SkAI)
     u8 GetHardpointPos(s32 id, Vec3* out, s32 flags);      // 0x0006FD17 (SkAI)
     void Reset();                                      // 0x0006FA58 (SkAI_Reset)
+    u32 ActiveAnimFlags();                             // 0x0006C038 (SkAI_ActiveAnimFlags)
     void UpdateSkeleton(u8 smooth, s32 lod);           // 0x000760AD (SkAI_UpdateSkeleton)
     void PlayEffect(s32 id, f32 a, f32 b);             // 0x00080328
     void MoveBy(const Vec3* d);                        // 0x0006AFF0 (SkAI_MoveBy)
@@ -414,8 +415,17 @@ public:
 class SX2ActorInventory {
 public:
     SX2Actor* GetItem(SX2Actor* owner, s32 slot, u8 right);                             // 0x0003B089
+    u8 Find(SX2Actor* item, s32* slot, s32* hand);                                       // 0x0003B0E9
+    BOOL CanPairWith(s32 slot, SX2Actor* item);                                          // 0x0003B167
+    s32 SetAtNextEmptySlot(SX2Actor* owner, SX2Actor* item, u8 useSpare);                // 0x0003B1C0
     u8 RemoveItem(SX2Actor* owner, SX2Actor* item, u8 reselect, u8 drop, u8 keepPair);  // 0x0003B4D0
+    u8 m_00[0x28];
+    s32 m_count;               // 0x28: right-hand items in slots 0-2
+    u8 m_2C[0x30 - 0x2C];
+    u8 m_30;                   // 0x30: set when a traded-in weapon should be wielded (0x000B5B63)
+    u8 m_31[0x34 - 0x31];
 };
+PON_SIZE(SX2ActorInventory, 0x34);
 
 // "bulletFX" (0x74 bytes, WeaponStats.h BulletFX).
 class SX2ActorEmitter;
@@ -627,7 +637,9 @@ struct SX2Actor {
     f32 m_44C;   // counted down by the frame time (0 below 45)
     u32 m_450;   // skips one countdown
     u32 m_454;   // the hitting call's argument
-    u8 m_pad458[0x464 - 0x458];
+    u8 m_pad458[0x45C - 0x458];
+    f32 m_lastPickupTime;   // the actor time (+0x98) of the last weapon pick-up (0x000B5B63)
+    u8 m_pad460[0x464 - 0x460];
     f32 m_464;
     SX2ActorController* m_controller;   // the character controller (havok\\SX2CharacterController.cpp)
     u32 m_46C;   // set for physics actors (the fall-out trace says PHYSICS ACTOR)
@@ -764,6 +776,7 @@ PON_OFFSET(SX2Actor, m_444, 0x444);
 PON_OFFSET(SX2Actor, m_44C, 0x44C);
 PON_OFFSET(SX2Actor, m_450, 0x450);
 PON_OFFSET(SX2Actor, m_454, 0x454);
+PON_OFFSET(SX2Actor, m_lastPickupTime, 0x45C);
 PON_OFFSET(SX2Actor, m_464, 0x464);
 PON_OFFSET(SX2Actor, m_controller, 0x468);
 PON_OFFSET(SX2Actor, m_46C, 0x46C);

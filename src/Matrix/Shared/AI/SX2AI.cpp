@@ -4744,7 +4744,7 @@ PON_DATA(0x002FBE48) u8 g_aiFrozenAll_002FBE48;    // set: no AI is updated
 // PON_FIXTURE upd: stub=0x00098C7F:{0|1|1} stub=0x00087547:{0|0x40600000} stub=0x00099AEB:{0|1}
 // PON_FIXTURE upd: stub=0x0008729A:{0|1} stub=0x000878DA:{0|0|0|1} stub=0x00083540:{0|1}
 // PON_FIXTURE upd: stub=0x00085E40:f{0.1|0.5|0.2} stub=0x00084630:f{0|10|-1} stub=0x00087F09:f{100|20|1000}
-// PON_FIXTURE upd: stub=0x00113376:f{100|1e4|1e6|400|1e6} stub=0x00017DC0:f{100|1e4|44100|90000|1e6|3240000|1960000|50|200|1000}
+// PON_FIXTURE upd: stub=0x00113376:f{100|1e4|1e6|400|1e6|3650|19700} stub=0x00017DC0:f{100|1e4|44100|90000|1e6|3240000|1960000|50|200|1000}
 // PON_FIXTURE upd: stub=0x00019E36:f{0|10|200|1|0} stub=0x001F91A8:f{10|100}
 // PON_FIXTURE upd: stub=0x000C2BC0:f{30|100|500} stub=0x00114096:{0|1} stub=0x000A0921:{0|1|-1} stub=0x000A071B:{0|1}
 // PON_FIXTURE upd: stub=0x00056CF8:f{0|0.5|0.1} stub=0x000995FD:f{10|-170|0.5} stub=0x00112CEF:f{5|100}
@@ -4763,6 +4763,7 @@ PON_DATA(0x002FBE48) u8 g_aiFrozenAll_002FBE48;    // set: no AI is updated
 // PON_FIXTURE upd: stub=0x0008444F:0x41700000 poke=0x41700000:0x41200000 poke=0x41700008:0x42C80000
 // PON_FIXTURE upd: out=0x0008444F:0@0:{0x41200000|0x43480000} out=0x0008444F:0@4:0 out=0x0008444F:0@8:0x42C80000
 // PON_FIXTURE upd: stub=0x00092262:0x41800000 poke=0x41800000:0x43480000 poke=0x41800008:0x41200000
+// PON_FIXTURE upd: poke=0x400002C1:{0x41200000|0x43480000|0} poke=0x400002C5:0 poke=0x400002C9:{0x42C80000|0}
 // PON_FIXTURE upd: out=0x0008DE6F:0@0:{0|0x41200000|0|0x3F800000|0|0} out=0x0008DE6F:0@4:{0|0|0x41200000|0|0|0}
 // PON_FIXTURE upd: out=0x0008DE6F:0@8:{0|0x42C80000|0|0|0|0} out=0x00087D92:ecx@0x1B4:{0x40300000|0x40200000|0}
 // PON_FIXTURE upd: out=0x00049E0D:*0x4F00041C:{0|0x42A00000} out=0x00049E0D:*0x4F000418:{0|0x42C80000}
@@ -7011,6 +7012,12 @@ PON_FUNC(0x00096E11) f32 AI_NearestFreeNode(SX2AIZone* team, SX2AIZoneGroup* g, 
 // PON_TEST: poke=0x40000048:{0|1|3} poke=0x40000074:0x40100000 poke=0x40100000:{3|2|-1|7}
 // PON_TEST: poke=0x4010009C:{2|5|3|-1} poke=0x40100138:{9|3|0x10003} poke=0x4110009C:0x40700000
 // PON_TEST: stub=0x0009606C:{0|0x40200000|0x40200000} poke=0x40400000:{0x00010002|0}
+// The recursion runs: zones 2, 3, 5, 7 and 9 of the world (0x40700000) have at most one portal.
+// PON_TEST: poke=0x407001E4:{2|0x10002} poke=0x40700228:{0|1} poke=0x40700254:0x40110000 poke=0x40110000:{3|9}
+// PON_TEST: poke=0x407002D4:3 poke=0x40700318:{1|0} poke=0x40700344:0x40120000 poke=0x40120000:{2|9|-1}
+// PON_TEST: poke=0x407004B4:5 poke=0x407004F8:{0|1} poke=0x40700524:0x40130000 poke=0x40130000:{3|9}
+// PON_TEST: poke=0x40700694:7 poke=0x407006D8:{1|0} poke=0x40700704:0x40140000 poke=0x40140000:{9|5}
+// PON_TEST: poke=0x40700874:9 poke=0x407008B8:0
 PON_FUNC(0x00096ED4) bool AI_ZonePath(SX2AIWorld* world, SX2AIZone* zone, s16 goal, s16* path, s16* out, s32 depth,
                                       s32 maxDepth, s32* bestLen, s16 prev) {
     if (depth >= *bestLen)
@@ -7191,7 +7198,9 @@ PON_FUNC(0x00097198) bool AI_ZoneRoute(SX2AIZone** from, SX2AIZone** to, s16* pa
 // PON_FIXTURE build: stub=0x00095B68:{0|1} stub=0x00095A30:{0x40600004|0x40600000}
 // PON_FIXTURE build: poke=0x40500010:{0x41200000|0} poke=0x4050004C:0x40A00000 poke=0x40500088:0x40000000
 // PON_FIXTURE build: deref=0x000971F6:2:12 deref=0x000971F6:3:12 deref=0x00095D10:1@4:16
-// PON_TEST: args=0x40200000,{0x40300000|0},0x40000000,0x40100000,0x40600000 ret=ptr seeds=512 use=build
+// The place before a zone's portal only has a link (b) when a callee writes one into it: the search's goal.
+// PON_FIXTURE build: out=0x00095A57:1@8:{0|0x4050003C|0x4050003C} out=0x00095A57:1@0x18:{0x3F800000|0x3E800000|0}
+// PON_TEST: args=0x40200000,{0x40300000|0},0x40000000,0x40100000,0x40600000 ret=ptr seeds=256 use=build
 PON_FUNC(0x000971F6) SX2AIRouteNode** AI_BuildRoute(const Vec3* fromPt, const Vec3* toPt, SX2AIRoutePos* from,
                                                     SX2AIRoutePos* to, SX2AIRouteNode** out) {
     SX2AIRouteLink planes;

@@ -98,6 +98,8 @@ struct SkBrain {                // actor+0x16C
 
     // Records a hit by `attacker` (another file).
     void NoteHit_00091BCD(SkActor* attacker, s32 damage, s32 flag);
+    // SX2AIHeader::EnterMelee (another file).
+    void EnterMelee_0008D271(s32 flag);
 };
 PON_OFFSET(SkBrain, faction, 0x5C);
 
@@ -676,3 +678,20 @@ void __thiscall SkAI_StopAllSounds(SkAI* self);                           // 0x0
 // links, the 14 points, head look, gravity; frees and reallocates the cloth
 // buffers for the model's skeleton; resets unchained.
 void __thiscall SkAI_Reinit(SkAI* self);                                  // 0x000773CD
+// The AI side of the animation scripts: command `cmd & 0xFF` (bits 8-11 pick
+// a chain member for some) with its parameters; returns the test or query
+// result, 0 or 1 for actions.
+x87 SkAI_ScriptCommand(u32 cmd, SkAI* self, f32* params);                 // 0x00077B79
+// Constructs the AI for an action table (its +0x4C bone definitions): the
+// skinning matrices (+0x7FC, 64 bytes per bone), empty sound slots, name
+// (+0x840, 11 chars), flag bit 1 of +0x5F8; InitSkeleton and Reinit.
+SkAI* __thiscall SkAI_Construct(SkAI* self, SkActionTable* table, const char* name, s32 unused, u8 flag);   // 0x0007AC8F
+// Frees the matrices and cloth buffers, drops the camera focus, the fight AI.
+void __thiscall SkAI_Destruct(SkAI* self);                                // 0x0007ADF3
+// Records a playing sound (id, sub) in a free slot; when all eight are used,
+// stops the first and puts it in the last.
+void __thiscall SkAI_AddSound(SkAI* self, s32 id, s32 sub);               // 0x0007AE65
+// Stops the slot holding (id, sub).
+void __thiscall SkAI_StopSoundById(SkAI* self, s32 id, s32 sub);          // 0x0007AEC5
+// Sound callback: event 9 (finished) frees the AI's slot.
+void Sk_SoundEvent(s32 event, s32 sub, s32 id, SkAI* ai);                 // 0x0007AEF6

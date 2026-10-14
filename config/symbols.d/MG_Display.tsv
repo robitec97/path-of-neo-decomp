@@ -1,0 +1,9 @@
+symbol	address	note
+??0sgRenderList@@QAE@H@Z	0x001687C0	sgRenderList::sgRenderList(capacity) (SG render-list file, not reconstructed yet): called by the sgRenderList_Character/_Background constructors 0x001578C5/0x001578DD
+?Update@sgDisplay@@UAEXXZ	0x0015F42B	sgDisplay vftable slot 1 (SG_Display.cpp), called directly by mgDisplayGame::Update 0x00157BCA
+??1sgRenderList@@UAE@XZ	0x00168D2E	~sgRenderList (SG render-list file): the render lists' destructor 0x00158F5F jumps to it
+??0mgSurfaceWrapper@@QAE@PAXH@Z	0x0016A635	depth-surface wrapper constructor (SG surface file; 0x10-byte object, surface + flag): CreateBuffers 0x00159006 wraps two depth surfaces with it
+??1sgDisplay@@UAE@XZ	0x0015F3F0	~sgDisplay (SG_Display.cpp): called out of line by ~mgDisplayGame 0x001592D2
+?vf03@sgDisplay@@UAEXXZ	0x0015F298	sgDisplay vftable slot 3 (SG_Display.cpp), called directly by mgDisplayGame slot 3 0x00159438
+??0mgPixelShaderOverride@@QAE@I@Z	0x00171A57	sgPixelShaderOverride constructor (SG_Shader.cpp): MG_Display.cpp's view class for the RAII local of RenderCodeVision
+??1mgPixelShaderOverride@@QAE@XZ	0x001719AE	sgPixelShaderOverride destructor (SG_Shader.cpp)

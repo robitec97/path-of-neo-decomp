@@ -1,0 +1,3 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0015F18C	??_GsgCamera@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgCamera vftable (0x002AD374): calls ~sgCamera (0x0015F1A8), deletes when flag & 1

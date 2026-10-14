@@ -1,0 +1,3 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0015F49D	??_GsgDisplay@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgDisplay vftable (0x002AD3A4): calls ~sgDisplay (0x0015F3F0), deletes when flag & 1

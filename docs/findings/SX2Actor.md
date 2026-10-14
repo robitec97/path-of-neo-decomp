@@ -79,10 +79,36 @@ Source: `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` / `.h`, from `0x000AB993`. 
   the +0xE0 records), brains (+0x6D0), FightAI (+0x39C), FightCom slots and AI target slots
   (+0x410, +0x650-+0x68C) keep to it; in debug flight mode (+0x314 == 4) the flight list
   (gamepointers +0x5D4/+0x5D8) loses the entries of every *other* actor visited, not of the freed
-  one (original behaviour, reproduced).
+  one (original behaviour, reproduced). The aiheader slot +0x1F0 is tested twice (the second
+  store, `0x000B4493`, can never run).
 - **observed** Actor sound sequences (`0x000B3C83` / `0x000B3D5A` / `0x000B3DCE`): 48 slots
   {sound, handle, actor} at `0x00306EE0`; the sound engine's end event (9) frees a slot through
   `0x000AECE9`.
+
+- **observed** Held items: right hand +0x420, left hand +0x41C (riot shields, category 1, and a
+  second weapon beside a right-hand weapon that allows it: categories 0xD / 0x17 or weapon stats
+  +0xD4), +0x428 / +0x42C the dual-wield / second weapon. `0x000B59FB` equips, `0x000B58D2`
+  holsters, `0x000B5780` mirrors the hands into the AI flags +0x5D8 (0x20000-0x800000, 0x4000 riot
+  shield), `0x000B4D33` picks the hold record (SkAI keyed records) into the item's aiheader
+  (+0x40 / +0x54), `0x000B4F79` resets the pose, `0x000B64FA` gives an item through the pick-up
+  `0x000B5B63`, `0x000B50C9` decides whether an AI wants an item (health 0x1C / focus 0x1D
+  pick-ups, ammo) and `0x000B526E` finds the nearest such item in reach with a clear line.
+- **observed** The pick-up `0x000B5B63` (owner, item, equip, useSpare, hold kind): category 3 items
+  set a player flag (`CSX3Player::SetFlagACFor` with the item's +0x148), health / focus pick-ups are
+  used at once. A weapon of a type the owner already holds twice, or once when it does not pair
+  (`Inventory::IsPairable`), is merged: its clip and reserve (half for the player, after a `rand()`
+  whose result is unused) go into the held weapon's reserve (weaponFX +0x9E, cap stats +0x2C), the
+  excess into its clip (+0x9C, cap +0x30) and then the second one's; health is added up to the cap;
+  the merged item is gone (+0x94 = -1) and `equip` wields the held one(s) at the item's matrix.
+  Otherwise the item goes into the first free or pairing inventory slot, the spare slot (`useSpare`)
+  or, for the player with three full slots, replaces the weapon the selector overlay returns
+  (`0x000F7EE8`; the replaced items get flag 0x40000000). It is then taken into a hand when its
+  weaponFX +0x126 exceeds 0 (-10 for AI actors) and nothing or the right-hand weapon is of its type,
+  or when `equip` asks for it. Returns NULL when merged / used, else the item. +0x45C keeps the
+  actor time (+0x98) of the last weapon pick-up.
+- **observed** Original quirk in `0x000B5B63`: the first time the player picks a weapon up (flag
+  0x4000000), its clip is cleared unless the category is 0x13 *and* 0x14 (two separate tests), i.e.
+  always; reproduced.
 
 ## Reconstruction notes
 
@@ -100,3 +126,6 @@ Source: `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` / `.h`, from `0x000AB993`. 
 - `0x000B2CD0`'s test executes the sort-list insertion (`0x000ACD85` / `0x000ACD0E`) so the sorted
   pass is reached; the bullet and hold tests stub the heading helpers with extreme values to reach
   the angle wrapping loops.
+- `0x000B5B63` pushes Actor_Equip's `instant` byte in a dword whose top byte holds another flag;
+  the test masks it (`argmask`) because `config/callee_types.d/WeaponStats.tsv` types that argument
+  `int` and wins over this file's row (Actor_Equip reads only byte ptr [ebp+0x14]: `ptr,ptr,bool,u8,int`).

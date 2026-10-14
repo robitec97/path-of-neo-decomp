@@ -1,0 +1,3 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0015C780	??_GmgDripText@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the mgDripText vftable (0x002AD26C), unoptimised: calls ~mgDripText (0x0015C7A7), deletes when flag & 1, returns this

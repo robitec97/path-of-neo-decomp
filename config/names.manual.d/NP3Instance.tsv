@@ -1,0 +1,50 @@
+# Names of src/NoisePilot3/unknown/NP3Instance.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D1B61	CNP3Instance::CNP3Instance	function
+# evidence: message "CNP3Instance::operator=()"
+0x000D1C28	CNP3Instance::operator=	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1CE6	CNP3Instance::setup	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1D9B	CNP3Instance::shutdown	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1E22	CNP3Instance::pause	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1E32	CNP3Instance::resume	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1E52	CNP3Instance::setCallback	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1E76	CNP3Instance::getGain	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1E8E	CNP3Instance::getPitch	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1EA6	CNP3Instance::getPan	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1EBE	CNP3Instance::setPosition	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1EDD	CNP3Instance::getPosition	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1EFF	CNP3Instance::getMinMaxDistance	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1F20	CNP3Instance::getReverbMix	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1F38	CNP3Instance::getChannelGains	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1F7B	CNP3Instance::notify	function
+# evidence: constructor / destructor of the RTTI class (vptr store)
+0x000D1FA4	CNP3Instance::~CNP3Instance	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D1FEB	CNP3Instance::setGain	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D2022	CNP3Instance::setPitch	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D2059	CNP3Instance::setPan	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D208B	CNP3Instance::setMinMaxDistanceMultiplier	function
+# evidence: message "CNP3Instance::setMinMaxDistance()"
+0x000D20C2	CNP3Instance::setMinMaxDistance	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D2122	CNP3Instance::setReverbMix	function
+# evidence: descriptive (behaviour; see NP3Instance.cpp)
+0x000D2154	CNP3Instance::setChannelGains	function

@@ -1,0 +1,5 @@
+address	bytes	evidence
+0x000BDFC1	0	SX3Critter_Crow::Update ends in `jmp dword ptr [eax+0x14]` (UpdateMatrix, no arguments); the linear ret scan finds the next function's ret 8
+0x000BE059	0	SX3Critter_Rat::Update ends in `jmp dword ptr [eax+0x14]`; the next function returns with ret 0xC
+0x000BF26E	0	the subclasses' destructor `jmp 0x000BD37C` (~SX3Critter, plain ret)
+0x000BB519	0	`jmp 0x00019E36` (Vec3 length, thiscall without arguments)

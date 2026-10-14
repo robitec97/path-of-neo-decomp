@@ -173,7 +173,9 @@ validation). To stay out of each other's way:
   `callee_types.d`, `generated_functions.d`, `symbols.d`,
   `custom_conventions.d`, `function_overrides.d`, `transparent.d`,
   `stub_stack_bytes.d` (callee address, bytes its `ret N` pops, when the
-  harness cannot see it, e.g. a callee that is a `jmp`).
+  harness cannot see it, e.g. a callee that is a `jmp`), `not_functions.d`
+  (Ghidra "functions" that are jump tables or EH catch funclets, with the
+  parent function and evidence; they leave the reconstruction scope).
 - **Findings per file** in `docs/findings/<YourFile>.md` (same style as
   `docs/FINDINGS.md`: observed / inferred / hypothesis); the coordinator
   merges them.

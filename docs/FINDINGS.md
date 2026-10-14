@@ -596,10 +596,12 @@ Unassigned leftovers next to finished files (claim them with `tools/workqueue.py
 - `0x00135784`–: SoGlo `SpaceWarps.cpp`, `particleMain.cpp`, then Louie UI.
 - PARTIAL: `CFollowCamera2::Update` `0x00055471` (99.86%),
   `SX2CharacterController::Move` `0x000FE9E3` (94%).
-- Not real functions in the inventory (jump tables, EH funclets: e.g.
-  `0x0011AEF1`, `0x00115D88`, `0x0011636E`, `0x0011679F`, `0x001169FA`,
-  `0x00172338`): exclude them from scope via `config/function_overrides.tsv`
-  or a non-function list.
+- DONE (2026-10-14): not real functions in the inventory (a jump table, EH
+  catch funclets and a catch's resume code: `0x0011AEF1`, `0x00115D88`,
+  `0x00115DA6`, `0x00115DFC`, `0x0011636E`, `0x0011679F`, `0x001169FA`,
+  `0x00172338`, `0x00176BDF`) are listed in `config/not_functions.tsv` (with
+  parent and evidence); `tools/build_function_db.py` gives them region
+  `excluded`, so the scope is 8,427 game functions.
 
 Harness requests from agents, not done yet: setting the ST0 value a
 float-returning stub returns (`stub=` sets EAX only); comparing memory at

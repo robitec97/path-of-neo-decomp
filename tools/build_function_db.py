@@ -7,6 +7,8 @@ Columns:
 region:  game     Shiny's code (.text 0x00011000-0x0017BBAC), the reconstruction scope
          library  XAPI / C runtime / Havok / middleware in the rest of .text
          xdk      functions in the XDK library sections (D3D, XGRPH, DSOUND, XPP, PSFD*)
+         excluded Ghidra "functions" in the game region that are not functions
+                  (config/not_functions.tsv: jump tables, EH catch funclets)
 status:  EXTERNAL (library/xdk), UNKNOWN, NAMED (has a non-FUN_ name),
          RECONSTRUCTED / VALIDATED (from src/ annotations + test results)
 """
@@ -82,6 +84,7 @@ def main():
         addr, ranges = row[:2]
         overrides[int(addr, 16)] = [(int(x, 16), int(y, 16)) for x, y in (r.split("-") for r in ranges.split(","))]
     folded = {a for a in infos for o, rs in overrides.items() if a != o and any(x <= a <= y for x, y in rs)}
+    not_functions = {int(row[0], 16) for row in config.rows(ROOT, "not_functions.tsv")}
 
     recon = reconstructed_status()
     rows = []
@@ -91,7 +94,7 @@ def main():
         if a in overrides:
             nr = dict(nr, body=dict(nr["body"], total_bytes=sum(y - x + 1 for x, y in overrides[a])))
         name = names.get(a, nr["name"])
-        reg = region(a)
+        reg = "excluded" if a in not_functions else region(a)
         owner = name.split("::")[0] if "::" in name else ""
         if a in recon:
             status, srcpath = recon[a]

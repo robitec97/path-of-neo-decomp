@@ -1,0 +1,17 @@
+# Ghidra "functions" in the game region that are not functions of their own:
+# jump tables (data) and exception-handling code reached only through the
+# C++ EH runtime (catch funclets, the code a catch resumes at). They stay in
+# analysis/functions/function_db.csv with region "excluded", out of the
+# reconstruction scope; the source of each belongs to its parent function.
+# Per-file additions: config/not_functions.d/<File>.tsv (same columns).
+# address<TAB>kind (jump_table | eh_catch | eh_resume)<TAB>parent<TAB>evidence
+address	kind	parent	evidence
+0x0011AEF1	jump_table	0x0011AD94	10-entry jump table of RimAI_CountInState (jmp [eax*4+0x11AEF1] at 0x0011AE34), 0x0011AEF1-0x0011AF18; the handler at 0x0011AF19 is RimAI_SumHealth (docs/findings/gameRimExeAI.md)
+0x00115D88	eh_catch	0x00115D29	catch block of DkString::_Copy: retries the allocation with newSize + 1 and returns the resume address 0x00115DA6 (only address reference: EH handler table at 0x002C60E4)
+0x00115DA6	eh_resume	0x00115D29	code DkString::_Copy resumes at after the catch block 0x00115D88 (its address is only the catch block's return value; no call or jump reaches it)
+0x00115DFC	eh_catch	0x00115D29	catch block of DkString::_Copy: frees the string and rethrows (_CxxThrowException(0, 0) at 0x001FC09D)
+0x0011636E	eh_catch	0x00116263	catch block of DataSetRegVector::_Insert_n: operator delete(newVec), rethrow; 0x00116380-0x00116427 is _Insert_n's own body (function_overrides.d/SU_DataSet.tsv)
+0x0011679F	eh_catch	0x00116704	catch block of DataSetRegVector::reserve (src/SU/SU_DataSet.cpp): operator delete, rethrow; only reference is an EH handler table at 0x002C6330
+0x001169FA	eh_catch	0x001169A2	catch block of DataSetMap::_Buynode (src/SU/SU_DataSet.cpp): frees the node, rethrows; only reference is an EH handler table at 0x002C6388
+0x00172338	eh_catch	0x001722E0	catch block of ShaderMap::_Buynode (src/SG/Shaders/SG_Shader.cpp): frees the node, rethrows; only reference is an EH handler table at 0x002C9088
+0x00176BDF	eh_catch	0x0017692E	catch block of sgShader_Skeleton::SetupLighting around the light vector subtraction (src/SG/Shaders/SG_Shader_Skeleton.cpp); only reference is an EH handler table at 0x002C931C

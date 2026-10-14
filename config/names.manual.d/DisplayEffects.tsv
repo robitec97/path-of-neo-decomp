@@ -1,0 +1,81 @@
+address	name	kind
+# evidence: counted on/off of 0x00326F4C (count 0x00326F54), blend 0x00326F50 set to 0/1 unless the third argument; the blend drives the codevision shader scales (0x0015E5DD/0x0015E5FF used by SG_Material.cpp and the codevision shaders); called by SX2Game.cpp (descriptive name)
+0x0015D663	Codevision_Enable	function
+# evidence: returns byte 0x00326F4C (descriptive name)
+0x0015D6BE	Codevision_IsOn	function
+# evidence: blend 0x00326F50 > 0.01 (descriptive name)
+0x0015D6C4	Codevision_IsActive	function
+# evidence: implicit constructor run by the dynamic initializer 0x00219F19 on 0x00326FD0: vector constructor iterator on its +0x50 (2 x 0x44, empty constructor) (descriptive name)
+0x0015D6DB	mgFxSaved::Construct	function
+# evidence: first-use defaults of the effect targets (sets the initialised flag 0x00326F70) (descriptive name)
+0x0015D6F4	Effects_Init	function
+# evidence: out-of-line copy of 17 dwords returning this; used for the 0x44-byte blur states (descriptive name)
+0x0015D93F	mgFxBlur::operator=	function
+# evidence: RIM commands 0x05/0x0A (gameRimExeGlobal.cpp): actor or camera position, parameters * 100 and * 48, duration (descriptive name)
+0x0015D9AC	Effect_SetBlur	function
+# evidence: RIM commands 0x06/0x0B: three colour bytes, parameter * 64 and * 4, duration (descriptive name)
+0x0015DA6D	Effect_SetTint	function
+# evidence: RIM commands 0x0F/0x11 (screen fade from colour to colour): -1 frames = 15 with a black/clear shortcut (descriptive name)
+0x0015DB23	Effect_SetFade	function
+# evidence: per-frame blend of the 0x44-byte blur state towards its target (descriptive name)
+0x0015DC6C	Blur_Blend	function
+# evidence: per-frame blend of the tint state (bytes through x87) (descriptive name)
+0x0015DDAA	Tint_Blend	function
+# evidence: per-frame blend of the fade state (descriptive name)
+0x0015DF6C	Fade_Blend	function
+# evidence: only initialises three function-local static float pairs (0.1, 0.2, 0.3; guard 0x00327278); called by the possession pass (descriptive name)
+0x0015E098	Fx_DebugSizes	function
+# evidence: blends the three effects towards layer 1 (player state flag) or layer 0 (descriptive name)
+0x0015E111	Effects_Update	function
+# evidence: Effects_Update, then the bullet trails while debugsettings +0x158 and 0x002E12CC (descriptive name)
+0x0015E20E	Effects_Frame	function
+# evidence: implicit constructor run by the dynamic initializer 0x00219F23 on 0x003271D0 (8 x 16 bytes) (descriptive name)
+0x0015E230	mgFxVec4Array::Construct	function
+# evidence: called by 0x001662DA (level start) on the trails object 0x00326F48: count 0, 0.01, alpha 1, 40 slots cleared and numbered (descriptive name)
+0x0015E246	mgBulletTrails::Reset	function
+# evidence: called by 0x00166302 on the trails object: clears +0x18 and the count (descriptive name)
+0x0015E288	mgBulletTrails::Clear	function
+# evidence: per-frame trail update following each bullet actor's matrix (try/catch around TransformPoint) (descriptive name)
+0x0015E290	mgBulletTrails::Update	function
+# evidence: clears the actor of the trails that follow the given actor (descriptive name)
+0x0015E4C1	mgBulletTrails::Forget	function
+# evidence: first trail slot with life <= 0 (descriptive name)
+0x0015E4DB	mgBulletTrails::FindFree	function
+# evidence: (last - first) >> 2 or 0 without storage; called for many vectors of 4-byte elements (the folded std::vector size)
+0x0015E4FC	StdVector_Size	function
+# evidence: per frame from MG_Display.cpp (0x00157BCA): blend 0x00326F50 +-0.05 towards the state, clamped (descriptive name)
+0x0015E50F	Codevision_Update	function
+# evidence: (blend - 0.01) / (1 - blend) clamped to 0..1, returned with fld (descriptive name)
+0x0015E590	Codevision_Amount	function
+# evidence: SXPow(Codevision_Amount() * 0.95, 0.6); used as a colour scale by SG_Material.cpp and the codevision shaders (descriptive name)
+0x0015E5DD	Codevision_PowA	function
+# evidence: SXPow(1 - Codevision_Amount() * 0.95, 0.9) (descriptive name)
+0x0015E5FF	Codevision_PowB	function
+# evidence: RIM NIM mode (0x00126D0D): copies the six effect targets to 0x00326FD0 or back (descriptive name)
+0x0015E627	Effects_SaveTargets	function
+# evidence: mgBulletTrails::Update of 0x00326F48 except on level 7 load point 2 or without a player (descriptive name)
+0x0015E6DE	BulletTrails_UpdateAll	function
+# evidence: marker "Bullet Trails", the trail shader setters 0x00174782-0x0017485F, device slot 59 with the trail mesh (descriptive name)
+0x0015E70E	mgBulletTrails::Render	function
+# evidence: Forget on 0x00326F48 when set; called by actor removal (0x0003071E, 0x000B21A6) (descriptive name)
+0x0015EAAA	BulletTrails_Forget	function
+# evidence: claims a free trail for an actor (at most 26 unless the player's), start = the actor's origin, life 80, max length 2000 (descriptive name)
+0x0015EABE	mgBulletTrails::Add	function
+# evidence: Codevision_PowA() > 0.5 (descriptive name)
+0x0015EB76	Codevision_IsStrong	function
+# evidence: Render on 0x00326F48 when set; called by MG_Display.cpp 0x0015B7F1 (descriptive name)
+0x0015EB8F	BulletTrails_RenderAll	function
+# evidence: constructor called by MG_Display.cpp 0x0015BA9F: 40 slots, a 0x200-vertex mesh of 128 quads (descriptive name)
+0x0015EB9F	mgBulletTrails::Construct	function
+# evidence: Add on 0x00326F48 when set; called by RIM AI command 0x86 and 0x0003071E (descriptive name)
+0x0015ED61	BulletTrails_Add	function
+# evidence: marker "Possession Actor", possession shader setters 0x001768BC/E7/F6, g_sgMaterialPossessionPass 0x00374E9C around each element's material (descriptive name)
+0x0015ED75	Possession_Render	function
+# evidence: pointer to the mgBulletTrails object created by MG_Display.cpp (descriptive name)
+0x00326F48	g_bulletTrails	data
+# evidence: state byte of Codevision_Enable, read by Codevision_IsOn (descriptive name)
+0x00326F4C	g_codevisionOn	data
+# evidence: blend moved by Codevision_Update, read by Codevision_IsActive / Codevision_Amount (descriptive name)
+0x00326F50	g_codevisionBlend	data
+# evidence: on/off count of Codevision_Enable (descriptive name)
+0x00326F54	g_codevisionCount	data

@@ -67,7 +67,13 @@ scalar deleting destructors), all VALIDATED.
   values; `deref=` checks colour and vector arguments of Clear, DrawQuad and the colour-control
   setters.
 - Constructor test: `new` returns one address or NULL and the constructor stubs return that
-  address (the original stores the constructor's EAX).
+  address (the original stores the constructor's EAX); CreateSurface returns one of three
+  objects sharing the fixture's vftable, so swapped buffers are seen. The store
+  `m_reflection = NULL` just before `m_reflection = new ...` is in the original but no test
+  can observe it (mutation survives by construction).
+- Mutations checked (all detected): thresholds and constants of the loading screen and the
+  letterbox, call order and count test of RenderScene, its skip counter, list capacities,
+  surface sizes and addresses, and the shadow list's buffers in the constructor.
 - Function-local statics (guards `0x003126E0`, `0x00312738`, `0x00312760`) are PON_DATA words
   poked both ways.
 - `config/stub_stack_bytes.d/MG_Display.tsv`: `0x0021CC50` (8), `0x00169EE2` (0);

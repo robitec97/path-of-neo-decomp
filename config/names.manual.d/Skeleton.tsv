@@ -266,3 +266,11 @@ address	name	kind
 0x0007AEC5	SkAI_StopSoundById	function
 # evidence: event 9 calls SkAI_StopSoundById(arg4, arg3, arg2); event 2 does nothing
 0x0007AEF6	Sk_SoundEvent	function
+# evidence: event program interpreter: kind (s32)word >> 27 through the table 0x0007FD8F, actions (word >> 16) & 0x7F through 0x0007FE0F; "Illegal command - What are you doing?" / "Compiler stored an illegal opcode" errors; call stack of 15
+0x0007AF15	SkAI_RunEvents	function
+# evidence: SkAI_RunEvents returns at once while this byte is set
+0x002FBE00	g_skNoEvents_002FBE00	data
+# evidence: SkAI_RunEvents' counter search (action 0x18): attackers more than this many frames before their hit frame (2.0)
+0x002D06B0	g_skCounterFrames_002D06B0	data
+# evidence: SkAI_RunEvents' counter search radius (360.0), passed to SkAI_FindActorsInRange
+0x002D079C	g_skCounterRange_002D079C	data

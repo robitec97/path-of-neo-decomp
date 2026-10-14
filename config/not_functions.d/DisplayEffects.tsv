@@ -1,0 +1,4 @@
+# Not functions of their own (src/unknown/DisplayEffects.cpp; same columns as config/not_functions.tsv)
+address	kind	parent	evidence
+0x0015E48A	eh_catch	0x0015E290	catch (...) block of mgBulletTrails::Update around the bullet's TransformPoint: clears the trail's actor and life, returns the resume address 0x0015E4A7 (`mov eax, 0x15E4A7; ret`; no call or jump reaches it)
+0x0015E4A7	eh_resume	0x0015E290	code mgBulletTrails::Update resumes at after the catch block 0x0015E48A (reload this, next trail); 0x0015E4AA-0x0015E4C0 is the update's own loop increment and epilogue (function_overrides.d/DisplayEffects.tsv)

@@ -4,3 +4,5 @@ address	ret	args	note
 0x0002E04A	float		WsAI::ChainMax238 (WeaponScript.cpp): returns a float in ST0
 0x001F9F1B	double		CRT fabs: result in ST0
 0x001F9E64	double		CRT acos (error record "acos"; 0x001FA764 is asin): result in ST0
+0x0006913B	double		FModF: fmod result returned in ST0
+0x0006DC70		int,bool	SkAI_Chain(other, u8 flag): the event runner passes (w >> 15) & 0xFFFFFF01 (only the low byte is read)

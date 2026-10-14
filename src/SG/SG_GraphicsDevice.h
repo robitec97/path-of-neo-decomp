@@ -266,55 +266,55 @@ public:
     sgGraphicsDevice_Xbox();                                             // 0x00162C3E
     virtual ~sgGraphicsDevice_Xbox();                                    // 0: 0x0016282B (deleting 0x0016287F)
     virtual sgRenderSurface* CreateRenderTarget(u32 width, u32 height, u32 format, u32 formatFlags,
-                                                u32 mipLevels, void* data);   // 1: 0x001611AB
-    virtual void SetColourWriteMask(u32 mask);                           // 2: 0x00160A21
-    virtual void SetCullMode(int mode);                                  // 3: 0x001609D8
-    virtual void SetDepthBias(f32 bias);                                 // 4: 0x00161B1A
-    virtual void SetZFunc(int cmp);                                      // 5: 0x00160ACB
-    virtual void SetZWriteEnable(u8 enable);                             // 6: 0x00160D56
-    virtual void SetZEnable(u8 enable);                                  // 7: 0x00160D81
-    virtual void SetFillMode(int mode);                                  // 8: 0x00160DC0
-    virtual void SetBlendMode(int mode);                                 // 9: 0x00160B3D
-    virtual void SetAlphaTestEnable(u8 enable);                          // 10: 0x00160AFA
-    virtual void SetAlphaRef(f32 ref);                                   // 11: 0x00160B0A
-    virtual void SetAlphaFunc(int cmp);                                  // 12: 0x00160B29
-    virtual void SetLineWidth(f32 width);                                // 13: 0x00160C5E
-    virtual int GetFillMode();                                           // 17: 0x00160DED
-    virtual void SetStateCaching(u8 enable);                             // 23: 0x00160C6F
-    virtual void SetStencilEnable(u8 enable);                            // 24: 0x00160CD4
-    virtual void SetStencilFunc(int cmp);                                // 25: 0x00160D03
-    virtual void SetStencilMask(u32 mask);                               // 26 and 30: 0x00160CE7
-    virtual void SetStencilPassOp(int op);                               // 27: 0x00160D17
-    virtual void SetStencilFailOp(int op);                               // 28: 0x00160D2B
-    virtual void SetStencilRef(u32 ref);                                 // 29: 0x00160CF5
-    virtual void SetStencilZFailOp(int op);                              // 31: 0x00160D42
-    virtual void SetShader(u32 id, int unused);                          // 32: 0x00161B74
-    virtual u32 GetShader() { return m_shaderId; }                       // 33: 0x0010CFA7 (folded)
-    virtual sgShader* GetShaderObject(u32 id);                           // 34: 0x00162819
-    virtual void SetVertexShaderConstant(int reg, const void* data, int count);   // 35: 0x00160E3F
-    virtual void SetPixelShaderConstant(int reg, const void* data, int count);    // 36: 0x00160E67
-    virtual void SetStreamSource(int stream, sgVertexBuffer* buffer);    // 37: 0x00161DBC
-    virtual void SetTextureAddress(int stage, int u, int v);            // 38: 0x00160ED1
-    virtual void SetTextureFilter(int stage, int mode);                  // 39: 0x00160F72
-    virtual void SetMipMapLodBias(int stage, f32 bias);                  // 40: 0x00160FC9
-    virtual void SetMaxMipLevel(int stage, u32 level);                   // 41: 0x00160FDB
-    virtual void SetTexture(int stage, sgTexture* texture);              // 42: 0x00160E8C
-    virtual sgTexture* GetTexture(int stage);                            // 43: 0x00160EC3
-    virtual void Clear(const ColourF* colour, f32 depth, u32 flags);    // 47: 0x00161BB8
-    virtual sgRect* GetViewport(sgRect* ret);                            // 48: 0x00161C05
-    virtual void SetViewport(const sgRect* rect);                        // 49: 0x00161D01
-    virtual void SetTransform(int type, const Mat4* m);                  // 50: 0x00162150
-    virtual void SetWorldViewProjection(const Mat4* m);                  // 51: 0x00161D1E
-    virtual Mat4* GetWorldViewProjection();                              // 52: 0x00162878
-    virtual void SetDepthRange(int index);                               // 53: 0x00161180
-    virtual void SetRenderTarget(sgRenderSurface* target);               // 54: 0x001620F0
-    virtual sgRenderSurface* GetRenderTarget();                          // 55: 0x0016094E
-    virtual void ResetRenderTarget();                                    // 56: 0x00160955
-    virtual void BeginScene();                                           // 57: 0x00161A4F
-    virtual void EndScene();                                             // 58: 0x001609C1
-    virtual void DrawPrimitive(int type, sgVertexBuffer* buffer, int count, int unused);   // 59: 0x00161F46
-    virtual void DrawPrimitiveUP(int type, const void* vertices, int count, int stride);   // 61: 0x00161E8A
-    virtual void DrawIndexedPrimitive(sgVertexBuffer* buffer, sgIndexBuffer* indices, int a, int b);   // 62: 0x00161E13
+                                                u32 mipLevels, void* data) override;   // 1: 0x001611AB
+    virtual void SetColourWriteMask(u32 mask) override;                           // 2: 0x00160A21
+    virtual void SetCullMode(int mode) override;                                  // 3: 0x001609D8
+    virtual void SetDepthBias(f32 bias) override;                                 // 4: 0x00161B1A
+    virtual void SetZFunc(int cmp) override;                                      // 5: 0x00160ACB
+    virtual void SetZWriteEnable(u8 enable) override;                             // 6: 0x00160D56
+    virtual void SetZEnable(u8 enable) override;                                  // 7: 0x00160D81
+    virtual void SetFillMode(int mode) override;                                  // 8: 0x00160DC0
+    virtual void SetBlendMode(int mode) override;                                 // 9: 0x00160B3D
+    virtual void SetAlphaTestEnable(u8 enable) override;                          // 10: 0x00160AFA
+    virtual void SetAlphaRef(f32 ref) override;                                   // 11: 0x00160B0A
+    virtual void SetAlphaFunc(int cmp) override;                                  // 12: 0x00160B29
+    virtual void SetLineWidth(f32 width) override;                                // 13: 0x00160C5E
+    virtual int GetFillMode() override;                                           // 17: 0x00160DED
+    virtual void SetStateCaching(u8 enable) override;                             // 23: 0x00160C6F
+    virtual void SetStencilEnable(u8 enable) override;                            // 24: 0x00160CD4
+    virtual void SetStencilFunc(int cmp) override;                                // 25: 0x00160D03
+    virtual void SetStencilMask(u32 mask) override;                               // 26 and 30: 0x00160CE7
+    virtual void SetStencilPassOp(int op) override;                               // 27: 0x00160D17
+    virtual void SetStencilFailOp(int op) override;                               // 28: 0x00160D2B
+    virtual void SetStencilRef(u32 ref) override;                                 // 29: 0x00160CF5
+    virtual void SetStencilZFailOp(int op) override;                              // 31: 0x00160D42
+    virtual void SetShader(u32 id, int unused) override;                          // 32: 0x00161B74
+    virtual u32 GetShader() override { return m_shaderId; }                       // 33: 0x0010CFA7 (folded)
+    virtual sgShader* GetShaderObject(u32 id) override;                           // 34: 0x00162819
+    virtual void SetVertexShaderConstant(int reg, const void* data, int count) override;   // 35: 0x00160E3F
+    virtual void SetPixelShaderConstant(int reg, const void* data, int count) override;    // 36: 0x00160E67
+    virtual void SetStreamSource(int stream, sgVertexBuffer* buffer) override;    // 37: 0x00161DBC
+    virtual void SetTextureAddress(int stage, int u, int v) override;            // 38: 0x00160ED1
+    virtual void SetTextureFilter(int stage, int mode) override;                  // 39: 0x00160F72
+    virtual void SetMipMapLodBias(int stage, f32 bias) override;                  // 40: 0x00160FC9
+    virtual void SetMaxMipLevel(int stage, u32 level) override;                   // 41: 0x00160FDB
+    virtual void SetTexture(int stage, sgTexture* texture) override;              // 42: 0x00160E8C
+    virtual sgTexture* GetTexture(int stage) override;                            // 43: 0x00160EC3
+    virtual void Clear(const ColourF* colour, f32 depth, u32 flags) override;    // 47: 0x00161BB8
+    virtual sgRect* GetViewport(sgRect* ret) override;                            // 48: 0x00161C05
+    virtual void SetViewport(const sgRect* rect) override;                        // 49: 0x00161D01
+    virtual void SetTransform(int type, const Mat4* m) override;                  // 50: 0x00162150
+    virtual void SetWorldViewProjection(const Mat4* m) override;                  // 51: 0x00161D1E
+    virtual Mat4* GetWorldViewProjection() override;                              // 52: 0x00162878
+    virtual void SetDepthRange(int index) override;                               // 53: 0x00161180
+    virtual void SetRenderTarget(sgRenderSurface* target) override;               // 54: 0x001620F0
+    virtual sgRenderSurface* GetRenderTarget() override;                          // 55: 0x0016094E
+    virtual void ResetRenderTarget() override;                                    // 56: 0x00160955
+    virtual void BeginScene() override;                                           // 57: 0x00161A4F
+    virtual void EndScene() override;                                             // 58: 0x001609C1
+    virtual void DrawPrimitive(int type, sgVertexBuffer* buffer, int count, int unused) override;   // 59: 0x00161F46
+    virtual void DrawPrimitiveUP(int type, const void* vertices, int count, int stride) override;   // 61: 0x00161E8A
+    virtual void DrawIndexedPrimitive(sgVertexBuffer* buffer, sgIndexBuffer* indices, int a, int b) override;   // 62: 0x00161E13
 
     // Non-virtual.
     void Initialise();                                       // 0x00162BFE

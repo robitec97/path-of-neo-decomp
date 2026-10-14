@@ -1,9 +1,9 @@
 # Matrix\xbox\Code\Graphics\SG_GraphicsDevice_Xbox.cpp (`0x00160881`–`0x00162CCA`)
 
 Source: `src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp`, classes in
-`src/SG/SG_GraphicsDevice.h`; 91 functions + the generated deleting destructor `0x0016287F`.
-89 VALIDATED, `SwapBackBuffer` (`0x00161208`) PARTIAL (97%), `sgSwapCallback` (`0x001608DF`)
-not validatable (rdtsc). `0x00162AE1` is reserve's catch block (`config/not_functions.d`).
+`src/SG/SG_GraphicsDevice.h`; 90 functions incl. the generated deleting destructor `0x0016287F`:
+88 VALIDATED, `SwapBackBuffer` (`0x00161208`) PARTIAL (97%), `sgSwapCallback` (`0x001608DF`)
+FAILED only on its rdtsc time stamps (not validatable). `0x00162AE1` is reserve's catch block (`config/not_functions.d`).
 Config: `config/{names.manual,symbols,custom_conventions,stub_stack_bytes,not_functions,
 generated_functions}.d/SG_GraphicsDevice_Xbox.tsv`. Kinds as in `docs/FINDINGS.md`.
 

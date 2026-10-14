@@ -762,7 +762,7 @@ struct mgColour4 {
 // PON_TEST: poke=0x4F02B05C:0x40300000 poke=0x4F02B09C:0x40300000 poke=0x003126A0:0x40700000 poke=0x40700000:0x002AD26C
 // PON_TEST: poke=0x002E116C:{0|1|1} poke=0x002E10B4:{0|1} poke=0x00312738:{0|1|2|3}
 // PON_TEST: poke=0x4F02B15C:{0|0x40800000|0x40800000|0x40800000|0x40800000}
-// PON_TEST: poke=0x003126F0:{0x3F800000|0x3E800000|0x3F000000|0x3F99999A|0x3E99999A}
+// PON_TEST: poke=0x003126F0:{0x3F800000|0x3E800000|0x3F000000|0x3F99999A|0x3E99999A|0x3EA8F5C3}
 // PON_TEST: poke=0x002E1154:{0x3F800000|0xBF800000} execute=0x001101ED,0x0011012B
 // PON_TEST: deref=0x001606F6:0:8 deref=0x001606F6:1:8 deref=0x001606F6:2:16 deref=0x0016A2E6:2:8
 PON_FUNC(0x001587CA) void mgDisplayGame::RenderLoadingScreen() {
@@ -2293,10 +2293,10 @@ void mgUserInterface_Render_0016F8C2();         // "UserInterface Render"
 PON_REF(0x0016F8C2, &mgUserInterface_Render_0016F8C2);
 int mgCount_0016F7E7();                         // returns the word at 0x00353B2C (0x0016F7ED clears it)
 PON_REF(0x0016F7E7, &mgCount_0016F7E7);
-void mgFn_0015ED75();                           // the bullet-trail file
-PON_REF(0x0015ED75, &mgFn_0015ED75);
-void mgFn_0015EB8F();
-PON_REF(0x0015EB8F, &mgFn_0015EB8F);
+void Possession_Render();                       // 0x0015ED75 (DisplayEffects.cpp)
+PON_REF(0x0015ED75, &Possession_Render);
+void BulletTrails_RenderAll();                  // 0x0015EB8F (DisplayEffects.cpp)
+PON_REF(0x0015EB8F, &BulletTrails_RenderAll);
 void mgEmptyHook_00023ECD();                    // the empty function, called without arguments
 PON_REF(0x00023ECD, &mgEmptyHook_00023ECD);
 void mgNameObject_00023ECD(void* object, const char* name);   // the same empty function
@@ -2322,7 +2322,7 @@ PON_REF(0x0030BF80, &g_mat4Identity);
 extern u32 g_mgNormalCubeSize_002E1224;         // 64
 PON_REF(0x002E1224, &g_mgNormalCubeSize_002E1224);
 
-// The bullet trails' object (0xA1C bytes; the file after MG_DripText.cpp, constructor 0x0015EB9F).
+// The bullet trails' object (0xA1C bytes; DisplayEffects.cpp, constructor 0x0015EB9F).
 class mgBulletTrails {
 public:
     mgBulletTrails();
@@ -2397,9 +2397,9 @@ PON_FUNC(0x0015B7F1) void mgDisplayGame::RenderScene() {
     g_mg_0036775C = 0;
     UpdateWeather();
     DownsampleFramebufferQuarter();
-    mgFn_0015ED75();
+    Possession_Render();
     mgEmptyHook_00023ECD();
-    mgFn_0015EB8F();
+    BulletTrails_RenderAll();
     ApplyGlow();
     ApplyFeedbackMotionBlur();
     ApplyFilmGrain();
@@ -2434,7 +2434,12 @@ PON_FUNC(0x0015BA9F) void mgDisplayGame::InitBulletTrails() {
 // Every allocation names line 0x176.. of this file. The names print the sizes
 // the buffers would have at 640x448 (MotionBlurBufferX is created with half its
 // printed height; MotionBlurBufferY is only a name: the feedback buffer is X).
-// PON_TEST: conv=thiscall ret=ptr use=surf use=dev execute=0x001101ED poke=0x4F02B060:0x40300000
+// The surfaces: the "surf" fixture's object and two more with its vftable, so
+// CreateSurface returns different ones.
+// PON_TEST: conv=thiscall ret=ptr use=rtf use=dev execute=0x001101ED poke=0x4F02B060:0x40300000
+// PON_TEST: stub=0x001611AB:{0x40300000|0x40320000|0x40330000} poke=0x40320000:0x40310000 poke=0x40330000:0x40310000
+// PON_TEST: poke=0x4031000C:0x00157CF1 poke=0x40310010:0x00157CF1 poke=0x40310014:0x00157CF1
+// PON_TEST: poke=0x40310018:0x00157CF1 poke=0x4031001C:0x00157CF1 poke=0x40310030:0x00157CF1
 // PON_TEST: stub=0x00046D5B:{0x40A00000|0x40A00000|0} stub=0x001578DD:0x40A00000 stub=0x00169B4A:0x40A00000
 // PON_TEST: stub=0x001687C0:0x40A00000 stub=0x001578C5:0x40A00000 stub=0x00168D60:0x40A00000
 // PON_TEST: stub=0x001660ED:0x40A00000 stub=0x0017573A:0x40A00000 stub=0x0015C59C:0x40A00000
@@ -2495,7 +2500,7 @@ PON_FUNC(0x0015BAEA) mgDisplayGame::mgDisplayGame() {
     sprintf(name, "GPU: TempShadowBuffer (%dx%d)", 0x100, 0x100);
     sgGpu_SetLabel_00160231(name, 0x227);
     m_tempShadowBuffer = d->CreateSurface(0x100, 0x100, 4, 1, 1,
-                                          address);
+                                          address + SX3Heap_AlignUp(m_shadowBuffer->vf04(), 0x80));
     sgGpu_ResetLabel_00160244();
     sgRenderList_ProjectedShadow* shadows = (sgRenderList_ProjectedShadow*)GetRenderList(0x12);
     shadows->SetShadowBuffer(m_shadowBuffer);

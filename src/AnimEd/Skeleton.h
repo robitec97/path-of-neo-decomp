@@ -604,8 +604,10 @@ void __thiscall SkAnimInst_Restart(SkAnimInst* self, s32 variant);        // 0x0
 // AI's list (+0x6D4 first, +0x6D8 last, +0x6DC count), releases its cache and
 // recycles it (deleted when more than 20 are spare).
 void __thiscall SkAI_StopAnim(SkAI* self, SkAnimInst* inst);              // 0x00071332
-// Not reconstructed yet: runs the animation's events between two frames.
-void __thiscall SkAI_Fn_0007AF15(SkAI* self, SkAnimInst* inst, u8* events, s32 frame, s32 prevFrame, u32* flags);
+// Runs an animation's event program (action +0x30) for the frames crossed
+// (`prevFrame` to `frame`); `flags` collects state bits (0x80: the AI's main
+// update, moves and turns are applied at the end).
+void __thiscall SkAI_RunEvents(SkAI* self, SkAnimInst* inst, u8* events, s32 frame, s32 prevFrame, u32* flags);   // 0x0007AF15
 // Advances one animation instance by a frame: its four fades (+4..+0x20), the
 // frame (speed +0x40), the blend in/out (+0x4C, stops the animation below 0),
 // the action's turn (+0x214), then its events. Nested calls are limited to 7.

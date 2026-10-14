@@ -1,0 +1,63 @@
+address	name	kind
+# evidence: returns 0x0030FF60, the block count the constructor computes for the settings + 4 game saves (LaunchDashboard passes it as parameter 2)
+0x00155272	sfMemoryCard_GetBlocksRequired	function
+# evidence: copies strlen+1 chars, sign-extended, into a WCHAR buffer passed to XCreateSaveGame/XDeleteSaveGame (descriptive)
+0x00155278	SaveGame_AsciiToWide	function
+# evidence: messages "FindSaveGame_Internal() - ..."
+0x0015529B	FindSaveGame_Internal	function
+# evidence: GetDiskFreeSpaceExA / 0x4000-byte blocks compared with the request; called by slot 4 (descriptive)
+0x0015536C	sfMemoryCard_CheckFreeBlocks	function
+# evidence: XLaunchNewImageA(NULL, {2 = XLD_LAUNCH_DASHBOARD_MEMORY, 0, 'U', blocks}) (descriptive)
+0x001553C6	sfMemoryCard_LaunchDashboard	function
+# evidence: stores the sfMemoryCard_HardDisk vftable and jumps to ~CMemoryCard 0x0003B6E8; called by the deleting destructor (slot 0)
+0x00155405	sfMemoryCard_HardDisk::~sfMemoryCard_HardDisk	function
+# evidence: vftable slots 18/19 (CMemoryCard interface names, LoadSaveManager.h): return 1
+0x00155410	sfMemoryCard_HardDisk::DeleteDir	function
+# evidence: vftable slot 4: port 8 test, then the free-block check
+0x00155416	sfMemoryCard_HardDisk::HasFreeSpace	function
+# evidence: vftable slot 6: returns 0
+0x00155454	sfMemoryCard_HardDisk::GetBlocks	function
+# evidence: vftable slots 7 and 12: port == 8
+0x00155459	sfMemoryCard_HardDisk::CreateDir	function
+# evidence: vftable slot 8: sets *found = 1, port == 8
+0x0015546B	sfMemoryCard_HardDisk::FindDir	function
+# evidence: vftable slots 9/10: port == 8
+0x0015548B	sfMemoryCard_HardDisk::vf09	function
+# evidence: vftable slot 11: port == 8
+0x0015549D	sfMemoryCard_HardDisk::vf11	function
+# evidence: message "FileExists_SanityCheck() - failed to find %s"
+0x001554AF	FileExists_SanityCheck	function
+# evidence: vftable slot 13: file length - 0x14 (the signature) into *size
+0x001554EA	sfMemoryCard_HardDisk::GetFileSize	function
+# evidence: messages "sfMemoryCard_HardDisk::DeleteFile() - ...", vftable slot 14
+0x00155612	sfMemoryCard_HardDisk::DeleteFile	function
+# evidence: messages "sfMemoryCard_HardDisk::LoadFile() - ...", vftable slot 15
+0x0015568E	sfMemoryCard_HardDisk::LoadFile	function
+# evidence: vftable slot 16: XCreateSaveGame(OPEN_ALWAYS), signature + data written with sfFile_Xbox
+0x001557E9	sfMemoryCard_HardDisk::WriteFile	function
+# evidence: vftable slot 2: port == 8
+0x00155926	sfMemoryCard_HardDisk::Format	function
+# evidence: vftable slot 3: port == 8, then virtual slot 20
+0x00155938	sfMemoryCard_HardDisk::GetState	function
+# evidence: message "sfMemoryCard_HardDisk::GetFunctionResult() - Unsupported state %d", vftable slot 24
+0x00155950	sfMemoryCard_HardDisk::GetFunctionResult	function
+# evidence: vftable slot 17: sprintf "%s" "PON Settings"
+0x00155974	sfMemoryCard_HardDisk::GetSettingsName	function
+# evidence: vftable slot 25: sprintf "Empty Space %d"
+0x0015598D	sfMemoryCard_HardDisk::GetSaveName	function
+# evidence: AlignUp(size + 0x14, 0x4000)/0x4000 + AlignUp(0x1000, 0x4000)/0x4000 + 1; the constructor passes 0x400 and 0x2570 (save sizes) (descriptive)
+0x001559A5	sfMemoryCard_BlocksForFile	function
+# evidence: calls CMemoryCard::CMemoryCard, stores the sfMemoryCard_HardDisk vftable (RTTI 0x002ABFAC)
+0x001559D9	sfMemoryCard_HardDisk::sfMemoryCard_HardDisk	function
+# evidence: message "sfInitialiseMemoryCard_HardDisk(): Failed to init hard-disk memcard!"
+0x00155A2A	sfInitialiseMemoryCard_HardDisk	function
+# evidence: "U:\" pointer passed to every save-game XAPI call
+0x002D891C	g_sfMemoryCardRoot	data
+# evidence: compared with the port argument of every slot (value 8)
+0x002D8920	g_sfHardDiskPort	data
+# evidence: returned by GetFunctionResult(8), set by GetFileSize
+0x002D8924	g_sfMemoryCardResult	data
+# evidence: shortfall stored by HasFreeSpace (read by LoadSaveManager 0x0003C9BF)
+0x0030FF5C	g_sfMemoryCardBlocksShort	data
+# evidence: set by the constructor and CheckFreeBlocks, read by GetBlocksRequired / LaunchDashboard
+0x0030FF60	g_sfMemoryCardBlocksRequired	data

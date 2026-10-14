@@ -2318,7 +2318,7 @@ PON_FUNC(0x0008DCEE) bool SX2AIHeader::ShiftCorridorSlot() {
 
 PON_REF(0x00098C7F, &SX3AIBrain::Accepts_00098C7F);
 bool AI_PathUsable(SX2AIPath* path, SX2AIHeader* h);              // SX2AI.cpp, below (0x00096238)
-SX2AIPath* AI_FindPath(SX2AIHeader* h, struct SX2AIZone* team, Vec3 from, Vec3 aim, s32 mode, f32 radius);   // below (0x0009686F)
+SX2AIPath* AI_FindPath(SX2AIHeader* h, struct SX2AIZone* team, Vec3 from, Vec3 aim, s32 mode, f32 radius, s32 unused);   // below (0x0009686F)
 s32 AI_CorridorSlot_00085205(SX2AIActor* actor);                  // AIHeader.cpp
 PON_REF(0x00085205, &AI_CorridorSlot_00085205);
 
@@ -2390,7 +2390,7 @@ PON_FUNC(0x0008DE6F) Vec3* SX2AIHeader::FindCoverPoint(Vec3* out, s32 mode, SX2A
         aim = *GetPosition(&tmp2);
         m = 0;
     }
-    found = AI_FindPath(this, (SX2AIZone*)actor->team, src, aim, m, radius);
+    found = AI_FindPath(this, (SX2AIZone*)actor->team, src, aim, m, radius, 2);
 have:
     if (found != NULL) {
         if (found != path)
@@ -6770,27 +6770,31 @@ PON_DATA(0x002D08B8) f32 g_aiPathWeightFacing = -0.1f;
 // highest, 2: lowest). The scores of the previous path decide when nothing
 // else is found (only if a callee changes +0x2C4 meanwhile: the previous path
 // is skipped before it is scored).
-// PON_FIXTURE fpath: poke=0x40000054:{0|1|3|3} poke=0x40000084:0x40100000
+// PON_FIXTURE fpath: poke=0x40000054:{0|1|1|1|3|3} poke=0x40000084:0x40100000
 // PON_FIXTURE fpath: poke=0x40100000:{0|0|0x100} poke=0x40100004:0x41200000 poke=0x40100008:{0|0x42C80000}
 // PON_FIXTURE fpath: poke=0x4010000C:0x42480000 poke=0x40100010:{0x41200000|0x41200000|0} poke=0x40100018:{0|0x2000000}
 // PON_FIXTURE fpath: poke=0x40100038:{0x40200000|0x40200000|0} poke=0x4010003C:{0|0} poke=0x40100040:0x43480000
 // PON_FIXTURE fpath: poke=0x40100044:{0x40A00000|0x43960000} poke=0x40100048:0xC2C80000 poke=0x4010004C:{0x40A00000|0}
-// PON_FIXTURE fpath: poke=0x40100054:{0|0x1000000} poke=0x40100074:{0x40200000|0} poke=0x40100078:{0|0x100}
-// PON_FIXTURE fpath: poke=0x4010007C:0xC1200000 poke=0x40100080:{0x41F00000|0xC2F00000} poke=0x40100084:0x41200000
-// PON_FIXTURE fpath: poke=0x40100088:0x41A00000 poke=0x40100090:{0|0x3000000} poke=0x401000B0:0x40200000
+// PON_FIXTURE fpath: poke=0x40100054:{0|0x1000000} poke=0x40100074:{0x40210100|0} poke=0x40100078:{0|0x100}
+// PON_FIXTURE fpath: poke=0x4010007C:{0xC1200000|0} poke=0x40100080:{0x41F00000|0xC2F00000|0x42200000} poke=0x40100084:{0x41200000|0x42B40000}
+// PON_FIXTURE fpath: poke=0x40100088:0x41A00000 poke=0x40100090:{0|0x3000000} poke=0x401000B0:0x40210200
+// PON_FIXTURE fpath: poke=0x402101CC:{5|-3} poke=0x402101C8:0 poke=0x402102CC:{-4|8} poke=0x402102C8:0
 // PON_FIXTURE fpath: poke=0x402000CC:{0|3|-2}
 // PON_FIXTURE fpath: poke=0x4F0002B4:{0|0x40700000} poke=0x407000CC:0x42C80000 poke=0x407000D0:0 poke=0x407000D4:0x41200000
 // PON_FIXTURE fpath: poke=0x4F00015C:0x40400000 poke=0x404006D8:{0|0x10000} poke=0x40400008:{0|0x200000}
 // PON_FIXTURE fpath: poke=0x4F000410:{0|0x40500000} poke=0x40500144:0x40600000 poke=0x4060002C:3
 // PON_FIXTURE fpath: poke=0x4F0003C8:{0|0x40100000|0x4010003C} poke=0x4F0003C4:{0|0x40100000|0x40100078}
-// PON_FIXTURE fpath: out=0x00112E0F:*0x4F0003C4:{0|0x40100000|0x4010003C|0x40100078|0}
+// PON_FIXTURE fpath: out=0x00112E0F:*0x4F0003C4:{0|0x40100000|0x4010003C|0x40100078|0x40100000}
 // PON_FIXTURE fpath: stub=0x00098C7F:{0|1|1} stub=0x00017DC0:f{100|1e4|1e6|90000} stub=0x00084630:f{10|200|50}
-// PON_FIXTURE fpath: stub=0x00049A37:f{100|300} stub=0x000961CE:{0|1|2} stub=0x000961EC:0x40300000
+// PON_FIXTURE fpath: stub=0x00049A37:f{100|300} execute=0x000961CE stub=0x000961EC:0x40300000
+// PON_FIXTURE fpath: poke=0x402000C8:{0|0x40210000|0x40210000} poke=0x4021000C:{0|0x40210020} poke=0x4021002C:0
 // PON_FIXTURE fpath: poke=0x4030005C:0x40800000 stub=0x0009C2D5:{0|1} stub=0x0008544C:{0|1|1}
-// PON_FIXTURE fpath: stub=0x001F91A8:f{10|100|250|1} stub=0x00112E0F:f{0|10|30|60|14.5}
-// PON_TEST: args=0x4F000100,{0x40000000|0x40000000|0},float,float,float,float,float,float,{0|1|2|3|4|5|1|2},{0x42C80000|0x461C4000}
-// PON_TEST: ret=ptr seeds=1024 use=fpath
-PON_FUNC(0x0009686F) SX2AIPath* AI_FindPath(SX2AIHeader* h, SX2AIZone* team, Vec3 from, Vec3 aim, s32 mode, f32 radius) {
+// PON_FIXTURE fpath: execute=0x001F91A8 stub=0x00112E0F:f{0|10|30|60|14.5|nan}
+// /GL: the original keeps the room (EDX) across AI_PathActorCount, which therefore runs.
+// PON_TEST: args=0x4F000100,{0x40000000|0x40000000|0},{0|0x41200000},{0x42200000|0|0xC2C80000},{0|0x42480000},{0x43480000|0xC3480000},{0|0x42C80000},{0x43480000|0},{0|1|2|3|4|5|1|2|1|3|2},{0x42C80000|0x461C4000},2
+// PON_TEST: ret=ptr seeds=2048 use=fpath
+PON_FUNC(0x0009686F) SX2AIPath* AI_FindPath(SX2AIHeader* h, SX2AIZone* team, Vec3 from, Vec3 aim, s32 mode, f32 radius,
+                                           s32 unused) {
     SX2AIPath* result = NULL;
     f32 best = 2.73e37f;
     s32 kind = mode;

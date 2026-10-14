@@ -129,6 +129,22 @@ PON_OFFSET(RenderLightOwner, shadows, 0x1B8);
 PON_OFFSET(RenderLightOwner, bgObjectCount, 0x6BC);
 
 // ---- the viewport ("viewport", 0x4CC bytes; SXCamera.h / SX2Game.h) --------------------------
+// The camera of a viewport (SXCamera.h's SXCamera, 0x7C bytes at +0x234).
+struct RenderCamera {
+    void* override;             // 0x00
+    Mat4 matrix;                // 0x04: world -> camera
+    void* target;               // 0x44
+    Vec3 position;              // 0x48
+    void* fightingCam;          // 0x54
+    u8 m_58[0x64 - 0x58];
+    f32 fov;                    // 0x64
+    u8 m_68[0x78 - 0x68];
+    void* blender;              // 0x78
+
+    RenderCamera& operator=(const RenderCamera& other);   // 0x000A7ED1 (compiler-generated)
+};
+PON_SIZE(RenderCamera, 0x7C);
+
 struct RenderViewport {
     Mat4 viewProj;              // 0x000
     s32 x;                      // 0x040: pixels (Viewport_SetRect)
@@ -151,15 +167,11 @@ struct RenderViewport {
     f32 focal;                  // 0x08C
     u8 m_090[0x94 - 0x90];
     Mat4 proj;                  // 0x094
-    u8 m_0D4[0x114 - 0xD4];
+    Mat4 m_0D4;                 // 0x0D4
     Plane worldPlanes[6];       // 0x114
     Plane localPlanes[6];       // 0x174
     Plane safePlanes[6];        // 0x1D4
-    u8 m_234[4];                // 0x234: the camera (SXCamera, 0x7C bytes)
-    Mat4 cameraMatrix;          // 0x238
-    u8 m_278[4];
-    Vec3 cameraPos;             // 0x27C
-    u8 m_288[0x2B0 - 0x288];
+    RenderCamera camera;        // 0x234
     f32 dt;                     // 0x2B0
     f32 dtScale;                // 0x2B4
     f32 dtBlendTime;            // 0x2B8
@@ -169,7 +181,9 @@ struct RenderViewport {
     f32 m_2C8;                  // 0x2C8: 1.0
     f32 m_2CC;                  // 0x2CC: 1.0
     f32 m_2D0;                  // 0x2D0
-    u32 m_2D4;
+    u8 fixedDt;                 // 0x2D4 (SX2Game.h)
+    u8 noPortals;               // 0x2D5
+    u8 m_2D6[2];                // 0x2D6: not copied by operator=
     struct RenderSortNode* sortPool;        // 0x2D8: 4000 nodes (0xBB80 bytes)
     struct RenderSortNode* sortCursor;      // 0x2DC: next free node
     struct RenderSortNode** sortBuckets;    // 0x2E0: 2000 lists by depth
@@ -187,9 +201,11 @@ struct RenderViewport {
     s32 m_4C8;
 
     RenderViewport();           // 0x000A68D0
+    RenderViewport& operator=(const RenderViewport& other);    // 0x000A7F79 (compiler-generated)
 };
 PON_SIZE(RenderViewport, 0x4CC);
-PON_OFFSET(RenderViewport, cameraMatrix, 0x238);
+PON_OFFSET(RenderViewport, camera, 0x234);
+PON_OFFSET(RenderViewport, sortPool, 0x2D8);
 PON_OFFSET(RenderViewport, dt, 0x2B0);
 PON_OFFSET(RenderViewport, gamePointers, 0x47C);
 PON_OFFSET(RenderViewport, shadowList, 0x498);
@@ -231,9 +247,9 @@ struct RenderCallbacks {
     f32 invAspect;              // 0x034
     f32 m_038;                  // 0x038: 1e6
     void (*init)(s32 arg);      // 0x03C: 0x002EF27C
-    void* fn040;                // 0x040: 0x000A7610 (calls fn048)
-    void* fn044;
-    void* fn048;
+    void (*fn040)();            // 0x040: 0x000A7610 (calls fn048)
+    void (*fn044)();
+    void (*fn048)();
     RenderViewport* (*createViewport)(f32 fov, s32 a2, s32 a3, f32 width, f32 height);   // 0x04C
     void (*setViewportAspect)(u8 full);                                                 // 0x050
     void (*setViewportRect)(RenderViewport* vp, f32 x, f32 y, f32 w, f32 h);           // 0x054

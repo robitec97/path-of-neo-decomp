@@ -1,0 +1,5 @@
+# Compiler-generated functions of src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0010F324	??_GhkCdBodyPairCollector@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C	slot 0 of the hkCdBodyPairCollector vftable (0x0029FDEC): its vftable, then the class operator delete (8 bytes, memory class 0x1A) when flag & 1
+0x0010F34A	??_GSX2SpaceWarpPairCollector@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C	slot 0 of the SX2SpaceWarpPairCollector vftable (0x0029FDF8): ~SX2SpaceWarpPairCollector (0x0010F199), then the 8-byte operator delete (memory class 0x1A) when flag & 1
+0x0010F36F	??_GSX2SimpleSpaceWarp@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xF0|0x80F0}	slot 0 of the SX2SimpleSpaceWarp vftable (0x0029FE4C): ~SX2SimpleSpaceWarp (0x0010F397), then the phantom operator delete (memory class 0x2C, size from +4) when flag & 1

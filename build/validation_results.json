@@ -31247,6 +31247,216 @@
   "symbol": "?Render_AddSorted@@YAXPAXM@Z",
   "uncovered": []
  },
+ "0x000A6FDE": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 80,
+  "seeds": 128,
+  "source": "src/unknown/RenderPlatform.cpp:1249",
+  "spec": "args=0x40000100 ret=void seeds=128 poke=0x002EEC54:0x40500100 poke=0x4050023C:{0x40600100|0x40600100|0}  poke=0x400003E0:0x00480000 poke=0x00480000:{0|0x42000000} poke=0x42000000:{2|2|1} poke=0x42000004:0x43000000  poke=0x42000008:{0|0x42000010} poke=0x42000010:2 poke=0x42000014:0x43100000 poke=0x42000018:0  poke=0x00480004:{0|0x42000020} poke=0x42000020:{3|3|1} poke=0x42000024:0x43200000 poke=0x42000028:{0|0x42000030}  poke=0x42000030:{1|3} poke=0x42000034:0x43300000 poke=0x42000038:0  poke=0x00481F3C:{0|0x42000040} poke=0x42000040:{1|1|2} poke=0x42000044:0x43400000 poke=0x42000048:0  poke=0x00480010:{0|0x42000050} poke=0x42000050:1 poke=0x42000054:0x43500000 poke=0x42000058:0  poke=0x43000050:{0xC0000000|0x81000000} poke=0x43000074:{0|0xFF} poke=0x43100050:0x80000000  poke=0x002EF35C:{0|0x000187A3} poke=0x002EF2E8:{0|0x000187A3|0x000187A3} poke=0x002EF2EC:{0|0x000187A3|0x000187A3}  poke=0x002EF2F0:{0|0x000187A3|0x000187A3} poke=0x002EF2F4:{0|0x000187A3} poke=0x002EF2F8:{0|0x000187A3}",
+  "status": "VALIDATED",
+  "symbol": "?Render_FlushSorted@@YAXPAURenderViewport@@@Z",
+  "uncovered": []
+ },
+ "0x000A7167": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 128,
+  "source": "src/unknown/RenderPlatform.cpp:1361",
+  "spec": "ret=void seeds=128 poke=0x002EECB4:{0x41F00000|0x41C80000|0x42700000|0x41F80000} poke=0x002EF594:0x40800000 poke=0x408001BC:{0|1} poke=0x002EFB14:0x00177DD3 stub=0x00177DD3:f{0|1.3|1.2999999523162842|1.99|1.9900000095367432|2|3.3|3.2999999523162842|5}",
+  "status": "VALIDATED",
+  "symbol": "?Render_WaitFrame@@YAXXZ",
+  "uncovered": []
+ },
+ "0x000A71CD": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1379",
+  "spec": "args=float,float,int ret=void poke=0x002EF594:0x40800000 poke=0x40800338:{0|1} poke=0x002EEC5C:0x43000000",
+  "status": "VALIDATED",
+  "symbol": "?Render_ClearViewFade@@YAXMMH@Z",
+  "uncovered": []
+ },
+ "0x000A7220": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1390",
+  "spec": "args={0|1|0x100} ret=void poke=0x002EEC5C:0x43000000",
+  "status": "VALIDATED",
+  "symbol": "?Render_ResetViewFade@@YAXE@Z",
+  "uncovered": []
+ },
+ "0x000A7284": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1405",
+  "spec": "args={0|1|0x100} ret=void stub=0x0003FA81:{0|1|0x100} poke=0x002EEC5C:0x43000000",
+  "status": "VALIDATED",
+  "symbol": "?Render_ResetFrameTime@@YAXE@Z",
+  "uncovered": []
+ },
+ "0x000A7306": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1426",
+  "spec": "args=float,int,int,{0x3F800000|0x3F000000|0x3EAAAAAB},{0x3F800000|0x3F400000} ret=void poke=0x002EF24C:{640|720|0} poke=0x002EF250:{480|576} poke=0x002EF254:{32|16} poke=0x002EFB00:0x00046B8A stub=0x00046B8A:{0x4C000100} poke=0x002EF2A0:0x0004B22B poke=0x002EECA4:{0x40000000|0x4019999A} poke=0x002EF590:{0|0x43000000} poke=0x002EEC54:0x40500100",
+  "status": "VALIDATED",
+  "symbol": "?Viewport_Create@@YAXMHHMM@Z",
+  "uncovered": []
+ },
+ "0x000A748E": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1474",
+  "spec": "args={0|1|0x100} ret=void poke=0x002EF5A4:{0|0|1} poke=0x002EF294:0x000A7577 poke=0x002EF24C:{640|720} poke=0x002EF250:{480|576} poke=0x002EF258:{0|16|1280} poke=0x002EF25C:{9|720} poke=0x002EEC5C:0x43000000",
+  "status": "VALIDATED",
+  "symbol": "?Viewport_SetAspect@@YAXE@Z",
+  "uncovered": []
+ },
+ "0x000A7577": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1499",
+  "spec": "args=ptr,float,float,float,float ret=void poke=0x002EF24C:{640|720|0} poke=0x002EF250:{480|576}",
+  "status": "VALIDATED",
+  "symbol": "?Viewport_SetRect@@YAXPAURenderViewport@@MMMM@Z",
+  "uncovered": []
+ },
+ "0x000A7610": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1522",
+  "spec": "ret=void poke=0x002EF288:{0x00023ECD}",
+  "status": "VALIDATED",
+  "symbol": "?Render_Forward048@@YAXXZ",
+  "uncovered": []
+ },
+ "0x000A7616": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1528",
+  "spec": "conv=thiscall args=ptr ret=ptr",
+  "status": "VALIDATED",
+  "symbol": "??4RenderCallbacks@@QAEAAU0@ABU0@@Z",
+  "uncovered": []
+ },
+ "0x000A7A55": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1535",
+  "spec": "ret=bool",
+  "status": "VALIDATED",
+  "symbol": "?Render_ResetTextureOffsets@@YAEXZ",
+  "uncovered": []
+ },
+ "0x000A7A6C": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1544",
+  "spec": "ret=void stub=0x0003FA81:{0|1|0x100}",
+  "status": "VALIDATED",
+  "symbol": "?Platform_SetFrameRate@@YAXXZ",
+  "uncovered": []
+ },
+ "0x000A7AE9": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1563",
+  "spec": "args={0|1|0x100} ret=void",
+  "status": "VALIDATED",
+  "symbol": "?Render_EndFrame@@YAXE@Z",
+  "uncovered": []
+ },
+ "0x000A7AFB": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1592",
+  "spec": "args=int ret=void poke=0x002EF24C:{0|640|720} poke=0x002EF250:{0|480|576}",
+  "status": "VALIDATED",
+  "symbol": "?Render_Init@@YAXH@Z",
+  "uncovered": []
+ },
+ "0x000A7D58": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 128,
+  "seeds": 64,
+  "source": "src/unknown/RenderPlatform.cpp:1707",
+  "spec": "args=int ret=void stub=0x00046B8A:{0x4C000100} poke=0x002EFB00:0x00046B8A stub=0x0003FA81:{0|1} deref=0x00046B8A:*0x002EFB00:4 deref=0x00046B8A:*0x002EFB0C:4",
+  "status": "VALIDATED",
+  "symbol": "?Platform_Init@@YAXH@Z",
+  "uncovered": []
+ },
  "0x000A888B": {
   "coverage": 1.0,
   "failures": [],
@@ -33694,10 +33904,10 @@
   "passed": true,
   "relaxed": 24,
   "seeds": 256,
-  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:2906",
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:2964",
   "spec": "args=0x40000000,{0x47EF4100|0x47EF4200|0|0x7FC00000|0x42C80000},int,0x40100000 ret=void poke=0x40000498:{1|1|0} poke=0x401003F8:{0x40200000|0x40200000|0x40000000|0}  poke=0x4000016C:0x4A000000 poke=0x4A00005C:0x4A100000 poke=0x4020016C:0x4A200000 poke=0x4A20005C:0x4A300000  stub=0x0009C298:{0|1|0} poke=0x40000178:{0x4C000000|0x4C000000|0}  poke=0x4A100098:{3|3|1} poke=0x4A100330:{0x4000|0x4000|0xFFFFBFFF} poke=0x40100144:0x4B000000 poke=0x4B00002C:int  stub=0x00049764:{0|1|0} stub=0x00112CEF:f{0|90|-45.5}  out=0x00022DA9:0:float out=0x00022DA9:0@4:float seeds=256",
   "status": "VALIDATED",
-  "symbol": "?Actor_OnProjectileNear@@YAXPAUSX2Actor@@MH0@Z",
+  "symbol": "?Actor_OnProjectileNear@@YAXPAUSX2Actor@@MM0@Z",
   "uncovered": []
  },
  "0x000AFE45": {
@@ -33798,6 +34008,50 @@
   "symbol": "?IsFocusRecovering@SX2Actor@@QAEEXZ",
   "uncovered": []
  },
+ "0x000B1110": {
+  "coverage": 0.9982,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 295,
+  "seeds": 160,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:3596",
+  "spec": "args={1|0xB2|5},{0|2},0x4F000100,{0|1|0},{0|1},int,{0|0x40400000},{0|1} ret=ptr poke=0x002EEC54:0x40100000 poke=0x40100154:0x4B000000 poke=0x4010014C:{0|0x40200000|0x40200000}  poke=0x40200080:{0|0x40300000} poke=0x40300080:0 poke=0x4010013C:0x4A000000 poke=0x4A00009C:0x4E000000  poke=0x4B000000:{1|0|0x41|0x301|0x101|0x40} poke=0x4B000028:{0xF|1|0x11|0x1E|5|0x1D} poke=0x4B000030:int  poke=0x4B000044:int poke=0x4B000054:float poke=0x4B000048:0x4B100000 poke=0x4B100040:0x4D000000  poke=0x4B000024:{0|0|0|0x7C200000}  poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x40000000|0x4A500000|0x40000000}  stub=0x00046D5B:{0x4C000000|0|0x4C000000}  stub=0x0006EE26:{0x4A700000} execute=0x00040344,0x001F9DF0  poke=0x002EF594:0x4A300000 poke=0x4A300314:{0|3|4} poke=0x4A300344:{0|1}  poke=0x40100160:0x4A800000 poke=0x401001BC:0x4A900000 poke=0x4010011C:int  stub=0x0004968E:{0|1|0} stub=0x00049856:{0|1|0} stub=0x00046D90:{0x4AA00000}  poke=0x002CF220:0x4AB00000 poke=0x4AB000D8:int poke=0x002EEC5C:0x4AC00000  poke=0x4C0005B8:{0|0x4AD00000} poke=0x4AD00020:0x4AE00000 poke=0x4C000420:0x4AF00000  poke=0x4AF00070:{0|1|2} poke=0x4AF00074:{1|0} poke=0x4AF00078:2 poke=0x4AF0007C:{3|0} poke=0x4AF00080:1  poke=0x4AF00084:0 poke=0x4AF00088:2 poke=0x4AF0008C:1 poke=0x4AF00090:0 poke=0x4AF00094:3  poke=0x4AF00098:1 poke=0x4AF0009C:2 poke=0x4AF000A0:0 poke=0x4AF000A4:1  poke=0x4AE00004:float poke=0x4AE00010:float poke=0x4AE0001C:float poke=0x4AE00028:float  poke=0x4C0006EC:0x4A400000 poke=0x4A40001C:float poke=0x4A400098:float poke=0x4A400114:float  poke=0x4A400190:float poke=0x4A40020C:float poke=0x4A400288:float poke=0x4A400304:float  poke=0x4C0002E8:float poke=0x4C000864:{0|0x4A100000} poke=0x4000016C:{0|0x4A200000}  poke=0x4A120000:0 poke=0x4A100028:int  poke=0x4F000100:float poke=0x4F000130:float poke=0x4F000134:{0|0x42C80000} poke=0x4F000138:float seeds=160",
+  "status": "PARTIAL",
+  "symbol": "?Actor_Create@@YAPAUSX2Actor@@HHPBUMat4@@EEHPAU1@E@Z",
+  "uncovered": [
+   "0x000B17E2"
+  ]
+ },
+ "0x000B19EC": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:3824",
+  "spec": "ret=void poke=0x002EEC54:0x40100000 poke=0x4010017C:{0|0x7C100000|0x7C100000} poke=0x40100138:{0|0x4C000000} poke=0x40100144:{0|0x4C100000} poke=0x4C000164:int poke=0x40100104:int poke=0x40100108:float poke=0x002EEC50:{0|1} poke=0x002EEC5C:0x4A000000 poke=0x4A0002B0:float poke=0x002EECA4:{0x3D088889|0x3F800000} execute=0x001F9DF0",
+  "status": "VALIDATED",
+  "symbol": "?SX2Actor_FrameTick@@YAXXZ",
+  "uncovered": []
+ },
+ "0x000B1ACD": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 512,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:3882",
+  "spec": "args=0x40000000,{0|1} ret=ptr poke=0x002EEC54:0x40100000 poke=0x40100154:0x4B000000 poke=0x4B00002C:{1|0x138|0x154|0x170|0x153}  poke=0x4B000028:{1|0xA} poke=0x4000004C:0 poke=0x40000054:{0|1|8|9} poke=0x40000050:{0|0xFFFF|3}  poke=0x4000000C:float poke=0x40000014:float poke=0x40000058:int poke=0x4000005C:{-1|0|5}  poke=0x40000068:{0|0x41} poke=0x40000060:int poke=0x40000064:{0|0x4000} poke=0x4000007C:int  poke=0x40000080:{-1|2} poke=0x40000084:int execute=0x00023E46  stub=0x000B1110:{0x4C000000|0x4C000000|0} poke=0x4C00016C:{0|0x4D000000} poke=0x4D00005C:int  poke=0x4C000498:{0|1} poke=0x4C000144:0x4B100000 poke=0x4B10002C:{0x5F|1} poke=0x4B100024:{0|0x7C200000}  poke=0x002EF594:0x4A300000 poke=0x4A300314:{0|4} poke=0x40100120:{0x13|0x13|1} poke=0x40100124:{1|0}  poke=0x4C000094:int poke=0x4C000098:float poke=0x002EEC5C:0x4A000000 poke=0x4A0002B0:float  stub=0x0009D393:{0x4E000000} seeds=512",
+  "status": "VALIDATED",
+  "symbol": "?Actor_SpawnMarker@@YAPAUSX2Actor@@PAUSX2ActorMarker@@H@Z",
+  "uncovered": []
+ },
  "0x000B1DB7": {
   "coverage": 1.0,
   "failures": [],
@@ -33810,6 +34064,34 @@
   "spec": "args={0x40000000|0x40000000|0},{5|6|7},{-1|0|2} ret=ptr poke=0x40000060:{3|2|0|1} poke=0x400000B0:{0x4C000000|0x4C000000|0}  poke=0x4C000058:{5|6} poke=0x4C000068:{0x41|0} poke=0x4C000050:{0|2} poke=0x4C000054:{0|2}  poke=0x4C0000EC:{6|5} poke=0x4C0000FC:{0x41|0} poke=0x4C0000E4:{0|2} poke=0x4C0000E8:{2|0|2}  poke=0x4C000180:{5|7} poke=0x4C000190:{0x41|0} poke=0x4C000178:{0|3} poke=0x4C00017C:{2|0}  stub=0x000B1ACD:{0x4D000000|0x4D100000|0} poke=0x4D000494:int poke=0x4D000178:{0|0x4E000000}  poke=0x00000494:int poke=0x00000178:{0|1} seeds=256",
   "status": "VALIDATED",
   "symbol": "?Level_SpawnMarkerById@@YAPAUSX2Actor@@PAUSX2ActorMarkerSet@@HH@Z",
+  "uncovered": []
+ },
+ "0x000B1FE4": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 256,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4065",
+  "spec": "args={0x40000000|0x40000000|0} ret=void poke=0x40000060:{3|2|0|1} poke=0x400000B0:{0x4C000000|0x4C000000|0}  poke=0x4C000058:{5|6} poke=0x4C000068:{0x41|0} poke=0x4C000050:{0|2} poke=0x4C000054:{0|2}  poke=0x4C0000EC:{6|5} poke=0x4C0000FC:{0x41|0} poke=0x4C0000E4:{0|2} poke=0x4C0000E8:{2|0|2}  poke=0x4C000180:{5|7} poke=0x4C000190:{0x41|0} poke=0x4C000178:{0|3} poke=0x4C00017C:{2|0}  stub=0x000B1ACD:{0x4D000000|0x4D100000|0} poke=0x4D000494:int poke=0x4D000178:{0|0x4E000000}  poke=0x00000494:int poke=0x00000178:{0|1} seeds=256",
+  "status": "VALIDATED",
+  "symbol": "?Level_SpawnMarkers@@YAXPAUSX2ActorMarkerSet@@@Z",
+  "uncovered": []
+ },
+ "0x000B2046": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4086",
+  "spec": "conv=thiscall this=0x40000000 args={0x41200000|0xC1200000|0|0x7FC00000} ret=void stub=0x00021E6B:f{1|0.5|2} stub=0x000B10D5:{0|0|1} poke=0x400003D0:{0x42C80000|0x41200000|0x7FC00000|0} poke=0x400003D4:{0x42C80000|0x42480000|0}",
+  "status": "VALIDATED",
+  "symbol": "?AddFocus@SX2Actor@@QAEXM@Z",
   "uncovered": []
  },
  "0x000B20BA": {
@@ -33826,27 +34108,134 @@
   "symbol": "?RegenFocus@SX2Actor@@QAEXXZ",
   "uncovered": []
  },
- "0x000B24D9": {
-  "coverage": 0.9337,
+ "0x000B2128": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4125",
+  "spec": "args=ptr,int,int,ptr,{0|1},{0|1},int ret=ptr stub=0x000B1110:{0x4C000000}",
+  "status": "VALIDATED",
+  "symbol": "?Actor_CreateFired@@YAPAUSX2Actor@@PAU1@HHPBUMat4@@EEH@Z",
+  "uncovered": []
+ },
+ "0x000B2155": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 128,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4135",
+  "spec": "args=int,int,0x40200100,{0|1},{0|1},int,ptr,{0|1} ret=ptr deref=0x000B1110:2:64 execute=0x00068257 poke=0x40200100:float poke=0x40200104:float poke=0x40200108:float",
+  "status": "VALIDATED",
+  "symbol": "?Actor_CreateAt@@YAPAUSX2Actor@@HHPBUVec3@@EEHPAU1@E@Z",
+  "uncovered": []
+ },
+ "0x000B21A6": {
+  "coverage": 1.0,
   "failures": [
    {
     "diffs": [
-     "call #1: 0x000ACB4C(0x40000000, 0x1, 0x1) / 0x00044F93(0x400000D8, 0x400000F0, 0x10)",
-     "mem 0x40000088: 0xFFFFFFFF / 0x20000004"
+     "call #0: 0x000496D5(0x4E4FA4B0) / 0x00138114(0x40000000)"
+    ],
+    "mode": "random",
+    "seed": 3
+   },
+   {
+    "diffs": [
+     "call #0: 0x0013054B(0x1) ecx=0xBCC214B5 / 0x00138114(0x40000000)"
     ],
     "mode": "small",
-    "seed": 1
+    "seed": 5
    },
    {
     "diffs": [
-     "mem 0x40000088: 0x6F8FBC32 / 0x20020000"
+     "call #0: 0x000496D5(0xFFFFFFE0) / 0x00138114(0x40000000)"
+    ],
+    "mode": "random",
+    "seed": 7
+   },
+   {
+    "diffs": [
+     "call #0: 0x000496D5(0x0) / 0x00138114(0x40000000)"
+    ],
+    "mode": "zero",
+    "seed": 8
+   },
+   {
+    "diffs": [
+     "call #0: 0x00138114(0x0, 0x51510003, 0xBEBE0005, 0xB0B00002) / -"
+    ],
+    "mode": "small",
+    "seed": 9
+   },
+   {
+    "diffs": [
+     "call #0: 0x0013054B(0x1) ecx=0x4E000000 / 0x00138114(0x40000000)"
+    ],
+    "mode": "random",
+    "seed": 11
+   },
+   {
+    "diffs": [
+     "call #0: 0x00138114(0x0, 0x51510003, 0xBEBE0005, 0xB0B00002) / -"
+    ],
+    "mode": "zero",
+    "seed": 12
+   },
+   {
+    "diffs": [
+     "call #0: 0x000496D5(0x3) / 0x00138114(0x40000000)"
+    ],
+    "mode": "small",
+    "seed": 13
+   },
+   {
+    "diffs": [
+     "call #0: 0x000496D5(0xFFFFFFC4) / 0x00138114(0x40000000)"
     ],
     "mode": "pointers",
-    "seed": 2
+    "seed": 14
    },
    {
     "diffs": [
-     "call #1: 0x000ACB4C(0x40000000, 0x1, 0x1) / 0x000ACEC0(0x40000000, 0x51510003, 0xD1D10004)",
+     "call #0: 0x000496D5(0xFFFFFFFE) / 0x00138114(0x40000000)"
+    ],
+    "mode": "random",
+    "seed": 15
+   }
+  ],
+  "inconclusive": 33,
+  "inconclusive_reasons": [
+   "timeout"
+  ],
+  "passed": false,
+  "relaxed": 0,
+  "seeds": 512,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4186",
+  "spec": "args={0x40000000|0x40000000|0x40000000|0},{0|1} ret=void poke=0x40000438:{0|0x4C000000|0x4C000000} poke=0x40000144:0x4B000000 poke=0x4B00002C:int  poke=0x4B000028:{0xF|0x12|1} stub=0x000496D5:{0|1} poke=0x4C000010:{-1|5} poke=0x4C000000:{0|0x4E000000}  poke=0x4C000004:{0|0x4E000000} poke=0x4C000008:{0|0x4E000000} poke=0x4C00000C:{0x4E000000|0}  poke=0x4C000070:{0|0x4E100000} poke=0x40000094:{-1|-1|0} poke=0x002EA6D8:0x4A000000  poke=0x002EFB0C:0x7C100000 poke=0x4000043C:{0|0x4D000000|0x4D000000}  poke=0x4D000064:{0|0x4E000000} poke=0x4D000070:{0x4E000000|0} poke=0x4D000090:0x4E000000  poke=0x4D000174:{0|0x4E000000} poke=0x4D000178:{0x4E000000|0} poke=0x4D000060:{-1|7|7}  poke=0x4D000094:{8|0xC|0|4} poke=0x4D000018:{-1|3|3} poke=0x4D00001A:{-1|4} poke=0x4D00001C:-1  poke=0x4D0000A8:{0|0x4E000000} poke=0x4D0000AC:{0x4E000000|0} poke=0x4D000108:{0|0x4E000000}  poke=0x4D000114:{0x4E000000|0} poke=0x4D000130:{0|0x4E100000} seeds=512",
+  "status": "FAILED",
+  "symbol": "?Actor_ReleaseFX@@YAXPAUSX2Actor@@H@Z",
+  "uncovered": []
+ },
+ "0x000B24D9": {
+  "coverage": 1.0,
+  "failures": [
+   {
+    "diffs": [
+     "mem 0x40000088: 0x20000005 / 0x20000004"
+    ],
+    "mode": "small",
+    "seed": 13
+   },
+   {
+    "diffs": [
+     "call #1: 0x000ACB4C(0x40000000, 0x1, 0x1) / 0x00044F93(0x400000D8, 0x400000CC, 0x73970289)",
      "mem 0x40000088: 0xB0239257 / 0x20000000"
     ],
     "mode": "random",
@@ -33858,14 +34247,6 @@
     ],
     "mode": "pointers",
     "seed": 22
-   },
-   {
-    "diffs": [
-     "call #1: 0x000ACB4C(0x40000000, 0x1, 0x1) / 0x7C200000(0x40100000, 0x40000000, 0x51510003)",
-     "mem 0x40000088: 0x730B467F / 0x20000000"
-    ],
-    "mode": "random",
-    "seed": 23
    },
    {
     "diffs": [
@@ -33883,24 +34264,39 @@
    },
    {
     "diffs": [
-     "mem 0x40000088: 0xB84EB485 / 0x20020000"
-    ],
-    "mode": "random",
-    "seed": 43
-   },
-   {
-    "diffs": [
-     "mem 0x40000088: 0x24D4C7BC / 0x20000004"
-    ],
-    "mode": "pointers",
-    "seed": 46
-   },
-   {
-    "diffs": [
      "mem 0x40000088: 0x206569EE / 0x20000000"
     ],
     "mode": "random",
     "seed": 51
+   },
+   {
+    "diffs": [
+     "mem 0x40000088: 0x20000003 / 0x20000000"
+    ],
+    "mode": "small",
+    "seed": 57
+   },
+   {
+    "diffs": [
+     "call #1: 0x000ACB4C(0x40000000, 0x1, 0x1) / 0x000AC5DF(0x40000000, 0x4A600030, 0x1)",
+     "mem 0x40000088: 0x207AB64E / 0x20000004"
+    ],
+    "mode": "pointers",
+    "seed": 66
+   },
+   {
+    "diffs": [
+     "mem 0x40000088: 0x33382946 / 0x20000004"
+    ],
+    "mode": "random",
+    "seed": 71
+   },
+   {
+    "diffs": [
+     "mem 0x40000088: 0x6DED18BD / 0x20000004"
+    ],
+    "mode": "pointers",
+    "seed": 86
    }
   ],
   "inconclusive": 0,
@@ -33908,39 +34304,251 @@
   "passed": false,
   "relaxed": 0,
   "seeds": 1024,
-  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4328",
-  "spec": "args=0x40000000,{0|1|1},{0|1} ret=void poke=0x40000178:{0x4C000000|0x4C000000|0} poke=0x4C000660:{0|0x4C100000} poke=0x4C000664:{0x4C100000|0}  poke=0x4C000668:{0|0x4C200000} poke=0x4C000674:{0x4C200000|0} poke=0x4C10041C:0x40200000 poke=0x4C20041C:0x40300000  poke=0x40200088:{0|4} poke=0x40300088:{4|0} poke=0x002EED30:{0|0|0|1} poke=0x002EF594:0x4A300000  poke=0x4A300124:{1|1|1|0} poke=0x002EEC54:0x40100000 poke=0x40000450:{0|1} poke=0x4000044C:float  poke=0x002EEC5C:0x4A000000 poke=0x4A0002B0:float poke=0x002EECA4:{0x3D088889|0x3F800000}  poke=0x40100244:{0x40000000|0x40400000|0x40400000} poke=0x40000088:{0x20000000|0x20020000|0|0x20000004}  stub=0x000ABA1B:{0|1} poke=0x40100264:{0|0x4A100000} poke=0x002CF220:0x4A200000 poke=0x4A2001A8:{0|1}  poke=0x00310188:0x4A400000 poke=0x4A4002A0:{0|1} poke=0x4C000864:{0x4E000000|0} poke=0x40000144:0x4B000000  poke=0x4B000028:{0xA|1} stub=0x00044F93:{0x4A500000} poke=0x4000016C:{0|0x4D000000|0x4D000000}  poke=0x4D0000B8:{0|0x10|0} poke=0x4D0000B0:{0|0x2000} poke=0x40000094:{0|-1|5} poke=0x4B000024:{0|0x7C200000}  poke=0x4C0005F8:{0|2} poke=0x4A300314:{4|0} poke=0x4A3001CC:{0|1} poke=0x40400178:{0|0x4C300000}  poke=0x4C300660:{0x4C000000|0} poke=0x400003EC:{0|0x40500000} poke=0x40500080:{0|0x40600000}  poke=0x40600080:0 poke=0x40500094:{0|-1} poke=0x40600094:{5|-1} poke=0x40500144:{0x4B000000|0}  poke=0x40600144:0x4B000000 poke=0x40500178:{0|0x4C400000} poke=0x40600178:0 poke=0x4050016C:0x4D100000  poke=0x4060016C:0x4D200000 stub=0x0002E04A:f{0|0.5|2} poke=0x4D100050:float poke=0x4D100048:float  poke=0x4D200050:float poke=0x4D200048:{0x3F800000|0x40000000|0} poke=0x40100100:{0|0x10}  poke=0x40000498:{0|1} poke=0x40000484:{0|1} poke=0x4000047C:{1|0} poke=0x40000170:{0|0x4A600000}  poke=0x400004C4:{0|0x4A700000} poke=0x4A700070:int poke=0x400003C4:float poke=0x4E000028:int seeds=1024",
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4333",
+  "spec": "args=0x40000000,{0|1|1},{0|1} ret=void poke=0x40000178:{0x4C000000|0x4C000000|0} poke=0x4C000660:{0|0x4C100000} poke=0x4C000664:{0x4C100000|0}  poke=0x4C000668:{0|0x4C200000} poke=0x4C000674:{0x4C200000|0} poke=0x4C10041C:0x40200000 poke=0x4C20041C:0x40300000  poke=0x40200088:{0|4} poke=0x40300088:{4|0} poke=0x002EED30:{0|0|0|1} poke=0x002EF594:0x4A300000  poke=0x4A300124:{1|1|1|0} poke=0x002EEC54:0x40100000 poke=0x40000450:{0|1} poke=0x4000044C:float  poke=0x002EEC5C:0x4A000000 poke=0x4A0002B0:float poke=0x002EECA4:{0x3D088889|0x3F800000}  poke=0x40100144:{0x40000000|0x40400000|0x40400000} poke=0x40000088:{0x20000000|0x20020000|0|0x20000004}  stub=0x000ABA1B:{0|1} poke=0x40100164:{0|0x4A100000} poke=0x002CF220:0x4A200000 poke=0x4A2001A8:{0|1}  poke=0x00310188:0x4A400000 poke=0x4A4002A0:{0|1} poke=0x4C000864:{0x4E000000|0} poke=0x40000144:0x4B000000  poke=0x4B000028:{0xA|1} stub=0x00044F93:{0x4A500000} poke=0x4000016C:{0|0x4D000000|0x4D000000}  poke=0x4D0000B8:{0|0x10|0} poke=0x4D0000B0:{0|0x2000} poke=0x40000094:{0|-1|5} poke=0x4B000024:{0|0x7C200000}  poke=0x4C0005F8:{0|2} poke=0x4A300314:{4|0} poke=0x4A3001CC:{0|1} poke=0x40400178:{0|0x4C300000}  poke=0x4C300660:{0x4C000000|0} poke=0x400003EC:{0|0x40500000} poke=0x40500080:{0|0x40600000}  poke=0x40600080:0 poke=0x40500094:{0|-1} poke=0x40600094:{5|-1} poke=0x40500144:{0x4B000000|0}  poke=0x40600144:0x4B000000 poke=0x40500178:{0|0x4C400000} poke=0x40600178:0 poke=0x4050016C:0x4D100000  poke=0x4060016C:0x4D200000 stub=0x0002E04A:f{0|0.5|2} poke=0x4D100050:float poke=0x4D100048:float  poke=0x4D200050:float poke=0x4D200048:{0x3F800000|0x40000000|0} poke=0x40100100:{0|0x10}  poke=0x40000498:{0|1} poke=0x40000484:{0|1} poke=0x4000047C:{1|0} poke=0x40000170:{0|0x4A600000}  poke=0x400004C4:{0|0x4A700000} poke=0x4A700070:int poke=0x400003C4:float poke=0x4E000028:int seeds=1024",
   "status": "FAILED",
   "symbol": "?Actor_Update@@YAXPAUSX2Actor@@EE@Z",
+  "uncovered": []
+ },
+ "0x000B2AD7": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 512,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4530",
+  "spec": "args=0x40100000,0x40000000 ret=u8 poke=0x40000088:{0|4|0x40000|0x40004} poke=0x40000094:{0|-1|0|0} poke=0x002EF594:0x4A300000  poke=0x4A3001B0:{0|1} poke=0x40000498:{0|1} poke=0x40100144:{0x40000000|0x40200000|0x40000000}  poke=0x40000178:{0x4C000000|0} poke=0x002EEC5C:0x4A000000 poke=0x4A000288:0x4A100000  poke=0x0030ABAC:{0|0|1} poke=0x4A1002D4:{4|3|6|1} poke=0x4A1002D8:{1|4|3|6|0}  poke=0x4A1002EC:{0x3F000000|0x3F333333|0x3E4CCCCD} poke=0x400001A0:0x4E000000 poke=0x4E000000:{0|4|1|5}  execute=0x000ABA1B poke=0x40100164:{0|0|0x4A200000} poke=0x4000012C:float poke=0x40100100:{0|0x10}  stub=0x00045180:{0|1|1} stub=0x0004C4B8:{0|1} poke=0x4000017C:int seeds=512 deref=0x0004C4B8:1:16",
+  "status": "VALIDATED",
+  "symbol": "?Actor_CheckVisible@@YAEPAUSX2ActorGamePointers@@PAUSX2Actor@@@Z",
+  "uncovered": []
+ },
+ "0x000B2CD0": {
+  "coverage": 0.7006,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 512,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4630",
+  "spec": "args={0|1} ret=void poke=0x002EF594:0x4A300000 poke=0x4A300150:{0|1} poke=0x4A300128:{1|1|1|0} poke=0x4A300328:{0|1}  poke=0x002EEC54:0x40100000 poke=0x4010014C:{0x40000000|0x40000000|0} poke=0x40000080:{0|0x40200000}  poke=0x40200080:0 poke=0x40000468:{0|0x4E000000} poke=0x40200468:{0x4E000000|0} poke=0x401001BC:0x4E100000  poke=0x002EF33C:{0|0x7C300000} poke=0x002EF340:{0|0x7C400000} poke=0x003069EC:{0|0x4A400000|0x4A400000}  stub=0x000ACCA5:{0x4A500000} poke=0x4A400008:int poke=0x4A500008:int  poke=0x4A400010:{0|0x4A600000} poke=0x4A600004:0x40000000 poke=0x4A600008:{0|0x4A610000} poke=0x4A60000C:{0|0x4A620000}  poke=0x4A610004:0x40200000 poke=0x4A610008:0 poke=0x4A620004:0x40000000 poke=0x4A620008:0 poke=0x4A62000C:0  poke=0x40000498:{0|1} poke=0x40200498:{1|0} poke=0x40000178:{0|0x4C000000} poke=0x40200178:{0x4C000000|0}  poke=0x4C0005D4:{0|0x200} poke=0x4C000250:{0|-1} poke=0x4000008C:{0|8} poke=0x4020008C:{8|0}  stub=0x000B2AD7:{0|1|0} poke=0x40000408:{0|0x4B000000} poke=0x40200408:{0x4B000000|0}  poke=0x4B000052:{0|0x10} poke=0x4B000034:float poke=0x400000D0:float poke=0x402000D0:float  poke=0x400003F4:{0|0x40200000} poke=0x402003F4:0 poke=0x4000017C:int poke=0x4020017C:int seeds=512",
+  "status": "PARTIAL",
+  "symbol": "?Actors_PrepareFrame@@YAXE@Z",
   "uncovered": [
-   "0x000B267C",
-   "0x000B267E",
-   "0x000B2680",
-   "0x000B2681",
-   "0x000B2686",
-   "0x000B268B",
-   "0x000B268E",
-   "0x000B2695",
-   "0x000B2697",
-   "0x000B269E",
-   "0x000B26A4",
-   "0x000B26AB",
-   "0x000B26AD",
-   "0x000B26B2",
-   "0x000B26B8",
-   "0x000B26BE",
-   "0x000B26C3",
-   "0x000B272A",
-   "0x000B272C",
-   "0x000B272E",
-   "0x000B2733",
-   "0x000B2734",
-   "0x000B284F",
-   "0x000B2850",
-   "0x000B2851",
-   "0x000B2852",
-   "0x000B2857"
+   "0x000B2E4A",
+   "0x000B2E4C",
+   "0x000B2E4E",
+   "0x000B2E54",
+   "0x000B2E57",
+   "0x000B2E5A",
+   "0x000B2E60",
+   "0x000B2E66",
+   "0x000B2E68",
+   "0x000B2E6E",
+   "0x000B2E72",
+   "0x000B2E78",
+   "0x000B2E7D",
+   "0x000B2E83",
+   "0x000B2E86",
+   "0x000B2E88",
+   "0x000B2E8C",
+   "0x000B2E8F",
+   "0x000B2E97",
+   "0x000B2E9F",
+   "0x000B2EA7",
+   "0x000B2EAE",
+   "0x000B2EB2",
+   "0x000B2EB7",
+   "0x000B2EBC",
+   "0x000B2EC1",
+   "0x000B2EC6",
+   "0x000B2ECB",
+   "0x000B2ED0",
+   "0x000B2ED5",
+   "0x000B2EDA",
+   "0x000B2EDF",
+   "0x000B2EE4",
+   "0x000B2EE9",
+   "0x000B2EEE",
+   "0x000B2EF3",
+   "0x000B2EF8",
+   "0x000B2EFD",
+   "0x000B2EFF",
+   "0x000B2F06",
+   "0x000B2F0C",
+   "0x000B2F0F",
+   "0x000B2F11",
+   "0x000B2F12",
+   "0x000B2F14",
+   "0x000B2F16",
+   "0x000B2F17",
+   "0x000B2F1A",
+   "0x000B2F1F",
+   "0x000B2F22",
+   "0x000B2F25",
+   "0x000B2F27",
+   "0x000B2F2D"
   ]
+ },
+ "0x000B2F4F": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 1024,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4764",
+  "spec": "args=0x40000000 ret=u8 poke=0x40000438:{0x4C000000|0x4C000000|0} poke=0x002EB708:0x4A100000 poke=0x4A100134:{0|0|1}  poke=0x400003F8:{0|0x40200000} poke=0x40200144:{0x4B000000|0} poke=0x4B00002C:{1|0xB2}  poke=0x002EEC54:0x40100000 poke=0x40100244:{0x40300000|0x40200000} poke=0x4C000010:{-1|-1|3}  poke=0x400003FC:{0|0x40400000} poke=0x4040043C:0x4D000000 poke=0x4D000128:{0x4E0000F4|0x4E0001E8}  poke=0x4C000068:{0x4E0000F4|0x4E0001E8} poke=0x002EB714:0x4E000000 poke=0x003069D0:0x4A000000  poke=0x003069D4:{2|1|0} poke=0x4A000000:{2|1} poke=0x4A00007C:{1|2} poke=0x4A000070:{5|-1|0x2C3} poke=0x4A000072:{6|-1}  poke=0x4A0000EC:{7|-1} poke=0x4A0000EE:{8|0x2C3} poke=0x4A000074:{0x447A0000|0x42C80000} poke=0x4A0000F0:0x447A0000  poke=0x40300178:{0|0x4C100000} poke=0x4C1005D5:{0|1} poke=0x40000144:0x4B100000 poke=0x4B100054:float  poke=0x002EEC5C:0x4A200000 poke=0x4A2002AC:0x4A300000 poke=0x4A300038:float poke=0x4A30003C:float poke=0x4A300040:float  poke=0x40000060:{0x3F800000|0|0x3F3504F3} poke=0x40000064:{0|0x3F800000} poke=0x40000068:{0|0x3F3504F3}  poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float poke=0x400000CC:float poke=0x400000D0:float  poke=0x400000D4:float stub=0x000CB7B3:{1|0} poke=0x002EA6D8:0x4A400000 seeds=1024",
+  "status": "VALIDATED",
+  "symbol": "?Bullet_PlayFlyBy@@YAEPAUSX2Actor@@@Z",
+  "uncovered": []
+ },
+ "0x000B3285": {
+  "coverage": 0.9573,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 201,
+  "seeds": 1536,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4932",
+  "spec": "args=0x40000000,int,{0|1|0} ret=u8 poke=0x40000144:0x4B000000 poke=0x4B000054:float poke=0x4B00002C:{1|4|7} stub=0x00049764:{0|1}  poke=0x002EEC54:0x40100000 poke=0x4010014C:{0x40300000|0x40300000|0} poke=0x40300080:{0|0x40400000} poke=0x40400080:0  poke=0x40000438:0x4C000000 poke=0x4C000060:{0|0|0|4} poke=0x002CF220:0x4A000000  stub=0x00047DE6:{0|0|1} stub=0x00047DF9:{0|1|0} stub=0x00047E11:{0|0|0|1} stub=0x00048399:{0|1}  poke=0x400003F8:{0x40200000|0|0x40200000} poke=0x4020041C:{0|0x40500000} poke=0x40200420:{0|0x40600000}  poke=0x40500088:{0|4} poke=0x40600088:{4|0} poke=0x405003E8:{0|0x4A100000} poke=0x406003E8:{0|0x4A100000}  poke=0x4A100060:{0|0xBF800000|0x3F800000} poke=0x4020016C:{0|0x4D200000} poke=0x4D20005C:0x4E200000  poke=0x40200088:{0|0x20000} poke=0x40000060:float poke=0x40000064:float poke=0x40000068:float  poke=0x002EF594:0x4A300000 poke=0x4A300184:{0|1} poke=0x4A3002A8:{0|1|0}  poke=0x40300144:0x4B100000 poke=0x40400144:0x4B100000 poke=0x4B100000:{1|0x11|0|1} poke=0x40100100:{0|0x10}  poke=0x40300088:{0|0x20000|0x40|0x10} poke=0x40400088:{0x20000|0} poke=0x4030016C:{0x4D000000|0x4D000000|0}  poke=0x4040016C:0x4D100000 poke=0x4D00005C:{0x4E000000|0x4E000000|0} poke=0x4D10005C:0x4E100000  stub=0x0009C298:{0|0|1} poke=0x40300178:{0|0x4C300000} poke=0x40400178:{0x4C400000|0}  poke=0x4C3005D4:{0|0x1000000} poke=0x4C4005D4:{0x1000000|0} poke=0x40000148:{0xB9|0}  poke=0x4C300864:0x4E300000 poke=0x4C400864:0x4E300000 poke=0x4E300054:{0|50|100|-1} stub=0x0004BDF5:{0|60|99}  poke=0x40000094:{0|5} stub=0x00017DC0:f{100|100000}  poke=0x40300120:float poke=0x40300124:float poke=0x40300128:float poke=0x4030012C:{0x447A0000|0x42C80000}  poke=0x40400120:float poke=0x40400124:float poke=0x40400128:float poke=0x4040012C:{0x447A0000|0x44FA0000}  poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float  stub=0x000AEC07:{0xFF|3|0} out=0x000AEC07:3:float out=0x000AEC07:3@4:float out=0x000AEC07:3@8:float  poke=0x4030041C:{0|0x40700000} poke=0x40700148:{0x4A|1} poke=0x40300040:float poke=0x40300048:float  poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45} stub=0x00112CEF:f{0|90|-170|45|135}  stub=0x00047263:{0x4A400000} poke=0x4A4000BC:{0|0|1} poke=0x002EEC5C:0x4A500000  poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}  poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}  poke=0x4A6000C0:float seeds=1536 deref=0x00047263:1:12 deref=0x00047263:0:12 deref=0x000AEC07:1:12 deref=0x000AEC07:2:12",
+  "status": "PARTIAL",
+  "symbol": "?Bullet_HitActors@@YAEPAUSX2Actor@@IH@Z",
+  "uncovered": [
+   "0x000B3A04",
+   "0x000B3A27",
+   "0x000B3A2C",
+   "0x000B3A32",
+   "0x000B3A34",
+   "0x000B3A39",
+   "0x000B3A3E",
+   "0x000B3A44",
+   "0x000B3A4B",
+   "0x000B3A52",
+   "0x000B3A58",
+   "0x000B3A5E",
+   "0x000B3A60",
+   "0x000B3A61",
+   "0x000B3A67",
+   "0x000B3A6B",
+   "0x000B3AE6",
+   "0x000B3B0D",
+   "0x000B3B0F",
+   "0x000B3B1F",
+   "0x000B3B20",
+   "0x000B3B38",
+   "0x000B3B60",
+   "0x000B3B65",
+   "0x000B3C00",
+   "0x000B3C06"
+  ]
+ },
+ "0x000B3C83": {
+  "coverage": 0.9605,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 180,
+  "seeds": 256,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:5155",
+  "spec": "args=0x40000000,{5|6|7} ret=int poke=0x002EA6D8:0x4A000000 poke=0x00306EE8:{0|0x40000000} poke=0x00306EE0:{5|6}  poke=0x00306EF4:{0x40000000|0} poke=0x00306EEC:{6|5} poke=0x00306F00:{0|0x40100000}  poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400004E4:float seeds=256 stub=0x000CB7B3:{1|0} out=0x000CB7B3:5:int poke=0x00306F0C:{0|0x40100000}",
+  "status": "PARTIAL",
+  "symbol": "?ActorSequence_Play@@YAHPAUSX2Actor@@I@Z",
+  "uncovered": [
+   "0x000B3D48",
+   "0x000B3D4D",
+   "0x000B3D52"
+  ]
+ },
+ "0x000B3D5A": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 256,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:5186",
+  "spec": "args={0|0x40000000|0x40100000},{5|6|0xFFFF} ret=int poke=0x002EA6D8:0x4A000000 poke=0x00306EE8:{0|0x40000000} poke=0x00306EE0:{5|6}  poke=0x00306EF4:{0x40000000|0} poke=0x00306EEC:{6|5} poke=0x00306F00:{0|0x40100000}  poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400004E4:float seeds=256",
+  "status": "VALIDATED",
+  "symbol": "?ActorSequence_Stop@@YAHPAUSX2Actor@@I@Z",
+  "uncovered": []
+ },
+ "0x000B3E23": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 256,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:5225",
+  "spec": "args=0x40100000,{0|1|0} ret=void poke=0x4010014C:{0x40200000|0x40200000|0} poke=0x40200080:{0x40300000|0} poke=0x40300080:0  poke=0x40200084:0 poke=0x40300084:0x40200000 poke=0x40100150:{0x40400000|0} poke=0x40400080:{0x40500000|0}  poke=0x40500080:0 poke=0x40200094:{0|-1} poke=0x40300094:{-1|0} poke=0x40400094:{0|-1} poke=0x40500094:0  poke=0x402001A0:{0x4E000000|0x4E100000} poke=0x403001A0:0x4E000000 poke=0x404001A0:{0x4E100000|0x4E000000}  poke=0x405001A0:0x4E100000 poke=0x4E000000:{0|2} poke=0x4E100000:{1|4} seeds=256",
+  "status": "VALIDATED",
+  "symbol": "?Actors_UpdateLists@@YAXPAUSX2ActorGamePointers@@E@Z",
+  "uncovered": []
+ },
+ "0x000B3F36": {
+  "coverage": 1.0,
+  "failures": [
+   {
+    "diffs": [
+     "mem 0x400003C4: 0x42C80000 / 0x7FC00000"
+    ],
+    "mode": "zero",
+    "seed": 32
+   },
+   {
+    "diffs": [
+     "mem 0x400003C4: 0x42C80000 / 0x7FC00000"
+    ],
+    "mode": "zero",
+    "seed": 48
+   }
+  ],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": false,
+  "relaxed": 51,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:5285",
+  "spec": "conv=thiscall this=0x40000000 args={0x41200000|0xC1200000|0|0x7FC00000} ret=void poke=0x002EEC54:0x40100000 poke=0x40100144:{0x40000000|0x40200000} poke=0x002CF220:0x4A000000 stub=0x00047DAB:{0|0|1} poke=0x400003C0:{0x42C80000|0x41200000|0} poke=0x400003C4:{0x42C80000|0x42480000} poke=0x40000144:0x4B000000 poke=0x40000178:{0x4C000000|0x4C000000|0} poke=0x4C000864:{0x4D000000|0} poke=0x4D0000BD:int poke=0x002EF598:{0|1|1} stub=0x00021E6B:f{1|0.5|2} poke=0x4D000066:{50|100|10} poke=0x4D000060:int poke=0x4D000028:{100|50} poke=0x4000016C:0x4E000000",
+  "status": "FAILED",
+  "symbol": "?Hurt@SX2Actor@@QAEXM@Z",
+  "uncovered": []
+ },
+ "0x000B40BA": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 8,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:5335",
+  "spec": "args=0x40000000 ret=int poke=0x002EEC54:0x40100000 poke=0x40100104:{0|5|6|100} poke=0x40000144:{0x4B000000|0x4B000000|0} poke=0x4B00002C:{3|4|5} poke=0x003069E0:0x4A000000 poke=0x003069E4:{2|1|0} poke=0x4A000000:4 poke=0x4A000004:int poke=0x4A000008:3 poke=0x4A00000C:int stub=0x000CB7B3:{1|0} out=0x000CB7B3:5:int poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float",
+  "status": "VALIDATED",
+  "symbol": "?Actor_PlayHitSound@@YAHPAUSX2Actor@@@Z",
+  "uncovered": []
+ },
+ "0x000B5077": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4882",
+  "spec": "args={0|0x40000000} ret=ptr poke=0x40000420:{0|0x40100000} poke=0x40100088:{0|4|0x104}",
+  "status": "VALIDATED",
+  "symbol": "?Actor_HeldRight@@YAPAUSX2Actor@@PAU1@@Z",
+  "uncovered": []
  },
  "0x000EE28E": {
   "coverage": 1.0,
@@ -46954,6 +47562,342 @@
   "spec": "args=float,float,float,{0x40800100|0x408002E8|0x408003DC|0x40800000},float ret=void poke=0x002EB714:0x40800100 poke=0x0030BF70:0x40700100 poke=0x0030BF74:{0|2|2} poke=0x40700100:{3|0} poke=0x40700194:{2|9} stub=0x0010E596:0 deref=0x0010E596:3:0x90 execute=0x0010D951",
   "status": "VALIDATED",
   "symbol": "?SoundPlayImpactShellParticle@SXRigidBody@@SAXMMMPBEM@Z",
+  "uncovered": []
+ },
+ "0x0010F0FB": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:71",
+  "spec": "conv=thiscall args=ptr ret=double poke=0x4F000100:{0x3F800000|0x40400000} poke=0x4F000104:{0x3F000000|0xC0000000} poke=0x4F000108:{0x3DCCCCCD|0} poke=0x4F00010C:{0|0x3F800000}",
+  "status": "VALIDATED",
+  "symbol": "?Dot@SXVec4@@QBEOPBU1@@Z",
+  "uncovered": []
+ },
+ "0x0010F11E": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:80",
+  "spec": "conv=thiscall ret=double execute=0x0010F0FB stub=0x001F91A8:f{1|2.5|0} poke=0x4F000100:{0x3F800000|0x40400000} poke=0x4F000104:{0x3F000000|0xC0000000}",
+  "status": "VALIDATED",
+  "symbol": "?Length@SXVec4@@QBEOXZ",
+  "uncovered": []
+ },
+ "0x0010F131": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:87",
+  "spec": "conv=thiscall ret=double execute=0x0010F11E execute=0x0010F0FB execute=0x001F91A8 poke=0x4F000100:{0x3F800000|0x40400000|0} poke=0x4F000104:{0x3F000000|0xC0000000|0} poke=0x4F000108:{0x3DCCCCCD|0|0x7FC00000} poke=0x4F00010C:{0|0x3F800000|0}",
+  "status": "VALIDATED",
+  "symbol": "?Normalize@SXVec4@@QAEOXZ",
+  "uncovered": []
+ },
+ "0x0010F199": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:137",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "??1SX2SpaceWarpPairCollector@@UAE@XZ",
+  "uncovered": []
+ },
+ "0x0010F1A0": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 11,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:154",
+  "spec": "conv=thiscall args=ptr,ptr ret=void poke=0x40000100:0x4E100000 poke=0x40100100:0x4E100000 poke=0x40000118:{1|2}  poke=0x4000010C:{0|0x40200100} poke=0x40200118:{1|0} poke=0x4020010C:0  poke=0x40000120:0x40300100 poke=0x40200120:0x40300100 poke=0x40100118:{1|2}  poke=0x4010010C:{0|0x40200100} poke=0x40100120:0x40400100 poke=0x4030013C:0x40500100  poke=0x4040013C:0x40600100 poke=0x4050012C:{0x3F800000|0} poke=0x4060012C:{0x3E800000|0} execute=0x000FA33E poke=0x4F000108:{0|5|63|64}",
+  "status": "VALIDATED",
+  "symbol": "?addCdBodyPair@SX2SpaceWarpPairCollector@@UAEXABUhkCollidable@@0@Z",
+  "uncovered": []
+ },
+ "0x0010F236": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:206",
+  "spec": "conv=thiscall args=ptr,ptr,ptr,{0|1|0x101} ret=ptr",
+  "status": "VALIDATED",
+  "symbol": "??0SX2SimpleSpaceWarp@@QAE@PBUhkShapePhantomCinfo@@PAUSXSpaceWarpView@@PBUVec3@@E@Z",
+  "uncovered": []
+ },
+ "0x0010F27C": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:222",
+  "spec": "conv=thiscall args=ptr,int ret=void poke=0x4F0001DC:0x40600100 poke=0x406001AC:{0x2000|0|0x2040} poke=0x40000118:{1|2}  poke=0x40000120:{0x40300100|0} poke=0x4030013C:0x40500100 poke=0x4050012C:{0x3F800000|0} execute=0x000FA33E",
+  "status": "VALIDATED",
+  "symbol": "?addOverlappingCollidable@SX2SimpleSpaceWarp@@UAEXPAUhkCollidable@@H@Z",
+  "uncovered": []
+ },
+ "0x0010F2CC": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:232",
+  "spec": "conv=thiscall args=ptr ret=void poke=0x4F0001DC:0x40600100 poke=0x406001AC:{0x2000|0|0x2040} poke=0x40000118:{1|2}  poke=0x40000120:{0x40300100|0} poke=0x4030013C:0x40500100 poke=0x4050012C:{0x3F800000|0} execute=0x000FA33E",
+  "status": "VALIDATED",
+  "symbol": "?removeOverlappingCollidable@SX2SimpleSpaceWarp@@UAEXPAUhkCollidable@@@Z",
+  "uncovered": []
+ },
+ "0x0010F31C": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:242",
+  "spec": "conv=thiscall args=ptr ret=void poke=0x4F000110:0x40100100",
+  "status": "VALIDATED",
+  "symbol": "?RemoveWarpPhantom@SX2Physics@@QAEXPAVhkPhantom@@@Z",
+  "uncovered": []
+ },
+ "0x0010F324": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "build/obj/Matrix/Shared/havok/SX2SimpleSpaceWarp.obj:0",
+  "spec": "conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C",
+  "status": "VALIDATED",
+  "symbol": "??_GhkCdBodyPairCollector@@UAEPAXI@Z",
+  "uncovered": []
+ },
+ "0x0010F34A": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "build/obj/Matrix/Shared/havok/SX2SimpleSpaceWarp.obj:0",
+  "spec": "conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C",
+  "status": "VALIDATED",
+  "symbol": "??_GSX2SpaceWarpPairCollector@@UAEPAXI@Z",
+  "uncovered": []
+ },
+ "0x0010F36F": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "build/obj/Matrix/Shared/havok/SX2SimpleSpaceWarp.obj:0",
+  "spec": "conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xF0|0x80F0}",
+  "status": "VALIDATED",
+  "symbol": "??_GSX2SimpleSpaceWarp@@UAEPAXI@Z",
+  "uncovered": []
+ },
+ "0x0010F397": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:215",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "??1SX2SimpleSpaceWarp@@UAE@XZ",
+  "uncovered": []
+ },
+ "0x0010F39C": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 128,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:254",
+  "spec": "conv=thiscall args=ptr ret=ptr poke=0x4F00010C:0x40100100 poke=0x40100100:0x4E100000 poke=0x4E100018:0x0016F108 out=0x0016F108:2@0x14:{0x40400000|0xBF800000} poke=0x4F000114:0x40200100 out=0x001B69D0:ecx:{0x3F800000|0} out=0x001B69D0:ecx@4:{0x41200000|0xC0000000} out=0x001B69D0:ecx@8:0x40000000 out=0x001B6AA0:ecx:{0|0x3F3504F3} out=0x001B6AA0:ecx@4:{0x3F800000|0x3F3504F3} out=0x001B6AA0:ecx@8:0 out=0x001B6AA0:ecx@0xC:0x12345678 deref=0x0016F108:0:64 deref=0x001B69D0:1:16 deref=0x001B6AA0:1:16",
+  "status": "VALIDATED",
+  "symbol": "?GetWaterPlane@SX2SimpleSpaceWarp@@QAEPAUhkVector4@@PAU2@@Z",
+  "uncovered": []
+ },
+ "0x0010F4B1": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 1525,
+  "seeds": 128,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:328",
+  "spec": "conv=thiscall args=0x40000100,0x40100100,ptr ret=void poke=0x40100100:0x4E100000 poke=0x4E100030:0x00102E41 poke=0x401001DC:0x40000100  poke=0x401001D0:0x41200000 poke=0x401001D4:0 poke=0x401001D8:0xC0A00000 poke=0x400001AC:{0x2000|0}  poke=0x40000168:0x40300100 poke=0x401001E0:{1|0} poke=0x401001C0:0x40400100 poke=0x401001C4:{0|1|2}  poke=0x40400100:0x40500100 poke=0x40400104:0x40500200 poke=0x40500118:{1|2} poke=0x40500120:0x40600100  poke=0x40500218:1 poke=0x40500220:0x40700100 poke=0x4060013C:0x40800100 poke=0x4070013C:0x40800100  poke=0x4080012C:{0x3F800000|0} poke=0x406001A0:{2|3|8} poke=0x407001A0:{7|4}  poke=0x40800100:0x4E300000 poke=0x4E30006C:0x0016F10B  out=0x00102E41:0@8:{0|1|2} out=0x00102E41:0@0xC:0x40600100 out=0x00102E41:0@0x10:0x40700100  stub=0x000C10C1:f{1|0|0.5} execute=0x000FA33E execute=0x0011012B execute=0x0010F131  execute=0x0010F11E execute=0x0010F0FB execute=0x001F91A8 execute=0x00111D73  stub=0x0010F39C:0x40900100 poke=0x40900100:{0x3F800000|0} poke=0x40900104:0x3F000000  poke=0x40900108:0 poke=0x4090010C:0xC1200000  out=0x001365C2:1:{0x41200000|0} out=0x001365C2:1@4:0x40000000 out=0x001365C2:1@8:0xBF800000  deref=0x0010A81F:1:64 deref=0x0010CF51:0:16 deref=0x000FCA6A:1:16 deref=0x000FCABB:1:16 seeds=128 poke=0x40200100:{0x3F800000|0x40000000} poke=0x40200114:{0x3F800000|0} poke=0x40200120:0x3F000000 poke=0x40200130:0x42C80000 poke=0x40200134:0x41200000 poke=0x40200138:0xC2480000",
+  "status": "VALIDATED",
+  "symbol": "?UpdateWarpPhantom@SX2Physics@@QAEXPAXPAVSX2SimpleSpaceWarp@@PBUMat4@@@Z",
+  "uncovered": []
+ },
+ "0x0010F891": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 1011,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:396",
+  "spec": "conv=thiscall args=0x40000100,0x40100100,0x40200100,{0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:{0x4E400100|0x4E500100}  poke=0x4F000110:0x40700100 execute=0x0011012B execute=0x0010F131 execute=0x0010F11E  execute=0x0010F0FB execute=0x001F91A8 execute=0x00111D73 execute=0x000FCABB execute=0x001AD310  poke=0x40100100:{0x3F800000|0x40000000} poke=0x40100104:0 poke=0x40100114:{0x3F800000|0x3F000000}  poke=0x40100120:0x3F800000 poke=0x40100128:{0x3F800000|0x40400000} poke=0x40100130:0x42C80000  poke=0x40100134:0x41200000 poke=0x40100138:0xC2480000  poke=0x4E400106:{1|2} poke=0x4E500106:{1|2} poke=0x4E400100:0x4E600000 poke=0x4E500100:0x4E600000  poke=0x4E600000:0x0016F10B deref=0x0010A81F:1:64 deref=0x0010F236:2:12 deref=0x0016F10B:0:0 poke=0x40200100:{0x42480000|0} poke=0x40200104:0x41A00000 poke=0x40200108:{0x42C80000|0xC1200000|0} deref=0x0019B0D0:0:16",
+  "status": "VALIDATED",
+  "symbol": "?CreateBoxWarpPhantom@SX2Physics@@QAEPAVSX2SimpleSpaceWarp@@PAXPBUMat4@@PBUVec3@@H@Z",
+  "uncovered": []
+ },
+ "0x0010FB2E": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 822,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp:429",
+  "spec": "conv=thiscall args=0x40000100,0x40100100,{0x42480000|0x41200000|0},{0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:{0x4E400100|0x4E500100}  poke=0x4F000110:0x40700100 execute=0x0011012B execute=0x0010F131 execute=0x0010F11E  execute=0x0010F0FB execute=0x001F91A8 execute=0x00111D73 execute=0x000FCABB execute=0x001AD310  poke=0x40100100:{0x3F800000|0x40000000} poke=0x40100104:0 poke=0x40100114:{0x3F800000|0x3F000000}  poke=0x40100120:0x3F800000 poke=0x40100128:{0x3F800000|0x40400000} poke=0x40100130:0x42C80000  poke=0x40100134:0x41200000 poke=0x40100138:0xC2480000  poke=0x4E400106:{1|2} poke=0x4E500106:{1|2} poke=0x4E400100:0x4E600000 poke=0x4E500100:0x4E600000  poke=0x4E600000:0x0016F10B deref=0x0010A81F:1:64 deref=0x0010F236:2:12 deref=0x0016F10B:0:0 deref=0x000FCABB:1:16",
+  "status": "VALIDATED",
+  "symbol": "?CreateSphereWarpPhantom@SX2Physics@@QAEPAVSX2SimpleSpaceWarp@@PAXPBUMat4@@MH@Z",
+  "uncovered": []
+ },
+ "0x0010FDBD": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 192,
+  "source": "src/unknown/ShinyMath.cpp:38",
+  "spec": "args=ptr,{0|0x42700000|0x42F00000|0x43340000|0x43700000|0x43870000|0x43960000|0x43B40000|0x43B3FFFF|0xC1200000|0x7FC00000},{0x3F800000|0x3F000000|0},{0x3F800000|0x3E800000} ret=ptr seeds=192",
+  "status": "VALIDATED",
+  "symbol": "?SXColour_FromHSV@@YA?AUSXColour@@USXHSV@@@Z",
+  "uncovered": []
+ },
+ "0x0010FEA4": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/ShinyMath.cpp:91",
+  "spec": "conv=thiscall args={0|0xFFFFFFFF|0x12345678|0x80FF0001} ret=ptr",
+  "status": "VALIDATED",
+  "symbol": "??0SXColour@@QAE@I@Z",
+  "uncovered": []
+ },
+ "0x0010FF00": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 256,
+  "source": "src/unknown/ShinyMath.cpp:102",
+  "spec": "args=ptr,{0|0x3F800000|0x3F000000|0x3E800000|0x7FC00000},{0|0x3F800000|0x3F000000|0x3E800000},{0|0x3F800000|0x3F000000|0x3E800000|0xBF800000},float ret=ptr seeds=256",
+  "status": "VALIDATED",
+  "symbol": "?SXColour_ToHSV@@YA?AUSXHSV@@USXColour@@@Z",
+  "uncovered": []
+ },
+ "0x0011000B": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/ShinyMath.cpp:135",
+  "spec": "args=float,float ret=double",
+  "status": "VALIDATED",
+  "symbol": "?SXPow@@YAOMM@Z",
+  "uncovered": []
+ },
+ "0x00110024": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/ShinyMath.cpp:142",
+  "spec": "args={0x41200000|0xC0400000|0x3F000000},{0x40400000|0x3F800000|0xC0000000} ret=double stub=0x000BB4A0:f{3|-1|0|0.5}",
+  "status": "VALIDATED",
+  "symbol": "?SXWrap@@YAOMM@Z",
+  "uncovered": []
+ },
+ "0x00110045": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/ShinyMath.cpp:150",
+  "spec": "args={0|0x3F800000|0xC0000000},{0x3F800000|0x40000000|0} ret=double execute=0x0011000B stub=0x001F91A8:f{1|2.5066283|0.0001} stub=0x0004CA2D:f{1|0.5|0.1353}",
+  "status": "VALIDATED",
+  "symbol": "?SXGaussian@@YAOMM@Z",
+  "uncovered": []
+ },
+ "0x001100C5": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/ShinyMath.cpp:161",
+  "spec": "conv=thiscall args=float,float,float,float ret=ptr",
+  "status": "VALIDATED",
+  "symbol": "?Set@SXColour@@QAEPAU1@MMMM@Z",
   "uncovered": []
  },
  "0x001100F5": {
@@ -77396,6 +78340,681 @@
   "spec": "conv=cdecl poke=0x0030FF58:{0|1|0x100}",
   "status": "VALIDATED",
   "symbol": "?StreamingHold_Off@@YAXXZ",
+  "uncovered": []
+ },
+ "0x00155272": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:81",
+  "spec": "conv=cdecl ret=int poke=0x0030FF60:{0|7|-1}",
+  "status": "VALIDATED",
+  "symbol": "?sfMemoryCard_GetBlocksRequired@@YAHXZ",
+  "uncovered": []
+ },
+ "0x00155278": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:88",
+  "spec": "conv=cdecl args=str:Matrix_PON_Game_1|,ptr ret=void poke=0x40100100:0x41FF80 args=0x40100100,ptr",
+  "status": "VALIDATED",
+  "symbol": "?SaveGame_AsciiToWide@@YAXPBDPAG@Z",
+  "uncovered": []
+ },
+ "0x0015529B": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 11,
+  "inconclusive_reasons": [
+   "timeout"
+  ],
+  "passed": true,
+  "relaxed": 63,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:99",
+  "spec": "conv=cdecl args=ptr,str:PON,str:Mat|A|Max ret=int out=0x0017D707:1@0x244:0x4D0041 out=0x0017D707:1@0x248:0x7200074  out=0x0017D811:1@0x244:{0x4D0041|0x41|0x5800} out=0x0017D811:1@0x248:{0x7200074|0} stub=0x0017D707:{-1|5} stub=0x0017D811:{0|1|1} stub=0x0017D858:{0|1}",
+  "status": "VALIDATED",
+  "symbol": "?FindSaveGame_Internal@@YAHPAUXGameFindData@@PBD1@Z",
+  "uncovered": []
+ },
+ "0x0015536C": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:128",
+  "spec": "conv=cdecl args={0|3|20},ptr ret=bool stub=0x0017D8AE:{0|1} out=0x0017D8AE:1:{0|0x4000|0x14000|0x7FFFF} out=0x0017D8AE:1@4:{0|0|1}",
+  "status": "VALIDATED",
+  "symbol": "?sfMemoryCard_CheckFreeBlocks@@YA_NHPAH@Z",
+  "uncovered": []
+ },
+ "0x001553C6": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:147",
+  "spec": "conv=cdecl ret=void poke=0x0030FF60:{0|7} deref=0x0017DCF2:1:4 deref=0x0017DCF2:1@4:12",
+  "status": "VALIDATED",
+  "symbol": "?sfMemoryCard_LaunchDashboard@@YAXXZ",
+  "uncovered": []
+ },
+ "0x00155405": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:163",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "?sfMemoryCard_HardDisk_Destruct@@YEXPAVsfMemoryCard_HardDisk@@@Z",
+  "uncovered": []
+ },
+ "0x00155410": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:170",
+  "spec": "conv=thiscall args=int,int,ptr ret=int",
+  "status": "VALIDATED",
+  "symbol": "?DeleteDir@sfMemoryCard_HardDisk@@UAEHHHPBD@Z",
+  "uncovered": []
+ },
+ "0x00155416": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 18,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:176",
+  "spec": "conv=thiscall args={8|0|1},int,{0|3|20} ret=int stub=0x0015536C:{0|1} out=0x0015536C:1:{0|5} poke=0x0030FF5C:9",
+  "status": "VALIDATED",
+  "symbol": "?HasFreeSpace@sfMemoryCard_HardDisk@@UAEHHHH@Z",
+  "uncovered": []
+ },
+ "0x00155454": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:188",
+  "spec": "conv=thiscall args=int ret=int",
+  "status": "VALIDATED",
+  "symbol": "?GetBlocks@sfMemoryCard_HardDisk@@UAEHH@Z",
+  "uncovered": []
+ },
+ "0x00155459": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:194",
+  "spec": "conv=thiscall args={8|0|9},int,ptr ret=int",
+  "status": "VALIDATED",
+  "symbol": "?CreateDir@sfMemoryCard_HardDisk@@UAEHHHPBD@Z",
+  "uncovered": []
+ },
+ "0x0015546B": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:199",
+  "spec": "conv=thiscall args={8|0|9},int,ptr,{0|0x40400100} ret=int",
+  "status": "VALIDATED",
+  "symbol": "?FindDir@sfMemoryCard_HardDisk@@UAEHHHPBDPAH@Z",
+  "uncovered": []
+ },
+ "0x0015548B": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:206",
+  "spec": "conv=thiscall args={8|0|9},int,int,int ret=int",
+  "status": "VALIDATED",
+  "symbol": "?vf09@sfMemoryCard_HardDisk@@UAEHHHHH@Z",
+  "uncovered": []
+ },
+ "0x0015549D": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:211",
+  "spec": "conv=thiscall args={8|0|9},int,int,int,int,int ret=int",
+  "status": "VALIDATED",
+  "symbol": "?vf11@sfMemoryCard_HardDisk@@UAEHHHHHHH@Z",
+  "uncovered": []
+ },
+ "0x001554AF": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 31,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:217",
+  "spec": "conv=cdecl args=str:U:\\\\PON\\\\a ret=int stub=0x0017DEC8:{-1|7}",
+  "status": "VALIDATED",
+  "symbol": "?FileExists_SanityCheck@@YAHPBD@Z",
+  "uncovered": []
+ },
+ "0x001554EA": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 77,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:234",
+  "spec": "conv=thiscall args={8|0},int,str:PON,str:Matrix_PON_Game_1,{0|0x40400100} ret=int stub=0x0015529B:{0|1|1} stub=0x0017D3D4:{0|0|5} stub=0x001554AF:{0|1|1} stub=0x00155092:{0|0x13|0x14|0x2584} out=0x0017D3D4:4:0x505C3A55 out=0x0017D3D4:4@4:0x5C4E4F deref=0x001554AF:0:16",
+  "status": "VALIDATED",
+  "symbol": "?GetFileSize@sfMemoryCard_HardDisk@@UAEHHHPBD0PAH@Z",
+  "uncovered": []
+ },
+ "0x00155612": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 74,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:264",
+  "spec": "conv=thiscall args={8|0},int,str:PON,str:Matrix_PON_Game_2 ret=int stub=0x0015529B:{0|1|1} stub=0x0017D637:{0|0|5}",
+  "status": "VALIDATED",
+  "symbol": "?vf14@sfMemoryCard_HardDisk@@UAEHHHHH@Z",
+  "uncovered": []
+ },
+ "0x0015568E": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 176,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:287",
+  "spec": "conv=thiscall args={8|0},int,str:PON,str:PON_Settings,ptr,{0|0x400} ret=int stub=0x0015529B:{0|1|1|1} stub=0x0017D3D4:{0|0|0|5} stub=0x001554AF:{0|1|1|1} stub=0x0017E311:{-1|7|7} out=0x0017D3D4:4:0x505C3A55 out=0x0017D3D4:4@4:0x5C4E4F deref=0x001554AF:0:16 out=0x001550E3:0:7 out=0x001550E3:0@4:1 out=0x001550E3:0@8:2 out=0x001550E3:0@12:3 out=0x001550E3:0@16:4 out=0x0017E373:1:{7|7|8} out=0x0017E373:1@4:1 out=0x0017E373:1@8:2 out=0x0017E373:1@12:3 out=0x0017E373:1@16:{4|4|5}",
+  "status": "VALIDATED",
+  "symbol": "?ReadFile@sfMemoryCard_HardDisk@@UAEHHHPBD0PAXH@Z",
+  "uncovered": []
+ },
+ "0x001557E9": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 268,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:326",
+  "spec": "conv=thiscall args={8|0},int,str:PON,str:Matrix_PON_Game_3,ptr,{0|0x2570} ret=int stub=0x0017D3D4:{0|0|0|5} stub=0x0015505C:{0|1|1} stub=0x0017E311:{-1|7|7} out=0x0017D3D4:4:0x505C3A55 out=0x0017D3D4:4@4:0x5C4E4F deref=0x00154EF4:0:16",
+  "status": "VALIDATED",
+  "symbol": "?WriteFile@sfMemoryCard_HardDisk@@UAEHHHPBD0PAXH@Z",
+  "uncovered": []
+ },
+ "0x00155926": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:354",
+  "spec": "conv=thiscall args={8|0|9},int ret=int",
+  "status": "VALIDATED",
+  "symbol": "?Format@sfMemoryCard_HardDisk@@UAEHHH@Z",
+  "uncovered": []
+ },
+ "0x00155938": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:359",
+  "spec": "conv=thiscall args={8|0|9},int ret=int poke=0x4F000100:0x002ABFAC",
+  "status": "VALIDATED",
+  "symbol": "?GetState@sfMemoryCard_HardDisk@@UAEHHH@Z",
+  "uncovered": []
+ },
+ "0x00155950": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 47,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:366",
+  "spec": "conv=thiscall args={8|0|3|-1} ret=int poke=0x002D8924:{0|1|5}",
+  "status": "VALIDATED",
+  "symbol": "?StartWait@sfMemoryCard_HardDisk@@UAEHH@Z",
+  "uncovered": []
+ },
+ "0x00155974": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 128,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:375",
+  "spec": "conv=thiscall args=ptr ret=void",
+  "status": "VALIDATED",
+  "symbol": "?GetSettingsName@sfMemoryCard_HardDisk@@UAEXPAD@Z",
+  "uncovered": []
+ },
+ "0x0015598D": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:380",
+  "spec": "conv=thiscall args=ptr,{0|3|-1} ret=void",
+  "status": "VALIDATED",
+  "symbol": "?GetSaveName@sfMemoryCard_HardDisk@@UAEXPADH@Z",
+  "uncovered": []
+ },
+ "0x001559A5": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:387",
+  "spec": "conv=cdecl args={0|0x400|0x2570|0x3FEC|0x3FED} ret=int execute=0x00047495",
+  "status": "VALIDATED",
+  "symbol": "?sfMemoryCard_BlocksForFile@@YAHH@Z",
+  "uncovered": []
+ },
+ "0x001559D9": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:393",
+  "spec": "conv=thiscall ret=ptr execute=0x001559A5,0x00047495",
+  "status": "VALIDATED",
+  "symbol": "??0sfMemoryCard_HardDisk@@QAE@XZ",
+  "uncovered": []
+ },
+ "0x00155A0E": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:399",
+  "spec": "conv=thiscall args={0|1} ret=ptr",
+  "status": "VALIDATED",
+  "symbol": "?sfMemoryCard_HardDisk_DeletingDestructor@@YEPAXPAVsfMemoryCard_HardDisk@@I@Z",
+  "uncovered": []
+ },
+ "0x00155A2A": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 189,
+  "seeds": 64,
+  "source": "src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp:408",
+  "spec": "conv=cdecl ret=void stub=0x00046D5B:0x4E000000 poke=0x4E000000:0x002ABFAC stub=0x000D4240:{0|0|1}",
+  "status": "VALIDATED",
+  "symbol": "?sfInitialiseMemoryCard_HardDisk@@YAXXZ",
+  "uncovered": []
+ },
+ "0x00155A94": {
+  "coverage": 1.0,
+  "failures": [
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "zero",
+    "seed": 0
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "small",
+    "seed": 1
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "pointers",
+    "seed": 2
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "random",
+    "seed": 3
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "zero",
+    "seed": 4
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "small",
+    "seed": 5
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "pointers",
+    "seed": 6
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "random",
+    "seed": 7
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "zero",
+    "seed": 8
+   },
+   {
+    "diffs": [
+     "edx:eax differs"
+    ],
+    "mode": "small",
+    "seed": 9
+   }
+  ],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": false,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:125",
+  "spec": "conv=cdecl ret=int64",
+  "status": "FAILED",
+  "symbol": "?XB_ReadTimeStamp@@YA_KXZ",
+  "uncovered": []
+ },
+ "0x00155A97": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:131",
+  "spec": "conv=cdecl args={0|3|9} ret=void poke=0x002D897C:{-1|9|2} poke=0x002D8980:{-1|4}",
+  "status": "VALIDATED",
+  "symbol": "?Controller_SetState@@YAXH@Z",
+  "uncovered": []
+ },
+ "0x00155AF1": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 29,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:147",
+  "spec": "conv=cdecl ret=bool poke=0x00310184:{0|1} stub=0x00277EDD:{0|5|15} deref=0x00277ED8:1:16",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_Init@@YA_NXZ",
+  "uncovered": []
+ },
+ "0x00155BB1": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:174",
+  "spec": "conv=cdecl args=ptr ret=void poke=0x002D898C:{0x3EF5C28F|0|0x3F000000} poke=0x40000100:0 poke=0x4000010C:0x3BBF0000 poke=0x40000110:0xC4413BBF poke=0x40000114:{0x7FFF8001|5|0xC440}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_ApplyDeadZone@@YAXPAUXInputState@@@Z",
+  "uncovered": []
+ },
+ "0x00155C34": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:186",
+  "spec": "conv=cdecl args={0|1|-1|12900|-12900|20000|32767|-32768} ret=int poke=0x002D89B4:{128|0x80000000|1} poke=0x002D89B0:{100|0} poke=0x002D8990:{0x3F800000|0x3FC00000}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_ThumbValue@@YAHF@Z",
+  "uncovered": []
+ },
+ "0x00155C8D": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:203",
+  "spec": "conv=cdecl args=0x40000100,{0|1|3} ret=void poke=0x00310108:24 poke=0x0031010C:23 poke=0x00310110:22 poke=0x00310114:21  poke=0x00310118:20 poke=0x0031011C:19 poke=0x00310120:18 poke=0x00310124:17  poke=0x00310128:16 poke=0x0031012C:15 poke=0x00310130:14 poke=0x00310134:13  poke=0x00310138:12 poke=0x0031013C:11 poke=0x00310140:10 poke=0x00310144:9  poke=0x00310148:8 poke=0x0031014C:7 poke=0x00310150:6 poke=0x00310154:5  poke=0x00310158:4 poke=0x0031015C:3 poke=0x00310160:2 poke=0x00310164:1 poke=0x40000104:{0x020100FF|0x0201FF00|0x02010000} poke=0x40000108:0x04030201 poke=0x4000010C:{0x80010605|0x7FFF0605|0x00000605} poke=0x40000110:{0x7FFF8000|0|0x0001FFFF|0x80000001} poke=0x40000114:{0x8000|0x7FFF|0}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_MapState@@YAXPAUXInputState@@H@Z",
+  "uncovered": []
+ },
+ "0x00155E35": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:245",
+  "spec": "conv=cdecl ret=void poke=0x00310030:{0|7|7} poke=0x0031017C:{0|0|1} out=0x00277E10:1@4:{0x40|0|0x40|0x40} out=0x00277E10:1@8:{0x00810000|0x00800000|0x00810000} out=0x00277E10:1@12:{0xC9C9|0xC9C8|0xC8C9|0xC9C9}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_PollSecondPad@@YAXXZ",
+  "uncovered": []
+ },
+ "0x00155E8F": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 360,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:265",
+  "spec": "conv=cdecl args=int ret=int stub=0x00277EFF:1 out=0x00277EFF:1:{0|3|8|15} out=0x00277EFF:2:{0|5|2} poke=0x0030FFC8:{0|9} poke=0x00310030:{0|9} poke=0x00310098:{9|0} poke=0x00310100:{0|9} poke=0x0030FF81:{0x3E5|0} poke=0x0030FFE9:{0|0x3E5} poke=0x00310170:{0|2} poke=0x0031017C:{0|1} stub=0x00277BD6:{0|7}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_PollControllers@@YAHH@Z",
+  "uncovered": []
+ },
+ "0x00155F87": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:305",
+  "spec": "conv=thiscall args={4|5|3},{0|0x3F000000|0x3F800000|0x3E800000} ret=void poke=0x4F000110:{0|1|1|1} poke=0x002EF5B4:{0|1|1|1} poke=0x00310188:0x40000000 poke=0x40000004:{-1|0|1|4} poke=0x0030FFC8:{0|5|5} poke=0x00310030:{0|5|5} poke=0x0030FFC3:{0|0x7FFF00|0xFFFF} poke=0x0030FFC5:{0|0x7FFF} poke=0x0030FF81:{0|0x3E5} poke=0x0030FFE9:{0|0x3E5}",
+  "status": "VALIDATED",
+  "symbol": "?SetMotor_00155F87@Pad@@QAEXHM@Z",
+  "uncovered": []
+ },
+ "0x0015600F": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:329",
+  "spec": "conv=cdecl ret=int stub=0x0003AC28:{0|0x40000000} poke=0x40000004:{3|1}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_FindActivePort@@YAHXZ",
+  "uncovered": []
+ },
+ "0x0015602C": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 68,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:342",
+  "spec": "conv=cdecl ret=void poke=0x002D8984:{-1|-1|0} poke=0x002D8988:{-1|1} stub=0x0015600F:{0|1|2} stub=0x0003A843:{0|1|1}",
+  "status": "VALIDATED",
+  "symbol": "?siLockPlayerController_Xbox@@YAXXZ",
+  "uncovered": []
+ },
+ "0x001560CE": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:361",
+  "spec": "conv=cdecl ret=void",
+  "status": "VALIDATED",
+  "symbol": "?siUnlockPlayerController_Xbox@@YAXXZ",
+  "uncovered": []
+ },
+ "0x00156106": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:370",
+  "spec": "conv=cdecl ret=int poke=0x002D8988:{-1|2}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_GetDebugPort@@YAHXZ",
+  "uncovered": []
+ },
+ "0x0015610C": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:381",
+  "spec": "conv=cdecl ret=void poke=0x0031019C:{0|0|0|1} poke=0x002D8984:{-1|0|2|3} poke=0x002D8988:{-1|1} poke=0x0030FFC8:{0|5} poke=0x00310030:{5|0} poke=0x0031017E:{0|1|1} stub=0x0003A843:{0|1|1|1} stub=0x0003B68E:{0|1|1|1} poke=0x002EFB4C:0x40000000 poke=0x40000000:{0|0x40100000|0x40100000|0x40100000} poke=0x40000630:{0|1|1|1} stub=0x0003A84C:{0|1|1|1} poke=0x4000000C:{0|0x40200000|0x40200000} stub=0x00041DE0:{0|1|1} poke=0x002EED34:{0|0|1} deref=0x000F9B59:0:16",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_Update@@YAXXZ",
+  "uncovered": []
+ },
+ "0x001562C8": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:437",
+  "spec": "conv=thiscall args={0|1|0x101} ret=void",
+  "status": "VALIDATED",
+  "symbol": "?SetRumbleEnabled@Pad@@QAEXE@Z",
+  "uncovered": []
+ },
+ "0x001562F3": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/unknown/XBInput.cpp:446",
+  "spec": "conv=cdecl ret=void poke=0x0031019C:{0|0|1} stub=0x0003A99D:{0x40000000|0x40100000}",
+  "status": "VALIDATED",
+  "symbol": "?XBInput_InitPads@@YAXXZ",
   "uncovered": []
  },
  "0x00171943": {

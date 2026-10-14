@@ -1,0 +1,2 @@
+address	registers	evidence
+0x00155C8D	ecx,eax	XBInput_MapState(state, padIndex): reads ECX (XINPUT_STATE) and EAX (pad index, imul 0x2A4) without setting them; callers 0x00155E67 (xor eax,eax; inc eax; lea ecx, [ebp-0x18]) and 0x00155F34 push nothing

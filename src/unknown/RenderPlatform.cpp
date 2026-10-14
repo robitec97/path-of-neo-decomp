@@ -659,8 +659,12 @@ PON_REF(0x0003F9F6, &Colour_Clamp);
 struct DebugSettingsRender {
     u8 m_000[0x154];
     s32 shadows;            // 0x154: dynamic shadows on
-    u8 m_158[0x2A0 - 0x158];
+    u8 m_158[0x1BC - 0x158];
+    s32 m_1BC;              // 0x1BC: wait for 3.3 frame times (slow motion test)
+    u8 m_1C0[0x2A0 - 0x1C0];
     s32 m_2A0;              // 0x2A0: other actors than the player cast shadows
+    u8 m_2A4[0x338 - 0x2A4];
+    s32 m_338;              // 0x338: Render_ClearViewFade clears the viewport fades
 };
 extern DebugSettingsRender* g_renderDebug_002EF594;
 PON_REF(0x002EF594, &g_renderDebug_002EF594);
@@ -1051,9 +1055,9 @@ PON_FUNC(0x000A6A1B) void Shadow_SelectLights(RenderLightOwner* owner) {
         slots[i].colour.w = 0.0f;
     }
     RenderViewport* vp = g_renderViewport_002EEC5C;
-    eye.x = vp->cameraPos.x - vp->cameraMatrix.m[2] * 300.0f;
-    eye.y = vp->cameraPos.y - vp->cameraMatrix.m[6] * 300.0f;
-    eye.z = vp->cameraPos.z - vp->cameraMatrix.m[10] * 300.0f;
+    eye.x = vp->camera.position.x - vp->camera.matrix.m[2] * 300.0f;
+    eye.y = vp->camera.position.y - vp->camera.matrix.m[6] * 300.0f;
+    eye.z = vp->camera.position.z - vp->camera.matrix.m[10] * 300.0f;
     Render_LightGather_000AD412((RenderSector*)vp->startSector, &eye, 1000.0f, slots, 4, 0x10, NULL, 0, 1, 1);
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
@@ -1235,14 +1239,14 @@ PON_FUNC(0x000A6EFF) void Render_AddSorted(void* object, f32 depth) {
 // to front) between the shadow-state and pass callbacks, then the shadow
 // receivers of bucket 0 (their shadow marks cleared). The begin/end callbacks
 // bracket the first drawn object.
-// PON_FIXTURE flush: poke=0x002EEC54:0x40500100 poke=0x4050023C:{0x40600100|0x40600100|0} poke=0x40000100:0x41000000
-// PON_FIXTURE flush: poke=0x400003E0:0x41000000 poke=0x41000000:{0|0x42000000} poke=0x42000000:{2|2|1} poke=0x42000004:0x43000000
+// PON_FIXTURE flush: poke=0x002EEC54:0x40500100 poke=0x4050023C:{0x40600100|0x40600100|0}
+// PON_FIXTURE flush: poke=0x400003E0:0x00480000 poke=0x00480000:{0|0x42000000} poke=0x42000000:{2|2|1} poke=0x42000004:0x43000000
 // PON_FIXTURE flush: poke=0x42000008:{0|0x42000010} poke=0x42000010:2 poke=0x42000014:0x43100000 poke=0x42000018:0
-// PON_FIXTURE flush: poke=0x41000004:{0|0x42000020} poke=0x42000020:{3|3|1} poke=0x42000024:0x43200000 poke=0x42000028:{0|0x42000030}
+// PON_FIXTURE flush: poke=0x00480004:{0|0x42000020} poke=0x42000020:{3|3|1} poke=0x42000024:0x43200000 poke=0x42000028:{0|0x42000030}
 // PON_FIXTURE flush: poke=0x42000030:{1|3} poke=0x42000034:0x43300000 poke=0x42000038:0
-// PON_FIXTURE flush: poke=0x41001F3C:{0|0x42000040} poke=0x42000040:{1|1|2} poke=0x42000044:0x43400000 poke=0x42000048:0
-// PON_FIXTURE flush: poke=0x41000010:{0|0x42000050} poke=0x42000050:1 poke=0x42000054:0x43500000 poke=0x42000058:0
-// PON_FIXTURE flush: poke=0x43000050:{0x80000000|0x81000000} poke=0x43000074:{0|0xFF} poke=0x43100050:0x80000000
+// PON_FIXTURE flush: poke=0x00481F3C:{0|0x42000040} poke=0x42000040:{1|1|2} poke=0x42000044:0x43400000 poke=0x42000048:0
+// PON_FIXTURE flush: poke=0x00480010:{0|0x42000050} poke=0x42000050:1 poke=0x42000054:0x43500000 poke=0x42000058:0
+// PON_FIXTURE flush: poke=0x43000050:{0xC0000000|0x81000000} poke=0x43000074:{0|0xFF} poke=0x43100050:0x80000000
 // PON_FIXTURE flush: poke=0x002EF35C:{0|0x000187A3} poke=0x002EF2E8:{0|0x000187A3|0x000187A3} poke=0x002EF2EC:{0|0x000187A3|0x000187A3}
 // PON_FIXTURE flush: poke=0x002EF2F0:{0|0x000187A3|0x000187A3} poke=0x002EF2F4:{0|0x000187A3} poke=0x002EF2F8:{0|0x000187A3}
 // PON_TEST: args=0x40000100 ret=void seeds=128 use=flush
@@ -1315,4 +1319,417 @@ PON_FUNC(0x000A6FDE) void Render_FlushSorted(RenderViewport* vp) {
     Render_DebugPrintf_00156F2E("NrShadowReceivers: %d\n", count);
     if (!first && g_renderCallbacks.sortEnd != NULL)
         g_renderCallbacks.sortEnd(lib, 0);
+}
+
+// ---- frame timing and viewports --------------------------------------------------------------------
+// Platform interface fields (0x002EEC88 + offset); names descriptive.
+extern s32 g_renderFixedStep_002EEC9C;      // 1 at 60 Hz
+PON_REF(0x002EEC9C, &g_renderFixedStep_002EEC9C);
+extern f32 g_renderFrameTime_002EECA4;      // frame time in 1/60 s
+PON_REF(0x002EECA4, &g_renderFrameTime_002EECA4);
+extern f32 g_renderRefreshRate_002EECA8;
+PON_REF(0x002EECA8, &g_renderRefreshRate_002EECA8);
+extern f32 g_renderTargetFps_002EECB4;
+PON_REF(0x002EECB4, &g_renderTargetFps_002EECB4);
+extern f32 g_platform_002EED14;
+PON_REF(0x002EED14, &g_platform_002EED14);
+extern f32 g_platform_002EED18;
+PON_REF(0x002EED18, &g_platform_002EED18);
+extern f32 g_platform_002EED1C;
+PON_REF(0x002EED1C, &g_platform_002EED1C);
+extern s32 g_platform_002EED4C;
+PON_REF(0x002EED4C, &g_platform_002EED4C);
+extern s32 g_platformArg_002EF238;
+PON_REF(0x002EF238, &g_platformArg_002EF238);
+extern s32 g_renderViewportCount_002EF23C;
+PON_REF(0x002EF23C, &g_renderViewportCount_002EF23C);
+extern s32 g_renderWidescreen_002EF5A4;
+PON_REF(0x002EF5A4, &g_renderWidescreen_002EF5A4);
+extern x87 (*g_pfFrameTime_002EFB14)();
+PON_REF(0x002EFB14, &g_pfFrameTime_002EFB14);
+
+bool IsPal50Hz();                           // SX2Game.cpp
+PON_REF(0x0003FA81, &IsPal50Hz);
+void Render_FrameDone_00156F6F();
+PON_REF(0x00156F6F, &Render_FrameDone_00156F6F);
+
+// Waits for the frame at 30 fps or less: until 1.3 frame times passed (3.3
+// with debug setting 0x1BC), and once more to 3.3 when a frame took over 1.99.
+// PON_TEST: ret=void seeds=128 poke=0x002EECB4:{0x41F00000|0x41C80000|0x42700000|0x41F80000}
+// PON_TEST: poke=0x002EF594:0x40800000 poke=0x408001BC:{0|1} poke=0x002EFB14:0x00177DD3
+// PON_TEST: stub=0x00177DD3:f{0|1.3|1.2999999523162842|1.99|1.9900000095367432|2|3.3|3.2999999523162842|5}
+PON_FUNC(0x000A7167) void Render_WaitFrame() {
+    if (31.0f > g_renderTargetFps_002EECB4) {
+        while ((x87)1.3f > g_pfFrameTime_002EFB14()) {
+        }
+        if (g_renderDebug_002EF594->m_1BC != 0) {
+            while ((x87)3.3f > g_pfFrameTime_002EFB14()) {
+            }
+        }
+        if (g_pfFrameTime_002EFB14() > (x87)1.99f) {
+            while ((x87)3.3f > g_pfFrameTime_002EFB14()) {
+            }
+        }
+    }
+}
+
+// Clears the current viewport's five fade values (debug setting 0x338); the
+// arguments are not used in this build.
+// PON_TEST: args=float,float,int ret=void poke=0x002EF594:0x40800000 poke=0x40800338:{0|1} poke=0x002EEC5C:0x43000000
+PON_FUNC(0x000A71CD) void Render_ClearViewFade(f32 a, f32 b, s32 frames) {
+    if (g_renderDebug_002EF594->m_338 != 0) {
+        g_renderViewport_002EEC5C->m_484[0] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[1] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[2] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[3] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[4] = 0.0f;
+    }
+}
+
+// PON_TEST: args={0|1|0x100} ret=void poke=0x002EEC5C:0x43000000
+PON_FUNC(0x000A7220) void Render_ResetViewFade(u8 now) {
+    if (now) {
+        g_renderViewport_002EEC5C->m_484[0] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[1] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[2] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[3] = 0.0f;
+        g_renderViewport_002EEC5C->m_484[4] = 0.0f;
+        return;
+    }
+    Render_ClearViewFade(0.0f, 0.0f, 10);
+}
+
+// The frame time (2.4 at 50 Hz unless `fixed`, else 2.0) into the platform
+// and the current viewport, and its time scaling reset.
+// PON_TEST: args={0|1|0x100} ret=void stub=0x0003FA81:{0|1|0x100} poke=0x002EEC5C:0x43000000
+PON_FUNC(0x000A7284) void Render_ResetFrameTime(u8 fixed) {
+    f32 dt;
+    if (IsPal50Hz() && !fixed)
+        dt = 2.4f;
+    else
+        dt = 2.0f;
+    g_renderFrameTime_002EECA4 = dt;
+    g_renderViewport_002EEC5C->dt = dt;
+    g_renderViewport_002EEC5C->dtScale = dt;
+    g_renderViewport_002EEC5C->dtBlendTime = 0.0f;
+    g_renderViewport_002EEC5C->timeScale = 1.0f;
+    g_renderViewport_002EEC5C->timeScaleTarget = 1.0f;
+    g_renderViewport_002EEC5C->timeScaleBlendTime = 0.0f;
+}
+
+// "viewport": a new viewport of the given screen fractions at the head of the
+// platform's list, made current; its camera is set up through slot 0x60.
+// PON_TEST: args=float,int,int,{0x3F800000|0x3F000000|0x3EAAAAAB},{0x3F800000|0x3F400000} ret=void
+// PON_TEST: poke=0x002EF24C:{640|720|0} poke=0x002EF250:{480|576} poke=0x002EF254:{32|16}
+// PON_TEST: poke=0x002EFB00:0x00046B8A stub=0x00046B8A:{0x4C000100} poke=0x002EF2A0:0x0004B22B
+// PON_TEST: poke=0x002EECA4:{0x40000000|0x4019999A} poke=0x002EF590:{0|0x43000000} poke=0x002EEC54:0x40500100
+PON_FUNC(0x000A7306) void Viewport_Create(f32 halfFov, s32 a2, s32 a3, f32 width, f32 height) {
+    width = (f32)g_renderCallbacks.screenWidth * width;
+    height = (f32)g_renderCallbacks.screenHeight * height;
+    RenderViewport* vp = (RenderViewport*)g_pfnAlloc(0x4CC, "viewport");
+    memset(vp, 0, 0x4CC);
+    vp->dt = g_renderFrameTime_002EECA4;
+    vp->dtScale = g_renderFrameTime_002EECA4;
+    vp->timeScale = 1.0f;
+    vp->timeScaleTarget = 1.0f;
+    vp->m_2C8 = 1.0f;
+    vp->m_2CC = 1.0f;
+    vp->dtBlendTime = 0.0f;
+    vp->timeScaleBlendTime = 0.0f;
+    vp->m_2D0 = 0.0f;
+    s32 w = (s32)width;
+    vp->width = w;
+    s32 h = (s32)height;
+    vp->height = h;
+    vp->m_06C = 1.0f;
+    vp->nearZ = 0.01f;
+    vp->farZ = 10000.0f;
+    vp->m_050 = g_renderCallbacks.m_014;
+    vp->top = 0;
+    vp->left = 0;
+    vp->right = w;
+    vp->bottom = h;
+    vp->halfFov = halfFov;
+    vp->centerX = width * 0.5f - 0.5f;
+    vp->centerY = height * 0.5f - 0.5f;
+    vp->next = g_renderViewportList_002EF590;
+    vp->m_484[0] = 0.0f;
+    vp->m_484[1] = 0.0f;
+    vp->m_484[2] = 0.0f;
+    vp->m_484[3] = 0.0f;
+    vp->m_484[4] = 0.0f;
+    g_renderViewportList_002EF590 = vp;
+    g_renderViewport_002EEC5C = vp;
+    vp->gamePointers = g_renderGamePointers_002EEC54;
+    g_renderViewportCount_002EF23C++;
+    g_renderCallbacks.cameraInit(&vp->camera);
+}
+
+// Full screen or the 4:3 band (y 0.125, height 0.75) of a 4:3 screen; the
+// platform aspect from 4:3 (1.2121 for the band) or 16:9 over the screen's (or
+// the display's) ratio.
+// PON_TEST: args={0|1|0x100} ret=void poke=0x002EF5A4:{0|0|1} poke=0x002EF294:0x000A7577
+// PON_TEST: poke=0x002EF24C:{640|720} poke=0x002EF250:{480|576} poke=0x002EF258:{0|16|1280} poke=0x002EF25C:{9|720}
+// PON_TEST: poke=0x002EEC5C:0x43000000
+PON_FUNC(0x000A748E) void Viewport_SetAspect(u8 full) {
+    f32 ratio;
+    f32 base;
+    if (g_renderWidescreen_002EF5A4 == 0) {
+        if (full)
+            g_renderCallbacks.setViewportRect(g_renderViewport_002EEC5C, 0.0f, 0.0f, 1.0f, 1.0f);
+        else
+            g_renderCallbacks.setViewportRect(g_renderViewport_002EEC5C, 0.0f, 0.125f, 1.0f, 0.75f);
+        ratio = (f32)g_renderCallbacks.screenWidth / (f32)g_renderCallbacks.screenHeight;
+        base = 1.2121212f;
+    } else {
+        g_renderCallbacks.setViewportRect(g_renderViewport_002EEC5C, 0.0f, 0.0f, 1.0f, 1.0f);
+        if (g_renderCallbacks.displayWidth != 0)
+            ratio = (f32)g_renderCallbacks.displayWidth / (f32)g_renderCallbacks.displayHeight;
+        else
+            ratio = (f32)g_renderCallbacks.screenWidth / (f32)g_renderCallbacks.screenHeight;
+        base = 1.777f;
+    }
+    f32 aspect = base / ratio;
+    g_renderCallbacks.aspect = aspect;
+    g_renderCallbacks.invAspect = 1.0f / aspect;
+}
+
+// The viewport's pixel rectangle and centre from screen fractions.
+// PON_TEST: args=ptr,float,float,float,float ret=void poke=0x002EF24C:{640|720|0} poke=0x002EF250:{480|576}
+PON_FUNC(0x000A7577) void Viewport_SetRect(RenderViewport* vp, f32 x, f32 y, f32 w, f32 h) {
+    s32 sw = g_renderCallbacks.screenWidth;
+    s32 sh = g_renderCallbacks.screenHeight;
+    f32 pw = (f32)sw * w;
+    f32 py = (f32)sh * y;
+    f32 ph = (f32)sh * h;
+    f32 px = (f32)sw * x;
+    s32 ix = (s32)px;
+    vp->centerX = pw * 0.5f - 0.5f;
+    vp->x = ix;
+    s32 iy = (s32)py;
+    vp->left = ix;
+    vp->width = (s32)pw;
+    vp->right = (s32)(px + pw);
+    vp->height = (s32)ph;
+    vp->y = iy;
+    vp->centerY = ph * 0.5f - 0.5f;
+    vp->top = iy;
+    vp->bottom = (s32)(py + ph);
+}
+
+// Slot 0x40: forwards to slot 0x48 (tail jump; empty in this build).
+// PON_TEST: ret=void poke=0x002EF288:{0x00023ECD}
+PON_FUNC(0x000A7610) void Render_Forward048() {
+    g_renderCallbacks.fn048();
+}
+
+// The compiler-generated copy of the 0x1A8-byte callback block.
+// PON_TEST: conv=thiscall args=ptr ret=ptr
+PON_FUNC(0x000A7616) RenderCallbacks& RenderCallbacks::operator=(const RenderCallbacks& other) {
+    memcpy(this, &other, sizeof(RenderCallbacks));
+    return *this;
+}
+
+// The platform's reset callback (0x002EFAFC): texture memory offsets.
+// PON_TEST: ret=bool
+PON_FUNC(0x000A7A55) u8 Render_ResetTextureOffsets() {
+    g_renderCallbacks.textureOffset = 0x3500;
+    g_renderCallbacks.textureOffset2 = 0x3000;
+    return 1;
+}
+
+// 50 Hz: frame time 2.4, refresh 50, 25 fps, variable step; 60 Hz: 2.0, 60,
+// 30 fps, fixed step.
+// PON_TEST: ret=void stub=0x0003FA81:{0|1|0x100}
+PON_FUNC(0x000A7A6C) void Platform_SetFrameRate() {
+    f32 fps;
+    if (IsPal50Hz()) {
+        g_renderFixedStep_002EEC9C = 0;
+        g_renderFrameTime_002EECA4 = 2.4f;
+        g_renderRefreshRate_002EECA8 = 50.0f;
+        fps = 25.0f;
+    } else {
+        g_renderFrameTime_002EECA4 = 2.0f;
+        g_renderRefreshRate_002EECA8 = 60.0f;
+        fps = 30.0f;
+        g_renderFixedStep_002EEC9C = 1;
+    }
+    g_platform_002EED18 = fps;
+    g_renderTargetFps_002EECB4 = fps;
+}
+
+// Slot 0x58: ends the frame, then waits for the frame time when asked.
+// PON_TEST: args={0|1|0x100} ret=void
+PON_FUNC(0x000A7AE9) void Render_EndFrame(u8 wait) {
+    Render_FrameDone_00156F6F();
+    if (wait)
+        Render_WaitFrame();
+}
+
+// ---- render and platform initialisation -------------------------------------------------------------
+void SXCamera_Init(SXCamera* camera);                   // SXCamera.cpp
+PON_REF(0x0004B22B, &SXCamera_Init);
+// Functions of other files stored as callbacks.
+void Render_Empty_00023ECD();                           // the folded empty function
+PON_REF(0x00023ECD, &Render_Empty_00023ECD);
+u8 Render_ReturnTrue_000A8D8C();                        // sfFileBase::IsEOF (folded "return true")
+PON_REF(0x000A8D8C, &Render_ReturnTrue_000A8D8C);
+void Render_Fn_000C3509();
+PON_REF(0x000C3509, &Render_Fn_000C3509);
+void Render_Fn_000C351E();
+PON_REF(0x000C351E, &Render_Fn_000C351E);
+void Render_Fn_000C352D();
+PON_REF(0x000C352D, &Render_Fn_000C352D);
+void Goo_Init_000F9BBC();
+PON_REF(0x000F9BBC, &Goo_Init_000F9BBC);
+void Goo_Shutdown_000F9C23();
+PON_REF(0x000F9C23, &Goo_Shutdown_000F9C23);
+
+// The shared render init (the copy in 0x002EF3E8 is what the Xbox init calls
+// first): the screen size (400 x 100 unless set), the 4:3 aspect, the shared
+// render callbacks, then the copy of the whole block.
+// PON_TEST: args=int ret=void poke=0x002EF24C:{0|640|720} poke=0x002EF250:{0|480|576}
+PON_FUNC(0x000A7AFB) void Render_Init(s32 arg) {
+    RenderCallbacks& rc = g_renderCallbacks;
+    rc.initArg = arg;
+    rc.safeScaleX = 1.0f;
+    rc.safeScaleY = 1.0f;
+    rc.m_038 = 1000000.0f;
+    if (rc.screenWidth == 0)
+        rc.screenWidth = 400;
+    if (rc.screenHeight == 0)
+        rc.screenHeight = 100;
+    f32 ratio = (f32)rc.screenWidth / (f32)rc.screenHeight;
+    f32 aspect = 1.3333334f / ratio;
+    rc.aspect = aspect;
+    rc.invAspect = 1.0f / aspect;
+    rc.init = &Render_Init;
+    rc.fn040 = &Render_Forward048;
+    rc.fn044 = &Render_Empty_00023ECD;
+    rc.setViewportRect = &Viewport_SetRect;
+    rc.fn048 = &Render_Empty_00023ECD;
+    rc.createViewport = (RenderViewport* (*)(f32, s32, s32, f32, f32))&Viewport_Create;
+    rc.setViewportAspect = &Viewport_SetAspect;
+    rc.endFrame = &Render_EndFrame;
+    rc.fn064 = (void*)&Render_ReturnTrue_000A8D8C;
+    rc.fn05C = (void*)&Render_Empty_00023ECD;
+    rc.cameraInit = (void (*)(void*))&SXCamera_Init;
+    rc.fn068 = (void*)&Stub_000187A3;
+    rc.fn06C = NULL;
+    rc.fn070 = NULL;
+    rc.fn074 = NULL;
+    rc.clipTriangle = (s32 (*)(void*, void*, void*))&Render_ClipTriangle;
+    rc.fn07C = (s32 (*)(s32))&Stub_000187A3;
+    rc.fn080 = (s32 (*)(s32))&Stub_000187A3;
+    rc.fn084 = (void*)&Stub_000187A3;
+    rc.clipQuad = (void*)&Render_ClipQuad;
+    rc.fn08C = (void*)&Render_Forward080;
+    rc.fn090 = (void*)&Render_Forward07C;
+    rc.fn094 = NULL;
+    rc.fn098 = NULL;
+    rc.fn09C = NULL;
+    rc.sortBegin = NULL;
+    rc.sortEnd = NULL;
+    rc.sortDraw = NULL;
+    rc.drawReceiver = NULL;
+    rc.sortPass = NULL;
+    rc.fn0BC = NULL;
+    rc.fn0C0 = NULL;
+    rc.fn0C4 = (void*)&Render_Fn_000C3509;
+    rc.fn0C8 = (void*)&Render_Fn_000C351E;
+    rc.fn0CC = NULL;
+    rc.addSorted = (void*)&Render_AddSorted;
+    rc.flushSorted = (void*)&Render_FlushSorted;
+    rc.fn0DC = (void*)&Render_Fn_000C352D;
+    rc.fn104 = (void*)&Render_Empty_00023ECD;
+    rc.modelLoaded = (void (*)(void*))&Render_Empty_00023ECD;
+    rc.fn0F4 = (void*)&Render_ReturnTrue_000A8D8C;
+    rc.fn0F8 = NULL;
+    rc.gooInit = (void*)&Goo_Init_000F9BBC;
+    rc.gooShutdown = (void*)&Goo_Shutdown_000F9C23;
+    rc.fn120 = (void*)&Stub_000187A3;
+    rc.fn124 = (void*)&Render_Empty_00023ECD;
+    rc.fn128 = (void*)&Render_Empty_00023ECD;
+    rc.fn12C = (void*)&Render_Empty_00023ECD;
+    rc.fn134 = NULL;
+    rc.fn138 = NULL;
+    rc.fn13C = NULL;
+    rc.fn140 = (void*)&Render_Empty_00023ECD;
+    rc.fn144 = (void*)&Render_Empty_00023ECD;
+    rc.fn148 = NULL;
+    Render_Empty_00023ECD();
+    g_renderCallbacksBase = g_renderCallbacks;
+}
+
+// The rest of the platform interface (0x002EEC88, 0xED4 bytes).
+extern u8 g_platform_002EEC88[0xED4];
+PON_REF(0x002EEC88, &g_platform_002EEC88);
+extern void* g_pfReset_002EFAFC;            // 0x000A7A55
+PON_REF(0x002EFAFC, &g_pfReset_002EFAFC);
+extern void* g_pfAllocInHeap_002EFB04;
+PON_REF(0x002EFB04, &g_pfAllocInHeap_002EFB04);
+extern void* g_pfAllocNamed_002EFB00;
+PON_REF(0x002EFB00, &g_pfAllocNamed_002EFB00);
+extern void* g_pfRealloc_002EFB08;
+PON_REF(0x002EFB08, &g_pfRealloc_002EFB08);
+extern void* g_pfFreeCallback_002EFB0C;
+PON_REF(0x002EFB0C, &g_pfFreeCallback_002EFB0C);
+extern void* g_pfFrameTimers_002EFB10[3];   // 0x002EFB10-0x002EFB18: frame time functions
+PON_REF(0x002EFB10, &g_pfFrameTimers_002EFB10);
+extern void* g_pf_002EFB24;
+PON_REF(0x002EFB24, &g_pf_002EFB24);
+extern void* g_pf_002EFB28;
+PON_REF(0x002EFB28, &g_pf_002EFB28);
+extern s32 g_platform_002EFB34;
+PON_REF(0x002EFB34, &g_platform_002EFB34);
+extern s32 g_platform_002EFB38;
+PON_REF(0x002EFB38, &g_platform_002EFB38);
+extern void* g_renderDebugSettings_002EF594;
+PON_REF(0x002EF594, &g_renderDebugSettings_002EF594);
+
+void* SXAlloc_AllocNamed_00046B8A(u32 size, const char* name);
+PON_REF(0x00046B8A, &SXAlloc_AllocNamed_00046B8A);
+void Render_AllocInHeap_00046C44();
+PON_REF(0x00046C44, &Render_AllocInHeap_00046C44);
+void Render_FreeCallback_0004696D();
+PON_REF(0x0004696D, &Render_FreeCallback_0004696D);
+void Render_Realloc_00046D17();
+PON_REF(0x00046D17, &Render_Realloc_00046D17);
+void Render_DefaultFrameTime_0004F809();     // CTurretCam::GetDamping (folded)
+PON_REF(0x0004F809, &Render_DefaultFrameTime_0004F809);
+
+// The platform init (main sets slot 0x002EFAF8 to it and calls it with 1):
+// clears the interface, installs the allocator callbacks, allocates
+// "debugsettings" (directly) and "gamepointers" (through the callback), then
+// the frame rate.
+// PON_TEST: args=int ret=void stub=0x00046B8A:{0x4C000100} poke=0x002EFB00:0x00046B8A stub=0x0003FA81:{0|1}
+// PON_TEST: deref=0x00046B8A:*0x002EFB00:4 deref=0x00046B8A:*0x002EFB0C:4
+PON_FUNC(0x000A7D58) void Platform_Init(s32 arg) {
+    memset(g_platform_002EEC88, 0, 0xED4);
+    g_platform_002EED4C = -1;
+    g_platformArg_002EF238 = arg;
+    g_pfAllocInHeap_002EFB04 = (void*)&Render_AllocInHeap_00046C44;
+    g_pfAllocNamed_002EFB00 = (void*)&SXAlloc_AllocNamed_00046B8A;
+    g_pfFreeCallback_002EFB0C = (void*)&Render_FreeCallback_0004696D;
+    g_pfRealloc_002EFB08 = (void*)&Render_Realloc_00046D17;
+    g_pfFrameTimers_002EFB10[0] = (void*)&Render_DefaultFrameTime_0004F809;
+    g_pfFrameTimers_002EFB10[1] = (void*)&Render_DefaultFrameTime_0004F809;
+    g_pfFrameTimers_002EFB10[2] = (void*)&Render_DefaultFrameTime_0004F809;
+    g_pfReset_002EFAFC = (void*)&Render_ResetTextureOffsets;
+    g_pf_002EFB28 = (void*)&Render_Empty_00023ECD;
+    g_pf_002EFB24 = (void*)&Render_ReturnTrue_000A8D8C;
+    void* debug = SXAlloc_AllocNamed_00046B8A(0x424, "debugsettings");
+    g_renderDebugSettings_002EF594 = debug;
+    memset(debug, 0, 0x424);
+    RenderLightOwner* gp = (RenderLightOwner*)g_pfnAlloc(0x9E4, "gamepointers");
+    memset(gp, 0, 0x9E4);
+    *(s32*)((u8*)gp + 0x11C) = 10000;
+    g_renderGamePointers_002EEC54 = gp;
+    ((u8*)gp)[1] |= 0x20;
+    g_platform_002EED14 = 60.0f;
+    g_platform_002EED18 = 60.0f;
+    g_platform_002EFB34 = 0;
+    g_platform_002EFB38 = 0;
+    g_platform_002EED1C = 1.0f;
+    Platform_SetFrameRate();
 }

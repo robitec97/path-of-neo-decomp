@@ -1,0 +1,15 @@
+address	name	kind
+# evidence: HSV (degrees) to RGB with six 60-degree sectors, alpha 1, returned by value; SG_Material.cpp uses it as sgColour_FromHSV (descriptive)
+0x0010FDBD	SXColour_FromHSV	function
+# evidence: max / min of r, g, b; hue in degrees from the maximum channel, saturation (max - min) / max, value max; SG_Material.cpp's sgColour_ToHSV (descriptive)
+0x0010FF00	SXColour_ToHSV	function
+# evidence: unpacks a packed colour (red in the top byte) into four floats times 1/255; Louie calls it HudColour(u32) (descriptive)
+0x0010FEA4	SXColour::SXColour	function
+# evidence: stores four floats and returns this (descriptive)
+0x001100C5	SXColour::Set	function
+# evidence: passes its two floats to PowF (0x0004CA2D) (descriptive)
+0x0011000B	SXPow	function
+# evidence: value - floor(value / range) * range in x87; SG_Material.cpp's sgWrap (descriptive)
+0x00110024	SXWrap	function
+# evidence: e (0x0029FEBC) to the power -x^2 / (2 sigma^2) over max(sqrt(2 pi sigma), 0.001) (descriptive)
+0x00110045	SXGaussian	function

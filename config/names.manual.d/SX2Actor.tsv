@@ -1,0 +1,113 @@
+# Names of src/Matrix/Shared/ActorSystem/SX2Actor.cpp. Names are descriptive (hypotheses) from what the code does unless an evidence line says more.
+address	name	kind
+0x000AB993	SX2DecodeMaterial	function
+0x000ABA1B	Actor_ZoneActive	function
+0x000ABA35	Actor_NextActive	function
+0x000ABA5E	Actor_Next	function
+0x000ABA79	ActorModel_Load	function
+0x000ABAAD	ActorHeader_LoadModels	function
+0x000ABB55	ActorModel_Free	function
+0x000ABB96	ActorHeader_FreeModels	function
+0x000ABBBE	Actor_FindById	function
+0x000ABBE8	Actor_StartTieUp	function
+0x000ABCAD	Actor_FreeMatrices	function
+0x000ABCE1	Actor_AllocMatrices	function
+0x000ABDDA	Actor_SetOwner	function
+0x000AC248	Actor_PurgeInventory	function
+0x000AC2A9	Actor_CreateWeaponFX	function
+0x000AC56D	Actor_SetActionStart	function
+0x000AC5A0	Actor_PlayAction	function
+0x000AC5C3	Actor_SetAction	function
+0x000AC5DF	Actor_SetPosition	function
+0x000ACA6C	Actor_SetHeading	function
+0x000ACB4C	Actor_UpdatePad	function
+0x000ACC8C	Actor_StoreWorldMatrix	function
+0x000ACCA5	SX2SortList_Create	function
+0x000ACCE3	SX2SortList_FreeGlobal	function
+0x000ACD0E	SX2SortList_Insert	function
+0x000ACD85	SX2SortList_AddActor	function
+0x000ACE20	Actor_StopEffects	function
+0x000ACEC0	Actor_TestTriggers	function
+0x000AD412	SX2Light_Gather	function
+0x000ADCE8	SX2ActorHeaders_BuildModelFiles	function
+# evidence: loads common\misc\ActorHeadersV11.Bin (0x140-byte records) into "ActorHeaders" (gamepointers +0x154)
+0x000ADF9E	SX2ActorHeaders_Load	function
+# evidence: copies all fields of a 0x94-byte level marker (compiler-generated; called by 0x000B1E81 on a new 0x94-byte copy)
+0x000AE1F8	SX2ActorMarker::operator=	function
+0x000AE29E	SX2ActorEventTime_Find	function
+0x000AE2C0	Actor_SetEventTime	function
+0x000AE30D	SX2ActorAI_GetBodyPart	function
+0x000AE638	SX2Ray_Cylinder	function
+0x000AE8EE	SX2Ray_Sphere	function
+0x000AEA4D	SX2Ray_Capsule	function
+0x000AEC07	Actor_HitBodyPart	function
+0x000AECE9	SX2ActorSound_Callback	function
+0x000AED03	SX2ActorSound_Callback60	function
+0x000AED13	SX2ActorSound_BulletCallback	function
+# evidence: RimTrace "Flush2 actor %s" / "Flushing actor %s" / "Flushing weapon %s" / "Flush3 actor %s"
+0x000AED23	Actor_FlushSector	function
+0x000AF083	SX2Actor::IsPlayer	function
+0x000AF095	SX2Actor::Button20	function
+0x000AF0A2	SX2Actor::BrainFlag33C	function
+0x000AF0D4	Actor_ResetFocusEmptyTime	function
+0x000AF0E5	SX2Actor::RefillFocus	function
+0x000AF102	SX2Actor::FightStats	function
+0x000AF112	SX2Actor::FindHardpoint	function
+0x000AF14C	SX2Actor::GetHardpointMatrix	function
+0x000AF258	SX2Actor::GetHardpointPos	function
+0x000AF374	SX2Actor::HasGun	function
+0x000AF37C	Actor_FindActiveById	function
+0x000AF3CD	Actor_FindInactiveById	function
+0x000AF41E	Actor_FindByIdAll	function
+# evidence: RimTrace "%s (%i), Section %i (%s), Pos:(%i,%i,%i)" of an actor
+0x000AF45D	Actor_TraceInfo	function
+0x000AF4A7	SX2Actor::SetLTF	function
+# evidence: RimTrace "AI requested anim to play animation task %i, when old task %i was not yet run"; stores the task at AI +0x414
+0x000AF4C3	SX2Actor::RequestAnimTask	function
+0x000AF515	SX2Actor::IsCloseAlly	function
+0x000AF54C	SX2Actor::ApplyMood	function
+0x000AF568	Actor_MinF	function
+0x000AF589	SX2ActorSoundSlot::SX2ActorSoundSlot	function
+0x000AF59A	SX2ActorHeaders_LoadAndBuildLists	function
+0x000AF5B3	Actor_PrepareDraw	function
+0x000AFC62	Actor_StartEffect	function
+0x000AFD1F	Actor_OnProjectileNear	function
+0x000AFE45	Actor_PlayerSpeedFactor	function
+# evidence: per-frame actor movement through the character controller (0x000FED4C) and level sweeps; "hit deep fryer" traces
+0x000AFEA3	Actor_UpdatePhysics	function
+0x000B0F00	SX2Actor::ResetHealth	function
+0x000B0F2A	SX2Actor::AddHealth	function
+0x000B0F7D	SX2Actor::UseFocus	function
+0x000B0FC2	SX2Actor::DrainFocus	function
+0x000B10D5	SX2Actor::IsFocusRecovering	function
+# evidence: allocates 0x4EC bytes "SX2Actor" through the platform alloc callback, new FightCom (0x200) and the animation player (0x880, "AnimPlayer"), links the actor into gamepointers +0x14C
+0x000B1110	Actor_Create	function
+# evidence: called once per frame by SX2GameMain: copies the player into the level script actor, counts gamepointers +4 / +8
+0x000B19EC	SX2Actor_FrameTick	function
+# evidence: spawns the actor of a level marker (Actor_Create with the marker's type, zone and matrix) and registers its brain with the AI overlord
+0x000B1ACD	Actor_SpawnMarker	function
+0x000B1DB7	Level_SpawnMarkerById	function
+0x000B1E81	Level_SpawnMarkerAt	function
+0x000B1FE4	Level_SpawnMarkers	function
+0x000B2046	SX2Actor::AddFocus	function
+0x000B20BA	SX2Actor::RegenFocus	function
+0x000B2128	Actor_CreateFired	function
+0x000B2155	Actor_CreateAt	function
+0x000B21A6	Actor_ReleaseFX	function
+0x000B24D9	Actor_Update	function
+0x000B2AD7	Actor_CheckVisible	function
+0x000B2CD0	Actors_PrepareFrame	function
+# evidence: plays a weapon's fly-by sound (sound table 0x003069D0 +0x70/+0x72/+0x74) where a bullet crosses the camera plane
+0x000B2F4F	Bullet_PlayFlyBy	function
+# evidence: bullet against actors: plane / sphere tests, body parts (0x000AEC07), RimTrace "RIOTSHIELD WAS HIT"
+0x000B3285	Bullet_HitActors	function
+# evidence: RimTrace "ActorSequencePlay():  Out of trackers!  Cannot play!" (48 slots at 0x00306EE0)
+0x000B3C83	ActorSequence_Play	function
+0x000B3D5A	ActorSequence_Stop	function
+0x000B3DCE	ActorSequence_Update	function
+0x000B3E23	Actors_UpdateLists	function
+# evidence: RimTrace "%s Health is now %f"
+0x000B3F36	SX2Actor::Hurt	function
+0x000B40BA	Actor_PlayHitSound	function
+0x000B5059	Actor_HeldLeft	function
+0x000B5077	Actor_HeldRight	function

@@ -53,6 +53,8 @@ public:
     // Drives a rumble motor (4: small, on/off; 5: large, strength) through
     // XInputSetState (Xbox pad code, another file).
     void SetMotor_00155F87(s32 motor, f32 value);
+    // Stops both motors and stores `on` in `enabled` (Xbox pad code, XBInput.cpp).
+    void SetRumbleEnabled(u8 on);               // 0x001562C8
 
     u8 m_00[4];
     s32 port;                   // 0x04: Pads_Find key; the port 0x00156106 returns reads nothing
@@ -66,7 +68,8 @@ public:
     s32 m_144;
     u8 m_148[0x150 - 0x148];
     s32 m_150;
-    u8 m_154[0x15C - 0x154];
+    u8 m_154[0x158 - 0x154];
+    s32 m_158;                  // 0x158: set to 1 for the four ports by XBInput_InitPads (0x001562F3)
     s32 repeat[PAD_BUTTONS];    // 0x15C: updates the analog value kept rising; -1 / -2 after
     f32 peak[PAD_BUTTONS];      // 0x1C0: highest analog value while held
     s32 combo[5][3];            // 0x224: buttons pressed in the last presses (-1 = none)

@@ -232,3 +232,17 @@ address	name	kind
 # evidence: SkAI_BuildPose head look: reference bone index (7) and a flag forcing full weight
 0x002D0794	g_skLookReferenceBone	data
 0x002D0798	g_skLookAlways	data
+# evidence: picks the track samplers, segments (+0x6F0/+0x6F4), poses into the buffer 0x003069B8, root bone follow (+0x738), cloth, inverse bind, copy to +0x7FC
+0x000760AD	SkAI_UpdateSkeleton	function
+# evidence: recycles (0x002FBD9C) or allocates an "AP_ActionPlr" instance (0x224 bytes), links it front/back, SkAnimInst_Restart, fades out superseded ones
+0x00076DD4	SkAI_StartAnim	function
+# evidence: clears targets/IK/flags, SkAI_ApplyRootMotion, stops the animations (keeping looping ones on request), anchors at the position
+0x00077168	SkAI_ResetState	function
+# evidence: SkAI_Unchain on +0x680 and +0x684, then SkAI_ResetState
+0x000772C9	SkAI_ResetUnchained	function
+# evidence: NP3 0x000CB2B9 on the u16 id/sub pair at +0x3EC + 4*index, shifts the later pairs down
+0x000772F8	SkAI_StopSound	function
+# evidence: 0x000CB2B9 and 0x000CABF9 on all eight pairs at +0x3EC
+0x0007736C	SkAI_StopAllSounds	function
+# evidence: limits 1000, grabs -1, CreateFightAI, placement identity, cloth buffers new[] (0xDC8/0xDCA lines), SkAI_ResetUnchained(0)
+0x000773CD	SkAI_Reinit	function

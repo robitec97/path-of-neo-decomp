@@ -1,0 +1,7 @@
+# Callee types for src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp (columns as config/callee_types.tsv)
+address	ret	args	evidence
+0x000C10C1	float	int,ptr,ptr	the warp's factor for a body: fld of a float (1.0 without a list); 0x0010F4B1 compares it with 0 unrounded
+0x0010F0FB	double	ptr	SXVec4::Dot: x87 sum of products left in ST0
+0x0010F11E	double		SXVec4::Length: sqrt result in ST0
+0x0010F131	double		SXVec4::Normalize: the unrounded length in ST0 (callers fstp it or drop it)
+0x0010F236		ptr,ptr,ptr,bool	SX2SimpleSpaceWarp constructor: the flag is read as a byte (mov al, [esp+0x14]); callers push a dword

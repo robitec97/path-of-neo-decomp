@@ -178,6 +178,7 @@ class SX2ActorBrain {
 public:
     u8 IsCloseAlly(SX2ActorBrain* other);      // 0x0009C312 (SX3AIBrain::IsCloseAlly)
     u8 IsAlly(SX2ActorBrain* other);           // 0x0009C298 (SX3AIBrain::IsAlly)
+    u8 Hates(SX2ActorBrain* other);            // 0x0009C2D5 (SX3AIBrain::Hates)
     u8 m_000[0x98];
     s32 m_98;                  // 0x098: 3 (hypothesis: alert) turns towards near bullets
     u8 m_09C[0x330 - 0x9C];
@@ -199,7 +200,9 @@ struct SX2ActorAIHeader {
     u32 m_B0;                  // 0x0B0: bit 0 set for actors created with noLift; 0x2000 no trigger tests
     u8 m_B4[0xB8 - 0xB4];
     u32 m_B8;                  // 0x0B8: 0x80010: no trigger handling at all
-    u8 m_BC[0x2D4 - 0xBC];
+    u8 m_BC[0x1D8 - 0xBC];
+    SX2Actor* m_lastAttacker;  // 0x1D8: the shooter of the last bullet that hit
+    u8 m_1DC[0x2D4 - 0x1DC];
     u32 m_2D4;                 // 0x2D4: the marker's +0x60; 0x80000 for inactive spawns (no flushing)
     u32 m_2D8;                 // 0x2D8: the marker's +0x64
 };
@@ -212,14 +215,22 @@ struct SX2ActorFightStats {
     s32 m_maxHealth;           // 0x18 (FightAI +0x28)
     s32 m_safeFall;            // 0x1C (FightAI +0x2C): falls up to this height do not hurt
     s32 m_deadlyFall;          // 0x20 (FightAI +0x30): falls beyond this height kill
-    u8 m_24[0x4A - 0x24];
+    u8 m_24[0x44 - 0x24];
+    s8 m_dodge;                // 0x44 (FightAI +0x54): percent of bullets dodged while the AI flag 0x1000000 is set
+    u8 m_45[0x4A - 0x45];
     s16 m_4A;                  // 0x4A (FightAI +0x5A): the player's speed in percent (hypothesis)
     s16 m_4C;                  // 0x4C: its percentage while the AI flag 0x100 is set
-    u8 m_4E[0xA8 - 0x4E];
+    u8 m_4E[0x50 - 0x4E];
+    s8 m_capLoss;              // 0x50 (FightAI +0x60): percent of the damage the health cap loses
+    s8 m_capFloor;             // 0x51: lowest cap, percent of the maximum health
+    u8 m_52[0x56 - 0x52];
+    s16 m_capShare;            // 0x56: the cap drops once the health is at most this percent of it
+    u8 m_58[0xA8 - 0x58];
     s16 m_focusCost;           // 0xA8 (FightAI +0xB8): focus needed (x 0.001) to start using it
     s8 m_focusRegenBelow;      // 0xAA: the focus regenerates while below this
     s8 m_focusRegen;           // 0xAB: per frame (times the frame scale)
-    u8 m_AC[0xAE - 0xAC];
+    u8 m_AC;
+    s8 m_focusPerHit;          // 0xAD: focus gained per hit taken (a third for the player)
     s8 m_focusDrainScale;      // 0xAE (FightAI +0xBE)
     s8 m_focusDrain4000;       // 0xAF: drain while the AI flag 0x4000 is set
     s8 m_focusDrain800;        // 0xB0: ... 0x800
@@ -391,7 +402,13 @@ struct SX2ActorBulletFX {
     SX2ActorEmitter* m_trail[2];   // 0x00: stopped at once
     SX2ActorEmitter* m_glow[2];    // 0x08: stopped to fade out
     s32 m_10;                  // 0x10: sound handle (-1 none)
-    u8 m_14[0x68 - 0x14];
+    u8 m_14[0x36 - 0x14];
+    s16 m_36;                  // 0x36: 6 gives the player focus for hits on enemies
+    u8 m_38[0x3C - 0x38];
+    Vec3 m_hitPos;             // 0x3C: where it hit an actor
+    u8 m_48[0x60 - 0x48];
+    u32 m_flags60;             // 0x60: 0xC no actor hits; 0x40 stopped by a riot shield
+    u8 m_64[0x68 - 0x64];
     u8* m_stats;               // 0x68: the weapon stats record (0xF4 bytes) of the shot
     u8 m_6C[0x70 - 0x6C];
     SX2ActorFXLink* m_70;      // 0x70: freed with the FX
@@ -446,7 +463,9 @@ PON_OFFSET(SX2ActorWeaponFX, m_effectEmitters, 0xA8);
 PON_OFFSET(SX2ActorWeaponFX, m_130, 0x130);
 
 struct SX2ActorLock {
-    u8 m_00[0x6C];
+    u8 m_00[0x60];
+    f32 m_60;                  // 0x60: < 0 stops the owner's bullets hitting actors
+    u8 m_64[0x6C - 0x64];
     u32 m_6C;                  // 0x6C: the tie-up's argument
 };
 
@@ -471,6 +490,7 @@ struct SX2Actor {
     u8 IsFocusRecovering();                                // 0x000B10D5
     void AddFocus(f32 amount);                             // 0x000B2046
     void RegenFocus();                                     // 0x000B20BA
+    void Hurt(f32 amount);                                 // 0x000B3F36
     // The compiler-generated copy (out of line in ScripterCams.cpp as ScriptActor::operator=).
     SX2Actor& operator=(const SX2Actor& other);            // 0x00039697
 
@@ -542,7 +562,9 @@ struct SX2Actor {
     u16 m_3BE;
     f32 m_health;   // health (hypothesis; FightAI::ApplyMood lowers it to HpMax), at most m_healthCap
     f32 m_healthCap;   // at most the FightAI stats' maximum (+0x18)
-    u8 m_pad3C8[0x3D0 - 0x3C8];
+    u16 m_hitHeading;   // heading of the last bullet hit relative to the actor's facing
+    u16 m_hitPart;   // body part of the last hit (| 0x2000 bullet, | 0x4000 from category 0x11)
+    u32 m_3CC;   // cleared on a hit
     f32 m_focus;   // drained while the AI flag 0x100 is set (hypothesis: focus), at most m_focusMax
     f32 m_focusMax;
     u8 m_pad3D8[0x3E0 - 0x3D8];
@@ -554,7 +576,7 @@ struct SX2Actor {
     SX2Actor* m_owner;   // the actor holding this one
     SX2Actor* m_shooter;   // the actor that fired this one (projectiles)
     SX2Actor* m_weapon;   // the weapon that fired this projectile
-    u8 m_pad400[0x404 - 0x400];
+    SX2Actor* m_hitActor;   // bullets: the actor hit this frame
     SX2ActorMaterial* m_floorMaterial;   // (SX2DecodeMaterial's material)
     SX2ActorMaterialEntry* m_floorEntry;   // the floor's material entry (0 in the air)
     Vec3 m_floorNormal;
@@ -573,7 +595,8 @@ struct SX2Actor {
     u8 m_pad448[0x44C - 0x448];
     f32 m_44C;   // counted down by the frame time (0 below 45)
     u32 m_450;   // skips one countdown
-    u8 m_pad454[0x464 - 0x454];
+    u32 m_454;   // the hitting call's argument
+    u8 m_pad458[0x464 - 0x458];
     f32 m_464;
     SX2ActorController* m_controller;   // the character controller (havok\\SX2CharacterController.cpp)
     u32 m_46C;   // set for physics actors (the fall-out trace says PHYSICS ACTOR)
@@ -677,6 +700,9 @@ PON_OFFSET(SX2Actor, m_3B8, 0x3B8);
 PON_OFFSET(SX2Actor, m_3BE, 0x3BE);
 PON_OFFSET(SX2Actor, m_health, 0x3C0);
 PON_OFFSET(SX2Actor, m_healthCap, 0x3C4);
+PON_OFFSET(SX2Actor, m_hitHeading, 0x3C8);
+PON_OFFSET(SX2Actor, m_hitPart, 0x3CA);
+PON_OFFSET(SX2Actor, m_3CC, 0x3CC);
 PON_OFFSET(SX2Actor, m_focus, 0x3D0);
 PON_OFFSET(SX2Actor, m_focusMax, 0x3D4);
 PON_OFFSET(SX2Actor, m_lock, 0x3E0);
@@ -687,6 +713,7 @@ PON_OFFSET(SX2Actor, m_childTail, 0x3F0);
 PON_OFFSET(SX2Actor, m_owner, 0x3F4);
 PON_OFFSET(SX2Actor, m_shooter, 0x3F8);
 PON_OFFSET(SX2Actor, m_weapon, 0x3FC);
+PON_OFFSET(SX2Actor, m_hitActor, 0x400);
 PON_OFFSET(SX2Actor, m_floorMaterial, 0x404);
 PON_OFFSET(SX2Actor, m_floorEntry, 0x408);
 PON_OFFSET(SX2Actor, m_floorNormal, 0x40C);
@@ -703,6 +730,7 @@ PON_OFFSET(SX2Actor, m_inventory, 0x440);
 PON_OFFSET(SX2Actor, m_444, 0x444);
 PON_OFFSET(SX2Actor, m_44C, 0x44C);
 PON_OFFSET(SX2Actor, m_450, 0x450);
+PON_OFFSET(SX2Actor, m_454, 0x454);
 PON_OFFSET(SX2Actor, m_464, 0x464);
 PON_OFFSET(SX2Actor, m_controller, 0x468);
 PON_OFFSET(SX2Actor, m_46C, 0x46C);

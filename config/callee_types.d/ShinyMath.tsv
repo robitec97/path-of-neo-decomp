@@ -1,0 +1,6 @@
+# Callee types for src/unknown/ShinyMath.cpp (columns as config/callee_types.tsv)
+address	ret	args	evidence
+0x000BB4A0	double	float	floor of a float: fild / fsubr result left in ST0; 0x00110024 multiplies it on the x87 stack
+0x0011000B	double	float,float	SXPow: PowF's ST0 passed through
+0x00110024	double	float,float	SXWrap: x87 result in ST0
+0x00110045	double	float,float	SXGaussian: x87 product in ST0

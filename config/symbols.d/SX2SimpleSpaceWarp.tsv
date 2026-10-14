@@ -1,0 +1,6 @@
+# symbol	address	note: symbols of src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp that PON_REF cannot name
+symbol	address	note
+??0hkSimpleShapePhantom@@QAE@PBUhkShapePhantomCinfo@@@Z	0x001AC810	Havok simple shape phantom constructor (library, ret 4): SX2SimpleSpaceWarp's base
+??1hkSimpleShapePhantom@@UAE@XZ	0x001AC850	Havok simple shape phantom destructor (library): ~SX2SimpleSpaceWarp jumps to it
+?addOverlappingCollidable@hkSimpleShapePhantom@@UAEXPAUhkCollidable@@H@Z	0x001AC770	hkSimpleShapePhantom vftable slot 7 (library): SX2SimpleSpaceWarp's slot 7 calls it first
+?removeOverlappingCollidable@hkSimpleShapePhantom@@UAEXPAUhkCollidable@@@Z	0x001AC6E0	hkSimpleShapePhantom vftable slot 8 (library): SX2SimpleSpaceWarp's slot 8 calls it last

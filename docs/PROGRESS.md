@@ -6,17 +6,17 @@ Scope: 8414 game functions, 1,470,320 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 5756 |
-| PARTIAL | 1 |
-| RECONSTRUCTED | 48 |
-| NAMED | 654 |
-| UNKNOWN | 1955 |
+| VALIDATED | 5850 |
+| PARTIAL | 5 |
+| RECONSTRUCTED | 41 |
+| NAMED | 624 |
+| UNKNOWN | 1894 |
 
-Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
+Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 149/149 validated
+### `(compiler-generated)` — 152/152 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -139,6 +139,9 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x0010B65B` | 43 | VALIDATED | `SX2RagDollJoint::`scalar_deleting_destructor'` |
 | `0x0010D02E` | 40 | VALIDATED | `SX2WorldBackground::`scalar_deleting_destructor'` |
 | `0x0010D760` | 40 | VALIDATED | `SX2ObjHeaderBody::`scalar_deleting_destructor'` |
+| `0x0010F324` | 38 | VALIDATED | `hkCdBodyPairCollector::`scalar_deleting_destructor'` |
+| `0x0010F34A` | 37 | VALIDATED | `SX2SpaceWarpPairCollector::`scalar_deleting_destructor'` |
+| `0x0010F36F` | 40 | VALIDATED | `SX2SimpleSpaceWarp::`scalar_deleting_destructor'` |
 | `0x00114872` | 29 | VALIDATED | `suDataSet::`scalar_deleting_destructor'` |
 | `0x00115719` | 28 | VALIDATED | `sgShader::`scalar_deleting_destructor'` |
 | `0x00115B17` | 29 | VALIDATED | `suDataSetRecord::`scalar_deleting_destructor'` |
@@ -536,13 +539,13 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x00073565` | 1386 | RECONSTRUCTED | `Sk_SolveTwoBoneIK` |
 | `0x00073ACF` | 1014 | RECONSTRUCTED | `SkAI_ApplyLipSync` |
 | `0x00073EC5` | 8680 | RECONSTRUCTED | `SkAI_BuildPose` |
-| `0x000760AD` | 3367 | RECONSTRUCTED | `FUN_000760ad` |
-| `0x00076DD4` | 916 | RECONSTRUCTED | `FUN_00076dd4` |
-| `0x00077168` | 353 | RECONSTRUCTED | `FUN_00077168` |
-| `0x000772C9` | 47 | RECONSTRUCTED | `FUN_000772c9` |
-| `0x000772F8` | 116 | RECONSTRUCTED | `FUN_000772f8` |
-| `0x0007736C` | 97 | RECONSTRUCTED | `FUN_0007736c` |
-| `0x000773CD` | 1964 | RECONSTRUCTED | `FUN_000773cd` |
+| `0x000760AD` | 3367 | RECONSTRUCTED | `SkAI_UpdateSkeleton` |
+| `0x00076DD4` | 916 | RECONSTRUCTED | `SkAI_StartAnim` |
+| `0x00077168` | 353 | RECONSTRUCTED | `SkAI_ResetState` |
+| `0x000772C9` | 47 | RECONSTRUCTED | `SkAI_ResetUnchained` |
+| `0x000772F8` | 116 | RECONSTRUCTED | `SkAI_StopSound` |
+| `0x0007736C` | 97 | RECONSTRUCTED | `SkAI_StopAllSounds` |
+| `0x000773CD` | 1964 | RECONSTRUCTED | `SkAI_Reinit` |
 
 ### `src/Louie/LouieFile.cpp` — 176/176 validated
 
@@ -1539,7 +1542,7 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 39/58 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 39/59 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1601,6 +1604,7 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x000964DF` | 259 | RECONSTRUCTED | `FUN_000964df` |
 | `0x000965E2` | 257 | RECONSTRUCTED | `FUN_000965e2` |
 | `0x000966E3` | 396 | RECONSTRUCTED | `FUN_000966e3` |
+| `0x0009686F` | 1442 | RECONSTRUCTED | `FUN_0009686f` |
 
 ### `src/Matrix/Shared/AI/SX3AIOverlord.cpp` — 161/161 validated
 
@@ -1903,7 +1907,7 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x000A54C7` | 30 | VALIDATED | `Scheduler_Replace` |
 | `0x000A54E5` | 28 | VALIDATED | `Scheduler_ReplaceSame` |
 
-### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 74/88 validated
+### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 87/97 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1981,20 +1985,29 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x000B0F7D` | 69 | VALIDATED | `SX2Actor::UseFocus` |
 | `0x000B0FC2` | 275 | VALIDATED | `SX2Actor::DrainFocus` |
 | `0x000B10D5` | 59 | VALIDATED | `SX2Actor::IsFocusRecovering` |
-| `0x000B1110` | 2230 | RECONSTRUCTED | `FUN_000b1110` |
-| `0x000B1ACD` | 746 | RECONSTRUCTED | `FUN_000b1acd` |
-| `0x000B1DB7` | 202 | RECONSTRUCTED | `FUN_000b1db7` |
-| `0x000B1E81` | 355 | RECONSTRUCTED | `FUN_000b1e81` |
-| `0x000B1FE4` | 98 | RECONSTRUCTED | `FUN_000b1fe4` |
-| `0x000B2046` | 116 | RECONSTRUCTED | `FUN_000b2046` |
-| `0x000B20BA` | 110 | RECONSTRUCTED | `FUN_000b20ba` |
-| `0x000B2128` | 45 | RECONSTRUCTED | `FUN_000b2128` |
-| `0x000B2155` | 81 | RECONSTRUCTED | `FUN_000b2155` |
-| `0x000B21A6` | 819 | RECONSTRUCTED | `FUN_000b21a6` |
-| `0x000B24D9` | 1534 | RECONSTRUCTED | `FUN_000b24d9` |
-| `0x000B2AD7` | 505 | RECONSTRUCTED | `FUN_000b2ad7` |
-| `0x000B2CD0` | 639 | RECONSTRUCTED | `FUN_000b2cd0` |
-| `0x000B2F4F` | 822 | RECONSTRUCTED | `FUN_000b2f4f` |
+| `0x000B1110` | 2230 | PARTIAL | `Actor_Create` |
+| `0x000B1ACD` | 746 | VALIDATED | `Actor_SpawnMarker` |
+| `0x000B1DB7` | 202 | VALIDATED | `Level_SpawnMarkerById` |
+| `0x000B1E81` | 355 | RECONSTRUCTED | `Level_SpawnMarkerAt` |
+| `0x000B1FE4` | 98 | VALIDATED | `Level_SpawnMarkers` |
+| `0x000B2046` | 116 | VALIDATED | `SX2Actor::AddFocus` |
+| `0x000B20BA` | 110 | VALIDATED | `SX2Actor::RegenFocus` |
+| `0x000B2128` | 45 | VALIDATED | `Actor_CreateFired` |
+| `0x000B2155` | 81 | VALIDATED | `Actor_CreateAt` |
+| `0x000B21A6` | 819 | RECONSTRUCTED | `Actor_ReleaseFX` |
+| `0x000B24D9` | 1534 | RECONSTRUCTED | `Actor_Update` |
+| `0x000B2AD7` | 505 | VALIDATED | `Actor_CheckVisible` |
+| `0x000B2CD0` | 639 | PARTIAL | `Actors_PrepareFrame` |
+| `0x000B2F4F` | 822 | VALIDATED | `Bullet_PlayFlyBy` |
+| `0x000B3285` | 2558 | PARTIAL | `Bullet_HitActors` |
+| `0x000B3C83` | 215 | PARTIAL | `ActorSequence_Play` |
+| `0x000B3D5A` | 116 | VALIDATED | `ActorSequence_Stop` |
+| `0x000B3DCE` | 85 | RECONSTRUCTED | `ActorSequence_Update` |
+| `0x000B3E23` | 275 | VALIDATED | `Actors_UpdateLists` |
+| `0x000B3F36` | 388 | RECONSTRUCTED | `SX2Actor::Hurt` |
+| `0x000B40BA` | 166 | VALIDATED | `Actor_PlayHitSound` |
+| `0x000B5059` | 30 | RECONSTRUCTED | `Actor_HeldLeft` |
+| `0x000B5077` | 30 | VALIDATED | `Actor_HeldRight` |
 
 ### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 52/52 validated
 
@@ -3074,6 +3087,25 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x0010CFAE` | 57 | VALIDATED | `SX2WorldBackground::vf0D` |
 | `0x0010CFE7` | 71 | VALIDATED | `SX2RigidBody::GetPosition` |
 
+### `src/Matrix/Shared/havok/SX2SimpleSpaceWarp.cpp` — 14/14 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0010F0FB` | 35 | VALIDATED | `SXVec4::Dot` |
+| `0x0010F11E` | 19 | VALIDATED | `SXVec4::Length` |
+| `0x0010F131` | 104 | VALIDATED | `SXVec4::Normalize` |
+| `0x0010F199` | 7 | VALIDATED | `SX2SpaceWarpPairCollector::~SX2SpaceWarpPairCollector` |
+| `0x0010F1A0` | 150 | VALIDATED | `SX2SpaceWarpPairCollector::addCdBodyPair` |
+| `0x0010F236` | 70 | VALIDATED | `SX2SimpleSpaceWarp::SX2SimpleSpaceWarp` |
+| `0x0010F27C` | 80 | VALIDATED | `SX2SimpleSpaceWarp::addOverlappingCollidable` |
+| `0x0010F2CC` | 80 | VALIDATED | `SX2SimpleSpaceWarp::removeOverlappingCollidable` |
+| `0x0010F31C` | 8 | VALIDATED | `SX2Physics::RemoveWarpPhantom` |
+| `0x0010F397` | 5 | VALIDATED | `SX2SimpleSpaceWarp::~SX2SimpleSpaceWarp` |
+| `0x0010F39C` | 277 | VALIDATED | `SX2SimpleSpaceWarp::GetWaterPlane` |
+| `0x0010F4B1` | 992 | VALIDATED | `SX2Physics::UpdateWarpPhantom` |
+| `0x0010F891` | 669 | VALIDATED | `SX2Physics::CreateBoxWarpPhantom` |
+| `0x0010FB2E` | 655 | VALIDATED | `SX2Physics::CreateSphereWarpPhantom` |
+
 ### `src/Matrix/xbox/Code/Graphics/XBRender.cpp` — 12/12 validated
 
 | Address | Size | Status | Name |
@@ -3700,6 +3732,38 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x001188C9` | 5 | VALIDATED | `sfStreamBinary::~sfStreamBinary` |
 | `0x001188CE` | 56 | VALIDATED | `sfSerialiser::sfSerialiser` |
 | `0x00118922` | 132 | VALIDATED | `sfSerialiser::sfSerialiser_open` |
+
+### `src/SF_FileSystem/Xbox/SF_MemoryCard_Xbox.cpp` — 27/27 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00155272` | 6 | VALIDATED | `sfMemoryCard_GetBlocksRequired` |
+| `0x00155278` | 35 | VALIDATED | `SaveGame_AsciiToWide` |
+| `0x0015529B` | 209 | VALIDATED | `FindSaveGame_Internal` |
+| `0x0015536C` | 90 | VALIDATED | `sfMemoryCard_CheckFreeBlocks` |
+| `0x001553C6` | 63 | VALIDATED | `sfMemoryCard_LaunchDashboard` |
+| `0x00155405` | 11 | VALIDATED | `sfMemoryCard_HardDisk::~sfMemoryCard_HardDisk` |
+| `0x00155410` | 6 | VALIDATED | `sfMemoryCard_HardDisk::DeleteDir` |
+| `0x00155416` | 62 | VALIDATED | `sfMemoryCard_HardDisk::HasFreeSpace` |
+| `0x00155454` | 5 | VALIDATED | `sfMemoryCard_HardDisk::GetBlocks` |
+| `0x00155459` | 18 | VALIDATED | `sfMemoryCard_HardDisk::CreateDir` |
+| `0x0015546B` | 32 | VALIDATED | `sfMemoryCard_HardDisk::FindDir` |
+| `0x0015548B` | 18 | VALIDATED | `sfMemoryCard_HardDisk::vf09` |
+| `0x0015549D` | 18 | VALIDATED | `sfMemoryCard_HardDisk::vf11` |
+| `0x001554AF` | 59 | VALIDATED | `FileExists_SanityCheck` |
+| `0x001554EA` | 296 | VALIDATED | `sfMemoryCard_HardDisk::GetFileSize` |
+| `0x00155612` | 124 | VALIDATED | `sfMemoryCard_HardDisk::DeleteFile` |
+| `0x0015568E` | 347 | VALIDATED | `sfMemoryCard_HardDisk::LoadFile` |
+| `0x001557E9` | 317 | VALIDATED | `sfMemoryCard_HardDisk::WriteFile` |
+| `0x00155926` | 18 | VALIDATED | `sfMemoryCard_HardDisk::Format` |
+| `0x00155938` | 24 | VALIDATED | `sfMemoryCard_HardDisk::GetState` |
+| `0x00155950` | 36 | VALIDATED | `sfMemoryCard_HardDisk::GetFunctionResult` |
+| `0x00155974` | 25 | VALIDATED | `sfMemoryCard_HardDisk::GetSettingsName` |
+| `0x0015598D` | 24 | VALIDATED | `sfMemoryCard_HardDisk::GetSaveName` |
+| `0x001559A5` | 52 | VALIDATED | `sfMemoryCard_BlocksForFile` |
+| `0x001559D9` | 53 | VALIDATED | `sfMemoryCard_HardDisk::sfMemoryCard_HardDisk` |
+| `0x00155A0E` | 28 | VALIDATED | `sfMemoryCard_HardDisk_DeletingDestructor` |
+| `0x00155A2A` | 106 | VALIDATED | `sfInitialiseMemoryCard_HardDisk` |
 
 ### `src/SG/SG_Material.cpp` — 63/63 validated
 
@@ -5546,7 +5610,7 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x00112BEA` | 83 | VALIDATED | `Quat::Quat_00112BEA` |
 | `0x00112C3D` | 26 | VALIDATED | `Quat::Quat_00112C3D` |
 
-### `src/unknown/RenderPlatform.cpp` — 29/30 validated
+### `src/unknown/RenderPlatform.cpp` — 44/44 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -5579,7 +5643,21 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x000A6ECD` | 6 | VALIDATED | `Render_Forward07C` |
 | `0x000A6ED3` | 44 | VALIDATED | `Render_ClipQuad` |
 | `0x000A6EFF` | 223 | VALIDATED | `Render_AddSorted` |
-| `0x000A6FDE` | 393 | RECONSTRUCTED | `FUN_000a6fde` |
+| `0x000A6FDE` | 393 | VALIDATED | `Render_FlushSorted` |
+| `0x000A7167` | 102 | VALIDATED | `Render_WaitFrame` |
+| `0x000A71CD` | 83 | VALIDATED | `Render_ClearViewFade` |
+| `0x000A7220` | 100 | VALIDATED | `Render_ResetViewFade` |
+| `0x000A7284` | 130 | VALIDATED | `Render_ResetFrameTime` |
+| `0x000A7306` | 392 | VALIDATED | `Viewport_Create` |
+| `0x000A748E` | 233 | VALIDATED | `Viewport_SetAspect` |
+| `0x000A7577` | 153 | VALIDATED | `Viewport_SetRect` |
+| `0x000A7610` | 6 | VALIDATED | `Render_Forward048` |
+| `0x000A7616` | 1087 | VALIDATED | `RenderCallbacks::operator=` |
+| `0x000A7A55` | 23 | VALIDATED | `Render_ResetTextureOffsets` |
+| `0x000A7A6C` | 125 | VALIDATED | `Platform_SetFrameRate` |
+| `0x000A7AE9` | 18 | VALIDATED | `Render_EndFrame` |
+| `0x000A7AFB` | 605 | VALIDATED | `Render_Init` |
+| `0x000A7D58` | 276 | VALIDATED | `Platform_Init` |
 
 ### `src/unknown/RimExecute.cpp` — 37/37 validated
 
@@ -5883,6 +5961,18 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x0002D0DD` | 454 | VALIDATED | `Ss_PlayWeaponSound_0002D0DD` |
 | `0x0002D2A3` | 228 | VALIDATED | `Ss_PlayHitReax_0002D2A3` |
 
+### `src/unknown/ShinyMath.cpp` — 7/7 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0010FDBD` | 231 | VALIDATED | `SXColour_FromHSV` |
+| `0x0010FEA4` | 92 | VALIDATED | `SXColour::SXColour` |
+| `0x0010FF00` | 267 | VALIDATED | `SXColour_ToHSV` |
+| `0x0011000B` | 25 | VALIDATED | `SXPow` |
+| `0x00110024` | 33 | VALIDATED | `SXWrap` |
+| `0x00110045` | 128 | VALIDATED | `SXGaussian` |
+| `0x001100C5` | 48 | VALIDATED | `SXColour::Set` |
+
 ### `src/unknown/StreamingHold.cpp` — 2/2 validated
 
 | Address | Size | Status | Name |
@@ -6006,6 +6096,27 @@ Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 | `0x00177BC6` | 103 | VALIDATED | `XBFont::Create` |
 | `0x00177C2D` | 82 | VALIDATED | `XBFont::Destroy` |
 | `0x00177C7F` | 5 | VALIDATED | `XBFont::~XBFont` |
+
+### `src/unknown/XBInput.cpp` — 15/16 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00155A94` | 3 | RECONSTRUCTED | `XB_ReadTimeStamp` |
+| `0x00155A97` | 90 | VALIDATED | `Controller_SetState` |
+| `0x00155AF1` | 192 | VALIDATED | `XBInput_Init` |
+| `0x00155BB1` | 131 | VALIDATED | `XBInput_ApplyDeadZone` |
+| `0x00155C34` | 89 | VALIDATED | `XBInput_ThumbValue` |
+| `0x00155C8D` | 424 | VALIDATED | `XBInput_MapState` |
+| `0x00155E35` | 90 | VALIDATED | `XBInput_PollSecondPad` |
+| `0x00155E8F` | 248 | VALIDATED | `XBInput_PollControllers` |
+| `0x00155F87` | 136 | VALIDATED | `Pad::SetMotor_00155F87` |
+| `0x0015600F` | 29 | VALIDATED | `XBInput_FindActivePort` |
+| `0x0015602C` | 162 | VALIDATED | `siLockPlayerController_Xbox` |
+| `0x001560CE` | 56 | VALIDATED | `siUnlockPlayerController_Xbox` |
+| `0x00156106` | 6 | VALIDATED | `XBInput_GetDebugPort` |
+| `0x0015610C` | 444 | VALIDATED | `XBInput_Update` |
+| `0x001562C8` | 43 | VALIDATED | `Pad::SetRumbleEnabled` |
+| `0x001562F3` | 261 | VALIDATED | `XBInput_InitPads` |
 
 ### `src/unknown/gameRimExeAI.cpp` — 201/201 validated
 

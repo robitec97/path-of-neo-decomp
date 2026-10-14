@@ -1,0 +1,4 @@
+address	ret	args	evidence
+0x00155C34	int	s16	XBInput_ThumbValue reads its argument with movsx eax, word ptr [ebp+8]; MapState pushes the zero-extended thumb value for LX/LY/RX and the sign-extended one for RY
+0x0003A65F		u8	Pad_SetFlag_002CDC38 stores the low byte of its argument
+0x0003A84C	int	int	Pad::IsPressed(button)

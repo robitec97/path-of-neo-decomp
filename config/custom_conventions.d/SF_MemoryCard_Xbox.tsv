@@ -1,0 +1,3 @@
+address	registers	evidence
+0x0015529B	ebx	FindSaveGame_Internal(findData, dir, name): reads EBX (+0x244, passed to XFindFirstSaveGame) without setting it; callers 0x0015552E/0x00155639/0x001556BF load `lea ebx, [ebp-...]` and push only dir and name
+0x00155278	esi	SaveGame_AsciiToWide(src, dst): strlen(ESI) without setting ESI; callers load the file name into ESI and push only the destination

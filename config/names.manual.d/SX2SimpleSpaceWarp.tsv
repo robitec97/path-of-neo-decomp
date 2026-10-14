@@ -1,0 +1,21 @@
+address	name	kind
+# evidence: inline Vec4 helpers used only by this file's phantom code: x87 dot of four lanes, sqrt of the self dot, normalize (xyz scaled by 1 / length, zero when the length is 0) returning the length (descriptive)
+0x0010F0FB	SXVec4::Dot	function
+0x0010F11E	SXVec4::Length	function
+0x0010F131	SXVec4::Normalize	function
+# evidence: stores the hkCdBodyPairCollector vftable 0x0029FDEC (RTTI); SX2SpaceWarpPairCollector's deleting destructor 0x0010F34A calls it
+0x0010F199	SX2SpaceWarpPairCollector::~SX2SpaceWarpPairCollector	function
+# evidence: slot 1 of the SX2SpaceWarpPairCollector vftable 0x0029FDF8 (RTTI; Havok 2 hkCdBodyPairCollector::addCdBodyPair); collects up to 64 bodies, prints "Tell Ross that this code has been called..."
+0x0010F1A0	SX2SpaceWarpPairCollector::addCdBodyPair	function
+# evidence: hkSimpleShapePhantom constructor 0x001AC810 then the SX2SimpleSpaceWarp vftable 0x0029FE4C (RTTI); slots 7 / 8 call the library's first / last and start / stop SX2RigidBody buoyancy for water warps
+0x0010F236	SX2SimpleSpaceWarp::SX2SimpleSpaceWarp	function
+0x0010F397	SX2SimpleSpaceWarp::~SX2SimpleSpaceWarp	function
+0x0010F27C	SX2SimpleSpaceWarp::addOverlappingCollidable	function
+0x0010F2CC	SX2SimpleSpaceWarp::removeOverlappingCollidable	function
+# evidence: the shape's local AABB top transformed by the body and its up axis as a plane (normal, -distance), returned through the hidden pointer; used for water warps by 0x0010F4B1 (descriptive)
+0x0010F39C	SX2SimpleSpaceWarp::GetWaterPlane	function
+# evidence: thiscall on GamePointers::collisionWorld (SX2Physics) from SoGlo's SpaceWarps.cpp (World_RemoveBody / World_UpdatePhantom / World_CreateBoxPhantom / World_CreateSpherePhantom there): hkWorld removePhantom / setTransform + forces / new SX2SimpleSpaceWarp on a box or sphere shape (descriptive)
+0x0010F31C	SX2Physics::RemoveWarpPhantom	function
+0x0010F4B1	SX2Physics::UpdateWarpPhantom	function
+0x0010F891	SX2Physics::CreateBoxWarpPhantom	function
+0x0010FB2E	SX2Physics::CreateSphereWarpPhantom	function

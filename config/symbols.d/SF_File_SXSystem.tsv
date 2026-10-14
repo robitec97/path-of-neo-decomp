@@ -1,3 +1,25 @@
 # symbol	address	note
 _WriteFile@20	0x0017CBA5	XAPI WriteFile: NtWriteFile (kernel thunk 0x0027E68C, ordinal 236), waits with NtWaitForSingleObject; ret 0x14
 _SetEndOfFile@4	0x0017CC7B	XAPI SetEndOfFile: NtQueryInformationFile(FilePositionInformation 0xE) then NtSetInformationFile(FileEndOfFileInformation 0x14) with the position; ret 4
+_XFindFirstSaveGame@8	0x0017D707	XAPI XFindFirstSaveGame(root, XGAME_FIND_DATA*): FindFirstFileA over the save-game directories; ret 8 (SF_MemoryCard_Xbox.cpp)
+_XFindNextSaveGame@8	0x0017D811	XAPI XFindNextSaveGame(handle, data); ret 8
+_XFindClose@4	0x0017D858	XAPI XFindClose (closes a save-game find handle); ret 4
+_GetDiskFreeSpaceExA@16	0x0017D8AE	XAPI GetDiskFreeSpaceExA: NtOpenFile + NtQueryVolumeInformationFile; ret 0x10
+_XCreateSaveGame@24	0x0017D3D4	XAPI XCreateSaveGame(root, wide name, disposition, flags, path buffer, size); ret 0x18
+_XDeleteSaveGame@8	0x0017D637	XAPI XDeleteSaveGame(root, wide name); ret 8
+_FindFirstFileA@8	0x0017DEC8	XAPI FindFirstFileA: NtOpenFile + NtQueryDirectoryFile; ret 8
+_XCalculateSignatureBegin@4	0x0017E311	XAPI XCalculateSignatureBegin (XbSymbolDatabase name)
+_XCalculateSignatureUpdate@12	0x0017E325	XAPI XCalculateSignatureUpdate(context, data, size): calls through 0x00377EC0; ret 0xC
+_XCalculateSignatureEnd@8	0x0017E373	XAPI XCalculateSignatureEnd(context, signature): calls through 0x00377EC4; ret 8
+_XLaunchNewImageA@8	0x0017DCF2	XAPI XLaunchNewImageA (XbSymbolDatabase name)
+_wcslen	0x001FC5C7	CRT wcslen (cdecl; counts 16-bit characters)
+_XInitDevices@8	0x00277ED8	XAPI XInitDevices(count, preallocTypes): jmp 0x00277137; called once by the Xbox input code (0x00155B35)
+_XGetDevices@4	0x00277EDD	XAPI XGetDevices (XbSymbolDatabase name)
+_XInputOpen@16	0x00277BD6	XAPI XInputOpen (XbSymbolDatabase name)
+_XInputGetCapabilities@8	0x00277C38	XAPI XInputGetCapabilities(handle, caps); ret 8
+_XInputGetState@8	0x00277E10	XAPI XInputGetState (XbSymbolDatabase name)
+_XInputClose@4	0x00277C2C	XAPI XInputClose(handle); ret 4
+_XGetDeviceChanges@12	0x00277EFF	XAPI XGetDeviceChanges(type, &insertions, &removals); ret 0xC
+_XInputSetState@8	0x00277E83	XAPI XInputSetState(handle, feedback); ret 8
+_g_DeviceType_Gamepad	0x00276D14	XAPI XDEVICE_TYPE_GAMEPAD table (XbSymbolDatabase name; data)
+_g_DeviceType_MU	0x00276C98	XAPI XDEVICE_TYPE_MEMORY_UNIT table (XbSymbolDatabase name; data)

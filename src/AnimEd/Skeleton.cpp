@@ -7369,7 +7369,7 @@ PON_FUNC(0x000760AD) void __thiscall SkAI_UpdateSkeleton(SkAI* self, u8 smooth, 
                 f32 b = (m[5] * dy + m[6] * dz) + m[4] * dx;
                 dx = (m[4] * b + a * m[0]) + m[8] * 0.0f;
                 dy = (m[5] * b + m[1] * a) + m[9] * 0.0f;
-                dz = (m[6] * b + m[2] * a) + m[9] * 0.0f;
+                dz = (m[6] * b + m[2] * a) + m[10] * 0.0f;
             }
             self->pos.x = self->pos.x - dx;
             self->pos.z = self->pos.z - dz;

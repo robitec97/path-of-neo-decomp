@@ -617,7 +617,8 @@ struct SX2Actor {
     SX2Actor* m_428;
     SX2Actor* m_42C;   // cleared with +0x428
     SX2Actor* m_430;
-    u8 m_pad434[0x438 - 0x434];
+    u8 m_434;   // set when a second item is taken while the AI flags 0xFE4000 are set
+    u8 m_pad435[0x438 - 0x435];
     SX2ActorBulletFX* m_bulletFX;   // "bulletFX" (0x74 bytes) of bullets
     SX2ActorWeaponFX* m_weaponFX;   // "weaponFX" (0x17C bytes) of weapons
     SX2ActorInventory* m_inventory;
@@ -755,6 +756,7 @@ PON_OFFSET(SX2Actor, m_424, 0x424);
 PON_OFFSET(SX2Actor, m_428, 0x428);
 PON_OFFSET(SX2Actor, m_42C, 0x42C);
 PON_OFFSET(SX2Actor, m_430, 0x430);
+PON_OFFSET(SX2Actor, m_434, 0x434);
 PON_OFFSET(SX2Actor, m_bulletFX, 0x438);
 PON_OFFSET(SX2Actor, m_weaponFX, 0x43C);
 PON_OFFSET(SX2Actor, m_inventory, 0x440);

@@ -5812,3 +5812,341 @@ PON_FUNC(0x000B4989) void Actors_UpdateAll(u8 playerOnly, s32 readPad, s32 physi
     }
     Actor_FlushSector(gp);
 }
+
+// ---- small actor helpers ------------------------------------------------------------------------------------
+PON_REF(0x000B3F36, &SX2Actor::Hurt);
+
+// Adds `delta` to the health (negative: Hurt), clamped to [0, cap]; clears the AI's +0x6E0.
+// PON_TEST: conv=thiscall this=0x40000000 args={0x41200000|0xC1200000|0|0x7FC00000} ret=void
+// PON_TEST: poke=0x40000178:{0|0x4C000000} poke=0x400003C0:{0x42C80000|0x41200000|0xC2C80000|0x7FC00000}
+// PON_TEST: poke=0x400003C4:{0x42C80000|0x42480000|0}
+PON_FUNC(0x000B4C89) void SX2Actor::ChangeHealth(f32 delta) {
+    if (m_ai != NULL)
+        m_ai->m_6E0 = 0;
+    if (0.0f > delta) {
+        Hurt(0.0f - delta);
+        return;
+    }
+    f32 h = m_health + delta;
+    f32 v = 0.0f > h ? 0.0f : h;
+    if (v > m_healthCap)
+        v = m_healthCap;
+    m_health = v;
+}
+
+// A one-byte flag object's constructor (an inline constructor emitted here; used by 0x00196B10 / 0x00196D30).
+struct SX2ActorByteFlag {
+    u8 m_value;
+    SX2ActorByteFlag(u8 value);
+};
+// PON_TEST: conv=thiscall args=int ret=ptr
+PON_FUNC(0x000B4CE8) SX2ActorByteFlag::SX2ActorByteFlag(u8 value) {
+    m_value = value;
+}
+
+// The held / carried items (NULL for no actor).
+// PON_TEST: args={0|0x40000000} ret=ptr poke=0x4000041C:int
+PON_FUNC(0x000B4CF3) SX2Actor* Actor_GetHeldLeft(SX2Actor* actor) {
+    if (actor == NULL)
+        return actor;
+    return actor->m_heldLeft;
+}
+
+// PON_TEST: args={0|0x40000000} ret=ptr poke=0x40000424:int
+PON_FUNC(0x000B4D03) SX2Actor* Actor_Get424(SX2Actor* actor) {
+    if (actor == NULL)
+        return actor;
+    return actor->m_424;
+}
+
+// PON_TEST: args={0|0x40000000} ret=ptr poke=0x40000420:int
+PON_FUNC(0x000B4D13) SX2Actor* Actor_GetHeldRight(SX2Actor* actor) {
+    if (actor == NULL)
+        return actor;
+    return actor->m_heldRight;
+}
+
+// PON_TEST: args={0|0x40000000} ret=ptr poke=0x40000428:int
+PON_FUNC(0x000B4D23) SX2Actor* Actor_Get428(SX2Actor* actor) {
+    if (actor == NULL)
+        return actor;
+    return actor->m_428;
+}
+
+// Drops the actor's lock-on (flag 0x400 off, flag 4 on, lock targets cleared).
+// PON_TEST: args=0x40000000 ret=void poke=0x40000088:int poke=0x400003E8:{0|0x4C000000} poke=0x400003E0:{0|5} poke=0x400003E4:{0|6}
+PON_FUNC(0x000B500B) void Actor_DropLock(SX2Actor* actor) {
+    actor->m_flags = (actor->m_flags & ~0x400) | 4;
+    if (actor->m_lockStore != NULL)
+        actor->m_lockStore->m_target = NULL;
+    if (actor->m_lock != NULL)
+        actor->m_lock = NULL;
+    if (actor->m_lock2 != NULL)
+        actor->m_lock2 = NULL;
+}
+
+// PON_TEST: args={0|0x40000000} ret=ptr poke=0x4000042C:int
+PON_FUNC(0x000B5049) SX2Actor* Actor_Get42C(SX2Actor* actor) {
+    if (actor == NULL)
+        return actor;
+    return actor->m_42C;
+}
+
+// The held items only when they are gone (flag 4).
+// PON_TEST: args=0x40000000 ret=ptr poke=0x4000041C:{0|0x40100000} poke=0x40100088:{0|4|0x104}
+PON_FUNC(0x000B5095) SX2Actor* Actor_HeldLeftGone(SX2Actor* actor) {
+    SX2Actor* h = actor->m_heldLeft;
+    if (h == NULL || !(h->m_flags & 4))
+        return NULL;
+    return h;
+}
+
+// PON_TEST: args=0x40000000 ret=ptr poke=0x40000420:{0|0x40100000} poke=0x40100088:{0|4|0x104}
+PON_FUNC(0x000B50AF) SX2Actor* Actor_HeldRightGone(SX2Actor* actor) {
+    SX2Actor* h = actor->m_heldRight;
+    if (h == NULL || !(h->m_flags & 4))
+        return NULL;
+    return h;
+}
+
+// Whether `actor` is the player and `flag` is set.
+// PON_TEST: args={0x40000000|0x40100000},{0|1|5} ret=int poke=0x002EEC54:0x40200000 poke=0x40200144:0x40000000
+PON_FUNC(0x000B5252) BOOL Actor_IsPlayerAnd(SX2Actor* actor, s32 flag) {
+    return actor == g_actorGamePointers_002EEC54->m_player && flag != 0;
+}
+
+// ---- holding weapons ----------------------------------------------------------------------------------------
+class SX2ActorKeyed {
+public:
+    void FindKeyedRecord(s32 row, void** where, u32* value, s32 key);  // 0x0006DC04 (SkAI_FindKeyedRecord)
+};
+PON_REF(0x0006DC04, &SX2ActorKeyed::FindKeyedRecord);
+
+// Picks the owner's hold record for an item (`kind` -1: by the item's
+// category and hand) into the item's aiheader +0x54 / +0x40.
+// PON_FIXTURE hold: poke=0x40100144:0x4B000000 poke=0x4B000028:{0x13|0xD|0x11|0x17|0x18|0x19|1|5}
+// PON_FIXTURE hold: poke=0x40000420:{0x40100000|0} poke=0x4000041C:{0|0x40200000} poke=0x4020043C:0x4C000000
+// PON_FIXTURE hold: poke=0x4C000128:0x4C100000 poke=0x4C1000D4:{0|1} poke=0x4010043C:0x4C200000 poke=0x4C200128:0x4C300000
+// PON_FIXTURE hold: poke=0x4C3000D4:{0|1} poke=0x40100148:{0x4A|1} poke=0x4010016C:0x4D000000 poke=0x40000178:0x4E000000
+// PON_FIXTURE hold: poke=0x4E0005E8:int
+// PON_TEST: args=0x40000000,0x40100000,{-1|-1|-1|0|3|-2} ret=void use=hold seeds=512
+PON_FUNC(0x000B4D33) void Actor_SetHoldRecord(SX2Actor* owner, SX2Actor* item, s32 kind) {
+    s32 category = item->m_header->m_category;
+    if (category == 0x13 || category == 0x1E)
+        return;
+    if (kind == -1) {
+        if (owner->m_heldRight == item) {
+            switch (category) {
+            case 0xD:
+                kind = 0;
+                break;
+            case 0x11: {
+                SX2Actor* left = owner->m_heldLeft;
+                kind = (left != NULL && left->m_weaponFX->m_weaponStats->m_D4 != 0) ? 0 : 4;
+                break;
+            }
+            case 0x17:
+                kind = 1;
+                break;
+            case 0x18:
+                kind = 2;
+                break;
+            case 0x19:
+                kind = 3;
+                break;
+            default:
+                return;
+            }
+        } else {
+            switch (category) {
+            case 1:
+                if (item->m_148 != 0x4A)
+                    return;
+                kind = 7;
+                break;
+            case 0xD:
+                kind = 5;
+                break;
+            case 0x11:
+                if (item->m_weaponFX->m_weaponStats->m_D4 == 0)
+                    return;
+                kind = 5;
+                break;
+            case 0x17:
+                kind = 6;
+                break;
+            default:
+                return;
+            }
+        }
+    } else if (kind < 0) {
+        return;
+    }
+    u8* h = (u8*)item->m_aiHeader;
+    ((SX2ActorKeyed*)owner->m_ai)->FindKeyedRecord(owner->m_ai->m_5E8, (void**)(h + 0x54), (u32*)(h + 0x40), kind);
+}
+
+// Whether the owner can take `item` with what it holds in +0x42C (dual
+// wielding by the weapon stats +0xD4; the player only by those, other actors
+// also by their FightAI +0x75).
+// PON_FIXTURE dual: poke=0x40100144:0x4B000000 poke=0x4B000028:{0x13|0x1C|0x11|1|2|0xD}
+// PON_FIXTURE dual: poke=0x4000042C:{0|0x40200000|0x40200000} poke=0x40200144:0x4B100000 poke=0x4B100028:{0x13|0x11}
+// PON_FIXTURE dual: poke=0x002EEC54:0x40300000 poke=0x40300144:{0x40000000|0} poke=0x4020043C:0x4C000000
+// PON_FIXTURE dual: poke=0x4C000128:0x4C100000 poke=0x4C1000D4:{0|1} poke=0x4010043C:0x4C200000 poke=0x4C200128:0x4C300000
+// PON_FIXTURE dual: poke=0x4C3000D4:{0|1} poke=0x40000178:{0|0x4E000000} poke=0x4E000864:{0|0x4E100000} poke=0x4E100075:{0|1}
+// PON_TEST: args=0x40000000,0x40100000 ret=u8 use=dual seeds=512
+PON_FUNC(0x000B4E1C) u8 Actor_CanTakeSecond(SX2Actor* owner, SX2Actor* item) {
+    s32 category = item->m_header->m_category;
+    if (category == 0x13 || category == 0x1C || category == 0x1D || category == 0x1E)
+        return 1;
+    SX2Actor* held = owner->m_42C;
+    if (held == NULL || held->m_header->m_category == 0x13)
+        return 1;
+    if (owner == g_actorGamePointers_002EEC54->m_player) {
+        if (held->m_weaponFX->m_weaponStats->m_D4 == 0)
+            return 0;
+        return item->m_weaponFX->m_weaponStats->m_D4 != 0;
+    }
+    if (category == 1 || category == 2)
+        return 1;
+    SX2ActorAI* ai = owner->m_ai;
+    if (ai != NULL && ai->m_fightAI != NULL && ai->m_fightAI->m_stats.m_65 == 0)
+        return 0;
+    if (held->m_weaponFX->m_weaponStats->m_D4 == 0)
+        return 0;
+    if (item->m_weaponFX->m_weaponStats->m_D4 != 0)
+        return 1;
+    return 0;
+}
+
+PON_REF(0x000B4E1C, &Actor_CanTakeSecond);
+
+// Records `item` as the owner's second weapon (+0x42C) or, when it may be
+// dual-wielded, as +0x428; marks +0x434 while the AI flags 0xFE4000 are set.
+// PON_TEST: args=0x40000000,{0x40100000|0x40100000|0},{0|1} ret=void use=dual seeds=512 stub=0x000B4E1C:{0|1}
+// PON_TEST: poke=0x4E0005F8:{0|2|0} poke=0x4E0005D8:{0|0x4000} poke=0x40000420:{0|0x40100000} poke=0x4000041C:{0x40100000|0}
+// PON_TEST: poke=0x40000178:0x4E000000
+PON_FUNC(0x000B4F02) void Actor_SetSecondItem(SX2Actor* owner, SX2Actor* item, u8 asSecond) {
+    SX2ActorAI* ai = owner->m_ai;
+    if (ai->m_flags5F8 & 2)
+        return;
+    if (item == NULL)
+        return;
+    if (asSecond) {
+        if (owner->m_heldRight == item)
+            return;
+        owner->m_42C = item;
+    } else {
+        if (item->m_header != NULL && item->m_header->m_category == 0x1E)
+            return;
+        if (owner->m_heldLeft == item)
+            return;
+        if (Actor_CanTakeSecond(owner, item))
+            owner->m_428 = item;
+    }
+    if (ai->m_flags5D8 & 0xFE4000)
+        owner->m_434 = 1;
+}
+
+void Louie_RefreshWeaponSelector_Actor_0013D21D();
+PON_REF(0x0013D21D, &Louie_RefreshWeaponSelector_Actor_0013D21D);
+
+// Resets a held item's pose (aiheader matrix from its hold record +0x54, or
+// identity; blend 0.1 / weight 1) and refreshes the player's weapon selector.
+// PON_TEST: args=0x40000000 ret=void execute=0x001101ED,0x00110192 poke=0x40000144:0x4B000000 poke=0x4B000028:{0x13|1|0x1E|5}
+// PON_TEST: poke=0x4000016C:0x4D000000 poke=0x4D000054:{0|0x4C000000} poke=0x4C000000:float poke=0x4C000014:float
+// PON_TEST: poke=0x4C000030:float poke=0x4D000040:int poke=0x002EEC54:0x40100000 poke=0x40100144:{0x40200000|0}
+// PON_TEST: poke=0x400003F4:{0x40200000|0}
+PON_FUNC(0x000B4F79) void Actor_ResetHoldPose(SX2Actor* item) {
+    s32 category = item->m_header->m_category;
+    if (category != 0x13 && category != 0x1E) {
+        item->m_flags &= ~4;
+        item->m_aiHeader->m_50 = 0.1f;
+        item->m_aiHeader->m_48 = 1.0f;
+        Mat4* m = (Mat4*)item->m_aiHeader;
+        if (item->m_aiHeader->m_holdRecord != NULL)
+            *m = *item->m_aiHeader->m_holdRecord;
+        else
+            m->SetIdentity();
+        item->m_aiHeader->m_58 = item->m_aiHeader->m_holdRecord;
+        item->m_aiHeader->m_44 = item->m_aiHeader->m_40;
+    }
+    if (item->m_owner == g_actorGamePointers_002EEC54->m_player)
+        Louie_RefreshWeaponSelector_Actor_0013D21D();
+}
+
+s32 Inventory_IsPairable_Actor_0003B13B(SX2Actor* item);
+PON_REF(0x0003B13B, &Inventory_IsPairable_Actor_0003B13B);
+PON_REF(0x000AF0D4, &Actor_ResetFocusEmptyTime);
+
+// Whether the actor wants to pick `item` up: health / focus pick-ups while
+// not full; weapons while it has none of the type, or a pairable second one,
+// or less ammo than both can carry.
+// "pick": the actor 0x40000000 (AI 0x4E000000, aiheader 0x4D000000), the item 0x40100000 (header 0x4B000000),
+// held children 0x40200000 / 0x40300000 (weapon FX 0x4C200000 / 0x4C300000, stats 0x4C400000).
+// PON_FIXTURE pick: poke=0x40000178:0x4E000000 poke=0x4E0005F8:{0|0|2} poke=0x4E0005D8:{0x4000000|0} poke=0x4000016C:0x4D000000
+// PON_FIXTURE pick: poke=0x4D000314:{0xA|0} poke=0x40100144:0x4B000000 poke=0x4B000028:{0x1C|0x1D|1|1|1} poke=0x4B00002C:{5|6}
+// PON_FIXTURE pick: poke=0x4E000864:{0x4E100000|0} poke=0x4E100028:{100|50} poke=0x400003C0:{0x42C80000|0x42480000}
+// PON_FIXTURE pick: poke=0x400003D0:{0x42C80000|0x42480000} poke=0x400003D4:0x42C80000
+// PON_FIXTURE pick: poke=0x400003EC:{0|0x40200000|0x40200000} poke=0x40200080:{0x40300000|0} poke=0x40300080:0
+// PON_FIXTURE pick: poke=0x40200144:0x4B100000 poke=0x40300144:0x4B100000 poke=0x4B10002C:{5|6} stub=0x0003B13B:{0|1}
+// PON_FIXTURE pick: poke=0x4020043C:0x4C200000 poke=0x4030043C:0x4C300000 poke=0x4C200128:0x4C400000 poke=0x4C300128:0x4C400000
+// PON_FIXTURE pick: poke=0x4C20009C:{10|5} poke=0x4C30009C:{10|5} poke=0x4C20009E:{2|1} poke=0x4C400030:10 poke=0x4C40002C:{2|3}
+// PON_TEST: args=0x40000000,{0x40100000|0x40100000|0} ret=u8 use=pick seeds=512
+PON_FUNC(0x000B50C9) u8 Actor_WantsItem(SX2Actor* a, SX2Actor* item) {
+    SX2ActorAI* ai = a->m_ai;
+    if (ai->m_flags5F8 & 2)
+        return 0;
+    if (!(ai->m_flags5D8 & 0x4000000) && ((u8*)a->m_aiHeader)[0x314] != 0xA)
+        return 0;
+    if (item == NULL)
+        return 0;
+    SX2ActorHeader* itemHeader = item->m_header;
+    s32 category = itemHeader->m_category;
+    if (category == 0x1C) {
+        __asm__("" : "+r"(ai));   // the original tests the AI after using it
+        if (ai == NULL || ai->m_fightAI == NULL)
+            return 0;
+        u32 statsAddr = (u32)ai->m_fightAI + 0x10;
+        if (statsAddr == 0)
+            return 0;
+        if (a->m_health >= (f32)((SX2ActorFightStats*)statsAddr)->m_maxHealth)
+            return 0;
+        return 1;
+    }
+    if (category == 0x1D) {
+        if (a->m_focus >= a->m_focusMax)
+            return 0;
+        Actor_ResetFocusEmptyTime();
+        return 1;
+    }
+    SX2Actor* first = NULL;
+    SX2Actor* second = NULL;
+    for (SX2Actor* c = a->m_childHead; c != NULL; c = c->m_next) {
+        if (c->m_header->m_type == itemHeader->m_type) {
+            if (first != NULL) {
+                second = c;
+                break;
+            }
+            first = c;
+        }
+    }
+    if (first == NULL)
+        return 1;
+    if (second == NULL && Inventory_IsPairable_Actor_0003B13B(item))
+        return 1;
+    SX2ActorWeaponFX* f1 = first->m_weaponFX;
+    if (f1->m_ammo != f1->m_weaponStats->m_30)
+        return 1;
+    if (second != NULL && second->m_weaponFX->m_ammo != second->m_weaponFX->m_weaponStats->m_30)
+        return 1;
+    if (f1->m_9E < f1->m_weaponStats->m_2C)
+        return 1;
+    if (second == NULL)
+        return 0;
+    s32 have = f1->m_9E + f1->m_ammo + second->m_weaponFX->m_ammo;
+    s32 cap = second->m_weaponFX->m_weaponStats->m_2C + f1->m_weaponStats->m_30 + f1->m_weaponStats->m_2C;
+    if (have < cap)
+        return 1;
+    return 0;
+}

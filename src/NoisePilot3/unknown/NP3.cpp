@@ -420,3 +420,186 @@ PON_FUNC(0x000CA146) BOOL CNP3::getIsPresetListed(u16 id, BOOL* out) {
     *out = (m_presetListed[i >> 3] & (u8)(1 << ((s32)i % 8))) != 0;
     return TRUE;
 }
+
+// ==== instances ==================================================================================
+// add*Instance append a blank instance to the chain, set it up and play / load
+// it; on failure the new instance is shut down and the element at *outIndex
+// (the caller's value, not the new index: an original slip) is removed.
+
+// PON_FIXTURE add: poke=0x4F0001E4:0x0027EC04 poke=0x4F0003B0:0x0027EC44 poke=0x4F0003E4:0x0027EC84
+// PON_FIXTURE add: out=0x000F18C8:1:{0|2|7} stub=0x000F18C8:{0|1|1|1|1} poke=0x40100100:{3|5}
+
+// PON_TEST: conv=thiscall args={0x123|0x10123},ptr,int,int,0x40100100 ret=int seeds=128 use=add use=sample
+// PON_TEST: stub=0x00013A1E:{0x40500100} stub=0x000D67AE:{0|1|1} stub=0x000D6868:{0|1}
+PON_FUNC(0x000CA186) BOOL CNP3::addSampleInstance(u16 soundId, NP3InstanceCallback callback, u32 user1, u32 user2, s32* outIndex) {
+    CNP3SampleInstance blank;
+    s32 index = -1;
+    CChain<CNP3SampleInstance>* instances = NP3_SAMPLE_INSTANCES();
+    if (!instances->append(&blank, &index)) {
+        RimTrace("CNP3::addSampleInstance():  Failed to add Sample instance to list!\n");
+        return FALSE;
+    }
+    CNP3SampleInstance* instance = instances->getElement(index);
+    if (!instance->setup(index, soundId, callback, user1, user2)) {
+        RimTrace("CNP3::addSampleInstance():  Failed to setup new Sample instance!\n");
+    } else if (!instance->play()) {
+        RimTrace("CNP3::addSampleInstance():  Failed to play new Sample instance!\n");
+    } else {
+        *outIndex = index;
+        return TRUE;
+    }
+    instance->shutdown();
+    instances->remove(*outIndex, NULL);
+    return FALSE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=sample stub=0x00013A1E:{0x40500100} stub=0x000E2A50:{0|1}
+PON_FUNC(0x000CA263) BOOL CNP3::stopSampleInstance(s32 index) {
+    if (!NP3_SAMPLE_INSTANCES()->getElement(index)->stop()) {
+        RimTrace("CNP3::stopSampleInstance():  Failed to stop target Sample instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=sample stub=0x00013A1E:{0x40500100} stub=0x000D6C1C:{0|1}
+PON_FUNC(0x000CA292) BOOL CNP3::pauseSampleInstance(s32 index) {
+    if (!NP3_SAMPLE_INSTANCES()->getElement(index)->pause()) {
+        RimTrace("CNP3::pauseSampleInstance():  Failed to pause target Sample instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3},{0|1} ret=int use=np3 use=sample stub=0x00013A1E:{0x40500100} stub=0x000D6C6F:{0|1}
+PON_FUNC(0x000CA2C1) BOOL CNP3::resumeSampleInstance(s32 index, BOOL all) {
+    if (!NP3_SAMPLE_INSTANCES()->getElement(index)->resume(all)) {
+        RimTrace("CNP3::resumeSampleInstance():  Failed to resume target Sample instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0x123|0x10123},ptr,int,int,0x40100100 ret=int seeds=128 use=add use=presetinst
+// PON_TEST: stub=0x00014165:{0x40500100} stub=0x000D444D:{0|1|1} stub=0x000D42F3:{0|1}
+PON_FUNC(0x000CA2F4) BOOL CNP3::addPresetInstance(u16 soundId, NP3InstanceCallback callback, u32 user1, u32 user2, s32* outIndex) {
+    CNP3PresetInstance blank;
+    s32 index = -1;
+    CChain<CNP3PresetInstance>* instances = NP3_PRESET_INSTANCES();
+    if (!instances->append(&blank, &index)) {
+        RimTrace("CNP3::addPresetInstance():  Failed to add Preset instance to list!\n");
+        return FALSE;
+    }
+    CNP3PresetInstance* instance = instances->getElement(index);
+    if (!instance->setup(index, soundId, callback, user1, user2)) {
+        RimTrace("CNP3::addPresetInstance():  Failed to setup new Preset instance!\n");
+    } else if (!instance->load()) {
+        RimTrace("CNP3::addPresetInstance():  Failed to load new Preset instance!\n");
+    } else {
+        *outIndex = index;
+        return TRUE;
+    }
+    instance->shutdown();
+    instances->remove(*outIndex, NULL);
+    return FALSE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=presetinst stub=0x00014165:{0x40500100} stub=0x000E2A50:{0|1}
+PON_FUNC(0x000CA3D1) BOOL CNP3::stopPresetInstance(s32 index) {
+    if (!NP3_PRESET_INSTANCES()->getElement(index)->stop()) {
+        RimTrace("CNP3::stopPresetInstance():  Failed to stop target Preset instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=presetinst stub=0x00014165:{0x40500100} stub=0x000D46B5:{0|1}
+PON_FUNC(0x000CA400) BOOL CNP3::pausePresetInstance(s32 index) {
+    if (!NP3_PRESET_INSTANCES()->getElement(index)->pause()) {
+        RimTrace("CNP3::pausePresetInstance():  Failed to pause target Preset instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3},{0|1} ret=int use=np3 use=presetinst stub=0x00014165:{0x40500100} stub=0x000D4731:{0|1}
+PON_FUNC(0x000CA42F) BOOL CNP3::resumePresetInstance(s32 index, BOOL all) {
+    if (!NP3_PRESET_INSTANCES()->getElement(index)->resume(all)) {
+        RimTrace("CNP3::resumePresetInstance():  Failed to resume target Preset instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=presetinst stub=0x00014165:{0x40500100} stub=0x00014197:{0|1}
+PON_FUNC(0x000CA462) BOOL CNP3::removePresetInstance(s32 index) {
+    CChain<CNP3PresetInstance>* instances = NP3_PRESET_INSTANCES();
+    instances->getElement(index)->shutdown();
+    if (!instances->remove(index, NULL)) {
+        RimTrace("CNP3::removePresetInstance():  Failed to remove target Preset instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0x123|0x10123},ptr,int,int,0x40100100 ret=int seeds=128 use=add use=seqinst
+// PON_TEST: stub=0x000148EC:{0x40500100} stub=0x000D78AD:{0|1|1} stub=0x000D780C:{0|1}
+PON_FUNC(0x000CA4A2) BOOL CNP3::addSequenceInstance(u16 soundId, NP3InstanceCallback callback, u32 user1, u32 user2, s32* outIndex) {
+    CNP3SequenceInstance blank;
+    s32 index = -1;
+    CChain<CNP3SequenceInstance>* instances = NP3_SEQUENCE_INSTANCES();
+    if (!instances->append(&blank, &index)) {
+        RimTrace("CNP3::addSequenceInstance():  Failed to add Sequence instance to list!\n");
+        return FALSE;
+    }
+    CNP3SequenceInstance* instance = instances->getElement(index);
+    if (!instance->setup(index, soundId, callback, user1, user2)) {
+        RimTrace("CNP3::addSequenceInstance():  Failed to setup new Sequence instance!\n");
+    } else if (!instance->load()) {
+        RimTrace("CNP3::addSequenceInstance():  Failed to load new Sequence instance!\n");
+    } else {
+        *outIndex = index;
+        return TRUE;
+    }
+    instance->shutdown();
+    instances->remove(*outIndex, NULL);
+    return FALSE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=seqinst stub=0x000148EC:{0x40500100} stub=0x000E2A50:{0|1}
+PON_FUNC(0x000CA57F) BOOL CNP3::stopSequenceInstance(s32 index) {
+    if (!NP3_SEQUENCE_INSTANCES()->getElement(index)->stop()) {
+        RimTrace("CNP3::stopSequenceInstance():  Failed to stop target Sequence instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=seqinst stub=0x000148EC:{0x40500100} stub=0x000D7984:{0|1}
+PON_FUNC(0x000CA5AE) BOOL CNP3::pauseSequenceInstance(s32 index) {
+    if (!NP3_SEQUENCE_INSTANCES()->getElement(index)->pause()) {
+        RimTrace("CNP3::pauseSequenceInstance():  Failed to pause target Sequence instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3},{0|1} ret=int use=np3 use=seqinst stub=0x000148EC:{0x40500100} stub=0x000D7A05:{0|1}
+PON_FUNC(0x000CA5DD) BOOL CNP3::resumeSequenceInstance(s32 index, BOOL all) {
+    if (!NP3_SEQUENCE_INSTANCES()->getElement(index)->resume(all)) {
+        RimTrace("CNP3::resumeSequenceInstance():  Failed to resume target Sequence instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args={0|3} ret=int use=np3 use=seqinst stub=0x000148EC:{0x40500100} stub=0x00014921:{0|1}
+PON_FUNC(0x000CA610) BOOL CNP3::removeSequenceInstance(s32 index) {
+    CChain<CNP3SequenceInstance>* instances = NP3_SEQUENCE_INSTANCES();
+    instances->getElement(index)->shutdown();
+    if (!instances->remove(index, NULL)) {
+        RimTrace("CNP3::removeSequenceInstance():  Failed to remove target Sequence instance!\n");
+        return FALSE;
+    }
+    return TRUE;
+}

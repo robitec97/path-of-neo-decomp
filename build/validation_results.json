@@ -34529,34 +34529,19 @@
   "uncovered": []
  },
  "0x000B3285": {
-  "coverage": 0.9573,
+  "coverage": 0.9819,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
-  "relaxed": 201,
+  "relaxed": 202,
   "seeds": 1536,
-  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4932",
-  "spec": "args=0x40000000,int,{0|1|0} ret=u8 poke=0x40000144:0x4B000000 poke=0x4B000054:float poke=0x4B00002C:{1|4|7} stub=0x00049764:{0|1}  poke=0x002EEC54:0x40100000 poke=0x4010014C:{0x40300000|0x40300000|0} poke=0x40300080:{0|0x40400000} poke=0x40400080:0  poke=0x40000438:0x4C000000 poke=0x4C000060:{0|0|0|4} poke=0x002CF220:0x4A000000  stub=0x00047DE6:{0|0|1} stub=0x00047DF9:{0|1|0} stub=0x00047E11:{0|0|0|1} stub=0x00048399:{0|1}  poke=0x400003F8:{0x40200000|0|0x40200000} poke=0x4020041C:{0|0x40500000} poke=0x40200420:{0|0x40600000}  poke=0x40500088:{0|4} poke=0x40600088:{4|0} poke=0x405003E8:{0|0x4A100000} poke=0x406003E8:{0|0x4A100000}  poke=0x4A100060:{0|0xBF800000|0x3F800000} poke=0x4020016C:{0|0x4D200000} poke=0x4D20005C:0x4E200000  poke=0x40200088:{0|0x20000} poke=0x40000060:float poke=0x40000064:float poke=0x40000068:float  poke=0x002EF594:0x4A300000 poke=0x4A300184:{0|1} poke=0x4A3002A8:{0|1|0}  poke=0x40300144:0x4B100000 poke=0x40400144:0x4B100000 poke=0x4B100000:{1|0x11|0|1} poke=0x40100100:{0|0x10}  poke=0x40300088:{0|0x20000|0x40|0x10} poke=0x40400088:{0x20000|0} poke=0x4030016C:{0x4D000000|0x4D000000|0}  poke=0x4040016C:0x4D100000 poke=0x4D00005C:{0x4E000000|0x4E000000|0} poke=0x4D10005C:0x4E100000  stub=0x0009C298:{0|0|1} poke=0x40300178:{0|0x4C300000} poke=0x40400178:{0x4C400000|0}  poke=0x4C3005D4:{0|0x1000000} poke=0x4C4005D4:{0x1000000|0} poke=0x40000148:{0xB9|0}  poke=0x4C300864:0x4E300000 poke=0x4C400864:0x4E300000 poke=0x4E300054:{0|50|100|-1} stub=0x0004BDF5:{0|60|99}  poke=0x40000094:{0|5} stub=0x00017DC0:f{100|100000}  poke=0x40300120:float poke=0x40300124:float poke=0x40300128:float poke=0x4030012C:{0x447A0000|0x42C80000}  poke=0x40400120:float poke=0x40400124:float poke=0x40400128:float poke=0x4040012C:{0x447A0000|0x44FA0000}  poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float  stub=0x000AEC07:{0xFF|3|0} out=0x000AEC07:3:float out=0x000AEC07:3@4:float out=0x000AEC07:3@8:float  poke=0x4030041C:{0|0x40700000} poke=0x40700148:{0x4A|1} poke=0x40300040:float poke=0x40300048:float  poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45} stub=0x00112CEF:f{0|90|-170|45|135}  stub=0x00047263:{0x4A400000} poke=0x4A4000BC:{0|0|1} poke=0x002EEC5C:0x4A500000  poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}  poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}  poke=0x4A6000C0:float seeds=1536 deref=0x00047263:1:12 deref=0x00047263:0:12 deref=0x000AEC07:1:12 deref=0x000AEC07:2:12",
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:4940",
+  "spec": "args=0x40000000,int,{0|1|0} ret=u8 poke=0x40000144:0x4B000000 poke=0x4B000054:float poke=0x4B00002C:{1|4|7} stub=0x00049764:{0|1}  poke=0x002EEC54:0x40100000 poke=0x4010014C:{0x40300000|0x40300000|0} poke=0x40300080:{0|0x40400000} poke=0x40400080:0  poke=0x40000438:0x4C000000 poke=0x4C000060:{0|0|0|4} poke=0x002CF220:0x4A000000  stub=0x00047DE6:{0|0|1} stub=0x00047DF9:{0|1|0} stub=0x00047E11:{0|0|0|1} stub=0x00048399:{0|1}  poke=0x400003F8:{0x40200000|0|0x40200000} poke=0x4020041C:{0|0x40500000} poke=0x40200420:{0|0x40600000}  poke=0x40500088:{0|4} poke=0x40600088:{4|0} poke=0x405003E8:{0|0x4A100000} poke=0x406003E8:{0|0x4A100000}  poke=0x4A100060:{0|0xBF800000|0x3F800000} poke=0x4020016C:{0|0x4D200000} poke=0x4D20005C:0x4E200000  poke=0x40200088:{0|0x20000} poke=0x40000060:float poke=0x40000064:float poke=0x40000068:float  poke=0x002EF594:0x4A300000 poke=0x4A300184:{0|1} poke=0x4A3002A8:{0|1|0}  poke=0x40300144:0x4B100000 poke=0x40400144:0x4B100000 poke=0x4B100000:{1|0x11|0|1} poke=0x40100100:{0|0x10}  poke=0x40300088:{0|0x20000|0x40|0x10} poke=0x40400088:{0x20000|0} poke=0x4030016C:{0x4D000000|0x4D000000|0}  poke=0x4040016C:0x4D100000 poke=0x4D00005C:{0x4E000000|0x4E000000|0} poke=0x4D10005C:0x4E100000  stub=0x0009C298:{0|0|1} poke=0x40300178:{0|0x4C300000} poke=0x40400178:{0x4C400000|0}  poke=0x4C3005D4:{0|0x1000000} poke=0x4C4005D4:{0x1000000|0} poke=0x40000148:{0xB9|0}  poke=0x4C300864:0x4E300000 poke=0x4C400864:0x4E300000 poke=0x4E300054:{0|50|100|-1} stub=0x0004BDF5:{0|60|99}  poke=0x40000094:{0|5} stub=0x00017DC0:f{100|100000}  poke=0x40300120:float poke=0x40300124:float poke=0x40300128:float poke=0x4030012C:{0x447A0000|0x42C80000}  poke=0x40400120:float poke=0x40400124:float poke=0x40400128:float poke=0x4040012C:{0x447A0000|0x44FA0000}  poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float  stub=0x000AEC07:{0xFF|3|0} out=0x000AEC07:3:float out=0x000AEC07:3@4:float out=0x000AEC07:3@8:float  poke=0x4030041C:{0|0x40700000} poke=0x40700148:{0x4A|1} poke=0x40300040:float poke=0x40300048:float  poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135}  stub=0x00047263:{0x4A400000} poke=0x4A4000BC:{0|0|1} poke=0x002EEC5C:0x4A500000  poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}  poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}  poke=0x4A6000C0:float seeds=1536 deref=0x00047263:1:12 deref=0x00047263:0:12 deref=0x000AEC07:1:12 deref=0x000AEC07:2:12",
   "status": "PARTIAL",
   "symbol": "?Bullet_HitActors@@YAEPAUSX2Actor@@IH@Z",
   "uncovered": [
    "0x000B3A04",
-   "0x000B3A27",
-   "0x000B3A2C",
-   "0x000B3A32",
-   "0x000B3A34",
-   "0x000B3A39",
-   "0x000B3A3E",
-   "0x000B3A44",
-   "0x000B3A4B",
-   "0x000B3A52",
-   "0x000B3A58",
-   "0x000B3A5E",
-   "0x000B3A60",
-   "0x000B3A61",
-   "0x000B3A67",
-   "0x000B3A6B",
    "0x000B3AE6",
    "0x000B3B0D",
    "0x000B3B0F",
@@ -34595,6 +34580,20 @@
   "spec": "args={0|0x40000000|0x40100000},{5|6|0xFFFF} ret=int poke=0x002EA6D8:0x4A000000 poke=0x00306EE8:{0|0x40000000} poke=0x00306EE0:{5|6}  poke=0x00306EF4:{0x40000000|0} poke=0x00306EEC:{6|5} poke=0x00306F00:{0|0x40100000}  poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400004E4:float seeds=256",
   "status": "VALIDATED",
   "symbol": "?ActorSequence_Stop@@YAHPAUSX2Actor@@I@Z",
+  "uncovered": []
+ },
+ "0x000B3DCE": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:5220",
+  "spec": "ret=int poke=0x002EA6D8:0x4A000000 poke=0x00306EE8:{0|0x40000000} poke=0x00306EE0:{5|6}  poke=0x00306EF4:{0x40000000|0} poke=0x00306EEC:{6|5} poke=0x00306F00:{0|0x40100000}  poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400004E4:float seeds=64 poke=0x40100000:float",
+  "status": "VALIDATED",
+  "symbol": "?ActorSequence_Update@@YAHXZ",
   "uncovered": []
  },
  "0x000B3E23": {
@@ -34653,6 +34652,219 @@
   "status": "VALIDATED",
   "symbol": "?Actor_PlayHitSound@@YAHPAUSX2Actor@@@Z",
   "uncovered": []
+ },
+ "0x000B4160": {
+  "coverage": 0.9726,
+  "failures": [
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #17: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0x00000000 / 0xCCCCCCCC"
+    ],
+    "mode": "zero",
+    "seed": 0
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #22: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x00000003 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0x00000000 / 0xCCCCCCCC"
+    ],
+    "mode": "small",
+    "seed": 1
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #21: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x5CC529F9 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0xBB6A4C9E / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x4CAD43AA / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0xAFD09FC1 / 0xCCCCCCCC"
+    ],
+    "mode": "random",
+    "seed": 3
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #18: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0x00000000 / 0xCCCCCCCC"
+    ],
+    "mode": "pointers",
+    "seed": 6
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #17: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0xCCD80F81 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0xE85B0338 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0xAB58CE43 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0xC67374D1 / 0xCCCCCCCC"
+    ],
+    "mode": "random",
+    "seed": 7
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #14: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x00000004 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0x0000000A / 0xCCCCCCCC"
+    ],
+    "mode": "small",
+    "seed": 9
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #20: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x00000000 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0x00000000 / 0xCCCCCCCC"
+    ],
+    "mode": "zero",
+    "seed": 12
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #20: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x132425AD / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x9F13A4F8 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x36481790 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0xD4BA8417 / 0xCCCCCCCC"
+    ],
+    "mode": "random",
+    "seed": 15
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #16: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x1855D6FD / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x451F5984 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x0822185F / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0xD9FAB399 / 0xCCCCCCCC"
+    ],
+    "mode": "random",
+    "seed": 19
+   },
+   {
+    "diffs": [
+     "original clobbered ebx",
+     "reconstructed clobbered ebx",
+     "original clobbered esi",
+     "reconstructed clobbered esi",
+     "original clobbered edi",
+     "reconstructed clobbered edi",
+     "reconstructed clobbered ebp",
+     "call #16: 0x7C400000(0x40000000) / 0x7C400000(0x7D000000)",
+     "mem 0xBEBE0000: 0x00000008 / 0xCCCCCCCC",
+     "mem 0xBEBE0004: 0x00000006 / 0xCCCCCCCC",
+     "mem 0xBEBE0008: 0x00000007 / 0xCCCCCCCC",
+     "mem 0xBEBE000C: 0x40D31A2C / 0xCCCCCCCC"
+    ],
+    "mode": "pointers",
+    "seed": 22
+   }
+  ],
+  "inconclusive": 83,
+  "inconclusive_reasons": [
+   "timeout"
+  ],
+  "passed": false,
+  "relaxed": 464,
+  "seeds": 1024,
+  "source": "src/Matrix/Shared/ActorSystem/SX2Actor.cpp:5465",
+  "spec": "args=0x40000000 ret=void poke=0x40000178:{0|0x4C000000} poke=0x40000144:0x4B000000 poke=0x4B000028:{0xA|0xF|1|0x12}  poke=0x400004A8:{0|0x4A000000} poke=0x4B000000:{0|1} poke=0x002EEC54:0x40100000 poke=0x401001BC:0x4A100000  poke=0x40000470:{0|0x4A200000} poke=0x4A200000:0x7C200000 poke=0x400003F4:{0|0x40300000} poke=0x400003EC:0  poke=0x40000084:{0|0x40400000} poke=0x40400080:0x40000000 poke=0x4010014C:{0x40200000|0x40000000|0}  poke=0x40100150:{0|0x40200000} poke=0x40200080:{0|0x40000000} poke=0x40000080:{0|0x40500000}  poke=0x40000088:{0|8} poke=0x40500084:0x40000000 poke=0x402003F8:{0x40000000|0} poke=0x402003FC:{0x40000000|0}  poke=0x40200178:{0x4C200000|0} poke=0x4C200864:{0x4E200000|0} poke=0x4E20039C:{0x4C000000|0x4C300000}  poke=0x4C30041C:0x40000000 poke=0x4020016C:{0x4D200000|0} poke=0x40200144:0x4B100000 poke=0x4B100000:{1|0}  poke=0x4D20005C:{0x4E300000|0} poke=0x4E3006D0:{0x40000000|0} poke=0x4D200088:{0x40000000|0}  poke=0x4D2001B4:{0x40000000|0} poke=0x4D2001D8:{0x40000000|0} poke=0x4D20030C:{0x40000000|0}  poke=0x4D2000DC:{0|2} poke=0x4D2000E0:{0x40000000|0} poke=0x4D2000E8:{0|0x40000000}  poke=0x402003E0:{0|0x4A300000} poke=0x402003E4:{0|0x4A300000} poke=0x4A300008:{0x40000000|0}  poke=0x402003E8:{0|0x4A400000} poke=0x4A400008:{0x40000000|0|5} poke=0x402004A8:{0|0x4A500000}  stub=0x0005A4BB:{-1|0|1} poke=0x002EF594:0x4A600000 poke=0x4A600314:{0|4}  poke=0x401005D4:{0|1|2} poke=0x401005D8:{0x40200000|0x40300000} poke=0x401005EC:{0x40200000|0}  poke=0x002CFB24:{0|1|-1} execute=0x001F9AB0  poke=0x4C200664:{0x4C000000|0} poke=0x4C200688:{0x4C000000|0} poke=0x4C200410:{0x4C000000|0}  poke=0x4C200660:{0x4C000000|0} poke=0x4C200674:{0x4C000000|0}  poke=0x002CF220:{0|0x4A700000} poke=0x4A7000D4:{0|0x4A800000} poke=0x4A800008:{0x40000000|0}  poke=0x40100144:{0x40000000|0x40200000} poke=0x40000440:{0|0x4A900000} poke=0x40100148:{0x40000000|0}  poke=0x002EEC5C:0x4AA00000 poke=0x4AA00278:{0x40000000|0} poke=0x4AA004BC:0x4AB00000  poke=0x4000016C:{0|0x4D000000} poke=0x400003E8:{0|0x4AC00000} poke=0x40000168:{0|0x4AD00000}  poke=0x4AD00008:{0|0x4AE00000} poke=0x4AE00008:0 poke=0x40000164:{0|0x4AF00000}  poke=0x002EF34C:{0|0x7C300000} poke=0x002EFB0C:0x7C400000 seeds=1024",
+  "status": "FAILED",
+  "symbol": "?Actor_Free@@YAXPAUSX2Actor@@@Z",
+  "uncovered": [
+   "0x000B42D1",
+   "0x000B42D3",
+   "0x000B42D8",
+   "0x000B440B",
+   "0x000B441C",
+   "0x000B442D",
+   "0x000B444F",
+   "0x000B4460",
+   "0x000B4482",
+   "0x000B4493",
+   "0x000B4660",
+   "0x000B4677",
+   "0x000B46A5",
+   "0x000B46BC",
+   "0x000B46D3"
+  ]
  },
  "0x000B5059": {
   "coverage": 1.0,

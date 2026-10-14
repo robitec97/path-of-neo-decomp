@@ -70,6 +70,20 @@ Source: `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` / `.h`, from `0x000AB993`. 
   level blocks the way; a held riot shield (type 0x4A) facing the shot stops it ("RIOTSHIELD WAS
   HIT"). Fly-by sounds play where a bullet crosses the camera plane (`0x000B2F4F`).
 
+- **observed** Frame order (SX2GameMain): `0x000B19EC` (level script tick with a copy of the player,
+  frame / time counters), `0x000B4989` (actor pass: sleeping lists `0x000B3E23`, `0x000B24D9` per
+  actor, physics `0x000AFEA3`, sector flushing `0x000AED23`), `0x000B48CB` (frees actors gone for 2-3
+  frames; only the first and those after the tenth per call), `0x000B2CD0` (draw preparation).
+- **observed** `0x000B4160` frees an actor: AI / RIM / dialogue / shockwave / physics detach, held
+  items first (recursively), then every reference other actors, their aiheaders (+0x88, +0x1B4 ...,
+  the +0xE0 records), brains (+0x6D0), FightAI (+0x39C), FightCom slots and AI target slots
+  (+0x410, +0x650-+0x68C) keep to it; in debug flight mode (+0x314 == 4) the flight list
+  (gamepointers +0x5D4/+0x5D8) loses the entries of every *other* actor visited, not of the freed
+  one (original behaviour, reproduced).
+- **observed** Actor sound sequences (`0x000B3C83` / `0x000B3D5A` / `0x000B3DCE`): 48 slots
+  {sound, handle, actor} at `0x00306EE0`; the sound engine's end event (9) frees a slot through
+  `0x000AECE9`.
+
 ## Reconstruction notes
 
 - Several functions read through pointers before the original tests them for NULL (`0x000AF5B3`
@@ -80,3 +94,9 @@ Source: `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` / `.h`, from `0x000AB993`. 
 - `0x000AFEA3` leaves the fall step uninitialised before frame 2 (stale stack); the
   reconstruction uses 0, which is what the harness's fresh stack holds.
 - The quiet / loud choice of the "deep fryer" trace cannot be validated (RimTrace is transparent).
+- Several functions rely on /GL register knowledge across calls (`0x000B24D9` keeps EDX over
+  `Actor_ZoneActive`, `0x000B2AD7` passes ECX = viewport after it): their tests execute
+  `0x000ABA1B`, since harness stubs set EAX/EDX.
+- `0x000B2CD0`'s test executes the sort-list insertion (`0x000ACD85` / `0x000ACD0E`) so the sorted
+  pass is reached; the bullet and hold tests stub the heading helpers with extreme values to reach
+  the angle wrapping loops.

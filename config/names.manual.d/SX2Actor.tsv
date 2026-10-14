@@ -109,5 +109,27 @@ address	name	kind
 # evidence: RimTrace "%s Health is now %f"
 0x000B3F36	SX2Actor::Hurt	function
 0x000B40BA	Actor_PlayHitSound	function
+# evidence: RimTrace "Freed actor %s, EntityID: %d"; frees the actor through the platform free callback
+0x000B4160	Actor_Free	function
+# evidence: frees actors whose +0x94 is -1 after 2 (second list) / 3 (active list) frames, calling 0x000B4160
+0x000B48CB	Actors_FreeGone	function
+# evidence: per-frame actor pass: 0x000B3E23, 0x000B24D9 for each actor, 0x000AFEA3, 0x000AED23
+0x000B4989	Actors_UpdateAll	function
+0x000B4C89	SX2Actor::ChangeHealth	function
+0x000B4CE8	SX2ActorByteFlag::SX2ActorByteFlag	function
+0x000B4CF3	Actor_GetHeldLeft	function
+0x000B4D03	Actor_Get424	function
+0x000B4D13	Actor_GetHeldRight	function
+0x000B4D23	Actor_Get428	function
+0x000B4D33	Actor_SetHoldRecord	function
+0x000B4E1C	Actor_CanTakeSecond	function
+0x000B4F02	Actor_SetSecondItem	function
+0x000B4F79	Actor_ResetHoldPose	function
+0x000B500B	Actor_DropLock	function
+0x000B5049	Actor_Get42C	function
 0x000B5059	Actor_HeldLeft	function
 0x000B5077	Actor_HeldRight	function
+0x000B5095	Actor_HeldLeftGone	function
+0x000B50AF	Actor_HeldRightGone	function
+0x000B50C9	Actor_WantsItem	function
+0x000B5252	Actor_IsPlayerAnd	function

@@ -714,6 +714,15 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   the caller's next block was taken for a call (`LouieManager::ReleaseFocus`
   `0x001459D3`: Pop jumps to RemoveHead). Both frames now end at that
   address; ReleaseFocus validates.
+- **fixed** (2026-10-14) `Image.push_counts`: an argument slot reused for a
+  later call (`push ecx; movss [esp], xmm0; call 0x000E3853; fstp [esp];
+  push 1; push x; call 0x000CADE2` popping 3 words) was taken away from the
+  first call (0 words compared); a store into a word an earlier call took
+  now leaves that call's count and frees the word. Words stored at `[esp]`,
+  `[esp+4]`, ... since the previous call count as arguments even when a
+  cleanup is found (`fstp qword ptr [esp]; call sqrt; pop ecx; ...; pop ecx`).
+  61 call sites in 44 functions went up (none down); the 21 validated ones
+  re-validate.
 
 ## Coordinator open items (2026-10-13)
 
@@ -743,9 +752,7 @@ briefing gives a `perl alarm` substitute for `timeout`.
 DONE (2026-10-14): argument counts across an intervening thiscall (see the
 harness section).
 
-Harness requests, not done yet: `push ecx; movss [esp], xmm0; call
-0x000E3853` gets 0 argument words (the slot is reused by the next call;
-WeaponScript); a seed that reaches the lazy-page limit
+Harness requests, not done yet: a seed that reaches the lazy-page limit
 passes (both builds trap alike) but takes ~3 minutes; data reachable only
 through a pointer field of a stubbed callee's argument is not compared
 (`deref=` reads one level); transparent CRT functions (`fabs`) ignore

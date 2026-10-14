@@ -460,9 +460,13 @@ class Image:
                             if stack[top - 1 - words] is not None:
                                 break
                             words += 1
-                    if words == 0 and 0 in esp_slots:
-                        while words in esp_slots:
-                            words += 1
+                    # Words stored at [esp], [esp+4], ... since the previous call are
+                    # arguments too (`fstp qword ptr [esp]; call sqrt; pop ecx; ...;
+                    # pop ecx`: the first cleanup pops only one of the two words).
+                    stored = 0
+                    while stored in esp_slots:
+                        stored += 1
+                    words = max(words, stored)
                     if not imm and ops.startswith("0x") and \
                             self.signatures.get(int(ops, 16), {}).get("conv") in ("thiscall", "fastcall") and \
                             self.callee_arg_reads(int(ops, 16)) == 0:
@@ -528,7 +532,15 @@ class Image:
                 if is_store:
                     off = int(m.group(2), 0) if m.group(2) else 0
                     if off % 4 == 0:
-                        esp_slots.update(range(off // 4, off // 4 + (2 if m.group(1) == "qword" else 1)))
+                        slots = range(off // 4, off // 4 + (2 if m.group(1) == "qword" else 1))
+                        esp_slots.update(slots)
+                        # A word an earlier call already took as its argument is
+                        # reused for a later call (`push ecx; movss [esp], xmm0;
+                        # call f; fstp [esp]; push; push; call g` with g popping
+                        # 3 words): f keeps its count, the word is unowned again.
+                        for k in slots:
+                            if k < len(stack) and stack[-1 - k] is not None:
+                                stack[-1 - k] = None
         return {k: max(0, v) for k, v in out.items()}
 
     def instructions(self, addr):

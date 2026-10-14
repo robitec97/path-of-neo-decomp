@@ -451,3 +451,13 @@ def test_shallow_tail_jump_into_another_shallow_callee():
     assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + 11)], {}, []) == "returned"
     assert [c[0] for c in m.calls] == [a, b]
     assert m.uc.reg_read(UC_X86_REG_EAX) == 7
+
+
+def test_reused_argument_slot_keeps_the_earlier_calls_count():
+    """`push ecx; movss [esp], xmm0; call 0xE3853; fstp [esp]; push 1; push x;
+    call 0xCADE2 (ret 0xC)`: the slot is 0xE3853's argument, then 0xCADE2's
+    first. `fstp qword ptr [esp]; call sqrt; pop ecx; ...; pop ecx` passes 2 words."""
+    counts = IMAGE.push_counts(0x00037354)
+    assert counts[0x00037C2F] == 1          # 0x000E3853(float)
+    assert counts[0x00037C48] == 3          # 0x000CADE2
+    assert IMAGE.push_counts(0x0008309E)[0x00083147] == 2   # sqrt(double)

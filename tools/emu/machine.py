@@ -14,7 +14,8 @@ Calls
   that sets EAX/EDX (or ST0 for float returns), pops the callee's stack
   arguments (stdcall/thiscall `ret N`) and returns. Callees listed as
   transparent run for real and are not recorded; callees listed as
-  executed run for real and are recorded.
+  executed run for real and are recorded; shallow callees run their own
+  body for real while their callees are stubbed (and recorded) again.
 """
 import random
 import struct
@@ -92,6 +93,8 @@ class Machine:
         self.out_params = {}         # {callee: [(stack argument index, field offset, value fn or None)]}
         self.custom_conv = {}        # {callee: [registers carrying its leading arguments in the original]}
         self.stub_returns = {}       # {callee: f(call number) -> EAX} overriding the default stub values
+        self.stub_float_returns = {}  # {callee: f(call number) -> ST0 value} of float/double-returning stubs
+        self.shallow = set()         # callees whose own body runs; their callees are stubbed
         self.returns_this = set()    # callees whose stub returns ECX (constructors)
         self.is_original = False
         self.uc = uc = Uc(UC_ARCH_X86, UC_MODE_32)
@@ -101,8 +104,10 @@ class Machine:
         self.allowed = []            # [(start, end)] code the current run may execute
         self.trap = None             # set when a fault/interrupt stops the run
         self.noreturn = set()        # callees that never return (config/noreturn.tsv)
-        self.deref = {}              # callee -> [(argument index, bytes)]: pointees compared at the call
-        self._passthrough = []       # return addresses of running transparent/executed callees
+        self.deref = {}              # callee -> [(where, offset, bytes)]: memory compared at the call
+        # Running transparent/executed/shallow callees: (return address, body
+        # ranges of a shallow callee or None = everything until it returns).
+        self._passthrough = []
         self._rng = random.Random(seed * 7919 + 17)
 
         uc.mem_map(image.map_start, image.map_size)
@@ -193,9 +198,16 @@ class Machine:
 
     def _on_block(self, uc, address, size, user):
         if self._passthrough:
-            if address == self._passthrough[-1]:
+            ret, body = self._passthrough[-1]
+            if address == ret:
                 self._passthrough.pop()
+                if self._passthrough:
+                    return               # back inside an outer executed/shallow callee
+            elif body is None or STUB_PAGE <= address < STUB_PAGE + PAGE or \
+                    any(s <= address < e for s, e in body):
+                return
             else:
+                self._external_call(address)   # a call (or tail jump) out of a shallow callee
                 return
         if self._in_allowed(address):
             self._blocks.append((address, size))
@@ -229,10 +241,11 @@ class Machine:
         esp = uc.reg_read(UC_X86_REG_ESP)
         ret = self.read_u32(esp)
         canonical = self.alias.get(target, target)
-        if canonical in self.transparent or canonical in self.executed:
-            if canonical in self.executed:
+        if canonical in self.transparent or canonical in self.executed or canonical in self.shallow:
+            if canonical in self.executed or canonical in self.shallow:
                 self.calls.append(self._call_record(canonical, esp, self.stack_bytes(target)))
-            self._passthrough.append(ret)
+            deep = canonical in self.transparent or canonical in self.executed
+            self._passthrough.append((ret, None if deep else self.image.body(canonical)))
             return
         try:
             n = self.stack_bytes(target)
@@ -265,7 +278,9 @@ class Machine:
         if kind in ("float", "double"):
             # Per seed and call: exact small values, and values with more precision
             # than a float (a double stub exposes code that rounds an x87 result early).
-            if mode_for(self.seed) == "zero":
+            if canonical in self.stub_float_returns:
+                v = self.stub_float_returns[canonical](len(self.calls))
+            elif mode_for(self.seed) == "zero":
                 v = 0.0
             else:
                 v = self._rng.choice((0.0, 1.0, -1.0, 0.5, 100.0, self._rng.uniform(-1000, 1000),
@@ -305,16 +320,22 @@ class Machine:
             arg_bytes = 4 * self.site_args[ret]
         else:
             arg_bytes = self.image.site_cleanup(ret)
-        # deref: the bytes behind a pointer argument, as the callee would see them
-        # (objects built in the caller's frame and passed by address).
+        # deref: memory as the callee would see it: behind a pointer argument
+        # (objects built in the caller's frame and passed by address), behind
+        # ECX/EDX, or at a fixed address (a field set around the call).
         snaps = []
-        for index, size in self.deref.get(target, ()):
-            ptr = window[index] if index < len(window) else None
+        for where, offset, size in self.deref.get(target, ()):
+            if isinstance(where, int):
+                ptr = window[where] if where < len(window) else None
+            elif where in ("ecx", "edx"):
+                ptr = self.uc.reg_read(REGS[where])
+            else:                       # ("abs", address)
+                ptr = where[1]
             try:
-                data = bytes(self.uc.mem_read(ptr, size)) if ptr is not None else None
+                data = bytes(self.uc.mem_read((ptr + offset) & 0xFFFFFFFF, size)) if ptr is not None else None
             except Exception:
                 data = None
-            snaps.append((index, data))
+            snaps.append((where, offset, data))
         return (target, ecx, edx, window, arg_bytes, tuple(snaps))
 
     def _stub_value(self):

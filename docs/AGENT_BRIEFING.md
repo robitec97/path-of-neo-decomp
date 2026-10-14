@@ -101,10 +101,13 @@ examples: `src/unknown/SX3Heap.cpp` (classes, fixtures, stub/out),
 Give functions realistic inputs with fixtures and pokes (`this` =
 `0x4F000100`; pointer args `0x40000100 + i*0x100000`; `str:a|b` strings),
 poke real vftables into objects whose virtual methods are called, use
-`stub=` to reach failure paths, `out=` for out-parameters, `execute=` for
-pure callees whose effect matters, `deref=callee:index:bytes` for objects or
-buffers built in the frame and passed by address to a stubbed callee (only
-bytes the function writes). Throws and thread exits end the run at the call
+`stub=` to reach failure paths (`stub=callee:f{...}` for the ST0 value of a
+float-returning callee), `out=` for out-parameters, `execute=` for pure
+callees whose effect matters (`shallow=` to run only the callee's own body,
+its callees stubbed), `deref=callee:WHERE:bytes` for objects or buffers built
+in the frame and passed by address to a stubbed callee, for `ecx`/`edx`
+pointees and for fields set around a call (`*0xADDR`; only bytes the
+function writes). Throws and thread exits end the run at the call
 (`config/noreturn.tsv`); per-file additions in `config/noreturn.d/`. A test that passes only because memory is
 random is not enough: every branch must run with meaningful values (for
 float code: inputs whose sums round, cancellation, NaN where it branches).

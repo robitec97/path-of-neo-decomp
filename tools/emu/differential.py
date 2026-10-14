@@ -34,14 +34,14 @@ THIS_PTR = ARENA_BASE + 0x0F000000 + 0x100
 ARG_MASKS = {"bool": 0xFF, "u8": 0xFF, "s8": 0xFF, "char": 0xFF, "u16": 0xFFFF, "s16": 0xFFFF}
 
 DEFAULT_SPEC = dict(conv="cdecl", this="ptr", args=[], ret="int", seeds=64, execute=[], poke=[], out=[], stub=[],
-                    argmask=[], dead=[])
+                    argmask=[], dead=[], shallow=[])
 
 
 def parse_spec(text):
     """'conv=thiscall args=ptr,int ret=bool seeds=32' -> dict."""
-    spec = dict(DEFAULT_SPEC, execute=[], poke=[], out=[], stub=[], argmask=[], dead=[], deref=[])
+    spec = dict(DEFAULT_SPEC, execute=[], poke=[], out=[], stub=[], argmask=[], dead=[], deref=[], shallow=[])
     for key, val in re.findall(r"(\w+)=(\S+)", text):
-        if key in ("execute", "poke", "out", "stub", "argmask", "dead", "deref"):   # may repeat: poke=A:x poke=B:y
+        if key in ("execute", "poke", "out", "stub", "argmask", "dead", "deref", "shallow"):   # may repeat
             spec[key] = spec[key] + [v for v in val.split(",") if v]
         elif key == "args":
             spec[key] = [v for v in val.split(",") if v]
@@ -50,6 +50,31 @@ def parse_spec(text):
         else:
             spec[key] = val
     return spec
+
+
+def parse_deref(item):
+    """deref=callee:WHERE:bytes -> (callee, (where, offset, bytes)).
+
+    WHERE is a stack argument index (the pointer it holds), `ecx` or `edx`
+    (the register at the call), each optionally `@offset` into the pointee,
+    or `*0xADDR`, a fixed address (e.g. a field of `this` = 0x4F000100 set
+    around the call)."""
+    callee, where, size = item.split(":")
+    offset = 0
+    if where.startswith("*"):
+        where = ("abs", int(where[1:], 16))
+    else:
+        where, _, off = where.partition("@")
+        offset = int(off or "0", 0)
+        where = where.lower() if where.lower() in ("ecx", "edx") else int(where)
+    return int(callee, 16), (where, offset, int(size, 0))
+
+
+def deref_label(where, offset):
+    if isinstance(where, tuple):
+        return f"*0x{where[1]:08X}"
+    base = f"*arg{where}" if isinstance(where, int) else f"*{where}"
+    return f"{base}+0x{offset:X}" if offset else base
 
 
 def make_value(kind, seed, index, writes=None):
@@ -111,7 +136,7 @@ class Differential:
         self.noreturn = set(noreturn)
         # {callee: [(argument index, bytes)]}: compare what a pointer argument points
         # to when the call is made (config/deref.tsv for every test; spec deref= adds).
-        self.deref = {a: list(v) for a, v in (deref or {}).items()}
+        self.deref = {a: [e if len(e) == 3 else (e[0], 0, e[1]) for e in v] for a, v in (deref or {}).items()}
         self.custom_conv = custom_conv or {}
         # {callee: [mask per stack argument]}: a bool/u8/u16 argument is passed in a
         # full stack word whose upper bits are whatever the register held (MSVC
@@ -161,12 +186,14 @@ class Differential:
         recon_entry = syms[symbol]
         alias = {recon_entry: address}
         executed = {int(x, 16) for x in spec["execute"]}
+        # shallow=callee: its own body runs for real, its callees are stubs again.
+        shallow = {int(x, 16) for x in spec["shallow"]}
         site_args = self.image.push_counts(address)
         deref = {a: list(v) for a, v in self.deref.items()}
         for item in spec["deref"]:
-            # deref=callee:index:bytes -> compare that many bytes behind pointer argument #index
-            callee, index, size = item.split(":")
-            deref.setdefault(int(callee, 16), []).append((int(index), int(size, 0)))
+            # deref=callee:WHERE:bytes -> compare that many bytes at WHERE when the call is made
+            callee, entry = parse_deref(item)
+            deref.setdefault(callee, []).append(entry)
         for seed in range(spec["seeds"]):
             res.seeds += 1
             regs, stack = self._inputs(spec, seed)
@@ -184,6 +211,7 @@ class Differential:
                 m.returns_this = set(self.returns_this)
                 m.noreturn = self.noreturn
                 m.deref = deref
+                m.shallow = shallow
                 if entry == address:
                     m.site_args = site_args
                     m.is_original = True
@@ -208,18 +236,19 @@ class Differential:
     @staticmethod
     def _deref_diff(s1, s2, same):
         """Compare deref snapshots word by word (pointers relaxed like arguments)."""
-        for (index, d1), (_i, d2) in zip(s1, s2):
+        for (where, offset, d1), (_w, _o, d2) in zip(s1, s2):
+            label = deref_label(where, offset)
             if d1 is None or d2 is None:
                 if d1 != d2:
-                    return f"*arg{index}: unreadable in one build"
+                    return f"{label}: unreadable in one build"
                 continue
             for off in range(0, len(d1) - len(d1) % 4, 4):
                 v1 = struct.unpack_from("<I", d1, off)[0]
                 v2 = struct.unpack_from("<I", d2, off)[0]
                 if not same(v1, v2):
-                    return f"*arg{index}+0x{off:X}: 0x{v1:08X} / 0x{v2:08X}"
+                    return f"{label} [+0x{off:X}]: 0x{v1:08X} / 0x{v2:08X}"
             if len(d1) % 4 and d1[-(len(d1) % 4):] != d2[-(len(d2) % 4):]:
-                return f"*arg{index} tail bytes differ"
+                return f"{label} tail bytes differ"
         return None
 
     def _after_noreturn(self, address):
@@ -277,6 +306,15 @@ class Differential:
             callee, kind = item.split(":", 1)
             if kind == "this":      # a constructor not declared in C++ yet: returns ECX
                 m.returns_this.add(int(callee, 16))
+            elif kind.startswith("f{") and kind.endswith("}"):
+                # stub=callee:f{0|0.5|-1|nan} -> ST0 a float/double-returning stub returns
+                addr = int(callee, 16)
+                if m.signatures.get(addr, {}).get("ret") not in ("float", "double"):
+                    raise ValueError(f"stub={item}: the callee is not known to return float/double "
+                                     f"(add a config/callee_types.d row with ret=float or ret=double)")
+                choices = [float(x) for x in kind[2:-1].split("|")]
+                m.stub_float_returns[addr] = lambda n, choices=choices: \
+                    random.Random(seed * 1000003 + (300 + n) * 7907).choice(choices)
             else:
                 m.stub_returns[int(callee, 16)] = lambda n, kind=kind: make_value(kind, seed, 300 + n)
         for i, item in enumerate(spec["poke"]):

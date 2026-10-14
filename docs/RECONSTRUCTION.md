@@ -56,7 +56,15 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
 - `stub=callee:kind`: that callee's stub returns values of `kind` (e.g.
   `{0|1|1|1}`) to reach failure paths on purpose; `stub=callee:this` returns
   ECX. Stubs of constructors declared in C++ (`??0` symbols) return ECX
-  automatically, as MSVC constructors return `this`.
+  automatically, as MSVC constructors return `this`. For a callee returning
+  float/double (Ghidra's signature or a `config/callee_types.d` row),
+  `stub=callee:f{0|0.5|-1|nan}` chooses the ST0 value per call instead of
+  the harness's own choice (a callee not known to return float is an error).
+- `shallow=callee`: the callee's own body runs for real (like `execute=`) but
+  every call it makes is stubbed and recorded again, so a callee whose effect
+  matters can run without its whole call tree (`execute=` runs everything
+  below it unrecorded). Its body comes from the inventory
+  (`function_overrides` win); a jump out of that body counts as a call.
 - `dead=A-B`: instructions of the original that provably cannot run (e.g. an
   unsigned-to-float fix-up after a mask to 0..255); excluded from coverage.
   The comment above the test must give the proof.
@@ -68,14 +76,18 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
   original assigns and must not imitate stale stack contents.
 - `out=callee:index[@offset][:kind]`: the stub writes a value (of `kind`, else a
   stub value) through the callee's stack argument `index`, at a field offset.
-- `deref=callee:index:bytes`: compare `bytes` behind pointer argument `index`
-  of calls to that callee, as they are when the call is made. Use it for
-  objects and buffers built in the function's own frame and passed by address
-  to a stubbed callee (otherwise only the pointer is compared, and pointers into
-  the frame are relaxed). Only cover bytes the function itself writes: other
-  bytes are stale stack and differ between the builds. `config/deref.tsv`
-  applies entries to every test (e.g. the thrown object's vftable of
-  `_CxxThrowException`).
+- `deref=callee:WHERE:bytes`: compare `bytes` of memory at WHERE as they are
+  when a call to that callee is made. WHERE is a stack argument index (the
+  pointer it holds), `ecx` or `edx` (the register at the call), each with an
+  optional `@offset` into the pointee (`2@0x10`, `ecx@8`), or `*0xADDR`, a
+  fixed address. Use it for objects and buffers built in the function's own
+  frame and passed by address to a stubbed callee (otherwise only the pointer
+  is compared, and pointers into the frame are relaxed), and for fields that
+  are set around a call and restored after it (final memory does not show
+  them; e.g. `deref=0x...:*0x4F000140:4` for `this->m_40`). Only cover bytes
+  the function itself writes: other bytes are stale stack and differ between
+  the builds. `config/deref.tsv` applies entries to every test (e.g. the
+  thrown object's vftable of `_CxxThrowException`).
 - A spec may continue over several `// PON_TEST:` lines. Reusable spec text is
   defined once per file with `// PON_FIXTURE name: ...` (repeated lines
   append) and included with `use=name`.

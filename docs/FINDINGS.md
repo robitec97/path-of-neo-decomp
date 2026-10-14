@@ -580,6 +580,11 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
 - **fixed** Float-returning stubs could not run (their code page overlapped
   the sentinel mapping), and returned a value chosen by call position only;
   they now return per-seed values, including non-float doubles.
+- **added** (2026-10-14) `stub=callee:f{...}` (ST0 of float-returning stubs),
+  `deref=` targets `index@offset`, `ecx`/`edx[@offset]` and `*0xADDR` (memory
+  at call time), and `shallow=callee` (the callee's own body runs, its
+  callees are stubbed and recorded). Existing specs are unaffected: all
+  validated functions re-validate identically.
 
 ## Coordinator open items (2026-10-13)
 
@@ -603,11 +608,28 @@ Unassigned leftovers next to finished files (claim them with `tools/workqueue.py
   parent and evidence); `tools/build_function_db.py` gives them region
   `excluded`, so the scope is 8,427 game functions.
 
-Harness requests from agents, not done yet: setting the ST0 value a
-float-returning stub returns (`stub=` sets EAX only); comparing memory at
-call time (a field cleared around a call and restored is not seen);
-`deref=` at an offset inside the pointed-to object; an option to compare
-`execute=` callees without running their whole call tree.
+DONE (2026-10-14), harness requests from agents: `stub=callee:f{...}` sets
+the ST0 value of a float-returning stub; `deref=callee:WHERE:bytes` now takes
+`index@offset`, `ecx[@offset]`, `edx[@offset]` and `*0xADDR` (memory at call
+time, e.g. a field cleared around a call and restored); `shallow=callee` runs
+a callee's own body with its callees stubbed and recorded. Self-tests in
+`tests/harness/test_harness.py`.
+
+Next ranges after the 2026-10-14 batch (approximate splits at file anchors;
+launch one agent each as slots free up):
+
+- `0x00089B8B`–`0x0009CB8C` `Matrix\Shared\AI\SX2AI.cpp` ...
+- `0x0009CB8C`–`0x000A8B1F` SX3AIOverlord, SX3NavLoad, SX3NavMesh, SX3Scheduler
+- `0x000A8B1F`–`0x000B1F00` SX3Material(Library), SX3PostFX, SX3Prim,
+  SX3WeatherSystem, SX2Actor.cpp
+- `0x000B1F00`–`0x000BBC00` actor system after SX2Actor.cpp
+- `0x000BBC00`–`0x000C9C00` SX3Critters, SX3HeightMap, ...
+- `0x000C9C00`–`0x000DC000` NoisePilot3 audio (CNP3*, CChain/CTrain instances)
+- `0x000DC000`–`0x000EE28E` NoisePilot3 audio manager back/front ends
+- `0x00154D00`–`0x00162000` SF_File_SXSystem, SF_MemoryCard_Xbox, XBResource,
+  MG_Display, MG_DripText, SG_Display, SG_FastInstanceDraw, SG_GraphicsDevice(_Xbox)
+- `0x00162000`–`0x00171943` SG mesh database, movie player, render lists and
+  surfaces, SG_SX3ResourceManager, SXBackground, textures, vertex buffers
 
 ## Open questions
 

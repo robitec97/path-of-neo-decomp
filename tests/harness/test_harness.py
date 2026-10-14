@@ -319,3 +319,78 @@ def test_use_lists_expand_every_fixture():
     text = validate.expand_fixtures("use=a,b ret=int", {"a": "poke=0x1:1", "b": "poke=0x2:2"}, "t")
     spec = parse_spec(text)
     assert spec["poke"] == ["0x1:1", "0x2:2"]
+
+
+def _x87_value(reg):
+    """Unicorn's 80-bit register (mantissa, sign|exponent) -> float."""
+    mantissa, se = reg
+    if not mantissa:
+        return 0.0
+    v = mantissa * 2.0 ** ((se & 0x7FFF) - 16383 - 63)
+    return -v if se & 0x8000 else v
+
+
+def test_float_stub_returns_spec_values_in_st0():
+    """stub=callee:f{...} sets the ST0 value of a float/double-returning stub."""
+    from emu.machine import RECON_BASE, Machine
+    callee = 0x00113E41                              # returns double (config/callee_types.tsv)
+    rel = callee - (RECON_BASE + 5)
+    blob = b"\xE8" + (rel & 0xFFFFFFFF).to_bytes(4, "little") + b"\xC3"   # call callee; ret
+    for want in (2.5, -0.75):
+        m = Machine(IMAGE, 3, extra=((RECON_BASE, blob),),
+                    signatures={callee: dict(conv="cdecl", stack_args=3, ret="double")})
+        m.stub_float_returns[callee] = lambda n, want=want: want
+        assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, []) == "returned"
+        assert _x87_value(m.fp_top()[0]) == want
+    spec = parse_spec("args=ptr,ptr ret=float seeds=2 stub=0x00011000:f{1.5}")   # Vec3 Assign: not float
+    obj = compile_snippet(VEC3.replace("BODY", "v[0]=o.v[0]; v[1]=o.v[1]; v[2]=o.v[2]; return *this;"))
+    symmap = SymbolMap([obj], ROOT)
+    (addr, (path, _sec, symbol)), = symmap.functions().items()
+    with pytest.raises(ValueError, match="float/double"):
+        Differential(IMAGE, symmap).run(addr, symmap.objects[path], symbol, spec)
+
+
+def test_shallow_callee_runs_its_body_and_stubs_its_callees():
+    """shallow=G: G's own body runs, G's callees are stubbed and recorded; execute=G
+    runs everything below G without recording it."""
+    from emu.machine import Machine
+    new, alloc = 0x00046D5B, 0x00046AC8            # tracked operator new -> SXAlloc_Alloc
+    def calls(**sets):
+        m = Machine(IMAGE, 1, signatures=IMAGE.signatures, executed=sets.get("executed", ()))
+        m.shallow = set(sets.get("shallow", ()))
+        from unicorn.x86_const import UC_X86_REG_ECX
+        regs = {UC_X86_REG_ECX: 0x4F000100}
+        m.run(0x0003DE95, IMAGE.body(0x0003DE95), regs, [1, 2, 3])
+        return [c[0] for c in m.calls], m.calls
+    assert calls()[0] == [new]
+    targets, recs = calls(shallow=[new])
+    assert targets == [new, alloc]
+    assert recs[1][3][0] == 0x10                   # SXAlloc_Alloc(size = 0x10, ...)
+    assert calls(executed=[new])[0][0] == new
+
+
+def test_deref_targets():
+    from emu.differential import deref_label, parse_deref
+    assert parse_deref("0x00046D5B:1:8") == (0x00046D5B, (1, 0, 8))
+    assert parse_deref("0x00046D5B:2@0x10:4") == (0x00046D5B, (2, 0x10, 4))
+    assert parse_deref("0x00046D5B:ecx@8:4") == (0x00046D5B, ("ecx", 8, 4))
+    assert parse_deref("0x00046D5B:*0x4F000140:4") == (0x00046D5B, (("abs", 0x4F000140), 0, 4))
+    assert deref_label(("abs", 0x4F000140), 0) == "*0x4F000140"
+    assert deref_label("ecx", 8) == "*ecx+0x8"
+
+
+def test_deref_at_a_fixed_address_sees_memory_at_call_time():
+    """A field cleared before a call and restored after it is only visible at the call."""
+    hidden = LIST_OK.replace("Node* n =", "s32 saved = count; count = 0; Node* n =").replace(
+        "count++;", "count = saved + 1;")      # same final memory, but count is 0 during the call
+    spec = "conv=thiscall args=int,int,int ret=ptr deref=0x00046D5B:*0x4F000108:4"
+    for body, ok in ((hidden, False), (LIST_OK, True)):
+        obj = compile_snippet(LIST.replace("BODY", body))
+        symmap = SymbolMap([obj], ROOT)
+        (addr, (path, _sec, symbol)), = symmap.functions().items()
+        s = parse_spec(spec)
+        s["seeds"] = 16
+        res = Differential(IMAGE, symmap).run(addr, symmap.objects[path], symbol, s)
+        assert res.passed == ok, res.summary()
+        if not ok:
+            assert any("*0x4F000108" in d for f in res.failures for d in f["diffs"])

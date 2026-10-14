@@ -216,7 +216,10 @@ PON_FUNC(0x001486A6) BOOL CDialogMan::registerCallback(DialogCallback callback) 
     return ok;
 }
 
-// -1 resets every dialog id (recursively).
+// -1 resets every dialog id (recursively). The loop's failure message cannot
+// run: the recursive call (ids 0..0x88) only fails when not set up, which this
+// call checked first.
+// PON_TEST: dead=0x001486F6-0x001486FC
 // PON_TEST: conv=thiscall args={-1|0|5|0x88|0x89|-2} ret=int poke=0x4F000104:{0|1|1} poke=0x4F000138:0x40500000
 PON_FUNC(0x001486CB) BOOL CDialogMan::resetDefaultRepeatTimeoutGlobal(s32 dialogId) {
     if (!m_isSetup)
@@ -248,10 +251,11 @@ template <> PON_FUNC(0x0014872C) SUList<DialogLine>::~SUList() {
     DestroyBody();
 }
 
-// Grows by 10 nodes; the block chain as in LouieTextSource.cpp's tests (the
-// stubbed AddBlock's argument cannot write, so blocks that may grow have nodes).
-// PON_TEST: conv=thiscall ret=ptr poke=0x4F000114:{0|0x4E000000} poke=0x4F000118:{0|0x4E100000} poke=0x4F00011C:0
-// PON_TEST: poke=0x4E100014:{0|0x4E000040} poke=0x4E100018:0 poke=0x4E10001C:0
+// Grows by 10 nodes: AddBlock and AllocNodes run shallow with new returning
+// fresh memory, so a grown block has free nodes.
+// PON_TEST: conv=thiscall ret=ptr poke=0x4F000114:{0|0x4E000000} poke=0x4F000118:{0|0x4E100000} poke=0x4F00011C:{0|1}
+// PON_TEST: poke=0x4E100014:{0|0x4E000040} poke=0x4E100018:0 poke=0x4E10001C:{0|1} poke=0x4F000100:{0|0x4E500000}
+// PON_TEST: poke=0x4E100000:{0|0x4E600000} shallow=0x00149270,0x00148A70 stub=0x00046D5B:{0x4E800000}
 template <> PON_FUNC(0x0014875A) SUList<CDialogTracker>::Node* SUList<CDialogTracker>::GetFreeNode() {
     return GetFreeNodeBody();
 }
@@ -287,9 +291,12 @@ template <> PON_FUNC(0x0014884B) void SUList<DialogLine>::AllocNodes(Node** out,
 
 // Resets the timers of a voice's lines for a dialog id (-1: all voices; dialog
 // -1: every line). A timer is set to its own sign (0 or -1).
-// PON_TEST: conv=thiscall args={-1|3|0x10},{-1|0|5} ret=int poke=0x4F000104:{0|1|1} poke=0x4F000128:0x40300000
-// PON_TEST: poke=0x40300008:{0|0x4E000000} poke=0x40300028:0x4E000000 poke=0x40300068:0x4E000000 poke=0x403000A8:0
-// PON_TEST: poke=0x40300208:0 poke=0x4E000000:{0x00000300|0x00000003|0x00001003} poke=0x4E000004:{0x8005|0x0004}
+// The voice lists are put in zero BSS (0x00490000) with voice 3 holding nodes.
+// The failure message of the -1 loop cannot run: the recursive call (voices
+// 0..0x42) only fails when not set up, which this call checked first.
+// PON_TEST: dead=0x001488F3-0x00148901
+// PON_TEST: conv=thiscall args={-1|0|5},{-1|3|0x10} ret=int poke=0x4F000104:{0|1|1} poke=0x4F000128:0x00490000
+// PON_TEST: poke=0x00490068:{0|0x4E000000|0x4E000000} poke=0x4E000000:{0x00000300|0x00000003|0x00001003} poke=0x4E000004:{0x8005|0x0004}
 // PON_TEST: poke=0x4E000018:{0|0x4E100000} poke=0x4E100000:0x00000500 poke=0x4E100004:0x8000 poke=0x4E100018:0
 PON_FUNC(0x001488C6) BOOL CDialogMan::resetDefaultRepeatTimeout(s32 dialogId, s32 voice) {
     if (!m_isSetup)
@@ -360,7 +367,7 @@ PON_FUNC(0x00148B52) SUList<DialogLine>* __thiscall DialogLineList_Construct(SUL
 }
 
 // PON_TEST: conv=thiscall args={0|4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
-// PON_TEST: stub=0x00046D5B:{0x4E200000|0} poke=0x4F00011C:{0|1}
+// PON_TEST: stub=0x00046D5B:{0x4E200000|0} poke=0x4F00011C:{0|1} poke=0x4E100000:{0|0x4E300000} poke=0x4E100018:0
 template <> PON_FUNC(0x00148B65) void SUList<DialogLine>::AddBlock(s32 count) {
     AddBlockBody(count);
 }
@@ -375,7 +382,10 @@ template <> PON_FUNC(0x00148B65) void SUList<DialogLine>::AddBlock(s32 count) {
 // PON_TEST: poke=0x4E00002C:{0|0x4E100000} poke=0x4E10002C:0 poke=0x4E00001C:{-1|5} poke=0x4E000020:{-1|3}
 // PON_TEST: poke=0x4E000014:{0|0x40400000} poke=0x4F000134:{1|2} poke=0x4E00000C:{0|0x40500000}
 // PON_TEST: poke=0x4E10001C:{-1|7} poke=0x4E100020:{-1|0} poke=0x4E10000C:{0|0x40500000} poke=0x4E100014:0
-// PON_TEST: poke=0x4F000128:0x40300000 poke=0x40300008:{0|0x4E200000} poke=0x4E200004:{0x8005|0x0004|0xFFFF}
+// The timer increment cannot run: its limit is 0 or 0xFFFF (the timer's sign),
+// and 0xFFFF is excluded.
+// PON_TEST: dead=0x00148D12-0x00148D13
+// PON_TEST: poke=0x4F000128:0x00490000 poke=0x00490008:{0|0x4E200000} poke=0x4E200004:{0x8005|0x0004|0xFFFF}
 // PON_TEST: poke=0x4E200018:0 poke=0x4F000138:0x40600000 poke=0x40600000:{0|5|-1} poke=0x4F00013C:{0|2|7}
 PON_FUNC(0x00148C1F) BOOL CDialogMan::Update() {
     NP3_Create_00022E10();
@@ -501,8 +511,9 @@ template <> PON_FUNC(0x00148F14) BOOL SUList<CDialogTracker>::RemoveAt(u32 index
     return RemoveAtBody(index);
 }
 
-// PON_TEST: conv=thiscall ret=ptr poke=0x4F000114:{0|0x4E000000} poke=0x4F000118:{0|0x4E100000} poke=0x4F00011C:0
-// PON_TEST: poke=0x4E100014:{0|0x4E000040} poke=0x4E100018:0 poke=0x4E10001C:0
+// PON_TEST: conv=thiscall ret=ptr poke=0x4F000114:{0|0x4E000000} poke=0x4F000118:{0|0x4E100000} poke=0x4F00011C:{0|1}
+// PON_TEST: poke=0x4E100014:{0|0x4E000040} poke=0x4E100018:0 poke=0x4E10001C:{0|1} poke=0x4F000100:{0|0x4E500000}
+// PON_TEST: poke=0x4E100000:{0|0x4E600000} shallow=0x00148B65,0x0014884B stub=0x00046D5B:{0x4E800000}
 template <> PON_FUNC(0x00148F35) SUList<DialogLine>::Node* SUList<DialogLine>::GetFreeNode() {
     return GetFreeNodeBody();
 }
@@ -581,7 +592,7 @@ PON_FUNC(0x00149062) BOOL CDialogMan::stifleCustomActorless(s32 dialogId) {
 }
 
 // Shouting = playing or finished for fewer than 300 frames.
-// PON_TEST: conv=thiscall args={0|0x40500000|0x40600000},{-1|1|2|9},ptr ret=int use=trk stub=0x00148E7E:{1}
+// PON_TEST: conv=thiscall args={0|0x40500000|0x40600000},{-1|1|2|9},ptr ret=int use=trk stub=0x00148E7E:{1} seeds=192
 PON_FUNC(0x001490D8) BOOL CDialogMan::getIsShoutingCustom(void* actor, s32 dialogId, BOOL* shouting) {
     BOOL match = FALSE;
     if (!m_isSetup)
@@ -611,7 +622,7 @@ PON_FUNC(0x001490D8) BOOL CDialogMan::getIsShoutingCustom(void* actor, s32 dialo
     return TRUE;
 }
 
-// PON_TEST: conv=thiscall args={-1|1|2|9},ptr ret=int use=trk stub=0x00148E7E:{1}
+// PON_TEST: conv=thiscall args={-1|1|2|9},ptr ret=int use=trk stub=0x00148E7E:{1} seeds=192
 PON_FUNC(0x00149182) BOOL CDialogMan::getIsShoutingCustomActorless(s32 dialogId, BOOL* shouting) {
     BOOL match = FALSE;
     if (!m_isSetup)
@@ -644,7 +655,7 @@ template <> PON_FUNC(0x00149200) SUList<DialogLine>::Node* SUList<DialogLine>::I
 }
 
 // PON_TEST: conv=thiscall args={0|4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
-// PON_TEST: stub=0x00046D5B:{0x4E200000|0} poke=0x4F00011C:{0|1}
+// PON_TEST: stub=0x00046D5B:{0x4E200000|0} poke=0x4F00011C:{0|1} poke=0x4E100000:{0|0x4E300000} poke=0x4E100018:0
 template <> PON_FUNC(0x00149270) void SUList<CDialogTracker>::AddBlock(s32 count) {
     AddBlockBody(count);
 }
@@ -671,7 +682,7 @@ PON_FUNC(0x0014932A) BOOL CDialogMan::loadLines(s32 voice, u8* buffer, u32 size)
         DialogLine* line = (DialogLine*)(buffer + offset);
         if (line->m_weight1 == 0 && line->m_weight2 == 0 && line->m_weight3 == 0) {
             RimTrace("CDialogMan::loadLines():  Line for voiceID %i, dialogID %i, has weights of all zero!  "
-                     "Correcting...\n",
+                     "Correcting...",
                      (s32)line->m_voice, (s32)line->m_dialogId);
             line->m_weight1 = 0x22;
             line->m_weight2 = 0x21;
@@ -837,7 +848,7 @@ PON_FUNC(0x00149747) CDialogMan* CDialogMan::GetInstance() {
 // trackers, optionally every voice's default lines, and resets the timers.
 // PON_TEST: conv=thiscall args={0|1} ret=int poke=0x4F000104:{0|0|1} stub=0x00157291:{1|1|0|1}
 // PON_TEST: stub=0x001572E0:{0x224|0x40|0x224} stub=0x001576CD:{0x40600000|0x40700000|0} stub=0x00149622:{1|0}
-// PON_TEST: stub=0x001486CB:{1|1|1|0}
+// PON_TEST: seeds=192 stub=0x001486CB:{1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|0}
 PON_FUNC(0x00149752) BOOL CDialogMan::setup(BOOL loadDefaultLines) {
     if (m_isSetup == TRUE)
         return TRUE;
@@ -903,7 +914,7 @@ fail:
 // an actor's shout only starts when the listener is within 10 units (squared
 // distance in hundredths <= 100), unless the game flag 0x10 is set. Events 2,
 // 7, 9: the game callback hears states 1, 2, 3; 2 and 9 show / hide the subtitle.
-// PON_TEST: args={0|2|7|9|1},int,int,ptr,int ret=void seeds=128 stub=0x00149747:{0x4F000100}
+// PON_TEST: args={0|0|2|7|9|1},int,int,ptr,int ret=void seeds=512 stub=0x00149747:{0x4F000100}
 // PON_TEST: poke=0x4F000360:{0|0x7C100000|0x7C100000} poke=0x40300104:{0|1|0x101} poke=0x40300114:{0|0x40400000}
 // PON_TEST: stub=0x0003B68E:{0|1} stub=0x0014491C:{-1|8} poke=0x40300118:{-1|6} poke=0x4030010C:{0|0x40500000}
 // PON_TEST: poke=0x002EEC54:0x4D100000 poke=0x4D100000:{0|0x10} poke=0x40300110:{0|0x40400010}
@@ -1040,17 +1051,19 @@ static inline s16 DialogAbs(s16 w) {
 // timeouts, its distance and chance), stifles a lower-priority shout of the
 // actor, then picks one of the line's three presets by weight (a preset whose
 // sound is not loaded, or the one used last time, is retried up to 8 times).
-// PON_TEST: conv=thiscall args={0|0x40500000},{3|4},{-1|5|0x89},{-200|0|40},{0|0x44FA0000|0x7FC00000} ret=int seeds=256
-// PON_TEST: poke=0x4F000104:{0|1|1|1} poke=0x002EEC95:{0|0|0|1} poke=0x002EB708:0x4D000000 poke=0x4D000134:{0|0|1}
-// PON_TEST: poke=0x4F000138:0x40600000 poke=0x40600014:{0|5} poke=0x4F000150:{0|9}
-// PON_TEST: poke=0x4F000128:0x40300000 poke=0x40300068:{0x4E000000|0x4E000000|0}
-// PON_TEST: poke=0x4E000000:{0x40050503|0x40050603|0x00050503} poke=0x4E000004:{0x01F40000|0x00008000|0x01F48001}
+// PON_TEST: conv=thiscall args={0x40500000|0x40500000|0x40500000|0},{3|3|3|4},{5|5|5|-1|0x89},{-200|0|40|0}
+// PON_TEST: args={0|0|0x44FA0000|0x7FC00000}
+// PON_TEST: ret=int seeds=1024 poke=0x4F000104:{1|1|1|0} poke=0x002EEC95:{0|0|0|1} poke=0x002EB708:0x4D000000
+// PON_TEST: poke=0x4D000134:{0|0|0|1} poke=0x4F000138:0x40600000 poke=0x40600014:{0|0|5} poke=0x4F000150:{0|9}
+// PON_TEST: poke=0x4F000128:0x40300000 poke=0x40300068:{0x4E000000|0x4E000000|0x4E000000|0}
+// PON_TEST: poke=0x4E000000:{0x40050503|0x40050603|0x00050503|0x9C050503}
+// PON_TEST: poke=0x4E000004:{0x01F40000|0x01F40000|0x00008000|0x01F48001}
 // PON_TEST: poke=0x4E000008:{0x0021000C|0xFFDF000C} poke=0x4E00000C:{0x0021000D|0xFFDF000D}
 // PON_TEST: poke=0x4E000010:{0x0022000E|0xFFDE000E} poke=0x4E000018:0 stub=0x000F07DB:{1|20|40|90|100}
-// PON_TEST: poke=0x4F000110:{0|0x4E100000} poke=0x4E10000C:{0x40500000|0} poke=0x4E10001C:{-1|3}
-// PON_TEST: poke=0x4E100014:{0|0x40700000} poke=0x40700004:{2|0x50} poke=0x4E100010:{0|0x40800000}
+// PON_TEST: poke=0x4F000110:{0x4E100000|0x4E100000|0} poke=0x4E10000C:0x40500000 poke=0x4E10001C:{3|3|-1}
+// PON_TEST: poke=0x4E100014:{0|0x40700000} poke=0x40700004:{2|0x50} poke=0x4E100010:{0x40800000|0x40800000|0}
 // PON_TEST: poke=0x40800000:{0x00010307|0x00507703} poke=0x4E10002C:0 out=0x000C9D01:1:{0|1|1}
-// PON_TEST: stub=0x000C9D01:{1|1|1|0} stub=0x00149B5A:{1|0}
+// PON_TEST: stub=0x000C9D01:{1|1|1|1|1|0} stub=0x00149B5A:{1|0}
 PON_FUNC(0x00149CD3) BOOL CDialogMan::shoutDefault(void* actor, s32 voice, s32 dialogId, s32 chance, f32 distance) {
     SUList<DialogLine>* list = &m_lines[voice];
     u32 attempts = 0;
@@ -1155,9 +1168,10 @@ failed:
     return FALSE;
 }
 
-// PON_TEST: conv=thiscall args={0|0x40500000},{-1|1|2|9} ret=bool poke=0x4F000104:{0|1|1} poke=0x002EEC95:{0|0|1}
-// PON_TEST: poke=0x4F00012C:0x40300000 poke=0x4F000130:{3|8} poke=0x40300008:0x0002000C poke=0x4030000C:{2|7}
-// PON_TEST: poke=0x40300010:0x0003000D poke=0x40300014:{1|9} poke=0x4F000110:{0|0x4E100000} poke=0x4E10000C:{0x40500000|0}
+// PON_TEST: conv=thiscall args={0|0x40500000|0x40500000},{-1|1|2|9} ret=bool poke=0x4F000104:{0|1|1|1} seeds=512
+// PON_TEST: poke=0x002EEC95:{0|0|0|1} poke=0x4F00012C:0x40300000 poke=0x4F000130:{3|8} poke=0x40300008:0x0002000C
+// PON_TEST: poke=0x4030000C:{2|7} poke=0x40300010:0x0003000D poke=0x40300014:{1|9} poke=0x4F000110:{0|0x4E100000|0x4E100000}
+// PON_TEST: poke=0x4E10000C:{0x40500000|0x40500000|0}
 // PON_TEST: poke=0x4E10001C:{-1|3} poke=0x4E100014:{0|0x40700000} poke=0x40700004:{2|0x50} poke=0x4E100010:{0|0x40800000}
 // PON_TEST: poke=0x40800000:{0x00010307|0x00507703} poke=0x4E10002C:0 stub=0x00149B5A:{1|0}
 PON_FUNC(0x00149FF9) bool CDialogMan::shoutCustom(void* actor, s32 dialogId) {

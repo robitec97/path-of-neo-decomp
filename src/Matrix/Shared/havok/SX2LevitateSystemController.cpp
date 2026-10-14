@@ -477,7 +477,7 @@ PON_FUNC(0x00101FBE) SX2LevitateContinuousAddRegion::SX2LevitateContinuousAddReg
 // A new body action (strength 30, mode 0, target = the body's position),
 // kept in the list.
 // PON_TEST: conv=thiscall args=ptr ret=ptr use=actions poke=0x4000013C:0x40500100
-// PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182C40:0x40600100
+// PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x40600100
 // PON_TEST: stub=0x00101467:this
 PON_FUNC(0x0010212A) SX2LevitateLaunchAction* SX2LevitateSystemController::AddBody(hkRigidBody* body) {
     SX2LevitateLaunchAction* action = new SX2LevitateLaunchAction(
@@ -752,7 +752,7 @@ PON_FUNC(0x0010267E) void SX2LevitateSystemController::AddBodiesInSphere(const V
 // PON_TEST: conv=thiscall args=ptr,float,{0|1},{0|1},ptr,float ret=void use=world
 // PON_TEST: poke=0x4F00018C:{0|0|0x40500100} execute=0x000FCABB
 // PON_TEST: poke=0x40000100:{0x3F800000|0} poke=0x40000104:{0|0x42C80000} poke=0x40000108:0x40000000
-// PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182C40:0x40600100
+// PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x40600100
 // PON_TEST: stub=0x00101FBE:this deref=0x00101FBE:0@0x20:32 deref=0x00101FBE:0:4 deref=0x001ABD20:0:32
 PON_FUNC(0x001029EC) void SX2LevitateLaunchController::CreateRegion(const Vec3* center, f32 radius, u8 includeHeld,
                                                                   u8 useCone, const Vec3* direction, f32 angle) {
@@ -785,7 +785,7 @@ PON_FUNC(0x001029EC) void SX2LevitateLaunchController::CreateRegion(const Vec3* 
 // PON_TEST: conv=thiscall ret=void use=world poke=0x4F000190:{0|0|0x40500100}
 // PON_TEST: poke=0x4F000104:0x40900100 poke=0x409001AC:{0x42C80000|0x3F800000} poke=0x409001D8:{0x3F800000|0}
 // PON_TEST: poke=0x409001DC:0x40000000 poke=0x409001E0:{0|0xC0400000} execute=0x000FCABB stub=0x000AF083:{0|1}
-// PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182C40:{0x40600100|0x40700100}
+// PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:{0x40600100|0x40700100}
 // PON_TEST: stub=0x001861E0:this stub=0x00101812:this poke=0x40600106:{1|2} poke=0x40600100:0x4E600000
 // PON_TEST: poke=0x40700106:{1|2} poke=0x40700100:0x4E600000
 // PON_TEST: poke=0x4E600000:0x0016F10B deref=0x001861E0:0@4:4 deref=0x001861E0:0@0x10:32

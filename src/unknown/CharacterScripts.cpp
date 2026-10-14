@@ -872,7 +872,10 @@ struct LsWeaponStats {           // WeaponStats.h's WeaponStatsRecord
     s32 m_80;                    // 0x80: pause (x stat 14)
 };
 struct LsWeaponFX {              // WeaponStats.h's WeaponFX
-    u8 m_000[0x122];
+    u8 m_000[0x9C];
+    s16 m_ammo;                  // 0x09C
+    s16 m_reserve;               // 0x09E (WeaponStats.h: hypothesis reserve)
+    u8 m_0A0[0x122 - 0xA0];
     s16 m_122;                   // 0x122: shots of this burst
     s16 m_124;                   // 0x124: frames of this pause
     u8 m_126[0x128 - 0x126];
@@ -1135,5 +1138,542 @@ PON_FUNC(0x00022427) int Cs_Fn_00022427(LsGame*, LsActor* actor, LsState*, u8* a
         *(u32*)left = *(u32*)total;
     }
     actor->m_flags90 &= ~1u;
+    return 0;
+}
+
+// ---- small helpers -----------------------------------------------------------------------------
+// A level's preload (resources 0x5C, 0, 0x6E) and init (update: the AI tests'
+// clock update 0x0001CAC6); MainScript.cpp's 0x00025BDB calls the init.
+// PON_TEST: ret=int
+PON_FUNC(0x000226A5) int Cs_Preload_000226A5(LsGame*, LsActor*, LsState*) {
+    Script_LoadResource_0002BEE1(0x5C);
+    Script_LoadResource_0002BEE1(0);
+    Script_LoadResource_0002BEE1(0x6E);
+    return 0;
+}
+
+int AITests_ClockUpdate2_0001CAC6(LsGame* game, LsActor* actor, LsState* state);   // LevelScript_AITests.cpp
+PON_REF(0x0001CAC6, &AITests_ClockUpdate2_0001CAC6);
+// PON_TEST: args=ptr,ptr,ptr ret=int
+PON_FUNC(0x000226C0) int Cs_Init_000226C0(LsGame* game, LsActor* actor, LsState* state) {
+    Cs_Preload_000226A5(game, actor, state);
+    state->update = AITests_ClockUpdate2_0001CAC6;
+    return 0;
+}
+
+// |v| of a Vec2 through the CRT sqrt, left in ST0 (thiscall; Camera.cpp and
+// others call this out-of-line copy).
+// PON_TEST: conv=thiscall ret=double poke=0x4F000100:{0x3F800000|0x40400000|0xC2C80000|0x7FC00000|0}
+// PON_TEST: poke=0x4F000104:{0x3F800000|0x40800000|0x3DCCCCCD|0}
+PON_FUNC(0x000226E1) x87 __thiscall Vec2_Length_000226E1(const Vec2* v) {
+    f32 sum = v->x * v->x + v->y * v->y;
+    return sqrt((f64)sum);
+}
+
+// Normalizes in place ((0, 0) for a zero length) and returns the length unrounded.
+// PON_TEST: conv=thiscall ret=double stub=0x000226E1:f{0|1|5|0.3|1e-30|nan}
+// PON_TEST: poke=0x4F000100:{0x3F800000|0x40400000|0xC2C80000} poke=0x4F000104:{0x3F800000|0x40800000|0x3DCCCCCD}
+PON_FUNC(0x00022716) x87 Vec2::Normalize_00022716() {
+    x87 len = Vec2_Length_000226E1(this);
+    f32 l = (f32)len;
+    if (len == 0) {
+        y = 0.0f;
+        x = 0.0f;
+    } else {
+        f32 inv = 1.0f / l;
+        x *= inv;
+        y *= inv;
+    }
+    return len;
+}
+
+// The height of the actor's eyes: 105 when 0x000AF095 says so (crouched,
+// hypothesis), else 130 (thiscall).
+u8 __thiscall Cs_Actor_Fn_000AF095(LsActor* actor);
+PON_REF(0x000AF095, &Cs_Actor_Fn_000AF095);
+// PON_TEST: conv=thiscall ret=float stub=0x000AF095:{0|1|0x100}
+PON_FUNC(0x0002276B) f32 __thiscall Cs_Actor_EyeHeight(LsActor* actor) {
+    f32 h = 130.0f;
+    if (Cs_Actor_Fn_000AF095(actor))
+        h = 105.0f;
+    return h;
+}
+
+// Prints the actor's zone and position unless 0x002EED30 bit 3 is set (thiscall).
+void Cs_DebugPrintf_00156F2E(const char* format, ...);
+PON_REF(0x00156F2E, &Cs_DebugPrintf_00156F2E);
+extern u32 g_csGameFlags_002EED30;     // other files: g_sgGameFlags_002EED30
+PON_REF(0x002EED30, &g_csGameFlags_002EED30);
+// PON_TEST: conv=thiscall args=str:Neo ret=void poke=0x002EED30:{0|8|0x10} poke=0x4F0002A0:0x40800000
+// PON_TEST: poke=0x4F0001CC:{0x3F800000|0x3DCCCCCD} poke=0x4F0001D0:{0xC2C80000|0x7FC00000} poke=0x4F0001D4:0x447A0123
+PON_FUNC(0x00022792) void __thiscall Cs_Actor_PrintSection(LsActor* actor, const char* name) {
+    if (!(g_csGameFlags_002EED30 & 8))
+        Cs_DebugPrintf_00156F2E("%s Section: %s (%.2f,%.2f,%.2f)", name, (const char*)actor->zone + 0x10,
+                                (f64)actor->pos.x, (f64)actor->pos.y, (f64)actor->pos.z);
+}
+
+// When 0x002EB57C is set, runs ScriptSetup.cpp's 0x0002A9FE(a) and returns true (thiscall).
+extern u8 g_csFlag_002EB57C;
+PON_REF(0x002EB57C, &g_csFlag_002EB57C);
+void Cs_Fn_0002A9FE(s32 a);
+PON_REF(0x0002A9FE, &Cs_Fn_0002A9FE);
+// PON_TEST: conv=thiscall args=int ret=bool poke=0x002EB57C:{0|1|0x100}
+PON_FUNC(0x000227D9) u8 __thiscall Cs_Fn_000227D9(LsActor*, s32 a) {
+    if (g_csFlag_002EB57C) {
+        Cs_Fn_0002A9FE(a);
+        return 1;
+    }
+    return 0;
+}
+
+// ---- the player's update helpers ---------------------------------------------------------------
+PON_DATA(0x002EA6D0) f32 s_csPlayerStepTime;    // time since the player's last health step
+PON_DATA(0x002EA6D4) f32 s_csAlertTime;         // time the AI +0x5D7 bit 0 state has lasted
+void AI_AlertPlayerAttackers_00086D2E();          // AIHeader.cpp
+PON_REF(0x00086D2E, &AI_AlertPlayerAttackers_00086D2E);
+
+// The player's health steps (as 0x000220E1's for other characters, with the
+// player's own timer) and, while the AI's +0x5D7 bit 0 is set, an alert of the
+// player's attackers every 120 time units.
+// PON_FIXTURE regen: poke=0x40100194:{0|3|3|3|3} poke=0x40000248:{0|0|0|0|1} poke=0x40100278:{0x40A00000|0x40A00000|0x40A00000|0x40A00000|0}
+// PON_FIXTURE regen: poke=0x40A005D4:{0|0|0|0|0x1000000|0x400000|0x40000|0x200} poke=0x40A00264:{0x3F800000|0x3F800000|0x3F800000|0|0x7FC00000}
+// PON_FIXTURE regen: poke=0x002EF594:0x40D00000 poke=0x40D00314:{0|0|0|0|1|1} poke=0x002EEC54:0x40C00000 poke=0x40C00144:0x40300000
+// PON_FIXTURE regen: poke=0x403004C0:{0x3F800000|0|0xBF800000|0x7FC00000} poke=0x40100188:{0|0|0|0|0x100000|0x80}
+// PON_FIXTURE regen: poke=0x40A00684:{0|0|0|0|0|1} poke=0x401002A4:{0|0|0|0|0|1}
+// PON_FIXTURE regen: poke=0x40A00864:{0x40B00000|0x40B00000|0x40B00000|0|0xFFFFFFF0} poke=0x40B00060:{0x00010000|0xFFF60000|0x00050000}
+// PON_FIXTURE regen: poke=0x40B00064:{0|5|0xFFFF|7|3} poke=0x002EA6D0:{0|0x3F800000|0x42C80000|0x7FC00000|0x3A83126F|0x3BA3D70B}
+// PON_FIXTURE regen: poke=0x002EED2C:{0x3D088889|0x3F800000} stub=0x00021E6B:f{0.5|1|3.25|0.3|1.1|0.7}
+// PON_FIXTURE regen: poke=0x4030026C:0x40800000 poke=0x002EA6D4:{0|0x42EE0000|0x42F00000|0x7FC00000}
+// PON_FIXTURE regen: poke=0x002EEC5C:0x40E00000 poke=0x40E002B0:{0x3F800000|0x40000000|0x3DCCCCCD} poke=0x002EECA4:{0x3F800000|0x41F00000}
+// PON_TEST: args=ptr,ptr,ptr,ptr ret=int seeds=512 use=regen
+PON_FUNC(0x000227F5) int Cs_PlayerHealthSteps(LsGame* game, LsActor* actor, LsState*, LsPlayerState*) {
+    if (actor->m_094 == 0 || game->m_148 != 0)
+        return 0;
+    LsActorAI* ai = actor->ai;
+    if (ai->m_flags5D4 & 0x1000000) {
+        s_csAlertTime = g_lsViewport_002EEC5C->m_2B0 / g_csFrameRate_002EECA4 + s_csAlertTime;
+        if (s_csAlertTime > 120.0f) {
+            s_csAlertTime = 0.0f;
+            AI_AlertPlayerAttackers_00086D2E();
+        }
+    } else {
+        s_csAlertTime = 0.0f;
+    }
+    ai = actor->ai;
+    if (ai->m_264 == 0.0f)
+        actor->m_1A4 = 1;
+    LsGame* g = g_lsGame_002EEC54;
+    if ((ai->m_flags5D4 & 0x1440200) || (g_lsDebug_002EF594->m_314 != 0 && 0.0f >= g->player->health) ||
+        (actor->m_flags88 & 0x500000) || (actor->m_flags88 & 0x80) || ai->m_684 != NULL || actor->m_1A4 != 0) {
+        s_csPlayerStepTime = 0.0f;
+        actor->m_1A4 = 0;
+        return 0;
+    }
+    CS_OPAQUE(ai);
+    if (ai == NULL || ai->fightAI == NULL)
+        return 0;
+    u32 steps = (u32)ai->fightAI + 0x10;   // the fight AI's step block (+0x52 / +0x54)
+    if (steps == 0)
+        return 0;
+    if (s_csPlayerStepTime >= (f32)ai->fightAI->m_62 * 0.001f) {
+        LsActor* player = g->player;
+        x87 amount = Cs_Stat(player->brain, 8) * (x87)ai->fightAI->m_64;
+        Cs_Actor_AddHealth_000B4C89(player, (f32)(amount * g_csFrameTime_002EED2C));
+    } else {
+        s_csPlayerStepTime = g_csFrameTime_002EED2C + s_csPlayerStepTime;
+    }
+    return 0;
+}
+
+// Fires the weapon the actor's +0x88 bits ask for (bit 28; bit 23 the left
+// weapon) at the AI's target point or, with AI +0x5F9 bit 6, at the eyes'
+// height above the actor; +0x424 takes +0x430 first.
+u32 __thiscall Cs_AI_Fn_0006C038(LsActorAI* ai);
+PON_REF(0x0006C038, &Cs_AI_Fn_0006C038);
+void Weapon_Fire_0004AE80(LsActor* actor, const Vec3* target, LsActor* weapon);   // WeaponStats.cpp's Weapon_Fire
+PON_REF(0x0004AE80, &Weapon_Fire_0004AE80);
+// PON_TEST: args=ptr,ptr,ptr ret=int seeds=128 poke=0x40100530:{1|2|2} poke=0x40100524:{1|1|2} stub=0x0006C038:{0|0x10|0x20}
+// PON_TEST: poke=0x40100188:{0|0x10000000|0x10800000|0x10800000|0x10000000} poke=0x40100278:0x40A00000
+// PON_TEST: poke=0x40A005F8:{0|0x4000|0} poke=0x401001CC:0x3F800000 poke=0x401001D0:{0x42C80000|0x3F8CCCCD}
+// PON_TEST: poke=0x401001D4:0x447A0000 poke=0x40A00784:0x40000000 poke=0x40A00790:0x40400000
+// PON_TEST: stub=0x0002276B:f{105|130} deref=0x0004AE80:1:12
+PON_FUNC(0x00022992) int Cs_Fn_00022992(LsGame*, LsActor* actor, LsState*) {
+    if (actor->m_430 != actor->m_424 && !(Cs_AI_Fn_0006C038(actor->ai) & 0x10))
+        actor->m_424 = actor->m_430;
+    u32 flags = actor->m_flags88;
+    if (!(flags & 0x10000000))
+        return 0;
+    Vec3 target;
+    if (flags & 0x800000) {
+        if (actor->ai->m_flags5F8 & 0x4000) {
+            target = actor->pos;
+            target.y = (f32)((x87)Cs_Actor_EyeHeight(actor) + target.y);
+        } else {
+            target = actor->ai->m_784;
+        }
+        Weapon_Fire_0004AE80(actor, &target, actor->leftWeapon);
+    } else {
+        if (actor->ai->m_flags5F8 & 0x4000) {
+            target = actor->pos;
+            target.y = (f32)((x87)Cs_Actor_EyeHeight(actor) + target.y);
+        } else {
+            target = actor->ai->m_790;
+        }
+        Weapon_Fire_0004AE80(actor, &target, actor->rightWeapon);
+    }
+    actor->m_flags88 &= ~0x800000u;
+    actor->m_flags88 &= ~0x10000000u;
+    return 0;
+}
+
+// Takes the pending weapons (+0x428 / +0x42C) into the hands when they differ,
+// unless the AI is busy (0x0006C038 bits 2..4) or its +0x5D8 says no (then
+// actor +0xA1 bit 5 is set).
+void Cs_Actor_Fn_000B58D2(LsActor* actor, s32 a2);
+PON_REF(0x000B58D2, &Cs_Actor_Fn_000B58D2);
+void Cs_Actor_Equip_000B59FB(LsActor* actor, LsActor* weapon, s32 right, s32 a4, s32 a5);
+PON_REF(0x000B59FB, &Cs_Actor_Equip_000B59FB);
+// PON_TEST: args=ptr,ptr,ptr ret=int seeds=128 poke=0x4010052C:{0|0x40300000|0x40300000|0x40300000}
+// PON_TEST: poke=0x40100520:{0x40300000|0|0x40300000} poke=0x40100528:{0|0x40400000|0x40400000}
+// PON_TEST: poke=0x4010051C:{0x40400000|0} poke=0x40100278:0x40A00000 stub=0x0006C038:{0|0|0|4|0x10}
+// PON_TEST: poke=0x40A005D8:{0|0|0|0x4000|0x800000} stub=0x000AF083:{0|1|0x100} poke=0x002CF220:0x40500000
+// PON_TEST: poke=0x40100534:{0|1|0x100}
+PON_FUNC(0x00022AC3) int Cs_Fn_00022AC3(LsGame*, LsActor* actor, LsState*) {
+    if (actor->pendingRight == actor->rightWeapon && actor->pendingLeft == actor->leftWeapon)
+        return 0;
+    if (Cs_AI_Fn_0006C038(actor->ai) & 0x1C)
+        return 0;
+    if (actor->ai->m_5D8 & 0xFE4000) {
+        actor->m_flagsA0 |= 0x2000;
+        return 0;
+    }
+    Cs_Actor_Fn_000B58D2(actor, 0);
+    if (actor->pendingRight != NULL) {
+        Cs_Actor_Equip_000B59FB(actor, actor->pendingRight, 1, 0, -1);
+        if (actor->IsPlayer_000AF083())
+            g_lsPlayer_002CF220->m_1A8 = 0;
+        if (actor->pendingLeft != NULL)
+            Cs_Actor_Equip_000B59FB(actor, actor->pendingLeft, 0, 0, -1);
+        if (actor->m_434)
+            actor->m_flagsA0 |= 0x1000000;
+    }
+    actor->m_434 = 0;
+    return 0;
+}
+
+// ==== NoisePilot3 singletons placed here ==========================================================
+// The audio engine CNP3 (0x430 bytes) and its mix manager CNP3MixMan (0x2230
+// bytes): template instances the compiler emitted in this file, the first one
+// to create the singletons (RTTI: both derive from CSingleton<T>; their
+// vftables 0x0028D528 / 0x0028EDE0 have one slot, the vector deleting
+// destructor below). Constructors / destructors are in the audio engine's files.
+#include "NoisePilot3/unknown/Singleton.h"
+#include "NoisePilot3/Engine/Extras/Common/Source/Heap/ChainImpl.h"
+
+class CNP3 : public CSingleton<CNP3> {
+public:
+    CNP3();                      // 0x000CEEDE
+    ~CNP3();                     // 0x000D0264
+    void* vectorDeletingDestructor(u32 flags);
+    u8 m_004[0x430 - 4];
+};
+PON_SIZE(CNP3, 0x430);
+
+class CNP3MixMan : public CSingleton<CNP3MixMan> {
+public:
+    CNP3MixMan();                // 0x000D314B
+    ~CNP3MixMan();               // 0x000D3243
+    void* vectorDeletingDestructor(u32 flags);
+    u8 m_004[0x2230 - 4];
+};
+PON_SIZE(CNP3MixMan, 0x2230);
+
+// The constructors / destructors by address (for the runtime's iterators).
+extern "C" void CNP3_Ctor_000CEEDE();
+PON_REF(0x000CEEDE, &CNP3_Ctor_000CEEDE);
+extern "C" void CNP3_Dtor_000D0264();
+PON_REF(0x000D0264, &CNP3_Dtor_000D0264);
+extern "C" void CNP3MixMan_Ctor_000D314B();
+PON_REF(0x000D314B, &CNP3MixMan_Ctor_000D314B);
+extern "C" void CNP3MixMan_Dtor_000D3243();
+PON_REF(0x000D3243, &CNP3MixMan_Dtor_000D3243);
+PON_REF(0x001F93BA, &eh_vector_constructor_iterator_001F93BA);
+PON_REF(0x001F92F8, &eh_vector_destructor_iterator_001F92F8);
+PON_REF(0x002EA6D8, &CSingleton<CNP3>::s_instance);
+PON_REF(0x002EA6DC, &CSingleton<CNP3MixMan>::s_instance);
+
+// PON_TEST: args=ptr,{0|0|1|4} ret=void stub=0x000F0253:{0|0x40800100|0x40800100} stub=0x000F02AD:{0|0x40800100}
+template <> PON_FUNC(0x00022B83) void NP3New<CNP3>(CNP3*& p, u32 count) {
+    NP3ChainImpl::np3New(p, count, (void*)&CNP3_Ctor_000CEEDE, (void*)&CNP3_Dtor_000D0264);
+}
+
+// PON_TEST: args=ptr,{0|0|1|4} ret=void stub=0x000F0253:{0|0x40800100|0x40800100} stub=0x000F02AD:{0|0x40800100}
+template <> PON_FUNC(0x00022C31) void NP3New<CNP3MixMan>(CNP3MixMan*& p, u32 count) {
+    NP3ChainImpl::np3New(p, count, (void*)&CNP3MixMan_Ctor_000D314B, (void*)&CNP3MixMan_Dtor_000D3243);
+}
+
+// Slot 0 of the CNP3 vftable: MSVC's vector deleting destructor.
+// PON_TEST: conv=thiscall args={0|1|2|3} ret=ptr poke=0x4F0000FC:{0|1|4} poke=0x4F000100:0x0028D528
+PON_FUNC(0x00022CDF) void* CNP3::vectorDeletingDestructor(u32 flags) {
+    if (flags & 2) {
+        u32* cookie = (u32*)this - 1;
+        eh_vector_destructor_iterator_001F92F8(this, sizeof(*this), *cookie, (void*)&CNP3_Dtor_000D0264);
+        if (flags & 1)
+            CHeapBase::operator delete[](cookie);
+        return cookie;
+    }
+    this->CNP3::~CNP3();
+    if (flags & 1)
+        CHeapBase::operator delete(this);
+    return this;
+}
+
+// Slot 0 of the CNP3MixMan vftable.
+// PON_TEST: conv=thiscall args={0|1|2|3} ret=ptr poke=0x4F0000FC:{0|1|4} poke=0x4F000100:0x0028EDE0
+PON_FUNC(0x00022D2D) void* CNP3MixMan::vectorDeletingDestructor(u32 flags) {
+    if (flags & 2) {
+        u32* cookie = (u32*)this - 1;
+        eh_vector_destructor_iterator_001F92F8(this, sizeof(*this), *cookie, (void*)&CNP3MixMan_Dtor_000D3243);
+        if (flags & 1)
+            CHeapBase::operator delete[](cookie);
+        return cookie;
+    }
+    this->CNP3MixMan::~CNP3MixMan();
+    if (flags & 1)
+        CHeapBase::operator delete(this);
+    return this;
+}
+
+// PON_TEST: ret=int poke=0x002EA6D8:{0|0x40000100}
+template <> PON_FUNC(0x00022E10) BOOL CSingleton<CNP3>::create() {
+    if (!s_instance)
+        NP3New(s_instance, 0);
+    return TRUE;
+}
+
+// PON_TEST: ret=int poke=0x002EA6DC:{0|0x40000100}
+template <> PON_FUNC(0x00022E2B) BOOL CSingleton<CNP3MixMan>::create() {
+    if (!s_instance)
+        NP3New(s_instance, 0);
+    return TRUE;
+}
+
+// ==== the player's update ==========================================================================
+// |a - b| < 1e-6 (an inline helper emitted out of line; VectorMath.cpp calls it).
+// PON_TEST: args=float,float ret=bool seeds=128
+// PON_TEST: args={0|0x3F800000|0x358637BD|0xB58637BD|0x7FC00000|0x358637BC},{0|0x3F800000|0x358637BD|0x3F800001|0x7FC00000}
+PON_FUNC(0x00022D7B) bool FloatNearlyEqual_00022D7B(f32 a, f32 b) {
+    f32 d = a - b;
+    f32 ad = d >= 0.0f ? d : 0.0f - d;
+    return 1e-6f > ad;
+}
+
+// The heading of an object's (-x, -z) direction, normalized unless its y is
+// (nearly) 0: returned by value (hidden pointer, read back from EAX).
+struct LsDirObject {
+    u8 m_00[0x60];
+    Vec3 m_60;                   // 0x60
+};
+// PON_TEST: args=ptr,ptr ret=ptr poke=0x40100160:{0x3F800000|0xC2C80000|0x7FC00000}
+// PON_TEST: poke=0x40100164:{0|0x3F800000|0x358637BC|0xB58637BD|0x7FC00000} poke=0x40100168:{0x40400000|0|0x3DCCCCCD}
+// PON_TEST: stub=0x00022716:f{0|1|5} deref=0x00022716:ecx:8
+PON_FUNC(0x00022DA9) Vec2* Cs_Fn_00022DA9(Vec2* out, const LsDirObject* obj) {
+    Vec2 v;
+    f32 y = obj->m_60.y;
+    v.x = 0.0f - obj->m_60.x;
+    v.y = 0.0f - obj->m_60.z;
+    f32 ay = y >= 0.0f ? y : 0.0f - y;
+    if (!(1e-6f > ay))
+        v.Normalize_00022716();
+    out->x = v.x;
+    out->y = v.y;
+    return out;
+}
+
+// Other modules (names descriptive).
+s32 __thiscall Cs_Actor_Section_0002A829(LsActor* actor);     // ScriptSetup.cpp
+PON_REF(0x0002A829, &Cs_Actor_Section_0002A829);
+s32 SX2Game_CheckpointNumber_000428FE();
+PON_REF(0x000428FE, &SX2Game_CheckpointNumber_000428FE);
+void __thiscall Cs_NP3_Fn_000CC55C(CNP3* np3, s32 a);
+PON_REF(0x000CC55C, &Cs_NP3_Fn_000CC55C);
+void __thiscall Cs_NP3_Fn_000CC577(CNP3* np3, s32 a, s32 b);
+PON_REF(0x000CC577, &Cs_NP3_Fn_000CC577);
+void __thiscall Cs_MixMan_Fn_000D2F39(CNP3MixMan* mix, s32 config, s32 a, s32 b);
+PON_REF(0x000D2F39, &Cs_MixMan_Fn_000D2F39);
+void __thiscall Cs_MixMan_Fn_000D3097(CNP3MixMan* mix, s32 config, s32 a, s32 b);
+PON_REF(0x000D3097, &Cs_MixMan_Fn_000D3097);
+extern u8* g_csMixConfigs_0030ACB0;   // 4-byte records per checkpoint; byte 1: the mix configuration
+PON_REF(0x0030ACB0, &g_csMixConfigs_0030ACB0);
+void __thiscall Cs_Actor_Fn_0016F10B(LsActor* actor, f32 a);
+PON_REF(0x0016F10B, &Cs_Actor_Fn_0016F10B);
+void Cs_Fn_00092523(LsGame* game, LsActor* actor, s32 a3, s32 a4, s32 a5);
+PON_REF(0x00092523, &Cs_Fn_00092523);
+void Cs_Actor_SetAction_000AC5A0(LsActor* actor, s32 anim, s32 a3);
+PON_REF(0x000AC5A0, &Cs_Actor_SetAction_000AC5A0);
+struct LsGrenadeStats {          // WeaponStats.h's GrenadeStatsRecord (first record)
+    u8 m_00[0xDC];
+    s32 m_DC;                    // 0xDC: the damage of the 0xC8E hurt (hypothesis)
+};
+extern LsGrenadeStats* g_csGrenadeStats_002EB710;
+PON_REF(0x002EB710, &g_csGrenadeStats_002EB710);
+void Cs_Actor_Fn_0008F9AB(LsActor* actor);
+PON_REF(0x0008F9AB, &Cs_Actor_Fn_0008F9AB);
+extern f32 g_csHeadingOffset_002EED6C;
+PON_REF(0x002EED6C, &g_csHeadingOffset_002EED6C);
+LsActor* Cs_Actor_FindNear_000B526E(LsActor* actor, s32 a2, s32 a3, f32 range, LsActor** out, s32 a6, s32 a7);
+PON_REF(0x000B526E, &Cs_Actor_FindNear_000B526E);
+LsActor* Cs_Actor_Fn_000B5077(LsActor* actor);
+PON_REF(0x000B5077, &Cs_Actor_Fn_000B5077);
+extern void* g_csScriptCutscene_002EB6AC;
+PON_REF(0x002EB6AC, &g_csScriptCutscene_002EB6AC);
+void __thiscall Cs_Cutscene_Fn_0002C458(void* cutscene, s32 a);
+PON_REF(0x0002C458, &Cs_Cutscene_Fn_0002C458);
+PON_REF(0x00112CEF, &Vec2::HeadingDegreesUnit);
+PON_REF(0x00054C97, &LsCamBlender::FindCamera);
+
+// The player's update: health steps, the music of a new section, the aim drift,
+// the target, effects and the hurt of animation 0xC8E, the heading from the
+// camera, one-off hint flags, weapons, the callback, the section trigger, the
+// cutscene camera and the camera tweaker.
+// PON_FIXTURE pl: poke=0x40100564:{0|0x3F800000|0xBF800000} poke=0x40200110:0x40800000 poke=0x408000B0:{0|0|0|1}
+// PON_FIXTURE pl: poke=0x40100188:{0|0|0x10|0x80|0x400|0x480} poke=0x002EF594:0x40D00000 poke=0x40D00314:{0|3|3}
+// PON_FIXTURE pl: poke=0x40100278:0x40A00000 poke=0x40A005D4:{0|0x400000|0x200|0x80000} stub=0x0002A829:{0|5|7}
+// PON_FIXTURE pl: poke=0x002CF220:0x40500000 poke=0x40500004:{0|5|7} stub=0x000428FE:{0|1|2} poke=0x0030ACB0:0x40600000
+// PON_FIXTURE pl: poke=0x40600000:0x11223344 poke=0x40600004:0x55667788 poke=0x40600008:0x99AABBCC
+// PON_FIXTURE pl: poke=0x002EA6D8:{0|0x41000000} poke=0x002EA6DC:{0|0x41100000}
+// PON_FIXTURE pl: poke=0x401001A0:{0|0x800000|0x80000F|0x800080|0x800041|0x8000C1} poke=0x401004E0:{0|0x40E00000|0x40E00000}
+// PON_FIXTURE pl: poke=0x40E00008:{0x40F00000|0x40F00000|0} poke=0x40F00088:{0|0x10} poke=0x40800244:{0x45800000|0xC5800000|0x42C80000}
+// PON_FIXTURE pl: poke=0x40800238:{0x43C80000|0x43200000|0x43480000|0x7FC00000} poke=0x401001A8:0x3F800000
+// PON_FIXTURE pl: poke=0x4010026C:0x41200000 poke=0x40200120:{0|0x00018760} poke=0x002EEC54:0x40C00000 poke=0x40C00000:{0|0x10}
+// PON_FIXTURE pl: stub=0x0002B8B6:{0xC8E|5} poke=0x002EB710:0x41300000 poke=0x413000DC:{25|100}
+// PON_FIXTURE pl: poke=0x002EEC5C:0x41400000 poke=0x414002B0:0x3F800000 poke=0x002EECA4:0x41F00000 poke=0x414002AC:0x41500000
+// PON_FIXTURE pl: stub=0x00054C97:{0|0|0x41600000} poke=0x40A005E0:{0|0x800000} stub=0x00022DA9:{0x40400100}
+// PON_FIXTURE pl: stub=0x00112CEF:f{10|-90.5|0.1} poke=0x002EED6C:{0|0x42B40000}
+// PON_FIXTURE pl: poke=0x40C00104:{0|1|5|9} stub=0x000B526E:{0|0x41700000} poke=0x41700144:0x41800000
+// PON_FIXTURE pl: poke=0x41800028:{0xD|0x11|0x17|0x18|0x19|0x1E} poke=0x40C001D8:{0|0x4000|0x8000|0x10000|0x1C000}
+// PON_FIXTURE pl: poke=0x40100520:{0|0x41900000} poke=0x41900084:{0|0x41A00000} poke=0x41900148:{3|4} poke=0x41A00148:3
+// PON_FIXTURE pl: stub=0x000B5077:{0|0x41B00000} poke=0x41B00144:{0|0x41C00000} poke=0x41C00028:{0x1E|5}
+// PON_FIXTURE pl: poke=0x41B0053C:0x41D00000 poke=0x41D0009C:{1|2|0x10001} poke=0x41D0009E:{1|0|0xFFFF}
+// PON_FIXTURE pl: poke=0x002EB57C:0 poke=0x002EB6AC:0x41E00000 poke=0x40000104:{0|1}
+// PON_TEST: args=ptr,ptr,ptr ret=int seeds=512 use=pl
+PON_FUNC(0x00022E46) int Cs_PlayerUpdate(LsGame* game, LsActor* actor, LsState* state) {
+    if (0.0f >= actor->m_464)
+        Cs_PlayerHealthSteps(game, actor, state, g_lsPlayer_002CF220);
+    else
+        actor->m_flagsA0 &= ~0x800000u;
+    if ((state->brain->m_0B0 & 1) || (actor->m_flags88 & 0x10)) {
+        actor->m_flagsA0 &= 0x8000000;
+        actor->m_0A8 = 0.0f;
+    }
+    if (g_lsDebug_002EF594->m_314 == 3 && !(actor->ai->m_flags5D4 & 0x400000)) {
+        actor->ai->m_flags5D4 &= 0xFDEF7F7A;
+        actor->ai->m_flags5D4 |= 4;
+    }
+    s32 section = Cs_Actor_Section_0002A829(actor);
+    if (section != g_lsPlayer_002CF220->m_04) {
+        if (section != 0) {
+            s32 checkpoint = SX2Game_CheckpointNumber_000428FE();
+            CSingleton<CNP3>::create();
+            Cs_NP3_Fn_000CC55C(CSingleton<CNP3>::s_instance, 0);
+            CSingleton<CNP3MixMan>::create();
+            Cs_MixMan_Fn_000D2F39(CSingleton<CNP3MixMan>::s_instance, g_csMixConfigs_0030ACB0[checkpoint * 4 + 1], -1, 0);
+        } else {
+            CSingleton<CNP3MixMan>::create();
+            Cs_MixMan_Fn_000D3097(CSingleton<CNP3MixMan>::s_instance, 2, -1, 0);
+            CSingleton<CNP3>::create();
+            Cs_NP3_Fn_000CC577(CSingleton<CNP3>::s_instance, 0, 0);
+        }
+        g_lsPlayer_002CF220->m_04 = section;
+    }
+    Cs_Actor_Fn_0016F10B(actor, 800.0f);
+    Cs_Fn_00092523(game, actor, 1, 10, 0);
+    u32 a0 = actor->m_flagsA0;
+    if ((a0 & 0x800000) && actor->target != NULL && actor->target->actor != NULL &&
+        !(actor->target->actor->m_flags88 & 0x10) && (a0 & 0x1F)) {
+        f32 k = 0.3f;
+        if (a0 & 0x80)
+            k = 0.6f;
+        if (a0 & 0x40)
+            k = 1.0f;
+        f32 drift = state->brain->m_244 * 0.00048828125f;
+        if (drift > 0.125f)
+            drift = 0.125f;
+        if (-0.125f > drift)
+            drift = -0.125f;
+        f32 d = state->brain->m_238;
+        if (d > 160.0f) {
+            if (250.0f > d)
+                d = (250.0f - d) * 5.0f + 250.0f;
+            actor->m_0A8 = drift / d * k * 1500.0f + actor->m_0A8;
+        }
+    }
+    if ((actor->m_flags88 & 0x400) && actor->target != NULL && actor->target->actor != NULL)
+        actor->brain->m_1B4 = actor->target->actor;
+    if (state->brain->m_0B0 & 1) {
+        if (state->callback != NULL && game != NULL)
+            state->callback(game, actor, state);
+        return 0;
+    }
+    if (actor->m_flags88 & 0x80) {
+        Cs_AI_PlayEffect_00080328(actor->ai, actor->m_454, 20.0f, (f32)actor->m_3C8);
+        actor->m_flags88 &= ~0x80u;
+    } else if (!(actor->ai->m_flags5D4 & 0x200) && !(actor->m_flags88 & 0x10) && actor->m_464 > 0.0f &&
+               !(g_lsGame_002EEC54->m_000[0] & 0x10)) {
+        if (Cs_Actor_Fn_0002B8B6(actor) != 0xC8E)
+            Cs_Actor_SetAction_000AC5A0(actor, 0xC8E, 0);
+        Script_HurtActor_0002746D(actor, (f32)g_csGrenadeStats_002EB710->m_DC);
+    }
+    if (actor->m_464 > 0.0f)
+        actor->m_464 -= g_lsViewport_002EEC5C->m_2B0 / g_csFrameRate_002EECA4;
+    if (actor->target != NULL) {
+        state->brain->m_1C0 = actor->target->pos;
+        if (actor->target->actor != NULL)
+            state->brain->m_1D0 = actor->target->actor->zone;
+        else
+            state->brain->m_1D0 = actor->zone;
+        Cs_Actor_Fn_0008F9AB(actor);
+        actor->ai->m_flags5D4 |= 0x80000;
+    } else {
+        LsFlightCam* cam = g_lsViewport_002EEC5C->blender->FindCamera(9, false, 1.0f);
+        if (cam != NULL) {
+            actor->ai->m_flags5D4 |= 0x80000;
+        } else if (!(actor->ai->m_5E0 & 0x800000)) {
+            Vec2 dir;
+            Vec2* p = Cs_Fn_00022DA9(&dir, (const LsDirObject*)actor);
+            actor->brain->m_248 = (f32)(p->HeadingDegreesUnit() + (x87)g_csHeadingOffset_002EED6C);
+        }
+    }
+    LsGame* g = g_lsGame_002EEC54;
+    if ((g->clock & 3) == 1) {
+        LsActor* found = Cs_Actor_FindNear_000B526E(actor, 1, 0, 100.0f, &actor, 0, 0);
+        g = g_lsGame_002EEC54;
+        if (found != NULL && g != NULL && !(g->m_1D8 & 0x4000)) {
+            s32 kind = found->cls->m_28;
+            if (kind == 0xD || kind == 0x11 || kind == 0x17 || kind == 0x18 || kind == 0x19) {
+                g->m_1D8 |= 0x4000;
+                g = g_lsGame_002EEC54;
+            }
+        }
+    }
+    if (!(g->m_1D8 & 0x8000) && actor->rightWeapon != NULL && actor->rightWeapon->m_084 != NULL &&
+        actor->rightWeapon->type != actor->rightWeapon->m_084->type) {
+        g->m_1D8 |= 0x8000;
+        g = g_lsGame_002EEC54;
+    }
+    if (!(g->m_1D8 & 0x10000)) {
+        LsActor* w = Cs_Actor_Fn_000B5077(actor);
+        if (w != NULL && w->cls != NULL && w->cls->m_28 != 0x1E && w->weaponFX->m_ammo == 1 && w->weaponFX->m_reserve > 0)
+            g_lsGame_002EEC54->m_1D8 |= 0x10000;
+    }
+    Cs_Fn_00022992(game, actor, state);
+    Cs_Fn_00022AC3(game, actor, state);
+    if (state->callback != NULL && game != NULL)
+        state->callback(game, actor, state);
+    Cs_Fn_000227D9(actor, (s32)game);
+    if (!(actor->m_flagsA0 & 0x80000000) && game->clock != 0)
+        Cs_Cutscene_Fn_0002C458(g_csScriptCutscene_002EB6AC, 0);
+    Script_CameraTweak_00024347(game, actor, state, NULL);
+    Cs_Inventory_ReleaseSpare_0003B31F((void*)g_lsPlayer_002CF220->m_D8, actor);
     return 0;
 }

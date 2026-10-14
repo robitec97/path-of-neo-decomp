@@ -959,15 +959,13 @@ PON_FUNC(0x00138DCA) void LouieFile::Reset() {
 // Maps the "input..." messages to buttons (up / down / left / right also to the d-pad;
 // select and cancel follow the controller configuration); notes whether the map changed
 // and whether all four directions were given.
-// PON_FIXTURE messages: poke=0x4F0001DC:0x40300000 poke=0x40300000:0x40400000 poke=0x40300004:{7|0x10007}
-// PON_FIXTURE messages: poke=0x4030000C:0x40310000 poke=0x40310000:0x40410000 poke=0x40310004:{9|3}
-// PON_FIXTURE messages: poke=0x4031000C:{0x40320000|0} poke=0x40320000:0x40420000 poke=0x40320004:{11|5}
-// PON_FIXTURE messages: poke=0x4032000C:{0x40330000|0} poke=0x40330000:0x40430000 poke=0x40330004:12 poke=0x4033000C:0
-// PON_TEST: conv=thiscall ret=void use=messages seeds=96 poke=0x002FBE10:{0|0x40600000} poke=0x40600028:{1|9} poke=0x4060002C:{2|7}
-// PON_TEST: poke=0x40400000:str:{inputup|inputdpadup|inputselect|inputstart|InputCancel|inputl1|x}
-// PON_TEST: poke=0x40410000:str:{inputdown|inputdpaddown|inputrbdown|inputcancel|inputr1|inputDPADRIGHT}
-// PON_TEST: poke=0x40420000:str:{inputleft|inputdpadleft|inputright|inputselect}
-// PON_TEST: poke=0x40430000:str:{inputright|inputdpadright|inputup|inputleft|inputr1}
+// The four message names are the (unused) stack arguments' strings (0x40000100 + i * 0x100000).
+// PON_FIXTURE messages: poke=0x4F0001DC:0x40500000 poke=0x40500000:0x40000100 poke=0x40500004:{7|0x10007}
+// PON_FIXTURE messages: poke=0x4050000C:0x40510000 poke=0x40510000:0x40100100 poke=0x40510004:{9|3}
+// PON_FIXTURE messages: poke=0x4051000C:{0x40520000|0} poke=0x40520000:0x40200100 poke=0x40520004:{11|5}
+// PON_FIXTURE messages: poke=0x4052000C:{0x40530000|0} poke=0x40530000:0x40300100 poke=0x40530004:12 poke=0x4053000C:0
+// PON_TEST: conv=thiscall ret=void use=messages seeds=128 poke=0x002FBE10:{0|0x40600000} poke=0x40600028:{1|9} poke=0x4060002C:{2|7}
+// PON_TEST: args=str:inputup|inputdpadup|inputselect|inputstart|InputCancel|inputl1|x,str:inputdown|inputdpaddown|inputrbdown|inputcancel|inputr1|inputDPADRIGHT,str:inputleft|inputdpadleft|inputright|inputselect,str:inputright|inputdpadright|inputup|inputleft|inputr1
 // PON_TEST: poke=0x4F00038C:{0xFFFFFFFF|0x00070007}
 PON_FUNC(0x00138EBA) void LouieFile::ApplyInputMessages() {
     s16 saved[25];
@@ -1135,9 +1133,9 @@ template <> PON_FUNC(0x00139349) void LouieSymbolTree::AllocNodes(Node** out, s3
 
 // "insert": the iterator (this) {node, list 0x40300000}; the list's tail / head; the new
 // node 0x40500000 (stubbed GetFreeNode).
-// PON_FIXTURE insert: poke=0x4F000100:{0|0x40600000} poke=0x4F000104:0x40300000 stub=*:{0x40500000}
+// PON_FIXTURE insert: poke=0x4F000100:{0|0x40600000} poke=0x4F000104:0x40300000
 // PON_FIXTURE insert: poke=0x40300008:{0|0x40600000|0x40700000} poke=0x4030000C:{0|0x40700000}
-// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600014:{0|0x40800000}
+// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600014:{0|0x40800000} stub=0x00138C62:{0x40500000}
 template <> PON_FUNC(0x001393FA) LouieHookList::Node* LouieHookList::Iterator::Insert() {
     return InsertBody();
 }
@@ -1969,7 +1967,7 @@ template <> PON_FUNC(0x0013B3B0) LouieMaterialListTree::Node* LouieMaterialListT
     return LouieTreeGetFreeNodeBody(this);
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600010:{0|0x40800000}
+// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600010:{0|0x40800000} stub=0x0013AE42:{0x40500000}
 template <> PON_FUNC(0x0013B3F6) LouieIntVariableList::Node* LouieIntVariableList::Iterator::Insert() {
     return InsertBody();
 }
@@ -2039,17 +2037,17 @@ PON_FUNC(0x0013B67D) void __thiscall LouieTextGroupNode_Destruct_0013B67D(void* 
     LouieTextGroup_Destruct(&((LouieTreeNode<LouieTextGroup>*)node)->m_data);
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x4060000C:{0|0x40800000}
+// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x4060000C:{0|0x40800000} stub=0x0013B466:{0x40500000}
 template <> PON_FUNC(0x0013B685) LouieMessageList::Node* LouieMessageList::Iterator::Insert() {
     return InsertBody();
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600010:{0|0x40800000}
+// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600010:{0|0x40800000} stub=0x0013B4A9:{0x40500000}
 template <> PON_FUNC(0x0013B6F5) LouieStringVariableList::Node* LouieStringVariableList::Iterator::Insert() {
     return InsertBody();
 }
 
-// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600010:{0|0x40800000}
+// PON_TEST: conv=thiscall ret=ptr use=insert poke=0x40600010:{0|0x40800000} stub=0x0013B4EC:{0x40500000}
 template <> PON_FUNC(0x0013B765) LouieFloatVariableList::Node* LouieFloatVariableList::Iterator::Insert() {
     return InsertBody();
 }

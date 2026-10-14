@@ -573,6 +573,29 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   must run with `execute=`; an unknown indirect callee's stub pops nothing
   (point the slot at a known `ret 4` function); fixture names are file-wide.
   [settings](findings/ControllerSettings.md), [AI header](findings/AIHeader.md)
+- **Havok wrappers: collision filter / mesh, constraints, contacts,
+  levitation** (`0x000FF0B5`–`0x00102E24`, 109 functions in 9 files,
+  `src/Matrix/Shared/havok/SX2{CollisionAgents,CollisionFilter,CollisionMesh,
+  Constraints,ContactEventHandler,FlagMovedAction,KeyframeBodyAction,
+  LevitateLaunchAction,LevitateSystemController}.cpp`; only SX2CollisionMesh's
+  path is confirmed): the collision filter's 12x12 group table (`0x0030BD90`),
+  the `.mop_63` level collision mesh (file layout, quantised AABB tree),
+  breakable hinge / ball-socket constraints, the contact handler (rejects
+  some background contacts, its listener queues impact bodies), levitation
+  launch and system controllers. `HavokLib.h` gained declarations (slot 13 of
+  hkShapeCollection is `getChildShapeInBuffer`: clang groups overloaded
+  virtuals). SX2Physics.cpp starts at `0x00102E25`; `0x0010F800`–`0x001100F4`
+  was never reconstructed (the Matrix/Noise/Quat range began at
+  `0x001100F5`). Original quirks: a NULL buffer gets a radius write at
+  address 0x0C; the levitation controller deletes itself in its callback and
+  keeps using the object; an iterator reused across two loops skips an
+  update; the cone test uses a radius-scaled direction; integer-bit float
+  compares for clipping. Rounding-order mutations survive on untested
+  boundary values (contact Newton step, FlagMovedAction quaternion dot, cone
+  `>` vs `>=`). [filter](findings/SX2CollisionFilter.md),
+  [mesh](findings/SX2CollisionMesh.md), [constraints](findings/SX2Constraints.md),
+  [contacts](findings/SX2ContactEventHandler.md),
+  [levitate](findings/SX2LevitateSystemController.md)
 
 ## Harness (`tools/emu/`)
 
@@ -693,7 +716,10 @@ DONE (2026-10-14): argument counts across an intervening thiscall (see the
 harness section).
 
 Harness requests, not done yet: a seed that reaches the lazy-page limit
-passes (both builds trap alike) but takes ~3 minutes.
+passes (both builds trap alike) but takes ~3 minutes; data reachable only
+through a pointer field of a stubbed callee's argument is not compared
+(`deref=` reads one level); transparent CRT functions (`fabs`) ignore
+`stub=` and run the CRT error path on NaN.
 
 Next ranges after the 2026-10-14 batch (approximate splits at file anchors;
 launch one agent each as slots free up):

@@ -12,6 +12,8 @@
 
 #include <pon/crt.h>
 
+#include "unknown/SX3Collide.h"
+
 // ---- externals ---------------------------------------------------------------------------------
 
 #define SX2AI_FILE "Z:\\M3\\Code\\Matrix\\Shared\\AI\\SX2AI.cpp"
@@ -222,12 +224,43 @@ PON_DATA(0x002D0898) f32 g_aiScoreDirWeight = 30.0f;    // divided by the direct
 PON_DATA(0x002D089C) f32 g_aiScoreDistBias = 2.0f;      // squared and subtracted from distance^2 / 10000
 PON_DATA(0x002D08A0) f32 g_aiScoreMinAngle = 7.0f;      // angles below it count as it
 
+// AIHeader.cpp's tunable: the steepest angle (degrees) at which the player
+// locks on actors above it.
+extern f32 g_ai_2D0810;
+PON_REF(0x002D0810, &g_ai_2D0810);
+
 // ---- target scoring ---------------------------------------------------------------------------
 
-// The camera blender of the current viewport (g_viewport +0x2AC), its matrix at +8.
+// An object the player can lock on (0x90 bytes, in the viewport's lists).
+struct SX2AILockObject {
+    u8 m_00[0x30];
+    Vec3 pos;                   // 0x30
+    u8 m_3C[4];
+    Vec3 aim;                   // 0x40: the point aimed at
+    u8 m_4C[4];
+    u32 flags;                  // 0x50: 0x10000 lockable, 0x80 not
+    u8 m_54[0x90 - 0x54];
+};
+PON_SIZE(SX2AILockObject, 0x90);
+struct SX2AIObjectList {
+    u8 m_00[0x30];
+    s32 count;                  // 0x30
+    u8 m_34[0x68 - 0x34];
+    SX2AILockObject* objects;   // 0x68
+};
+// The current viewport (g_viewport), its camera blender at +0x2AC.
 struct SX2AIViewport {
     u8 m_000[0x2AC];
     struct SX2AICamBlender* blender;    // 0x2AC
+    u8 m_2B0[0x2E4 - 0x2B0];
+    s32 listCount;              // 0x2E4
+    u8 m_2E8[4];
+    SX2AIObjectList* lists[1];  // 0x2EC
+};
+PON_OFFSET(SX2AIViewport, lists, 0x2EC);
+struct SX2AIBlendState {
+    u8 m_00[0x1C];
+    f32 m_1C;                   // 0x1C: above 0.5 the view is reversed (hypothesis)
 };
 // A camera of the blender (AnimEd\Camera.cpp's CFlightCam for id 9, hypothesis).
 struct SX2AICamera {
@@ -238,7 +271,10 @@ struct SX2AICamera {
 struct SX2AICamBlender {
     u8 m_00[8];
     Mat4 matrix;                // 0x08: the camera's matrix
-    u8 m_48[0xDC - 0x48];
+    u8 m_48[0xA4 - 0x48];
+    SX2AIBlendState* m_A4;      // 0xA4
+    Vec3 camPos;                // 0xA8: the camera position (AIHeader.h, hypothesis)
+    u8 m_B4[0xDC - 0xB4];
     u8 m_DC;                    // 0xDC: set while a cut camera runs (AIHeader.h, hypothesis)
 
     SX2AICamera* FindCamera(s32 id, bool create, f32 blend);   // 0x00054C97 (AnimEd\Camera.cpp)
@@ -423,10 +459,24 @@ done:
 }
 
 // The player object (CSX3Player, 0x002CF220), the field used here.
-struct SX2AIPlayer {
-    u8 m_000[0x1A2];
-    u8 m_1A2;                   // 0x1A2
+struct SX2AIPlayerMark {
+    u8 type;                    // 1 an actor, 2 an object
+    u8 m_1[3];
+    void* id;                   // the actor or object
 };
+struct SX2AIPlayer {
+    u8 m_000[0x124];
+    SX2AIPlayerMark marks[15];  // 0x124: lock candidates, best first
+    s32 markIndex;              // 0x19C: next candidate to try
+    u8 m_1A0;                   // 0x1A0: rebuild the candidates
+    u8 m_1A1;                   // 0x1A1: candidates to try
+    u8 m_1A2;                   // 0x1A2
+    u8 m_1A3;                   // 0x1A3: switching targets (hypothesis)
+    u8 m_1A4;                   // 0x1A4: the switch direction (hypothesis)
+};
+PON_OFFSET(SX2AIPlayer, marks, 0x124);
+PON_OFFSET(SX2AIPlayer, markIndex, 0x19C);
+PON_OFFSET(SX2AIPlayer, m_1A4, 0x1A4);
 extern SX2AIPlayer* g_aiPlayer_002CF220;
 PON_REF(0x002CF220, &g_aiPlayer_002CF220);
 
@@ -604,4 +654,460 @@ PON_FUNC(0x0008A845) void AI_LockWeapons(SX2AIActor* actor, SX2AIActor* target, 
         actor->m_3E4->flags = 2;
         actor->m_3E4->flags &= ~1u;
     }
+}
+
+// ---- the player's lock-on target ---------------------------------------------------------------
+
+x87 AI_Atan2_00027528(f32 y, f32 x);        // in ST0 (radians)
+PON_REF(0x00027528, &AI_Atan2_00027528);
+extern "C" double sqrt(double x);           // CRT 0x001F91A8; result in ST0
+x87 __thiscall AI_Vec3Length_00019E36(const Vec3* v);
+PON_REF(0x00019E36, &AI_Vec3Length_00019E36);
+// SX3Collide_Sweep (0x00047263) with all 13 words the callers here push.
+SX3Collide* SX2AI_Sweep_00047263(Vec3* start, Vec3* end, f32 radius, s32 a4, s32 a5, s32 a6, SX3Collide* c,
+                                 s32 mask, s32 mask2, s32 a10, s32 a11, s32 a12, s32 a13);
+PON_REF(0x00047263, &SX2AI_Sweep_00047263);
+extern s32 g_aiPlatformWord0_002EEC88;      // first word of the platform interface (a frame count, hypothesis)
+PON_REF(0x002EEC88, &g_aiPlatformWord0_002EEC88);
+
+// Set by AI_FindLockTarget: 1 when an actor was locked, 0 for an object.
+PON_DATA(0x002D08A4) u8 g_aiLockedActor = 1;
+
+struct SX2AIScored {
+    void* ptr;
+    f32 score;
+};
+// Inserts into a list sorted by descending score (15 entries).
+static inline void SX2AI_InsertScored(SX2AIScored* list, void* ptr, f32 score) {
+    s32 i;
+    for (i = 0; i < 15; i++)
+        if (score > list[i].score)
+            break;
+    if (i == 15)
+        return;
+    if (i < 14)
+        for (s32 j = 14; j > i; j--)
+            list[j] = list[j - 1];
+    list[i].score = score;
+    list[i].ptr = ptr;
+}
+
+// Lock-on target of the player's actor (hypothesis from the use of the
+// player object's candidate list). Every 30th frame (or when asked by +0x1A0)
+// the candidates are rebuilt: hostile visible actors scored by AI_TargetScore
+// (or, while switching targets, by the side they lie on, AI_SideScore), not
+// too high above, and lockable objects of the viewport's lists (by distance or
+// side); actors first unless switching, then merged by score. The candidates
+// are then tried three per call (objects need a clear line from 150 above
+// the actor). Results: *outActor / *outObject and *outType 1 (actor) or 2
+// (object), 3 when the list ran out while switching, 4 while candidates are
+// left; 0 otherwise. Returns 1 only when the actor's AI adopted a target
+// (its +0x660), which is returned at once.
+// PON_FIXTURE lockon: poke=0x002CF220:0x40100000 poke=0x401001A4:{0|1|0|1}
+// PON_FIXTURE lockon: poke=0x401001A0:{1|0x01000001|0x100|0x01000100|0x10100|0|0x10001|0x01010101|0x01000001}
+// PON_FIXTURE lockon: poke=0x00002EEC88:{30|1|0|60} poke=0x40000178:0x40200000 poke=0x402005D4:{0|0x900|0x104|0x800|4}
+// PON_FIXTURE lockon: poke=0x40200660:{0|0x40300000|0} poke=0x4030041C:0x40400000
+// PON_FIXTURE lockon: poke=0x40000088:{0|0|0|0x10} poke=0x400000A0:{0|0x800000|0}
+// PON_FIXTURE lockon: poke=0x4000016C:0x40500000 poke=0x4050005C:0x40600000
+// PON_FIXTURE lockon: stub=0x000B5077:0x40700000 stub=0x000B5059:0 poke=0x40000420:{0|0x41B00000|0x41B00000}
+// PON_FIXTURE lockon: poke=0x41B0043C:{0x41C00000|0} poke=0x41C0012C:{0|1|1}
+// PON_FIXTURE lockon: poke=0x002EEC5C:0x40800000 poke=0x408002AC:0x40900000 poke=0x409000A4:0x40A00000
+// PON_FIXTURE lockon: poke=0x40A0001C:{0|0x3F800000|0x3E000000} poke=0x409000A8:0x41200000
+// PON_FIXTURE lockon: out=0x001120C6:0@0:{0x3F800000|0} out=0x001120C6:0@4:0 out=0x001120C6:0@8:{0|0xBF800000}
+// PON_FIXTURE lockon: poke=0x002EEC54:0x40B00000 poke=0x40B0014C:{0x41000000|0x41000000|0}
+// PON_FIXTURE lockon: poke=0x41000080:{0x41100000|0x41100000|0} poke=0x41100080:{0x41200000|0}
+// PON_FIXTURE lockon: poke=0x41200080:0 poke=0x41000498:{1|1|0} poke=0x41100498:1 poke=0x41200498:1
+// PON_FIXTURE lockon: poke=0x41000088:{0x40000|0|0x40010} poke=0x41100088:0x40000 poke=0x41200088:{0x44000|0x10}
+// PON_FIXTURE lockon: poke=0x41000178:0x41300000 poke=0x41100178:0x41300000 poke=0x41200178:0x41300000
+// PON_FIXTURE lockon: poke=0x413005D4:{0|0|0x200} poke=0x410004C8:{1|1|0x11} poke=0x411004C8:1 poke=0x412004C8:{1|0}
+// PON_FIXTURE lockon: stub=0x000AF083:{0|0|0|1|0} poke=0x41000144:0x41400000 poke=0x41100144:0x41500000
+// PON_FIXTURE lockon: poke=0x41200144:0x41400000 poke=0x4140002C:0xB7 poke=0x4150002C:{3|0xB7}
+// PON_FIXTURE lockon: poke=0x410000D0:{0|0x43C80000} poke=0x411000D0:{0x43960000|0} poke=0x412000D0:0x42C80000
+// PON_FIXTURE lockon: poke=0x410000CC:{0x42C80000|0} poke=0x411000CC:{0x44160000|0x3F800000} poke=0x411000D4:{0|0x43480000}
+// PON_FIXTURE lockon: stub=0x0027528:f{0.5|1.4|0.1} stub=0x001F91A8:f{100|0|500|10}
+// PON_FIXTURE lockon: stub=0x00113E24:f{1|-1|0.5|0|-0.25} stub=0x0009C2D5:{1|1|0|1}
+// PON_FIXTURE lockon: stub=0x0008A059:f{5|0|2.5|-1|0.5|9|-3} stub=0x0008A5D0:f{0|3|-2|8}
+// PON_FIXTURE lockon: poke=0x400003E0:{0x41600000|0x41600000|0x41600000|0} poke=0x41600000:{1|2|3}
+// PON_FIXTURE lockon: poke=0x41600004:{0x41700000|0x41900000} poke=0x41600008:{0x41200000|0x41100000}
+// PON_FIXTURE lockon: poke=0x408002E4:{1|2|0} poke=0x408002EC:0x41800000 poke=0x408002F0:0x41800000
+// PON_FIXTURE lockon: poke=0x41800030:{2|1|0} poke=0x41800068:0x41900000
+// PON_FIXTURE lockon: poke=0x41900050:{0x10000|0x10080|0} poke=0x419000E0:{0x10000|0x10000}
+// PON_FIXTURE lockon: stub=0x00023F1D:f{1|3.5|-4|0.5} stub=0x00019E36:f{100|0.5|7}
+// PON_FIXTURE lockon: poke=0x40100124:{1|2|0|1} poke=0x40100128:{0x41000000|0x41900000|0x41000000}
+// PON_FIXTURE lockon: poke=0x4010012C:{2|1|0} poke=0x40100130:{0x41900000|0|0x41100000}
+// PON_FIXTURE lockon: poke=0x4010019C:{0|1|14|15|13} stub=0x00047263:0x41A00000
+// PON_FIXTURE lockon: poke=0x41A000BC:{0|1|1} poke=0x41A000E0:{0x41900000|0}
+// PON_TEST: args=0x40000000,int,0x40C00000,0x40C00010,0x40C00020 ret=bool seeds=512 use=lockon
+// PON_TEST: dead=0x0008B778-0x0008B77E
+PON_FUNC(0x0008AAE7) bool AI_FindLockTarget(SX2AIActor* actor, s32 unused, SX2AIActor** outActor, void** outObject,
+                                            s32* outType) {
+    SX2AIActorAI* ai = actor->ai;
+    if (!g_aiPlayer_002CF220->m_1A3 && ai != NULL && (ai->m_5D4 & 4) && ai->m_660 != NULL) {
+        if (outActor != NULL)
+            *outActor = ai->m_660->actor;
+        if (outType != NULL)
+            *outType = 1;
+        return true;
+    }
+    SX2AIActor* w = Actor_Weapon_000B5077(actor);
+    SX2AIActor* w2 = Actor_Weapon2_000B5059(actor);
+    SX2AI_OPAQUE(actor);
+    if (actor != NULL && actor->weapon != NULL && actor->weapon->weaponState != NULL &&
+        actor->weapon->weaponState->m_12C != 0)
+        w = actor->weapon;
+    u8 switchLeft = 0;      // [ebp-8]
+    u8 switchRight = 0;     // [ebp-2]
+    u8 objects = 0;         // [ebp-3]
+    if (actor->ai->m_5D4 & 0x100)
+        objects = 1;
+    SX2AIPlayer* player = g_aiPlayer_002CF220;
+    if (player->m_1A3 != 0) {
+        if (player->m_1A4 != 0)
+            switchLeft = 1;
+        else
+            switchRight = 1;
+    }
+    actor->m_88 |= 0x2000000;
+    if (g_aiPlayer_002CF220->m_1A0 == 0 && g_aiPlatformWord0_002EEC88 % 30 == 0 && !(actor->m_A0 & 0x800000))
+        g_aiPlayer_002CF220->m_1A0 = 1;
+    SX2AIHeader* h = actor->header;
+    Vec2 facing;
+    facing.x = 0.0f - actor->matrix[2][0];
+    facing.y = 0.0f - actor->matrix[2][2];
+    f32 actorScore = 0.0f;
+    f32 objectScore = 0.0f;
+    void* lockObject = NULL;
+    SX2AIActor* lockActor = NULL;
+    SX2AIScored objectList[15];
+    SX2AIScored actorList[15];
+    Vec3 p;                 // the lock's point (left as it was when the lock has none)
+    Vec2 unusedA;
+    Vec2 unusedB;
+    if (actor->m_88 & 0x10)
+        goto done;
+    for (s32 i = 0; i < 15; i++) {
+        objectList[i].ptr = NULL;
+        objectList[i].score = 0.0f;
+        actorList[i].ptr = NULL;
+        actorList[i].score = 0.0f;
+    }
+    if (g_aiPlayer_002CF220->m_1A0 != 0) {
+        Vec3 camFwd;
+        Mat4_NormalizedColumn2_001120C6(&g_aiViewport_002EEC5C->blender->matrix, &camFwd);
+        camFwd.z = 0.0f - camFwd.z;
+        u8 flip = 0;
+        if (g_aiViewport_002EEC5C->blender->m_A4->m_1C > 0.5f)
+            flip = 1;
+        s32 found = 0;
+        for (SX2AIActor* a = (SX2AIActor*)g_gamePointers->m_14C; a != NULL; a = a->next) {
+            a->m_88 &= ~0x4000u;
+            if (!a->m_498 || (a->m_88 & 0x10) || (a->ai->m_5D4 & 0x400200) || (a->m_4C8 & 0x10) ||
+                !(a->m_4C8 & 1) || a->IsPlayer_000AF083())
+                continue;
+            Vec3 d;
+            d.x = a->pos.x - actor->pos.x;
+            d.y = a->pos.y - actor->pos.y;
+            d.z = a->pos.z - actor->pos.z;
+            if (a->typeInfo->m_2C != 0xB7 && d.y > 200.0f) {
+                f32 flat = (f32)sqrt((f64)d.z * d.z + (f64)d.x * d.x);
+                if (AI_Atan2_00027528(d.y, flat) * (x87)0.31830987334251404f * (x87)180.0f > (x87)g_ai_2D0810)
+                    continue;
+            }
+            f32 dot = (f32)Vec3_Dot(&camFwd, &d);
+            f32 v = flip ? 0.0f - dot : dot;
+            a->m_88 |= 0x4000;
+            if (0.0f > v && !(actor->ai->m_5D4 & 0x800))
+                continue;
+            if (!h->brain->Hates_0009C2D5(a->header->brain))
+                continue;
+            f32 score;
+            if ((switchLeft || switchRight) && !flip) {
+                SX2AIAimData* lock = actor->m_3E0;
+                if (lock == NULL)
+                    return false;
+                if (lock->target == a)
+                    continue;
+                SX2AI_OPAQUE(lock);
+                if (lock == NULL)
+                    return false;
+                if ((lock->flags & 1) && lock->target != NULL) {
+                    p = lock->target->pos;
+                } else if ((lock->flags & 2) && lock->object != NULL) {
+                    p = ((SX2AILockObject*)lock->object)->pos;
+                }
+                score = (f32)AI_SideScore(actor, p, a, switchLeft);
+            } else {
+                score = AI_TargetScore((s32)w, (s32)w2, actor, &facing, &unusedA, a);
+            }
+            if (score != 0.0f) {
+                found++;
+                SX2AI_InsertScored(actorList, a, score);
+            }
+        }
+        bool pending = false;
+        if (objects && (switchLeft || switchRight))
+            pending = true;
+        if (found == 0 && !pending) {
+            Vec3 cam = g_aiViewport_002EEC5C->blender->camPos;
+            for (SX2AIActor* a = (SX2AIActor*)g_gamePointers->m_14C; a != NULL; a = a->next) {
+                if (!(a->m_88 & 0x4000))
+                    continue;
+                Vec3 d;
+                d.x = a->pos.x - cam.x;
+                d.y = a->pos.y - cam.y;
+                d.z = a->pos.z - cam.z;
+                if (0.0 > Vec3_Dot(&camFwd, &d))
+                    continue;
+                if (!h->brain->Hates_0009C2D5(a->header->brain))
+                    continue;
+                f32 score;
+                if ((switchLeft || switchRight) && !flip) {
+                    SX2AIAimData* lock = actor->m_3E0;
+                    if (lock == NULL || lock->target == a)
+                        continue;
+                    if ((lock->flags & 1) && lock->target != NULL) {
+                        p = lock->target->pos;
+                    } else if ((lock->flags & 2) && lock->object != NULL) {
+                        p = ((SX2AILockObject*)lock->object)->pos;
+                    }
+                    score = (f32)AI_SideScore(actor, p, a, switchLeft);
+                } else {
+                    score = AI_TargetScore((s32)w, (s32)w2, actor, &facing, &unusedB, a);
+                }
+                if (score != 0.0f)
+                    SX2AI_InsertScored(actorList, a, score);
+            }
+        }
+        if (objects) {
+            SX2AIObjectList** lists = g_aiViewport_002EEC5C->lists;
+            s32 nLists = g_aiViewport_002EEC5C->listCount;
+            for (; nLists > 0; nLists--, lists++) {
+                SX2AILockObject* o = (*lists)->objects;
+                for (s32 n = (*lists)->count; n > 0; n--, o++) {
+                    f32 score = 0.0f;
+                    if (!(o->flags & 0x10000) || (s8)o->flags < 0)
+                        continue;
+                    f32 k = g_aiViewport_002EEC5C->blender->m_A4->m_1C;
+                    if ((switchRight || switchLeft) && 0.25f > k) {
+                        SX2AIAimData* lock = actor->m_3E0;
+                        if (lock != NULL) {
+                            void* lockObj = lock->object;
+                            if (lockObj == o)
+                                continue;
+                            f32 px, pz;
+                            if ((lock->flags & 1) && lock->target != NULL) {
+                                px = lock->target->pos.x;
+                                pz = lock->target->pos.z;
+                            } else if ((lock->flags & 2) && lockObj != NULL) {
+                                px = ((SX2AILockObject*)lockObj)->pos.x;
+                                pz = ((SX2AILockObject*)lockObj)->pos.z;
+                            } else {
+                                continue;
+                            }
+                            f32 ox = o->pos.x;
+                            f32 oz = o->pos.z;
+                            Vec3 A;
+                            A.x = actor->pos.x - px;
+                            A.z = actor->pos.z - pz;
+                            A.y = 0.0f;
+                            A.Normalize_00023E46();
+                            Vec3 B;
+                            B.x = actor->pos.x - ox;
+                            B.z = actor->pos.z - oz;
+                            B.y = 0.0f;
+                            B.Normalize_00023E46();
+                            f32 angle = (f32)(Acos_00023F1D(B.x * A.x + B.z * A.z + B.y * A.y) *
+                                              (x87)57.2957763671875f);
+                            bool side = A.z * B.x - B.z * A.x > 0.0f;
+                            while (-180.0f > angle)
+                                angle += 180.0f;
+                            while (angle > 180.0f)
+                                angle -= 180.0f;
+                            if (switchLeft ? !side : side) {
+                                if (g_aiPlayer_002CF220->m_1A2 != 0)
+                                    score = angle;
+                            } else {
+                                if (g_aiPlayer_002CF220->m_1A2 == 0)
+                                    score = 1.0f / angle;
+                            }
+                        }
+                    } else {
+                        Vec3 d;
+                        d.x = actor->pos.x - o->pos.x;
+                        d.y = actor->pos.y - o->pos.y;
+                        d.z = actor->pos.z - o->pos.z;
+                        score = (f32)((x87)1.0f / AI_Vec3Length_00019E36(&d));
+                    }
+                    SX2AI_InsertScored(objectList, o, score);
+                }
+            }
+        }
+        for (s32 i = 0; i < 15; i++) {
+            g_aiPlayer_002CF220->marks[i].id = NULL;
+            g_aiPlayer_002CF220->marks[i].type = 0;
+        }
+        g_aiPlayer_002CF220->markIndex = 0;
+        if (g_aiPlayer_002CF220->m_1A3 == 0) {
+            for (s32 i = 0; i < 15 && actorList[i].ptr != NULL && g_aiPlayer_002CF220->markIndex < 15; i++) {
+                g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].id = actorList[i].ptr;
+                g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].type = 1;
+                g_aiPlayer_002CF220->markIndex++;
+            }
+            for (s32 i = 0; i < 15 && objectList[i].ptr != NULL && g_aiPlayer_002CF220->markIndex < 15; i++) {
+                g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].id = objectList[i].ptr;
+                g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].type = 2;
+                g_aiPlayer_002CF220->markIndex++;
+            }
+        } else {
+            u8 stop = 0;
+            SX2AIScored* pa = actorList;
+            SX2AIScored* po = objectList;
+            do {
+                void* a = pa->ptr;
+                void* o = po->ptr;
+                if (a == NULL) {
+                    if (o == NULL) {
+                        stop = 1;
+                        g_aiPlayer_002CF220->m_1A3 = 0;
+                        goto check;
+                    }
+                    goto takeObject;
+                }
+                if ((o == NULL && a != NULL) || pa->score >= po->score) {
+                    g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].id = a;
+                    pa++;
+                    g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].type = 1;
+                    goto next;
+                }
+                if (!(po->score > pa->score))
+                    goto check;
+            takeObject:
+                g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].id = o;
+                po++;
+                g_aiPlayer_002CF220->marks[g_aiPlayer_002CF220->markIndex].type = 2;
+            next:
+                g_aiPlayer_002CF220->markIndex++;
+            check:
+                if (g_aiPlayer_002CF220->markIndex >= 15)
+                    stop = 1;
+            } while (!stop);
+        }
+        g_aiPlayer_002CF220->m_1A0 = 0;
+        g_aiPlayer_002CF220->m_1A1 = 1;
+        g_aiPlayer_002CF220->markIndex = 0;
+    }
+    if (g_aiPlayer_002CF220->m_1A1 != 0) {
+        for (s32 k = 0; k < 3; k++, g_aiPlayer_002CF220->markIndex++) {
+            SX2AIPlayer* pl = g_aiPlayer_002CF220;
+            s32 idx = pl->markIndex;
+            if (idx >= 15) {
+                pl->m_1A0 = 1;
+                g_aiPlayer_002CF220->m_1A1 = 0;
+                if (g_aiPlayer_002CF220->m_1A2 == 0 && g_aiPlayer_002CF220->m_1A3 == 0) {
+                    g_aiPlayer_002CF220->markIndex = 0;
+                    SX2AIActor* best = NULL;
+                    f32 bestScore = 0.0f;
+                    for (SX2AIActor* a = (SX2AIActor*)g_gamePointers->m_14C; a != NULL; a = a->next) {
+                        if (a->IsPlayer_000AF083() || !a->m_498 || (a->m_88 & 0x10) ||
+                            (a->ai->m_5D4 & 0x400200) || !(a->m_4C8 & 1) || !(a->m_88 & 0x40000))
+                            continue;
+                        if (!h->brain->Hates_0009C2D5(a->header->brain))
+                            continue;
+                        if (a->typeInfo->m_2C != 0xB7) {
+                            Vec3 d;
+                            d.x = a->pos.x - actor->pos.x;
+                            d.z = a->pos.z - actor->pos.z;
+                            d.y = a->pos.y - actor->pos.y;
+                            if (d.y > 200.0f) {
+                                x87 flat = sqrt((f64)d.z * d.z + (f64)d.x * d.x);
+                                if (flat == 0.0)
+                                    continue;
+                                if (AI_Atan2_00027528(d.y, (f32)flat) * (x87)0.31830987334251404f * (x87)180.0f >
+                                    (x87)g_ai_2D0810)
+                                    continue;
+                            }
+                        }
+                        f32 score = AI_TargetScore((s32)w, (s32)w2, actor, &facing, &unusedB, a);
+                        if (best == NULL) {
+                            bestScore = score;
+                            best = a;
+                        } else if (score > bestScore) {
+                            best = a;
+                            bestScore = score;
+                        }
+                    }
+                    if (best == NULL)
+                        return false;
+                    *outActor = best;
+                    *outType = 1;
+                    return false;
+                }
+                if (g_aiPlayer_002CF220->m_1A2 != 0) {
+                    g_aiPlayer_002CF220->m_1A3 = 0;
+                    g_aiPlayer_002CF220->m_1A2 = 0;
+                }
+                if (g_aiPlayer_002CF220->m_1A3 != 0) {
+                    g_aiPlayer_002CF220->m_1A3 = 0;
+                    g_aiPlayer_002CF220->m_1A2 = 0;
+                    actor->m_4C8 |= 2;
+                }
+                *outType = 3;
+                return false;
+            }
+            void* id = pl->marks[idx].id;
+            if (id == NULL)
+                continue;
+            u8 type = pl->marks[idx].type;
+            if (type == 1) {
+                lockActor = (SX2AIActor*)id;
+                actorScore = 10.0f;
+            } else if (type == 2) {
+                SX2AILockObject* o = (SX2AILockObject*)id;
+                Vec3 from;
+                from.x = actor->pos.x;
+                from.y = actor->pos.y + 150.0f;
+                from.z = actor->pos.z;
+                Vec3 to = o->aim;
+                SX3Collide* hit = SX2AI_Sweep_00047263(&from, &to, 0.0f, 0, 0, 0, SX3Collide_GetDefault(), 0xF000,
+                                                       0x20001000, 0, 0, 0, 0);
+                if ((hit->flags & 1) && (void*)hit->firstHit[0] != o)
+                    continue;
+                lockObject = o;
+                objectScore = 10.0f;
+            } else {
+                continue;
+            }
+            if (g_aiPlayer_002CF220->m_1A3 != 0) {
+                g_aiPlayer_002CF220->m_1A2 = 0;
+                g_aiPlayer_002CF220->m_1A3 = 0;
+            }
+            goto done;
+        }
+        if (g_aiPlayer_002CF220->markIndex < 15) {
+            g_aiPlayer_002CF220->m_1A1 = 1;
+            *outType = 4;
+            return false;
+        }
+    }
+done:
+    if (actor->m_A0 & 0x800000)
+        actor->ai->m_5D4 |= 0x80000;
+    if (actorScore != 0.0f) {
+        g_aiLockedActor = 1;
+        if (lockActor == NULL)
+            return false;
+        *outActor = lockActor;
+        *outType = 1;
+        return false;
+    }
+    if (objectScore == 0.0f)
+        return false;
+    if (!objects)
+        return false;
+    g_aiLockedActor = 0;
+    if (lockObject == NULL)
+        return false;
+    *outObject = lockObject;
+    *outType = 2;
+    return false;
 }

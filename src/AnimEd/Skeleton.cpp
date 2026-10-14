@@ -3219,7 +3219,7 @@ PON_FUNC(0x0006DB8C) s32 __thiscall SkAI_ActionPriority(SkAI* self, s32 column, 
 // PON_FIXTURE variants: poke=0x4F0006E8:{0|1|2} poke=0x40300028:{0|1|2|3} poke=0x4030002C:{0x40310000|0}
 // PON_FIXTURE variants: poke=0x40310028:{2|3|0} poke=0x4031002C:{0x40320000|0} poke=0x40320028:1 poke=0x4032002C:0
 // PON_FIXTURE variants: poke=0x40300030:{0x10|0} poke=0x40310030:{0x10|0} poke=0x40320030:0x10
-// PON_TEST: conv=thiscall args={0x40300000|0x40300000|5|0} ret=ptr use=prio,variants seeds=192 execute=0x000696B5
+// PON_TEST: conv=thiscall args={0x40300000|0x40300000|5|0} ret=ptr use=prio,variants seeds=192 execute=0x000696B5,0x0006DB8C
 PON_FUNC(0x0006DBA8) u8* __thiscall SkAI_BestVariant(SkAI* self, u8* action) {
     if (!Sk_IsBadId((s32)action))
         return NULL;
@@ -3243,6 +3243,7 @@ PON_FUNC(0x0006DBA8) u8* __thiscall SkAI_BestVariant(SkAI* self, u8* action) {
 // PON_FIXTURE keyed: poke=0x40100058:{3|1|0} poke=0x4010005C:0x40400000 poke=0x40400000:{7|5} poke=0x40400004:{0|1}
 // PON_FIXTURE keyed: poke=0x4040004C:{7|7|2} poke=0x40400050:{2|3} poke=0x40400098:7 poke=0x4040009C:{1|2}
 // PON_TEST: conv=thiscall args={0|1|2},{0x40500000|0},{0x40600000|0},{7|5|9} ret=void use=prio,keyed seeds=192
+// PON_TEST: execute=0x0006DB8C
 PON_FUNC(0x0006DC04) void __thiscall SkAI_FindKeyedRecord(SkAI* self, s32 row, void** where, u32* value, s32 key) {
     u8* table = (u8*)self->actionTable;
     s32 best = -1;
@@ -3272,10 +3273,10 @@ PON_FUNC(0x0006DC04) void __thiscall SkAI_FindKeyedRecord(SkAI* self, s32 row, v
 // (actor 0x4B001000); faction checks are stubs.
 // PON_FIXTURE chainto: poke=0x4F00051C:0x4B000000 poke=0x4C00041C:0x4B001000 poke=0x4B000144:0x4B800000 poke=0x4B001144:0x4B801000
 // PON_FIXTURE chainto: poke=0x4B80002C:{5|6} poke=0x4B80102C:5 poke=0x4B00016C:0x4B900000 poke=0x4B00116C:0x4B901000
-// PON_FIXTURE chainto: poke=0x4F000784:{0|0|0x4C002000|0x4C000000} poke=0x4C002684:{0|0x4C000000} poke=0x4C000684:{0|0|0|0x4C003000}
+// PON_FIXTURE chainto: poke=0x4F000784:{0|0|0x4C002000|0x4C000000} poke=0x4C002684:{0|0x4C000000|0x4C003000} poke=0x4C000684:{0|0|0|0x4C003000}
 // PON_FIXTURE chainto: poke=0x4F000780:{0|0|0|0x4C004000} poke=0x4C000680:{0|0x4C005000} poke=0x4C005680:0
 // PON_FIXTURE chainto: poke=0x4C002680:0x4F000100 poke=0x002EEC54:0x4A000000 poke=0x4A000000:{0|0x10}
-// PON_FIXTURE chainto: poke=0x4C003684:0 poke=0x4C003680:0 poke=0x4C004684:0 poke=0x4C004680:0
+// PON_FIXTURE chainto: poke=0x4C003684:0 poke=0x4C003680:0 poke=0x4C00341C:0x4B002000 poke=0x4C004684:0 poke=0x4C004680:0
 // PON_FIXTURE chainto: poke=0x4C00241C:0x4B002000 poke=0x4B002144:0x4B802000 poke=0x4B80202C:5 poke=0x4B00216C:0x4B902000
 // PON_FIXTURE chainto: poke=0x4F0006F8:{0|1|0x81} poke=0x4C0005F8:{0|2}
 // PON_TEST: conv=thiscall args={0x4C000000|0x4C000000|0},{0|1|0x100|0x101} ret=void use=chainto seeds=384
@@ -3970,4 +3971,65 @@ PON_FUNC(0x0006F22C) void Mat4_FromZAxis(Mat4* out, const Vec3* dir, const Vec3*
     m[4] = y0;
     m[5] = y1;
     m[6] = y2;
+}
+
+// The euler angles come from a stub (out=), so every clamp range is reached;
+// deref= compares the clamped angles handed to Mat4_SetEulerDegrees.
+// PON_TEST: conv=stdcall args=0x40800000,0x40000100,{0|1|2},{0|1|3},{2|3|0},int,0x40100000 ret=void seeds=256
+// PON_TEST: out=0x00068E26:0@0:{0|0x43020000|0xC3020000|0x42480000|0xC2480000|0x41200000|0xC32A0000|0x432A0000|0x43480000}
+// PON_TEST: out=0x00068E26:0@4:{0|0x428C0000|0xC28C0000|0x41200000|0xC1200000|0x40400000|0x7FC00000}
+// PON_TEST: out=0x00068E26:0@8:{0|0x42C80000|0xC2C80000|0x42340000|0x7FC00000}
+// PON_TEST: deref=0x00068EFC:0:12
+PON_FUNC(0x0006F30A) void __stdcall Sk_AimBone(Mat4* bones, const Vec3* target, s32 bone, s32 parent, s32 child,
+                                               s32 unused, const Mat4* ref) {
+    (void)unused;
+    Mat4* head = &bones[bone];
+    Vec3 dir;
+    dir.x = target->x - head->m[12];
+    dir.y = target->y - head->m[13];
+    dir.z = target->z - head->m[14];
+    Vec3_Normalize_00056D17(&dir);
+    Mat4 local;
+    Mat4_FromZAxis(&local, &dir, (const Vec3*)&ref->m[4]);
+    Mat4_MulRigidInverseAssign(&local, ref);
+    Vec3_Normalize_00056D17((Vec3*)&local);
+    Vec3 e;
+    Mat4_ToEulerDegrees(&local, &e);
+    if (e.z > 90.0f || -90.0f > e.z) {
+        e.x -= 180.0f;
+        if (-180.0f > e.x)
+            e.x += 360.0f;
+        e.y = 0.0f - e.y;
+    }
+    e.z = 0.0f;
+    if (e.x > 120.0f)
+        e.x = 360.0f - e.x * 2.0f;
+    if (-120.0f > e.x)
+        e.x = -360.0f - e.x * 2.0f;
+    if (e.y > 60.0f)
+        e.y = 180.0f - e.y * 2.0f;
+    if (-60.0f > e.y)
+        e.y = -180.0f - e.y * 2.0f;
+    if (e.y > 8.0f)
+        e.y = 8.0f;
+    if (-8.0f > e.y)
+        e.y = -8.0f;
+    if (e.x > 40.0f)
+        e.x = 40.0f;
+    if (-40.0f > e.x)
+        e.x = -40.0f;
+    Mat4_SetEulerDegrees(&local, &e);
+    Mat4_MulAffineAssign(&local, ref);
+    Mat4* p = &bones[parent];
+    Mat4* c = &bones[child];
+    Mat4_MulRigidInverseAssign(c, p);
+    Mat4_MulRigidInverseAssign(p, head);
+    Vec3 pos = *(Vec3*)&head->m[12];
+    Mat4 t1, t2;
+    Mat4_Assign_00056CDB(head, Mat4_MulAffine(Mat4_MulRigidInverse(head, &t1, ref), &t2, &local));
+    head->m[12] = pos.x;
+    head->m[13] = pos.y;
+    head->m[14] = pos.z;
+    Mat4_MulAffineAssign(p, head);
+    Mat4_MulAffineAssign(c, p);
 }

@@ -1,0 +1,54 @@
+address	name	kind
+# evidence: copies three 16-byte columns and returns this; called by 0x0010188B (Havok header code)
+0x001017D9	hkRotation::Assign	function
+# evidence: deallocateChunk with memory class 0x28 (rigid bodies); only unwind funclets call it
+0x001017F8	SX2RigidBody_OperatorDelete	function
+# evidence: SX2RigidBody constructor 0x0010CE79, SX2LevitateShellRigidBody vftable (RTTI 0x0029F34C), property 0x13B41 = third argument
+0x00101812	SX2LevitateShellRigidBody::SX2LevitateShellRigidBody	function
+0x00101880	SX2LevitateShellRigidBody::~SX2LevitateShellRigidBody	function
+# evidence: rotation copy 0x001017D9, then the translation (+0x30)
+0x0010188B	hkTransformCopy::Assign	function
+# evidence: removes +0x90 (an entity) from the world (0x001A9F30) and drops its reference
+0x001018A8	SX2LevitateLaunchController::RemoveShellBody	function
+# evidence: removes +0x8C (a phantom) from the world (0x001A8D10) and drops its reference
+0x001018EE	SX2LevitateLaunchController::RemoveRegion	function
+# evidence: clears +0x90, SX2LevitateContinuousAddRegion vftable, jmp ~hkAabbPhantom 0x001ABF90
+0x0010192D	SX2LevitateContinuousAddRegion::~SX2LevitateContinuousAddRegion	function
+# evidence: GameToHavokPoint into +0x30/+0x50/+0x70 with flags +0x40/+0x60/+0x80 = 1
+0x0010193F	SX2LevitateLaunchController::SetPoint0	function
+0x0010199A	SX2LevitateLaunchController::SetPoint1	function
+0x001019F5	SX2LevitateLaunchController::SetPoint2	function
+# evidence: slot 2 of both controller vftables; called by SX2LevitateLaunchAction's body-removed callback
+0x00101A53	SX2LevitateSystemController::ActionRemoved	function
+# evidence: state +0x84 0 -> 1, all actions into the world (0x001A8AE0), timer +0x1C
+0x00101AA0	SX2LevitateLaunchController::Start	function
+# evidence: target point 2, state 3, levitation marks (+0xD8, property 0x8B070F), grenade release
+0x00101AE7	SX2LevitateLaunchController::Launch	function
+# evidence: slot 1 of the SX2LevitateLaunchController vftable (hkWorldPostSimulationListener's post-step slot)
+0x00101C43	SX2LevitateLaunchController::postSimulationCallback	function
+# evidence: hkAabbPhantom constructor 0x001ABF00, SX2LevitateContinuousAddRegion vftable (RTTI 0x0029F3A8), sphere and cone fields
+0x00101FBE	SX2LevitateContinuousAddRegion::SX2LevitateContinuousAddRegion	function
+# evidence: slot 3 of the SX2LevitateSystemController vftable: new SX2LevitateLaunchAction (0x60 bytes, class 0x24), appended to +0x10
+0x0010212A	SX2LevitateSystemController::AddBody	function
+# evidence: slot 3 of the SX2LevitateLaunchController vftable: property 0x77D5 marks bodies already added
+0x001021B1	SX2LevitateLaunchController::AddBody	function
+# evidence: called by the region's overlap slot; state-dependent setup; message "The phantom should be gone at this stage!!"
+0x001021F5	SX2LevitateLaunchController::AddBodyContinuous	function
+# evidence: slot 7 of the SX2LevitateContinuousAddRegion vftable (hkPhantom add-overlapping-collidable slot)
+0x00102278	SX2LevitateContinuousAddRegion::addOverlappingCollidable	function
+# evidence: deallocate (capacity & 0x7FFFFFFF) * 4 / * 8 bytes of memory class 0x12 unless bit 31; unwind funclets
+0x0010241F	hkArray_Destructor4	function
+0x00102443	hkArray_Destructor8	function
+# evidence: SX2LevitateSystemController vftable (RTTI 0x0029F400), fields from three arguments, world post-simulation listener 0x001A7090
+0x00102467	SX2LevitateSystemController::SX2LevitateSystemController	function
+0x001024CC	SX2LevitateSystemController::~SX2LevitateSystemController	function
+# evidence: SX2LevitateLaunchController vftable (RTTI 0x0029F414), actor +0x474 = 0, bodies' property 0x77D5 removed, then 0x001024CC
+0x001025AB	SX2LevitateLaunchController::~SX2LevitateLaunchController	function
+# evidence: broad-phase AABB query (world +0xC4 slot 9) and slot 3 for each body in a sphere / cone
+0x0010267E	SX2LevitateSystemController::AddBodiesInSphere	function
+# evidence: new SX2LevitateContinuousAddRegion (0xE0 bytes, class 0x2C) with an hkAabbPhantomCinfo, added to the world, AABB shrunk by 1/sqrt(3)
+0x001029EC	SX2LevitateLaunchController::CreateRegion	function
+# evidence: shape 0x001861E0 sized from actor +0x1AC, new SX2LevitateShellRigidBody (0xB4 bytes, class 0x28) at actor +0xD8, added to the world
+0x00102B83	SX2LevitateLaunchController::CreateShellBody	function
+# evidence: SX2LevitateSystemController constructor, SX2LevitateLaunchController vftable, actor +0x474 = 1, points, shell
+0x00102D7C	SX2LevitateLaunchController::SX2LevitateLaunchController	function

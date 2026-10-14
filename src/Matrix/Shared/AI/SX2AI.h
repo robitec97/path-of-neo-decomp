@@ -26,9 +26,14 @@ class SX3AIBrain;
 
 // The actor's AI (SX2ActorAI, actor+0x178).
 struct SX2AIActorAI {
-    u8 m_000[0x5D4];
+    u8 m_000[0x41C];
+    SX2AIActor* actor;          // 0x41C: the actor this AI drives
+    u8 m_420[0x5D4 - 0x420];
     u32 m_5D4;                  // 0x5D4: 4 engaged, 0x200 dead, 0x80000 aiming (AIHeader.h)
+    u8 m_5D8[0x660 - 0x5D8];
+    SX2AIActorAI* m_660;        // 0x660: the AI of the target it adopted (AIHeader.h)
 };
+PON_OFFSET(SX2AIActorAI, m_660, 0x660);
 PON_OFFSET(SX2AIActorAI, m_5D4, 0x5D4);
 
 // An actor's "aimdata" (0x78 bytes, actor+0x3E8; AIHeader.h: AIAimData /
@@ -53,14 +58,20 @@ struct SX2AIWeaponState {
 
 struct SX2AIActorType {         // actor+0x144
     u8 flags;                   // 0x00: bit 0: the actor gets a brain
+    u8 m_01[0x2C - 1];
+    s32 m_2C;                   // 0x2C: class (0xB7 is never too high to lock on)
 };
 
 struct SX2AIActor {
     u8 m_000[0x40];
     f32 matrix[4][4];           // 0x040: rows right, up, forward, position
-    u8 m_080[0x88 - 0x80];
-    u32 m_88;                   // 0x088: 4 (weapon not usable), 0x400 (weapon locked), ...
-    u8 m_08C[0xCC - 0x8C];
+    SX2AIActor* next;           // 0x080: next actor in gamepointers' lists
+    u8 m_084[0x88 - 0x84];
+    u32 m_88;                   // 0x088: 4 (weapon not usable), 0x10, 0x400 (weapon locked),
+                                //        0x4000 (in view this update), 0x40000, 0x2000000
+    u8 m_08C[0xA0 - 0x8C];
+    u32 m_A0;                   // 0x0A0: control bits; 0x800000 (AIHeader.h: bit 20 crouched)
+    u8 m_0A4[0xCC - 0xA4];
     Vec3 pos;                   // 0x0CC
     u8 m_0D8[0x144 - 0xD8];
     SX2AIActorType* typeInfo;   // 0x144

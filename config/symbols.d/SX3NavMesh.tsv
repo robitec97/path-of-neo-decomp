@@ -1,0 +1,3 @@
+symbol	address	note
+??0SX3NavMesh@@QAE@XZ	0x000A0536	SX3NavMesh constructor ("AI_NavMesh", 0x98 bytes; clears the mesh, zone -1, one variation)
+??1SX3NavMesh@@QAE@XZ	0x000A4F47	SX3NavMesh destructor (frees its path tables through the manager, the polygons and vertices)

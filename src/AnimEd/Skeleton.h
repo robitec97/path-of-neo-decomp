@@ -539,3 +539,7 @@ void __thiscall SkLib_ReleaseActionFile(void* self, u8* set, const char* name); 
 void Mat4_FromYAxis(Mat4* out, const Vec3* from, const Vec3* to, const Vec3* up);   // 0x0006F11F
 // z axis normalize(dir), x = up x z, y = z x x (identity translation).
 void Mat4_FromZAxis(Mat4* out, const Vec3* dir, const Vec3* up);         // 0x0006F22C
+// Turns bones[bone] towards `target` (yaw limited to +-40, pitch to +-8 degrees,
+// relative to `ref`), carrying bones[parent] and bones[child] along with it.
+void __stdcall Sk_AimBone(Mat4* bones, const Vec3* target, s32 bone, s32 parent, s32 child,
+                          s32 unused, const Mat4* ref);                    // 0x0006F30A

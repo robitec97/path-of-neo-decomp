@@ -1,0 +1,6 @@
+# mangled<TAB>address<TAB>comment (see config/symbols.tsv): src/unknown/CharacterScripts.cpp
+symbol	address	note
+??0CNP3@@QAE@XZ	0x000CEEDE	CNP3 constructor (audio engine file): NP3New<CNP3> 0x00022B83 calls it after operator new
+??1CNP3@@UAE@XZ	0x000D0264	CNP3 destructor: passed to the eh vector iterators and called by the vector deleting destructor 0x00022CDF
+??0CNP3MixMan@@QAE@XZ	0x000D314B	CNP3MixMan constructor: NP3New<CNP3MixMan> 0x00022C31
+??1CNP3MixMan@@UAE@XZ	0x000D3243	CNP3MixMan destructor: vector deleting destructor 0x00022D2D

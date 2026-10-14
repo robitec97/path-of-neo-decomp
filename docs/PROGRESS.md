@@ -6,13 +6,13 @@ Scope: 8425 game functions, 1,470,807 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 3996 |
-| PARTIAL | 2 |
+| VALIDATED | 4018 |
+| PARTIAL | 3 |
 | RECONSTRUCTED | 235 |
-| NAMED | 864 |
-| UNKNOWN | 3328 |
+| NAMED | 860 |
+| UNKNOWN | 3309 |
 
-Validated code: 655,315 of 1,470,807 bytes (44.55%).
+Validated code: 658,293 of 1,470,807 bytes (44.76%).
 
 ## Reconstructed files
 
@@ -384,7 +384,7 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 72/100 validated
+### `src/AnimEd/Skeleton.cpp` — 72/101 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -488,6 +488,7 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x0006F0AF` | 112 | RECONSTRUCTED | `FUN_0006f0af` |
 | `0x0006F11F` | 269 | RECONSTRUCTED | `FUN_0006f11f` |
 | `0x0006F22C` | 222 | RECONSTRUCTED | `FUN_0006f22c` |
+| `0x0006F30A` | 622 | RECONSTRUCTED | `FUN_0006f30a` |
 
 ### `src/Louie/LouieFile.cpp` — 25/176 validated
 
@@ -1091,7 +1092,7 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 8/8 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 8/9 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1103,6 +1104,14 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x0008A297` | 825 | VALIDATED | `AI_AlertEnemies` |
 | `0x0008A5D0` | 629 | VALIDATED | `AI_SideScore` |
 | `0x0008A845` | 674 | VALIDATED | `AI_LockWeapons` |
+| `0x0008AAE7` | 4052 | PARTIAL | `AI_FindLockTarget` |
+
+### `src/Matrix/Shared/AI/SX3NavLoad.cpp` — 2/2 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0009F523` | 275 | VALIDATED | `NavLoad_LinkTrigger` |
+| `0x0009F636` | 209 | VALIDATED | `NavLoad_LinkSpecialTriggers` |
 
 ### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 0/52 validated
 
@@ -1667,13 +1676,13 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x00100CF7` | 51 | VALIDATED | `SX2BreakableBallSocket::SX2BreakableBallSocket` |
 | `0x00100D52` | 51 | VALIDATED | `SX2BreakableHinge::SX2BreakableHinge` |
 
-### `src/Matrix/Shared/havok/SX2ContactEventHandler.cpp` — 6/7 validated
+### `src/Matrix/Shared/havok/SX2ContactEventHandler.cpp` — 7/7 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x00100DD1` | 44 | VALIDATED | `SX2ContactEventHandler::postSimulationCallback` |
 | `0x00100DFD` | 43 | VALIDATED | `SX2ContactEventHandler::AddTouchedBody` |
-| `0x00100E28` | 36 | RECONSTRUCTED | `SX2ContactEventHandler::SX2ContactEventHandler` |
+| `0x00100E28` | 36 | VALIDATED | `SX2ContactEventHandler::SX2ContactEventHandler` |
 | `0x00100E4C` | 36 | VALIDATED | `SX2ContactEventHandler_ListenerDeletingDtor` |
 | `0x00100E70` | 18 | VALIDATED | `SX2ContactEventHandler::~SX2ContactEventHandler` |
 | `0x00100E82` | 290 | VALIDATED | `SX2ContactEventHandler::TriangleNormalDot` |
@@ -1703,7 +1712,7 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x00101785` | 36 | VALIDATED | `SX2LevitateLaunchAction::listener_vf02` |
 | `0x001017A9` | 8 | VALIDATED | `SX2LevitateLaunchAction_ListenerDeletingDtor` |
 
-### `src/Matrix/Shared/havok/SX2LevitateSystemController.cpp` — 28/29 validated
+### `src/Matrix/Shared/havok/SX2LevitateSystemController.cpp` — 29/29 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1734,7 +1743,7 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x001025AB` | 211 | VALIDATED | `SX2LevitateLaunchController::~SX2LevitateLaunchController` |
 | `0x0010267E` | 822 | VALIDATED | `SX2LevitateSystemController::AddBodiesInSphere` |
 | `0x001029EC` | 407 | VALIDATED | `SX2LevitateLaunchController::CreateRegion` |
-| `0x00102B83` | 505 | PARTIAL | `SX2LevitateLaunchController::CreateShellBody` |
+| `0x00102B83` | 505 | VALIDATED | `SX2LevitateLaunchController::CreateShellBody` |
 | `0x00102D7C` | 169 | VALIDATED | `SX2LevitateLaunchController::SX2LevitateLaunchController` |
 
 ### `src/Matrix/xbox/Code/Graphics/XBRender.cpp` — 12/12 validated
@@ -3116,7 +3125,7 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x000113EE` | 730 | VALIDATED | `AITutorial_UpdateTutor` |
 | `0x00011729` | 43 | VALIDATED | `AITutorial_Update` |
 
-### `src/unknown/CharacterScripts.cpp` — 74/74 validated
+### `src/unknown/CharacterScripts.cpp` — 92/93 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -3194,6 +3203,25 @@ Validated code: 655,315 of 1,470,807 bytes (44.55%).
 | `0x000222BB` | 317 | VALIDATED | `Cs_Fn_000222BB` |
 | `0x000223F8` | 47 | VALIDATED | `Cs_Clamp` |
 | `0x00022427` | 638 | VALIDATED | `Cs_Fn_00022427` |
+| `0x000226A5` | 27 | VALIDATED | `Cs_Preload_000226A5` |
+| `0x000226C0` | 33 | VALIDATED | `Cs_Init_000226C0` |
+| `0x000226E1` | 53 | VALIDATED | `Vec2_Length_000226E1` |
+| `0x00022716` | 85 | VALIDATED | `Vec2::Normalize_00022716` |
+| `0x0002276B` | 39 | VALIDATED | `Cs_Actor_EyeHeight` |
+| `0x00022792` | 71 | VALIDATED | `Cs_Actor_PrintSection` |
+| `0x000227D9` | 28 | VALIDATED | `Cs_Fn_000227D9` |
+| `0x000227F5` | 413 | VALIDATED | `Cs_PlayerHealthSteps` |
+| `0x00022992` | 305 | VALIDATED | `Cs_Fn_00022992` |
+| `0x00022AC3` | 192 | VALIDATED | `Cs_Fn_00022AC3` |
+| `0x00022B83` | 174 | VALIDATED | `VCNP3::NP3New::operator?$` |
+| `0x00022C31` | 174 | VALIDATED | `VCNP3MixMan::NP3New::operator?$` |
+| `0x00022CDF` | 78 | VALIDATED | `CNP3::vectorDeletingDestructor` |
+| `0x00022D2D` | 78 | VALIDATED | `CNP3MixMan::vectorDeletingDestructor` |
+| `0x00022D7B` | 46 | VALIDATED | `FloatNearlyEqual_00022D7B` |
+| `0x00022DA9` | 103 | VALIDATED | `Cs_Fn_00022DA9` |
+| `0x00022E10` | 27 | VALIDATED | `CSingleton<...>::create_00022E10` |
+| `0x00022E2B` | 27 | VALIDATED | `CSingleton<...>::create_00022E2B` |
+| `0x00022E46` | 1430 | PARTIAL | `Cs_PlayerUpdate` |
 
 ### `src/unknown/ControllerSettings.cpp` — 7/7 validated
 

@@ -124,15 +124,23 @@ struct LsActorAI {               // actor+0x178 (gameRimExeAI.h's RimActorAI)
     f32 m_2E8;                   // 0x2E8: added to the actor's +0xF4 when it is teleported
     u8 m_2EC[0x5D4 - 0x2EC];
     u32 m_flags5D4;              // 0x5D4: 0x200 (byte 0x5D5 bit 1) tested as "out of the fight" (hypothesis)
-    u8 m_5D8[0x5F0 - 0x5D8];
+    u32 m_5D8;                   // 0x5D8: bits 0x00FE4000 keep an actor from taking pending weapons (WeaponStats.h)
+    u8 m_5DC[0x5E0 - 0x5DC];
+    u32 m_5E0;                   // 0x5E0: 0x800000: the player keeps its heading without a camera (CharacterScripts.cpp)
+    u8 m_5E4[0x5F0 - 0x5E4];
     // 0x5F0: a callback (id, ai, a3) returning a float in ST0; CharacterScripts.cpp calls it with id 9.
     f32 (*m_5F0)(s32 id, LsActorAI* ai, s32 a3);
-    u8 m_5F4[0x660 - 0x5F4];
+    u8 m_5F4[0x5F8 - 0x5F4];
+    u32 m_flags5F8;              // 0x5F8: 0x4000 (byte 0x5F9 bit 6): aim at the eyes instead of +0x784 / +0x790
+    u8 m_5FC[0x660 - 0x5FC];
     LsActorAI* m_660;            // 0x660: the B13 Mega Smith points it at the player's AI
     u8 m_664[0x680 - 0x664];
     LsActorAI* m_680;            // 0x680: (0x0006D51F releases it; CharacterScripts.cpp)
     LsActorAI* m_684;            // 0x684: another AI (0x0006D51F is called on it); no health steps while set
-    u8 m_688[0x864 - 0x688];
+    u8 m_688[0x784 - 0x688];
+    Vec3 m_784;                  // 0x784: where the left weapon fires (CharacterScripts.cpp 0x00022992)
+    Vec3 m_790;                  // 0x790: where the right weapon fires
+    u8 m_79C[0x864 - 0x79C];
     LsFightAI* fightAI;          // 0x864
 
     void Fn_0006FA41();
@@ -225,7 +233,16 @@ struct LsBrain {                 // actor+0x16C (gameRimExeAI.h's RimActorBrain,
     u16 m_18E;                   // 0x18E: high half of AIHeader.h's route flags +0x18C
     u8 m_190[0x1B4 - 0x190];
     LsActor* m_1B4;              // 0x1B4: the B13 Mega Smith points it at the player
-    u8 m_1B8[0x270 - 0x1B8];
+    u8 m_1B8[0x1C0 - 0x1B8];
+    Vec3 m_1C0;                  // 0x1C0: the player's target position (CharacterScripts.cpp)
+    u8 m_1CC[0x1D0 - 0x1CC];
+    LsZone* m_1D0;               // 0x1D0: the target's zone
+    u8 m_1D4[0x238 - 0x1D4];
+    f32 m_238;                   // 0x238 (AIHeader.h)
+    u8 m_23C[0x244 - 0x23C];
+    f32 m_244;                   // 0x244 (AIHeader.h)
+    f32 m_248;                   // 0x248: heading set from the camera (CharacterScripts.cpp)
+    u8 m_24C[0x270 - 0x24C];
     s32 m_270;                   // 0x270
     u8 m_274[0x2C8 - 0x274];
     LsBrainTarget* m_2C8;        // 0x2C8
@@ -252,14 +269,22 @@ PON_OFFSET(LsBrain, m_2C8, 0x2C8);
 struct LsActorClass {            // actor+0x144
     u8 m_00[0x24];
     s32 m_24;                    // 0x24: copied to a character spawned in the player's place
-    u8 m_28[0x2C - 0x28];
+    s32 m_28;                    // 0x28: category (WeaponStats.h's m_category)
     s32 id;                      // 0x2C
 };
+
+// actor+0x3E0 (WeaponStats.h's WeaponActorTarget): what the actor aims at.
+struct LsActorTarget {
+    u8 m_00[0x08];
+    struct LsActor* actor;       // 0x08
+    Vec3 pos;                    // 0x0C
+};
+PON_OFFSET(LsActorTarget, pos, 0x0C);
 
 struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2GameActor
     u8 m_000[0x80];
     LsActor* next;               // 0x080: actor list link
-    u8 m_084[0x88 - 0x84];
+    LsActor* m_084;              // 0x084: of a weapon: its owner (hypothesis; CharacterScripts.cpp compares types)
     u32 m_flags88;               // 0x088
     u8 m_08C[0x90 - 0x8C];
     u32 m_flags90;               // 0x090: bit 0 set by the AI test walk scripts once the agent arrived
@@ -267,7 +292,9 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     f32 m_098;                   // 0x098: cleared with +0x94
     u8 m_09C[0xA0 - 0x9C];
     u32 m_flagsA0;               // 0x0A0
-    u8 m_0A4[0xCC - 0xA4];
+    u8 m_0A4[0xA8 - 0xA4];
+    f32 m_0A8;                   // 0x0A8: the player's aim drift (CharacterScripts.cpp 0x00022E46)
+    u8 m_0AC[0xCC - 0xAC];
     Vec3 pos;                    // 0x0CC
     Vec3 m_0D8;                  // 0x0D8
     u8 m_0E4[0xF0 - 0xE4];
@@ -295,10 +322,17 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     f32 health;                  // 0x3C0
     u8 m_3C4[0x3C8 - 0x3C4];
     s16 m_3C8;                   // 0x3C8: passed (as a float) with the animation +0x454 to the AI's 0x00080328
-    u8 m_3CA[0x41C - 0x3CA];
+    u8 m_3CA[0x3E0 - 0x3CA];
+    struct LsActorTarget* target;   // 0x3E0 (WeaponStats.h's m_target)
+    u8 m_3E4[0x41C - 0x3E4];
     LsActor* leftWeapon;         // 0x41C (WeaponStats.h: hypothesis left hand)
     LsActor* rightWeapon;        // 0x420 (WeaponStats.h: hypothesis right hand)
-    u8 m_424[0x43C - 0x424];
+    s32 m_424;                   // 0x424: takes +0x430 unless the AI's 0x0006C038 has bit 4
+    LsActor* pendingLeft;        // 0x428 (WeaponStats.h: hypothesis; set by 0x000B4F02)
+    LsActor* pendingRight;       // 0x42C (WeaponStats.h: hypothesis)
+    s32 m_430;                   // 0x430
+    u8 m_434;                    // 0x434: CharacterScripts.cpp 0x00022AC3 turns it into +0xA3 bit 0
+    u8 m_435[0x43C - 0x435];
     struct LsWeaponFX* weaponFX; // 0x43C: of a weapon (WeaponStats.h's WeaponFX)
     // 0x440: set from the player object's +0xD8 when it becomes the player; the
     // actor's inventory (WeaponStats.h's m_inventory).
@@ -374,13 +408,15 @@ struct LsGame {
     LsLevel* map;                // 0x13C
     u8 m_140[0x144 - 0x140];
     LsActor* player;             // 0x144
-    u8 m_148[0x14C - 0x148];
+    s32 m_148;                   // 0x148: no player health steps while set (CharacterScripts.cpp)
     LsActor* actors;             // 0x14C: linked through actor+0x80
     u8 m_150[0x154 - 0x150];
     u8* characters;              // 0x154: GamePointers.h's m_154 (100-byte records; +0x28 their kind)
     u8 m_158[0x1BC - 0x158];
     LsCollisionWorld* collisionWorld;   // 0x1BC
-    u8 m_1C0[0x44C - 0x1C0];
+    u8 m_1C0[0x1D8 - 0x1C0];
+    u32 m_1D8;                   // 0x1D8: hint flags the player script sets once (0x4000 / 0x8000 / 0x10000; hypothesis)
+    u8 m_1DC[0x44C - 0x1DC];
     u32 rimFlags;                // 0x44C: GamePointers.h's rimFlags
     u8 m_450[0x6A0 - 0x450];
     LsConditionFn m_6A0;         // 0x6A0: a callback the Teahouse init sets to 0x000A8D8C (`return true`)
@@ -443,10 +479,14 @@ PON_REF(0x002EEC5C, &g_lsViewport_002EEC5C);
 
 // The player object (SX3Player.h's CSX3Player, g_pPlayer 0x002CF220).
 struct LsPlayerState {
-    u8 m_00[0x8C];
+    u8 m_00[4];
+    s32 m_04;                    // 0x04: the current section (CharacterScripts.cpp switches the music when it changes)
+    u8 m_08[0x8C - 0x08];
     LsActor* m_8C;               // 0x8C: set to the type-0x96 actor by Hallway Warehouse Loft (B7)
     u8 m_90[0xD8 - 0x90];
     s32 m_D8;                    // 0xD8
+    u8 m_DC[0x1A8 - 0xDC];
+    s32 m_1A8;                   // 0x1A8: cleared when the player takes a pending weapon (CharacterScripts.cpp)
 
     void SetFlag98(s32 bit);     // 0x00047D62
     void ClearFlag98(s32 bit);   // 0x00047D6D

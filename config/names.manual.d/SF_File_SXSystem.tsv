@@ -1,0 +1,57 @@
+address	name	kind
+# evidence: stores the sfFile_SXSystem vftable (RTTI 0x002ABC74), news its 0x14-byte record with __FILE__ "SF_File_SXSystem.cpp"
+0x00154D07	sfFile_SXSystem::sfFile_SXSystem	function
+# evidence: vftable slot 1 (sfFileBase interface, SF_Serialiser.h): opens through the XB file layer by name and mode
+0x00154D61	sfFile_SXSystem::Open	function
+# evidence: vftable slot 2: closes the XB file handle, clears the open flag
+0x00154DDF	sfFile_SXSystem::Close	function
+# evidence: vftable slot 4; passes the string "sfFile_SXSystem::Read" to the XB read
+0x00154E08	sfFile_SXSystem::Read	function
+# evidence: vftable slot 5 (Write in the interface): calls the empty hook 0x00023ECD, returns the size
+0x00154E3B	sfFile_SXSystem::Write	function
+# evidence: vftable slot 7: XB seek, returns the offset
+0x00154E57	sfFile_SXSystem::Seek	function
+# evidence: vftable slot 8: cached size or XB GetSize
+0x00154E6E	sfFile_SXSystem::GetLength	function
+# evidence: vftable slot 14: returns the record's mode
+0x00154E95	sfFile_SXSystem::GetMode	function
+# evidence: called by the deleting destructor (slot 0, 0x00154ED8): closes, frees the record, base vftable
+0x00154E9C	sfFile_SXSystem::~sfFile_SXSystem	function
+# evidence: message "sfFile_Xbox::Open() - Failed to open file %s ...", vftable slot 1 of sfFile_Xbox (RTTI 0x002ABE1C)
+0x00154EF4	sfFile_Xbox::Open	function
+# evidence: vftable slot 2: IsOpen, Flush (virtual), CloseHandle
+0x00155031	sfFile_Xbox::Close	function
+# evidence: vftable slot 3: handle != INVALID_HANDLE_VALUE
+0x0015505C	sfFile_Xbox::IsOpen	function
+# evidence: vftable slot 7: SetFilePointer with the origin mapped to FILE_BEGIN/FILE_END
+0x00155066	sfFile_Xbox::Seek	function
+# evidence: vftable slot 8: GetFileSize
+0x00155092	sfFile_Xbox::GetLength	function
+# evidence: vftable slot 9: position >= length - 1
+0x0015509D	sfFile_Xbox::IsEOF	function
+# evidence: vftable slot 10: XAPI SetEndOfFile (descriptive slot name kept as in SF_Serialiser.h)
+0x001550C1	sfFile_Xbox::vf10	function
+# evidence: vftable slot 11: SetFilePointer(0, FILE_CURRENT)
+0x001550CA	sfFile_Xbox::Tell	function
+# evidence: vftable slot 12: stores the value slot 13 returns
+0x001550D9	sfFile_Xbox::vf12	function
+# evidence: message "sfFile_Xbox::Read() - file %s does not have read access", vftable slot 4
+0x001550E3	sfFile_Xbox::Read	function
+# evidence: messages "sfFile_Xbox::Write() - ...", vftable slot 5
+0x00155150	sfFile_Xbox::Write	function
+# evidence: stores the sfFile_Xbox vftable, handle -1, constructs the std::string at +8
+0x001551B9	sfFile_Xbox::sfFile_Xbox	function
+# evidence: vftable slot 13: returns the value stored by slot 12
+0x001551DA	sfFile_Xbox::GetFileType	function
+# evidence: vftable slot 14: returns the mode stored by Open
+0x001551DE	sfFile_Xbox::GetMode	function
+# evidence: called by the deleting destructor 0x00155224: Close, string _Tidy, base vftable
+0x001551E2	sfFile_Xbox::~sfFile_Xbox	function
+# evidence: retry count compared by sfFile_Xbox::Open/Read before holding streaming (value 10)
+0x002D88C4	g_sfFileXboxRetries	data
+# evidence: SX2Game_HoldStreaming(1) once, flag 0x0030FF58 (descriptive)
+0x00155240	StreamingHold_On	function
+# evidence: SX2Game_HoldStreaming(0) when 0x0030FF58 is set (descriptive)
+0x00155259	StreamingHold_Off	function
+# evidence: byte flag set/cleared by StreamingHold_On/Off
+0x0030FF58	g_streamingHeld	data

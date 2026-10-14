@@ -512,8 +512,9 @@ address	name	kind
 0x00120D60	RimAI_StopSequenceOnActor	function
 # evidence: CGameRimExeAI vftable slot 5: 245 calls of virtual slot 3 (CRimExecuteClass::SetFunction) with command id and handler
 0x00120DCE	CGameRimExeAI::RegisterFunctions	function
-# evidence: lock set / AI group used with lock 0xFFFFF by NIM mode and player RIM control; iterates agents (0x0009D177) and finds squads (0x0009CBA8)
-0x002FBEA8	g_nimLocks_002FBEA8	data
+# 0x002FBEA8 (used here with lock 0xFFFFF by NIM mode and player RIM control) is
+# the SX3AIOverlord instance g_aiOverlord, named in SX3AIOverlord.tsv (RTTI,
+# constructor 0x0009D53A); the C++ here keeps its local name g_nimLocks_002FBEA8.
 # evidence: 10 entries of 0x1D0 bytes indexed by the faction number of "RIM SetRIMLock Faction: Faction #%i"
 0x002FBF9C	g_factions_002FBF9C	data
 # evidence: pointer to an actor pointer; when set, camera commands (0xE6, 0xE7, 0xF2, 0xF3, 0x4B, 0x4C, 0x76, 0xF5, 0xF8, 0xED, 0xF6) use it instead of the script actor

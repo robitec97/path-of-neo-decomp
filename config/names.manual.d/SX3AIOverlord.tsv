@@ -1,0 +1,349 @@
+address	name	kind
+# evidence: destructor: stores the RTTI vftable(s)
+0x00097864	SX3AIEntity::~SX3AIEntity	function
+# evidence: slot 0 of the RTTI vftable(s) (scalar deleting destructor)
+0x0009786B	SX3AIEntity_ScalarDeletingDtor_0009786B	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097888	SX3AIBrain::SetSearch	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000978C6	SX3AIBrain::SetState	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000978F3	SX3AIBrain::SetMode	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097920	SX3AIBrain::LeaveGroups	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097945	SX3AIBrain::StopMove	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000979FC	SX3AIBrain::GoalOnActor	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097A83	SX3AIBrain::LockFightOptions	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097AA5	SX3AIBrain::UpdateNavMask	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097B2A	SX3AIBrain::SetMeleeNav	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097BA6	SX3AIBrain::HasQueued	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097BE4	SX3AIBrain::ClearQueue	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097C7D	SX3AIBrain::CancelMove	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097CC6	SX3AIBrain::TargetKnown	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097D02	SX3AIBrain::Wait	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097D26	SX3AIBrain::RecordHistory	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097D67	SX3AIBrain::OnGrenade	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097EE0	SX3AIBrain::GrenadeDone	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097F0C	SX3AIBrain::IsReachable	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00097FDF	SX3AIBrain::Init	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098029	SX3AIBrain::Separate	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000982F6	SX3AIBrain::FlankPoint	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098431	SX3AIBrain::CrowdedAhead	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000985AB	SX3AIBrain::CrowdedAt	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009870A	SX3AIBrain::AvoidTeam	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098B5A	SX3AIBrain::AddPush	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098BC5	SX3AIBrain::Ignores	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098C1E	SX3AIBrain::TargetVector	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098C7F	SX3AIBrain::InTether	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098E6A	SX3AIBrain::TetherToActor	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098EE1	SX3AIBrain::TetherToVolume	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098F1A	SX3AIBrain::ClampToTether	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00098FCA	SX3AIBrain::DotBack	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099030	SX3AIBrain::DotLeft	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099096	SX3AIBrain::SetGoal	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099360	SX3AIBrain::CanReach	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000993AA	SX3AIBrain::Enqueue	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099506	SX3AIBrain::CheckAction	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000995FD	SX3AIBrain::ActionHeading	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000996C9	SX3AIBrain::IsBusy	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099754	SX3AIBrain::UpdateWait	function
+# evidence: slot 0 of the RTTI vftable(s) (scalar deleting destructor)
+0x00099845	SX3AICombatantBase_ScalarDeletingDtor_00099845	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099861	SX3AIBrain::SX3AIBrain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x000998CC	SX3AIBrain::FlankTowards	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099AEB	SX3AIBrain::MoveTo	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099E77	SX3AIBrain::UpdateGoal	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x00099FC7	SX3AIBrain::EnqueueAt	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009A013	SX3AIBrain::EnqueueArg	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009A053	SX3AIBrain::EnqueueArgFlag	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009A097	SX3AIBrain::EnqueueAtFlag	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009A0E7	SX3AIBrain::PushAt	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009A12C	SX3AIBrain::PushArg	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009A16D	SX3AIBrain::UpdateGrenade	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009A7EB	SX3AIBrain::AvoidBlast	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009AA64	SX3AIBrain::Event	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009AC0D	SX3AIBrain::StartAction	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009B6ED	SX3AIBrain::GiveWay	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009B9CF	SX3AIBrain::Steer	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009BCEF	SX3AIBrain::RunQueue	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009BD86	SX3AIEntity::ResetLocks	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009BDE0	SX3AIEntity::HasLock	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009BE11	SX3AIEntity::AddLock	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009BE69	SX3AIEntity::RemoveLock	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009BF82	SX3AIEntity::ReleaseLocks	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C0B8	SX3AIOpinions::Clear	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C0DC	SX3AIOpinions::Find	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C100	SX3AIOpinions::Has	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C11E	SX3AIOpinions::Remove	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C147	SX3AIOpinions::RemoveOldest	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C17F	SX3AIOpinions::RelationTo	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C1C1	SX3AIOpinions::Decay	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C201	SX3AIOpinions::IsFamiliar	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C227	SX3AIOpinions::LevelOf	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C252	SX3AIDebugDraw::Mark	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C255	SX3AIDebugDraw::Line	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C258	SX3AIDebugDraw::Text	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C25B	SX3AIEntity::SX3AIEntity	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C3A7	SX3AIOpinions::SX3AIOpinions	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C5A1	SX3AICombatantBase::SX3AICombatantBase	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C273	SX3AIBrain::RelationTo	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C298	SX3AIBrain::IsAlly	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C2D5	SX3AIBrain::Hates	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C312	SX3AIBrain::IsCloseAlly	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C34F	SX3AIBrain::Knows	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C3CD	SX3AIOpinions::Create	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C457	SX3AIOpinions::Add	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C4ED	SX3AIOpinions::AddCopy	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C524	SX3AIOpinions::AddCount	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C547	SX3AIOpinions::AddWeight	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C570	SX3AIOpinions::RaiseTo410	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C5F7	SX3AIFactionController::AddBrain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C64B	SX3AIFactionController::AddSquad	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C699	SX3AIFactionController::RemoveBrain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C6D9	SX3AIFactionController::RemoveSquad	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C71A	SX3AIFactionController::PickEnemy	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009C7CC	SX3AIFactionController::PickTarget	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CA9B	SX3AIFactionController::SX3AIFactionController	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CAD5	SX3AIFactionController::UpdateBlocks	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D177	SX3AIOverlord::NextBrain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D1CF	SX3AIOverlord::HasBrain	function
+# evidence: destructor: stores the RTTI vftable(s)
+0x0009CB46	SX3AIOverlord_Dtor_0009CB46	function
+# evidence: slot 0 of the RTTI vftable(s) (scalar deleting destructor)
+0x0009CB8C	SX3AIOverlord_ScalarDeletingDtor_0009CB8C	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CBA8	SX3AIOverlord::FindSquad	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CBDB	SX3AIOverlord::AddBrain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CD44	SX3AIOverlord::DeleteSquad	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CD91	SX3AIOverlord::ForgetActor	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CDFF	SX3AIOverlord::IndexOf	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CE1E	SX3AIOverlord::AddWatcher	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CE44	SX3AIOverlord::AddSquad	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CEA1	SX3AIOverlord::ResetAllLocks	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009CF04	SX3AIOverlord::Reset	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D13E	AI_ReportCurrent_0009D13E	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D1F7	SX3AIOverlord::UpdateBlocks	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D22B	LOSCache::Free	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D24D	LOSCache::FindFree	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D26C	LOSCache::ForgetBrain	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D2D4	LOSRecord::Update	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D36F	LOS_ForgetActor_0009D36F	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D393	SX3AIOverlord::GetSquad	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D42B	SX3AIOverlord::RemoveBrain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D52B	SX3AIOverlord::ForgetHeader	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D53A	SX3AIOverlord::SX3AIOverlord	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DB86	LOSRecord::Age	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DB9F	LOSRecord::IsClear	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DBBF	LOSRecord::Init	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DBE1	LOSCache::LOSCache	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DC14	LOSCache::Create	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DC69	SX3AIOverlord::ChangeFaction	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DCAB	LOSCache::Get	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DF09	SX3AISquad::Forget	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DF3A	SX3AISquad::RemoveBrain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E2BC	SX3AISquad::SX3AISquad	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E347	SX3AISquad::UpdateBlocks	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DD30	LOS_CanSee_0009DD30	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DD9A	LOS_CanSeeFar_0009DD9A	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DFBD	SX3AISquad::Has	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DFCF	SX3AISquad::SetCaptain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DFDC	SX3AISquad::FirstMember	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009DFFD	SX3AISquad::ChooseCaptain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E04C	SX3AISquad::NextMember	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E0A4	SX3AISquad::ShareOpinion	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E19E	SX3AISquad::Report	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E28C	SX3AISquad::ClearFlags	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E388	SX3AISquad::EndAttack	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E3E7	SX3AISquad::Captain	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E3FC	SX3AISquad::Stop	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E4B0	SX3AISquad::Attack	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E569	SX3AISquad::TakePositions	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E86D	SX3AISquad::UpdateAttack	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009E9E9	SX3AISquad::Add	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009EAF5	SX3AISquad::Merge	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009EB59	SX3AISquad::Order	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009F399	SX3AISquad::OrderChase	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009EED1	SX3AISquad::ConsiderAssault	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009F254	SX3AISquad::Update	function
+# evidence: class from RTTI; method name descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009D593	SX3AIOverlord::Update	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009F3EA	SX3AIDifficulty::Load	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009F4EB	SX3AIDifficulty::Reload	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009F501	AI_UpdateDifficulty_0009F501	function
+# evidence: descriptive (see src/Matrix/Shared/AI/SX3AIOverlord.cpp)
+0x0009F519	AI_ResetNavMeshes_0009F519	function
+# evidence: the SX3AIOverlord object: its constructor 0x0009D53A runs from the dynamic initializer 0x00218FBC; vptr = SX3AIOverlord vftable
+0x002FBEA8	g_aiOverlord	data
+# evidence: line-of-sight pair cache built by 0x0009DBE1 (dynamic initializer 0x00218FD2); 64x64 record table + 128 records
+0x002FD3C8	g_losCache	data
+# evidence: 9x26 float table filled from the difficulty file (0x0009F3EA, x 0.01); +0x3A8 the level copied from 0x002EF598 by the overlord update
+0x002D09B8	g_aiDifficulty	data
+# evidence: tunable read only by SX3AIBrain::Separate (0x00098029)
+0x002D08D8	g_aiSepBlend	data
+# evidence: tunable read only by SX3AIBrain::Separate (0x00098029)
+0x002D08E4	g_aiSepRange	data
+# evidence: tunable read only by SX3AIBrain::AvoidTeam (0x0009870A)
+0x002D08FC	g_aiAvoidRange	data
+# evidence: tunable read only by SX3AIBrain::Steer (0x0009B9CF)
+0x002D0944	g_aiGiveWayRange	data
+# evidence: tunable read only by SX3AIBrain::Steer (0x0009B9CF)
+0x002D0948	g_aiSteerAhead	data
+# evidence: holds &g_debugSettings; passed as the lock owner of the debug +0xB4/+0xB8 locks by the overlord update
+0x002D0998	g_aiDebugLockOwner	data
+# evidence: byte set/cleared by AvoidTeam (smoothed avoidance valid)
+0x002FBE8C	g_aiAvoidActive	data
+# evidence: read by UpdateGrenade: non-zero forces the evade chance to 110 (debug, hypothesis)
+0x002FBE90	g_aiAlwaysEvade	data
+# evidence: lock bits the overlord update adds (owner the overlord) and clears
+0x002FBE98	g_aiLockToAdd	data
+# evidence: lock bits the overlord update removes and clears
+0x002FBE9C	g_aiLockToRemove	data

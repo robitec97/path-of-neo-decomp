@@ -1,0 +1,29 @@
+address	name	kind
+# evidence: the file's messages name SXRigidBody::SoundPlayBreak / SoundPlayImpactShellOnMaterial / SoundPlayImpactObjectOnMaterial / SoundPlayImpactBodyOnMaterial / SoundPlayImpactGunOnMaterial / SoundPlayImpactShellParticle (0x0029FC08-0x0029FD90) and each function prints its own one
+0x0010E492	SXRigidBody::SoundPlayBreak	function
+0x0010E80B	SXRigidBody::SoundPlayImpactShellOnMaterial	function
+0x0010E9AE	SXRigidBody::SoundPlayImpactObjectOnMaterial	function
+0x0010EAC0	SXRigidBody::SoundPlayImpactBodyOnMaterial	function
+0x0010ECEF	SXRigidBody::SoundPlayImpactGunOnMaterial	function
+0x0010F070	SXRigidBody::SoundPlayImpactShellParticle	function
+# evidence: picks the sound of the material kind and speed band from a 36-int set, plays it through the NP3 engine (play / position / volume) at the body; all the SoundPlay functions call it (descriptive)
+0x0010E596	SXRigidBody::SoundPlayOnMaterial	function
+# evidence: wrappers: the level triangle's material (level mesh +0x30 high half) or the other body's (slot 17 high half), then the *OnMaterial function of the same family (descriptive)
+0x0010E952	SXRigidBody::SoundPlayImpactShellOnLevel	function
+0x0010E987	SXRigidBody::SoundPlayImpactShellOnObject	function
+0x0010EA3B	SXRigidBody::SoundPlayImpactObjectOnLevel	function
+0x0010EA70	SXRigidBody::SoundPlayImpactObjectOnObject	function
+0x0010EC49	SXRigidBody::SoundPlayImpactBodyOnLevel	function
+0x0010EC7E	SXRigidBody::SoundPlayImpactBodyOnObject	function
+0x0010ECBE	SXRigidBody::SoundPlayImpactBodyOnBody	function
+0x0010EDD6	SXRigidBody::SoundPlayImpactGunOnLevel	function
+0x0010EE0B	SXRigidBody::SoundPlayImpactGunOnObject	function
+# evidence: dispatch on both bodies' types (SX2RigidBody +0xA0); called by SX2ContactEventHandler::contactPointAddedCallback (descriptive)
+0x0010EE32	SXRigidBody::SoundPlayImpact	function
+# evidence: thiscall fills of a 36-int sound set from the shell / object / body / weapon sound tables (SX2Game.cpp's names) and the footstep table (descriptive)
+0x0010D951	SXImpactSoundSet::SetFromShell	function
+0x0010DA4A	SXImpactSoundSet::SetFromObject	function
+0x0010DB58	SXImpactSoundSet::SetFromBody	function
+0x0010DF1E	SXImpactSoundSet::SetFromFootsteps	function
+0x0010E2DD	SXImpactSoundSet::SetBodyDefaults	function
+0x0010E384	SXImpactSoundSet::SetFromWeapon	function

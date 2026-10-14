@@ -189,11 +189,17 @@ PON_OFFSET(SX2ActorBrain, m_330, 0x330);
 struct SX2ActorAIHeader {
     void OnAttacked(SX2Actor* attacker, s32 unused);       // 0x0008D61F (SX2AIHeader::OnAttacked)
     void OnHurt(SX2Actor* attacker, s32 damage, u32 how);  // 0x00091BCD (SX2AIHeader::OnHurt)
-    u8 m_00[0x5C];
+    u8 m_00[0x48];
+    f32 m_48;                  // 0x048: held items: raised by the owner's ChainMax238, at most 1
+    u8 m_4C[0x50 - 0x4C];
+    f32 m_50;                  // 0x050
+    u8 m_54[0x5C - 0x54];
     SX2ActorBrain* m_brain;    // 0x5C
     u8 m_60[0xB0 - 0x60];
-    u32 m_B0;                  // 0x0B0: bit 0 set for actors created with noLift
-    u8 m_B4[0x2D4 - 0xB4];
+    u32 m_B0;                  // 0x0B0: bit 0 set for actors created with noLift; 0x2000 no trigger tests
+    u8 m_B4[0xB8 - 0xB4];
+    u32 m_B8;                  // 0x0B8: 0x80010: no trigger handling at all
+    u8 m_BC[0x2D4 - 0xBC];
     u32 m_2D4;                 // 0x2D4: the marker's +0x60; 0x80000 for inactive spawns (no flushing)
     u32 m_2D8;                 // 0x2D8: the marker's +0x64
 };
@@ -305,7 +311,9 @@ struct SX2ActorAI {
     u8 m_5BC[0x5D4 - 0x5BC];
     u32 m_flags5D4;            // 0x5D4: 0x400200: triggers test the position (+0xCC) instead of +0xF0
     u32 m_flags5D8;            // 0x5D8: 0x40000000 moves on its own in a chain; 0x2000000 in a trigger
-    u8 m_5DC[0x5E8 - 0x5DC];
+    u8 m_5DC[0x5E0 - 0x5DC];
+    u32 m_buttons;             // 0x5E0: the actor's buttons (+0xA0) of this frame
+    u32 m_padWord;             // 0x5E4: the actor's +0xAC
     u32 m_5E8;                 // 0x5E8: the header's +0x30
     u8 m_5EC[0x5F0 - 0x5EC];
     x87 (*m_event)(s32 event, SX2ActorAI* ai, s32 a3);   // 0x5F0: event callback (0x23 on inventory purge)
@@ -313,7 +321,13 @@ struct SX2ActorAI {
     u32 m_flags5F8;            // 0x5F8: 0x8000: the skeleton is updated without the draw preparation
     u8 m_5FC[0x608 - 0x5FC];
     s32 m_608[3];              // 0x608: clamped by SetPosition (0x00056D97)
-    u8 m_614[0x680 - 0x614];
+    u8 m_614[0x660 - 0x614];
+    SX2ActorAI* m_660;         // 0x660: AIs this one follows (targets); dropped when their actor gets flag 4
+    SX2ActorAI* m_664;
+    SX2ActorAI* m_668;
+    u8 m_66C[0x674 - 0x66C];
+    SX2ActorAI* m_674;
+    u8 m_678[0x680 - 0x678];
     SX2ActorAI* m_chainNext;   // 0x680: AIs moved with this one
     SX2ActorAI* m_chainParent; // 0x684
     u8 m_688[0x6D4 - 0x688];
@@ -332,6 +346,9 @@ PON_SIZE(SX2ActorAI, 0x880);
 PON_OFFSET(SX2ActorAI, m_boneMap, 0x420);
 PON_OFFSET(SX2ActorAI, m_5B8, 0x5B8);
 PON_OFFSET(SX2ActorAI, m_5E8, 0x5E8);
+PON_OFFSET(SX2ActorAI, m_buttons, 0x5E0);
+PON_OFFSET(SX2ActorAI, m_660, 0x660);
+PON_OFFSET(SX2ActorAI, m_674, 0x674);
 PON_OFFSET(SX2ActorAI, m_matrix, 0x40);
 PON_OFFSET(SX2ActorAI, m_pos, 0x70);
 PON_OFFSET(SX2ActorAI, m_250, 0x250);
@@ -365,11 +382,21 @@ public:
 };
 
 // "bulletFX" (0x74 bytes, WeaponStats.h BulletFX).
-struct SX2ActorBulletFX {
-    u8 m_00[0x10];
-    s32 m_10;                  // 0x10: -1
-    u8 m_14[0x74 - 0x14];
+class SX2ActorEmitter;
+struct SX2ActorFXLink {            // a record that points back at the FX (+0x0C: -1 once released)
+    u8 m_00[0x0C];
+    s32 m_0C;
 };
+struct SX2ActorBulletFX {
+    SX2ActorEmitter* m_trail[2];   // 0x00: stopped at once
+    SX2ActorEmitter* m_glow[2];    // 0x08: stopped to fade out
+    s32 m_10;                  // 0x10: sound handle (-1 none)
+    u8 m_14[0x68 - 0x14];
+    u8* m_stats;               // 0x68: the weapon stats record (0xF4 bytes) of the shot
+    u8 m_6C[0x70 - 0x6C];
+    SX2ActorFXLink* m_70;      // 0x70: freed with the FX
+};
+PON_SIZE(SX2ActorBulletFX, 0x74);
 // The weapon / grenade stats records (WeaponStats.h).
 struct SX2ActorWeaponStats {
     u8 m_00[0x2C];
@@ -387,26 +414,36 @@ struct SX2ActorWeaponFX {
     u8 m_000[0x0C];
     s16 m_0C, m_0E;            // 0x0C: -1
     u8 m_010[0x18 - 0x10];
-    s16 m_18;                  // 0x18: -1
-    u8 m_01A[0x4A - 0x1A];
+    s16 m_effects[(0x4A - 0x18) / 2];  // 0x18: effect ids, -1 ends the list (one emitter each at +0xA8)
     s16 m_4A, m_4C, m_4E, m_50;    // 0x4A: -1
     u8 m_052[0x54 - 0x52];
     s16 m_54, m_56, m_58, m_5A, m_5C, m_5E;  // 0x54: -1
-    s32 m_60;                  // 0x60: -1
-    u8 m_064[0x98 - 0x64];
+    s32 m_60;                  // 0x60: sound handle (-1 none)
+    SX2ActorEmitter* m_emitters[12];   // 0x64
+    u16 m_soundFlags;          // 0x94: 8 stop the sound on release, 4 its kind 2 (else 1)
+    u8 m_096[2];
     f32 m_98;                  // 0x98: 300 when the weapon falls out of the world
     s16 m_ammo;                // 0x9C: the stats' +0x30
     s16 m_9E;                  // 0x9E: the stats' +0x2C
     f32 m_A0;                  // 0xA0: -1
-    u8 m_0A4[0x11C - 0xA4];
+    u8 m_0A4[0xA8 - 0xA4];
+    SX2ActorEmitter* m_effectEmitters[0x18];   // 0xA8: of m_effects
+    SX2ActorEmitter* m_emitters108[4]; // 0x108
+    u8 m_118[0x11C - 0x118];
     s16 m_11C;                 // 0x11C: 0
     s16 m_11E, m_120;          // 0x11E: 1
     u8 m_122[0x126 - 0x122];
     s16 m_126;                 // 0x126: the stats' +0xCC
     SX2ActorWeaponStats* m_weaponStats;    // 0x128
     SX2ActorGrenadeStats* m_grenadeStats;  // 0x12C
-    u8 m_130[0x17C - 0x130];
+    SX2ActorFXLink* m_130;     // 0x130: freed with the FX
+    u8 m_134[0x174 - 0x134];
+    SX2ActorEmitter* m_174;    // 0x174
+    SX2ActorEmitter* m_178;    // 0x178
 };
+PON_SIZE(SX2ActorWeaponFX, 0x17C);
+PON_OFFSET(SX2ActorWeaponFX, m_effectEmitters, 0xA8);
+PON_OFFSET(SX2ActorWeaponFX, m_130, 0x130);
 
 struct SX2ActorLock {
     u8 m_00[0x6C];
@@ -438,7 +475,7 @@ struct SX2Actor {
     SX2Actor& operator=(const SX2Actor& other);            // 0x00039697
 
     // ---- SX2Actor fields (generated) ----
-    u8 m_pad000[0x40 - 0x0];
+    Mat4 m_reflection;   // floor reflection (y mirrored about the floor height; drawFlags 1)
     Mat4 m_world;   // world matrix; its translation (+0x70) is the position
     SX2Actor* m_next;   // next actor of the list at gamepointers +0x14C
     SX2Actor* m_prev;   // previous actor of the list
@@ -447,7 +484,7 @@ struct SX2Actor {
     u32 m_90;   // cleared by the marker spawn
     s32 m_94;   // set to 100 when positive on a change of owner; -1 = not a projectile
     f32 m_98;   // -1.0 when flushed (with +0x94 = -1)
-    u8 m_pad09C[0xA0 - 0x9C];
+    u32 m_9C;   // the buttons before this frame's update
     u32 m_buttons;   // pad buttons of this frame
     u32 m_prevButtons;
     u32 m_A8;
@@ -500,7 +537,7 @@ struct SX2Actor {
     struct SX2ActorCollide* m_collide;   // sweep record (SX3Collide) of bullets and dropped weapons
     u8 m_ambient[4];   // ambient colour for the light set-up
     struct /*0x40*/ SX2LightSlot m_lights[8];   // light set-up (SX2Light_Gather)
-    u32 m_3B8;   // copied from the owner
+    f32 m_3B8;   // copied from the owner
     u8 m_pad3BC[0x3BE - 0x3BC];
     u16 m_3BE;
     f32 m_health;   // health (hypothesis; FightAI::ApplyMood lowers it to HpMax), at most m_healthCap
@@ -516,7 +553,8 @@ struct SX2Actor {
     SX2Actor* m_childTail;
     SX2Actor* m_owner;   // the actor holding this one
     SX2Actor* m_shooter;   // the actor that fired this one (projectiles)
-    u8 m_pad3FC[0x404 - 0x3FC];
+    SX2Actor* m_weapon;   // the weapon that fired this projectile
+    u8 m_pad400[0x404 - 0x400];
     SX2ActorMaterial* m_floorMaterial;   // (SX2DecodeMaterial's material)
     SX2ActorMaterialEntry* m_floorEntry;   // the floor's material entry (0 in the air)
     Vec3 m_floorNormal;
@@ -532,7 +570,10 @@ struct SX2Actor {
     SX2ActorWeaponFX* m_weaponFX;   // "weaponFX" (0x17C bytes) of weapons
     SX2ActorInventory* m_inventory;
     u32 m_444;
-    u8 m_pad448[0x464 - 0x448];
+    u8 m_pad448[0x44C - 0x448];
+    f32 m_44C;   // counted down by the frame time (0 below 45)
+    u32 m_450;   // skips one countdown
+    u8 m_pad454[0x464 - 0x454];
     f32 m_464;
     SX2ActorController* m_controller;   // the character controller (havok\\SX2CharacterController.cpp)
     u32 m_46C;   // set for physics actors (the fall-out trace says PHYSICS ACTOR)
@@ -562,10 +603,8 @@ struct SX2Actor {
     u32 m_4B8;
     u32 m_floorFlags;   // the floor material word >> 16
     u32 m_floorMaterial2;   // the floor material word (0x40: slope)
-    u32 m_4C4;
-    u8 m_pad4C8[0x4C9 - 0x4C8];
-    u8 m_flags4C9;   // bit 1: being flushed
-    u8 m_pad4CA[0x4CC - 0x4CA];
+    struct SX2ActorHitObject* m_linkedObject;   // an object whose health (+0x70) the actor mirrors
+    u32 m_flags4C8;   // 0x200 being flushed; 0x20 cleared every frame
     u8 m_singleMatrixSet;   // 1 when the model has no bone with index >= 0 (hypothesis)
     u8 m_pad4CD[0x4DC - 0x4CD];
     SX2ActorLTF* m_ltf;   // released (LTFFile::Release) when replaced
@@ -576,6 +615,7 @@ struct SX2Actor {
 };
 // ---- SX2Actor offsets ----
 PON_SIZE(SX2Actor, 0x4EC);
+PON_OFFSET(SX2Actor, m_reflection, 0x0);
 PON_OFFSET(SX2Actor, m_world, 0x40);
 PON_OFFSET(SX2Actor, m_next, 0x80);
 PON_OFFSET(SX2Actor, m_prev, 0x84);
@@ -584,6 +624,7 @@ PON_OFFSET(SX2Actor, m_drawFlags, 0x8C);
 PON_OFFSET(SX2Actor, m_90, 0x90);
 PON_OFFSET(SX2Actor, m_94, 0x94);
 PON_OFFSET(SX2Actor, m_98, 0x98);
+PON_OFFSET(SX2Actor, m_9C, 0x9C);
 PON_OFFSET(SX2Actor, m_buttons, 0xA0);
 PON_OFFSET(SX2Actor, m_prevButtons, 0xA4);
 PON_OFFSET(SX2Actor, m_A8, 0xA8);
@@ -645,6 +686,7 @@ PON_OFFSET(SX2Actor, m_childHead, 0x3EC);
 PON_OFFSET(SX2Actor, m_childTail, 0x3F0);
 PON_OFFSET(SX2Actor, m_owner, 0x3F4);
 PON_OFFSET(SX2Actor, m_shooter, 0x3F8);
+PON_OFFSET(SX2Actor, m_weapon, 0x3FC);
 PON_OFFSET(SX2Actor, m_floorMaterial, 0x404);
 PON_OFFSET(SX2Actor, m_floorEntry, 0x408);
 PON_OFFSET(SX2Actor, m_floorNormal, 0x40C);
@@ -659,6 +701,8 @@ PON_OFFSET(SX2Actor, m_bulletFX, 0x438);
 PON_OFFSET(SX2Actor, m_weaponFX, 0x43C);
 PON_OFFSET(SX2Actor, m_inventory, 0x440);
 PON_OFFSET(SX2Actor, m_444, 0x444);
+PON_OFFSET(SX2Actor, m_44C, 0x44C);
+PON_OFFSET(SX2Actor, m_450, 0x450);
 PON_OFFSET(SX2Actor, m_464, 0x464);
 PON_OFFSET(SX2Actor, m_controller, 0x468);
 PON_OFFSET(SX2Actor, m_46C, 0x46C);
@@ -682,8 +726,8 @@ PON_OFFSET(SX2Actor, m_4B4, 0x4B4);
 PON_OFFSET(SX2Actor, m_4B8, 0x4B8);
 PON_OFFSET(SX2Actor, m_floorFlags, 0x4BC);
 PON_OFFSET(SX2Actor, m_floorMaterial2, 0x4C0);
-PON_OFFSET(SX2Actor, m_4C4, 0x4C4);
-PON_OFFSET(SX2Actor, m_flags4C9, 0x4C9);
+PON_OFFSET(SX2Actor, m_linkedObject, 0x4C4);
+PON_OFFSET(SX2Actor, m_flags4C8, 0x4C8);
 PON_OFFSET(SX2Actor, m_singleMatrixSet, 0x4CC);
 PON_OFFSET(SX2Actor, m_ltf, 0x4DC);
 PON_OFFSET(SX2Actor, m_4E4, 0x4E4);

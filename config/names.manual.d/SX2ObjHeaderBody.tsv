@@ -1,0 +1,19 @@
+address	name	kind
+# evidence: SX2RigidBody constructor with body type 8, vftable 0x0029FB64 (RTTI SX2ObjHeaderBody); SX2Physics::CreateObjectBody and SX2KeyFrameObjHeaderBody's constructor call it
+0x0010D060	SX2ObjHeaderBody::SX2ObjHeaderBody	function
+0x0010D0C0	SX2ObjHeaderBody::~SX2ObjHeaderBody	function
+# evidence: SX2ObjHeaderBody vftable slots 5, 6, 8, 9, 12, 15, 16, 17, 18, 21 (0x0029FB64 + 4 * slot)
+0x0010D0D0	SX2ObjHeaderBody::vf05	function
+0x0010D670	SX2ObjHeaderBody::vf06	function
+0x0010D220	SX2ObjHeaderBody::vf08	function
+0x0010D2E0	SX2ObjHeaderBody::vf09	function
+0x0010D630	SX2ObjHeaderBody::GetLoadedObject	function
+0x0010D650	SX2ObjHeaderBody::vf0F	function
+0x0010D800	SX2ObjHeaderBody::vf10	function
+0x0010D710	SX2ObjHeaderBody::vf11	function
+0x0010D730	SX2ObjHeaderBody::vf12	function
+0x0010D640	SX2ObjHeaderBody::vf15	function
+# evidence: NP3 sound engine (0x002EA6D8) stop / release of the handle at +0xE4; play of the object impact sound table entry (0x0030BF68, SX2Game.cpp's name) whose key is slot 18; the callback clears the handle on event 9 (descriptive)
+0x0010D790	SX2ObjHeaderBody::StopImpactSound	function
+0x0010D880	SX2ObjHeaderBody::PlayImpactSound	function
+0x0010D740	SX2ObjHeaderBody::ImpactSoundEvent	function

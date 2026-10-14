@@ -7369,7 +7369,7 @@ PON_FUNC(0x000760AD) void __thiscall SkAI_UpdateSkeleton(SkAI* self, u8 smooth, 
                 f32 b = (m[5] * dy + m[6] * dz) + m[4] * dx;
                 dx = (m[4] * b + a * m[0]) + m[8] * 0.0f;
                 dy = (m[5] * b + m[1] * a) + m[9] * 0.0f;
-                dz = (m[6] * b + m[2] * a) + m[10] * 0.0f;
+                dz = (m[6] * b + m[2] * a) + m[9] * 0.0f;
             }
             self->pos.x = self->pos.x - dx;
             self->pos.z = self->pos.z - dz;
@@ -7785,7 +7785,7 @@ PON_REF(0x000FA33B, &SkHkVector4_Construct_000FA33B);
 // PON_TEST: poke=0x4BB00090:0 poke=0x4BB00094:{1|2} poke=0x4BB00098:0 poke=0x4BB0009C:1 poke=0x4BB000A0:2 poke=0x4BB000A4:0
 // PON_TEST: poke=0x4B400020:0x4B900000 poke=0x4F0007D4:{0|0x41000000} poke=0x41000208:0 poke=0x4100020C:0
 // PON_TEST: poke=0x4F0007D8:{0|0x41000000} poke=0x002FBDA4:{3|30} poke=0x002FBD9C:0
-// PON_TEST: execute=0x00071332 stub=0x00070E37:{0} stub=0x0006B85C:{0} stub=0x00046D5B:{0x41800000|0}
+// PON_TEST: out=0x00071332:ecx@0x6D4:{0} stub=0x00046D5B:{0x41800000|0}
 PON_FUNC(0x000773CD) void __thiscall SkAI_Reinit(SkAI* self) {
     SK_FIELD(f32, self, 0x85C) = 0.0f;
     SK_FIELD(f32, self, 0x858) = 0.0f;

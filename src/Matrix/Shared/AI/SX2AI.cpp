@@ -2317,8 +2317,7 @@ PON_FUNC(0x0008DCEE) bool SX2AIHeader::ShiftCorridorSlot() {
 // ---- cover -------------------------------------------------------------------------------------
 
 PON_REF(0x00098C7F, &SX3AIBrain::Accepts_00098C7F);
-bool AI_PathUsable_00096238(SX2AIPath* path, SX2AIHeader* h);     // SX2AI.cpp, below
-PON_REF(0x00096238, &AI_PathUsable_00096238);
+bool AI_PathUsable(SX2AIPath* path, SX2AIHeader* h);              // SX2AI.cpp, below (0x00096238)
 SX2AIPath* AI_FindPath_0009686F(SX2AIHeader* h, struct SX2AITeam* team, Vec3 from, Vec3 aim, s32 mode, f32 radius,
                                 s32 a7);                         // SX2AI.cpp, below
 PON_REF(0x0009686F, &AI_FindPath_0009686F);
@@ -2370,7 +2369,7 @@ PON_FUNC(0x0008DE6F) Vec3* SX2AIHeader::FindCoverPoint(Vec3* out, s32 mode, SX2A
         aim = *GetPosition(&tmp2);
     }
     if (hint != NULL) {
-        if (AI_PathUsable_00096238(hint, this) && !(hint->flags & 0x100) && hint->info != NULL &&
+        if (AI_PathUsable(hint, this) && !(hint->flags & 0x100) && hint->info != NULL &&
             brain->Accepts_00098C7F(&hint->pos, 4, 0.0f)) {
             found = hint;
         } else {
@@ -5895,4 +5894,837 @@ dead:
     m_7C.z = pos.z + m_7C.z;
 stopped:
     g_aiCurrentId_002FBE34 = 0;
+}
+
+// ---- the route network --------------------------------------------------------------------------
+
+// A node of a zone's route network (0x3C bytes, the zone's +0x84 array: the
+// records SX2AIPath describes, seen as graph nodes).
+struct SX2AIRouteNode {
+    u32 flags;                  // 0x00: bit 31 marks nodes a search visited; 0x100 disabled, 0x200
+    Vec3 pos;                   // 0x04
+    f32 radius;                 // 0x10
+    s32 id;                     // 0x14
+    u8 m_18;
+    u8 m_19;                    // 0x19: how many actors it holds (0: any number, AI_PlanRoute)
+    u16 linkCount;              // 0x1A
+    u8 m_1C[0x38 - 0x1C];
+    s16* links;                 // 0x38: neighbours, as record offsets from this node
+};
+PON_SIZE(SX2AIRouteNode, 0x3C);
+
+// A place on the network (0x20 bytes): on node a, or on the link from a to b
+// (t: how far along).
+struct SX2AIRoutePos {
+    u8 m_00[4];
+    SX2AIRouteNode* a;          // 0x04
+    SX2AIRouteNode* b;          // 0x08
+    Vec3 point;                 // 0x0C
+    f32 t;                      // 0x18
+    f32 dist;                   // 0x1C: distance squared less the node's radius squared (AI_KeepNearest)
+};
+PON_SIZE(SX2AIRoutePos, 0x20);
+
+// The planes bounding a link between two nodes (AI_RouteLinkSetup).
+struct SX2AIRouteLink {
+    f32 length;                 // 0x00
+    Vec4 start;                 // 0x04: through a, facing b
+    Vec4 end;                   // 0x14: through b, facing a
+    Vec4 vertical;              // 0x24: through a, (dir x up) x dir
+    Vec4 lateral;               // 0x34: through a, dir x up
+};
+
+// A link record of a zone (0x7C bytes, the zone's +0x88 array).
+struct SX2AIRouteEdge {
+    u16 flags;                  // 0x00: 2 may be walked from a to b, 4 from b to a
+    u8 m_02[6];
+    SX2AIRouteNode* a;          // 0x08
+    SX2AIRouteNode* b;          // 0x0C
+    u8 m_10[0x7C - 0x10];
+};
+PON_SIZE(SX2AIRouteEdge, 0x7C);
+
+// A group of a zone's nodes (0x18 bytes, the zone's +0x80 array).
+struct SX2AIZoneGroup {
+    u8 flags;                   // 0x00: bit 0 searchable
+    u8 m_01[0xE - 1];
+    u16 count;                  // 0x0E
+    u8 m_10[2];
+    u16 first;                  // 0x12: index of its first node
+    u8 m_14[2];
+    u16 id;                     // 0x16
+};
+PON_SIZE(SX2AIZoneGroup, 0x18);
+
+// A volume of a zone (0x88 bytes, the zone's +0x6C array).
+struct SX2AIVolume {
+    u8 m_00[0x30];
+    u32 flags;                  // 0x30: 0x200 / 0x8000 skipped, 0x10000000 wanted
+    u8 m_34[0x68 - 0x34];
+    s32 m_68;                   // 0x68
+    s32 m_6C;                   // 0x6C
+    u8 m_70[0x88 - 0x70];
+};
+PON_SIZE(SX2AIVolume, 0x88);
+
+// A zone of the level (0xF0 bytes).
+struct SX2AIZone {
+    u8 m_00[0x34];
+    s32 volumeCount;            // 0x34
+    u8 m_38[0x50 - 0x38];
+    s32 groupCount;             // 0x50
+    s32 nodeCount;              // 0x54
+    s32 edgeCount;              // 0x58
+    u8 m_5C[0x6C - 0x5C];
+    SX2AIVolume* volumes;       // 0x6C
+    u8 m_70[0x80 - 0x70];
+    SX2AIZoneGroup* groups;     // 0x80
+    SX2AIRouteNode* nodes;      // 0x84
+    SX2AIRouteEdge* edges;      // 0x88
+    u8 m_8C[0xF0 - 0x8C];
+};
+PON_SIZE(SX2AIZone, 0xF0);
+
+// The level's zones (gamepointers +0x13C).
+struct SX2AIWorld {
+    u8 m_00[0x4C];
+    s32 zoneCount;              // 0x4C
+    u8 m_50[0x9C - 0x50];
+    SX2AIZone* zones;           // 0x9C
+};
+inline SX2AIWorld* SX2AI_World() {
+    return (SX2AIWorld*)g_gamePointers->m_13C;
+}
+
+// A route an actor follows ("APathHdr", header +0x2A4), its nodes at +8 ("APNodes").
+struct SX2AIRoute {
+    u16 count;                  // 0x00
+    u16 m_02;
+    s32 kind;                   // 0x04
+    void* nodes;                // 0x08
+    s32 m_0C;
+    s32 m_10;
+    f32 m_14;
+    u8 m_18[0x24 - 0x18];
+};
+PON_SIZE(SX2AIRoute, 0x24);
+
+bool AI_InVolume_000C2918(const Vec3* p, void* volume, f32 margin);    // another file
+PON_REF(0x000C2918, &AI_InVolume_000C2918);
+
+// Removes the entry at `pos` from an array of pointers ending at `end` and
+// returns the new end.
+// PON_TEST: args=0x40000000,{0x40000004|0x40000010|0x40000040} ret=ptr seeds=64
+PON_FUNC(0x00095A30) void** AI_EraseEntry(void** pos, void** end) {
+    void** next;
+    while ((next = pos + 1) != end) {
+        *pos = *next;
+        pos = next;
+    }
+    return end - 1;
+}
+
+// A breadth-first search from `start` to goal->a or goal->b, at most 29
+// steps: out[0] = start, then the nodes on the way; returns the end of the
+// list, or NULL when the goal was not found (the nodes searched then stay
+// marked with bit 31).
+// PON_FIXTURE bfs: poke=0x40100000:{0|0|0x80000000} poke=0x4010003C:{0|0|0x80000000} poke=0x40100078:0 poke=0x401000B4:0
+// PON_FIXTURE bfs: poke=0x401000F0:0 poke=0x4010012C:0
+// PON_FIXTURE bfs: poke=0x40100018:{0x20000|0x20000|0} poke=0x40100054:0x20000 poke=0x40100090:{0x20000|0x10000}
+// PON_FIXTURE bfs: poke=0x401000CC:0x20000 poke=0x40100108:0x10000 poke=0x40100144:0x10000
+// PON_FIXTURE bfs: poke=0x40100038:0x40200000 poke=0x40100074:0x40200010 poke=0x401000B0:0x40200020
+// PON_FIXTURE bfs: poke=0x401000EC:0x40200030 poke=0x40100128:0x40200040 poke=0x40100164:0x40200050
+// PON_FIXTURE bfs: poke=0x40200000:0x00020001 poke=0x40200010:0x0002FFFF poke=0x40200020:0x0002FFFE
+// PON_FIXTURE bfs: poke=0x40200030:0x0002FFFE poke=0x40200040:0x00000001 poke=0x40200050:0x0000FFFF
+// PON_FIXTURE bfs: poke=0x40300004:{0x4010012C|0x401000B4|0x40100000|0x40999990|0x4010003C}
+// PON_FIXTURE bfs: poke=0x40300008:{0|0x401000F0|0x4010003C|0}
+// PON_TEST: args=0x40100000,0x40300000,0x40400000 ret=ptr seeds=128 use=bfs
+PON_FUNC(0x00095A57) SX2AIRouteNode** AI_RouteSearch(SX2AIRouteNode* start, SX2AIRoutePos* goal, SX2AIRouteNode** out) {
+    struct Entry {
+        SX2AIRouteNode* node;
+        s32 parent;
+    };
+    Entry queue[256];
+    *out = start;
+    if (start == goal->a || start == goal->b)
+        return out + 1;
+    s32 index = 0;
+    start->flags |= 0x80000000;
+    queue[0].parent = -1;
+    s32 w = 1;
+    s32 depth = 1;
+    s32 r = 0;
+    s32 levelEnd = w;
+    queue[0].node = start;
+    for (;;) {
+        for (; r < levelEnd; r++, index++) {
+            SX2AIRouteNode* node = queue[r].node;
+            s16* links = node->links;
+            for (s32 i = 0; i < node->linkCount; i++) {
+                SX2AIRouteNode* n = node + *links++;
+                if (n->flags & 0x80000000)
+                    continue;
+                n->flags |= 0x80000000;
+                queue[w].parent = index;
+                queue[w].node = n;
+                if (goal->a == n || goal->b == n) {
+                    SX2AIRouteNode** p = out + depth;
+                    SX2AIRouteNode** result = p + 1;
+                    for (s32 e = w; e >= 0; e--)
+                        queue[e].node->flags &= 0x7FFFFFFF;
+                    while (queue[w].parent != -1) {
+                        *p-- = queue[w].node;
+                        w = queue[w].parent;
+                    }
+                    return result;
+                }
+                w++;
+            }
+        }
+        depth++;
+        levelEnd = w;
+        if (depth >= 30)
+            return NULL;
+    }
+}
+
+// Whether `p` lies within `node`'s radius; then `pos` (if any) is put on it.
+// PON_TEST: args={0|0x40000000},0x40100000,0x40200000 ret=bool seeds=128
+// PON_TEST: poke=0x40100004:{0|0x41200000} poke=0x40100008:{0|0x40A00000} poke=0x4010000C:{0x41A00000|0}
+// PON_TEST: poke=0x40100010:{0x41200000|0x41A00000|0x40A00000|0x7FC00000}
+// PON_TEST: poke=0x40200000:{0|0x40400000} poke=0x40200004:{0|0x40800000} poke=0x40200008:{0x41200000|0}
+PON_FUNC(0x00095B68) bool AI_RouteOnNode(SX2AIRoutePos* pos, SX2AIRouteNode* node, const Vec3* p) {
+    f32 dy = node->pos.y - p->y;
+    f32 dz = node->pos.z - p->z;
+    f32 dx = node->pos.x - p->x;
+    if (dz * dz + dy * dy + dx * dx > node->radius * node->radius)
+        return false;
+    if (pos != NULL) {
+        pos->b = NULL;
+        pos->a = node;
+    }
+    return true;
+}
+
+// Whether `p` lies on the link from a to b: past both end planes and within
+// the mean radius of a and b from its axis (vertically and sideways); then
+// `pos` (if any) gets the link and how far along it p is.
+// PON_FIXTURE onlink: poke=0x40100004:{0x3F800000|0x3F3504F3} poke=0x40100008:0 poke=0x4010000C:{0|0x3F3504F3}
+// PON_FIXTURE onlink: poke=0x40100010:{0|0xC0A00000} poke=0x40100014:0xBF800000 poke=0x40100018:0 poke=0x4010001C:0
+// PON_FIXTURE onlink: poke=0x40100020:{0x40A00000|0x41200000} poke=0x40100024:0 poke=0x40100028:0x3F800000
+// PON_FIXTURE onlink: poke=0x4010002C:0 poke=0x40100030:{0|0x3DCCCCCD} poke=0x40100034:0 poke=0x40100038:0
+// PON_FIXTURE onlink: poke=0x4010003C:0x3F800000 poke=0x40100040:{0|0xBDCCCCCD}
+// PON_FIXTURE onlink: poke=0x40200010:{0x3F800000|0x40000000} poke=0x40300010:{0x3F800000|0x3FC00000}
+// PON_FIXTURE onlink: poke=0x40300004:{0x40A00000|0x41200000} poke=0x40300008:{0|0x3F800000} poke=0x4030000C:{0|0x40000000}
+// PON_FIXTURE onlink: poke=0x40400000:{0x40000000|0xBF800000|0x41000000|0x40800000|0x3F800000}
+// PON_FIXTURE onlink: poke=0x40400004:{0x3E4CCCCD|0x40A00000|0xC0000000|0x3F7FFFFF|0}
+// PON_FIXTURE onlink: poke=0x40400008:{0x3F000000|0x40400000|0xBF000000|0x3FC00000|0}
+// PON_TEST: args={0|0x40000000},0x40100000,0x40200000,0x40300000,0x40400000 ret=bool seeds=256 use=onlink
+PON_FUNC(0x00095BC7) bool AI_RouteOnLink(SX2AIRoutePos* pos, SX2AIRouteLink* link, SX2AIRouteNode* a, SX2AIRouteNode* b,
+                                         const Vec3* p) {
+    f32 d0 = link->start.y * p->y + link->start.z * p->z + link->start.x * p->x + link->start.w;
+    if (!(d0 > 0.0f))
+        return false;
+    f32 d1 = link->end.y * p->y + link->end.z * p->z + link->end.x * p->x + link->end.w;
+    if (!(d1 > 0.0f))
+        return false;
+    f32 r = (f32)(((x87)a->radius + (x87)b->radius) * (x87)0.5f);
+    x87 s = (x87)link->lateral.y * (x87)p->y + (x87)link->lateral.z * (x87)p->z + (x87)link->lateral.x * (x87)p->x +
+            (x87)link->lateral.w;
+    if (!((x87)r > fabs((f64)s)))
+        return false;
+    s = (x87)link->vertical.y * (x87)p->y + (x87)link->vertical.z * (x87)p->z + (x87)link->vertical.x * (x87)p->x +
+        (x87)link->vertical.w;
+    if (!((x87)r > fabs((f64)s)))
+        return false;
+    f32 db = link->start.z * b->pos.z + link->start.y * b->pos.y + b->pos.x * link->start.x + link->start.w;
+    f32 k = 1.0f / db;
+    if (pos != NULL) {
+        pos->a = a;
+        pos->b = b;
+        pos->t = k * d0;
+    }
+    return true;
+}
+
+// Sets up the planes of the link from a to b (and its length).
+// PON_TEST: args=0x40000000,0x40100000,0x40200000 ret=void seeds=128 execute=0x001137F5,0x00113317
+// PON_TEST: poke=0x40000004:{0|0x41200000|0xC1200000} poke=0x40000008:{0|0x40A00000} poke=0x4000000C:{0x42C80000|0}
+// PON_TEST: poke=0x40100004:{0x42480000|0x41200000} poke=0x40100008:{0|0x41A00000} poke=0x4010000C:{0|0xC2480000|0x42C80000}
+PON_FUNC(0x00095D10) void AI_RouteLinkSetup(SX2AIRouteNode* a, SX2AIRouteNode* b, SX2AIRouteLink* link) {
+    Vec4 d;
+    d.x = b->pos.x - a->pos.x;
+    d.y = b->pos.y - a->pos.y;
+    d.z = b->pos.z - a->pos.z;
+    d.w = 0.0f;
+    Vec4 up;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    up.w = 0.0f;
+    link->length = Vec3_Normalize((Vec3*)&d);
+    f32 w = 0.0f - a->pos.x * d.x - a->pos.y * d.y - a->pos.z * d.z;
+    link->start.x = d.x;
+    link->start.y = d.y;
+    link->start.z = d.z;
+    link->start.w = w;
+    d.w = w;
+    link->end.x = 0.0f - d.x;
+    link->end.z = 0.0f - d.z;
+    link->end.y = 0.0f - d.y;
+    link->end.w = b->pos.y * d.y + b->pos.z * d.z + d.x * b->pos.x;
+    Vec4 c;
+    Vec3_Cross((Vec3*)&d, (Vec3*)&up, (Vec3*)&c);
+    w = 0.0f - a->pos.x * c.x - a->pos.y * c.y - a->pos.z * c.z;
+    c.w = w;
+    link->lateral.x = c.x;
+    link->lateral.y = c.y;
+    link->lateral.z = c.z;
+    link->lateral.w = w;
+    Vec3_Cross((Vec3*)&c, (Vec3*)&d, (Vec3*)&up);
+    w = 0.0f - a->pos.x * up.x - a->pos.y * up.y - a->pos.z * up.z;
+    link->vertical.x = up.x;
+    link->vertical.y = up.y;
+    link->vertical.z = up.z;
+    link->vertical.w = w;
+}
+
+// Frees the actor's route ("APathHdr" and its "APNodes") and clears the
+// route state; returns 0.
+// PON_TEST: args={0|0x4F000100|0x4F000100} ret=int seeds=64 poke=0x4F0003A4:{0|0x40000000} poke=0x40000008:0x40100000
+PON_FUNC(0x00095EE1) s32 AI_FreeRoute(SX2AIHeader* h) {
+    if (h != NULL) {
+        if (h->m_2A4 != NULL) {
+            g_pfnFree(h->m_2A4->nodes);
+            g_pfnFree(h->m_2A4);
+            h->m_2A4 = NULL;
+        }
+        h->m_2AC = NULL;
+        h->m_2C0 = 0;
+    }
+    return 0;
+}
+
+// The zone's link between a and b (either way round): outA / outB get its
+// ends in the link's order (outA is cleared first).
+// PON_TEST: args=0x40000000,{0x40500000|0x40600000|0},{0x40600000|0x40500000|0x40700000},0x40300000,0x40400000
+// PON_TEST: ret=ptr seeds=128 poke=0x40000058:{0|1|3} poke=0x40000088:0x40100000
+// PON_TEST: poke=0x40100008:{0x40700000|0x40600000} poke=0x4010000C:{0x40500000|0x40600000}
+// PON_TEST: poke=0x40100084:{0x40500000|0x40600000} poke=0x40100088:{0x40600000|0x40500000}
+// PON_TEST: poke=0x40100100:{0x40600000|0} poke=0x40100104:{0x40500000|0x40700000}
+PON_FUNC(0x00095F20) SX2AIRouteEdge* AI_FindEdge(SX2AIZone* z, SX2AIRouteNode* a, SX2AIRouteNode* b, SX2AIRouteNode** outA,
+                                                 SX2AIRouteNode** outB) {
+    *outA = NULL;
+    SX2AIRouteEdge* e = z->edges;
+    s32 n = z->edgeCount;
+    for (s32 i = 0; i < n; i++, e++) {
+        if (e->a == a && e->b == b) {
+            *outA = a;
+            *outB = b;
+            return e;
+        }
+        if (e->b == a && e->a == b) {
+            *outA = b;
+            *outB = a;
+            return e;
+        }
+    }
+    return NULL;
+}
+
+// The first linked node (one with links) of the first node group with this
+// id, in all zones.
+// PON_FIXTURE grp: poke=0x002EEC54:0x41000000 poke=0x4100013C:0x41100000 poke=0x4110004C:{0|1|2}
+// PON_FIXTURE grp: poke=0x4110009C:0x40000000 poke=0x40000050:{0|1|2} poke=0x40000080:{0x40100000|0}
+// PON_FIXTURE grp: poke=0x40000084:{0x40200000|0} poke=0x40000140:{1|2} poke=0x40000170:0x40100030
+// PON_FIXTURE grp: poke=0x40000174:0x40200000 poke=0x4010000C:{0x10000|0x20000|0} poke=0x40100010:{0|0x10000}
+// PON_FIXTURE grp: poke=0x40100014:{0x50000|0x70000} poke=0x40100024:{0x20000|0x10000} poke=0x40100028:0
+// PON_FIXTURE grp: poke=0x4010002C:{0x70000|0x50000} poke=0x4010003C:0x10000 poke=0x40100040:0x10000 poke=0x40100044:0x70000
+// PON_FIXTURE grp: poke=0x40200038:{0|0x1234} poke=0x40200074:{0x1234|0} poke=0x402000B0:0x1234
+// PON_TEST: args={5|7|9} ret=ptr seeds=192 use=grp
+PON_FUNC(0x00095F7F) SX2AIRouteNode* AI_FindGroupNode(u32 id) {
+    SX2AIWorld* w = SX2AI_World();
+    SX2AIZone* z = w->zones;
+    s32 n = w->zoneCount;
+    for (; n > 0; n--, z++) {
+        SX2AIZoneGroup* g = z->groups;
+        if (g == NULL)
+            continue;
+        s32 groups = z->groupCount;
+        if (groups <= 0)
+            continue;
+        SX2AIRouteNode* nodes = z->nodes;
+        for (; groups > 0; groups--, g++) {
+            SX2AIRouteNode* node = (SX2AIRouteNode*)((u8*)nodes + g->first * 0x3C);
+            SX2AI_OPAQUE(node);
+            if (node == NULL)
+                continue;
+            for (s32 k = g->count; k > 0; k--, node++)
+                if (node->links != NULL && g->id == id)
+                    return node;
+        }
+    }
+    return NULL;
+}
+
+// Depth-first: the first node reachable from `n` (n itself first) with a
+// flag of `mask`, into *out (which the caller clears).
+// PON_TEST: args=0x40100000,{0x10|0x200|0x1000},0x40400000 ret=void seeds=128 use=bfs
+// PON_TEST: poke=0x40400000:0 out=0x00096004:2@0:{0|0x40100078|0} poke=0x40100000:{0|0x10|0x200|0x80000000}
+PON_FUNC(0x00096004) void AI_RouteFindFlagged(SX2AIRouteNode* n, u32 mask, SX2AIRouteNode** out) {
+    u32 f = n->flags;
+    if (mask & f) {
+        *out = n;
+        return;
+    }
+    s16* links = n->links;
+    n->flags = f | 0x80000000;
+    for (s32 i = 0; i < n->linkCount; i++) {
+        SX2AIRouteNode* m = n + *links++;
+        if (!(m->flags & 0x80000000)) {
+            AI_RouteFindFlagged(m, mask, out);
+            if (*out != NULL)
+                break;
+        }
+    }
+    n->flags &= 0x7FFFFFFF;
+}
+
+// The node of the zone with this id that is nearest to `p` (in searchable
+// groups; without `p` the last one found).
+// PON_TEST: args=0x40000000,{5|7|0x10005},int,{0x40300000|0} ret=ptr seeds=192
+// PON_TEST: poke=0x40000050:{0|1|2} poke=0x40000080:0x40100000 poke=0x40000084:0x40200000
+// PON_TEST: poke=0x40100000:{1|0|1} poke=0x4010000C:{0x30000|0x10000} poke=0x40100010:{0|0x10000}
+// PON_TEST: poke=0x40100018:{1|1|0} poke=0x40100024:{0x20000|0} poke=0x40100028:0x20000
+// PON_TEST: poke=0x40200014:{5|7} poke=0x40200050:{5|5|7} poke=0x4020008C:{7|5} poke=0x402000C8:5 poke=0x40200104:{5|9}
+// PON_TEST: poke=0x40200004:{0x41200000|0} poke=0x40200040:{0|0x40A00000} poke=0x4020007C:0x41A00000
+// PON_TEST: poke=0x402000B8:{0x40A00000|0x41200000} poke=0x402000F4:{0x40000000|0x4CBEBC20}
+// PON_TEST: poke=0x40300000:{0|0x40000000} poke=0x40300004:0 poke=0x40300008:0
+PON_FUNC(0x0009606C) SX2AIRouteNode* AI_NearestNodeWithId(SX2AIZone* z, u16 id, s32 unused, const Vec3* p) {
+    f32 best = 1e8f;
+    SX2AIRouteNode* result = NULL;
+    s32 n = z->groupCount;
+    SX2AIZoneGroup* g = z->groups;
+    if (n > 0) {
+        do {
+            if (g->flags & 1) {
+                SX2AIRouteNode* node = z->nodes + g->first;
+                s32 k = g->count;
+                if (k > 0) {
+                    do {
+                        if (node->id == (s32)id) {
+                            if (p == NULL) {
+                                result = node;
+                            } else {
+                                f32 dz = node->pos.z - p->z;
+                                f32 dy = node->pos.y - p->y;
+                                f32 dx = node->pos.x - p->x;
+                                f32 d = dz * dz + dy * dy + dx * dx;
+                                if (best > d) {
+                                    best = d;
+                                    result = node;
+                                }
+                            }
+                        }
+                        node++;
+                    } while (--k);
+                }
+            }
+            g++;
+        } while (--n);
+    }
+    return result;
+}
+
+// How many actors of `team` stand at `p`: their corridor's point, or (with a
+// route) the point they steer for.
+// PON_TEST: args=0x40000000,0x40100000,0x40200000 ret=int seeds=192
+// PON_TEST: poke=0x4000014C:{0|0x40300000} poke=0x40300080:{0x40400000|0} poke=0x40400080:{0x40500000|0} poke=0x40500080:0
+// PON_TEST: poke=0x403001A0:{0x40100000|0} poke=0x404001A0:0x40100000 poke=0x405001A0:{0x40100000|0x40100004}
+// PON_TEST: poke=0x4030016C:{0x40600000|0} poke=0x4040016C:0x40700000 poke=0x4050016C:0x40800000
+// PON_TEST: poke=0x406002C8:{0x40900000|0} poke=0x407002C8:{0|0x40900000} poke=0x408002C8:0
+// PON_TEST: poke=0x406002A4:{0|1} poke=0x407002A4:{1|0} poke=0x408002A4:{1|1|0}
+// PON_TEST: poke=0x40900004:{0x3F800000|0} poke=0x40900008:{0x40000000|0x7FC00000} poke=0x4090000C:{0x40400000|0x40400001}
+// PON_TEST: poke=0x4060028C:{0x3F800000|0} poke=0x40600290:0x40000000 poke=0x40600294:{0x40400000|0}
+// PON_TEST: poke=0x4070028C:0x3F800000 poke=0x40700290:{0x40000000|0} poke=0x40700294:0x40400000
+// PON_TEST: poke=0x4080028C:{0x3F800000|0x7FC00000} poke=0x40800290:0x40000000 poke=0x40800294:0x40400000
+// PON_TEST: poke=0x40200000:0x3F800000 poke=0x40200004:{0x40000000|0x40000000|0} poke=0x40200008:0x40400000
+PON_FUNC(0x00096118) s32 AI_CountActorsAt(GamePointers* gp, SX2AITeam* team, const Vec3* p) {
+    s32 count = 0;
+    for (SX2AIActor* a = (SX2AIActor*)gp->m_14C; a != NULL; a = a->next) {
+        if (a->team != team)
+            continue;
+        SX2AIHeader* h = a->header;
+        if (h == NULL)
+            continue;
+        SX2AIPath* path = h->path;
+        if (path != NULL) {
+            if (path->pos.x == p->x && path->pos.y == p->y && path->pos.z == p->z)
+                count++;
+        } else if (h->m_2A4 != NULL) {
+            if (h->m_28C.x == p->x && h->m_28C.y == p->y && h->m_28C.z == p->z)
+                count++;
+        }
+    }
+    return count;
+}
+
+// How many actors are in the corridor of `path`.
+// PON_TEST: args=0x40000000 ret=int seeds=64 poke=0x40000038:{0|0x40100000}
+// PON_TEST: poke=0x401000C8:{0|0x40200000} poke=0x4020000C:{0|0x40300000} poke=0x4030000C:0
+PON_FUNC(0x000961CE) s32 AI_PathActorCount(SX2AIPath* path) {
+    s32 n = 0;
+    SX2AIPathInfo* info = path->info;
+    if (info != NULL)
+        for (SX2AIPathLink* l = info->links; l != NULL; l = l->next)
+            n++;
+    return n;
+}
+
+// The header of the actor after `after` in the corridor of `path` (the
+// first one without `after`; NULL at the end).
+// PON_TEST: args=int,{0x40000000|0x40000000|0},{0|0x40500000|0x40600000|0x40700000} ret=ptr seeds=128
+// PON_TEST: poke=0x40000038:{0x40100000|0x40100000|0} poke=0x401000C8:{0x40200000|0x40200000|0}
+// PON_TEST: poke=0x40200000:0x40210000 poke=0x4021016C:0x40500000 poke=0x4020000C:{0x40300000|0}
+// PON_TEST: poke=0x40300000:0x40310000 poke=0x4031016C:{0x40600000|0x40500000} poke=0x4030000C:0
+PON_FUNC(0x000961EC) SX2AIHeader* AI_PathNextHeader(GamePointers* gp, SX2AIPath* path, SX2AIHeader* after) {
+    u8 found = 0;
+    if (path == NULL || path->info == NULL)
+        return NULL;
+    SX2AIPathLink* l = path->info->links;
+    if (after == NULL) {
+        if (l == NULL)
+            return NULL;
+        return l->actor->header;
+    }
+    for (; l != NULL; l = l->next) {
+        if (found)
+            return l->actor->header;
+        if (l->actor->header == after)
+            found = 1;
+    }
+    return NULL;
+}
+
+// Whether the actor of `h` may take the corridor of `path`: not a disabled
+// one; when an enemy holds it, only with courage of 90 or more; otherwise
+// while fewer actors are in it than it holds (+0x19, at least 1).
+// PON_TEST: args=0x40000000,0x4F000100 ret=bool seeds=192 stub=0x000961EC:{0|0x40100000} stub=0x000961CE:{0|1|2|3}
+// PON_TEST: poke=0x40000000:{0|0x100|0} poke=0x40000018:{0|0x2000000|0x3000000} poke=0x4010005C:0x40200000
+// PON_TEST: poke=0x4F00015C:0x40300000 poke=0x40300238:{0|0x5A|0x59|0x7F|0x80} stub=0x0009C2D5:{0|1}
+PON_FUNC(0x00096238) bool AI_PathUsable(SX2AIPath* path, SX2AIHeader* h) {
+    if (path->flags & 0x100)
+        return false;
+    SX2AIHeader* other = AI_PathNextHeader(g_gamePointers, path, NULL);
+    if (other != NULL && h->brain->Hates_0009C2D5(other->brain))
+        return (s8)h->brain->courageFlag >= 0x5A;
+    s32 n = AI_PathActorCount(path);
+    s32 room = path->m_19;
+    if (room == 0)
+        room++;
+    return room > n;
+}
+
+// How many route nodes of all zones have flag 0x200.
+// PON_TEST: ret=int seeds=128 poke=0x002EEC54:0x41000000 poke=0x4100013C:{0x41100000|0x41100000|0}
+// PON_TEST: poke=0x4110004C:{0|1|2} poke=0x4110009C:0x40000000 poke=0x40000054:{0|1|3} poke=0x40000084:0x40100000
+// PON_TEST: poke=0x40000144:{2|0} poke=0x40000174:0x40100000 poke=0x40100000:{0x200|0|0x300}
+// PON_TEST: poke=0x4010003C:{0|0x200} poke=0x40100078:{0x200|0x201}
+PON_FUNC(0x00096297) s32 AI_CountFlag200Nodes() {
+    SX2AIWorld* w = SX2AI_World();
+    if (w == NULL)
+        return 0;
+    s32 count = 0;
+    SX2AIZone* z = w->zones;
+    s32 n = w->zoneCount;
+    if (n > 0) {
+        do {
+            s32 k = z->nodeCount;
+            SX2AIRouteNode* node = z->nodes;
+            if (k > 0) {
+                do {
+                    if ((node->flags >> 9) & 1)
+                        count++;
+                    node++;
+                } while (--k);
+            }
+            z++;
+        } while (--n);
+    }
+    return count;
+}
+
+// The next enabled node after `after` (the first one without it) with the
+// flags of `mask` (all of them with `all`, else any), in one zone or (-1)
+// all, inside `volume` if given; wraps round to the first match. NULL when
+// nothing matches (or, without `after`, nothing does).
+// PON_FIXTURE nxt: poke=0x002EEC54:0x41000000 poke=0x4100013C:0x41100000 poke=0x4110004C:{1|2}
+// PON_FIXTURE nxt: poke=0x4110009C:0x40000000 poke=0x40000054:{3|2|0} poke=0x40000084:0x40100000
+// PON_FIXTURE nxt: poke=0x40000144:{2|1} poke=0x40000174:0x40100078
+// PON_FIXTURE nxt: poke=0x40100000:{0x10|0x110|0x30|0} poke=0x4010003C:{0x30|0x10|0x20} poke=0x40100078:{0x30|0x130|0x10}
+// PON_FIXTURE nxt: poke=0x401000B4:{0x10|0x20} stub=0x000C2918:{1|0|1}
+// PON_TEST: args={0|0x40100000|0x4010003C|0x40100078|0x401000B4},{0x10|0x30|0x20},{-1|-1|0|1},{0|0x40500000},{0|1|0x100}
+// PON_TEST: ret=ptr seeds=256 use=nxt
+PON_FUNC(0x000962E8) SX2AIRouteNode* AI_NextNode(SX2AIRouteNode* after, u32 mask, s32 zone, void* volume, bool all) {
+    SX2AIRouteNode* first = NULL;
+    SX2AIWorld* w = SX2AI_World();
+    SX2AIZone* z = w->zones;
+    s32 n = w->zoneCount;
+    u8 take = after == NULL;
+    if (zone != -1)
+        z += zone;
+    if (n > 0) {
+        do {
+            SX2AIRouteNode* node = z->nodes;
+            for (s32 k = z->nodeCount; k > 0; k--, node++) {
+                u32 f = node->flags;
+                if (f & 0x100)
+                    continue;
+                if (all) {
+                    if ((f & mask) != mask)
+                        continue;
+                } else if (!(mask & f)) {
+                    continue;
+                }
+                if (volume != NULL && !AI_InVolume_000C2918(&node->pos, volume, 0.0f))
+                    continue;
+                if (take)
+                    return node;
+                if (node == after)
+                    take = 1;
+                if (first == NULL)
+                    first = node;
+            }
+            if (zone != -1)
+                break;
+            z++;
+        } while (--n > 0);
+    }
+    return after != NULL ? first : NULL;
+}
+
+// The first volume of all zones (flag 0x10000000, neither 0x200 nor 0x8000,
+// not with both +0x68 and +0x6C set) that holds `p`.
+// PON_TEST: args=float,float,float ret=ptr seeds=192 stub=0x000C2918:{0|1|0}
+// PON_TEST: poke=0x002EEC54:0x41000000 poke=0x4100013C:0x41100000 poke=0x4110004C:{0|1|2} poke=0x4110009C:0x40000000
+// PON_TEST: poke=0x40000034:{0|2|3} poke=0x4000006C:0x40100000 poke=0x40000124:{1|0} poke=0x4000015C:0x40100110
+// PON_TEST: poke=0x40100030:{0x10000000|0x10000200|0|0x10008000} poke=0x40100068:{0|1} poke=0x4010006C:{0|1|0}
+// PON_TEST: poke=0x401000B8:{0x10000000|0} poke=0x401000F0:{1|0} poke=0x401000F4:1
+// PON_TEST: poke=0x40100140:{0x10000000|0x10000000|0}
+PON_FUNC(0x000963B8) SX2AIVolume* AI_VolumeAt(Vec3 p) {
+    SX2AIWorld* w = SX2AI_World();
+    SX2AIZone* z = w->zones;
+    for (s32 i = 0; i < w->zoneCount; i++, z++) {
+        SX2AIVolume* v = z->volumes;
+        for (s32 k = 0; k < z->volumeCount; k++, v++) {
+            u32 f = v->flags;
+            if (f & 0x8200)
+                continue;
+            if (v->m_68 != 0 && v->m_6C != 0)
+                continue;
+            if (!(f & 0x10000000))
+                continue;
+            if (AI_InVolume_000C2918(&p, v, 0.0f))
+                return v;
+        }
+        w = SX2AI_World();
+    }
+    return NULL;
+}
+
+// Locates `p` on a node or a link of the zone's node group `g` (each node's
+// links to nodes not tested yet; tested nodes keep mark bit 31).
+// PON_TEST: args={0|0x40500000},0x40000000,0x40400000,0x40600000 ret=bool seeds=192
+// PON_TEST: poke=0x4040000C:{0x10000|0x20000|0x30000} poke=0x40400010:0
+// PON_TEST: poke=0x40000084:0x40100000 poke=0x40100018:{0x20000|0|0x10000} poke=0x40100038:0x40200000 poke=0x40200000:0x00020001
+// PON_TEST: poke=0x40100054:{0x10000|0x20000} poke=0x40100074:0x40200010 poke=0x40200010:0x0001FFFF
+// PON_TEST: poke=0x40100090:{0x10000|0} poke=0x401000B0:0x40200020 poke=0x40200020:0xFFFE
+// PON_TEST: poke=0x40100000:{0|0x80000000} poke=0x4010003C:{0x80000000|0} poke=0x40100078:{0|0x80000000}
+// PON_TEST: stub=0x00095B68:{0|0|0|1} stub=0x00095BC7:{0|0|1}
+PON_FUNC(0x00096440) bool AI_RouteLocateInGroup(SX2AIRoutePos* pos, SX2AIZone* z, SX2AIZoneGroup* g, const Vec3* p) {
+    SX2AIRouteNode* node = z->nodes + g->first;
+    s32 n = g->count;
+    if (n > 0) {
+        do {
+            if (AI_RouteOnNode(pos, node, p))
+                return true;
+            s32 links = node->linkCount;
+            node->flags |= 0x80000000;
+            s16* link = node->links;
+            if (links > 0) {
+                do {
+                    SX2AIRouteNode* m = node + *link++;
+                    if (!(m->flags & 0x80000000)) {
+                        SX2AIRouteLink planes;
+                        AI_RouteLinkSetup(node, m, &planes);
+                        if (AI_RouteOnLink(pos, &planes, node, m, p))
+                            return true;
+                    }
+                } while (--links > 0);
+            }
+            node++;
+        } while (--n > 0);
+    }
+    return false;
+}
+
+void __thiscall AI_RoutePosAssign_000BBDE8(SX2AIRoutePos* to, const SX2AIRoutePos* from);   // another file: a 0x20-byte copy
+PON_REF(0x000BBDE8, &AI_RoutePosAssign_000BBDE8);
+
+// Keeps the three nodes nearest to `p` (by distance squared less the node's
+// radius squared) in `best`, nearest first.
+// PON_TEST: args=0x40000000,0x40100000,0x40200000 ret=void seeds=192
+// PON_TEST: poke=0x4000001C:{0x42C80000|0x3F800000|0x7F7FFFFF} poke=0x4000003C:{0x447A0000|0x41200000|0x7F7FFFFF}
+// PON_TEST: poke=0x4000005C:{0x461C4000|0x42C80000|0x7F7FFFFF} poke=0x40100004:{0|0x41200000} poke=0x40100008:0
+// PON_TEST: poke=0x4010000C:{0x40A00000|0x41F00000} poke=0x40100010:{0x40000000|0x40A00000|0x7FC00000}
+// PON_TEST: poke=0x40200000:{0|0x40400000} poke=0x40200004:{0|0x3F800000} poke=0x40200008:0
+PON_FUNC(0x000964DF) void AI_KeepNearest(SX2AIRoutePos* best, SX2AIRouteNode* node, const Vec3* p) {
+    f32 dz = p->z - node->pos.z;
+    f32 dx = p->x - node->pos.x;
+    f32 dy = p->y - node->pos.y;
+    f32 d = dz * dz + dy * dy + dx * dx - node->radius * node->radius;
+    if (best[0].dist > d) {
+        AI_RoutePosAssign_000BBDE8(&best[2], &best[1]);
+        AI_RoutePosAssign_000BBDE8(&best[1], &best[0]);
+        best[0].b = NULL;
+        best[0].a = node;
+        best[0].dist = d;
+        best[0].point = node->pos;
+    } else if (best[1].dist > d) {
+        AI_RoutePosAssign_000BBDE8(&best[2], &best[1]);
+        best[1].b = NULL;
+        best[1].a = node;
+        best[1].dist = d;
+        best[1].point = node->pos;
+    } else if (best[2].dist > d) {
+        best[2].b = NULL;
+        best[2].a = node;
+        best[2].dist = d;
+        best[2].point = node->pos;
+    }
+}
+
+void __thiscall AI_RouteRecordAssign_00086BC6(SX2AIRouteNode* to, const SX2AIRouteNode* from);   // AIHeader.cpp's AIRouteRecord::operator=
+PON_REF(0x00086BC6, &AI_RouteRecordAssign_00086BC6);
+
+// Gives the actor the route `list` (NULL-terminated nodes): a new
+// "APathHdr" (0x24 bytes) holding copies of the nodes ("APNodes"); copies of
+// nodes without flag 0x80 get flag 8 and point back at their node (+0x38).
+// The actor steers for the first node and moves to the last.
+// PON_FIXTURE setroute: poke=0x002EFB00:0x00046B8A stub=0x00046B8A:{0x40600000|0x40700000}
+// PON_FIXTURE setroute: poke=0x40000000:{0x40100000|0x40100000|0} poke=0x40000004:{0x40200000|0} poke=0x40000008:0
+// PON_FIXTURE setroute: poke=0x40100000:{0|0x80} poke=0x40100004:0x41200000 poke=0x40100008:0x41A00000 poke=0x4010000C:0x41F00000
+// PON_FIXTURE setroute: poke=0x40200000:{0x80|0} poke=0x40200004:0x42200000 poke=0x40200008:0x42480000 poke=0x4020000C:0x42700000
+// PON_FIXTURE setroute: poke=0x4F0003A4:{0|0x40800000} stub=0x00095EE1:0
+// PON_TEST: args=0x4F000100,{1|7},0x40000000 ret=void seeds=128 use=setroute
+PON_FUNC(0x000965E2) void AI_SetRoute(SX2AIHeader* h, s32 kind, SX2AIRouteNode** list) {
+    if (list[0] == NULL)
+        return;
+    s32 n = 0;
+    do
+        n++;
+    while (list[n] != NULL);
+    if (n == 0)
+        return;
+    if (h->m_2A4 != NULL)
+        h->m_2A4 = (SX2AIRoute*)AI_FreeRoute(h);
+    SX2AIRoute* r = (SX2AIRoute*)g_pfnAlloc(0x24, "APathHdr");
+    SX2AIRouteNode* nodes = (SX2AIRouteNode*)g_pfnAlloc(n * 0x3C, "APNodes");
+    h->m_2A4 = r;
+    h->m_214 = list[n - 1]->pos;
+    h->m_28C = list[0]->pos;
+    h->m_2AC = (SX2AIPath*)list[0];
+    r->kind = kind;
+    r->nodes = nodes;
+    r->count = (u16)n;
+    r->m_02 = 0;
+    r->m_0C = 0;
+    r->m_14 = 0.0f;
+    r->m_10 = 0;
+    for (s32 i = n; i > 0; i--, nodes++, list++) {
+        AI_RouteRecordAssign_00086BC6(nodes, *list);
+        if (!((*list)->flags & 0x80)) {
+            nodes->flags |= 8;
+            nodes->links = (s16*)*list;
+        }
+    }
+}
+
+// The next node from `node` (a route copy, flag 8: its original): with no
+// link the node itself; with one link that link, unless the zone's edge
+// forbids that direction (edge flags 2 forward / 4 back, `back` swaps them);
+// otherwise a random link that is allowed and not full (node +0x19 actors
+// already there). out[0] gets the node (NULL: none), out[1] is cleared;
+// false when a single link is forbidden.
+// PON_FIXTURE plan: poke=0x40100000:{0|8|0} poke=0x40100038:{0x40200000|0x40200000|0x40100000}
+// PON_FIXTURE plan: poke=0x40100018:{0|0x10000|0x20000|0x30000} poke=0x40200000:{0x00030001|0xFFFF0001}
+// PON_FIXTURE plan: poke=0x40200004:0x00000002 poke=0x40100054:{0|0x02000000|0x01000000} poke=0x40100090:{0|0x01000000}
+// PON_FIXTURE plan: poke=0x401000CC:{0x01000000|0} poke=0x40100040:0x41200000 poke=0x4010007C:0x41A00000
+// PON_FIXTURE plan: stub=0x00095F20:{0x40500000|0|0x40500000} out=0x00095F20:3@0:{0x40100000|0x4010003C|0x40100078|0}
+// PON_FIXTURE plan: poke=0x40500000:{0|2|4|6} stub=0x0004BE19:f{0|0.5|0.99|0.3} stub=0x00096118:{0|1|2}
+// PON_TEST: args=0x40000000,0x40100000,int,0x40400000,float,{0|1|0x100} ret=bool seeds=256 use=plan
+PON_FUNC(0x000966E3) bool AI_PlanRoute(SX2AIZone* zone, SX2AIRouteNode* node, s32 unused3, SX2AIRouteNode** out, f32 unused5,
+                                       bool back) {
+    GamePointers* gp = g_gamePointers;
+    SX2AIRouteNode* m = NULL;
+    if (node->flags & 8)
+        node = (SX2AIRouteNode*)node->links;
+    u32 fwd = (u32)(back != 0) * 2 + 2;
+    u32 rev = (u32)(back == 0) * 2 + 2;
+    u16 count = node->linkCount;
+    if (count == 0) {
+        out[0] = node;
+        out[1] = NULL;
+        return true;
+    }
+    SX2AIRouteNode* ea;
+    SX2AIRouteNode* eb;
+    if (count == 1) {
+        m = node + node->links[0];
+        SX2AIRouteEdge* e = AI_FindEdge(zone, node, m, &ea, &eb);
+        if (e != NULL) {
+            if ((ea == node && !(fwd & e->flags)) || (ea == m && !(rev & e->flags))) {
+                out[0] = NULL;
+                return false;
+            }
+        }
+        SX2AI_OPAQUE(m);
+        out[0] = m;
+        if (m == NULL)
+            return false;
+        out[1] = NULL;
+        return true;
+    }
+    s32 tries = 0;
+    s32 links = node->linkCount;
+    s32 i = (s32)((x87)links * AI_RandomFloat_0004BE19(1.0f, 1));
+    while (tries < links) {
+        m = node + node->links[i];
+        SX2AIRouteEdge* e = AI_FindEdge(zone, node, m, &ea, &eb);
+        if (ea != NULL) {
+            if (ea == node) {
+                if (!(fwd & e->flags)) {
+                    m = NULL;
+                    goto next;
+                }
+            }
+            if (ea == m && !(rev & e->flags))
+                m = NULL;
+        }
+        if (m != NULL) {
+            u8 room = m->m_19;
+            if (room != 0 && AI_CountActorsAt(gp, (SX2AITeam*)zone, &m->pos) >= (s32)room)
+                m = NULL;
+        }
+    next:
+        links = node->linkCount;
+        if (++i == links)
+            i = 0;
+        tries++;
+        if (m != NULL)
+            break;
+    }
+    out[0] = m;
+    out[1] = NULL;
+    return true;
 }

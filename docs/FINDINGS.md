@@ -692,6 +692,47 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   in-place reload leaks the old level struct; NavGeometry_FindTrigger only
   searches the first zone. [resources](findings/SX3ResourceManager.md),
   [nav stream](findings/SX3NavStream.md)
+- **Louie\LouieKeyframe.cpp** (`0x0013EF94`–`0x0014448A`, 233 functions,
+  `src/Louie/LouieKeyframe.cpp`, `.h`; `LouieFile.h`, `LouieRenderObject.h`,
+  `LouieTree.h` extended additively): layer groups (constructor, destructor,
+  Serialise), the 28 keyframe command classes, the command factory
+  `0x00143777`, the renderer `0x00141D69` and the hook dispatcher
+  `0x00140B07` (hook ids 0–72; 43–48 do nothing). Timelines advance 33 ms per
+  update and 33.33 ms per keyframe whatever "KeyframesPerSecond" says (it only
+  times tweens); commands run only while the file's state is 2 (playing).
+  Original quirks: quad render objects are never deleted; the renderer reuses
+  the previous object's copy for objects that are neither blit nor text
+  (uninitialised for the first); Remove Object does not check the id; writing
+  a layer writes no keyframes and returns FALSE; files before version 7 embed
+  a layer group per object that is read and discarded. Open: `LouieBounds` is
+  defined in both `LouieFile.h` and `LouieViewport.h`.
+  [findings](findings/LouieKeyframe.md)
+- **Matrix\Shared\AI\SX3AIOverlord.cpp** (`0x00097864`–`0x0009F522`, 161
+  functions, `src/Matrix/Shared/AI/SX3AIOverlord.cpp`, `.h`): SX3AIEntity,
+  SX3AICombatantBase, SX3AIBrain, SX3AIFactionController, SX3AIOverlord (the
+  instance `0x002FBEA8`, `g_aiOverlord`; gameRimExeAI's "NIM locks" object is
+  the same) and SX3AISquad, a line-of-sight cache and the difficulty table.
+  Original bugs: `ConsiderAssault` compares the ready ratio with 49.0 instead
+  of 0.49, so squads never order an assault; `PickTarget` with more than 16
+  candidates replaces the nearest instead of sparing it; `ForgetActor` loops
+  over 20 squad slots of a 12-slot array (the first 8 brains are treated as
+  squads); `AddBrain`'s missing-nav-mesh warning prints 999999; `AvoidBlast`
+  overwrites the direction's height before normalising; the line-of-sight
+  retest (`0x0009DD9A`) has one comparison reversed.
+  [findings](findings/SX3AIOverlord.md)
+- **MeshMender** (`0x00150486`–`0x00154D06`, 138 functions + 9 catch funclets
+  in `config/not_functions.d/MeshMender.tsv`, `src/unknown/MeshMender.cpp`,
+  `.h`; class names from RTTI `MeshMender`, `MeshMender::CanSmoothChecker`,
+  method names after NVIDIA's public MeshMender are hypotheses): tangent-space
+  mender (`Mend` `0x00154BC8`: set-up, smoothing groups, normal / tangent /
+  binormal passes, cylindrical wrap fix, orthogonalisation), the three
+  CanSmooth checkers and ~115 Dinkumware vector / set / map instances. One TU
+  (no float triple, no `__FILE__`, no data). The vector `_Xlen` thrower
+  `0x00151D9F` is in `noreturn.d`. Quirks: the checkers normalise before their
+  "both zero" test (zero normalises to (0,0,1), so it passes only for
+  overflowing lengths); `SetUpData` copies triangles with uninitialised
+  `handled`/`group` fields (every pass resets them).
+  [findings](findings/MeshMender.md)
 
 ## Harness (`tools/emu/`)
 
@@ -797,6 +838,14 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   61 call sites in 44 functions went up (none down); the 21 validated ones
   re-validate.
 
+- **fixed** (2026-10-14) The reconstructed object (`RECON_BASE`
+  `0x60000000`) was mapped only in the reconstruction's machine, so a random
+  pointer from a "small"/"random" seed landing there read code bytes in one
+  build and lazily filled memory in the other (a false failure in
+  `SX3AIFactionController::UpdateBlocks`). It is now mapped in both (the
+  original cannot run it: it is not in its allowed code); this can only remove
+  differences that came from the asymmetric mapping.
+
 ## Coordinator open items (2026-10-13)
 
 - DONE (2026-10-14): the 2026-10-13 leftovers (CDiskManRequestFront, the
@@ -848,11 +897,12 @@ launch one agent each as slots free up):
   at `0x0009F523`; the dynamic initializers at `0x00218FBC` follow the same
   TU order.
 - `0x000B1F00`–`0x000BBC00` actor system after SX2Actor.cpp
-- `0x000BBC00`–`0x000C9C00` SX3Critters, SX3HeightMap, ...
-- `0x000C9C00`–`0x000DC000` NoisePilot3 audio (CNP3*, CChain/CTrain instances)
-- `0x000DC000`–`0x000EE28E` NoisePilot3 audio manager back/front ends
-- `0x00154D00`–`0x00162000` SF_File_SXSystem, SF_MemoryCard_Xbox, XBResource,
-  MG_Display, MG_DripText, SG_Display, SG_FastInstanceDraw, SG_GraphicsDevice(_Xbox)
+- `0x000D3000`–`0x000DC000` NoisePilot3: CNP3Preset(Instance), CNP3Sample-,
+  CNP3Sequence(Instance), CNP3ResourceManRequest, CChain<CAudioMan*Back>
+- `0x000DC000`–`0x000E4A00` NoisePilot3 audio manager back end (CAudioMan*Back,
+  CAudioManPlayState/Matrix/Voice/Wave)
+- `0x000E4A00`–`0x000EE28E` NoisePilot3 audio manager front end (CAudioMan*Front,
+  CTrain/CChain front instances, CAudioManConfig, PlayStateThief)
 - `0x00162000`–`0x00171943` SG mesh database, movie player, render lists and
   surfaces, SG_SX3ResourceManager, SXBackground, textures, vertex buffers
 

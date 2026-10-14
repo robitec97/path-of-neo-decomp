@@ -1,0 +1,3 @@
+# symbol	address	note
+_WriteFile@20	0x0017CBA5	XAPI WriteFile: NtWriteFile (kernel thunk 0x0027E68C, ordinal 236), waits with NtWaitForSingleObject; ret 0x14
+_SetEndOfFile@4	0x0017CC7B	XAPI SetEndOfFile: NtQueryInformationFile(FilePositionInformation 0xE) then NtSetInformationFile(FileEndOfFileInformation 0x14) with the position; ret 4

@@ -110,6 +110,15 @@
   container fields they would set) or run with `shallow=`.
 - **harness** A spec may expand at most 8 `use=` fixtures; `use=a,b` is a list, so
   a fixture cannot be followed by a comma inside `args=`.
+- **harness** `vector<T>::_Xlen` (`0x00151D9F`) is declared never-returning in
+  `config/noreturn.d/MeshMender.tsv`: callers reuse EAX after the call (e.g.
+  `_Buy` passes the stub's return value on as the count), and a stub that returns
+  lets `_Insert_n` run on with a count near 4G (timeouts).
+- **dead code** The `cap = 0` branch of every `_Insert_n` (growth by half would
+  exceed `max_size()`) cannot run for a real vector: `capacity()` is a signed
+  pointer difference divided by the element size, so one allocation (below 64 MB
+  on the Xbox) gives at most 2^26 / sizeof(T), far below the 2/3 * max_size()
+  the branch needs (excluded with `dead=`, proof in the source).
 - **harness** Vector tests need consistent pokes (`where` inside [first, last],
   a non-null buffer): independent pokes made `_Insert_n` copy from address 0 up
   to the buffer (tens of millions of elements per seed), which looks like a hang.

@@ -202,8 +202,11 @@ class Differential:
             for r in self.custom_conv.get(address, ()):
                 orig_regs[REGS[r]] = orig_stack.pop(0)
             states = []
+            # The reconstructed object is mapped in both machines (the original
+            # cannot run it: it is not in its allowed code), so a random pointer
+            # into RECON_BASE reads the same bytes in both builds.
             for entry, allowed, extra, regs, stack in (
-                    (address, self.image.body(address), (), orig_regs, orig_stack),
+                    (address, self.image.body(address), ((RECON_BASE, blob),), orig_regs, orig_stack),
                     (recon_entry, code, ((RECON_BASE, blob),), regs, stack)):
                 m = Machine(self.image, seed, extra=extra, transparent=self.transparent, executed=executed,
                             signatures=self.image.signatures, stub_stack_bytes=dict(self.stub_stack_bytes))

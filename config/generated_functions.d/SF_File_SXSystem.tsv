@@ -1,0 +1,3 @@
+# address	symbol	spec	evidence
+0x00154ED8	??_GsfFile_SXSystem@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x4F000100:0x002ABC74 poke=0x4F000104:0x4E000000 poke=0x4E000004:{0|1}	slot 0 of the sfFile_SXSystem vftable (0x002ABC74): calls ~sfFile_SXSystem (0x00154E9C), deletes when flag & 1
+0x00155224	??_GsfFile_Xbox@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x4F000100:0x002ABE1C poke=0x4F000104:{-1|5}	slot 0 of the sfFile_Xbox vftable (0x002ABE1C): calls ~sfFile_Xbox (0x001551E2), deletes when flag & 1

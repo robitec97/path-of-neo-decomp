@@ -1626,14 +1626,23 @@ template <> PON_FUNC(0x0015210E) bool MMVector<u32>::_Buy(u32 count) {
 }
 
 // ---- vector<T>::_Insert_n (element-wise instances) --------------------------------------------------------------
-// The size and capacity instances and the algorithms run for real; the new
-// buffer is 0x4C000000. `this` is a vector of 2 or 4 elements in a buffer of
-// room for 4 or 8 at 0x4D000000, `where` one of its first three slots (a
-// consistent vector: the copies loop from `where` to the end).
+// The size and capacity instances, fill and copy_backward run for real; the
+// uninitialized copies and fills are stubbed (their arguments compared). The
+// new buffer is 0x4C000000. `this` is a vector of 2 or 4 elements in a buffer
+// of room for 4 or 8 at 0x4D000000, `where` one of its first three slots (a
+// consistent vector).
+// dead= (`cap = 0` when growing by half would exceed max_size()): capacity() is
+// a signed pointer difference divided by the element size, so for a vector
+// whose buffer is one allocation (first <= last <= end; the Xbox has 64 MB) it
+// is below 2^26 / sizeof(T), far below the 2/3 * max_size() (= 2/3 *
+// 0xFFFFFFFF / sizeof(T)) that branch needs. Only a corrupt vector with
+// last < first could reach it, and then the original's element destroy loop
+// (`for (p = first; p != last; ++p)`) runs around the address space.
 // PON_FIXTURE insn: conv=thiscall ret=void seeds=512 stub=0x00046D72:0x4C000000 poke=0x4F000104:0x4D000000
-// PON_TEST: use=insn execute=0x00150A10,0x00150A4F,0x001511F5,0x00151BCB,0x0015100A,0x00150FED,0x00150ABA
+// PON_TEST: use=insn execute=0x00150A10,0x00150A4F,0x0015100A,0x00150FED,0x00150ABA
 // PON_TEST: poke=0x4F000108:{0x4D000078|0x4D0000F0} poke=0x4F00010C:{0x4D0000F0|0x4D0001E0}
-// PON_TEST: args={0x4D000000|0x4D00003C|0x4D000078},{0|1|2|3|0xFFFFFFF0},ptr
+// PON_TEST: args={0x4D000000|0x4D00003C|0x4D000078},{0|1|2|3|0xFFFFFFF0|0x02D82D84},ptr dead=0x001521C0-0x001521C2
+// PON_TEST: deref=0x00151BCB:2:0x31 deref=0x00151BCB:2@0x34:8
 template <> PON_FUNC(0x00152155) void MMVector<MMTriangle>::_Insert_n(MMTriangle* where, u32 count,
                                                                      const MMTriangle& value) {
     MMVectorImpl::InsertN(this, where, count, value);
@@ -1641,7 +1650,8 @@ template <> PON_FUNC(0x00152155) void MMVector<MMTriangle>::_Insert_n(MMTriangle
 
 // vector<u32>'s copy constructor (const_iterators: the element loop).
 // PON_TEST: conv=thiscall args=0x40000100 ret=ptr execute=0x0015E4FC,0x00162774,0x0015124C
-// PON_TEST: stub=0x0015210E:{0|1|1} out=0x0015210E:ecx@4:0x4C000000 poke=0x40000104:{0|0x4D000000} poke=0x40000108:{0x4D000000|0x4D000004|0x4D000010}
+// PON_TEST: stub=0x0015210E:{0|1|1} out=0x0015210E:ecx@4:0x4C000000 poke=0x40000104:0x4D000000
+// PON_TEST: poke=0x40000108:{0x4D000000|0x4D000004|0x4D000010}
 template <> PON_FUNC(0x0015231D) MMVector<u32>::MMVector(const MMVector& other) {
     if (_Buy(other.size())) {
         MMConstIterU32 first = {other.m_first};
@@ -1650,10 +1660,10 @@ template <> PON_FUNC(0x0015231D) MMVector<u32>::MMVector(const MMVector& other) 
     }
 }
 
-// PON_TEST: use=insn execute=0x00150A8E,0x00150A78,0x00151212,0x00151BED,0x00151024,0x00150BC5,0x00151082,0x00150D2C
-// PON_TEST: execute=0x00151AC0,0x001511AD,0x00150C9C
+// dead=: unreachable growth overflow, see vector<MMTriangle>::_Insert_n.
+// PON_TEST: use=insn execute=0x00150A8E,0x00150A78,0x00151024,0x00150BC5
 // PON_TEST: poke=0x4F000108:{0x4D000018|0x4D000030} poke=0x4F00010C:{0x4D000030|0x4D000060}
-// PON_TEST: args={0x4D000000|0x4D00000C|0x4D000018},{0|1|2|3|0xFFFFFFF0},ptr
+// PON_TEST: args={0x4D000000|0x4D00000C|0x4D000018},{0|1|2|3|0xFFFFFFF0|0x0E38E38F},ptr dead=0x00152409-0x0015240B deref=0x00151BED:2:12
 template <> PON_FUNC(0x0015238B) void MMVector<Vec3>::_Insert_n(Vec3* where, u32 count, const Vec3& value) {
     MMVectorImpl::InsertN(this, where, count, value);
 }
@@ -1665,19 +1675,20 @@ template <> PON_FUNC(0x0015256D) MMTreeIter<u32>* MMTree<u32>::erase(Iter* ret, 
     return MMTreeImpl::EraseRange(this, ret, first, last);
 }
 
-// PON_TEST: use=insn execute=0x00150A39,0x00150AA4,0x0015122F,0x00151C11,0x0015103E,0x00150BED,0x001504E3
-// PON_TEST: execute=0x001510A8,0x00151ADD,0x001511CF,0x00150CC7
+// dead=: unreachable growth overflow, see vector<MMTriangle>::_Insert_n.
+// PON_TEST: use=insn execute=0x00150A39,0x00150AA4,0x0015103E,0x00150BED,0x001504E3
 // PON_TEST: poke=0x4F000108:{0x4D000070|0x4D0000E0} poke=0x4F00010C:{0x4D0000E0|0x4D0001C0}
-// PON_TEST: args={0x4D000000|0x4D000038|0x4D000070},{0|1|2|3|0xFFFFFFF0},ptr
+// PON_TEST: args={0x4D000000|0x4D000038|0x4D000070},{0|1|2|3|0xFFFFFFF0|0x030C30C4},ptr dead=0x0015262B-0x0015262D deref=0x00151C11:2:0x38
 template <> PON_FUNC(0x001525C0) void MMVector<MMVertex>::_Insert_n(MMVertex* where, u32 count,
                                                                    const MMVertex& value) {
     MMVectorImpl::InsertN(this, where, count, value);
 }
 
 // vector<u32>::_Insert_n: the copies are memmoves, std::fill is inline.
-// PON_TEST: use=insn execute=0x0015E4FC,0x00171A00,0x0016D56B,0x00161A29,0x00115E2E,0x00150D11,0x00171B63,0x00150CEE
+// dead=: unreachable growth overflow, see vector<MMTriangle>::_Insert_n.
+// PON_TEST: use=insn execute=0x0015E4FC,0x00171A00,0x00171B63
 // PON_TEST: poke=0x4F000108:{0x4D000008|0x4D000010} poke=0x4F00010C:{0x4D000010|0x4D000020}
-// PON_TEST: args={0x4D000000|0x4D000004|0x4D000008},{0|1|2|3|0xFFFFFFF0},ptr
+// PON_TEST: args={0x4D000000|0x4D000004|0x4D000008},{0|1|2|3|0xFFFFFFF0|0x2AAAAAAC},ptr dead=0x001527E1-0x001527E3 deref=0x00115E2E:2:4
 template <> PON_FUNC(0x00152788) void MMVector<u32>::_Insert_n(u32* where, u32 count, const u32& value) {
     u32 tmp = value;
     u32 cap = capacity();
@@ -2121,11 +2132,10 @@ template <> PON_FUNC(0x001537FC) MMTreePairIb<MMVertexChildren>* MMTree<MMVertex
 }
 
 // vector<vector<u32>>::_Insert_n (the element copies and destructions out of line).
-// PON_TEST: use=insn execute=0x00150A26,0x00150A65,0x001531DD,0x001537DA,0x0015315F,0x00152EC9,0x0015231D
-// PON_TEST: execute=0x00152F0D,0x00153472,0x00153179,0x00152EE6,0x00152C0B,0x00152BF1,0x00152064
-// PON_TEST: execute=0x00152C38,0x0015E4FC,0x00162774,0x0015124C,0x00150FD3,0x00161A29,0x0016D56B,0x00171A00
+// dead=: unreachable growth overflow, see vector<MMTriangle>::_Insert_n.
+// PON_TEST: use=insn execute=0x00150A26,0x00150A65,0x0015315F,0x00152EC9,0x0015231D,0x00152BF1,0x0015E4FC
 // PON_TEST: poke=0x4F000108:{0x4D000020|0x4D000040} poke=0x4F00010C:{0x4D000040|0x4D000080}
-// PON_TEST: args={0x4D000000|0x4D000010|0x4D000020},{0|1|2|3|0xFFFFFFF0},0x40000100
+// PON_TEST: args={0x4D000000|0x4D000010|0x4D000020},{0|1|2|3|0xFFFFFFF0|0x0AAAAAAC},0x40000100 dead=0x0015390F-0x00153911 deref=0x001537DA:2@4:12
 // PON_TEST: poke=0x40000104:0
 // PON_TEST: poke=0x4D000004:0 poke=0x4D000014:0 poke=0x4D000024:0 poke=0x4D000034:0
 template <> PON_FUNC(0x0015389D) void MMVector<MMVector<u32> >::_Insert_n(MMVector<u32>* where, u32 count,

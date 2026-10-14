@@ -232,6 +232,7 @@ struct SX2AIPathInfo {
     SX2AIPathPoint points[4];   // 0x80
     u8 m_C0[0xC8 - 0xC0];
     SX2AIPathLink* links;       // 0xC8
+    s32 m_CC;                   // 0xCC: a penalty (x10 in AI_FindPath's scores)
 
     // Inline in the original (the loop is expanded in its callers).
     inline bool HasActor(SX2AIActor* actor) {
@@ -250,7 +251,9 @@ struct SX2AIPath {
     u8 m_02[2];
     Vec3 pos;                   // 0x04
     f32 radius;                 // 0x10
-    u8 m_14[0x38 - 0x14];
+    u8 m_14[0x19 - 0x14];
+    u8 m_19;                    // 0x19: how many actors it holds (0: one)
+    u8 m_1A[0x38 - 0x1A];
     SX2AIPathInfo* info;        // 0x38
 
     Vec3* SlotPoint(Vec3* out, s32 slot);               // 0x000853D7 (AIHeader.cpp: Vec3 result)
@@ -350,9 +353,13 @@ struct SX2AIHeader {
     Vec3 m_280;                 // 0x280: a point to steer for first (cleared when reached)
     Vec3 m_28C;                 // 0x28C: the point steered for this update
     f32 m_298;                  // 0x298: yaw to it (degrees)
-    u8 m_29C[0x2AC - 0x29C];
-    SX2AIPath* m_2AC;           // 0x2AC: the hide node fled to
-    u8 m_2B0[0x2C8 - 0x2B0];
+    u8 m_29C[0x2A4 - 0x29C];
+    struct SX2AIRoute* m_2A4;   // 0x2A4: the route followed ("APathHdr", AI_SetRoute)
+    u8 m_2A8[4];
+    SX2AIPath* m_2AC;           // 0x2AC: the hide node fled to / the route's first node
+    u8 m_2B0[0x2C0 - 0x2B0];
+    s32 m_2C0;                  // 0x2C0: cleared with the route
+    SX2AIPath* m_2C4;           // 0x2C4: the previous path object (AIHeader.h)
     SX2AIPath* path;            // 0x2C8: path object whose corridor the actor uses
     u8 m_2CC[0x2DC - 0x2CC];
     f32 m_2DC;                  // 0x2DC: 200 at creation

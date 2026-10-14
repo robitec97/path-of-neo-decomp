@@ -1,0 +1,2 @@
+address	name	evidence
+0x00151D9F	MMVectorBase::_Xlen	vector<T>::_Xlen of src/unknown/MeshMender.cpp: builds length_error("vector<T> too long") and calls _CxxThrowException (0x001FC09D), followed by int3 (0x00151DDE); callers such as _Buy 0x0015210E reuse EAX after the call

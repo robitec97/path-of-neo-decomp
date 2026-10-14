@@ -6,17 +6,17 @@ Scope: 8414 game functions, 1,470,320 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 5695 |
-| PARTIAL | 6 |
-| RECONSTRUCTED | 23 |
-| NAMED | 677 |
-| UNKNOWN | 2013 |
+| VALIDATED | 5755 |
+| PARTIAL | 1 |
+| RECONSTRUCTED | 49 |
+| NAMED | 654 |
+| UNKNOWN | 1955 |
 
-Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
+Validated code: 1,026,591 of 1,470,320 bytes (69.82%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 147/147 validated
+### `(compiler-generated)` — 149/149 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -160,6 +160,8 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x001498A4` | 28 | VALIDATED | `CDialogMan::`scalar_deleting_destructor'` |
 | `0x0014A7CD` | 38 | VALIDATED | `suCriticalSection::`scalar_deleting_destructor'` |
 | `0x0014C58F` | 11 | VALIDATED | `UAE::CChain<...>::~CChain<...>` |
+| `0x00154ED8` | 28 | VALIDATED | `sfFile_SXSystem::`scalar_deleting_destructor'` |
+| `0x00155224` | 28 | VALIDATED | `sfFile_Xbox::`scalar_deleting_destructor'` |
 | `0x00171A88` | 28 | VALIDATED | `sgPixelShaderOverride::`scalar_deleting_destructor'` |
 | `0x00172987` | 28 | VALIDATED | `sgShaderManager::`scalar_deleting_destructor'` |
 | `0x00172C63` | 28 | VALIDATED | `sgShaderManager_Xbox::`scalar_deleting_destructor'` |
@@ -1537,7 +1539,7 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 35/37 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 38/58 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1573,11 +1575,32 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x0009006B` | 961 | VALIDATED | `AI_UpdateHeader` |
 | `0x0009042C` | 5032 | VALIDATED | `AI_UpdatePlayerLock` |
 | `0x000917D4` | 1017 | VALIDATED | `SX2AIHeader::OnDeath` |
-| `0x00091BCD` | 1685 | RECONSTRUCTED | `FUN_00091bcd` |
+| `0x00091BCD` | 1685 | VALIDATED | `SX2AIHeader::OnHurt` |
 | `0x00092262` | 705 | VALIDATED | `SX2AIHeader::Steer` |
 | `0x00092523` | 96 | VALIDATED | `AI_PerceiveWhenDue` |
 | `0x00092583` | 47 | VALIDATED | `SX2AIHeader::Kill` |
-| `0x000925B2` | 13438 | RECONSTRUCTED | `FUN_000925b2` |
+| `0x000925B2` | 13438 | VALIDATED | `SX2AIHeader::Update` |
+| `0x00095A30` | 39 | RECONSTRUCTED | `FUN_00095a30` |
+| `0x00095A57` | 273 | RECONSTRUCTED | `FUN_00095a57` |
+| `0x00095B68` | 95 | RECONSTRUCTED | `FUN_00095b68` |
+| `0x00095BC7` | 329 | RECONSTRUCTED | `FUN_00095bc7` |
+| `0x00095D10` | 465 | RECONSTRUCTED | `FUN_00095d10` |
+| `0x00095EE1` | 63 | RECONSTRUCTED | `FUN_00095ee1` |
+| `0x00095F20` | 95 | RECONSTRUCTED | `FUN_00095f20` |
+| `0x00095F7F` | 133 | RECONSTRUCTED | `FUN_00095f7f` |
+| `0x00096004` | 104 | VALIDATED | `AI_RouteFindFlagged` |
+| `0x0009606C` | 172 | RECONSTRUCTED | `FUN_0009606c` |
+| `0x00096118` | 182 | RECONSTRUCTED | `FUN_00096118` |
+| `0x000961CE` | 30 | RECONSTRUCTED | `FUN_000961ce` |
+| `0x000961EC` | 76 | RECONSTRUCTED | `FUN_000961ec` |
+| `0x00096238` | 95 | RECONSTRUCTED | `FUN_00096238` |
+| `0x00096297` | 81 | RECONSTRUCTED | `FUN_00096297` |
+| `0x000962E8` | 208 | RECONSTRUCTED | `FUN_000962e8` |
+| `0x000963B8` | 136 | RECONSTRUCTED | `FUN_000963b8` |
+| `0x00096440` | 159 | RECONSTRUCTED | `FUN_00096440` |
+| `0x000964DF` | 259 | RECONSTRUCTED | `FUN_000964df` |
+| `0x000965E2` | 257 | RECONSTRUCTED | `FUN_000965e2` |
+| `0x000966E3` | 396 | RECONSTRUCTED | `FUN_000966e3` |
 
 ### `src/Matrix/Shared/AI/SX3AIOverlord.cpp` — 161/161 validated
 
@@ -1880,7 +1903,7 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x000A54C7` | 30 | VALIDATED | `Scheduler_Replace` |
 | `0x000A54E5` | 28 | VALIDATED | `Scheduler_ReplaceSame` |
 
-### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 74/79 validated
+### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 74/88 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1963,6 +1986,15 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x000B1DB7` | 202 | RECONSTRUCTED | `FUN_000b1db7` |
 | `0x000B1E81` | 355 | RECONSTRUCTED | `FUN_000b1e81` |
 | `0x000B1FE4` | 98 | RECONSTRUCTED | `FUN_000b1fe4` |
+| `0x000B2046` | 116 | RECONSTRUCTED | `FUN_000b2046` |
+| `0x000B20BA` | 110 | RECONSTRUCTED | `FUN_000b20ba` |
+| `0x000B2128` | 45 | RECONSTRUCTED | `FUN_000b2128` |
+| `0x000B2155` | 81 | RECONSTRUCTED | `FUN_000b2155` |
+| `0x000B21A6` | 819 | RECONSTRUCTED | `FUN_000b21a6` |
+| `0x000B24D9` | 1534 | RECONSTRUCTED | `FUN_000b24d9` |
+| `0x000B2AD7` | 505 | RECONSTRUCTED | `FUN_000b2ad7` |
+| `0x000B2CD0` | 639 | RECONSTRUCTED | `FUN_000b2cd0` |
+| `0x000B2F4F` | 822 | RECONSTRUCTED | `FUN_000b2f4f` |
 
 ### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 52/52 validated
 
@@ -3568,6 +3600,35 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x000F07F4` | 25 | VALIDATED | `NP3_MemCopy` |
 | `0x000F080D` | 11 | VALIDATED | `NP3_RadToDeg` |
 
+### `src/SF_FileSystem/SF_File_SXSystem.cpp` — 24/24 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00154D07` | 90 | VALIDATED | `sfFile_SXSystem::sfFile_SXSystem` |
+| `0x00154D61` | 126 | VALIDATED | `sfFile_SXSystem::Open` |
+| `0x00154DDF` | 41 | VALIDATED | `sfFile_SXSystem::Close` |
+| `0x00154E08` | 51 | VALIDATED | `sfFile_SXSystem::Read` |
+| `0x00154E3B` | 28 | VALIDATED | `sfFile_SXSystem::Write` |
+| `0x00154E57` | 23 | VALIDATED | `sfFile_SXSystem::Seek` |
+| `0x00154E6E` | 39 | VALIDATED | `sfFile_SXSystem::GetLength` |
+| `0x00154E95` | 7 | VALIDATED | `sfFile_SXSystem::GetMode` |
+| `0x00154E9C` | 60 | VALIDATED | `sfFile_SXSystem::~sfFile_SXSystem` |
+| `0x00154EF4` | 317 | VALIDATED | `sfFile_Xbox::Open` |
+| `0x00155031` | 43 | VALIDATED | `sfFile_Xbox::Close` |
+| `0x0015505C` | 10 | VALIDATED | `sfFile_Xbox::IsOpen` |
+| `0x00155066` | 44 | VALIDATED | `sfFile_Xbox::Seek` |
+| `0x00155092` | 11 | VALIDATED | `sfFile_Xbox::GetLength` |
+| `0x0015509D` | 36 | VALIDATED | `sfFile_Xbox::IsEOF` |
+| `0x001550C1` | 9 | VALIDATED | `sfFile_Xbox::vf10` |
+| `0x001550CA` | 15 | VALIDATED | `sfFile_Xbox::Tell` |
+| `0x001550D9` | 10 | VALIDATED | `sfFile_Xbox::vf12` |
+| `0x001550E3` | 109 | VALIDATED | `sfFile_Xbox::Read` |
+| `0x00155150` | 105 | VALIDATED | `sfFile_Xbox::Write` |
+| `0x001551B9` | 33 | VALIDATED | `sfFile_Xbox::sfFile_Xbox` |
+| `0x001551DA` | 4 | VALIDATED | `sfFile_Xbox::GetFileType` |
+| `0x001551DE` | 4 | VALIDATED | `sfFile_Xbox::GetMode` |
+| `0x001551E2` | 66 | VALIDATED | `sfFile_Xbox::~sfFile_Xbox` |
+
 ### `src/SF_FileSystem/SF_Serialiser.cpp` — 67/67 validated
 
 | Address | Size | Status | Name |
@@ -5065,7 +5126,7 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x00112698` | 26 | VALIDATED | `Mat4::Mat4_00112698` |
 | `0x001126B2` | 111 | VALIDATED | `Mat4::SetEulerDegrees` |
 
-### `src/unknown/MeshMender.cpp` — 132/138 validated
+### `src/unknown/MeshMender.cpp` — 138/138 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -5150,13 +5211,13 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x00151DDF` | 645 | VALIDATED | `MMTree<u32>::erase_00151DDF` |
 | `0x00152064` | 25 | VALIDATED | `MM_Destroy<MMVector<u32>>_00152064` |
 | `0x0015207D` | 145 | VALIDATED | `MMTree<u32>::insert` |
-| `0x0015210E` | 71 | RECONSTRUCTED | `MMVector<u32>::_Buy` |
-| `0x00152155` | 438 | PARTIAL | `MMVector<MMTriangle>::_Insert_n` |
+| `0x0015210E` | 71 | VALIDATED | `MMVector<u32>::_Buy` |
+| `0x00152155` | 438 | VALIDATED | `MMVector<MMTriangle>::_Insert_n` |
 | `0x0015231D` | 92 | VALIDATED | `MMVector<u32>::MMVector` |
-| `0x0015238B` | 464 | PARTIAL | `MMVector<Vec3>::_Insert_n` |
+| `0x0015238B` | 464 | VALIDATED | `MMVector<Vec3>::_Insert_n` |
 | `0x0015256D` | 83 | VALIDATED | `MMTree<u32>::erase_0015256D` |
-| `0x001525C0` | 438 | PARTIAL | `MMVector<MMVertex>::_Insert_n` |
-| `0x00152788` | 378 | PARTIAL | `MMVector<u32>::_Insert_n` |
+| `0x001525C0` | 438 | VALIDATED | `MMVector<MMVertex>::_Insert_n` |
+| `0x00152788` | 378 | VALIDATED | `MMVector<u32>::_Insert_n` |
 | `0x00152902` | 653 | VALIDATED | `MMTree<MMVertexChildren>::erase_00152902` |
 | `0x00152B8F` | 57 | VALIDATED | `MMTree<MMVertexChildren>::_Erase` |
 | `0x00152BC8` | 41 | VALIDATED | `MMVertexChildren::MMVertexChildren_00152BC8` |
@@ -5194,7 +5255,7 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x0015348F` | 843 | VALIDATED | `MeshMender::FixCylindricalWrapping` |
 | `0x001537DA` | 34 | VALIDATED | `MMVector<MMVector<u32>>::_Ufill` |
 | `0x001537FC` | 161 | VALIDATED | `MMTree<MMVertexChildren>::insert_001537FC` |
-| `0x0015389D` | 456 | PARTIAL | `MMVector<MMVector<u32>>::_Insert_n` |
+| `0x0015389D` | 456 | VALIDATED | `MMVector<MMVector<u32>>::_Insert_n` |
 | `0x00153AAA` | 50 | VALIDATED | `MeshMender::~MeshMender` |
 | `0x00153ADC` | 301 | VALIDATED | `MMTree<MMVertexChildren>::insert_00153ADC` |
 | `0x00153C09` | 61 | VALIDATED | `MMVector<MMVector<u32>>::insert` |
@@ -5712,6 +5773,34 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x00046D5B` | 23 | VALIDATED | `operator_new_00046D5B` |
 | `0x00046D72` | 24 | VALIDATED | `operator_new_00046D72` |
 
+### `src/unknown/SXRigidBody.cpp` — 23/23 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0010D951` | 249 | VALIDATED | `SXImpactSoundSet::SetFromShell` |
+| `0x0010DA4A` | 270 | VALIDATED | `SXImpactSoundSet::SetFromObject` |
+| `0x0010DB58` | 966 | VALIDATED | `SXImpactSoundSet::SetFromBody` |
+| `0x0010DF1E` | 959 | VALIDATED | `SXImpactSoundSet::SetFromFootsteps` |
+| `0x0010E2DD` | 167 | VALIDATED | `SXImpactSoundSet::SetBodyDefaults` |
+| `0x0010E384` | 270 | VALIDATED | `SXImpactSoundSet::SetFromWeapon` |
+| `0x0010E492` | 260 | VALIDATED | `SXRigidBody::SoundPlayBreak` |
+| `0x0010E596` | 629 | VALIDATED | `SXRigidBody::SoundPlayOnMaterial` |
+| `0x0010E80B` | 327 | VALIDATED | `SXRigidBody::SoundPlayImpactShellOnMaterial` |
+| `0x0010E952` | 53 | VALIDATED | `SXRigidBody::SoundPlayImpactShellOnLevel` |
+| `0x0010E987` | 39 | VALIDATED | `SXRigidBody::SoundPlayImpactShellOnObject` |
+| `0x0010E9AE` | 141 | VALIDATED | `SXRigidBody::SoundPlayImpactObjectOnMaterial` |
+| `0x0010EA3B` | 53 | VALIDATED | `SXRigidBody::SoundPlayImpactObjectOnLevel` |
+| `0x0010EA70` | 80 | VALIDATED | `SXRigidBody::SoundPlayImpactObjectOnObject` |
+| `0x0010EAC0` | 393 | VALIDATED | `SXRigidBody::SoundPlayImpactBodyOnMaterial` |
+| `0x0010EC49` | 53 | VALIDATED | `SXRigidBody::SoundPlayImpactBodyOnLevel` |
+| `0x0010EC7E` | 64 | VALIDATED | `SXRigidBody::SoundPlayImpactBodyOnObject` |
+| `0x0010ECBE` | 49 | VALIDATED | `SXRigidBody::SoundPlayImpactBodyOnBody` |
+| `0x0010ECEF` | 231 | VALIDATED | `SXRigidBody::SoundPlayImpactGunOnMaterial` |
+| `0x0010EDD6` | 53 | VALIDATED | `SXRigidBody::SoundPlayImpactGunOnLevel` |
+| `0x0010EE0B` | 39 | VALIDATED | `SXRigidBody::SoundPlayImpactGunOnObject` |
+| `0x0010EE32` | 574 | VALIDATED | `SXRigidBody::SoundPlayImpact` |
+| `0x0010F070` | 139 | VALIDATED | `SXRigidBody::SoundPlayImpactShellParticle` |
+
 ### `src/unknown/ScriptSetup.cpp` — 77/77 validated
 
 | Address | Size | Status | Name |
@@ -5793,6 +5882,13 @@ Validated code: 1,001,674 of 1,470,320 bytes (68.13%).
 | `0x0002CD9D` | 832 | VALIDATED | `Ss_PlayHitEffects_0002CD9D` |
 | `0x0002D0DD` | 454 | VALIDATED | `Ss_PlayWeaponSound_0002D0DD` |
 | `0x0002D2A3` | 228 | VALIDATED | `Ss_PlayHitReax_0002D2A3` |
+
+### `src/unknown/StreamingHold.cpp` — 2/2 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00155240` | 25 | VALIDATED | `StreamingHold_On` |
+| `0x00155259` | 25 | VALIDATED | `StreamingHold_Off` |
 
 ### `src/unknown/VectorMath.cpp` — 45/45 validated
 

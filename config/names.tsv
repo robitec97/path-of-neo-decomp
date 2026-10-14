@@ -1925,6 +1925,7 @@ address	name	source
 0x00092523	AI_PerceiveWhenDue	recon
 0x00092583	SX2AIHeader::Kill	recon
 0x000925B2	SX2AIHeader::Update	recon
+0x00095A57	AI_RouteSearch	recon
 0x00096004	AI_RouteFindFlagged	recon
 0x00097864	SX3AIEntity::~SX3AIEntity	manual
 0x0009786B	SX3AIEntity_ScalarDeletingDtor_0009786B	manual

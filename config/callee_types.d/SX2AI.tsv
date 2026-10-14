@@ -19,3 +19,4 @@ address	ret	args	evidence
 0x000884C3		bool,bool	AIHeader::OnTargetLost(bool, bool): SX2AIHeader::Update pushes two byte locals as dwords (upper bytes stale)
 0x00083602		int,int,int,bool	Actor_CanReach(a, b, range, bool fallback): SX2AIHeader::Update pushes a byte local as a dword (upper bytes stale)
 0x0008A297		int,float,int,bool	AI_AlertEnemies(h, range, level, bool nearest): SX2AIHeader::Update pushes IsPlayer's whole EAX
+0x00112E0F	double		Vec3_AngleDegrees (VectorMath.cpp): x87 angle in ST0; AI_FindPath (0x0009686F) stores it with fstp dword

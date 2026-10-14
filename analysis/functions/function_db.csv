@@ -1939,7 +1939,7 @@ address,size,blocks,name,region,owner_class,source_file,status,reconstructed_in,
 0x00092583,47,1,SX2AIHeader::Kill,game,SX2AIHeader,,VALIDATED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_00092583()
 0x000925B2,13438,683,SX2AIHeader::Update,game,SX2AIHeader,,VALIDATED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_000925b2()
 0x00095A30,39,4,FUN_00095a30,game,,,RECONSTRUCTED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_00095a30()
-0x00095A57,273,23,FUN_00095a57,game,,,RECONSTRUCTED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_00095a57()
+0x00095A57,273,23,AI_RouteSearch,game,,,VALIDATED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_00095a57()
 0x00095B68,95,5,FUN_00095b68,game,,,RECONSTRUCTED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_00095b68()
 0x00095BC7,329,9,FUN_00095bc7,game,,,RECONSTRUCTED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_00095bc7()
 0x00095D10,465,1,FUN_00095d10,game,,,RECONSTRUCTED,src/Matrix/Shared/AI/SX2AI.cpp,undefined FUN_00095d10()

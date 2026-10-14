@@ -261,6 +261,7 @@ struct SX2AIPath {
     bool SlotUsed(s32 i);                               // 0x00085302
     bool IsNarrow();                                    // 0x00085333
     x87 SlotW(s32 i);                                   // 0x0008542C
+    bool AnySlotFacing_0008544C(const Vec3* dir);       // AIHeader.cpp (AIPathRef::AnySlotFacing)
 };
 PON_OFFSET(SX2AIPath, info, 0x38);
 

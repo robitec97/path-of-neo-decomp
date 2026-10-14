@@ -2318,9 +2318,7 @@ PON_FUNC(0x0008DCEE) bool SX2AIHeader::ShiftCorridorSlot() {
 
 PON_REF(0x00098C7F, &SX3AIBrain::Accepts_00098C7F);
 bool AI_PathUsable(SX2AIPath* path, SX2AIHeader* h);              // SX2AI.cpp, below (0x00096238)
-SX2AIPath* AI_FindPath_0009686F(SX2AIHeader* h, struct SX2AITeam* team, Vec3 from, Vec3 aim, s32 mode, f32 radius,
-                                s32 a7);                         // SX2AI.cpp, below
-PON_REF(0x0009686F, &AI_FindPath_0009686F);
+SX2AIPath* AI_FindPath(SX2AIHeader* h, struct SX2AIZone* team, Vec3 from, Vec3 aim, s32 mode, f32 radius);   // below (0x0009686F)
 s32 AI_CorridorSlot_00085205(SX2AIActor* actor);                  // AIHeader.cpp
 PON_REF(0x00085205, &AI_CorridorSlot_00085205);
 
@@ -2392,7 +2390,7 @@ PON_FUNC(0x0008DE6F) Vec3* SX2AIHeader::FindCoverPoint(Vec3* out, s32 mode, SX2A
         aim = *GetPosition(&tmp2);
         m = 0;
     }
-    found = AI_FindPath_0009686F(this, actor->team, src, aim, m, radius, 2);
+    found = AI_FindPath(this, (SX2AIZone*)actor->team, src, aim, m, radius);
 have:
     if (found != NULL) {
         if (found != path)
@@ -6036,9 +6034,34 @@ PON_FUNC(0x00095A30) void** AI_EraseEntry(void** pos, void** end) {
 // PON_FIXTURE bfs: poke=0x401000EC:0x40200030 poke=0x40100128:0x40200040 poke=0x40100164:0x40200050
 // PON_FIXTURE bfs: poke=0x40200000:0x00020001 poke=0x40200010:0x0002FFFF poke=0x40200020:0x0002FFFE
 // PON_FIXTURE bfs: poke=0x40200030:0x0002FFFE poke=0x40200040:0x00000001 poke=0x40200050:0x0000FFFF
-// PON_FIXTURE bfs: poke=0x40300004:{0x4010012C|0x401000B4|0x40100000|0x40999990|0x4010003C}
 // PON_FIXTURE bfs: poke=0x40300008:{0|0x401000F0|0x4010003C|0}
-// PON_TEST: args=0x40100000,0x40300000,0x40400000 ret=ptr seeds=128 use=bfs
+// PON_FIXTURE chain: poke=0x41000018:0x10000 poke=0x41000038:0x41F00000 poke=0x41000000:0 poke=0x41000054:0x10000
+// PON_FIXTURE chain: poke=0x41000074:0x41F00000 poke=0x4100003C:0 poke=0x41000090:0x10000 poke=0x410000B0:0x41F00000
+// PON_FIXTURE chain: poke=0x41000078:0 poke=0x410000CC:0x10000 poke=0x410000EC:0x41F00000 poke=0x410000B4:0
+// PON_FIXTURE chain: poke=0x41000108:0x10000 poke=0x41000128:0x41F00000 poke=0x410000F0:0 poke=0x41000144:0x10000
+// PON_FIXTURE chain: poke=0x41000164:0x41F00000 poke=0x4100012C:0 poke=0x41000180:0x10000 poke=0x410001A0:0x41F00000
+// PON_FIXTURE chain: poke=0x41000168:0 poke=0x410001BC:0x10000 poke=0x410001DC:0x41F00000 poke=0x410001A4:0
+// PON_FIXTURE chain: poke=0x410001F8:0x10000 poke=0x41000218:0x41F00000 poke=0x410001E0:0 poke=0x41000234:0x10000
+// PON_FIXTURE chain: poke=0x41000254:0x41F00000 poke=0x4100021C:0 poke=0x41000270:0x10000 poke=0x41000290:0x41F00000
+// PON_FIXTURE chain: poke=0x41000258:0 poke=0x410002AC:0x10000 poke=0x410002CC:0x41F00000 poke=0x41000294:0
+// PON_FIXTURE chain: poke=0x410002E8:0x10000 poke=0x41000308:0x41F00000 poke=0x410002D0:0 poke=0x41000324:0x10000
+// PON_FIXTURE chain: poke=0x41000344:0x41F00000 poke=0x4100030C:0 poke=0x41000360:0x10000 poke=0x41000380:0x41F00000
+// PON_FIXTURE chain: poke=0x41000348:0 poke=0x4100039C:0x10000 poke=0x410003BC:0x41F00000 poke=0x41000384:0
+// PON_FIXTURE chain: poke=0x410003D8:0x10000 poke=0x410003F8:0x41F00000 poke=0x410003C0:0 poke=0x41000414:0x10000
+// PON_FIXTURE chain: poke=0x41000434:0x41F00000 poke=0x410003FC:0 poke=0x41000450:0x10000 poke=0x41000470:0x41F00000
+// PON_FIXTURE chain: poke=0x41000438:0 poke=0x4100048C:0x10000 poke=0x410004AC:0x41F00000 poke=0x41000474:0
+// PON_FIXTURE chain: poke=0x410004C8:0x10000 poke=0x410004E8:0x41F00000 poke=0x410004B0:0 poke=0x41000504:0x10000
+// PON_FIXTURE chain: poke=0x41000524:0x41F00000 poke=0x410004EC:0 poke=0x41000540:0x10000 poke=0x41000560:0x41F00000
+// PON_FIXTURE chain: poke=0x41000528:0 poke=0x4100057C:0x10000 poke=0x4100059C:0x41F00000 poke=0x41000564:0
+// PON_FIXTURE chain: poke=0x410005B8:0x10000 poke=0x410005D8:0x41F00000 poke=0x410005A0:0 poke=0x410005F4:0x10000
+// PON_FIXTURE chain: poke=0x41000614:0x41F00000 poke=0x410005DC:0 poke=0x41000630:0x10000 poke=0x41000650:0x41F00000
+// PON_FIXTURE chain: poke=0x41000618:0 poke=0x4100066C:0x10000 poke=0x4100068C:0x41F00000 poke=0x41000654:0
+// PON_FIXTURE chain: poke=0x410006A8:0x10000 poke=0x410006C8:0x41F00000 poke=0x41000690:0 poke=0x410006E4:0x10000
+// PON_FIXTURE chain: poke=0x41000704:0x41F00000 poke=0x410006CC:0 poke=0x41000720:0x10000 poke=0x41000740:0x41F00000
+// PON_FIXTURE chain: poke=0x41000708:0 poke=0x4100075C:0x10000 poke=0x4100077C:0x41F00000 poke=0x41000744:0
+// PON_FIXTURE chain: poke=0x41F00000:1
+// PON_TEST: args={0x40100000|0x40100000|0x41000000},0x40300000,0x40400000 ret=ptr seeds=192 use=bfs,chain
+// PON_TEST: poke=0x40300004:{0x4010012C|0x401000B4|0x40100000|0x40999990|0x4010003C|0x410006CC|0x41000708|0x41000690}
 PON_FUNC(0x00095A57) SX2AIRouteNode** AI_RouteSearch(SX2AIRouteNode* start, SX2AIRoutePos* goal, SX2AIRouteNode** out) {
     struct Entry {
         SX2AIRouteNode* node;
@@ -6727,4 +6750,192 @@ PON_FUNC(0x000966E3) bool AI_PlanRoute(SX2AIZone* zone, SX2AIRouteNode* node, s3
     out[0] = m;
     out[1] = NULL;
     return true;
+}
+
+PON_REF(0x0008544C, &SX2AIPath::AnySlotFacing_0008544C);
+// .data 0x002D08B0-0x002D08B8: AI_FindPath's weights for mode 2 (reach of the
+// aim point, nearness, facing); mode 1/3 uses 0.4 / 0.53 / 0.1.
+PON_DATA(0x002D08B0) f32 g_aiPathWeightAim = 0.55f;
+PON_DATA(0x002D08B4) f32 g_aiPathWeightNear = 0.5f;
+PON_DATA(0x002D08B8) f32 g_aiPathWeightFacing = -0.1f;
+
+// The best path object (corridor) of the zone for the actor of `h` at
+// `from`, aiming at `aim` (mode 4: at its target): usable, accepted by the
+// brain (when it has a move target), out of engagement range of the aim and
+// (while it may throw) out of the grenade's reach, with room (mode 3: or held
+// by an enemy; else only its own), a radius, not the previous one, facing the
+// aim (modes other than 2, and 4 with a target). Mode 0 / 4 take the nearest
+// (height above 60 counts more; mode 4 within `radius`), modes 1 / 3 and 2
+// score aim reach, nearness, facing, height and the path's penalty (1 / 3:
+// highest, 2: lowest). The scores of the previous path decide when nothing
+// else is found (only if a callee changes +0x2C4 meanwhile: the previous path
+// is skipped before it is scored).
+// PON_FIXTURE fpath: poke=0x40000054:{0|1|3|3} poke=0x40000084:0x40100000
+// PON_FIXTURE fpath: poke=0x40100000:{0|0|0x100} poke=0x40100004:0x41200000 poke=0x40100008:{0|0x42C80000}
+// PON_FIXTURE fpath: poke=0x4010000C:0x42480000 poke=0x40100010:{0x41200000|0x41200000|0} poke=0x40100018:{0|0x2000000}
+// PON_FIXTURE fpath: poke=0x40100038:{0x40200000|0x40200000|0} poke=0x4010003C:{0|0} poke=0x40100040:0x43480000
+// PON_FIXTURE fpath: poke=0x40100044:{0x40A00000|0x43960000} poke=0x40100048:0xC2C80000 poke=0x4010004C:{0x40A00000|0}
+// PON_FIXTURE fpath: poke=0x40100054:{0|0x1000000} poke=0x40100074:{0x40200000|0} poke=0x40100078:{0|0x100}
+// PON_FIXTURE fpath: poke=0x4010007C:0xC1200000 poke=0x40100080:{0x41F00000|0xC2F00000} poke=0x40100084:0x41200000
+// PON_FIXTURE fpath: poke=0x40100088:0x41A00000 poke=0x40100090:{0|0x3000000} poke=0x401000B0:0x40200000
+// PON_FIXTURE fpath: poke=0x402000CC:{0|3|-2}
+// PON_FIXTURE fpath: poke=0x4F0002B4:{0|0x40700000} poke=0x407000CC:0x42C80000 poke=0x407000D0:0 poke=0x407000D4:0x41200000
+// PON_FIXTURE fpath: poke=0x4F00015C:0x40400000 poke=0x404006D8:{0|0x10000} poke=0x40400008:{0|0x200000}
+// PON_FIXTURE fpath: poke=0x4F000410:{0|0x40500000} poke=0x40500144:0x40600000 poke=0x4060002C:3
+// PON_FIXTURE fpath: poke=0x4F0003C8:{0|0x40100000|0x4010003C} poke=0x4F0003C4:{0|0x40100000|0x40100078}
+// PON_FIXTURE fpath: out=0x00112E0F:*0x4F0003C4:{0|0x40100000|0x4010003C|0x40100078|0}
+// PON_FIXTURE fpath: stub=0x00098C7F:{0|1|1} stub=0x00017DC0:f{100|1e4|1e6|90000} stub=0x00084630:f{10|200|50}
+// PON_FIXTURE fpath: stub=0x00049A37:f{100|300} stub=0x000961CE:{0|1|2} stub=0x000961EC:0x40300000
+// PON_FIXTURE fpath: poke=0x4030005C:0x40800000 stub=0x0009C2D5:{0|1} stub=0x0008544C:{0|1|1}
+// PON_FIXTURE fpath: stub=0x001F91A8:f{10|100|250|1} stub=0x00112E0F:f{0|10|30|60|14.5}
+// PON_TEST: args=0x4F000100,{0x40000000|0x40000000|0},float,float,float,float,float,float,{0|1|2|3|4|5|1|2},{0x42C80000|0x461C4000}
+// PON_TEST: ret=ptr seeds=1024 use=fpath
+PON_FUNC(0x0009686F) SX2AIPath* AI_FindPath(SX2AIHeader* h, SX2AIZone* team, Vec3 from, Vec3 aim, s32 mode, f32 radius) {
+    SX2AIPath* result = NULL;
+    f32 best = 2.73e37f;
+    s32 kind = mode;
+    if (mode == 3)
+        kind = 1;
+    if (mode == 4)
+        kind = 0;
+    if (kind == 1)
+        best = 0.001f;
+    if (team == NULL)
+        return NULL;
+    Vec3 d;
+    d.x = aim.x - from.x;
+    d.y = aim.y - from.y;
+    d.z = aim.z - from.z;
+    if (mode == 4 && h->m_1B4 != NULL) {
+        SX2AIActor* t = h->m_1B4;
+        d.y = t->pos.y - from.y;
+        d.z = t->pos.z - from.z;
+        d.x = t->pos.x - from.x;
+    }
+    f32 len = (f32)sqrt((f64)((x87)d.z * (x87)d.z + (x87)d.y * (x87)d.y + (x87)d.x * (x87)d.x));
+    s32 n = team->nodeCount;
+    SX2AIPath* node = (SX2AIPath*)team->nodes;
+    f32 k = 1.0f / len;
+    Vec3 dir;
+    dir.x = k * d.x;
+    dir.y = k * d.y;
+    dir.z = k * d.z;
+    f32 lastScore = 2.73e37f;
+    if (n <= 0)
+        return result;
+    do {
+        if (node->flags & 0x100)
+            goto next;
+        if (node->info == NULL)
+            goto next;
+        if (h->brain->m_6DA != 0 && !h->brain->Accepts_00098C7F(&node->pos, 4, 0.0f))
+            goto next;
+        if (mode == 4 && Vec3_DistanceSq_00017DC0(&from, &node->pos) > (x87)radius * (x87)radius)
+            goto next;
+        {
+            f32 er = (f32)h->EngageRange_00084630();
+            if ((x87)er * (x87)er > Vec3_DistanceSq_00017DC0(&aim, &node->pos))
+                goto next;
+        }
+        if ((h->brain->flags & 0x200000) && h->m_310 != NULL) {
+            f32 g = (f32)(Grenade_GetStat14_00049A37(h->m_310->typeInfo->m_2C) + (x87)100.0f);
+            if ((x87)g * (x87)g > Vec3_DistanceSq_00017DC0(&h->m_310->pos, &node->pos))
+                goto next;
+        }
+        {
+            s32 room = node->m_19;
+            if (room == 0)
+                room++;
+            if (AI_PathActorCount(node) >= room) {
+                if (mode == 3) {
+                    if (!h->brain->Hates_0009C2D5(AI_PathNextHeader(g_gamePointers, node, NULL)->brain))
+                        goto next;
+                } else if (h->path != node) {
+                    goto next;
+                }
+            }
+        }
+        if (node->radius == 0.0f)
+            goto next;
+        if (node == h->m_2C4)
+            goto next;
+        if (mode != 2 && !(mode == 4 && h->m_1B4 == NULL) && !node->AnySlotFacing_0008544C(&dir))
+            goto next;
+        {
+            f32 dy = node->pos.y - from.y;
+            f32 dz = node->pos.z - from.z;
+            f32 dx = node->pos.x - from.x;
+            f32 dsq = dz * dz + dy * dy + dx * dx;
+            if (kind == 0) {
+                f32 ady = (f32)fabs((f64)dy);
+                if (ady > 60.0f) {
+                    x87 s = (x87)sqrt((f64)dsq) + (x87)ady * (x87)0.4f;
+                    dsq = (f32)(s * s);
+                }
+                if (!(best > dsq))
+                    goto next;
+                best = dsq;
+            } else if (kind == 1 || kind == 2) {
+                f32 dist = (f32)sqrt((f64)dsq);
+                f32 kk = 1.0f / dist;
+                Vec3 dn;
+                dn.x = kk * dx;
+                dn.y = kk * dy;
+                dn.z = kk * dz;
+                x87 ex = (x87)aim.x - (x87)node->pos.x;
+                x87 ey = (x87)aim.y - (x87)node->pos.y;
+                f32 eyf = (f32)ey;
+                x87 ez = (x87)aim.z - (x87)node->pos.z;
+                f32 reach = (f32)sqrt((f64)(ez * ez + ey * ey + ex * ex));
+                f32 ang = (f32)Vec3_AngleDegrees(&dn, &dir);
+                f32 height = (f32)(fabs((f64)eyf) * (x87)0.12f);
+                f32 facing;
+                if (15.0f > ang)
+                    facing = 100.0f;
+                else
+                    facing = 100.0f - ang * 2.0f;
+                f32 nearness = 100.0f - k * dist * 100.0f;
+                f32 aimed = 100.0f - k * reach * 100.0f;
+                f32 w0, w1, w2;
+                if (kind == 1) {
+                    w2 = 0.1f;
+                    w1 = 0.53f;
+                    w0 = 0.4f;
+                } else {
+                    w2 = g_aiPathWeightFacing;
+                    w1 = g_aiPathWeightNear;
+                    w0 = g_aiPathWeightAim;
+                }
+                f32 score = w0 * aimed + w1 * nearness + w2 * facing;
+                f32 penalty = (f32)node->info->m_CC * 10.0f;
+                if (kind == 1) {
+                    score = score - height + penalty;
+                    if (node == h->m_2C4) {
+                        lastScore = score;
+                        goto next;
+                    }
+                    if (!(score > best))
+                        goto next;
+                } else {
+                    score = score + height - penalty;
+                    if (node == h->m_2C4)
+                        lastScore = score;
+                    if (!(best > score))
+                        goto next;
+                }
+                best = score;
+            } else {
+                goto next;
+            }
+            result = node;
+        }
+    next:
+        node = (SX2AIPath*)((u8*)node + 0x3C);
+    } while (--n);
+    if (result == NULL && lastScore != 2.73e37f && h->m_2C4 != NULL &&
+        h->brain->Accepts_00098C7F(&h->m_2C4->pos, 4, 0.0f)) {
+        if (kind == 1 ? lastScore > 0.1f : 150.0f > lastScore)
+            result = h->m_2C4;
+    }
+    return result;
 }

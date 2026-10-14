@@ -6,13 +6,13 @@ Scope: 8414 game functions, 1,470,320 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 5755 |
+| VALIDATED | 5756 |
 | PARTIAL | 1 |
-| RECONSTRUCTED | 49 |
+| RECONSTRUCTED | 48 |
 | NAMED | 654 |
 | UNKNOWN | 1955 |
 
-Validated code: 1,026,591 of 1,470,320 bytes (69.82%).
+Validated code: 1,026,864 of 1,470,320 bytes (69.84%).
 
 ## Reconstructed files
 
@@ -1539,7 +1539,7 @@ Validated code: 1,026,591 of 1,470,320 bytes (69.82%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 38/58 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 39/58 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1581,7 +1581,7 @@ Validated code: 1,026,591 of 1,470,320 bytes (69.82%).
 | `0x00092583` | 47 | VALIDATED | `SX2AIHeader::Kill` |
 | `0x000925B2` | 13438 | VALIDATED | `SX2AIHeader::Update` |
 | `0x00095A30` | 39 | RECONSTRUCTED | `FUN_00095a30` |
-| `0x00095A57` | 273 | RECONSTRUCTED | `FUN_00095a57` |
+| `0x00095A57` | 273 | VALIDATED | `AI_RouteSearch` |
 | `0x00095B68` | 95 | RECONSTRUCTED | `FUN_00095b68` |
 | `0x00095BC7` | 329 | RECONSTRUCTED | `FUN_00095bc7` |
 | `0x00095D10` | 465 | RECONSTRUCTED | `FUN_00095d10` |

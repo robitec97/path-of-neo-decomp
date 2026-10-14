@@ -6,7 +6,7 @@
 // CHeapBase, vftable 0x0028D528 with one slot, the vector deleting destructor
 // emitted in CharacterScripts.cpp). Method names come from the
 // "CNP3::<name>()" messages where a method has one; other names are
-// descriptive (marked). Code: NP3.cpp (0x000C9C01-0x000D128F; see the file
+// descriptive (marked). Code: NP3.cpp (0x000C9CAA-0x000D128F; see the file
 // comment for the bounds). The file name follows the class (hypothesis).
 #pragma once
 #include "NoisePilot3/unknown/NP3Chains.h"
@@ -45,9 +45,9 @@ public:
     BOOL getGroupGain(u32 group, f32* out);                          // 0x000C9B93 (previous range)
     BOOL muteGroup(u32 group);                                       // 0x000C9BB4 (previous range)
     BOOL unmuteGroup(u32 group, BOOL all);                           // 0x000C9BD1 (previous range)
-    BOOL getIsGroupMuted(u32 group, BOOL* out);                      // 0x000C9C01
-    BOOL getIsGroupPaused(u32 group, BOOL* out);                     // 0x000C9C22
-    BOOL getIsCategoryPaused(u32 category, BOOL* out);               // 0x000C9C43
+    BOOL getIsGroupMuted(u32 group, BOOL* out);                      // 0x000C9C01 (CIMS's file)
+    BOOL getIsGroupPaused(u32 group, BOOL* out);                     // 0x000C9C22 (CIMS's file)
+    BOOL getIsCategoryPaused(u32 category, BOOL* out);               // 0x000C9C43 (CIMS's file)
     BOOL setGroupGain(u32 group, f32 gain);                          // 0x000CABB9
 
     // ---- lookups ----

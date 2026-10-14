@@ -175,10 +175,13 @@ PON_REF(0x000D2FB5, &CNP3MixMan::stopProgram);
 PON_REF(0x000D3097, &CNP3MixMan::stopLevel);
 PON_REF(0x000D33C4, &CNP3MixMan::setup);
 
-// CNP3's helpers emitted before this file's range (header inlines).
+// CNP3's helpers emitted before this file (in CIMS's file, 0x000C78CC-0x000C9C43).
 PON_REF(0x000C9B93, &CNP3::getGroupGain);
 PON_REF(0x000C9BB4, &CNP3::muteGroup);
 PON_REF(0x000C9BD1, &CNP3::unmuteGroup);
+PON_REF(0x000C9C01, &CNP3::getIsGroupMuted);
+PON_REF(0x000C9C22, &CNP3::getIsGroupPaused);
+PON_REF(0x000C9C43, &CNP3::getIsCategoryPaused);
 
 // The preset, sequence, resource manager and audio manager files.
 PON_REF(0x000D3F1D, &CNP3Preset::unload_D3F1D);
@@ -324,32 +327,6 @@ static inline u32 np3GlobalGroup(u32 category) {
     default:
         return 0;
     }
-}
-
-// ==== groups =====================================================================================
-
-// PON_TEST: conv=thiscall args={0|3|6},ptr ret=int poke=0x4F000104:{0|1|1} poke=0x4F000440:{0|7}
-PON_FUNC(0x000C9C01) BOOL CNP3::getIsGroupMuted(u32 group, BOOL* out) {
-    if (!m_isSetup)
-        return FALSE;
-    *out = m_groupMuteCount[group] != 0;
-    return TRUE;
-}
-
-// PON_TEST: conv=thiscall args={0|3|6},ptr ret=int poke=0x4F000104:{0|1|1} poke=0x4F00045C:{0|7}
-PON_FUNC(0x000C9C22) BOOL CNP3::getIsGroupPaused(u32 group, BOOL* out) {
-    if (!m_isSetup)
-        return FALSE;
-    *out = m_groupPauseCount[group] != 0;
-    return TRUE;
-}
-
-// PON_TEST: conv=thiscall args={0|1|2|3|9|0xA|0xD|0xE|0x15|0x16|0x17|0x1B|0x1C|0x1D|0x32|0x57|0x58|0x59|0x80000000},ptr
-// PON_TEST: ret=int seeds=128 poke=0x4F000104:{0|1|1|1}
-PON_FUNC(0x000C9C43) BOOL CNP3::getIsCategoryPaused(u32 category, BOOL* out) {
-    if (!m_isSetup)
-        return FALSE;
-    return getIsGroupPaused(np3GlobalGroup(category), out);
 }
 
 // ==== CAudioManVector's inline slots ==============================================================

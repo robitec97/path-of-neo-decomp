@@ -946,7 +946,9 @@ DONE (2026-10-14): string literals within 256 bytes of the end of the
 reconstructed object are compared (`Machine.c_string` reads up to the end of
 mapped memory); SX3NavMesh's padding string is no longer needed.
 
-Harness requests, not done yet: adjustor thunks (`sub ecx, N; jmp f`) — the
+Harness requests, not done yet: an `out=` target for a result pointer passed
+in a register by a /GL custom convention (ESI in `0x000BB581` / `0x000BB5D5`;
+three critter PARTIALs); adjustor thunks (`sub ecx, N; jmp f`) — the
 original's tail jump is recorded as a call while clang's thunk runs the
 target inline (`0x0010B38D`, `0x0010B653`); clang emits `__chkstk` for frames
 over 4 KiB (the original never does); a seed that reaches the lazy-page limit

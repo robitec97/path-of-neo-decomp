@@ -213,10 +213,11 @@ PON_FUNC(0x0015F3AC) int sgDisplay::GetCurrentRenderListType() {
     return s_currentType;
 }
 
-// Slot 1 of the display holds a real list (sgRenderList vftable; slot 3
-// stubbed); the enabled flag is a byte (0x100 is off).
+// Slot 1 of the display holds a real list (sgRenderList's vftable, or
+// sgRenderList_ProjectedShadow's, whose slot 3 reads the display argument; slot
+// 3 stubbed); the enabled flag is a byte (0x100 is off).
 // PON_TEST: conv=thiscall args={1|1|1|0} ret=void poke=0x4F00010C:{0x4A000000|0x4A000000|0}
-// PON_TEST: poke=0x4F000110:{1|0x100|0|1} poke=0x4A000000:0x002ADDE8
+// PON_TEST: poke=0x4F000110:{1|0x100|0|1} poke=0x4A000000:{0x002ADDE8|0x002ADE30}
 // PON_TEST: poke=0x003272B0:0x40500000 poke=0x003272B4:7 poke=0x00367D74:0x40600000
 PON_FUNC(0x0015F3B2) void sgDisplay::DrawRenderList(int type) {
     if (m_lists[type].enabled && m_lists[type].list) {

@@ -6,13 +6,13 @@ Scope: 8414 game functions, 1,470,320 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 6444 |
-| PARTIAL | 7 |
-| RECONSTRUCTED | 168 |
-| NAMED | 476 |
+| VALIDATED | 6468 |
+| PARTIAL | 8 |
+| RECONSTRUCTED | 140 |
+| NAMED | 479 |
 | UNKNOWN | 1319 |
 
-Validated code: 1,161,786 of 1,470,320 bytes (79.02%).
+Validated code: 1,169,894 of 1,470,320 bytes (79.57%).
 
 ## Reconstructed files
 
@@ -1565,7 +1565,7 @@ Validated code: 1,161,786 of 1,470,320 bytes (79.02%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 56/72 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 64/72 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1611,35 +1611,35 @@ Validated code: 1,161,786 of 1,470,320 bytes (79.02%).
 | `0x00095B68` | 95 | VALIDATED | `AI_RouteOnNode` |
 | `0x00095BC7` | 329 | RECONSTRUCTED | `AI_RouteOnLink` |
 | `0x00095D10` | 465 | VALIDATED | `AI_RouteLinkSetup` |
-| `0x00095EE1` | 63 | RECONSTRUCTED | `AI_FreeRoute` |
+| `0x00095EE1` | 63 | VALIDATED | `AI_FreeRoute` |
 | `0x00095F20` | 95 | VALIDATED | `AI_FindEdge` |
 | `0x00095F7F` | 133 | RECONSTRUCTED | `AI_FindGroupNode` |
 | `0x00096004` | 104 | VALIDATED | `AI_RouteFindFlagged` |
-| `0x0009606C` | 172 | RECONSTRUCTED | `AI_NearestNodeWithId` |
+| `0x0009606C` | 172 | VALIDATED | `AI_NearestNodeWithId` |
 | `0x00096118` | 182 | VALIDATED | `AI_CountActorsAt` |
 | `0x000961CE` | 30 | RECONSTRUCTED | `AI_PathActorCount` |
 | `0x000961EC` | 76 | VALIDATED | `AI_PathNextHeader` |
-| `0x00096238` | 95 | RECONSTRUCTED | `AI_PathUsable` |
+| `0x00096238` | 95 | VALIDATED | `AI_PathUsable` |
 | `0x00096297` | 81 | VALIDATED | `AI_CountFlag200Nodes` |
 | `0x000962E8` | 208 | RECONSTRUCTED | `AI_NextNode` |
 | `0x000963B8` | 136 | VALIDATED | `AI_VolumeAt` |
-| `0x00096440` | 159 | RECONSTRUCTED | `AI_RouteLocateInGroup` |
+| `0x00096440` | 159 | VALIDATED | `AI_RouteLocateInGroup` |
 | `0x000964DF` | 259 | VALIDATED | `AI_KeepNearest` |
 | `0x000965E2` | 257 | RECONSTRUCTED | `AI_SetRoute` |
 | `0x000966E3` | 396 | VALIDATED | `AI_PlanRoute_000966E3` |
-| `0x0009686F` | 1442 | RECONSTRUCTED | `AI_FindPath` |
+| `0x0009686F` | 1442 | VALIDATED | `AI_FindPath` |
 | `0x00096E11` | 195 | VALIDATED | `AI_NearestFreeNode` |
 | `0x00096ED4` | 227 | RECONSTRUCTED | `AI_ZonePath` |
 | `0x00096FB7` | 200 | VALIDATED | `AI_RouteLocate` |
-| `0x0009707F` | 90 | RECONSTRUCTED | `AI_RouteGatherNearest` |
+| `0x0009707F` | 90 | VALIDATED | `AI_RouteGatherNearest` |
 | `0x000970D9` | 191 | VALIDATED | `AI_NearestNodeInZone` |
 | `0x00097198` | 94 | RECONSTRUCTED | `AI_ZoneRoute` |
 | `0x000971F6` | 691 | VALIDATED | `AI_BuildRoute` |
-| `0x000974A9` | 138 | RECONSTRUCTED | `AI_RouteFindNearest` |
+| `0x000974A9` | 138 | VALIDATED | `AI_RouteFindNearest` |
 | `0x00097533` | 103 | VALIDATED | `AI_RouteBetween` |
 | `0x0009759A` | 363 | RECONSTRUCTED | `AI_FindRoute` |
 | `0x00097705` | 238 | VALIDATED | `AI_RouteToNode` |
-| `0x000977F3` | 70 | RECONSTRUCTED | `AI_RouteToNearest` |
+| `0x000977F3` | 70 | VALIDATED | `AI_RouteToNearest` |
 | `0x00097839` | 43 | VALIDATED | `SX2AIHeader::CeilingHeight` |
 
 ### `src/Matrix/Shared/AI/SX3AIOverlord.cpp` — 161/161 validated
@@ -3821,13 +3821,10 @@ Validated code: 1,161,786 of 1,470,320 bytes (79.02%).
 | `0x000F02B2` | 59 | VALIDATED | `CHeapBase::operator_delete` |
 | `0x000F02ED` | 5 | VALIDATED | `CHeapBase::operator_delete[]` |
 
-### `src/NoisePilot3/unknown/NP3.cpp` — 187/221 validated
+### `src/NoisePilot3/unknown/NP3.cpp` — 203/218 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x000C9C01` | 33 | VALIDATED | `CNP3::getIsGroupMuted` |
-| `0x000C9C22` | 33 | VALIDATED | `CNP3::getIsGroupPaused` |
-| `0x000C9C43` | 103 | VALIDATED | `CNP3::getIsCategoryPaused` |
 | `0x000C9CAA` | 59 | VALIDATED | `CAudioManVector::operator==` |
 | `0x000C9CE5` | 28 | VALIDATED | `CAudioManVector::scalarDeletingDestructor` |
 | `0x000C9D01` | 98 | VALIDATED | `CNP3::getIsPresetLoaded` |
@@ -4000,44 +3997,44 @@ Validated code: 1,161,786 of 1,470,320 bytes (79.02%).
 | `0x000CE591` | 186 | VALIDATED | `>_000CE591` |
 | `0x000CE665` | 81 | VALIDATED | `CChain<unsigned_short>::vectorDeletingDestructor` |
 | `0x000CE6B6` | 81 | VALIDATED | `CChain<CNP3ResourceManRequest>::vectorDeletingDestructor` |
-| `0x000CE707` | 232 | RECONSTRUCTED | `CNP3::unloadAgedPresets` |
-| `0x000CE7EF` | 345 | RECONSTRUCTED | `CNP3::captureSample` |
-| `0x000CE948` | 95 | RECONSTRUCTED | `CNP3::loadWAD` |
-| `0x000CE9A7` | 171 | RECONSTRUCTED | `CNP3::handleSampleInstancesPlayingFailed` |
-| `0x000CEA52` | 173 | RECONSTRUCTED | `CNP3::handlePresetsLoadingFailed` |
+| `0x000CE707` | 232 | VALIDATED | `CNP3::unloadAgedPresets` |
+| `0x000CE7EF` | 345 | VALIDATED | `CNP3::captureSample` |
+| `0x000CE948` | 95 | VALIDATED | `CNP3::loadWAD` |
+| `0x000CE9A7` | 171 | VALIDATED | `CNP3::handleSampleInstancesPlayingFailed` |
+| `0x000CEA52` | 173 | VALIDATED | `CNP3::handlePresetsLoadingFailed` |
 | `0x000CEAFF` | 62 | VALIDATED | `CTrain<CNP3Preset>::~CTrain` |
 | `0x000CEB3D` | 90 | VALIDATED | `CTrain<CNP3Preset>::setup` |
 | `0x000CEB97` | 62 | VALIDATED | `CTrain<CNP3PresetData>::~CTrain` |
 | `0x000CEBD5` | 90 | VALIDATED | `CTrain<CNP3PresetData>::setup` |
-| `0x000CEC2F` | 122 | RECONSTRUCTED | `CChain<unsigned_short>::operator=` |
+| `0x000CEC2F` | 122 | VALIDATED | `CChain<unsigned_short>::operator=` |
 | `0x000CECA9` | 189 | VALIDATED | `CChain<unsigned_short>::setup` |
-| `0x000CED66` | 122 | RECONSTRUCTED | `CChain<CNP3ResourceManRequest>::operator=` |
+| `0x000CED66` | 122 | VALIDATED | `CChain<CNP3ResourceManRequest>::operator=` |
 | `0x000CEDE0` | 198 | VALIDATED | `CChain<CNP3ResourceManRequest>::setup` |
-| `0x000CEEDE` | 274 | RECONSTRUCTED | `CNP3::CNP3` |
-| `0x000CEFF0` | 508 | RECONSTRUCTED | `CNP3::update` |
-| `0x000CF1EC` | 251 | RECONSTRUCTED | `CNP3::stopAllAndUnload` |
-| `0x000CF2E7` | 204 | RECONSTRUCTED | `CNP3::muteAndPause` |
-| `0x000CF3B3` | 352 | RECONSTRUCTED | `CNP3::setLanguageInternal` |
+| `0x000CEEDE` | 274 | VALIDATED | `CNP3::CNP3` |
+| `0x000CEFF0` | 508 | VALIDATED | `CNP3::update` |
+| `0x000CF1EC` | 251 | VALIDATED | `CNP3::stopAllAndUnload` |
+| `0x000CF2E7` | 204 | VALIDATED | `CNP3::muteAndPause` |
+| `0x000CF3B3` | 352 | VALIDATED | `CNP3::setLanguageInternal` |
 | `0x000CF513` | 77 | VALIDATED | `CChain<CNP3Preset>::getFreeIndex` |
 | `0x000CF560` | 78 | VALIDATED | `CTrain<CNP3Preset>::operator=` |
 | `0x000CF5AE` | 133 | VALIDATED | `CTrain<CNP3Preset>::add` |
 | `0x000CF633` | 78 | VALIDATED | `CTrain<CNP3PresetData>::operator=` |
 | `0x000CF681` | 133 | VALIDATED | `CTrain<CNP3PresetData>::add` |
 | `0x000CF706` | 187 | PARTIAL | `CTrain<CNP3Preset>::insertNode` |
-| `0x000CF7C1` | 291 | RECONSTRUCTED | `CChain<unsigned_short>::add` |
+| `0x000CF7C1` | 291 | PARTIAL | `CChain<unsigned_short>::add` |
 | `0x000CF8E4` | 246 | VALIDATED | `CChain<unsigned_short>::grow` |
 | `0x000CF9DA` | 159 | VALIDATED | `>_000CF9DA` |
 | `0x000CFA79` | 47 | VALIDATED | `CChain<unsigned_short>::CChain` |
-| `0x000CFAA8` | 283 | RECONSTRUCTED | `CChain<CNP3ResourceManRequest>::add` |
+| `0x000CFAA8` | 283 | VALIDATED | `CChain<CNP3ResourceManRequest>::add` |
 | `0x000CFBC3` | 255 | VALIDATED | `CChain<CNP3ResourceManRequest>::grow` |
 | `0x000CFCC2` | 159 | VALIDATED | `>_000CFCC2` |
 | `0x000CFD61` | 47 | VALIDATED | `CChain<CNP3ResourceManRequest>::CChain` |
-| `0x000CFD90` | 814 | RECONSTRUCTED | `CNP3::shutdown` |
-| `0x000D00BE` | 16 | RECONSTRUCTED | `CNP3::setLanguage` |
-| `0x000D00CE` | 406 | RECONSTRUCTED | `CNP3::capturePreset` |
-| `0x000D0264` | 155 | RECONSTRUCTED | `CNP3::~CNP3` |
-| `0x000D02FF` | 1313 | RECONSTRUCTED | `CNP3::setup` |
-| `0x000D0820` | 212 | RECONSTRUCTED | `CNP3::callbackPreset` |
+| `0x000CFD90` | 814 | VALIDATED | `CNP3::shutdown` |
+| `0x000D00BE` | 16 | VALIDATED | `CNP3::setLanguage` |
+| `0x000D00CE` | 406 | VALIDATED | `CNP3::capturePreset` |
+| `0x000D0264` | 155 | VALIDATED | `CNP3::~CNP3` |
+| `0x000D02FF` | 1313 | VALIDATED | `CNP3::setup` |
+| `0x000D0820` | 212 | VALIDATED | `CNP3::callbackPreset` |
 | `0x000D08F4` | 105 | RECONSTRUCTED | `CNP3::callbackPresetAutoRelease` |
 | `0x000D095D` | 642 | RECONSTRUCTED | `CNP3::callbackNP3` |
 | `0x000D0C07` | 290 | RECONSTRUCTED | `CNP3::callbackAudioMan` |

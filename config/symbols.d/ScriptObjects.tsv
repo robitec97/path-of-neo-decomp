@@ -1,0 +1,10 @@
+symbol	address	note
+??0CsoString@@QAE@XZ	0x00117671	ScriptObjects.cpp view of SUString::SUString()
+??1CsoString@@QAE@XZ	0x00117479	ScriptObjects.cpp view of the out-of-line SUString::~SUString()
+??0SX3NP3Resource@@QAE@XZ	0x0014A2B7	SX3NP3Resource constructor (another file's range): CChainLink<SX3NP3Resource>() 0x0001BCCF calls it on the payload
+??1SX3NP3Resource@@QAE@XZ	0x00023ECD	SX3NP3Resource destructor: the folded empty function (the link destructor 0x0001B356 is `add ecx, 0xC; jmp 0x00023ECD`)
+??4SX3NP3Resource@@QAEAAV0@ABV0@@Z	0x0014A2C1	SX3NP3Resource::operator= (another file's range; called by remove / add / operator=)
+??8SX3NP3Resource@@QBEHABV0@@Z	0x0014A2D8	SX3NP3Resource::operator== (another file's range; called by find / operator== / add)
+?getFirst@?$CChain@VSX3NP3Resource@@@@QBEHXZ	0x00013833	CChain<SX3NP3Resource>::getFirst: folded with ChainInstances.cpp's CNP3PresetData instance
+?allocLink@?$CChain@VSX3NP3Resource@@@@QAEHPAPAV?$CChainLink@VSX3NP3Resource@@@@@Z	0x00015BAC	CChain<SX3NP3Resource>::allocLink: folded (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VSX3NP3Resource@@@@@@YAXAAPAV?$CChain@VSX3NP3Resource@@@@H@Z	0x000D8EED	NP3Delete<CChain<SX3NP3Resource> >: one folded body for every class with a virtual destructor

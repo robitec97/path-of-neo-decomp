@@ -1,0 +1,4 @@
+symbol	address	note
+??_7SX2LevitateLaunchAction@@6BhkSerializable@@@	0x0029F31C	SX2LevitateLaunchAction's primary vftable (RTTI, this offset 0); clang names it after the base path (two vftables)
+??_7SX2LevitateLaunchAction@@6BhkEntityListener@@@	0x0029F308	SX2LevitateLaunchAction's hkEntityListener vftable (RTTI, this offset 8)
+?listener_vf02@hkUnaryAction@@UAEXPAVhkEntity@@@Z	0x001ABA30	hkUnaryAction's hkEntityListener slot 2 (library; also SX2FlagMovedAction's / SX2KeyframeBodyAction's +8 slot 2): SX2LevitateLaunchAction's override calls it last

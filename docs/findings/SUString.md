@@ -22,10 +22,20 @@ Source: `src/SU/SUString.cpp`, `src/SU/SUString.h`.
 - **observed** `~SUString` is inline in `0x0011772B` but called out of line from 34 sites
   (other files and C++ unwind handlers).
 
-## Not validated
+## Not validated (superseded: see the addition below)
 
 - `0x0011772B` `CompareNoCase(a, b)`: builds two local SUStrings, lower-cases them, `strcmp`.
   The harness stubs the constructors, so the locals stay uninitialised and the original's strcmp
   and delete arguments are its frame's leftovers (ECX and the first argument slot). It would
   need a stub that writes through ECX (e.g. `out=callee:ecx@0:kind`) or `execute` with nested
   stubs. Its body is given in a comment; `0x001177C0` (which calls it) is validated.
+
+## Addition (leftovers pass, 2026-10-14)
+
+- **complete** `0x0011772B` `CompareNoCase(a, b)` is now defined (PON_FUNC) and
+  VALIDATED with the harness's `shallow=` option: the `SUString(const char*)`
+  constructor, `Alloc` and `MakeLower` run their own bodies (their calls stubbed,
+  operator new returning 0x4C000000 or 0x4C001000), CRT `tolower` runs for real,
+  so the locals hold real lower-cased buffers and strcmp/delete see them.
+  Mutations fail: strcmp arguments swapped, second MakeLower dropped,
+  construction order swapped. All 21 SUString.cpp functions now validate.

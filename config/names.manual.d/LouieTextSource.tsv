@@ -1,0 +1,60 @@
+# Names of src/Louie/LouieTextSource.cpp (Z:\M3\Code\Louie\LouieTextSource.cpp). Class and member names descriptive.
+address	name	kind
+# evidence: font file passed by value, "...\Text\<file>" via 0x00138844 into +8 ("FontFile")
+0x00147582	LouieTextGroup::SetFontFile	function
+# evidence: text node payload constructor (SUString, -1, 0); node constructor 0x0014774A calls it
+0x001475D4	LouieText::LouieText	function
+# evidence: compares a UTF-16 text with an ASCII tag (ParseTags)
+0x001475E8	LouieText_MatchTag	function
+# evidence: strips the tags of 0x002D863C ("\force_subtitle_on") and sets their flag bits
+0x0014761E	LouieText::ParseTags	function
+# evidence: int-key insert with SUTreeBase::InsertFixup (SUTree.h template; folded for the group tree)
+0x0014769E	LouieTree<LouieText>::Insert	function
+# evidence: frees the missing-text string (+0x24), clears the group tree
+0x00147706	LouieTextSource::~LouieTextSource	function
+# evidence: node constructor passed to the eh vector constructor iterator by 0x0014780A
+0x0014774A	LouieTextNode_Construct	function
+# evidence: group +0x34 == id -> +4; called by LouieRenderObjectText::Render
+0x00147759	LouieTextSource::GetFontId	function
+# evidence: largest group id + 1
+0x00147791	LouieTextSource::NextGroupId	function
+# evidence: largest text key + 1 (texts of old files, version < 26)
+0x001477CC	LouieTextGroup::NextTextId	function
+# evidence: new of 0x20-byte nodes, "z:/m3/code/SU/SUTree.h" line 950
+0x0014780A	LouieTree<LouieText>::AllocNodes	function
+# evidence: message "Warning:  Text not found.  Text ID %d, Group ID %d"
+0x001478AD	LouieTextSource::GetText	function
+# evidence: AllocNodes then free list = pool
+0x001479A8	LouieTree<LouieText>::AddBlock	function
+# evidence: overflow tree new (SUTree.h line 0x2A6)
+0x001479C9	LouieTree<LouieText>::Grow	function
+# evidence: group tree constructor (growBy 10, Clear 0x0013C10A), +0x20/+0x24 cleared
+0x00147A5D	LouieTextSource::LouieTextSource	function
+# evidence: two SUStrings, -1 fields, text tree (Clear 0x0013A8B8)
+0x00147A7F	LouieTextGroup::LouieTextGroup	function
+# evidence: free list of the block chain, growing when allowed
+0x00147AD6	LouieTree<LouieText>::GetFreeNode	function
+# evidence: node constructor passed by 0x00147B2B
+0x00147B1C	LouieTextGroupNode_Construct	function
+# evidence: new of 0x4C-byte nodes, SUTree.h line 950
+0x00147B2B	LouieTree<LouieTextGroup>::AllocNodes	function
+# evidence: labels "Begin LouieText Data", LangName, FontFile, NumLouieTexts, Text ID, Sound ID, Text
+0x00147BCE	LouieTextGroup::Serialise	function
+# evidence: as 0x001479A8 for groups
+0x00147DD0	LouieTree<LouieTextGroup>::AddBlock	function
+# evidence: as 0x001479C9 for groups
+0x00147DF1	LouieTree<LouieTextGroup>::Grow	function
+# evidence: as 0x00147AD6 for groups
+0x00147E85	LouieTree<LouieTextGroup>::GetFreeNode	function
+# evidence: new group node keyed by NextGroupId
+0x00147ECB	LouieTextSource::AddGroup	function
+# evidence: "Glyph" file header (version 28), "Begin LouieTextSource Data", NumLouieTextGroups
+0x00147EFB	LouieTextSource::Serialise	function
+# evidence: reads a file into "louie_text_file" memory and serialises it
+0x00147FF2	LouieTextSource::LoadFile	function
+# evidence: LoadFile with an SUString name
+0x001480AD	LouieTextSource::LoadFileString	function
+# evidence: one pointer to "\force_subtitle_on" used by ParseTags
+0x002D863C	g_louieTextTags	data
+# evidence: count of g_louieTextTags (1)
+0x002D8640	g_louieTextTagCount	data

@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv): src/unknown/LevelScript_*.cpp
+address	ret	args	evidence
+0x000187FF		int,bool	LsLift::Move(frame, keepClosed): cmp byte ptr [ebp+0xc], 0
+0x0002B934		int,bool	LsActor::Fn_0002B934(target, bool): cmp byte ptr [esp+0x10], 0
+0x0002B71B		int,bool	Script_SetObjectHidden_0002B71B(obj, bool): cmp byte ptr [esp+8], 0

@@ -1,0 +1,3 @@
+# Corrections to Ghidra's function boundaries for src/AnimEd/Skeleton.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0006B71A	0x0006B71A-0x0006B7B8	two rotated while-loops: the entry jumps to the first loop test at 0x6B771 (Ghidra made 0x6B71A a 2-byte thunk and 0x6B771 a function whose body 0x6B71C-0x6B7B8 lies around its entry); ret at 0x6B7B8, next function 0x6B7B9

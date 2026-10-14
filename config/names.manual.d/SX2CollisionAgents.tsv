@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: calls 17 Havok agent registration functions (each registers shape-type pairs through 0x00197A90) with the dispatcher (hkWorld+0xC8) passed by the SX2Physics constructor 0x0010A416 (name hypothesis)
+0x000FF0B5	SX2RegisterCollisionAgents	function
+# evidence: stores its byte argument at dispatcher+0x4D8D; called false/true around two agent registrations (name hypothesis)
+0x00197630	hkCollisionDispatcher::setEnableChecks_00197630	function

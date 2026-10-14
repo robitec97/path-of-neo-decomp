@@ -1,0 +1,4 @@
+# Compiler-generated functions and out-of-line copies of src/Matrix/Shared/havok/SX2ContactEventHandler.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00100DAD	??1hkWorldPostSimulationListener@@UAE@XZ	conv=thiscall ret=void	out-of-line ~hkWorldPostSimulationListener (stores its vftable 0x0029F254); called by its deleting destructor
+0x00100DB4	??_GhkWorldPostSimulationListener@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the hkWorldPostSimulationListener vftable (0x0029F254): restores the vftable, then the global operator delete (0x0004697B) when flag & 1

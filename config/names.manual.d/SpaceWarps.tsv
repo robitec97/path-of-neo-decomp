@@ -1,0 +1,28 @@
+# Names of src/SoGlo/ParticleEngine/SpaceWarps.cpp (Z:\M3\Code\SoGlo\ParticleEngine\SpaceWarps.cpp, 0x00135784-0x00137CFC); SpaceWarpEffect from RTTI, other names descriptive.
+address	name	kind
+# evidence: thiscall, copies a Vec3 to this and sets +0xC = 1.0 (called by the SG skeleton shader 0x00176E6F); a COMDAT at the start of the TU
+0x00135784	SwVec4::SetPoint_00135784	function
+# evidence: called before operator delete on every removed warp (SpaceWarpEffect::vf00): removes the +0xB0 phantom from the collision world (0x0010F31C) and clears it
+0x001357A8	SpaceWarp::~SpaceWarp	function
+# evidence: stores the argument at SpaceWarpEffect +0xC (the warp list head; particleMain's remove-all 0x001382BE)
+0x001357CB	SpaceWarpEffect::SetWarps	function
+# evidence: clears flag 0x40 (persistent), the life (+0x58) and the owner handle (RIM spacewarp stop command 0x0012A07D)
+0x001357D5	SpaceWarp::Stop	function
+# evidence: copies the position to +4 and into the translation row of the matrix at +0x10 (level scripts 0x0002B67F)
+0x001357F5	SpaceWarp::SetPos	function
+# evidence: Mat4::operator= into +0x14, +0x10 = &+0x14, position from row 3
+0x0013582F	SpaceWarp::SetMatrix	function
+# evidence: strength = def strength * a1 (+ random spread * a1), far / near range (+0x98 / +0x9C, names from "Invalid fall off (farRange > nearRange)")
+0x0013585B	SpaceWarp::SetParams	function
+# evidence: allocates the 0xB4-byte "newwarp" (__FILE__ SpaceWarps.cpp line 185), links it at SpaceWarpEffect +0xC; called by the platform callback 0x00138005
+0x001358E3	SpaceWarpEffect::Create	function
+# evidence: box / sphere / cylinder push eased into the vector argument by 1% * SpaceWarpEffect +8 per call, with Perlin noise; or'ed over all warps by 0x00136580
+0x00135C51	SpaceWarp::Apply	function
+# evidence: loops over SpaceWarpEffect +0xC calling 0x00135C51 and or'ing the results (FightAI cloth wind 0x00057F17 calls it on 0x0030F890)
+0x00136580	SpaceWarpEffect::Apply	function
+# evidence: zeroes its out vector, warns "Invalid fall off (farRange > nearRange) for space warp.", returns the shape force * 100 (called by the phantom update 0x0010F4B1)
+0x001365C2	SpaceWarp::GetForce	function
+# evidence: stores the SpaceWarpEffect vftable 0x002A7848; called after new(0x14) "SpaceWarps" in particleMain's init
+0x00136DA1	SpaceWarpEffect::SpaceWarpEffect	function
+# evidence: SpaceWarpEffect vftable slot 0 (RTTI)
+0x00136DB2	SpaceWarpEffect::vf00	function

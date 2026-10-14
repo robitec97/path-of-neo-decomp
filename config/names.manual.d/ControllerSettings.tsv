@@ -1,0 +1,21 @@
+address	name	kind
+# evidence: message "Warning, error trying to set controller config %d.  Setting default scheme instead."; sets the current scheme (0x002FBE10) to record index+3 of ControllerSettingsV2.bin
+0x00082091	ControllerSettings_Set	function
+# evidence: compares record index+3 with the current scheme 0x002FBE10 and returns 1 when they differ (descriptive)
+0x000820F9	ControllerSettings_IsNotCurrent	function
+# evidence: message "Warning, SetCameraReset is being called before gCurrentControllerSettings is initialized"; stores 12 or 15 in the current scheme's +4
+0x00082117	ControllerSettings_SetCameraReset	function
+# evidence: returns current scheme +4 == 12, the value SetCameraReset(true) stores (descriptive)
+0x0008213E	ControllerSettings_GetCameraReset	function
+# evidence: steps 0x10-byte records {value, mask, wait, hold} per 0x18-byte definition (+0x60 count, +0x64 array of actor+0x178->+0x420) against the pad input's buttons, moving bits between actor +0xB0 and +0xB8/+0xC0 (descriptive)
+0x00082154	Combo_Update	function
+# evidence: called by SX2Game's pad update (0x00040C5A) with the pad, its 0x134-byte input record and camera / actor yaw; reads the buttons of the current controller scheme (descriptive)
+0x0008228F	CtlPadInput_Update	function
+# evidence: loads "common\misc\ControllerSettingsV2.bin" into a "ControllerSettings" block (0x40-byte records)
+0x00082EBC	ControllerSettings_Load	function
+# evidence: "gCurrentControllerSettings" in the SetCameraReset message; tested by every scheme function
+0x002FBE10	g_ctlCurrent	data
+# evidence: base of the ControllerSettingsV2.bin records (memalign "ControllerSettings")
+0x002FBE0C	g_ctlConfigs	data
+# evidence: file size / 0x40 stored by ControllerSettings_Load; range check of ControllerSettings_Set
+0x002FBE18	g_ctlConfigCount	data

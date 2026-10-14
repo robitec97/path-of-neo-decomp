@@ -1,0 +1,14 @@
+# Names of src/AnimEd/LipSync.cpp (Z:\M3\Code\AnimEd\LipSync.cpp, 0x0006729D-0x00067606). Names are descriptive unless the evidence says otherwise.
+address	name	kind
+# evidence: reads words up to "EOF", then two numbers per line; stores the second (s16) at 0x002F3B20[first]
+0x0006729D	LipSync_ParseIndex	function
+# evidence: builds "common\dialog\<language>\LipSync.LTM" from 0x002EF5A0 (French/Spanish/German/Italian/English), loads it and parses it once per language
+0x0006731F	LipSync_LoadIndex	function
+# evidence: registered with CDialogMan::registerCallback by 0x000675F0; allocates "syncfile" (LTBFile, __FILE__ LipSync.cpp), prints "LIPSYNC FAILED ... audioID:%d, dialogID:%d"
+0x000673FA	LipSync_DialogEvent	function
+# evidence: LipSync_LoadIndex, then CDialogMan::registerCallback(LipSync_DialogEvent)
+0x000675F0	LipSync_Init	function
+# evidence: LTB data size per audio id (s16[0x4000], cleared before the index is parsed)
+0x002F3B20	g_lipSyncSizes	data
+# evidence: compared with and set from 0x002EF5A0 by LipSync_LoadIndex (initial -1)
+0x002D063C	g_lipSyncLanguage	data

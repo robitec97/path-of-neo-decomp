@@ -72,6 +72,11 @@ public:
     Node* Find(const T& value, Node* after);                   // node holding `value` (0x000F924B)
     Node* FindValue(T value, Node* after);                     // same, element passed by value
     s32 IndexOf(Node* node);                                   // position of a node, -1 if absent
+    // Added for LouieManager.cpp (instances 0x00144F98, 0x00144FC5, 0x00144F76 for
+    // LouieFile*): the element is passed by reference and stored before linking.
+    Node* AddHeadRef(const T& value, const char* name);        // prepends `value`
+    Node* AddTailRef(const T& value, const char* name);        // appends `value`
+    T RemoveHead();                                            // unlinks and deletes the head, returns its element
 
     __forceinline Node* NewNodeBody(Node* prev, Node* next, const char* name);
     __forceinline T* AddTailBody(const char* name);
@@ -81,6 +86,9 @@ public:
     __forceinline Node* FindBody(const T& value, Node* after);
     __forceinline Node* FindValueBody(T value, Node* after);
     __forceinline s32 IndexOfBody(Node* node);
+    __forceinline Node* AddHeadRefBody(const T& value, const char* name);
+    __forceinline Node* AddTailRefBody(const T& value, const char* name);
+    __forceinline T RemoveHeadBody();
 };
 
 // The node has no constructor of its own: only the element is constructed
@@ -179,4 +187,45 @@ s32 SU_LinkList<T>::IndexOfBody(Node* node) {
         index++;
     }
     return -1;
+}
+
+// NewNode(NULL, head), element, then the links (0x00144F98).
+template <class T>
+typename SU_LinkList<T>::Node* SU_LinkList<T>::AddHeadRefBody(const T& value, const char* name) {
+    Node* node = NewNode(NULL, m_head, name);
+    node->m_data = value;
+    if (m_head != NULL)
+        m_head->m_prev = node;
+    else
+        m_tail = node;
+    m_head = node;
+    return node;
+}
+
+// NewNode(tail, NULL), element, then the links (0x00144FC5).
+template <class T>
+typename SU_LinkList<T>::Node* SU_LinkList<T>::AddTailRefBody(const T& value, const char* name) {
+    Node* node = NewNode(m_tail, NULL, name);
+    node->m_data = value;
+    if (m_tail != NULL)
+        m_tail->m_next = node;
+    else
+        m_head = node;
+    m_tail = node;
+    return node;
+}
+
+// The caller checks that the list is not empty (0x00144F76).
+template <class T>
+T SU_LinkList<T>::RemoveHeadBody() {
+    Node* node = m_head;
+    Node* next = node->m_next;
+    T value = node->m_data;
+    m_head = next;
+    if (next != NULL)
+        next->m_prev = NULL;
+    else
+        m_tail = NULL;
+    DeleteNode(node);
+    return value;
 }

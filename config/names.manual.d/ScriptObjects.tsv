@@ -1,0 +1,128 @@
+# Names of src/Matrix/Scripts/ScriptObjects.cpp: CScriptObjects (class name from its allocation name and messages; method names from the messages where they appear, else descriptive), Dinkumware std::string members, the CChain<SX3NP3Resource> instance (member names as in Heap/Chain.h, descriptive).
+address	name	kind
+# evidence: global of ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x002EA678	s_scriptObjects	data
+# evidence: A CScriptObjects fixture: this = 0x4F000100 is the object. ---- timers ------------------------------------------------------------------------------- (ScriptObjects.cpp; names descriptive)
+0x0001ADD6	CScriptObjects::ResetTimers	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001ADE8	CScriptObjects::SetTimer	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001AE11	CScriptObjects::HasTimerElapsed	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001AE3B	CScriptObjects::GetTimeElapsed	function
+# evidence: An expired timer fires the level's event callback with its id. (ScriptObjects.cpp; names descriptive)
+0x0001AE62	CScriptObjects::TimerExpired	function
+# evidence: ---- the clock -------------------------------------------------------------------------- (ScriptObjects.cpp; names descriptive)
+0x0001AE7B	CScriptObjects::StopClock	function
+# evidence: Starts the clock at minutes:seconds and shows it ("%d:%d", seconds below 10 with a leading zero). The string lives in the third argument's slot. (ScriptObjects.cpp; names descriptive)
+0x0001AEA6	CScriptObjects::StartClock	function
+# evidence: Counts the running clock down once per 30 ticks of the chosen clock and redraws it; at 0:00 it is marked expired. (ScriptObjects.cpp; names descriptive)
+0x0001AF43	CScriptObjects::UpdateClock	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B017	CScriptObjects::PauseClock	function
+# evidence: ---- flag sets and counters ------------------------------------------------------------------ (ScriptObjects.cpp; names descriptive)
+0x0001B031	CScriptObjects::SetFlagCC	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B056	CScriptObjects::IsFlagCC	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B06D	CScriptObjects::SetFlagC4	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B092	CScriptObjects::IsFlagC4	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B0A9	CScriptObjects::SetFlagC8	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B0CE	CScriptObjects::IsFlagC8	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B0E5	CScriptObjects::IncrementCounter	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B10F	CScriptObjects::DecrementCounter	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B139	CScriptObjects::SetCounter	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B161	CScriptObjects::GetCounterValue	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B187	CScriptObjects::SetFlagD0	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B1AC	CScriptObjects::IsFlagD0	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B1C3	CScriptObjects::SetFlagD4	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B1E8	CScriptObjects::IsFlagD4	function
+# evidence: ---- saved actor positions and health --------------------------------------------------------- Saves an actor's matrix and position in slot `id` (0..2); the actor needs an AI. (ScriptObjects.cpp; names descriptive)
+0x0001B1FF	CScriptObjects::PushActorPos	function
+# evidence: Puts an actor back to slot `id`'s position (0x000AC5DF) and matrix. Its messages are PushActorPos's. (ScriptObjects.cpp; names descriptive)
+0x0001B26D	CScriptObjects::PopActorPos	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B2D7	CScriptObjects::GetActorPos	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B300	CScriptObjects::PushActorHealth	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B32C	CScriptObjects::GetSavedHealth	function
+# evidence: ---- lifetime --------------------------------------------------------------------------------- Clears the timers, the clock and three flag sets; the counters and the flag sets C4 / CC only while the player object's +0x4C is 0. (ScriptObjects.cpp; names descriptive)
+0x0001B35E	CScriptObjects::Reset	function
+# evidence: Per frame: counts the timers down (firing the level event for each that runs out), then the clock. (ScriptObjects.cpp; names descriptive)
+0x0001B3A7	CScriptObjects::Update	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B478	CScriptObjects::CScriptObjects	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B49B	CScriptObjects::GetInstance	function
+# evidence: Reset() and the saved health values. (ScriptObjects.cpp; names descriptive)
+0x0001B500	CScriptObjects::ResetAll	function
+# evidence: Another member with Reset()'s body (MSVC emitted `jmp Reset`); called by MainScript.cpp (0x00026F80). (ScriptObjects.cpp; names descriptive)
+0x0001B516	CScriptObjects::Restart	function
+# evidence: ---- std::string (Dinkumware, DkString.h) members kept in this object ------------------------- (ScriptObjects.cpp; names descriptive)
+0x0001B3D9	DkString::_Eos	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B51B	DkString::_Tidy	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B5A6	DkString::DkString	function
+# evidence: The link's destructor (empty body; the payload's destructor runs). MSVC called it out of line from delete and passed it to the eh vector iterators. (ScriptObjects.cpp; names descriptive)
+0x0001B356	CChainLink<SX3NP3Resource>::~CChainLink	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B3F5	CChainLink<SX3NP3Resource>::vectorDeletingDestructor	function
+# evidence: (argmask: the harness counts the original's `push edi`, a register save scheduled after the first body instruction, as an argument of the link destructor, which takes none.) (ScriptObjects.cpp; names descriptive)
+0x0001B440	NP3Delete<CChainLink<SX3NP3Resource> >	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B564	CChain<SX3NP3Resource>::shutdown	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B5C6	CChain<SX3NP3Resource>::get	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B5FA	CChain<SX3NP3Resource>::getLink	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B635	CChain<SX3NP3Resource>::getLinkFast	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B65B	CChain<SX3NP3Resource>::remove	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B78D	CChain<SX3NP3Resource>::move	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B8D3	CChain<SX3NP3Resource>::swap	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001B9FA	CChain<SX3NP3Resource>::find	function
+# evidence: (argmask: the harness counts the original's register save `push edi`, right before the first getCapacity() call, as arguments of that call.) (ScriptObjects.cpp; names descriptive)
+0x0001BA93	CChain<SX3NP3Resource>::operator==	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001BB6F	CChain<SX3NP3Resource>::getCapacity	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001BB88	CChain<SX3NP3Resource>::getNext	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001BBBB	CChain<SX3NP3Resource>::allocateLinks	function
+# evidence: (argmask: the harness counts the original's `push edi`, a register save scheduled after the first body instruction, as an argument of 0x000E6242.) (ScriptObjects.cpp; names descriptive)
+0x0001BC21	NP3New<CChainLink<SX3NP3Resource> >	function
+# evidence: vftable slot 0. (ScriptObjects.cpp; names descriptive)
+0x0001BCE9	CChain<SX3NP3Resource>::vectorDeletingDestructor	function
+# evidence: (argmask: the harness counts the original's `push edi`, a register save right before the getFirst() call, as an argument of that call.) (ScriptObjects.cpp; names descriptive)
+0x0001BD3A	CChain<SX3NP3Resource>::operator=	function
+# evidence: The overflow test fails for count 2 or 4 with growBy -2 (no huge counts: those would link ~2^32 links). (ScriptObjects.cpp; names descriptive)
+0x0001BDB4	CChain<SX3NP3Resource>::setup	function
+# evidence: vftable slot 7. (ScriptObjects.cpp; names descriptive)
+0x0001BE72	CChain<SX3NP3Resource>::add	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001BFA3	CChain<SX3NP3Resource>::grow	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001C099	NP3New<CChain<SX3NP3Resource> >	function
+# evidence: see ScriptObjects.cpp (ScriptObjects.cpp; names descriptive)
+0x0001C138	CChain<SX3NP3Resource>::CChain	function
+# evidence: out-of-line ~CChain<SX3NP3Resource> (vptr 0x0027F00C, jmp shutdown); see config/generated_functions.d/ScriptObjects.tsv
+0x0001B5BB	CChain<SX3NP3Resource>::~CChain	function
+# evidence: out-of-line CChainLink<SX3NP3Resource> constructor; see config/generated_functions.d/ScriptObjects.tsv
+0x0001BCCF	CChainLink<SX3NP3Resource>::CChainLink	function

@@ -1,0 +1,7 @@
+# Callee corrections for WeaponScript.cpp (address<TAB>ret<TAB>args<TAB>evidence)
+address	ret	args	evidence
+0x0002E191	double		WsActor::Impulse: returns Physics_ActorImpulse's x87 value unchanged (no fstp before ret 0x18); 0x00033D3E stores it with fstp dword
+0x0002E237	double		brain stat * FightAI byte * 0.01 left on the x87 stack
+0x0002E26C	double		the same for stat 4
+0x0002E030	double		WsActor::Fn_0002E030 returns 0x00088979's x87 value (0x00036A7B passes ST0 to fabs as a double)
+0x00088979	double		returns a float in ST0 (Ghidra: float10)

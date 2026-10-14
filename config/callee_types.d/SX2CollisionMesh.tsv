@@ -1,0 +1,4 @@
+address	ret	args	evidence
+0x001950E0		bool	Havok library function, cdecl; the SX2CollisionMesh constructor writes false into a reused argument slot (upper bits stale)
+0x000AB993	int		material decoder: returns the material group record in EAX (0x000FF8FD reads its +0x50); Ghidra says void
+0x00100470		ptr,ptr,bool	SX2BvTreeShape constructor (mesh, data, shared): the SX2CollisionMesh constructor pushes setne cl with stale upper bits

@@ -1,0 +1,14 @@
+# Names of src/NoisePilot3/unknown/DiskManRequestFront.cpp (CDiskManRequestFront). Class name and base from RTTI; setFilename and operator= from their messages, getFilename descriptive.
+address	name	kind
+# evidence: CDiskManRequest ctor, clears flag bit 8, state/name/bytes 0, vptr 0x0029DEA4 (CDiskManRequestFront RTTI)
+0x000F57EF	CDiskManRequestFront::CDiskManRequestFront	function
+# evidence: slot 4 of the vftable 0x0029DEA4: CDiskManRequest::operator== == 1, then +0x28/+0x30/+0x2C compared
+0x000F5810	CDiskManRequestFront::operator==	function
+# evidence: returns +0x2C (the name setFilename copies); called by CDiskManFront; folded with sgVertexBuffer_Xbox slot 2 (descriptive)
+0x000F584B	CDiskManRequestFront::getFilename	function
+# evidence: vptr 0x0029DEA4, frees +0x2C, ~CDiskManRequest; called by slot 0 of the vftable
+0x000F584F	CDiskManRequestFront::~CDiskManRequestFront	function
+# evidence: message "CDiskManRequestFront::setFilename():  Filename %s is too long!"
+0x000F588F	CDiskManRequestFront::setFilename	function
+# evidence: message "CDiskManRequestFront::operator=():  Failed to copy filename!"; slot 3 of the vftable
+0x000F5929	CDiskManRequestFront::operator=	function

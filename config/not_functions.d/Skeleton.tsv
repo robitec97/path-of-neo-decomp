@@ -1,0 +1,3 @@
+# Not functions of their own (src/AnimEd/Skeleton.cpp; same columns as config/not_functions.tsv)
+address	kind	parent	evidence
+0x0006B771	loop_test	0x0006B71A	the loop test of Sk_FreeDecompLists: its entry 0x0006B71A jumps there (jmp 0x6b771); Ghidra split the function into a 2-byte "thunk" and a "function" starting mid-loop

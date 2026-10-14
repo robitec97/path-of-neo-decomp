@@ -505,6 +505,36 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   Original bugs: 4-byte access through a `bool*`, a 16-char limit message with
   a 32-char copy, no NULL test after creating the file object.
   [findings](findings/SF_Serialiser.md)
+- **Level scripts + ScriptObjects.cpp** (`0x00016F5D`–`0x0001F0AD`, 175 + 62
+  + 57 functions, `src/unknown/LevelScript_<beat>.cpp` (+ `LevelScript.h`),
+  `src/Matrix/Scripts/ScriptObjects.cpp`): per-level init / actor-script
+  getters chosen by MainScript.cpp through GamePointers `+0x120`/`+0x124`
+  (level table `0x00028CB8`); `+0x6A4` is the level condition callback,
+  `+0x6A8` the level event callback. Functions are ordered B1, B10–B13,
+  B2–B9 (beats sorted as names); one file per beat is a hypothesis, only the
+  B13 and ScriptObjects starts are proven by `.rdata` triples. CScriptObjects
+  (singleton `0x002EA678`): 15 countdown timers firing the event callback,
+  an on-screen clock, counters, flag sets, saved actor positions/health; the
+  CChain<SX3NP3Resource> members reuse `ChainImpl.h`. Original bugs: a
+  sliding door's Close keeps only the bit it meant to clear; the B13 teleport
+  uses the loop's end pointer; Library Museum's condition reads
+  uninitialised actor pointers; Sewer Sluice's init never sets its update;
+  Lobby Fight Demo fighter 0x10 reads fighter 0xE's step variable.
+  [scripts](findings/LevelScripts.md), [objects](findings/ScriptObjects.md)
+- **SoGlo SpaceWarps.cpp, particleMain.cpp, Louie\LouieFile.cpp (start)**
+  (`0x00135784`–`0x00138B1F`, 13 + 11 + 25 functions,
+  `src/SoGlo/ParticleEngine/SpaceWarps.cpp`, `src/SoGlo/particleMain.cpp`,
+  `src/Louie/LouieFile.cpp`): space warps (box / sphere / cylinder force
+  fields from WAD definitions, `SpaceWarpEffect` `0x0030F88C`), the particle
+  engine's init / update / purge, and LouieFile's first functions
+  (ScheduleLoadLevel, language names). LouieFile.cpp runs to about
+  `0x0013C3E2`; LouieFont.cpp, LouieHooks.cpp and LouieKeyframe.cpp follow
+  (alphabetical order, hypothesis). Original quirks: the emitter-to-cylinder
+  distance is measured the wrong way round; `SetPos` writes the definition's
+  shared matrix; the engine version is printed with `%f` from the int 7;
+  ScheduleLoadLevel's "queued" message prints the old level.
+  [warps](findings/SpaceWarps.md), [particleMain](findings/particleMain.md),
+  [LouieFile](findings/LouieFile.md)
 
 ## Harness (`tools/emu/`)
 

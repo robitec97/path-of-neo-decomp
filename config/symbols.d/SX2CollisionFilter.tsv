@@ -1,0 +1,12 @@
+symbol	address	note
+?vf02@hkSerializable@@UAEXH@Z	0x00182A10	hkSerializable vftable slot 2 (library): registers (argument != 0) or unregisters the object in the table at 0x0037B174 and sets / clears bit 15 of +4; ~hkSerializable calls it directly with 0
+??_7hkCollisionFilter@@6BhkSerializable@@@	0x0029EF94	hkCollisionFilter's primary vftable (RTTI, this offset 0); clang names every vftable of a class with several after its base path
+??_7hkCollisionFilter@@6BhkCollidableCollidableFilter@@@	0x0029EF8C	hkCollisionFilter's hkCollidableCollidableFilter vftable (RTTI, this offset 8)
+??_7hkCollisionFilter@@6BhkShapeCollectionFilter@@@	0x0029EF80	hkCollisionFilter's hkShapeCollectionFilter vftable (RTTI, this offset 0xC)
+??_7hkCollisionFilter@@6BhkRayShapeCollectionFilter@@@	0x0029EF74	hkCollisionFilter's hkRayShapeCollectionFilter vftable (RTTI, this offset 0x10)
+??_7hkCollisionFilter@@6BhkRayCollidableFilter@@@	0x0029EF6C	hkCollisionFilter's hkRayCollidableFilter vftable (RTTI, this offset 0x14)
+??_7SX2CollisionFilter@@6BhkSerializable@@@	0x0029EFD4	SX2CollisionFilter's primary vftable (RTTI, this offset 0)
+??_7SX2CollisionFilter@@6BhkCollidableCollidableFilter@@@	0x0029EFCC	SX2CollisionFilter's hkCollidableCollidableFilter vftable (RTTI, this offset 8)
+??_7SX2CollisionFilter@@6BhkShapeCollectionFilter@@@	0x0029EFC0	SX2CollisionFilter's hkShapeCollectionFilter vftable (RTTI, this offset 0xC)
+??_7SX2CollisionFilter@@6BhkRayShapeCollectionFilter@@@	0x0029EFB4	SX2CollisionFilter's hkRayShapeCollectionFilter vftable (RTTI, this offset 0x10)
+??_7SX2CollisionFilter@@6BhkRayCollidableFilter@@@	0x0029EFAC	SX2CollisionFilter's hkRayCollidableFilter vftable (RTTI, this offset 0x14)

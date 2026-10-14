@@ -9,11 +9,13 @@
 // "wad1.dfu" (pointed to by the .data array 0x002D5D18), its BSS is
 // 0x0030B760-0x0030B8F4.
 //
-// Not reconstructed here: the file's first four functions 0x000F5967 (returns
-// the flag 0x002D5CF0), 0x000F596D (NP3Batch_GetLocation: file name and offset
-// of a directory entry), 0x000F59C4 (opens a slot) and 0x000F5A0F (closes a
-// slot) lie before this agent's assigned range (they were assigned with the
-// CDiskManRequestFront code); see docs/findings/WadFile.md.
+// The file's first four functions, 0x000F5967 (returns the flag 0x002D5CF0),
+// 0x000F596D (file name and offset of a directory entry), 0x000F59C4 (opens a
+// slot) and 0x000F5A0F (closes a slot), were added later by the leftovers pass
+// (docs/findings/WadFile.md, "Addition"). Evidence that they belong here: they
+// follow CDiskManRequestFront::operator= (that class's file has no .data or BSS),
+// the flag lies in this file's .data just before the name array 0x002D5D18, and
+// the others use only this file's BSS.
 #include <pon/pon.h>
 
 #include "NoisePilot3/unknown/DiskManFront.h"
@@ -63,7 +65,11 @@ PON_DATA(0x0030B860) WadHeader* g_wadDirectory;
 PON_DATA(0x0030B868) char g_wadPath[0x40];        // full path of wad1.dfu
 PON_DATA(0x0030B8A8) u32 g_wadBytesRead;          // directory and blocks read so far
 PON_DATA(0x0030B8AC) s32 g_wadFileSize;           // size of the first WAD file
+PON_DATA(0x0030B8B0) char g_wadPath2[0x40];       // full path of the second WAD file: never set (BSS, "")
 PON_DATA(0x0030B8F4) u32 g_wadDataStart;          // offset of the data area
+// Initialised to 1 (.data, the first word of this file's .data). Read only through
+// Game_LowMemoryMode_000F5967; no code writes it.
+PON_DATA(0x002D5CF0) s32 g_lowMemoryMode_002D5CF0 = 1;
 
 // ---- other translation units ----------------------------------------------------------------
 // Builds the full path of a game file ("D:\" + name with '/' turned into '\';
@@ -100,6 +106,82 @@ PON_SIZE(z_stream_s, 0x38);
 #define Z_SYNC_FLUSH 2
 #define Z_FINISH 4
 #define Z_STREAM_END 1
+
+// ---- the flag and the open files (added by the leftovers pass) -------------------------------
+// The getter rimRunTime.cpp (Rim_Load) and 0x000C1F98 ("lowmemptrlist") call: when
+// set, scripts of groups share the data of their first instance. "Low memory
+// mode" is a hypothesis (rimRunTime.cpp's name, kept).
+// PON_TEST: ret=int poke=0x002D5CF0:{0|1|-1}
+PON_FUNC(0x000F5967) s32 Game_LowMemoryMode_000F5967() {
+    return g_lowMemoryMode_002D5CF0;
+}
+
+// Where CDiskManFront reads a directory entry from: the WAD file's path and the
+// entry's offset in it (*size = its size). Entries past the end of the first file
+// continue in the second one, g_wadPath2 (empty in this build). A compressed
+// entry cannot be read as a plain file: NULL, offset and size 0.
+// (0x1000 + 0x800 = 0x1800 tests the boundary: that offset is in the second file.)
+// PON_TEST: args=ptr,ptr,ptr ret=ptr seeds=256 poke=0x40000104:{0x100|0x100|0x200} poke=0x4000010C:{0x100|0x100|0x300}
+// PON_TEST: poke=0x40000108:{0|0x1000|0x1000|0x7FFFF000|0xFFFFF800} poke=0x0030B8F4:{0x800|0x800|0x1000}
+// PON_TEST: poke=0x0030B8AC:{0x1800|0x1800|0x10000|0x80001000|0x1000}
+PON_FUNC(0x000F596D) const char* NP3Batch_GetLocation_000F596D(WadEntry* entry, u32* offset, u32* size) {
+    if (entry->size != entry->storedSize) {
+        *size = 0;
+        *offset = 0;
+        return NULL;
+    }
+    *size = entry->size;
+    u32 position = entry->offset + g_wadDataStart;
+    if (position < (u32)g_wadFileSize) {
+        *offset = position;
+        return g_wadPath;
+    }
+    *offset = entry->offset - g_wadFileSize + g_wadDataStart;
+    return g_wadPath2;
+}
+
+// Opens a directory entry: the first free slot (there is no check for 16 open
+// files: the 17th open writes over g_wadDirectory and the start of g_wadPath, an
+// original bug). Returns the handle 0x7FEE0000 | index (File_Open 0x001570A5).
+// "full": slot 0 free in a third of the runs, slots 1-15 used in 7 of 8, so all 16
+// are used in about 9% of the runs.
+// PON_FIXTURE full: poke=0x0030B760:{0|0x40500000|0x40500000}
+// PON_FIXTURE full: poke=0x0030B770:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B780:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B790:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B7A0:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B7B0:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B7C0:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B7D0:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B7E0:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B7F0:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B800:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B810:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B820:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B830:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B840:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE full: poke=0x0030B850:{0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0x40500000|0}
+// PON_TEST: args=ptr ret=int seeds=256 use=full poke=0x40000104:{0x100|0x200} poke=0x4000010C:{0x100|0x100|0x300}
+PON_FUNC(0x000F59C4) u32 Wad_OpenFile(WadEntry* entry) {
+    u32 index = 0;
+    for (WadSlot* slot = g_wadSlots; slot < g_wadSlots + WAD_SLOT_COUNT; slot++) {
+        if (slot->entry == NULL)
+            break;
+        index++;
+    }
+    g_wadSlots[index].entry = entry;
+    g_wadSlots[index].position = 0;
+    g_wadSlots[index].m_08 = 0;
+    g_wadSlots[index].compressed = entry->size != entry->storedSize;
+    return index | 0x7FEE0000;
+}
+
+// Frees the slot of a handle (File_Close 0x00157266 checks the 0x7FEE0000 tag).
+// PON_TEST: args={0x7FEE0003|0x7FEE000F|0x00010000|0x7FEE0000} ret=void
+// PON_TEST: poke=0x0030B760:0x40500000 poke=0x0030B790:0x40500000 poke=0x0030B850:0x40500000
+PON_FUNC(0x000F5A0F) void Wad_CloseFile(u32 handle) {
+    g_wadSlots[handle & 0xFFFF].entry = NULL;
+}
 
 // ---- zlib allocator ----------------------------------------------------------------------------
 // PON_TEST: args=ptr,{0|1|3|0x100},{1|4|0x1C00} ret=ptr poke=0x002EFB00:0x7C100000 stub=0x7C100000:ptr

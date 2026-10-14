@@ -1,0 +1,3 @@
+symbol	address	note
+??_7SX2KeyframeBodyAction@@6BhkSerializable@@@	0x0029F2E4	SX2KeyframeBodyAction's primary vftable (RTTI, this offset 0); clang names it after the base path (two vftables)
+??_7SX2KeyframeBodyAction@@6BhkEntityListener@@@	0x0029F2D0	SX2KeyframeBodyAction's hkEntityListener vftable (RTTI, this offset 8)

@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/Louie/LouieFile.cpp
+symbol	address	note
+_strchr	0x001FB120	CRT strchr (LIBCMT asm: byte loop to a dword boundary, then dword scanning for the character or 0); Louie_StripToFirstBackslash 0x001385D4
+__purecall	0x001FA474	CRT _purecall: slot 0 of CLouieResourceElement (0x002A7C14), whose Serialise is pure

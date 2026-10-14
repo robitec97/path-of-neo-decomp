@@ -125,10 +125,15 @@ inline HK_COPY_BASESYSTEM hkReferencedObject::~hkReferencedObject() {
 }
 
 // hkSerializable (RTTI vftable 0x0029EF2C) adds slots 1-4 (library code).
+// Slot 2 (0x00182A10) registers (argument != 0) or unregisters the object in a
+// library table (0x0037B174) and sets / clears bit 15 of m_memSizeAndFlags.
+// The destructor is out of line in SX2CollisionFilter.cpp (0x000FF158), the
+// first object that needed it; it is called, never inlined.
 class hkSerializable : public hkReferencedObject {
 public:
+    ~hkSerializable();                 // 0x000FF158 (SX2CollisionFilter.cpp)
     virtual void vf01();
-    virtual void vf02();
+    virtual void vf02(int registered); // 0x00182A10 (config/symbols.d/SX2CollisionFilter.tsv)
     virtual void vf03();
     virtual void vf04();
 };
@@ -205,27 +210,44 @@ PON_REF(0x001B6850, &hkTransform::setMul_001B6850);
 struct hkAabb {
     hkVector4 m_min;
     hkVector4 m_max;
+    // Whether the boxes overlap (x, y, z; touching counts). 0x000FF84F
+    // (SX2CollisionMesh.cpp), hidden result pointer explicit.
+    hkBool* overlaps(hkBool* result, const hkAabb& other) const;
 };
 
 // ---- shapes ------------------------------------------------------------------------------
 // hkShape: slot 5 returns the shape type (10 = a shape collection, iterated by
-// key), slot 6 the AABB under a transform with a tolerance.
+// key), slot 6 the AABB under a transform with a tolerance, slot 8 casts a ray
+// (SX2CollisionMesh.cpp: hkTriangleShape, SX2BvTreeShape). Shapes live in
+// memory class 0x22 (hkShape's deleting destructor 0x000FFAE6). The
+// destructor is inline; its out-of-line copy 0x000FF84A is written out in
+// SX2CollisionMesh.cpp (clang replaces an empty inline destructor by its
+// base's).
+struct hkShapeRayCastInput;
+struct hkShapeRayCastOutput;
 class hkShape : public hkSerializable {
 public:
+    HK_DECLARE_ALLOCATOR(0x22)
+    ~hkShape();
     virtual s32 getType();                                                       // slot 5 (+0x14)
     virtual void getAabb(const hkTransform& localToWorld, f32 tolerance, hkAabb& out);   // slot 6 (+0x18)
     virtual void vf07();
-    virtual void vf08();
+    virtual hkBool* castRay(hkBool* result, const hkShapeRayCastInput& input,
+                            hkShapeRayCastOutput& output) const;                   // slot 8 (+0x20)
     virtual void vf09();
     virtual void vf0A();
 };
+inline hkShape::~hkShape() {}
 
 // A shape collection (type 10): child shapes by key, -1 ends the iteration.
 class hkShapeCollection : public hkShape {
 public:
     virtual u32 getFirstKey();                // slot 11 (+0x2C)
     virtual u32 getNextKey(u32 key);          // slot 12 (+0x30)
-    virtual void vf0D();
+    // Slot 13 (+0x34): the child built in `buffer` (SX2CollisionMesh: a triangle).
+    // Not an overload of getChildShape: MSVC (and clang) group overloaded
+    // virtual functions in one place of the vftable.
+    virtual hkShape* getChildShapeInBuffer(u32 key, void* buffer);
     virtual void vf0E();
     virtual hkShape* getChildShape(u32 key);  // slot 15 (+0x3C)
 };
@@ -312,7 +334,7 @@ public:
     virtual void setLinearVelocity(const hkVector4& v);                  // slot 20 (+0x50)
     virtual void setAngularVelocity(const hkVector4& v);                 // slot 21 (+0x54)
     virtual void getPointVelocity(const hkVector4& p, hkVector4& out);   // slot 22 (+0x58)
-    virtual void vf23();
+    virtual void applyLinearImpulse(const hkVector4& impulse);         // slot 23 (+0x5C) (SX2LevitateLaunchAction)
     virtual void vf24();
     virtual void vf25();
     virtual void applyForceAtPoint(const hkVector4& f, const hkVector4& p);  // slot 26 (+0x68)
@@ -404,7 +426,7 @@ class hkEntityListener {
 public:
     virtual ~hkEntityListener();   // library
     virtual void listener_vf01();
-    virtual void listener_vf02();
+    virtual void listener_vf02(hkEntity* entity);   // slot 2: the entity is being removed (hypothesis)
     virtual void listener_vf03();
 };
 
@@ -424,6 +446,7 @@ class hkUnaryAction : public hkAction {
 public:
     hkUnaryAction(hkEntity* entity);   // 0x001ABAD0
     ~hkUnaryAction();                  // 0x001ABA50
+    void listener_vf02(hkEntity* entity) override;   // 0x001ABA30 (library; SX2LevitateLaunchAction calls it)
     hkEntity* m_entity;   // 0x18
 };
 PON_SIZE(hkUnaryAction, 0x1C);

@@ -1,0 +1,4 @@
+# address<TAB>bytes popped by the callee (ret N) where the harness cannot see it: src/Louie/LouieTextSource.cpp
+address	bytes	evidence
+0x0011817F	4	sfSerialiser::BeginBlock: jmp through the stream vftable slot 14 (BeginBlock(name), ret 4)
+0x00118187	4	sfSerialiser::EndBlock: jmp through the stream vftable slot 15 (EndBlock(name), ret 4)

@@ -1,0 +1,18 @@
+# Names of src/unknown/Goo.cpp (decals, allocation name "gooptrs"). All names descriptive.
+address	name	kind
+# evidence: allocates the 0x14-byte pool and 64 * 0x84 entries ("gooptrs") at GamePointers +0x174 when missing; platform hook 0x002EF3AC
+0x000F9BBC	Goo_Init	function
+# evidence: frees the entries and the pool, clears GamePointers +0x174; platform hook 0x002EF3B0
+0x000F9C23	Goo_Shutdown	function
+# evidence: Pfx_FindParticle(id): size from +0x144, random frame firstFrame..lastFrame (as Pfx_GetTextureType); -1 without a definition
+0x000F9C48	Goo_SetParticle	function
+# evidence: fills the pool's next entry (round robin over 64): position, normal, offset along the normal, 4 corners, light colour (0x000A6601)
+0x000F9CB7	Goo_Add	function
+# evidence: qsort callback of Goo_Draw: compares the first words (frames) of two 8-byte items
+0x000F9F39	Goo_CompareFrames	function
+# evidence: collects the visible entries (sector flags, near-plane distance 3000, Vis_SphereVisible), qsorts them, passes them to 0x00167BAF
+0x000F9F57	Goo_Draw	function
+# evidence: Goo_Add(g_gamePointers, texture of the hit material, actor sector, hit position/normal, ...) from an SX3Collide record
+0x000FA07F	Goo_AddFromCollision	function
+# evidence: 64 {frame, entry} pairs filled and sorted by Goo_Draw
+0x0030B9D8	g_gooSort	data

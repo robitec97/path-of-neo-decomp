@@ -1,0 +1,64 @@
+# Names of src/unknown/PathRoutines.cpp (the trigger path routines registered in MainScript.cpp's "PathRoutineList"). All names descriptive.
+address	name	kind
+# evidence: passes trigger+0x76 to the interact overlay signal 0x000F5DE0; called by the trigger test 0x000ACEC0 for the player when +0x76 is non-zero
+0x0002D387	PR_TriggerInteract	function
+# evidence: false for NULL; true when actor byte +0xA3 bit 3 and trigger +0x30 bit 0x40 (fired) are set; first test of every path routine
+0x0002D397	PR_ActorInFiredTrigger	function
+# evidence: ORs request bits into actor->+0x16C->+0x5C->+0x328 and stores the trigger in brain+0x27C if empty
+0x0002D3BC	PR_SetBrainRequest	function
+# evidence: path routine 0 (PathRoutineList index 0, 0x000287BE): player only, sets actor+0xA2 bit 4 and request 4
+0x0002D3F5	PathRoutine00_MarkPlayer	function
+# evidence: path routine 4 (0x00028879): any actor
+0x0002D430	PathRoutine04_MarkActor	function
+# evidence: path routine 5 (0x000288A7): actors other than gamepointers+0x144
+0x0002D45E	PathRoutine05_MarkNonPlayer	function
+# evidence: animation ids 0x34D, 0x88C-0x890, 0xBC0-0xBC2, 0x14D0 (the ones picked with AI +0x5D5 bit 0 or actor +0xA0 bit 6); selects door sound 1 instead of 0
+0x0002D499	PR_IsKickAnim	function
+# evidence: every animation id PR_StartDoorAnim / PR_StartDoorAnim2 start
+0x0002D4F0	PR_IsDoorAnim	function
+# evidence: 3.0 / 2.0 / 1.0 passed as the speed argument of 0x000C6460 (door opening)
+0x0002D57C	PR_DoorSpeed	function
+# evidence: SetAction 0x000AC5C3 with an animation chosen by kind 0..3 and two flags; called when not in a door animation
+0x0002D5D0	PR_StartDoorAnim	function
+# evidence: opens the trigger's doors (0x000C6460) and plays door sound 0/1 (0x000C5C10, "PlayDoorSound()") at the animation event
+0x0002D66E	PR_OpenDoorRoutine	function
+# evidence: second set of door animations (0x88A/0x888/0x34C/0x88F/0x890)
+0x0002D766	PR_StartDoorAnim2	function
+# evidence: player facing the trigger (0x0002BB4C) plays door sound 3 at the animation event
+0x0002D804	PR_DoorSoundRoutine	function
+# evidence: animation id 0x20 or 0x39FC
+0x0002D8CD	PR_IsAnim39FC	function
+# evidence: starts animation 0x39FC (SetAction) when facing the trigger
+0x0002D906	PR_Anim39FCRoutine	function
+# evidence: path routine 1 (0x000287EC): PR_OpenDoorRoutine(0)
+0x0002D984	PathRoutine01_OpenDoor0	function
+# evidence: path routine 2 (0x0002881A): PR_OpenDoorRoutine(1)
+0x0002D9AB	PathRoutine02_OpenDoor1	function
+# evidence: path routine 3 (0x0002884B): PR_OpenDoorRoutine(2)
+0x0002D9D2	PathRoutine03_OpenDoor2	function
+# evidence: path routine 8 (0x00028934): PR_DoorSoundRoutine(0)
+0x0002D9F9	PathRoutine08_DoorSound0	function
+# evidence: path routine 9 (0x00028962): PR_DoorSoundRoutine(1)
+0x0002DA20	PathRoutine09_DoorSound1	function
+# evidence: path routine 7 (0x00028906): PR_Anim39FCRoutine(0)
+0x0002DA47	PathRoutine07_Anim39FC	function
+# evidence: path routine 14 (0x00028A4A): PR_OpenDoorRoutine(3)
+0x0002DA6E	PathRoutine14_OpenDoor3	function
+# evidence: path routine 15 (0x00028A7C): PR_DoorSoundRoutine(3)
+0x0002DA95	PathRoutine15_DoorSound3	function
+# evidence: path routine 6 (0x000288D5): every fifth call hurts the actor (0x000B65AB) by 1000 (type 0x5C) or 20
+0x0002DABC	PathRoutine06_HurtActor	function
+# evidence: path routine 10 (0x00028990): with debug setting +0x150, a y-flip matrix and actor+0x4C8 bit 5; 0x000C32C0 for the player
+0x0002DB33	PathRoutine10_FlipActor	function
+# evidence: path routine 12 (0x000289EF): player +0xA0 bit 6 -> bit 7
+0x0002DBFE	PathRoutine12_PlayerFlag40To80	function
+# evidence: path routine 13 (0x00028A1D): clears player +0xA0 bits 6, 7
+0x0002DC3B	PathRoutine13_PlayerClearFlags	function
+# evidence: path routine 16 (0x00028AAA): "Kill trigger w/ handle %d killing actor id %d"; refuses the player during NIM mode ("ERROR: Kill trigger ...")
+0x0002DC69	PathRoutine16_KillActor	function
+# evidence: path routine 17 (0x00028AD8): the kill for non-players only
+0x0002DDAD	PathRoutine17_KillNonPlayer	function
+# evidence: path routine 18 (0x00028B06): the kill for the player only
+0x0002DEB2	PathRoutine18_KillPlayer	function
+# evidence: incremented by path routine 6, reset when it reaches a multiple of 5
+0x002EB70C	s_hurtTriggerTicks	data

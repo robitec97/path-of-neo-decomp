@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000966E3		int,int,int,int,float,bool	AI_PlanRoute (0x00085B6C) pushes (header+0xB0 >> 8) & 0xFFFFFF01: a bool whose upper bits are stale

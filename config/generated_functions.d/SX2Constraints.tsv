@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/Matrix/Shared/havok/SX2Constraints.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00100D2A	??_GSX2BreakableBallSocket@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x100|0x8100}	slot 0 of the SX2BreakableBallSocket vftable (0x0029F1D0): ~SX2BreakableBallSocket (0x00100BA9), then hkConstraint's operator delete (memory class 0x27, size from +4) when flag & 1
+0x00100D85	??_GSX2BreakableHinge@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x100|0x8100}	slot 0 of the SX2BreakableHinge vftable (0x0029F214): ~SX2BreakableHinge (0x00100C48), then hkConstraint's operator delete (memory class 0x27) when flag & 1

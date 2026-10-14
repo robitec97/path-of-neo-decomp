@@ -1,0 +1,2 @@
+symbol	address	note
+_strtok	0x001FBC82	CRT strtok (per-thread context through _getptd 0x001FE2B4, 32-byte delimiter bitmap); SX2CollisionMesh cuts the level name at its first "."

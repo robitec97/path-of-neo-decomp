@@ -1,0 +1,4 @@
+# Compiler-generated / out-of-line inline functions of src/Matrix/Scripts/ScriptObjects.cpp (address<TAB>symbol<TAB>spec<TAB>evidence)
+address	symbol	spec	evidence
+0x0001B5BB	??1?$CChain@VSX3NP3Resource@@@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CChain<SX3NP3Resource> (vptr = 0x0027F00C; tail call to shutdown 0x0001B564); passed to the eh vector iterators by NP3New<CChain> 0x0001C099 and the vector deleting destructor 0x0001BCE9
+0x0001BCCF	??0?$CChainLink@VSX3NP3Resource@@@@QAE@XZ	conv=thiscall ret=ptr	out-of-line copy of the inline CChainLink<SX3NP3Resource> constructor (SX3NP3Resource() 0x0014A2B7 on the payload, then index -1 and NULL links); passed to the eh vector constructor iterator by NP3New<link> 0x0001BC21

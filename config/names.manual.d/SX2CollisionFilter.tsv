@@ -1,0 +1,27 @@
+address	name	kind
+# evidence: stores the hkSerializable vftable (RTTI 0x0029EF2C), unregisters through slot 2 when bit 15 of +4 is set, then hkBaseObject's vftable; called by the destructors of hkCollisionFilter, hkShape, hkBvTreeShape (Havok header code)
+0x000FF158	hkSerializable::~hkSerializable	function
+# evidence: restores the vftables of the hkRayShapeCollectionFilter (+0x10) and hkShapeCollectionFilter (+0xC) parts, then ~hkSerializable; called by hkCollisionFilter's deleting destructor 0x000FF31E
+0x000FF1FF	hkCollisionFilter::~hkCollisionFilter	function
+# evidence: stores the hkCollisionFilter vftables (RTTI 0x0029EF94/8C/80/74/6C) and reference count 1; called by SX2CollisionFilter's constructor
+0x000FF2D7	hkCollisionFilter::hkCollisionFilter	function
+# evidence: slot 1 of hkCollisionFilter's +0xC / +0x10 vftables: sub ecx, 0xC / 0x10; jmp 0x000FF31E
+0x000FF346	hkCollisionFilter_ShapeFilterDeletingDtor	function
+0x000FF34E	hkCollisionFilter_RayShapeFilterDeletingDtor	function
+# evidence: slot 0 of SX2CollisionFilter's hkShapeCollectionFilter vftable (0x0029EFC0); answers the enable byte +0x18
+0x000FF226	SX2CollisionFilter::isCollisionEnabled_ShapeCollection	function
+# evidence: slot 0 of SX2CollisionFilter's hkRayShapeCollectionFilter vftable (0x0029EFB4); true for collections of shape type 10
+0x000FF23B	SX2CollisionFilter::isCollisionEnabled_RayShapeCollection	function
+# evidence: slot 0 of SX2CollisionFilter's hkRayCollidableFilter vftable (0x0029EFAC); asks SX2RigidBody slot 15 for some shape types
+0x000FF262	SX2CollisionFilter::isCollisionEnabled_RayCollidable	function
+# evidence: slot 0 of SX2CollisionFilter's hkCollidableCollidableFilter vftable (0x0029EFCC); phantom / body pairs through the 12x12 group table 0x0030BD90
+0x000FF356	SX2CollisionFilter::isCollisionEnabled	function
+# evidence: stores the SX2CollisionFilter vftables (RTTI), the enable byte and fills the 12x12 table 0x0030BD90; SX2Physics allocates 0x1C bytes for it (0x0010A510)
+0x000FF634	SX2CollisionFilter::SX2CollisionFilter	function
+# evidence: slot 1 of SX2CollisionFilter's +0xC / +0x10 vftables: this adjustment, jmp 0x000FF81D
+0x000FF80D	SX2CollisionFilter_ShapeFilterDeletingDtor	function
+0x000FF815	SX2CollisionFilter_RayShapeFilterDeletingDtor	function
+# evidence: jmp ~hkCollisionFilter, called by SX2CollisionFilter's deleting destructor
+0x000FF845	SX2CollisionFilter::~SX2CollisionFilter	function
+# evidence: written by SX2CollisionFilter's constructor (12x12 bytes, symmetric pairs), read by isCollisionEnabled as [group][group]
+0x0030BD90	g_sx2CollisionGroups_0030BD90	data

@@ -1,0 +1,86 @@
+# Names of src/Louie/LouieRenderObject.cpp (Louie render objects; classes from RTTI, methods descriptive unless noted).
+address	name	kind
+# evidence: characters 1..31 (tested before using the icon scale)
+0x00145DF7	LouieText_IsIconChar	function
+# evidence: stores the LouieRenderObject vftable 0x002A9530 (RTTI)
+0x00145E0A	LouieRenderObject::LouieRenderObject	function
+# evidence: unpacks +0x38 with HudColour and tests the 4th (BaseColorA) component for 0
+0x00145E5E	LouieRenderObject::IsTransparent	function
+# evidence: deletes the two prim buffers +8/+0xC through slot 0
+0x00145E8A	LouieRenderObject::FreePrims	function
+# evidence: material by CRC (+0x1C) or index (+0x18) from the list +0x10
+0x00145EB1	LouieRenderObject::GetMaterial	function
+# evidence: moves another object pending colour (+0x3C) into +0x38
+0x00145ED6	LouieRenderObject::TakeColour	function
+# evidence: LouieRenderObject vftable slot 1 (RTTI)
+0x00145EEF	LouieRenderObject::CopyFrom	function
+# evidence: unpacks +0x38 into four floats (name from Overlays.h)
+0x00145F36	LouieRenderObject::GetColour	function
+# evidence: base copy plus +0x44..+0x54; the vftable slot 0x00145FA8 jumps here
+0x00145F7B	LouieRenderObjectBlit::CopyBlit	function
+# evidence: LouieRenderObjectBlit vftable slot 1 (RTTI)
+0x00145FA8	LouieRenderObjectBlit::CopyFrom	function
+# evidence: LouieRenderObjectBlit vftable slot 0 (RTTI); labels MaterialNameLength, TexCoord, Flags
+0x00145FAD	LouieRenderObjectBlit::Serialise	function
+# evidence: LouieRenderObjectLine vftable slot 0 (RTTI); returns TRUE (folded with keyframe command slots)
+0x00146173	LouieRenderObjectLine::Serialise	function
+# evidence: LouieRenderObjectQuad vftable slot 0 (RTTI)
+0x00146179	LouieRenderObjectQuad::Serialise	function
+# evidence: space or "\n" at an index; used by the text layout
+0x00146315	LouieRenderObjectText::IsBreak	function
+# evidence: glyph advance (+4 +8 +0xC) times the text or icon scale, in ST0
+0x0014634D	LouieRenderObjectText::GlyphWidth	function
+# evidence: word-wrap test of the text layout
+0x00146380	LouieRenderObjectText::WouldWrap	function
+# evidence: moves the line glyphs (0x0030FB88) by the "Text Alignment" (+0x9C)
+0x0014653C	LouieRenderObjectText::AlignLine	function
+# evidence: sizes an icon glyph blit from the glyph cell and the screen size
+0x00146630	LouieRenderObjectText::SetupIcon	function
+# evidence: finds "%d#" in the text
+0x001466D2	LouieRenderObjectText::FindValueTag	function
+# evidence: characters up to a space or the end
+0x0014671C	LouieRenderObjectText::WordLength	function
+# evidence: the two values substituted for "%d#" (+0x54/+0x58)
+0x00146740	LouieRenderObjectText::SetValues	function
+# evidence: clears the paging state +0xA0..+0xA6
+0x00146751	LouieRenderObjectText::ResetPaging	function
+# evidence: messages "Paging text from char", "Last text page", "No more \p tags found"
+0x00146772	LouieRenderObjectText::Page	function
+# evidence: message "LouieRenderObjectText::GetTextBuffer - Warning, formatted text exceeds %d characters"
+0x0014693B	LouieRenderObjectText::GetTextBuffer	function
+# evidence: adds a glyph copy to the viewport (0x00148589) and to the line list 0x0030FB88 (max 150)
+0x00146AA9	LouieRenderObjectText::AddGlyph	function
+# evidence: LouieRenderObjectText vftable slot 0 (RTTI); labels TextID, Text Group ID, FontID, ...
+0x00146ADF	LouieRenderObjectText::Serialise	function
+# evidence: own text: 20 characters of an SUString, text id -1
+0x00146B82	LouieRenderObjectText::SetText	function
+# evidence: text id +0x50 (-1 clears the own text)
+0x00146BD1	LouieRenderObjectText::SetTextId	function
+# evidence: base copy plus the text fields; the vftable slot 0x0014701E jumps here
+0x00146BE5	LouieRenderObjectText::CopyText	function
+# evidence: packs four floats into +0x3C (name from Overlays.h)
+0x00146C9C	LouieRenderObject::SetColour	function
+# evidence: packs four floats into +0x38 ("BaseColor")
+0x00146CDD	LouieRenderObject::SetBaseColour	function
+# evidence: labels CRC, MaterialID, Position, Size, BaseColor, Rotation; then slot 0 for types 2..4
+0x00146D1E	LouieRenderObject::SerialiseBase	function
+# evidence: stores the LouieRenderObjectBlit vftable 0x002A98C8 (RTTI)
+0x00146E70	LouieRenderObjectBlit::LouieRenderObjectBlit	function
+# evidence: stores the LouieRenderObjectText vftable 0x002A98D4 (RTTI)
+0x00146EB6	LouieRenderObjectText::LouieRenderObjectText	function
+# evidence: base vftable then FreePrims (out-of-line copy of the inline destructor)
+0x00146F57	LouieRenderObject::~LouieRenderObject	function
+# evidence: moves the cursor to the next line, aligns the finished one
+0x00146F62	LouieRenderObjectText::NewLine	function
+# evidence: own text or LouieTextSource text (0x001478AD) through GetTextBuffer
+0x00146FD2	LouieRenderObjectText::UpdateText	function
+# evidence: LouieRenderObjectText vftable slot 1 (RTTI)
+0x0014701E	LouieRenderObjectText::CopyFrom	function
+# evidence: lays the text out into glyph blits (fonts 0x0030F93C)
+0x00147023	LouieRenderObjectText::Render	function
+# evidence: GetTextBuffer formats into it (256 characters)
+0x0030F988	g_louieTextBuffer	data
+# evidence: AddGlyph stores up to 150 glyph copies
+0x0030FB88	g_louieLineObjects	data
+# evidence: count of g_louieLineObjects
+0x0030FDE0	g_louieLineObjectCount	data

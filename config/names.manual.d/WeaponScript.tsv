@@ -1,0 +1,287 @@
+# Names of src/Matrix/Scripts/WeaponScript.cpp (Z:\M3\Code\Matrix\Scripts\WeaponScript.cpp). All names descriptive unless noted.
+address	name	kind
+# evidence: thiscall on a Mat4: Mat4::RotateVector (0x00111D73) into a temporary, copied to the hidden result (ret 8); called by many files
+0x0002DFFA	Mat4_RotateVector_0002DFFA	function
+# evidence: thiscall on an actor: 0x00088979(v->XZ()) by value
+0x0002E030	WsActor::Fn_0002E030	function
+# evidence: AI +0x238 maximum over the master chain (+0x680) from the end of the slave chain (+0x684), times viewport +0x2C8 unless +0x5DB bit 2
+0x0002E04A	WsAI::ChainMax238	function
+# evidence: returns actor +0x43C ("weaponFX", WeaponStats.h) or the owner's (+0x3FC)
+0x0002E0BA	WsActor::GetWeaponFX	function
+# evidence: (brain +0xB0 >> 14) & 1
+0x0002E0D8	WsActor::BrainFlag14	function
+# evidence: +0xE4 += forward axis * frameTime / 0x002EECA4 * arg
+0x0002E0F1	WsActor::AdvanceAlongForward	function
+# evidence: forwards to 0x000C3740 with the actor and arg2 / 6
+0x0002E154	WsActor::SpawnEffect	function
+# evidence: Physics_ActorImpulse (0x0008CBAB) with this actor, a zero vector and -1; returns its x87 value
+0x0002E191	WsActor::Impulse	function
+# evidence: the same through 0x0008C340
+0x0002E1E7	WsActor::Impulse2	function
+# evidence: brain stat 5 (0x00021E6B) * FightAI +0x6A * 0.01
+0x0002E237	WS_Stat5Scaled	function
+# evidence: brain stat 4 * FightAI +0x68 * 0.01
+0x0002E26C	WS_Stat4Scaled	function
+# evidence: particle pair of "BulletOnBodyEffects" (0x002EB724, SX2Game.cpp) by the hit actor's class key
+0x0002E2A1	WS_BodyHitEffects	function
+# evidence: "AI weapon is stuck in geometry, ignoring shoot command"
+0x0002E40B	WS_WeaponStuckInGeometry	function
+# evidence: weaponFX +0x98 counts frames; at 240 the matrix shrinks by 0.95, at 300 +0x94 = -1
+0x0002E512	WS_DroppedWeaponAge	function
+# evidence: calls the shoot function 0x0002AE3B with weaponFX +0x48, Pad1_Rumble with stats +0xE4..+0xF0, writes the AI's recoil record +0x38C / +0x3BC
+0x0002E5DA	WS_WeaponShot	function
+# evidence: particle effects weaponFX +0x50 / +0x5E at the muzzle, +0x4C / +0x4E at the weapon
+0x0002E7FE	WS_MuzzleEffects	function
+# evidence: animations 0x64D / 0x64E / 0x64F through 0x000AC5A0 when the reserve (0x0002B7FC) is not empty
+0x0002E957	WS_WeaponReload	function
+# evidence: "Warning SUBROUTINE_WARG(HandleWeaponDrop) -- weapon being dropped is not the player's current weapon!"
+0x0002EA47	WS_HandleWeaponDrop	function
+# evidence: six particle effects into weaponFX +0x64.. for a weapon without holder; stops all twelve when held or removed
+0x0002ED5A	WS_WeaponGlow	function
+# evidence: thiscall on the actor's "ActorLocalVar" block, called by the script thunk 0x000302C7
+0x0002F2A6	WsLocalVars::RunGlow	function
+0x0002F30D	WsLocalVars::RunDropped	function
+# evidence: weapon +0x3C0 decreased by stats +0xC4 per shot; at 0 the weapon dissolves (grenade stats +0x68.. effects); miscFlags 0x100 / player flag 0x2B exempt
+0x0002F3C1	WS_DecayingWeapon	function
+0x0002F8D1	WsLocalVars::RunDecayingBeam	function
+0x0002FA79	WsLocalVars::RunDecaying	function
+0x0002FAEA	WS_WeaponGlow2	function
+0x0002FC6F	WsLocalVars::RunGlow2	function
+# evidence: "Did Not Find ActorClass in BulletDamageTable %i", "**** %s BULLET INFO NOT VALID, USING DEFAULTS TELL TONY!"
+0x0002FCEC	WS_SetupBulletInfo	function
+0x00030132	WsLocalVars::RunIdle	function
+0x00030167	WsLocalVars::RunPickupFlash	function
+# evidence: event 9 -> camera 12 (FindCamera 0x00054C97 of viewport 0x002EF590 +0x2AC) +0x118 = -1
+0x0003029A	WS_CameraEvent	function
+# evidence: allocate "ActorLocalVar" (8 bytes) at actor +0x164 and run the script (one per script)
+0x000302C7	WS_Script_Glow	function
+0x00030307	WS_Script_Dropped	function
+0x00030347	WS_Script_Decaying	function
+0x00030387	WS_Script_DecayingBeam	function
+0x000303C7	WS_Script_Glow2	function
+0x00030407	WS_Script_Idle	function
+0x00030447	WS_Script_PickupFlash	function
+# evidence: bullet hit tables 0x002EB718 / 0x002EB71C / 0x002EB720 (SX2Game.cpp names) by the hit surface, sound through the NP3 engine
+0x00030487	WS_BulletImpact	function
+# evidence: table of (actor type, damage class) pairs read by WS_SetupBulletInfo, -1 terminated ("BulletDamageTable" in its message)
+0x002CD998	s_bulletDamageTable	data
+# evidence: moves the fx's looping sound (+0x60) to the muzzle and applies the holder's sound distance scale (+0x4E4)
+0x00031689	WS_WeaponSoundPos	function
+# evidence: restarts the fx's particle list (+0x18) at the muzzle; plays the shot sound (+0x54..+0x5A) every +0x11C shots
+0x0003144D	WS_ShotEffects	function
+# evidence: thiscall runner; first frame sets the bullet's range part (rand via 0x0002C89F) and calls WS_SetupBulletInfo, then 0x0003071E
+0x00035BAC	WsLocalVars::RunBullet	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x00035CA8	WsLocalVars::RunGun_00035CA8	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x00035E13	WsLocalVars::RunGun_00035E13	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x00035F90	WsLocalVars::RunGun_00035F90	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x00036127	WsLocalVars::RunGun_00036127	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x000362BE	WsLocalVars::RunGun_000362BE	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x0003643B	WsLocalVars::RunGun_0003643B	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x00036C36	WsLocalVars::RunGun_00036C36	function
+# evidence: runner that sets up a gun's weaponFX (muzzle, sounds of the 0x003069D0 record, effects) on the first frame, then calls the gun script 0x0003175A
+0x00036D97	WsLocalVars::RunGun_00036D97	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000328D7	WsLocalVars::RunMelee_000328D7	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x0003294C	WsLocalVars::RunMelee_0003294C	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000329C1	WsLocalVars::RunMelee_000329C1	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032A33	WsLocalVars::RunMelee_00032A33	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032AA5	WsLocalVars::RunMelee_00032AA5	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032B1A	WsLocalVars::RunMelee_00032B1A	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032B8C	WsLocalVars::RunMelee_00032B8C	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032BFE	WsLocalVars::RunMelee_00032BFE	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032C73	WsLocalVars::RunMelee_00032C73	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032CE5	WsLocalVars::RunMelee_00032CE5	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032D5A	WsLocalVars::RunMelee_00032D5A	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032DCF	WsLocalVars::RunMelee_00032DCF	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032E41	WsLocalVars::RunMelee_00032E41	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032EB6	WsLocalVars::RunMelee_00032EB6	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032F2B	WsLocalVars::RunMelee_00032F2B	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00032FA0	WsLocalVars::RunMelee_00032FA0	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033012	WsLocalVars::RunMelee_00033012	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033087	WsLocalVars::RunMelee_00033087	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000330FC	WsLocalVars::RunMelee_000330FC	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033171	WsLocalVars::RunMelee_00033171	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000331E3	WsLocalVars::RunMelee_000331E3	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033258	WsLocalVars::RunMelee_00033258	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000332CD	WsLocalVars::RunMelee_000332CD	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033342	WsLocalVars::RunMelee_00033342	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000333B7	WsLocalVars::RunMelee_000333B7	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x0003342C	WsLocalVars::RunMelee_0003342C	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000334A1	WsLocalVars::RunMelee_000334A1	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033516	WsLocalVars::RunMelee_00033516	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x0003358B	WsLocalVars::RunMelee_0003358B	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033600	WsLocalVars::RunMelee_00033600	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033675	WsLocalVars::RunMelee_00033675	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000336EA	WsLocalVars::RunMelee_000336EA	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x0003375C	WsLocalVars::RunMelee_0003375C	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000337CE	WsLocalVars::RunMelee_000337CE	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x00033840	WsLocalVars::RunMelee_00033840	function
+# evidence: runner calling 0x0003230D (string "meleeInfo") with a GrenadeStats6.bin record and two ids
+0x000338B5	WsLocalVars::RunMelee_000338B5	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037D76	WS_Script_00037D76	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037DB6	WS_Script_00037DB6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037DF6	WS_Script_00037DF6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037E36	WS_Script_00037E36	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037E76	WS_Script_00037E76	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037EB6	WS_Script_00037EB6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037EF6	WS_Script_00037EF6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037F36	WS_Script_00037F36	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037F76	WS_Script_00037F76	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037FB6	WS_Script_00037FB6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00037FF6	WS_Script_00037FF6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038036	WS_Script_00038036	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038076	WS_Script_00038076	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000380B6	WS_Script_000380B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000380F6	WS_Script_000380F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038136	WS_Script_00038136	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038176	WS_Script_00038176	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000381B6	WS_Script_000381B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000381F6	WS_Script_000381F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038236	WS_Script_00038236	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038276	WS_Script_00038276	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000382B6	WS_Script_000382B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000382F6	WS_Script_000382F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038336	WS_Script_00038336	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038376	WS_Script_00038376	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000383B6	WS_Script_000383B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000383F6	WS_Script_000383F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038436	WS_Script_00038436	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038476	WS_Script_00038476	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000384B6	WS_Script_000384B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000384F6	WS_Script_000384F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038536	WS_Script_00038536	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038576	WS_Script_00038576	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000385B6	WS_Script_000385B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000385F6	WS_Script_000385F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038636	WS_Script_00038636	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038676	WS_Script_00038676	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000386B6	WS_Script_000386B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000386F6	WS_Script_000386F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038736	WS_Script_00038736	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038776	WS_Script_00038776	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000387B6	WS_Script_000387B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000387F6	WS_Script_000387F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038836	WS_Script_00038836	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038876	WS_Script_00038876	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000388B6	WS_Script_000388B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000388F6	WS_Script_000388F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038936	WS_Script_00038936	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038976	WS_Script_00038976	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000389B6	WS_Script_000389B6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x000389F6	WS_Script_000389F6	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038A36	WS_Script_00038A36	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038A76	WS_Script_00038A76	function
+# evidence: "ActorLocalVar" script thunk (allocates the actor's local block at +0x164, runs one script)
+0x00038AB6	WS_Script_00038AB6	function
+# evidence: frag grenade runner (GrenadeStats record 0, "grenadeInfo" through the platform alloc callback, RIM hash 0xB588C57A); explosion rumbles pad 1 and shakes the camera
+0x00033927	WsLocalVars::RunGrenade_00033927	function
+# evidence: remote charge runner (record 3, tracked new SX2BulletInfo line 0x15E9); the player's miscFlags 8 holds it until cleared
+0x00033E24	WsLocalVars::RunDetpack_00033E24	function
+# evidence: grenade runners (records 2 / 1, tracked new SX2BulletInfo lines 0x169A / 0x1737, RIM hashes 0x9ED78D29 / 0x34D0D297)
+0x00034342	WsLocalVars::RunGrenade_00034342	function
+0x0003476E	WsLocalVars::RunGrenade_0003476E	function
+# evidence: turret runner (WeaponStats16.bin record 50): LookAt the brain's target +0xFC, fires type 0xB9 through 0x0002B9C1
+0x00036EF6	WsLocalVars::RunTurret_00036EF6	function
+# evidence: "meleeInfo" (platform alloc of 0x74 bytes), called by the 36 RunMelee runners with a GrenadeStats6.bin record, a spawn type and a hit sound
+0x0003230D	WS_MeleeScript	function
+# evidence: rocket runners (16-byte locals); explode after 90 / 300 frames, on a hit (0x000B3285) or flags88 bit 9; effects 0x10BE..0x10C7 / 0x12C4..0x12CC, sounds table +0x360 / +0x458
+0x00034B9A	WsLocalVars::RunRocket_00034B9A	function
+0x000353C3	WsLocalVars::RunRocket_000353C3	function
+# evidence: charge gun runner (sound record 9): fx +0xA0 charge 120, cool-down fx +0x14, lock-out stats +0x34/+0x38, picks a target trigger (s_chargeTarget 0x002EB730), then the gun script 0x0003175A
+0x000365CA	WsLocalVars::RunCharge_000365CA	function
+# evidence: trigger chosen by the charge gun (written by 0x000365CA only)
+0x002EB730	s_chargeTarget	data

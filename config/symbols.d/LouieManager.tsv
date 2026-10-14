@@ -1,0 +1,3 @@
+symbol	address	note
+??0LouieString@@QAE@XZ	0x00117671	SUString::SUString() through LouieManager.h's LouieString view (LoadFile's local path)
+??1LouieString@@QAE@XZ	0x00117479	out-of-line ~SUString (SUString.h defines it inline; LouieManager::LoadFile calls the out-of-line copy) through the LouieString view

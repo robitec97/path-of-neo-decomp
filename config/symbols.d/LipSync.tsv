@@ -1,0 +1,3 @@
+symbol	address	note
+_strcpy	0x001FA1D0	CRT strcpy entry (also in SUString.tsv and others)
+_strcat	0x001FA1E0	CRT strcat (also in SX2Game.tsv)

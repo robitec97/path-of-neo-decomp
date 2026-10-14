@@ -1,0 +1,150 @@
+# Names of src/Louie/LouieManager.cpp (Z:\M3\Code\Louie\LouieManager.cpp). Class names hypotheses ("LouieManager" after the file); method names descriptive unless noted.
+address	name	kind
+# evidence: called by siLockPlayerController_Xbox (0x0015602C) after it locks the player pad; stores *0x00310188 at +0x628
+0x001446C0	LouieManager::UsePlayerPad	function
+# evidence: sprintf "%s%s_%d" with "common\Louie\" and the file name of an id
+0x001446CC	LouieManager_GetFilePath	function
+# evidence: assigns the load index, looks the file up in the resource manager, then LouieFile::Load
+0x001446F0	LouieManager::LoadFileData	function
+# evidence: jmp CLoadSaveManager::Save on +0x20
+0x00144831	LouieGameUI::Save	function
+# evidence: enables / disables the rumble of the manager pads (name from Overlays.cpp option hook)
+0x00144839	LouieManager::SetVibration	function
+# evidence: messages "invalid subtitle file index (%d) requested", "This is not a game level"
+0x0014487A	LouieManager_GetSubtitleFile	function
+# evidence: CSubtitleOverlay::OnSubtitle(id, TRUE) on +0x14
+0x00144907	LouieGameUI::ShowSubtitle	function
+# evidence: CSubtitleOverlay::FindTextValue on +0x14, -1 without overlay
+0x0014491C	LouieGameUI::FindSubtitleText	function
+# evidence: CSubtitleOverlay::Reset on +0x14
+0x0014492E	LouieGameUI::ResetSubtitles	function
+# evidence: CSubtitleOverlay::OnSubtitle(id, FALSE) on +0x14
+0x0014493B	LouieGameUI::HideSubtitle	function
+# evidence: stores the file stopped by UpdatePending (+0x638); called by LouieKeyframeCommandLinkFile
+0x00144950	LouieManager::SetPendingStop	function
+# evidence: clears the overlay pointers, CLoadSaveManager::ResetHooks
+0x0014495D	LouieGameUI::Reset	function
+# evidence: out-of-line constructor of the manager part at +0 (zeroes 8 words, constructs CLoadSaveManager at +0x20); class name hypothesis
+0x00144981	LouieGameUI::LouieGameUI	function
+# evidence: jmp ~CLoadSaveManager on +0x20
+0x001449A9	LouieGameUI::~LouieGameUI	function
+# evidence: Pads_StopRumble, three debug settings, SX2Game_PauseFrame
+0x001449B1	LouieManager_PauseGame	function
+# evidence: Pads_StopRumble, SX2Game_ResumeFrame, three debug settings
+0x001449E1	LouieManager_ResumeGame	function
+# evidence: returns manager+0x10 (CWeaponSelectorOverlay, Overlays.cpp)
+0x00144A1D	LouieManager_GetWeaponSelector	function
+# evidence: reloads the text tables and every file text, or defers it by 5 frames (+0x63C)
+0x00144A2D	LouieManager::RefreshText	function
+# evidence: draws a LouieRenderObjectBlit (type 2) through SX3Prim 0x0016F5D1
+0x00144A6C	LouieManager_RenderBlit	function
+# evidence: "FREEING %s" for every file, empties the lists
+0x00144D3C	LouieManager::Shutdown	function
+# evidence: file of the list +0x608 with id +0x208 / sub id +0x20C (name from Overlays.h)
+0x00144DA7	LouieManager::FindFile	function
+# evidence: calls every file slot 4 once (+0x5F4)
+0x00144DD7	LouieManager::FinishAll	function
+# evidence: reactivates the files of the "DisabledFiles" list
+0x00144E06	LouieManager::ReenableFiles	function
+# evidence: a file with flag 2 pauses the game (+0x640)
+0x00144E2D	LouieManager::BeginGamePause	function
+# evidence: resumes the game paused by that file
+0x00144E76	LouieManager::EndGamePause	function
+# evidence: hook handler (called from 0x00140B07): pauses / resumes by a hook value
+0x00144EB7	LouieManager::OnPauseHook	function
+# evidence: calls every file slot 5 (LouieFile::OnUpdateControllerConfig)
+0x00144F00	LouieManager::UpdateControllerConfig	function
+# evidence: FindFile then 0x001405C6 on the file layer group
+0x00144F22	LouieManager_SetFileValue	function
+# evidence: FindFile(5, 0): the reticle file (CReticleOverlay id 5)
+0x00144F46	LouieManager_FindFile5	function
+# evidence: FindFile(4, 0): the pause menu file (CPauseMenuOverlay id 4)
+0x00144F56	LouieManager_FindFile4	function
+# evidence: FindFile(0x55, 0): the file whose first string variable shows the score
+0x00144F66	LouieManager_FindScoreFile	function
+# evidence: unlinks the head node, DeleteNode, returns the element
+0x00144F76	SU_LinkList<LouieFile*>::RemoveHead	function
+# evidence: NewNode(NULL, head) with the list name "ModalDialogStack"
+0x00144F98	SU_LinkList<LouieFile*>::AddHeadRef	function
+# evidence: NewNode(tail, NULL) with the list name "DisabledFiles"
+0x00144FC5	SU_LinkList<LouieFile*>::AddTailRef	function
+# evidence: NewNode(tail, NULL) with the list name "LouieFileList", returns the element slot
+0x00144FF3	SU_LinkList<LouieFile*>::AddTail	function
+# evidence: factory: new of 15 overlay classes by file id (Z:\M3\Code\Louie\LouieManager.cpp lines 0x266-0x2CB)
+0x0014501B	LouieManager::CreateFile	function
+# evidence: FindFile then slot 4
+0x00145490	LouieManager::FinishFile	function
+# evidence: file == LouieManager_FindFile5()
+0x001454AB	LouieManager_IsFile5	function
+# evidence: walks the viewport render tree and draws its blits
+0x001454BC	LouieManager_RenderFile	function
+# evidence: FindFile or CreateFile + LoadFileData (name from Overlays.h)
+0x00145551	LouieManager::LoadFile	function
+# evidence: deactivates active files into "DisabledFiles"
+0x001455F8	LouieManager::DisableFiles	function
+# evidence: LoadFile, LouieFile::SetLinkedFile, pending start (+0x634); called by LouieKeyframeCommandLinkFile
+0x0014565C	LouieManager::LinkFile	function
+# evidence: Format("%d") into file 0x55 first string variable (0..999999)
+0x00145687	LouieManager_SetScore	function
+# evidence: copies a string (< 10 chars) into the timer file +0x18
+0x001456C8	LouieManager_SetTimerText	function
+# evidence: head element of the "ModalDialogStack" list (+0x644), NULL when empty
+0x0014570B	LouieFileStack::Top	function
+# evidence: AddHeadRef(file, "ModalDialogStack")
+0x00145718	LouieFileStack::Push	function
+# evidence: RemoveHead when not empty
+0x0014572A	LouieFileStack::Pop	function
+# evidence: constructor: SX2Game.cpp news 0x654 bytes and stores the result at 0x002EFB4C; reads "AvailableOverlays.txt"
+0x00145737	LouieManager::LouieManager	function
+# evidence: top modal file, else the pausing file, else every file
+0x00145829	LouieManager::HasFocus	function
+# evidence: HasFocus and flags 0x21
+0x00145861	LouieManager::IsFileRunning	function
+# evidence: counted pause +0x5F0 (name from Overlays.h)
+0x00145886	LouieManager::Pause	function
+# evidence: for every focused active file: viewport clear, group render, RenderFile; called from 0x000A8647
+0x001458C0	LouieManager::Render	function
+# evidence: "%s.lou" to a file id, LoadFile (file 0x54 six times); called by SX3ResourceManager 0x0014F196
+0x0014592A	LouieManager::LoadFileByName	function
+# evidence: flag 0x40: SX2Game_PauseFrame and push on the modal stack
+0x0014598A	LouieManager::PushModal	function
+# evidence: pops the modal stack (name from Overlays.h)
+0x001459D3	LouieManager::ReleaseFocus	function
+# evidence: activates a file (name from Overlays.h)
+0x00145A2D	LouieManager::StartFile	function
+# evidence: slot 3 decides, sets 0x800, deactivates (name from Overlays.h)
+0x00145AB5	LouieManager::StopFile	function
+# evidence: the start / stop requested by LinkFile / SetPendingStop
+0x00145B0F	LouieManager::UpdatePending	function
+# evidence: LoadFile and StartFile on the manager while the HUD is on
+0x00145B7C	LouieManager_ShowFile	function
+# evidence: ShowFile(0x55), its string "0"
+0x00145BB7	LouieManager_ShowScore	function
+# evidence: ShowFile(0x5A / 0x5B) into +0x18, its string "00:00"
+0x00145BE9	LouieManager_ShowTimer	function
+# evidence: StopFile of +0x18
+0x00145C40	LouieManager_HideTimer	function
+# evidence: per-frame update (called from SX2Game 0x000423E9)
+0x00145C5D	LouieManager::Update	function
+# evidence: stops every file, ResetCount of two overlays, resets the pause
+0x00145CF6	LouieManager::StopAll	function
+# evidence: sets flag 0x100, clears 0x20, StopFile
+0x00145D62	LouieManager::ForceStopFile	function
+# evidence: StopFile(FindFile(id, sub))
+0x00145D95	LouieManager::StopFileById	function
+# evidence: ShowFile(8, 0)
+0x00145DB1	LouieManager_ShowFile8	function
+# evidence: StopFileById on the manager while the HUD is on
+0x00145DBD	LouieManager_StopFile	function
+# evidence: LouieManager_StopFile(8, 0)
+0x00145DDF	LouieManager_StopFile8	function
+# evidence: LouieManager_StopFile(0x55, 0)
+0x00145DEB	LouieManager_HideScore	function
+# evidence: pointer stored by SX2Game.cpp after new(0x654) + LouieManager::LouieManager
+0x002EFB4C	g_louieManager_002EFB4C	data
+# evidence: 17 load point counts summed by LouieManager_GetSubtitleFile for levels 3..19
+0x002A92A0	g_subtitleLoadpoints	data
+# evidence: 69 = sum of g_subtitleLoadpoints, follows the counts in .rdata
+0x002A92E4	g_subtitleFileCount	data
+# evidence: 69 (file id, sub id) pairs of shorts indexed by LouieManager_GetSubtitleFile
+0x002A92E8	g_subtitleFiles	data

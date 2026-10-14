@@ -179,19 +179,21 @@ PON_FUNC(0x00117708) SUString& SUString::operator=(const SUString& other) {
 }
 
 // ---- case-insensitive comparison --------------------------------------------------------
-// Not validated (no PON_FUNC): the harness stubs the two SUString
-// constructors, which leaves the locals uninitialised, so the original's
-// strcmp and delete arguments are whatever its frame held (ECX and the first
-// argument slot). The original (0x0011772B) is, as far as the code shows:
-//
-//     int SUString::CompareNoCase(const char* a, const char* b) {
-//         SUString sa(a);
-//         SUString sb(b);          // built in a's argument slot
-//         sa.MakeLower();
-//         sb.MakeLower();
-//         return strcmp(sa.m_str, sb.m_str);
-//     }                            // ~sb, ~sa inline: operator delete
-PON_REF(0x0011772B, static_cast<int (SUString::*)(const char*, const char*)>(&SUString::CompareNoCase));
+// Lower-cased copies of both strings, strcmp, then both buffers deleted (~sb,
+// ~sa inline). `this` is not used; the original builds sb in a's argument slot.
+// (Added by the leftovers pass: the constructors, Alloc and MakeLower run with
+// shallow= so the locals hold real buffers; operator new returns 0x4C000000 or
+// 0x4C001000 per call, tolower runs for real.)
+// PON_TEST: conv=thiscall args=str:abc|Hello|HELLO|x|,str:ABC|hello|abd|X|zz| ret=int seeds=128
+// PON_TEST: shallow=0x001176B5 shallow=0x00117482 shallow=0x0011760E execute=0x001FB397
+// PON_TEST: stub=0x00046D5B:{0x4C000000|0x4C001000}
+PON_FUNC(0x0011772B) int SUString::CompareNoCase(const char* a, const char* b) {
+    SUString sa(a);
+    SUString sb(b);
+    sa.MakeLower();
+    sb.MakeLower();
+    return strcmp(sa.m_str, sb.m_str);
+}
 
 // PON_TEST: conv=thiscall args=str:abc ret=int use=str
 PON_FUNC(0x001177C0) int SUString::CompareNoCase(const char* s) {

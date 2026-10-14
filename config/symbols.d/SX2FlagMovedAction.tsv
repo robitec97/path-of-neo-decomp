@@ -1,0 +1,3 @@
+symbol	address	note
+??_7SX2FlagMovedAction@@6BhkSerializable@@@	0x0029F2AC	SX2FlagMovedAction's primary vftable (RTTI, this offset 0); clang names it after the base path (two vftables)
+??_7SX2FlagMovedAction@@6BhkEntityListener@@@	0x0029F298	SX2FlagMovedAction's hkEntityListener vftable (RTTI, this offset 8)

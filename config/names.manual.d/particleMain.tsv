@@ -1,0 +1,30 @@
+# Names of src/SoGlo/particleMain.cpp (Z:\M3\Code\SoGlo\particleMain.cpp, 0x00137CFD-0x001383B2).
+address	name	kind
+# evidence: returns *(0x0030F894)+0x54 (the free particle list); called by PfxEmitter::RemoveParticle 0x0012D460 (name as ParticleEffect.cpp declares it)
+0x00137CFD	Pfx_FreeParticles_00137CFD	function
+# evidence: stores its argument at *(0x0030F894)+0x54; called by PfxEmitter::RemoveParticle
+0x00137D06	Pfx_SetFreeParticles_00137D06	function
+# evidence: "INIT: Particle Engine V%1.1f", creates "Perlin", "SpaceWarps", "ParticleGen" (__FILE__ particleMain.cpp); platform init callback (XBRender_Init 0x00178091)
+0x00137D14	particleEngineInit	function
+# evidence: only caller prints "sgUpdateParticles()" (0x001661D3); updates both engines (vftable slot 0) and renders (slot 4); name descriptive in the engine's style
+0x00137E31	particleEngineUpdate	function
+# evidence: Pfx_FindSpaceWarp + SpaceWarpEffect::Create on 0x0030F890, handle in the last argument; platform callback 0x002EF3E4
+0x00138005	particleEngineCreateSpaceWarp	function
+# evidence: Pfx_FindParticle + ParticleEffect::CreateEmitter, handle in the last argument; platform callback 0x002EF3E0
+0x00138049	particleEngineCreateEffect	function
+# evidence: stops (0x0013054B) every emitter whose +0x180 actor equals the argument
+0x00138114	particleEngineStopActorEffects	function
+# evidence: "*** ALL PARTICLE EFFECTS REMOVED"; called right after the trace "-- particleEngineRemoveEffects" by the purge
+0x00138149	particleEngineRemoveEffects	function
+# evidence: "*** ALL PARTICLES REMOVED" (name descriptive in the engine's style)
+0x0013824D	particleEngineRemoveParticles	function
+# evidence: called right after the trace "-- particleEngineRemoveSpaceWarps" by the purge
+0x001382BE	particleEngineRemoveSpaceWarps	function
+# evidence: "PURGE: Particle Engine" / "PURGED: Particle Engine"; platform callback 0x002EF39C (SX2Game: "FREEING PARTICLES!")
+0x0013830C	particleEnginePurge	function
+# evidence: written by particleEngineInit (new ParticleEffect), read by the update and every API function
+0x0030F894	g_particleEffect_0030F894	data
+# evidence: written by particleEngineInit (new SpaceWarpEffect, "SpaceWarps"); FightAI's cloth asks it for wind (0x00136580)
+0x0030F890	g_spaceWarps_0030F890	data
+# evidence: written by particleEngineInit (new Perlin, Init(100)); the space warps' noise
+0x0030F898	g_pfxPerlin_0030F898	data

@@ -2,11 +2,10 @@
 // manager's front end (game thread) keeps it: a CDiskManRequest plus its state,
 // a copy of the file name and the byte count the back end reported.
 //
-// DECLARATIONS ONLY: the class's code (0x000F57EF-..., the translation unit
-// after CDiskManFront's) belongs to the address range starting at 0x000F57EF
-// and is not reconstructed yet; its members are bound to their original
-// addresses with PON_REF in DiskManFront.cpp and config/symbols.d/DiskManFront.tsv.
-// That file's owner may take this header over.
+// The class's code (0x000F57EF-0x000F5966, the translation unit after
+// CDiskManFront's) is reconstructed in DiskManRequestFront.cpp. DiskManFront.cpp
+// still binds the members it calls with PON_REF and
+// config/symbols.d/DiskManFront.tsv (same addresses, so no conflict).
 //
 // Class name and base from RTTI (.?AVCDiskManRequestFront@@, base CDiskManRequest,
 // vftable 0x0029DEA4: scalar deleting destructor 0x000F590D, the base's operator=

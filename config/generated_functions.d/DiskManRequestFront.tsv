@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000F590D	??_GCDiskManRequestFront@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CDiskManRequestFront vftable (0x0029DEA4): ~CDiskManRequestFront (0x000F584F), then CHeapBase::operator delete (0x000F02B2) when flag & 1

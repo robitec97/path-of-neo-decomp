@@ -1,0 +1,32 @@
+# Names of src/AnimEd/LTFFile.cpp (Z:\M3\Code\AnimEd\LTFFile.cpp, 0x00066A8B-0x0006729C). Class names from RTTI; members from the allocation labels; method names descriptive unless the evidence says otherwise.
+address	name	kind
+# evidence: clears three words; called by LTFFile/LTBFile Load through the eh vector constructor iterator for the 0xC-byte curve array (folded with other three-word constructors)
+0x00066A8B	LTFCurve::LTFCurve	function
+# evidence: clears the count, frees +4/+8; passed as the element destructor of the curve array
+0x00066A98	LTFCurve::~LTFCurve	function
+# evidence: allocates count*4 twice with __FILE__ "z:\m3\code\animed\LTFFile.h" lines 0x2F/0x30, count 1..9999, returns count*8 (descriptive)
+0x00066AC4	LTFCurve::Init	function
+# evidence: flags & 2: eh vector destructor iterator with LTFCurve's destructor and the count cookie (MSVC vector deleting destructor)
+0x00066B5B	LTFCurve::`vector deleting destructor'	function
+# evidence: stores LTFFile::vftable and clears the members
+0x00066B2A	LTFFile::LTFFile	function
+# evidence: deletes the file through slot 1 unless a load is under way (+0x1C set, +0x1D clear), then sets +0x1E for the load callback (descriptive)
+0x00066BA6	LTFFile::Release	function
+# evidence: smoothstep-interpolates every curve at the argument time into m_pEvalResults and returns it (descriptive)
+0x00066BD0	LTFFile::Evaluate	function
+# evidence: slot 0 of LTFFile::vftable: parses "Num. Phonemes", "Num. Curves", "Curve 0" (descriptive)
+0x00066CB8	LTFFile::Load	function
+# evidence: callback passed to CNP3::loadLipsyncData (0x000CC592) by RequestLoad: calls slot 0 on the data, frees it, deletes released files (descriptive)
+0x00066F0E	LTFFile::LoadDone	function
+# evidence: slot 0 of LTBFile::vftable: 16-bit binary curves with labels "ltb m_pCurves" / "ltb_curves" (descriptive)
+0x00066F88	LTBFile::Load	function
+# evidence: stores LTFFile::vftable, frees phonemes/curves/results/data; called by both deleting destructors
+0x00067131	LTFFile::~LTFFile	function
+# evidence: calls LTFFile::LTFFile, stores LTBFile::vftable
+0x00067188	LTBFile::LTBFile	function
+# evidence: stores LTBFile::vftable, jumps to LTFFile::~LTFFile
+0x00067198	LTBFile::~LTBFile	function
+# evidence: allocates "ltf p" and the 64-aligned "ltf m_Data" buffer and calls CNP3::loadLipsyncData with LoadDone (descriptive)
+0x000671DB	LTFFile::RequestLoad	function
+# evidence: 43 records {phoneme name, 15 weights} ("Iy" ... "Flap"); first .data of LTFFile.cpp, unreferenced (descriptive)
+0x002CFB48	g_ltfPhonemeShapes	data

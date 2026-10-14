@@ -22,3 +22,13 @@ address	name	kind
 0x0030B8AC	g_wadFileSize	data
 # evidence: directory size rounded up to 2 KB (InitWadFile), added to entry offsets
 0x0030B8F4	g_wadDataStart	data
+# evidence: returns the .data word 0x002D5CF0 (initially 1); Rim_Load shares group scripts and 0x000C1F98 allocates "lowmemptrlist" when set (name from rimRunTime.cpp, hypothesis). Added by the leftovers pass.
+0x000F5967	Game_LowMemoryMode_000F5967	function
+# evidence: first free slot of g_wadSlots gets the entry, position 0, compressed = size != stored size; returns 0x7FEE0000 | index (called by File_Open 0x001570A5 after NP3Batch_Find). Added by the leftovers pass.
+0x000F59C4	Wad_OpenFile	function
+# evidence: clears g_wadSlots[handle & 0xFFFF].entry (called by File_Close 0x00157266 for 0x7FEE.... handles). Added by the leftovers pass.
+0x000F5A0F	Wad_CloseFile	function
+# evidence: read only by 0x000F5967; .data just before this file's name array 0x002D5D18
+0x002D5CF0	g_lowMemoryMode_002D5CF0	data
+# evidence: 0x40-byte path returned by 0x000F596D for entries past the end of the first WAD file; nothing writes it
+0x0030B8B0	g_wadPath2	data

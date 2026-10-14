@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x00100E82	float		SX2ContactEventHandler::TriangleNormalDot: returns the dot product with fld (ST0); Ghidra says void

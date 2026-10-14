@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/AnimEd/LTFFile.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x000671A3	??_GLTFFile@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x4F00010C:{0|0x40100000} poke=0x4F000124:{0|0x40400000} poke=0x002EFB0C:0x7C100000	slot 1 of the LTFFile vftable (0x0028567C): calls ~LTFFile (0x00067131), then operator delete when flag & 1
+0x000671BF	??_GLTBFile@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x4F00010C:{0|0x40100000} poke=0x4F000124:{0|0x40400000} poke=0x002EFB0C:0x7C100000	slot 1 of the LTBFile vftable (0x00285748): calls ~LTBFile (0x00067198), then operator delete when flag & 1

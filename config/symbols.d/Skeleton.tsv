@@ -1,0 +1,5 @@
+symbol	address	note
+_sin	0x001FA0A4	CRT sin (also VectorMath.tsv)
+_cos	0x001F9FF4	CRT cos (also VectorMath.tsv)
+_sqrt	0x001F91A8	CRT sqrt (also VectorMath.tsv)
+_fmod	0x001FACD4	CRT fmod: mov edx, 0x002E816C ("fmod" error record); jmp to the two-argument math dispatcher 0x001FEEDB

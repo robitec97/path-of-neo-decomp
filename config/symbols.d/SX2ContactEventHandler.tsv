@@ -1,0 +1,3 @@
+symbol	address	note
+??_7SX2ContactEventHandler@@6BhkCollisionListener@@@	0x0029F27C	SX2ContactEventHandler's primary vftable (RTTI, this offset 0); clang names it after the base path (two vftables)
+??_7SX2ContactEventHandler@@6BhkWorldPostSimulationListener@@@	0x0029F270	SX2ContactEventHandler's hkWorldPostSimulationListener vftable (RTTI, this offset 4)

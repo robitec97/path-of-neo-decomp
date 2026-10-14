@@ -1,0 +1,3 @@
+# Callee types used by src/AnimEd/Skeleton.cpp
+address	ret	args	note
+0x001FACD4	double		CRT fmod: result in ST0

@@ -1,0 +1,8 @@
+# Corrections to Ghidra's function boundaries for PathRoutines.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+# Ghidra did not create these functions: each is a path routine whose address the
+# level setup in MainScript.cpp (0x00027565) stores into the "PathRoutineList" table.
+address	ranges	evidence
+0x0002DA20	0x0002DA20-0x0002DA46	path routine 9 (mov [eax+ecx*4], 0x2DA20 at 0x00028962); ends with ret at 0x0002DA46, next routine 0x0002DA47
+0x0002DA47	0x0002DA47-0x0002DA6D	path routine 7 (stored at 0x00028906); ret at 0x0002DA6D
+0x0002DA6E	0x0002DA6E-0x0002DA94	path routine 14 (stored at 0x00028A4A); ret at 0x0002DA94
+0x0002DA95	0x0002DA95-0x0002DABB	path routine 15 (stored at 0x00028A7C); ret at 0x0002DABB, next function 0x0002DABC

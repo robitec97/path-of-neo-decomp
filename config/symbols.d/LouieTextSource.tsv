@@ -1,0 +1,2 @@
+symbol	address	note
+??0LouieString@@QAE@ABV0@@Z	0x00117682	SUString copy constructor through LouieTextSource.h's LouieString view (LouieTextGroup::Serialise passes the font file by value to SetFontFile)

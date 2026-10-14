@@ -1,0 +1,102 @@
+# Names of src/AnimEd/Skeleton.cpp (Z:\M3\Code\AnimEd\Skeleton.cpp, from 0x00067607). All descriptive (no strings name them) unless noted; see Skeleton.h for what each does.
+address	name	kind
+# evidence: 8-bit position on a quarter circle (parabola k1 - u*u*k2) and 2-bit quarter -> two outputs; used with angle * 1024/360 by 0x000683C9
+0x00067607	Sk_UnpackDirection	function
+# evidence: copies 9 dwords, returns this
+0x000676F4	SkMat3_Copy	function
+# evidence: rows of a 3x3 into a 4x4, translation from the second argument, m[15] = 1
+0x00067731	Mat4_FromMat3Trans	function
+# evidence: sin/cos of degrees * pi/180 into two out-pointers
+0x000677A5	Sk_SinCosDegrees	function
+# evidence: 3x3 product into a local, copied to the hidden result
+0x000677D7	SkMat3_Mul	function
+0x00067970	SkMat3_MulAssign	function
+0x00067994	SkMat3_SetIdentity	function
+# evidence: rotates rows 0 and 2 by Sk_SinCosDegrees
+0x000679CC	SkMat3_RotateY	function
+# evidence: standard quaternion to 3x3 rotation (2x, 2y, 2z products)
+0x00067A31	SkMat3_FromQuat	function
+# evidence: Shoemake trace / largest-diagonal matrix to quaternion with next[] = {1, 2, 0}
+0x00067B45	Quat_FromMat3	function
+0x00067D16	Quat_FromMat4	function
+# evidence: Hamilton product into this / into a hidden result
+0x00067EDA	Quat_MulAssign	function
+0x00067FBE	Quat_Mul	function
+# evidence: atan2 (0x00027528) of (-z, x) / (-x, -z) times 57.2958
+0x000680A4	Vec3_HeadingXDegrees	function
+0x000680C7	Vec3_HeadingZDegrees	function
+0x000680F1	Mat4_RotateRowsY	function
+0x00068156	Mat4_RotateRowsXYZ	function
+# evidence: copies a local identity matrix to this (also called by AnimEd\Camera.cpp and FightAI.cpp)
+0x00068257	Mat4_SetIdentity_00068257	function
+0x000682C8	Mat4_RotateColumnsXYZ	function
+0x000683C9	Vec3_RotateYApprox	function
+0x0006842E	Mat4_RotateColumnsY	function
+0x00068493	Mat4_InvertRigidApprox	function
+0x000684EB	Mat4_MulRigidInverse	function
+0x00068733	Mat4_MulRigidInverseAssign	function
+0x00068757	Mat4_MulAffine	function
+0x0006899E	Mat4_MulAffineAssign	function
+# evidence: identity, translation `from`, z axis normalize(to - from), x/y from cross products (FightAI.cpp's name)
+0x00068BB2	Mat4_FromSegment_00068BB2	function
+0x00068CC1	Mat4_RotateAboutAxis	function
+0x00068D46	Vec3_AngleXZDegrees	function
+0x00068E26	Mat4_ToEulerDegrees	function
+0x00068EFC	Mat4_SetEulerDegrees	function
+0x000690D0	Mat4_FromQuatTrans_000690D0	function
+# evidence: fmod((double)a, (double)b) through the CRT two-argument dispatcher with the "fmod" record 0x002E816C
+0x0006913B	FModF	function
+0x00069156	Vec3_Equal	function
+0x0006918E	Vec3_DistanceSq_0006918E	function
+0x000691BB	Vec3_DistanceSqXZ_000691BB	function
+0x000691DA	SkAI_ExtendTime	function
+0x000691FA	Sk_ActorStat3Scaled	function
+# evidence: _stricmp of a name with the 0x7C-byte bone records' names (+0x14) of the skeleton definition
+0x0006922F	Sk_FindBone	function
+# evidence: with "S_Head" present, looks up "s_root", "f_llid", ... "f_reyeball" into 0x002FBD78
+0x0006926A	Sk_FindFaceBones	function
+0x000692AC	SkAI_FindActorsInRange	function
+0x000694BB	SkAI_IsLinkedTo	function
+# evidence: vsprintf then prints "AnimEd Error: %s\n"
+0x00069505	AnimEdError	function
+0x00069537	Sk_TypeCategory	function
+0x000696A2	Sk_LoadFile	function
+0x000696B5	Sk_IsBadId	function
+0x000696CB	SkAI_MoveDamage	function
+0x000697FE	SkAI_TakeHit	function
+0x00069B6A	Sk_RelocateScript	function
+# evidence: relocates the file's offsets; files older than version 0x28 are freed; calls Sk_FindFaceBones
+0x00069ED5	Sk_FixupSkeleton	function
+0x00069F93	Sk_FixupActions	function
+0x0006A0B6	Sk_RegisterActions	function
+0x0006A11B	Sk_UnregisterActions	function
+# evidence: "<name>_%d" with 0x28 (file version), Sk_LoadFile, then Sk_FixupSkeleton / Sk_FixupActions
+0x0006A188	Sk_LoadSkeleton	function
+0x0006A1E3	Sk_LoadActions	function
+0x0006A241	Sk_UnpackFloatA	function
+0x0006A27F	Sk_UnpackFloatB	function
+0x0006A2BD	Sk_DecodeRawVec3	function
+0x0006A2DD	Sk_DecodeQuatKey	function
+0x0006A7CA	Sk_PathLerp	function
+0x0006A96A	Sk_PathSpline	function
+0x0006ACDD	SkAI_TurnDegrees	function
+0x0006AEF3	SkAI_MoveLocal	function
+0x0006AFF0	SkAI_MoveBy	function
+# evidence: allocates the bone arrays with __FILE__ Skeleton.cpp lines 0x1EF6/0x1EF8
+0x0006B0B7	SkAI_InitSkeleton	function
+# evidence: binary search of the action table; prints "Hello, couldn't start action %d\n"
+0x0006B2BF	SkAI_FindAction	function
+# evidence: "In checkcollision: Illegal XZ-copying mode" / "... Y-copying mode"
+0x0006B3C7	SkAI_CollisionPoint	function
+0x0006B71A	Sk_FreeDecompLists	function
+# evidence: allocation label "AP_Decomp" (__FILE__ Skeleton.cpp line 0x2087)
+0x0006B7B9	Sk_NewDecompBlock	function
+0x0006B85C	SkAnimInst_ReleaseCache	function
+0x0006B939	SkAnimInst_DecodeKeys	function
+0x0006BB63	SkAnimInst_StreamKeys	function
+0x0006BCBC	SkAI_EndSlowMotion	function
+0x0006BD5A	SkAI_PrepareAction	function
+# evidence: Vec3 at .bss 0x002FBB2C, never written: the origin of Mat4_RotateAboutAxis
+0x002FBB2C	g_skOrigin	data
+# evidence: NULL-terminated list of face bone names used by Sk_FindFaceBones
+0x002D0644	g_skFaceBoneNames	data

@@ -1,0 +1,10 @@
+symbol	address	note
+??1hkConstraint@@UAE@XZ	0x001AD3B0	Havok constraint base destructor (library): the joints' destructors and the out-of-line ~hkRagdollConstraint 0x00100BA4 jump to it
+??0hkRagdollConstraint@@QAE@PBX@Z	0x001AD8F0	Havok hkRagdollConstraint constructor (library, ret 4): SX2BreakableBallSocket's constructor passes its construction info
+??0hkLimitedHingeConstraint@@QAE@PBX@Z	0x001AE130	Havok hkLimitedHingeConstraint constructor (library, ret 4): SX2BreakableHinge's constructor passes its construction info
+?vf09@hkRagdollConstraint@@UAEXPAX0@Z	0x001ADBB0	hkRagdollConstraint vftable slot 9 (library; SX2RagDollJoint's slot 9): SX2BreakableBallSocket's override calls it first
+?vf09@hkLimitedHingeConstraint@@UAEXPAX0@Z	0x001AE3F0	hkLimitedHingeConstraint vftable slot 9 (library): SX2BreakableHinge's override calls it first
+??_7SX2BreakableBallSocket@@6BhkSerializable@@@	0x0029F1D0	SX2BreakableBallSocket's primary vftable (RTTI, this offset 0); clang names it after the base path (two vftables)
+??_7SX2BreakableBallSocket@@6BhkEntityListener@@@	0x0029F1BC	SX2BreakableBallSocket's hkEntityListener vftable (RTTI, this offset 8)
+??_7SX2BreakableHinge@@6BhkSerializable@@@	0x0029F214	SX2BreakableHinge's primary vftable (RTTI, this offset 0)
+??_7SX2BreakableHinge@@6BhkEntityListener@@@	0x0029F200	SX2BreakableHinge's hkEntityListener vftable (RTTI, this offset 8)

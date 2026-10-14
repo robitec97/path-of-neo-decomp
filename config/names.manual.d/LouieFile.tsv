@@ -1,0 +1,52 @@
+# Names of src/Louie/LouieFile.cpp (Z:\M3\Code\Louie\LouieFile.cpp, from 0x001383B3; reconstructed up to 0x00138B1F so far). Class names from RTTI; others descriptive unless noted.
+address	name	kind
+# evidence: messages "ScheduleLoadLevel: [%d,%d]" / "Waiting on Memory card.  ScheduleLoadLevel: ..."; sets 0x002EED4C / 0x002EED50 (next level / loadpoint) or queues in CLoadSaveManager::SetPendingLoad
+0x001383B3	ScheduleLoadLevel	function
+# evidence: returns the .data table 0x002D7F18 ("English", "French", ... "Danish") entry for 0..10, else "English"; called with the language option 0x002EF59C
+0x00138460	Louie_GetLanguageName	function
+# evidence: called on the viewport 0x0030F8F0 right after it is created (loader 0x0013C0A0) and by 0x0014845D; stores constants 0.5 / 0.2 / 0.05 / 0.1 / 100 / 45
+0x0013847B	LouieViewport::SetDefaults	function
+# evidence: LouieFile flag +0x25C bit 0 set, or cleared with +0x210 (LouieManager.cpp calls it SetActive)
+0x001384DA	LouieFile::SetActive	function
+# evidence: LouieFile vftable slot 5; message "LouieFile::OnUpdateControllerConfig failed!  Controller config will remain unchanged."
+0x001384FB	LouieFile::OnUpdateControllerConfig	function
+# evidence: LouieFile vftable slot 4 (Overlays.h's name): restarts with flag 0x400 through LouieManager::StartFile, else deactivates
+0x00138582	LouieFile::OnFinished	function
+# evidence: +0x214 = file, +0x218 = file->+0x288 (LouieManager.cpp's name)
+0x001385BB	LouieFile::SetLinkedFile	function
+# evidence: strcpy of the SUString, strchr '\\', memmove of the rest (only caller 0x0013910A)
+0x001385D4	Louie_StripToFirstBackslash	function
+# evidence: message "LouieFile::AddMovie -- Material CRC %d not found!"
+0x00138615	LouieFile::AddMovie	function
+# evidence: stops (MoviePlayer_StopMovie) movie frames of the +0x108 slots whose +0xF4 slot is empty, then copies +0xF4 to +0x108
+0x001386D8	LouieFile::StopOldMovies	function
+# evidence: clears both movie slot arrays and stops every movie frame of the file's texture library (+0x1F0)
+0x0013875A	LouieFile::StopAllMovies	function
+# evidence: moves the pending layer group (+0x284) to +0x288 / +0x1EC and starts it (0x001413EC, 0x00142A4C)
+0x00138816	LouieFile::ApplyPendingGroup	function
+# evidence: "%sText\%s_%d" with the root "common\Louie\" and 28 from the part after "\Text\"; message "Warning, found atypical source path for text -- %s"
+0x00138844	Louie_FormatTextPath	function
+# evidence: applies 0x00138844 to an SUString once (flag argument)
+0x001388D0	Louie_ResolveTextPath	function
+# evidence: stores the CLouieResourceElement vftable 0x002A7C14 (RTTI)
+0x001388AB	CLouieResourceElement::CLouieResourceElement	function
+# evidence: Louie_ResolveTextPath on +8 / +0xC, returns &+8
+0x0013890E	CLouieResourceElement::GetPath	function
+# evidence: strcpy(out, +8) (Overlays.h: LouieButton::GetName)
+0x00138922	CLouieResourceElement::GetName	function
+# evidence: serialises "ID:", "FilenameLength:", "Filename:", and for header versions > 26 "CRC:", "Loadpoint:", "Language:", "Platform:"
+0x00138933	CLouieResourceElement::SerialiseCommon	function
+# evidence: LouieFontListElement vftable slot 0 (RTTI); "Begin Font List Element"
+0x001389F3	LouieFontListElement::Serialise	function
+# evidence: base constructor 0x001388AB, vftable 0x002A7CA0 (RTTI LouieTextListElement)
+0x00138A25	LouieTextListElement::LouieTextListElement	function
+# evidence: LouieTextListElement vftable slot 0; "Start Text List Element"
+0x00138A3B	LouieTextListElement::Serialise	function
+# evidence: base constructor 0x001388AB, vftable 0x002A7CD8 (RTTI LouieMaterialListElement)
+0x00138A6D	LouieMaterialListElement::LouieMaterialListElement	function
+# evidence: LouieMaterialListElement vftable slot 0; "Start Material List Element"
+0x00138A7F	LouieMaterialListElement::Serialise	function
+# evidence: sets two words to -1; passed as the element constructor of 0x00138ABB's vector constructor iterator (8-byte elements)
+0x00138AB1	LouiePair::LouiePair	function
+# evidence: count 0, capacity, new[capacity] of 8-byte pairs ("SU_CommonFunctions.h" line 338); LouieFile +0x21C (0x00139A9A)
+0x00138ABB	LouiePairArray::LouiePairArray	function

@@ -1105,6 +1105,27 @@ PON_FUNC(0x000FE5A5) bool SX2CharacterController::Step(const hkVector4* from, co
 // PON_TEST: poke=0x404002AC:{0x41200000|0x40A00000|0x3F800000} stub=0x0010A81F:0x40C00100 poke=0x40C00130:{0x42C80000|0} poke=0x40C00134:{0x41200000|0x3F800000} poke=0x40C00138:{0|0x40400000}
 // PON_TEST: poke=0x0030BD20:{0xBF800000|0x3F800000|0xBA83126F} poke=0x0030BD24:{0x3F800000|0x3F000000|0x3F7FBE77}
 // PON_TEST: deref=0x000FE5A5:0:16 deref=0x000FE5A5:1:16 deref=0x00011030:0:12 deref=0x000FCA6A:1:16
+// (Added by the leftovers pass.) The floor lift after the last Step runs only when
+// a contact callback has set the result's m_onGround through
+// g_penetrationCollector.m_result, which points at this function's local. "floor":
+// Step runs its own body (shallow=) and, in two thirds of the runs, the phantom
+// is the collector itself (0x0030BCB0: vftable 0x40F00100 whose slot 11 is
+// addCdPoint, also run shallow), so the phantom query hands the collector's own
+// fields to addCdPoint as one contact: a floor (normal.y 0x0030BCC4 times m_up
+// 0x0030BD30) of body 0x41200100 (type 1 or 5, motion type 2, not a level
+// triangle). Step ends the query with m_floorDepth = -1; m_floorUp is the poked
+// value or the contact's.
+// PON_FIXTURE floor: use=step poke=0x4F00013C:{0x40900100|0x0030BCB0|0x0030BCB0}
+// PON_FIXTURE floor: poke=0x0030BCB0:0x40F00100 poke=0x40F0012C:0x000FD7D9 poke=0x0030BCBC:0x40C00100
+// PON_FIXTURE floor: poke=0x0030BCD0:0x41000100 poke=0x4100010C:0 poke=0x41000118:{1|2} poke=0x41000120:0x41200100
+// PON_FIXTURE floor: poke=0x0030BCD4:0x41100100 poke=0x41100104:0xFFFFFFFF poke=0x4110010C:0 poke=0x41100120:0x41200100
+// PON_FIXTURE floor: poke=0x41200100:0x0029FB64 poke=0x412001A0:{1|5} poke=0x4120013C:0x41300100
+// PON_FIXTURE floor: poke=0x41300100:0x41300200 poke=0x41300218:0x001ACCA0 stub=0x001ACCA0:2
+// PON_FIXTURE floor: poke=0x0030BD30:{0x3F800000|0x3F800000|0xBF800000}
+// PON_FIXTURE floor: poke=0x0030BCC4:{0x3F800000|0x3F7FDF3B|0x3F7D70A4|0xBF800000}
+// PON_FIXTURE floor: poke=0x002D6764:{0x3DCCCCCD|0x3F800000|0x3E4CCCCD}
+// PON_FIXTURE floor: shallow=0x000FE5A5 shallow=0x000FD7D9 execute=0x000FE23F
+// PON_TEST: use=floor deref=0x000FC9E3:0:2 seeds=256
 PON_FUNC(0x000FE9E3) SX2CharacterMoveResult* SX2CharacterController::Move(SX2CharacterMoveResult* result, f32 dt,
                                                                         Mat4* matrix) {
     bool isPlayerController = this == ((SX2CharacterActor*)g_gamePointersPlayer_002EEC54->m_playerActor)->m_controller;

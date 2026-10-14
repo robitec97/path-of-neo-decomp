@@ -1,0 +1,564 @@
+# Names of src/unknown/LevelScript_*.cpp (per-beat and test-level script files before and after ScriptObjects.cpp). All names descriptive; level names from the level table 0x00028CB8 and the dispatchers 0x00025BDB / 0x000245C3.
+address	name	kind
+# evidence: The level's resources (preloaded once unless 0x002EEC64 is set); resource 4 is loaded in any case. (LevelScript_B1.cpp; names descriptive)
+0x00016F5D	B1_LobbyDream_Preload	function
+# evidence: Level 3.0's init: preload, no per-frame update. (LevelScript_B1.cpp; names descriptive)
+0x00016FED	B1_LobbyDream_Init	function
+# evidence: The init of levels without a script (no preload, no update): the dispatcher uses it for 54 levels; the linker kept this file's copy of the identical functions. (LevelScript_B1.cpp; names descriptive)
+0x0001700E	LevelScript_InitEmpty	function
+# evidence: The level's resources: resource 4 always, the others unless 0x002EEC64 is set. (LevelScript_B10.cpp; names descriptive)
+0x0001701C	B10_BigBrawl_Preload	function
+# evidence: Level 13.0's init: preload, no per-frame update. (LevelScript_B10.cpp; names descriptive)
+0x00017055	B10_BigBrawl_Init	function
+# evidence: global of LevelScript_B11.cpp (LevelScript_B11.cpp; names descriptive)
+0x002EA5A4	s_b11Door0	data
+# evidence: global of LevelScript_B11.cpp (LevelScript_B11.cpp; names descriptive)
+0x002EA5B0	s_b11Door1	data
+# evidence: global of LevelScript_B11.cpp (LevelScript_B11.cpp; names descriptive)
+0x002EA5BC	s_b11Door2	data
+# evidence: global of LevelScript_B11.cpp (LevelScript_B11.cpp; names descriptive)
+0x002EA5C8	s_b11Door3	data
+# evidence: Endless Chambers B: set by condition 4, returned by condition 3. (LevelScript_B11.cpp; names descriptive)
+0x002EA59C	s_b11ConditionFlag	data
+# evidence: Endless Chambers B: number of mood layers the fighters were given. (LevelScript_B11.cpp; names descriptive)
+0x002EA5A0	s_b11MoodLayers	data
+# evidence: Plays both panels forward: if the first is short of frame 100 and flagged 0x40000, at speed 1; else from frame 0 (frame range [frame, 100], speed 1). (LevelScript_B11.cpp; names descriptive)
+0x00017076	LsDoor::Open	function
+# evidence: Plays both panels backwards when the first is past frame 0. Original quirk: `flags &= 0x40000` keeps only that bit (instead of clearing it). (LevelScript_B11.cpp; names descriptive)
+0x0001717E	LsDoor::Close	function
+# evidence: Sets the door up once (while it has no trigger). (LevelScript_B11.cpp; names descriptive)
+0x0001764B	LsDoor::Setup	function
+# evidence: Opens the door while the player is in its zone, flagged (+0xA0 bit 27) and the trigger fired (+0x30 bit 0x40), closes it otherwise; a panel frame out of [0, 100] is clamped instead. (LevelScript_B11.cpp; names descriptive)
+0x00017667	LsDoor::Update	function
+# evidence: Endless Chambers A: looks up the four doors' triggers (zone:trigger 0:6/0:7, 1:5/1:6, 2:5/2:6, 5:6/5:7) through the actor, remembering each in the state. Door 0 is cleared first, so only it is set up again on a restart. (LevelScript_B11.cpp; names descriptive)
+0x00017745	B11_ChambersA_SetupDoors	function
+# evidence: Endless Chambers A, the player's callback: updates the doors unless the player is in zone 7. (LevelScript_B11.cpp; names descriptive)
+0x00017874	B11_ChambersA_UpdatePlayer	function
+# evidence: ---- Endless Chambers B --------------------------------------------------------------------- Counts the fighters still in the fight (actor AI +0x5D4 bit 0x200 clear): 0: at most one of types 0x53/0x19/0x1A; 1: at most five non-player actors with +0x498 set; 3: the flag condition 4 sets; 5: no actor (LevelScript_B11.cpp; names descriptive)
+0x0001720E	B11_ChambersB_Condition	function
+# evidence: The non-player callback: fighters of types 0x53/0x19/0x1A get mood layer 0xA8 (with an action and brain +0x270 = 1) between 33% and 66% health and 0xA9 below 33% (dropping 0xA8); types 0x89/0x8D get 0x45 below 50% and stop (agent 0x00097945) when their brain's target is more than 140 units above or  (LevelScript_B11.cpp; names descriptive)
+0x00017329	B11_ChambersB_UpdateNpc	function
+# evidence: ---- level inits and actor script getters ---------------------------------------------------- Great Hall (14.0): no update, the empty condition, preloads. (LevelScript_B11.cpp; names descriptive)
+0x0001753E	B11_GreatHall_Init	function
+# evidence: Endless Chambers B (14.2): actors other than the player run the fighter callback. (LevelScript_B11.cpp; names descriptive)
+0x000178EA	B11_ChambersB_GetActorScript	function
+# evidence: Endless Chambers B (14.2): no update, preloads, the fighter-count condition. (LevelScript_B11.cpp; names descriptive)
+0x0001790C	B11_ChambersB_Init	function
+# evidence: Endless Chambers C (14.3): no update, the empty condition, preloads. (LevelScript_B11.cpp; names descriptive)
+0x000179CA	B11_ChambersC_Init	function
+# evidence: Endless Chambers A (14.1): the player runs the door update. (LevelScript_B11.cpp; names descriptive)
+0x00017AB4	B11_ChambersA_GetActorScript	function
+# evidence: Endless Chambers A (14.1): sets the doors up, no update, preloads. (LevelScript_B11.cpp; names descriptive)
+0x00017AD6	B11_ChambersA_Init	function
+# evidence: Adds behaviour flags to an AI agent and tells its fight AI and itself. An out-of-line copy of an inline member (other level scripts call it too: 0x0001A1E5, 0x0001CE7C, 0x0001F0AE, 0x0001F0C6, 0x0001F12D). (LevelScript_B12.cpp; names descriptive)
+0x00017B23	LsAgent::AddFlags_00017B23	function
+# evidence: Television Superstore (15.0) preloads. (LevelScript_B12.cpp; names descriptive)
+0x00017B41	B12_TVSuperstore_Preload	function
+# evidence: Old Church (15.1) preloads. (LevelScript_B12.cpp; names descriptive)
+0x00017B7A	B12_OldChurch_Preload	function
+# evidence: Old Church, the player's callback: when the player is in zone 4 and its trigger 1 fired, runs 0x0002C8B6(game, actor, state, 0, 0, 1.0, 0). (LevelScript_B12.cpp; names descriptive)
+0x00017BF5	B12_OldChurch_UpdatePlayer	function
+# evidence: Old Church: an actor with +0x94 == 1 makes `target`'s agent add flags 0x2060 and sets its +0x238 to 0x50. (LevelScript_B12.cpp; names descriptive)
+0x00017C48	B12_OldChurch_Alert	function
+# evidence: Senate Floor (15.2) preloads. (LevelScript_B12.cpp; names descriptive)
+0x00017C7F	B12_SenateFloor_Preload	function
+# evidence: Television Superstore (15.0) init. (LevelScript_B12.cpp; names descriptive)
+0x00017CC2	B12_TVSuperstore_Init	function
+# evidence: Old Church (15.1) init. (LevelScript_B12.cpp; names descriptive)
+0x00017CE3	B12_OldChurch_Init	function
+# evidence: Old Church, the other actors' callback by their +0x14C: 7 alerts itself, 0xD looks up its zone index (unused), 0xC (flagged +0xA0 bit 27) runs 0x0002AD25(trigger 15 of its zone, 0, 5.0, 0, 0) when that trigger fired. (LevelScript_B12.cpp; names descriptive)
+0x00017D04	B12_OldChurch_UpdateNpc	function
+# evidence: Senate Floor (15.2) init. (LevelScript_B12.cpp; names descriptive)
+0x00017D7D	B12_SenateFloor_Init	function
+# evidence: Old Church (15.1): the player's and the others' callbacks. (LevelScript_B12.cpp; names descriptive)
+0x00017D9E	B12_OldChurch_GetActorScript	function
+# evidence: ---- helpers ------------------------------------------------------------------------------ |a - b|^2 on the x87 stack, unrounded: (dx*dx + dy*dy) + dz*dz. (LevelScript_B13.cpp; names descriptive)
+0x00017DC0	Vec3_DistanceSq_00017DC0	function
+# evidence: Wraps an angle in degrees into [-180, 180]. (LevelScript_B13.cpp; names descriptive)
+0x00017DEF	B13_WrapDegrees	function
+# evidence: Sets the viewport's clip planes; invalid values (negative, or far <= near) fall back to 0.01 / 10000. (LevelScript_B13.cpp; names descriptive)
+0x00017E3F	B13_SetClipPlanes	function
+# evidence: Moves the actor to the trigger of its zone nearest to `from` among those flagged 0x2000 (and not 0x200) other than trigger `exclude`, resets its movement state and returns that trigger's handle (`exclude` without an actor). Original bugs: the "found" test and the heading use the loop's end pointer ( (LevelScript_B13.cpp; names descriptive)
+0x00017E9E	B13_TeleportToTrigger	function
+# evidence: ---- Street (17.1) ------------------------------------------------------------------------- The level condition: any id but 1 moves the player and actor 1 to the flagged triggers nearest to the positions saved in CScriptObjects slots 0 and 1 (actor 1 avoiding the player's trigger) and returns true. (LevelScript_B13.cpp; names descriptive)
+0x00018082	B13_Street_Condition	function
+# evidence: ---- flying levels --------------------------------------------------------------------------- (LevelScript_B13.cpp; names descriptive)
+0x002EA5E4	s_b13CanyonCam	data
+# evidence: global of LevelScript_B13.cpp (LevelScript_B13.cpp; names descriptive)
+0x002EA5EC	s_b13SkyCam	data
+# evidence: bits 0-2: the path speed changes done (LevelScript_B13.cpp; names descriptive)
+0x002EA5F0	s_b13SkySpeedSteps	data
+# evidence: global of LevelScript_B13.cpp (LevelScript_B13.cpp; names descriptive)
+0x002EA5F4	s_b13MegaSmithCam	data
+# evidence: The player's last AI +0x264 per level (-1 initially; hypothesis: flight speed). (LevelScript_B13.cpp; names descriptive)
+0x002CD708	s_b13CanyonLast	data
+# evidence: global of LevelScript_B13.cpp (LevelScript_B13.cpp; names descriptive)
+0x002CD70C	s_b13SkyLast	data
+# evidence: global of LevelScript_B13.cpp (LevelScript_B13.cpp; names descriptive)
+0x002CD710	s_b13MegaSmithLast	data
+# evidence: Canyon (17.2): far clip planes, resource 0x34, the flight camera on path 8 at speed 100, not looping. (LevelScript_B13.cpp; names descriptive)
+0x000180D4	B13_Canyon_Setup	function
+# evidence: The player of a flying level: an action (0x2B7D) while +0x94 is 0, a call with 35 while its AI's +0x264 and +0x294 are 0, and remembers +0x264. (LevelScript_B13.cpp; names descriptive)
+0x00018147	B13_Canyon_UpdatePlayer	function
+# evidence: Sky (17.4): far clip planes, resource 0x34, RIM flag 8, the flight camera on path 0 from time 4779, speed changes, not looping. (LevelScript_B13.cpp; names descriptive)
+0x000181BB	B13_Sky_Setup	function
+# evidence: Sky's per-frame update: path speed changes at times 5365, 6241 and 9197. (LevelScript_B13.cpp; names descriptive)
+0x0001824D	B13_Sky_Update	function
+# evidence: Sky's player: on the first frame (+0x94 == 0) also sets player flags 9, 10, 12, 13 and clears 11, 14; the speed part runs unless RIM flag 0x4000 is set. (LevelScript_B13.cpp; names descriptive)
+0x000182FE	B13_Sky_UpdatePlayer	function
+# evidence: The other actors of Canyon and Sky: 0x000ABBE8 once the game clock runs, the action 0x2B7D while +0x94 is 0. (LevelScript_B13.cpp; names descriptive)
+0x000183CE	B13_Flying_UpdateNpc	function
+# evidence: Mega Smith (17.5): far clip planes, four resources, RIM flag 0x10000, the flight camera on path 1, not looping. (LevelScript_B13.cpp; names descriptive)
+0x00018401	B13_MegaSmith_Setup	function
+# evidence: Mega Smith's player (as Canyon's). (LevelScript_B13.cpp; names descriptive)
+0x0001848C	B13_MegaSmith_UpdatePlayer	function
+# evidence: Mega Smith's other actors by class (+0x144 -> +0x2C): Smith (0x5F) starts action 0x30C2 at +0x94 == 0, at 0x78 clears a collision-world byte, and targets the player (brain +0x1B4, AI +0x660); class 0x34 (flagged +0xA0 bit 27) leaves the fight (AI +0x5D4 |= 0x400200, brain 0x00092583(1)) for each of  (LevelScript_B13.cpp; names descriptive)
+0x00018500	B13_MegaSmith_UpdateNpc	function
+# evidence: ---- level inits and actor script getters ---------------------------------------------------- Street (17.1): no update, the teleport condition. (LevelScript_B13.cpp; names descriptive)
+0x0001867A	B13_Street_Init	function
+# evidence: Canyon (17.2). (LevelScript_B13.cpp; names descriptive)
+0x00018697	B13_Canyon_GetActorScript	function
+# evidence: see LevelScript_B13.cpp (LevelScript_B13.cpp; names descriptive)
+0x000186B9	B13_Canyon_Init	function
+# evidence: Sky (17.4). (LevelScript_B13.cpp; names descriptive)
+0x000186DA	B13_Sky_GetActorScript	function
+# evidence: see LevelScript_B13.cpp (LevelScript_B13.cpp; names descriptive)
+0x000186FC	B13_Sky_Init	function
+# evidence: Mega Smith (17.5). (LevelScript_B13.cpp; names descriptive)
+0x0001871D	B13_MegaSmith_GetActorScript	function
+# evidence: see LevelScript_B13.cpp (LevelScript_B13.cpp; names descriptive)
+0x0001873F	B13_MegaSmith_Init	function
+# evidence: The empty level condition (`return false`); levels of other files install it too. (LevelScript_B13.cpp; names descriptive)
+0x00018760	LsCondition_False_00018760	function
+# evidence: The empty script function: every level's default update and actor callback (the linker folded the identical functions into this copy; ParticleEffect and SX2ActorBody vftable slots point here as well). (LevelScript_B2.cpp; names descriptive)
+0x000187A3	Stub_000187A3	function
+# evidence: global of LevelScript_B2.cpp (LevelScript_B2.cpp; names descriptive)
+0x002CD714	s_b2Lift	data
+# evidence: bit 0x200: the lift ignores events 1-3; bit 0x10 cleared by event 1 (LevelScript_B2.cpp; names descriptive)
+0x002EA600	s_b2Flags	data
+# evidence: bit 8: set by event 4 (LevelScript_B2.cpp; names descriptive)
+0x002EA604	s_b2Flags2	data
+# evidence: rand() % 10 at setup (no other reference) (LevelScript_B2.cpp; names descriptive)
+0x002EA608	s_b2Random	data
+# evidence: Sets the lift up (no trigger: false); marks the doors' animations 0x100000. (LevelScript_B2.cpp; names descriptive)
+0x000187A6	LsLift::Setup	function
+# evidence: Sends the car to `frame` (forwards or backwards from its current frame); with the doors shut it starts at once, else the doors close first and the floor is kept as pending. (LevelScript_B2.cpp; names descriptive)
+0x000187FF	LsLift::Move	function
+# evidence: Per frame: when the car reached the end of its segment and the doors are shut, stops it and opens the doors (unless keepClosed); while it has not, a pending floor starts once the doors are shut; doors that reached the open frame while opening are stopped there. (LevelScript_B2.cpp; names descriptive)
+0x0001898F	LsLift::Update	function
+# evidence: Whether the car is at `frame` with the doors as requested (shut with keepClosed, open otherwise). (LevelScript_B2.cpp; names descriptive)
+0x00018B3D	LsLift::IsAt	function
+# evidence: ---- Rat Maze (4.0) -------------------------------------------------------------------------- (LevelScript_B2.cpp; names descriptive)
+0x00018763	B2_RatMaze_Preload	function
+# evidence: ---- Scaffolding (4.1) ----------------------------------------------------------------------- The level condition: lift commands (see the file comment); id 0: the car moves. (LevelScript_B2.cpp; names descriptive)
+0x00018B92	B2_Scaffolding_Condition	function
+# evidence: Preloads, sets the lift up on trigger 0:0x1F (doors open at frame 100) and draws a random number 0..9 (kept, not used). (LevelScript_B2.cpp; names descriptive)
+0x00018D43	B2_Scaffolding_Setup	function
+# evidence: Per frame: the lift. (LevelScript_B2.cpp; names descriptive)
+0x00018DC7	B2_Scaffolding_Update	function
+# evidence: The level event callback: 1-3 send the lift to 250 / 250 / 450 unless flag 0x200 is set (1 also clears flag 0x10); 4 sends it to 900 and sets flag 8. (LevelScript_B2.cpp; names descriptive)
+0x00018DD4	B2_Scaffolding_Event	function
+# evidence: ---- Chased Streets (4.2) -------------------------------------------------------------------- (LevelScript_B2.cpp; names descriptive)
+0x00018E4C	B2_ChasedStreets_Preload	function
+# evidence: ---- level inits and actor script getters ---------------------------------------------------- Rat Maze (4.0): every actor runs the zone-index-only function. (LevelScript_B2.cpp; names descriptive)
+0x00018ED2	B2_RatMaze_GetActorScript	function
+# evidence: Rat Maze (4.0): preloads, no update, the empty condition. (LevelScript_B2.cpp; names descriptive)
+0x00018EF4	B2_RatMaze_Init	function
+# evidence: Scaffolding (4.1): the lift update, event and condition callbacks. (LevelScript_B2.cpp; names descriptive)
+0x00018F24	B2_Scaffolding_Init	function
+# evidence: Every actor gets the empty callback (the dispatcher's default for many levels; the linker kept this file's copy of the identical getters). (LevelScript_B2.cpp; names descriptive)
+0x00018F63	LevelScript_GetActorScriptNone_00018F63	function
+# evidence: Chased Streets (4.2). (LevelScript_B2.cpp; names descriptive)
+0x00018F85	B2_ChasedStreets_Init	function
+# evidence: Whether the actor is in zone `zone` of the level (an inline helper emitted out of line; returns 0 / 1). (LevelScript_B3.cpp; names descriptive)
+0x00018FA6	LsActor::IsInZone_00018FA6	function
+# evidence: Japanese Winter (5.2) preloads. (LevelScript_B3.cpp; names descriptive)
+0x00018FCE	B3_JapaneseWinter_Preload	function
+# evidence: Gunrunners (5.4) preloads. (LevelScript_B3.cpp; names descriptive)
+0x00019031	B3_Gunrunners_Preload	function
+# evidence: points for an enemy reaching the gate (LevelScript_B3.cpp; names descriptive)
+0x002EA618	s_b3Score	data
+# evidence: The level condition stores its id as the score; returns false. (LevelScript_B3.cpp; names descriptive)
+0x000190B9	B3_AxeArmy_Condition	function
+# evidence: The enemies' callback: in zone 0, when trigger 80 fired, the actor is marked done (+0x94 = -1) and, if still in the fight, scores. (LevelScript_B3.cpp; names descriptive)
+0x000190C5	B3_AxeArmy_UpdateNpc	function
+# evidence: Dojo (5.5) preloads. (LevelScript_B3.cpp; names descriptive)
+0x0001912E	B3_Dojo_Preload	function
+# evidence: Skyline (5.6): far clip planes (B13's helper). (LevelScript_B3.cpp; names descriptive)
+0x00019178	B3_Skyline_Setup	function
+# evidence: Kung Fu Compound (5.0) preloads. (LevelScript_B3.cpp; names descriptive)
+0x00019197	B3_KungFu_Preload	function
+# evidence: A script function that only looks the actor's zone index up (the result is unused); Rat Maze (B2) and Kung Fu Compound give it to their actors. (LevelScript_B3.cpp; names descriptive)
+0x000191E7	LevelScript_ZoneIndexOnly_000191E7	function
+# evidence: ---- level inits and actor script getters ---------------------------------------------------- Japanese Winter (5.2). (LevelScript_B3.cpp; names descriptive)
+0x000191F7	B3_JapaneseWinter_Init	function
+# evidence: Gunrunners (5.4). (LevelScript_B3.cpp; names descriptive)
+0x00019218	B3_Gunrunners_Init	function
+# evidence: Bamboo Forest (5.1): no update, preloads. (LevelScript_B3.cpp; names descriptive)
+0x00019239	B3_BambooForest_Init	function
+# evidence: Axe Army (5.3): the enemies run the gate callback. (LevelScript_B3.cpp; names descriptive)
+0x00019280	B3_AxeArmy_GetActorScript	function
+# evidence: Axe Army (5.3): no update, the empty event callback, preloads, the score condition. (LevelScript_B3.cpp; names descriptive)
+0x000192A2	B3_AxeArmy_Init	function
+# evidence: Dojo (5.5). (LevelScript_B3.cpp; names descriptive)
+0x0001930B	B3_Dojo_Init	function
+# evidence: Every actor gets the empty callback (the dispatcher's most common getter; the linker kept this file's copy of the identical functions). (LevelScript_B3.cpp; names descriptive)
+0x0001932C	LevelScript_GetActorScriptEmpty_0001932C	function
+# evidence: Skyline (5.6). (LevelScript_B3.cpp; names descriptive)
+0x00019339	B3_Skyline_Init	function
+# evidence: Kung Fu Compound (5.0): the player runs the zone-index function. (LevelScript_B3.cpp; names descriptive)
+0x0001935A	B3_KungFu_GetActorScript	function
+# evidence: Kung Fu Compound (5.0): preloads, no update, the empty condition. (LevelScript_B3.cpp; names descriptive)
+0x0001937C	B3_KungFu_Init	function
+# evidence: cleared by the Basement preload (no other reference) (LevelScript_B4.cpp; names descriptive)
+0x002EA61C	s_b4Flag	data
+# evidence: Lafayette Basement (6.1) preloads (always) and clears its flag. (LevelScript_B4.cpp; names descriptive)
+0x000193AC	B4_Basement_Preload	function
+# evidence: Sewer Underground (6.2) preloads (always). (LevelScript_B4.cpp; names descriptive)
+0x000193DC	B4_Sewer_Preload	function
+# evidence: Lafayette Hotel (6.0): no update, preloads. (LevelScript_B4.cpp; names descriptive)
+0x000194B1	B4_Hotel_Init	function
+# evidence: Lafayette Basement (6.1). (LevelScript_B4.cpp; names descriptive)
+0x00019525	B4_Basement_Init	function
+# evidence: Sewer Underground (6.2). (LevelScript_B4.cpp; names descriptive)
+0x00019546	B4_Sewer_Init	function
+# evidence: Lobby (7.0) preloads. (LevelScript_B5.cpp; names descriptive)
+0x00019567	B5_Lobby_Preload	function
+# evidence: Helicopter (7.2) preloads. (LevelScript_B5.cpp; names descriptive)
+0x000195DF	B5_Helicopter_Preload	function
+# evidence: Ascent Rooftop (7.1) preloads. (LevelScript_B5.cpp; names descriptive)
+0x000196B5	B5_AscentRooftop_Preload	function
+# evidence: Ascent Rooftop's other actors: a flagged actor (+0xA0 bit 27) whose zone's trigger 1 fired is hurt by 10000 (killed). (LevelScript_B5.cpp; names descriptive)
+0x00019753	B5_AscentRooftop_UpdateNpc	function
+# evidence: Lobby (7.0). (LevelScript_B5.cpp; names descriptive)
+0x00019792	B5_Lobby_Init	function
+# evidence: Helicopter (7.2). (LevelScript_B5.cpp; names descriptive)
+0x000197B3	B5_Helicopter_Init	function
+# evidence: Ascent Rooftop (7.1): the other actors run the kill-trigger callback. (LevelScript_B5.cpp; names descriptive)
+0x000197D4	B5_AscentRooftop_GetActorScript	function
+# evidence: Ascent Rooftop (7.1). (LevelScript_B5.cpp; names descriptive)
+0x000197F6	B5_AscentRooftop_Init	function
+# evidence: Removes behaviour flags from an AI agent (an out-of-line copy of an inline member; it still passes the flags to 0x00097A83, which ORs them into the fight AI). (LevelScript_B6.cpp; names descriptive)
+0x00019817	LsAgent::RemoveFlags_00019817	function
+# evidence: 1/2/4: player health <= 3/4, 1/2, 1/4; 8: agent <= 1/2 (LevelScript_B6.cpp; names descriptive)
+0x002EA620	s_b6PlayerHealthSteps	data
+# evidence: global of LevelScript_B6.cpp (LevelScript_B6.cpp; names descriptive)
+0x002EA624	s_b6PlayerMaxHealth	data
+# evidence: cleared by the init and the preload only (LevelScript_B6.cpp; names descriptive)
+0x002EA628	s_b6Var628	data
+# evidence: 1: agent <= 1/4; 2: trigger 0:2 fired; 4: agent +0x88 bit 0x10 (LevelScript_B6.cpp; names descriptive)
+0x002EA62C	s_b6FightFlags	data
+# evidence: global of LevelScript_B6.cpp (LevelScript_B6.cpp; names descriptive)
+0x002EA630	s_b6AgentMaxHealth	data
+# evidence: cleared by the init only (LevelScript_B6.cpp; names descriptive)
+0x002EA634	s_b6Var634	data
+# evidence: Preloads and clears the fight state. (LevelScript_B6.cpp; names descriptive)
+0x0001983A	B6_SubwayShowdown_Preload	function
+# evidence: The player: on frame 1 remembers its maximum health; on frame 2 makes actor (0x29, 3) target it (0x0002B615(game, 3, 0) first); in zone 0 (flagged +0xA0 bit 27) flags trigger 2 when it fired. (LevelScript_B6.cpp; names descriptive)
+0x00019894	B6_SubwayShowdown_UpdatePlayer	function
+# evidence: The agent: on frame 1 remembers its maximum health, later sets the health step flags (see the file comment); +0x88 bit 0x10 sets fight flag 4. (LevelScript_B6.cpp; names descriptive)
+0x00019936	B6_SubwayShowdown_UpdateAgent	function
+# evidence: ---- Train Station (8.1) / Urban Sprawl (8.3, 8.4) ------------------------------------------ Train Station preloads (always). (LevelScript_B6.cpp; names descriptive)
+0x00019A63	B6_TrainStation_Preload	function
+# evidence: passed to 0x00024347 by Underground Construction's player (LevelScript_B6.cpp; names descriptive)
+0x002EA638	s_b6CameraTweak	data
+# evidence: Underground Construction's player: the camera tweaker helper. (LevelScript_B6.cpp; names descriptive)
+0x00019B07	B6_UndergroundConstruction_UpdatePlayer	function
+# evidence: Urban Sprawl (8.3): far clip planes, preloads. (LevelScript_B6.cpp; names descriptive)
+0x00019B23	B6_UrbanSprawl_Preload	function
+# evidence: Urban Sprawl, second half (8.4) preloads (always). (LevelScript_B6.cpp; names descriptive)
+0x00019BC2	B6_UrbanSprawl2_Preload	function
+# evidence: Urban Sprawl's other actors: on frame 1 the agent drops behaviour flag 0x100. (LevelScript_B6.cpp; names descriptive)
+0x00019C34	B6_UrbanSprawl_UpdateNpc	function
+# evidence: ---- level inits and actor script getters ---------------------------------------------------- Subway Showdown (8.0). (LevelScript_B6.cpp; names descriptive)
+0x00019C57	B6_SubwayShowdown_Init	function
+# evidence: Subway Showdown: the agent's part runs while its +0x14C is 1. (LevelScript_B6.cpp; names descriptive)
+0x00019C86	B6_SubwayShowdown_UpdateAgentIf	function
+# evidence: Train Station (8.1). (LevelScript_B6.cpp; names descriptive)
+0x00019CA7	B6_TrainStation_Init	function
+# evidence: Underground Construction (8.2): the player runs the camera tweaker. (LevelScript_B6.cpp; names descriptive)
+0x00019CC8	B6_UndergroundConstruction_GetActorScript	function
+# evidence: Underground Construction (8.2): sets debug settings +0x1AC (every unlock flag). (LevelScript_B6.cpp; names descriptive)
+0x00019CEA	B6_UndergroundConstruction_Init	function
+# evidence: Urban Sprawl (8.3). (LevelScript_B6.cpp; names descriptive)
+0x00019D07	B6_UrbanSprawl_Init	function
+# evidence: Urban Sprawl (8.3, 8.4): the other actors. (LevelScript_B6.cpp; names descriptive)
+0x00019D28	B6_UrbanSprawl_GetActorScript	function
+# evidence: Urban Sprawl, second half (8.4). (LevelScript_B6.cpp; names descriptive)
+0x00019D4A	B6_UrbanSprawl2_Init	function
+# evidence: Subway Showdown: agents (type 0x34). (LevelScript_B6.cpp; names descriptive)
+0x00019D6B	B6_SubwayShowdown_UpdateNpc	function
+# evidence: Subway Showdown (8.0). (LevelScript_B6.cpp; names descriptive)
+0x00019D8C	B6_SubwayShowdown_GetActorScript	function
+# evidence: see LevelScript_B6_5.cpp (LevelScript_B6_5.cpp; names descriptive)
+0x00019DAE	B6_5_HotelHallway_Preload	function
+# evidence: Hotel Hallway (9.0). (LevelScript_B6_5.cpp; names descriptive)
+0x00019DE0	B6_5_HotelHallway_Init	function
+# evidence: *result = a - b (an inline operator emitted out of line; SG_Shader_Skeleton.cpp calls it). (LevelScript_B7.cpp; names descriptive)
+0x00019E01	Vec3_Sub_00019E01	function
+# evidence: |v|: the squares summed in float ((x*x + y*y) + z*z), then the CRT sqrt. (LevelScript_B7.cpp; names descriptive)
+0x00019E36	Vec3_Length_00019E36	function
+# evidence: Hallway Warehouse Loft (10.1) preloads. (LevelScript_B7.cpp; names descriptive)
+0x00019E7B	B7_HallwayLoft_Preload	function
+# evidence: Chinatown (10.2) preloads (always). (LevelScript_B7.cpp; names descriptive)
+0x00019EF6	B7_Chinatown_Preload	function
+# evidence: Hallway Warehouse Loft's other actors: a type-0x96 actor registers itself with the player object (+0x8C). (LevelScript_B7.cpp; names descriptive)
+0x00019F71	B7_HallwayLoft_UpdateNpc	function
+# evidence: Library Museum's condition: 0 - whether the player is farther from the +0x14C == 0x13 actor than from the 0x14 one (false without the 0x14 actor); 1 - whether the +0x14C == 0x11 actor is more than 2000 units from the player (truncated distance); other ids: true. (LevelScript_B7.cpp; names descriptive)
+0x00019F90	B7_LibraryMuseum_Condition	function
+# evidence: Cortechs Redux (10.4) preloads (always). (LevelScript_B7.cpp; names descriptive)
+0x0001A121	B7_Cortechs_Preload	function
+# evidence: Cortechs Redux's per-frame update: sets debug settings +0x1AC when the game clock is 1. (LevelScript_B7.cpp; names descriptive)
+0x0001A154	B7_Cortechs_Update	function
+# evidence: Cortechs Redux's player: flagged (+0xA0 bit 27) in zone 5 when trigger 2 fired, or in zone 14 when trigger 0 fired: 0x0002AD25(trigger, 0, 1.0, 0, 0). (LevelScript_B7.cpp; names descriptive)
+0x0001A16F	B7_Cortechs_UpdatePlayer	function
+# evidence: Cortechs Redux's other actors: on frame 1, those with +0x14C other than 0xB / 0xC get behaviour flags 3. (LevelScript_B7.cpp; names descriptive)
+0x0001A1E5	B7_Cortechs_UpdateNpc	function
+# evidence: Church Tower (10.5) preloads. (LevelScript_B7.cpp; names descriptive)
+0x0001A215	B7_ChurchTower_Preload	function
+# evidence: Church Tower's other actors: flagged (+0xA0 bit 27) actors are killed (hurt 10000) by triggers 0:9 and 4:0x15. (LevelScript_B7.cpp; names descriptive)
+0x0001A2C5	B7_ChurchTower_UpdateNpc	function
+# evidence: Club Hel (10.8) preloads. (LevelScript_B7.cpp; names descriptive)
+0x0001A33E	B7_ClubHel_Preload	function
+# evidence: Hallway Warehouse Loft (10.1). (LevelScript_B7.cpp; names descriptive)
+0x0001A3CA	B7_HallwayLoft_Init	function
+# evidence: Hallway Warehouse Loft (10.1): the others register type 0x96. (LevelScript_B7.cpp; names descriptive)
+0x0001A3EB	B7_HallwayLoft_GetActorScript	function
+# evidence: Chinatown (10.2). (LevelScript_B7.cpp; names descriptive)
+0x0001A40D	B7_Chinatown_Init	function
+# evidence: Library Museum (10.3): no update, preloads, the distance condition. (LevelScript_B7.cpp; names descriptive)
+0x0001A42E	B7_LibraryMuseum_Init	function
+# evidence: Cortechs Redux (10.4). (LevelScript_B7.cpp; names descriptive)
+0x0001A4B1	B7_Cortechs_GetActorScript	function
+# evidence: Cortechs Redux (10.4): the clock update. (LevelScript_B7.cpp; names descriptive)
+0x0001A4D3	B7_Cortechs_Init	function
+# evidence: Church Tower (10.5): the others run the kill triggers. (LevelScript_B7.cpp; names descriptive)
+0x0001A4F4	B7_ChurchTower_GetActorScript	function
+# evidence: Church Tower (10.5). (LevelScript_B7.cpp; names descriptive)
+0x0001A516	B7_ChurchTower_Init	function
+# evidence: Club Hel (10.8). (LevelScript_B7.cpp; names descriptive)
+0x0001A537	B7_ClubHel_Init	function
+# evidence: Captains Meeting (11.0) preloads. (LevelScript_B8.cpp; names descriptive)
+0x0001A558	B8_CaptainsMeeting_Preload	function
+# evidence: AI Tutorial (11.1) preloads (always). (LevelScript_B8.cpp; names descriptive)
+0x0001A5D1	B8_AITutorial_Preload	function
+# evidence: Sewer Junction (11.2) preloads (always). (LevelScript_B8.cpp; names descriptive)
+0x0001A689	B8_SewerJunction_Preload	function
+# evidence: Dilapidated Warehouse (11.3) preloads. (LevelScript_B8.cpp; names descriptive)
+0x0001A6DC	B8_Warehouse_Preload	function
+# evidence: Dilapidated Warehouse's player: in zone 0 (flagged +0xA0 bit 27), when trigger 104 fired, 0x0002C8B6(game, actor, state, 0, 0, 1.0, 1). (LevelScript_B8.cpp; names descriptive)
+0x0001A785	B8_Warehouse_UpdatePlayer	function
+# evidence: Dilapidated Warehouse's other actors: in zone 0 (flagged), when trigger 103 fired, 0x0002AD25(trigger, 0, 5.0, 0, 0). (LevelScript_B8.cpp; names descriptive)
+0x0001A7DF	B8_Warehouse_UpdateNpc	function
+# evidence: Restaurant Bar (11.4) preloads. (LevelScript_B8.cpp; names descriptive)
+0x0001A838	B8_RestaurantBar_Preload	function
+# evidence: Sewer Sluice (11.5) preloads (always). (LevelScript_B8.cpp; names descriptive)
+0x0001A8DF	B8_SewerSluice_Preload	function
+# evidence: Captains Meeting (11.0): the empty event callback. (LevelScript_B8.cpp; names descriptive)
+0x0001A932	B8_CaptainsMeeting_Init	function
+# evidence: AI Tutorial (11.1). (LevelScript_B8.cpp; names descriptive)
+0x0001A962	B8_AITutorial_Init	function
+# evidence: Sewer Junction (11.2): the `return true` condition. (LevelScript_B8.cpp; names descriptive)
+0x0001A983	B8_SewerJunction_Init	function
+# evidence: Dilapidated Warehouse (11.3). (LevelScript_B8.cpp; names descriptive)
+0x0001A9B3	B8_Warehouse_GetActorScript	function
+# evidence: Dilapidated Warehouse (11.3). (LevelScript_B8.cpp; names descriptive)
+0x0001A9D5	B8_Warehouse_Init	function
+# evidence: Restaurant Bar (11.4). (LevelScript_B8.cpp; names descriptive)
+0x0001A9F6	B8_RestaurantBar_Init	function
+# evidence: Sewer Sluice (11.5): preloads only (the state's update is left as it is). (LevelScript_B8.cpp; names descriptive)
+0x0001AA17	B8_SewerSluice_Init	function
+# evidence: Teahouse (12.0) preloads (always). (LevelScript_B9.cpp; names descriptive)
+0x0001AA2E	B9_Teahouse_Preload	function
+# evidence: Teahouse Part 2 (12.1) preloads (always). (LevelScript_B9.cpp; names descriptive)
+0x0001AA57	B9_Teahouse2_Preload	function
+# evidence: Chinese Market (12.2) preloads. (LevelScript_B9.cpp; names descriptive)
+0x0001AA6A	B9_ChineseMarket_Preload	function
+# evidence: Teahouse (12.0): preloads, no update, GamePointers +0x6A0 = `return true`, the empty condition. (LevelScript_B9.cpp; names descriptive)
+0x0001AA86	B9_Teahouse_Init	function
+# evidence: Teahouse Part 2 (12.1). (LevelScript_B9.cpp; names descriptive)
+0x0001AAC5	B9_Teahouse2_Init	function
+# evidence: Chinese Market (12.2). (LevelScript_B9.cpp; names descriptive)
+0x0001AAE6	B9_ChineseMarket_Init	function
+# evidence: the next character record to try (0..0x114) (LevelScript_Tests.cpp; names descriptive)
+0x002EA674	s_testCharacter	data
+# evidence: Church Tower test level (0.16) preloads (always). (LevelScript_Tests.cpp; names descriptive)
+0x0001AB07	Test_ChurchTower_Preload	function
+# evidence: Church Tower's player: in zone 0 (flagged) remembers trigger 1 (no action). (LevelScript_Tests.cpp; names descriptive)
+0x0001AB22	Test_ChurchTower_UpdatePlayer	function
+# evidence: Church Tower test level (0.16). (LevelScript_Tests.cpp; names descriptive)
+0x0001AB5A	Test_ChurchTower_GetActorScript	function
+# evidence: Church Tower test level (0.16). (LevelScript_Tests.cpp; names descriptive)
+0x0001AB7C	Test_ChurchTower_Init	function
+# evidence: Camera Test Environment (0.18) preloads (always). (LevelScript_Tests.cpp; names descriptive)
+0x0001AB9D	Test_CameraTest_Preload	function
+# evidence: Camera Test Environment's per-frame update: when the game clock is 1, no ammo use (debug settings +0xB0) and every NIM lock (0x0009BE11(-1, 0, 0)). (LevelScript_Tests.cpp; names descriptive)
+0x0001ABB0	Test_CameraTest_Update	function
+# evidence: Camera Test Environment's player: flagged (+0xA0 bit 27), when trigger 4 of its zone fired, sets +0xA0 bit 20. (LevelScript_Tests.cpp; names descriptive)
+0x0001ABDB	Test_CameraTest_UpdatePlayer	function
+# evidence: The next character record of kind 0xA from s_testCharacter (wrapping at 0x115); remembers and returns its index (0 when none is left). (LevelScript_Tests.cpp; names descriptive)
+0x0001AC11	Test_NextCharacter	function
+# evidence: Spawns the next character 100 units behind the player (-z) in its zone, makes it the player (class +0x24, +0x14C, camera target, player object) and retires the old one (+0x14C = -1, brain 0x00092583(0x20)). (LevelScript_Tests.cpp; names descriptive)
+0x0001AC6A	Test_SwapPlayer	function
+# evidence: Camera Test Environment (0.18). (LevelScript_Tests.cpp; names descriptive)
+0x0001AD6E	Test_CameraTest_GetActorScript	function
+# evidence: Camera Test Environment (0.18): the clock update. (LevelScript_Tests.cpp; names descriptive)
+0x0001AD90	Test_CameraTest_Init	function
+# evidence: Darran Character Test's condition: swaps the player for the next character and returns true (every id). (LevelScript_Tests.cpp; names descriptive)
+0x0001ADB1	Test_DarranTest_Condition	function
+# evidence: Darran Character Test (0.1): the character-swap condition. (LevelScript_Tests.cpp; names descriptive)
+0x0001ADB9	Test_DarranTest_Init	function
+# evidence: 1/2: trigger 0:1 / 0:4 fired last; 0x10 agent unlocked; 4/8 walking to 0:2 / 0:3 (LevelScript_AITests.cpp; names descriptive)
+0x002EA680	s_aiTestLadderFlags	data
+# evidence: Gameplay Test Scenario (0.20) preloads (always). (LevelScript_AITests.cpp; names descriptive)
+0x0001C167	AITests_Gameplay_Preload	function
+# evidence: Gameplay Test Scenario's player: by its zone (0-4, flagged +0xA0 bit 27), each trigger that fires (marked +0x31 bit 1) spawns groups (0x0002B615). (LevelScript_AITests.cpp; names descriptive)
+0x0001C1A5	AITests_Gameplay_UpdatePlayer	function
+# evidence: see LevelScript_AITests.cpp (LevelScript_AITests.cpp; names descriptive)
+0x0001C524	AITests_WalkTo5	function
+# evidence: see LevelScript_AITests.cpp (LevelScript_AITests.cpp; names descriptive)
+0x0001C5D9	AITests_WalkTo8	function
+# evidence: see LevelScript_AITests.cpp (LevelScript_AITests.cpp; names descriptive)
+0x0001C68E	AITests_WalkTo7	function
+# evidence: see LevelScript_AITests.cpp (LevelScript_AITests.cpp; names descriptive)
+0x0001C743	AITests_WalkTo6	function
+# evidence: Ladder Climb Test's player in zone 0 (flagged): trigger 1 sets flag 1 and re-arms trigger 4 (flag 2 cleared); trigger 4 the other way round. (LevelScript_AITests.cpp; names descriptive)
+0x0001C7F8	AITests_Ladder_UpdatePlayer	function
+# evidence: Ladder Climb Test's agent (+0x14C == 5): locked on frame 1; once the player reached a trigger it is unlocked (relocked 0xFFF00) and walks to trigger 0:2 (flag 1) or 0:3 (flag 2). (LevelScript_AITests.cpp; names descriptive)
+0x0001C8A3	AITests_Ladder_UpdateNpc	function
+# evidence: A per-frame update: infinite ammo (debug settings +0xB0) when the game clock is 1. (LevelScript_AITests.cpp; names descriptive)
+0x0001C9A4	AITests_ClockUpdate1	function
+# evidence: Hand to Hand Test's other actors: locked (0xFFF00) on frame 0. (LevelScript_AITests.cpp; names descriptive)
+0x0001C9BF	AITests_H2H_UpdateNpc	function
+# evidence: Mesh Destruction Test's player in zone 0 (flagged): trigger 2 re-arms trigger 3 and shows the object of trigger 1; trigger 3 re-arms trigger 2 and hides it. (LevelScript_AITests.cpp; names descriptive)
+0x0001C9E5	AITests_MeshDestruction_UpdatePlayer	function
+# evidence: A per-frame update: infinite ammo when the game clock is 2. (LevelScript_AITests.cpp; names descriptive)
+0x0001CAC6	AITests_ClockUpdate2	function
+# evidence: AI Test Scenario 2 (1.9) preloads (always). (LevelScript_AITests.cpp; names descriptive)
+0x0001CAE2	AITests_Scenario2_Preload	function
+# evidence: AI Test Scenario 2's update: infinite ammo at clock 1, group 0x4F at clock 90. (LevelScript_AITests.cpp; names descriptive)
+0x0001CB12	AITests_Scenario2_Update	function
+# evidence: AI Test Scenario 2's player in zone 0 (flagged): trigger 1 spawns groups 0x50 / 0x51, trigger 2 group 0x54 (each marked when done). (LevelScript_AITests.cpp; names descriptive)
+0x0001CB40	AITests_Scenario2_UpdatePlayer	function
+# evidence: see LevelScript_AITests.cpp (LevelScript_AITests.cpp; names descriptive)
+0x0001CBD9	AITests_Scenario2_Agent3	function
+# evidence: see LevelScript_AITests.cpp (LevelScript_AITests.cpp; names descriptive)
+0x0001CC5D	AITests_Scenario2_Agent4	function
+# evidence: AI Test Scenario 2's third kind: locked at frame 600; once out of the fight (AI +0x5D4 bit 0x200) group 0x52 spawns at clock 900. (LevelScript_AITests.cpp; names descriptive)
+0x0001CCE4	AITests_Scenario2_Agent5	function
+# evidence: Franco Test Lobby (0.25) preloads (always). (LevelScript_AITests.cpp; names descriptive)
+0x0001CD3D	AITests_Franco_Preload	function
+# evidence: Franco Test Lobby's player in zone 0 (not checked for the flag): triggers 3, 1 and 2 spawn groups 0x34, 0x35 and 0x37. (LevelScript_AITests.cpp; names descriptive)
+0x0001CD74	AITests_Franco_UpdatePlayer	function
+# evidence: Designer RIM tests (0.30-0.35) preloads (always). (LevelScript_AITests.cpp; names descriptive)
+0x0001CE2B	AITests_DesignerRim_Preload	function
+# evidence: Gameplay Test Scenario (0.20): the clock update. (LevelScript_AITests.cpp; names descriptive)
+0x0001CE5B	AITests_Gameplay_Init	function
+# evidence: Gameplay Test Scenario's other actors: on frame 1 behaviour flags 3, two NIM lock-set calls and agent +0xB bit 7 cleared; agents 0x12-0x15 walk to triggers 5, 8, 7 and 6. (LevelScript_AITests.cpp; names descriptive)
+0x0001CE7C	AITests_Gameplay_UpdateNpc	function
+# evidence: Ladder Climb Test (1.1). (LevelScript_AITests.cpp; names descriptive)
+0x0001CF1B	AITests_Ladder_GetActorScript	function
+# evidence: Ladder Climb Test (1.1): clears the script flags, no update. (LevelScript_AITests.cpp; names descriptive)
+0x0001CF3D	AITests_Ladder_Init	function
+# evidence: Hand to Hand Test (1.2). (LevelScript_AITests.cpp; names descriptive)
+0x0001CF52	AITests_H2H_GetActorScript	function
+# evidence: Hand to Hand Test (1.2): resource 9, no update. (LevelScript_AITests.cpp; names descriptive)
+0x0001CF74	AITests_H2H_Init	function
+# evidence: Mesh Destruction Test (1.3). (LevelScript_AITests.cpp; names descriptive)
+0x0001CF8A	AITests_MeshDestruction_GetActorScript	function
+# evidence: Mesh Destruction / Wall Run / Ceiling Run Tests (1.3-1.5): the clock update. (LevelScript_AITests.cpp; names descriptive)
+0x0001CFAC	AITests_InitClockUpdate	function
+# evidence: Wall Run / Ceiling Run Tests: every actor gets the empty callback (the output is written before IsPlayer is asked). (LevelScript_AITests.cpp; names descriptive)
+0x0001CFBA	AITests_CeilingRun_GetActorScript	function
+# evidence: AI Test Scenario 2 (1.9): its clock update. (LevelScript_AITests.cpp; names descriptive)
+0x0001CFE3	AITests_Scenario2_Init	function
+# evidence: AI Test Scenario 2's other actors by +0x14C: 0x54 / 0x53 walk (triggers 3 / 4), 0x51 the clock-900 group. (LevelScript_AITests.cpp; names descriptive)
+0x0001D004	AITests_Scenario2_UpdateNpc	function
+# evidence: Franco Test Lobby (0.25): the clock update of the Hand to Hand player. (LevelScript_AITests.cpp; names descriptive)
+0x0001D051	AITests_Franco_Init	function
+# evidence: Designer RIM tests (0.30-0.35). (LevelScript_AITests.cpp; names descriptive)
+0x0001D072	AITests_DesignerRim_Init	function
+# evidence: Gameplay Test Scenario (0.20). (LevelScript_AITests.cpp; names descriptive)
+0x0001D093	AITests_Gameplay_GetActorScript	function
+# evidence: AI Test Scenario 2 (1.9). (LevelScript_AITests.cpp; names descriptive)
+0x0001D0B5	AITests_Scenario2_GetActorScript	function
+# evidence: Franco Test Lobby (0.25). (LevelScript_AITests.cpp; names descriptive)
+0x0001D0D7	AITests_Franco_GetActorScript	function
+# evidence: first wave, kind 0x12: step 0..3 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA684	s_lfdState12	data
+# evidence: second wave, kind 6 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA688	s_lfdState6	data
+# evidence: second wave, kind 3 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA68C	s_lfdState3	data
+# evidence: second wave, kind 4 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA690	s_lfdState4	data
+# evidence: first wave, kind 0x10 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA694	s_lfdState10	data
+# evidence: second wave, kind 5 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA698	s_lfdState5	data
+# evidence: second wave, kind 2 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA69C	s_lfdState2	data
+# evidence: second wave, kind 1 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6A0	s_lfdState1	data
+# evidence: first wave, kind 0xF (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6A4	s_lfdStateF	data
+# evidence: second wave, kind 8 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6A8	s_lfdState8	data
+# evidence: first wave, kind 0x11 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6AC	s_lfdState11	data
+# evidence: first-wave fighters done (3: group 0x13 spawns) (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6B0	s_lfdFirstWaveDone	data
+# evidence: second wave, kind 7 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6B4	s_lfdState7	data
+# evidence: first wave, kind 0xE (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6B8	s_lfdStateE	data
+# evidence: frames since the first wave was released (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6BC	s_lfdAgentFrames	data
+# evidence: spawned; 0x8000000 / 0x10000000: the agent locked / unlocked. (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6C0	s_lfdFlags	data
+# evidence: bits 2..0x100: second-wave fighters done (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6C4	s_lfdWave2Done	data
+# evidence: global of LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6C8	s_lfdSpaceWarp	data
+# evidence: copied to the fighters' agents (+0x278) on frame 1 (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x002EA6CC	s_lfdAlert	data
+# evidence: The per-frame update: infinite ammo at clock 2; at clock 60 the effect 0x16B at (-315, 325, 245) and flag 0x200 (the first wave gets ready); group 0x13 once three first-wave fighters are done; groups 1-8 (the second wave) once all five first-wave fighters are done; the IMS_STOP message once the seco (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001D0F9	Lfd_Update	function
+# evidence: The player: the AI tutorial's space warp (strength by the horizontal distance from +0xD8, up to 10), then its zone index (unused). (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001D24D	Lfd_UpdatePlayer	function
+# evidence: The agent (+0x14C == 0x13): at least 200 health; on frame 1 its AI is set up (behaviour flags 0x802160 and 1, partner from its group); once the second wave spawned it counts frames, locks at once and unlocks after 8 x 0x002EECB4. (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001D362	Lfd_UpdateAgent	function
+# evidence: ---- the first wave ---------------------------------------------------------------------------- (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001D4A1	Lfd_FighterE	function
+# evidence: Original bug: it reads kind 0xE's step (0x002EA6B8) but writes its own (0x002EA694), so it follows kind 0xE's progress. (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001D6B1	Lfd_Fighter10	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001D89F	Lfd_FighterF	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001DA80	Lfd_Fighter11	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001DC73	Lfd_Fighter12	function
+# evidence: ---- the second wave --------------------------------------------------------------------------- (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001DE7B	Lfd_Fighter1	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001E0B4	Lfd_Fighter2	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001E341	Lfd_Fighter3	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001E5CE	Lfd_Fighter4	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001E7BB	Lfd_Fighter5	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001E959	Lfd_Fighter6	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001EAF7	Lfd_Fighter7	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001ECE7	Lfd_Fighter8	function
+# evidence: ---- setup, dispatch, init ---------------------------------------------------------------------- Preloads, clears the fight state and logs that IMS_SETUP() is disabled. (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001EED7	Lfd_Setup	function
+# evidence: The other actors by +0x14C: the agent and the first wave, then the second wave. (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001EF68	Lfd_UpdateNpc	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001F06B	Lfd_GetActorScript	function
+# evidence: see LevelScript_LobbyFightDemo.cpp (LevelScript_LobbyFightDemo.cpp; names descriptive)
+0x0001F08D	Lfd_Init	function

@@ -1,0 +1,2 @@
+symbol	address	note
+??0LouieGlyph@@QAE@XZ	0x0013C3B1	Louie font glyph constructor (LouieFile.cpp area, previous range): WouldWrap constructs its local glyph with it before copying glyphs into it

@@ -1,0 +1,15 @@
+address	name	kind
+# evidence: `jmp 0x001AD3B0` (constraint base destructor); called by the library's hkRagdollConstraint deleting destructor 0x001AD980 (folded copy) and an unwind funclet
+0x00100BA4	hkRagdollConstraint_Destructor	function
+# evidence: store the SX2BreakableBallSocket / SX2BreakableHinge vftables (RTTI) and jump to 0x001AD3B0; called by their deleting destructors
+0x00100BA9	SX2BreakableBallSocket::~SX2BreakableBallSocket	function
+0x00100C48	SX2BreakableHinge::~SX2BreakableHinge	function
+# evidence: slot 9 of the two vftables: the library slot 9 (0x001ADBB0 / 0x001AE3F0), then the solver results (slots 5/6) against the threshold +0xF0, weaken (* 0.9, +0xE8 - 1) or SX2Physics 0x00104370
+0x00100BBB	SX2BreakableBallSocket::vf09	function
+0x00100C5A	SX2BreakableHinge::vf09	function
+# evidence: slot 0 of the +8 vftables: sub ecx, 8; jmp the deleting destructor
+0x00100CE7	SX2BreakableHinge_ListenerDeletingDtor	function
+0x00100CEF	SX2BreakableBallSocket_ListenerDeletingDtor	function
+# evidence: library constructors 0x001AD8F0 / 0x001AE130, then +0xE0 = the second argument (SX2Physics), +0xE4 = 1, vftables; called by 0x0010989A with 0x100 bytes of memory class 0x27
+0x00100CF7	SX2BreakableBallSocket::SX2BreakableBallSocket	function
+0x00100D52	SX2BreakableHinge::SX2BreakableHinge	function

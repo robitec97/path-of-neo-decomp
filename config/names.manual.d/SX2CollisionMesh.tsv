@@ -1,0 +1,53 @@
+address	name	kind
+# evidence: `jmp ~hkSerializable`; called by hkShape's deleting destructor 0x000FFAE6 (slot 0 of the hkShape / hkConvexShape / hkTriangleShape vftables) and unwind funclets
+0x000FF84A	hkShape_Destructor	function
+0x000FFAE6	hkShape_DeletingDtor	function
+# evidence: SSE cmpleps/movmskps of min <= other.max and other.min <= max (x, y, z); called by 0x0010059D with a triangle's box
+0x000FF84F	hkAabb::overlaps	function
+# evidence: result = 1.0 > output+0x14 (hit fraction); called at the end of SX2BvTreeShape's castRay
+0x000FF899	hkShapeRayCastOutput::hasHit	function
+# evidence: stores the hkBvTreeShape vftable (RTTI 0x0029EFF8), drops a reference of +0x0C, then ~hkSerializable
+0x000FF8B6	hkBvTreeShape::~hkBvTreeShape	function
+# evidence: decodes mesh+0x28[triangle] through 0x000AB993 and tests the group's +0x50 against mask+4, the sub-material's +0x38 against mask+0 (0x0030BE20 from the tree queries)
+0x000FF8FD	SX2CollisionMesh_IsTriangleEnabled	function
+# evidence: stores the SX2CollisionMesh vftable (RTTI 0x0029F034), frees four arrays (+0x28/+0x20/+0x24/+0x30) when +0x18, else the file +0x1C through the platform free callback
+0x000FF95A	SX2CollisionMesh::~SX2CollisionMesh	function
+# evidence: SX2CollisionMesh vftable slots 12 (key + 1 below +0x0C, else -1) and 5 (11)
+0x000FF9EF	SX2CollisionMesh::getNextKey	function
+0x000FF9FF	SX2CollisionMesh::getType	function
+# evidence: OR of six s16 min/max differences; 0x00100912 skips the node when the result is <= 0
+0x000FFA03	SX2BvNode::Overlaps	function
+# evidence: stores the SX2BvTreeShape vftable (RTTI 0x0029F074), frees +0x24 when +0x10, then ~hkBvTreeShape
+0x000FFA52	SX2BvTreeShape::~SX2BvTreeShape	function
+# evidence: SX2BvTreeShape vftable slot 6 (hkShape getAabb slot): forwards to the mesh (+0x28) with tolerance 0
+0x000FFA72	SX2BvTreeShape::getAabb	function
+# evidence: decodes node+0x0C & 0x7FFFFFFF through 0x000AB993 and returns true; called for nodes whose +0x0F has bit 7
+0x000FFA8B	SX2BvTreeShape::IsNodeEnabled	function
+# evidence: constructs the globals 0x0030BE38 and 0x0032C5C8 (dynamic initializers 0x00219201, 0x00219FB6); 0x0030BE38 is the default sub-material 0x000AB993 returns (name hypothesis)
+0x000FFAB3	SX2SurfaceMaterial::SX2SurfaceMaterial	function
+# evidence: stores the hkBvTreeShape vftable and references the child shape (+0x0C); called by SX2BvTreeShape's constructor
+0x000FFB0E	hkBvTreeShape::hkBvTreeShape	function
+# evidence: hkWorld ray cast (0x001A6C20) of query+0x20 -> +0x30 converted with GameToHavokPoint; records material (0x000AB993 of +0x28[key]), +0x30[key], normals; called by SXCollisionWorld::Sweep 0x001032EE
+0x000FFB56	SX2CollisionMesh::CastRay	function
+# evidence: SX2CollisionMesh vftable slot 13: an hkTriangleShape (vftable 0x0029F124) from three vertices (+0x24 indices, +0x20 vertices) in the given buffer
+0x000FFD5C	SX2CollisionMesh::getChildShapeInBuffer	function
+# evidence: segment clipping against a node's dequantized box (+0x20 scale); called by castRay before visiting a node
+0x000FFE61	SX2BvTreeShape::ClipRay	function
+# evidence: cross product of a triangle's edges dotted with the ray direction (< -1e-6) before the triangle's own slot 8 cast; called by castRay
+0x00100168	SX2BvTreeShape::CastRayTriangle	function
+# evidence: SX2BvTreeShape vftable slot 8 (hkShape castRay slot): tree walk with a 64-entry stack, closest hit, hasHit
+0x001002C0	SX2BvTreeShape::castRay	function
+# evidence: __FILE__ SX2CollisionMesh.cpp line 0x2A8; stores the SX2BvTreeShape vftable; built by 0x00100691 with 0x2C bytes of memory class 0x22
+0x00100470	SX2BvTreeShape::SX2BvTreeShape	function
+# evidence: SSE min/max box of a triangle tested with hkAabb::overlaps; called by queryAabb
+0x0010059D	SX2BvTreeShape::TriangleOverlaps	function
+# evidence: __FILE__ SX2CollisionMesh.cpp lines 0xE8-0x11F, ".mop_%d" with 63, stores the SX2CollisionMesh vftable; called by 0x00108D06
+0x00100691	SX2CollisionMesh::SX2CollisionMesh	function
+# evidence: SX2BvTreeShape vftable slot 12 (hkBvTreeShape query slot): quantized AABB walk collecting triangle keys into an hkArray; skipped while 0x0030BE30 is set
+0x00100912	SX2BvTreeShape::queryAabb	function
+# evidence: decodes a material word (>> 23 group, >> 10 & 0x1FFF index), returns the 0xF0-byte group record of GamePointers+0x13C -> +0x9C, optional sub-material (default 0x0030BE38)
+0x000AB993	SX2DecodeMaterial_000AB993	function
+# evidence: masks passed by the AABB tree queries to 0x000FF8FD; written by SX2CharacterController::Move
+0x0030BE20	g_sx2CollisionMask_0030BE20	data
+# evidence: the default material returned by 0x000AB993; constructed by 0x000FFAB3
+0x0030BE38	g_defaultMaterial_0030BE38	data

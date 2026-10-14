@@ -1,0 +1,7 @@
+# symbol<TAB>address<TAB>note: SpaceWarpEffect's virtual slots that PON_REF cannot name (src/SoGlo/ParticleEngine/SpaceWarps.cpp)
+symbol	address	note
+?vf01@SpaceWarpEffect@@UAEXXZ	0x00023ECD	SpaceWarpEffect vftable 0x002A7848 slot 1: the folded empty function
+?vf02@SpaceWarpEffect@@UAEHXZ	0x000187A3	slot 2: the folded `xor eax, eax; ret` (as ParticleEffect's slots 2 / 3)
+?vf03@SpaceWarpEffect@@UAEHXZ	0x000187A3	slot 3: the same folded function
+?vf04@SpaceWarpEffect@@UAEXH@Z	0x0016F10B	slot 4: the folded empty `ret 4`
+?GetWarps@SpaceWarpEffect@@QAEPAUSpaceWarp@@XZ	0x00117B81	SpaceWarpEffect::GetWarps (called by particleEngineRemoveSpaceWarps 0x001382BE): folded with sfFileDataBlock::Tell (`return this->m_0C`)

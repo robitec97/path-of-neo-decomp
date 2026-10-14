@@ -1,0 +1,2 @@
+symbol	address	note
+_abs	0x001F9907	CRT abs(int): mov eax,[esp+4]; test; jge; neg; ret (called by the level scripts, e.g. 0x00017515)

@@ -23,6 +23,7 @@
 
 class sgTexture;
 class sgRenderSurface;
+struct sgVertexElement;
 class sgVertexBuffer;
 class sgIndexBuffer;
 // An RGBA colour of floats (RimTrace.cpp's ColourF; PackARGB 0x00117251 clamps
@@ -189,6 +190,12 @@ void sgGpu_SetHeap(u32 base, u32 size);                                  // 0x00
 u32 sgGpu_GetHeapEnd();                                                  // 0x0016027F
 u32 sgGpu_GetRegionOffset(int region);                                   // 0x0016028D
 u32 sgGpu_TakeRegionAddress(int region);                                 // 0x001602A6
+// Constants of SG_GraphicsDevice.cpp read by the Xbox file (.rdata 0x002AD458-0x002AD467).
+extern const u32 g_sgQuadVertexFormat;   // 0x61: position, colour, one texture coordinate (not read; hypothesis)
+extern const u32 g_sgClearAll;           // 7: colour, z and stencil
+extern const u32 g_sgClearDepthStencil;  // 6: z and stencil (MG_Display.cpp)
+extern const u32 g_sgQuadVertexStride;   // 0x18
+
 // A forwarder to the folded empty function 0x00023ECD (a debug marker; it takes
 // (int, const char*) at its call sites, e.g. (1, "SwapBackBuffer")).
 void sgGpu_Marker(int id, const char* text);                             // 0x001604AE
@@ -326,6 +333,7 @@ public:
     void SetScreenShader(u8 enable);                         // 0x00160E6C
     void LoadVertexShader(const void* declaration);         // 0x00161D7A
     void SwapBackBuffer();                                   // 0x00161208
+    sgVertexElement* GetFVFDeclaration(u32 fvf);             // 0x00162035 (does not use `this`)
     void CreateNullTexture();                                // 0x00161FF9
     void UnbindTextures();                                   // 0x00162090
 
@@ -351,7 +359,7 @@ public:
     sgD3DPresentParameters m_present;   // 0x250
     void* m_d3dDevice;               // 0x294: Direct3D_CreateDevice's result
     u8 m_widescreen;                 // 0x298
-    u8 m_resetPending;               // 0x299: 1 until Init has run / between EndScene and BeginScene (hypothesis)
+    u8 m_resetPending;               // 0x299: set by the constructor, BeginScene and Initialise; cleared by Init and EndScene (not read here)
     u8 m_29A[0x13];
     u8 m_stateCaching;               // 0x2AD: skip D3D calls that set the cached value again
     u8 m_2AE[2];

@@ -93,3 +93,20 @@ resource manager, audio manager front end, CIMS, reverb manager).
   0x000D2B62).
 - Arrays of objects in CNP3MixMan are kept as raw storage so the constructor
   can call MSVC's eh vector iterators as the original does.
+- CNP3Instance is abstract (slot 24 pure): clang emits a trap for its deleting
+  destructor, so slot 0 (0x000D2220) is written out as
+  `scalarDeletingDestructor`. CNP3MixManProgram's destructor is inline (its
+  deleting destructor 0x000D2E8A inlines it); the out-of-line copy 0x000D2B09 is
+  a generated function. A PON_FUNC is weak and never inlined.
+- A virtual call through a vptr that a stubbed constructor would have stored
+  (CNP3Instance() calling the position's operator=) needs the real vftable
+  poked, or the stub of the unknown target pops nothing and the reconstruction
+  returns through a wrong stack slot.
+- `dead=`: CChain<u16>::add's inlined setData() failure branch (two aligned
+  halfwords always compare equal after the copy; clang folds the test) and a
+  NULL re-test in CTrain::insertNode.
+- The recursion of `getCapacity` into lazily filled memory never ends unless
+  the test pokes a terminating link.
+- The tail-jumping functions here (thunks 0x000CBDE0 / 0x000CBDE5, the
+  out-of-line destructors) have known bodies, so the harness follows the jump
+  for their `ret N`; no `stub_stack_bytes` rows were needed.

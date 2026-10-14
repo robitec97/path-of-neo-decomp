@@ -1,0 +1,6 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/SG_FastInstanceDraw.cpp that PON_REF cannot name (constructors)
+symbol	address	note
+??0FidAnimSet@@QAE@XZ	0x000BBE27	SX3CritterAnimSet's constructor (SX3Critters.cpp), for the base class's member at +0xC
+??0FidVertexBuffer@@QAE@HHPAX@Z	0x00171087	sgVertexBuffer_Xbox's constructor (count, format, data); new'ed (0x38 bytes) by AddFrame
+??0FidIndexBuffer@@QAE@HHPAX@Z	0x00162E1A	sgIndexBuffer_Xbox's constructor (count, primitive, data); new'ed (0x24 bytes) by AddFrame
+??0FidMesh@@QAE@PAVFidVertexBuffer@@PAVFidIndexBuffer@@PAXHH@Z	0x00162EAC	sgMesh's constructor (vertex buffer, index buffer, material, 0, 0); new'ed (0x1C bytes) by AddFrame

@@ -1,0 +1,5 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x0015F674	esi,ebx,edi	sgFastInstanceDraw_SkinVertex(pos, outPos, outNormal, normal, bones01, bones23): reads [esi] (source position) and writes [ebx] (position) and [edi] (normal) without setting them; its caller 0x0015FBEC loads `mov esi, edi; mov ebx, [ebp-0x1c]; lea edi, [ebp-0xe0]` and pushes three pointers (add esp, 0xC)
+0x0015F953	eax,edx	sgFastInstanceDraw_CopyMatrices(first, count, src): reads EAX and EDX without setting them; caller 0x0015F990 loads `xor eax, eax; mov edx, edi` / `lea eax, [esi+edi]; xor edx, edx; inc edx` and pushes one word (pop ecx)
+0x0015F990	ecx	sgFastInstanceDraw_LoadBoneMatrices(part, actor): uses ECX as the model part index without setting it; caller 0x0015FBEC does `push actor; xor ecx, ecx; call` and pops one word

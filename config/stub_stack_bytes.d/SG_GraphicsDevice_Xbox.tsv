@@ -1,0 +1,2 @@
+address	bytes	evidence
+0x0021F250	8	D3DDevice_SelectVertexShaderDirect(declaration, address): copies the declaration and tail-jumps (both paths) to 0x0021F670 with the two stack arguments

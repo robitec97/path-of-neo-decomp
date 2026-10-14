@@ -1,0 +1,4 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00168829		u16,int,int	sgRenderList::Add(key, value, object): reads only word ptr [ebp+8] of the key; sgFastInstanceDraw::Draw passes the whole EAX of sgDisplay::AddMatrix, whose upper half is stale
+0x0016E46B	double		(index + 50) / 3 by idiv, returned with fild in ST0 (unrounded int); callers convert it with __ftol2

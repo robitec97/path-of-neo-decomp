@@ -1,0 +1,105 @@
+address	name	kind
+# evidence: out-of-line copy of the XDK xgraphics.h Swizzler constructor (width/height/depth masks interleaved); returns the last bit, so not compiled as a constructor
+0x00157864	Swizzler::Set	function
+# evidence: vptr 0x002AC950 (RTTI sgRenderList_Character) after sgRenderList(capacity) 0x001687C0
+0x001578C5	sgRenderList_Character::sgRenderList_Character	function
+# evidence: vptr 0x002AC978 (RTTI sgRenderList_Background) after sgRenderList(capacity) 0x001687C0
+0x001578DD	sgRenderList_Background::sgRenderList_Background	function
+# evidence: --refs at +4, deletes through vftable slot 0 at zero (suSharedObject-style release, descriptive)
+0x001578F5	mgSharedObject::Release	function
+# evidence: returns *0x00367894 (sgShaderUtility singleton) (descriptive)
+0x00157908	mgGetShaderUtility	function
+# evidence: copies the Vec3 at +0x10 to the argument (shared code; descriptive)
+0x0015790E	mgPositioned::GetPosition	function
+# evidence: device SetTexture(stage 0..3, NULL) (descriptive)
+0x00157926	mgClearTextures	function
+# evidence: device SetViewport with the render target size, letterbox band 1/8..7/8 when viewport +0x4C8 (descriptive)
+0x00157966	mgDisplayGame::SetViewport	function
+# evidence: frame rate = 1 / frame time (1/30 when not positive), restarts the timer at 0x003126BC (descriptive)
+0x00157AAA	mgUpdateFrameRate	function
+# evidence: RIMTRACE "mgDisplayGame::EnableFullScreenEffectBuffer" family message; D3DDevice_GetTile / SetTile on the effect buffer
+0x00157AF4	mgDisplayGame::EnableFullScreenEffectBuffer	function
+# evidence: message "mgDisplayGame::DisableFullScreenEffectBuffer()"
+0x00157B98	mgDisplayGame::DisableFullScreenEffectBuffer	function
+# evidence: mgDisplayGame vftable 0x002ACDBC slot 1; calls sgDisplay::Update 0x0015F42B first
+0x00157BCA	mgDisplayGame::Update	function
+# evidence: default device states with state caching off; called only by RenderScene with ecx = this (descriptive)
+0x00157C1C	mgDisplayGame::ResetDeviceState	function
+# evidence: returns +0x2AF60 (the "BlurBufferHalf 32bit" surface) (descriptive)
+0x00157CF1	mgDisplayGame::Get2AF60	function
+# evidence: returns +4 of +0x2AF94, the sgNormalizationCubeMap (RTTI vftable 0x002ADCC8) the constructor creates after "GPU: NormalizationCubeMap" (descriptive)
+0x00157CF8	mgDisplayGame::GetNormalizationCube	function
+# evidence: calls 0x00166011 (fills the cube faces through a Swizzler) on +0x2AF94 when set (descriptive)
+0x00157D09	mgDisplayGame::BuildNormalizationCubeMap	function
+# evidence: draws lists 0x10/0x11 (and the reflection pass) into the effect buffer with the 0x003126AC pass index (descriptive)
+0x00157D19	mgDisplayGame::RenderNormalMapPasses	function
+# evidence: copies the frame into the quarter blur buffer (descriptive)
+0x0015802C	mgDisplayGame::DownsampleFramebufferQuarter	function
+# evidence: debug message "Color Correction"; sgShader_Screen_SXColorControl colours A/B; called with ecx = this by RenderScene
+0x00158125	mgDisplayGame::ApplyColourCorrection	function
+# evidence: own function (ret at 0x00158461) that RenderScene tail-jumps to after "Blit.Draw() Render"; two black quads of height (1 - 0.75 or (4/3)/2.35) / 2 by viewport +0x4C8 / +0x4C4 (descriptive)
+0x00158315	mgDisplayGame::DrawLetterbox	function
+# evidence: debug message "ApplyFilmGrain"
+0x00158462	mgDisplayGame::ApplyFilmGrain	function
+# evidence: device states reset when 0x0031268D is set; called with ecx = this by RenderScene (descriptive)
+0x00158709	mgDisplayGame::RestoreDeviceState	function
+# evidence: clears +0x2AF9C ("GPU: CodeBuffer") and renders the drip text into it (descriptive)
+0x0015875F	mgDisplayGame::ClearBuffer2AF9C	function
+# evidence: sets 0x002E10B4, which makes 0x001587CA reset the drip text; the resource manager tail-jumps here with ECX = the display (0x0016AEA4) (descriptive)
+0x001587C2	mgDisplayGame::RestartLoadingScreen	function
+# evidence: called between BeginScene/Clear and EndScene by the resource manager's loading loop (0x0016AE7B); draws the drip text tiles, the blur, the bars and m_loadingText (+0x2B05C) (descriptive)
+0x001587CA	mgDisplayGame::RenderLoadingScreen	function
+# evidence: returns slot 2 of +0x2AFB0 (bullet-trail normal map) (descriptive)
+0x00158CC1	mgDisplayGame::Get2AFB0Surface	function
+# evidence: returns slot 2 of +0x2AFB4 (possession normal map) (descriptive)
+0x00158CD8	mgDisplayGame::Get2AFB4Surface	function
+# evidence: loads a TGA through sfFile into a texture of 0x0017000B (descriptive)
+0x00158CEF	mgLoadTexture	function
+# evidence: message "mgDisplayGame::LoadLoadingText()"; "xbox_loading_<language>.tga"
+0x00158DD3	mgDisplayGame::LoadLoadingText	function
+# evidence: loads the dirty-disc error texture (file name string) (descriptive)
+0x00158E57	mgLoadDirtyDiscErrorTexture	function
+# evidence: loads the dirty-disc recovered texture (file name string) (descriptive)
+0x00158EDB	mgLoadDirtyDiscRecoveredTexture	function
+# evidence: render-list destructor (jmp ~sgRenderList 0x00168D2E) of both render-list vftables
+0x00158F5F	sgRenderList_Character::~sgRenderList_Character	function
+# evidence: D3DDevice_SetGammaRamp with a ramp from the brightness option (descriptive)
+0x00158F80	mgSetGammaRamp	function
+# evidence: allocation names "GPU: BlurBufferHalf 32bit", "DepthBufferQuarter", "FullScreenEffectBuffer", "BlurBufferHalf", "BlurBufferQuarter" (descriptive)
+0x00159006	mgDisplayGame::CreateBuffers	function
+# evidence: mgDisplayGame vftable slot 0's destructor (deleting 0x0015B274)
+0x001592D2	mgDisplayGame::~mgDisplayGame	function
+# evidence: camera blend, effects and the viewport's post effects update (descriptive)
+0x001593E3	mgDisplayGame::UpdateEffects	function
+# evidence: mgDisplayGame vftable slot 3 (sgDisplay slot 3 is EndUpdate); the frame under the resource lock (name kept generic)
+0x00159438	mgDisplayGame::vf03	function
+# evidence: fills the 1x512 "DepthOfFieldMap" texture from the focus point/range (descriptive)
+0x001594D0	mgDisplayGame::BuildDepthOfFieldTable	function
+# evidence: code vision shaders and colours (descriptive)
+0x00159734	mgDisplayGame::RenderCodeVision	function
+# evidence: depth-of-field blur and combine shaders (descriptive)
+0x00159B7E	mgDisplayGame::ApplyDepthOfField	function
+# evidence: glow colour/blur/saturation globals (descriptive)
+0x00159F33	mgDisplayGame::ApplyGlow	function
+# evidence: sgShader_ParticleVolume centre/matrix/offset/draw (descriptive)
+0x0015A4A3	mgDisplayGame::DrawParticleVolumes	function
+# evidence: SX3WeatherSystem update with the frame step; called with ecx = this by RenderScene (descriptive)
+0x0015A59B	mgDisplayGame::UpdateWeather	function
+# evidence: the feedback buffer +0x2AF58 blended with the viewport's motion (descriptive)
+0x0015A5AC	mgDisplayGame::ApplyFeedbackMotionBlur	function
+# evidence: rotating, zooming warp quads (descriptive)
+0x0015AAA7	mgDisplayGame::ApplyWarpEffect	function
+# evidence: loads a TGA height map and builds a normal map texture (XGCompressRect when compressed) (descriptive)
+0x0015B108	mgDisplayGame::LoadNormalMap	function
+# evidence: debug messages "Background Render", "Character Render", ... "AlphaAdditive Render" (descriptive)
+0x0015B290	mgDisplayGame::RenderMainScene	function
+# evidence: "D:\Shaders\PossesionBubbles_NMap_OceanRipple_128.tga" into +0x2AFB4 (the message reuses LoadBulletTrailTexture's)
+0x0015B77B	mgDisplayGame::LoadPossessionTexture	function
+# evidence: message "mgDisplayGame::LoadBulletTrailTexture() - Bullettrail texture already loaded"
+0x0015B7B6	mgDisplayGame::LoadBulletTrailTexture	function
+# evidence: debug message "mgDisplayGame::RenderScene()"; mgDisplayGame vftable slot 4
+0x0015B7F1	mgDisplayGame::RenderScene	function
+# evidence: LoadBulletTrailTexture, then new 0xA1C bytes (line 0x1089) constructed by 0x0015EB9F into 0x00326F48 (descriptive)
+0x0015BA9F	mgDisplayGame::InitBulletTrails	function
+# evidence: calls sgDisplay() 0x0015F1D2, installs vftable 0x002ACDBC (RTTI mgDisplayGame)
+0x0015BAEA	mgDisplayGame::mgDisplayGame	function

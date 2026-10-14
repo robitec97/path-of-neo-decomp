@@ -1,0 +1,34 @@
+# symbol<TAB>address<TAB>note (see config/symbols.tsv); src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp
+symbol	address	note
+_D3DDevice_SetRenderStateNotInline@8	0x0021D8A0	D3D8 (XbSymbolDatabase name): state, value; ret 8
+_D3DDevice_SetTextureStageStateNotInline@12	0x0021E2E0	D3D8 (XbSymbolDatabase): stage, state, value; ret 0xC
+_D3DDevice_SetPixelShader@4	0x0021D370	D3D8 (XbSymbolDatabase); ret 4
+_D3DDevice_SetPixelShaderConstant@12	0x0021D570	D3D8 (XbSymbolDatabase); ret 0xC
+@D3DDevice_SetVertexShaderConstant1@8	0x0021F290	D3D8 (XbSymbolDatabase): register + 96 in ECX, data in EDX; ret
+@D3DDevice_SetVertexShaderConstant1Fast@8	0x0021F2F0	D3D8 (XbSymbolDatabase): register + 96 in ECX, data in EDX; ret
+@D3DDevice_SetVertexShaderConstantNotInline@12	0x0021F4D0	D3D8 (XbSymbolDatabase): ECX register + 96, EDX data, dword count on the stack; ret 4
+@D3DDevice_SetVertexShaderConstantNotInlineFast@12	0x0021F3F0	D3D8 (XbSymbolDatabase): ECX register + 96, EDX data, dword count on the stack; ret 4
+_D3DDevice_SetDepthClipPlanes@12	0x0021EAC0	D3D8 (XbSymbolDatabase): near, far (floats), flags; ret 0xC
+_D3DDevice_KickPushBuffer@0	0x0021C2A0	D3D8 (XbSymbolDatabase): no arguments, tail jump
+_D3DDevice_Swap@4	0x00221020	D3D8 (XbSymbolDatabase): flags; ret 4
+_D3DDevice_SetVertexData4f@20	0x00220400	D3D8 (XbSymbolDatabase): register, four floats; ret 0x14
+_D3DDevice_SetShaderConstantMode@4	0x0021F710	D3D8 (XbSymbolDatabase); ret 4
+_D3DDevice_Clear@24	0x0021FAD0	D3D8 (XbSymbolDatabase): count, rects, flags, colour, z, stencil; ret 0x18
+_D3DDevice_SetViewport@4	0x0021C760	D3D8 (XbSymbolDatabase): D3DVIEWPORT8*; ret 4
+_D3DDevice_LoadVertexShaderProgram@8	0x0021F600	D3D8 (XbSymbolDatabase): function, address; ret 8
+_D3DDevice_SelectVertexShaderDirect@8	0x0021F250	D3D8 (XbSymbolDatabase): declaration, address; tail jumps to 0x0021F670 (stub_stack_bytes.d: 8)
+_D3DVertexBuffer_Lock2@8	0x002211D0	D3D8 (XbSymbolDatabase): buffer, flags; ret 8
+_D3DDevice_SetStreamSource@12	0x0021F510	D3D8 (XbSymbolDatabase): stream, buffer, stride; ret 0xC
+_D3DDevice_DrawIndexedVertices@12	0x00220160	D3D8 (XbSymbolDatabase): type, count, indices; ret 0xC
+_D3DDevice_DrawVerticesUP@16	0x0021FF50	D3D8 (XbSymbolDatabase): type, count, data, stride; ret 0x10
+_D3DDevice_DrawVertices@12	0x002200C0	D3D8 (XbSymbolDatabase): type, start, count; ret 0xC
+_D3DDevice_SetTexture@8	0x0021C990	D3D8 (XbSymbolDatabase): stage, texture; ret 8
+_D3DDevice_SetRenderTarget@8	0x0021C490	D3D8 (XbSymbolDatabase): target, depth; ret 8
+_D3D_SetPushBufferSize@8	0x00221250	D3D8 (XbSymbolDatabase): size, kick-off size; ret 8
+_Direct3D_CreateDevice@24	0x00221270	D3D8 (XbSymbolDatabase): adapter, type, window, flags, params, device; ret 0x18
+_D3DDevice_SetVerticalBlankCallback@4	0x0021C2B0	D3D8 (XbSymbolDatabase); ret 4
+_D3DDevice_SetSwapCallback@4	0x0021C2D0	D3D8 (XbSymbolDatabase); ret 4
+_D3DDevice_Unknown_0021CFB0@4	0x0021CFB0	D3D8, not named by XbSymbolDatabase: stores value & 0xFFFFFF into the NV2A register +0x68084C (PRAMDAC) and the value at 0x0022AD84; ret 4; Init passes 0
+_D3DDevice_Release@0	0x0021C240	D3D8 (XbSymbolDatabase); ret
+_XPhysicalProtect@12	0x0017C15B	XAPI XPhysicalProtect(address, size, protect): MmSetAddressProtect (kernel slot 0x0027E660) unless size is 0; ret 0xC
+??0sgRemappedRenderSurface_Xbox@@QAE@PAVsgRenderSurface@@H@Z	0x0016A635	sgRemappedRenderSurface_Xbox(surface, flag) (SG_RenderSurface_Xbox.cpp; stores the RTTI vftable 0x002ADF90); MG_Display.cpp maps the same address as mgSurfaceWrapper's constructor

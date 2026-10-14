@@ -1,0 +1,3 @@
+# Ghidra "functions" inside src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp that are EH catch funclets (see config/not_functions.tsv)
+address	kind	parent	evidence
+0x00162AE1	eh_catch	0x00162A55	catch block of vector<sgShader*>::reserve: operator delete([ebp+8], the new array), rethrow (_CxxThrowException(0, 0)), int3; reached only through the unwind table 0x00215B21

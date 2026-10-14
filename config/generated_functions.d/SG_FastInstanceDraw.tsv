@@ -1,0 +1,4 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0015F4D5	??_GSX3FastInstanceDraw@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the SX3FastInstanceDraw vftable (0x002AD3BC): stores the vftable (inline destructor), deletes when flag & 1
+0x0015FAE9	??_GsgFastInstanceDraw@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgFastInstanceDraw vftable (0x002AD3E8): calls ~sgFastInstanceDraw (0x0015FA91), deletes when flag & 1

@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: its own RimTrace messages "mgBuildShadowRenderList() - Material not loaded yet" / "- Missing patch model" and the marker string "mgBuildShadowRenderList()"; called by MG_Display.cpp 0x0015B290
+0x0015D307	mgBuildShadowRenderList	function
+# evidence: upper bound of the lights mgBuildShadowRenderList walks (min with gamepointers+0x1B8 +8); .data value 10 (descriptive name)
+0x002E1288	g_shadowMaxLights	data

@@ -29,6 +29,10 @@ void sgEmpty_00023ECD(int id, const char* text);
 PON_REF(0x00023ECD, &sgEmpty_00023ECD);
 
 // ---- data ----------------------------------------------------------------------------------
+PON_RDATA(0x002AD458) extern const u32 g_sgQuadVertexFormat = 0x61;
+PON_RDATA(0x002AD45C) extern const u32 g_sgClearAll = 7;
+PON_RDATA(0x002AD460) extern const u32 g_sgClearDepthStencil = 6;
+PON_RDATA(0x002AD464) extern const u32 g_sgQuadVertexStride = 0x18;
 PON_RDATA(0x002AD468) extern const char g_gpuUnknownLabel[] = "GPU: Unknown";
 
 // Sizes of the video heap's regions (index = category; 1-4 are 720x512x4 bytes).
@@ -268,7 +272,10 @@ PON_FUNC(0x001604B3) sgGraphicsDevice::sgGraphicsDevice() {
 // Creates the shader manager, the Xbox device (the global device), its two
 // depth ranges (0: near 0-0.01, 1: 0.01-10000 with 99% of the depth buffer)
 // and the shader utility.
-// PON_TEST: ret=void stub=0x00046D5B:0x4C000000 poke=0x4C000000:0x002AD89C
+// A failed allocation is not checked after the constructor: the depth ranges
+// are then written at address 4 (the tests give address 0 a vftable so that both
+// builds go on alike).
+// PON_TEST: ret=void stub=0x00046D5B:{0x4C000000|0x4C000000|0} poke=0x4C000000:0x002AD89C poke=0x00000000:0x002AD89C
 PON_FUNC(0x00160548) void sgGraphicsDevice::Create() {
     sgShaderManager::Create();
     s_instance = new (SG_GRAPHICSDEVICE_FILE, 0xBF) sgGraphicsDevice_Xbox;

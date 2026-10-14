@@ -146,12 +146,12 @@ struct mgShadowLights {
     u8 m_000[8];
     s32 m_count;            // 0x008
     u8 m_00C[0x1E8 - 0x00C];
-    mgShadowLight m_lights[1];   // 0x1E8
+    // 0x1E8: the lights (mgShadowLight[m_count])
+    mgShadowLight* Lights() { return (mgShadowLight*)((u8*)this + 0x1E8); }
 };
 PON_OFFSET(mgShadowLight, m_material, 0x134);
 PON_OFFSET(mgShadowLight, m_casters, 0x210);
 PON_SIZE(mgShadowLight, 0x214);
-PON_OFFSET(mgShadowLights, m_lights, 0x1E8);
 PON_OFFSET(mgShadowDisplay, m_2AF14, 0x2AF14);
 
 // ---- data ------------------------------------------------------------------------------
@@ -167,15 +167,17 @@ PON_DATA(0x002E1288) s32 g_shadowMaxLights = 10;
 // PON_FIXTURE dbg: poke=0x002EF594:0x4A000000 poke=0x4A000154:{0|1|1|1|1|1}
 // PON_FIXTURE gp: poke=0x002EEC54:0x49000000 poke=0x49000120:{5|5|4} poke=0x49000124:{2|1|2}
 // PON_FIXTURE gp: poke=0x490001B8:0x48000000 poke=0x48000008:{1|2|3|0|0xFFFFFFFF|2} poke=0x002E1288:{10|10|1|0|2}
-// PON_FIXTURE lights: poke=0x480001E8:float poke=0x4800031C:{0|0x1234|0x1234} poke=0x480003F8:{0x47000000|0x47000000|0}
+// PON_FIXTURE lights: poke=0x480001E8:float poke=0x4800031C:{0|0|0x1234} poke=0x480003F8:{0x47000000|0x47000000|0}
 // PON_FIXTURE lights: poke=0x480003FC:float poke=0x48000530:{0|7} poke=0x4800060C:{0x47000100|0}
 // PON_FIXTURE lights: poke=0x48000610:float poke=0x48000744:{0|9} poke=0x48000820:{0x47000200|0}
-// PON_FIXTURE nodes: poke=0x47000004:{1|2|1|3} poke=0x47000008:{0x46000000|0x46100000} poke=0x4700000C:{0x47000040|0}
+// PON_FIXTURE nodes: poke=0x47000004:{2|1|2|3} poke=0x47000008:{0x46000000|0x46100000} poke=0x4700000C:{0x47000040|0}
 // PON_FIXTURE nodes: poke=0x47000044:{2|1|2} poke=0x47000048:{0x46100000|0x46000000} poke=0x4700004C:{0|0x47000080}
 // PON_FIXTURE nodes: poke=0x47000084:{1|2} poke=0x47000088:0x46000000 poke=0x4700008C:0
 // PON_FIXTURE nodes: poke=0x47000104:{1|2} poke=0x47000108:{0x46000000|0x46100000} poke=0x4700010C:0
 // PON_FIXTURE nodes: poke=0x47000204:{2|1} poke=0x47000208:0x46100000 poke=0x4700020C:0
-// PON_FIXTURE actor: poke=0x46000144:0x45000000 poke=0x45000048:0x45100000 poke=0x45100040:{0x45200000|0x45200000|0}
+// Both caster objects are valid actors and objects (a random render object vptr would call an
+// address whose stack cleanup the harness cannot know).
+// PON_FIXTURE actor: poke=0x46000144:0x45000000 poke=0x46100144:0x45000000 poke=0x45000048:0x45100000 poke=0x45100040:{0x45200000|0x45200000|0}
 // PON_FIXTURE actor: poke=0x4520004C:0x45300000 poke=0x45300000:0x002AE4FC
 // PON_FIXTURE actor: poke=0x46100050:{0x01800000|0x00800000|0x01000000|0} poke=0x46000050:{0x01800000|0|0x00800000}
 // PON_FIXTURE res: poke=0x0030FDE8:0x42000000 stub=0x0014B4CD:{0x41000000|0x41000000|0x41000000|0}
@@ -185,7 +187,9 @@ PON_DATA(0x002E1288) s32 g_shadowMaxLights = 10;
 // PON_FIXTURE disp: poke=0x003126A8:0x44000000 stub=0x0015F39B:0x43000000 stub=0x0015F30D:int
 // PON_FIXTURE mat: execute=0x0011012B,0x001101ED,0x0011066E,0x00110252
 // PON_FIXTURE mat: deref=0x00168BCE:0:64 deref=0x0015F30D:0:64 deref=0x001101ED:0:64
-// PON_TEST: ret=void seeds=192 use=dbg,gp,lights,nodes,actor,res,disp,mat
+// The marker 0x001604AE is a jmp to an empty function: its argument count is unknown to the
+// harness, so the stale third word is masked.
+// PON_TEST: ret=void seeds=192 use=dbg,gp,lights,nodes,actor,res,disp,mat argmask=0x001604AE:2:0
 PON_FUNC(0x0015D307) void mgBuildShadowRenderList() {
     sgGpu_Marker_001604AE(0x51, "mgBuildShadowRenderList()");
     if (g_debugSettings->m_154 == 0)
@@ -206,7 +210,7 @@ PON_FUNC(0x0015D307) void mgBuildShadowRenderList() {
     if (n >= count)
         n = count;
     for (s32 i = 0; i < n; i++) {
-        mgShadowLight* light = &lights->m_lights[i];
+        mgShadowLight* light = lights->Lights() + i;
         list->Begin_00168BB7();
         u8 first = 1;
         u32 material = light->m_material;

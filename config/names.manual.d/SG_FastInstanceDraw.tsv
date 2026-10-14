@@ -1,0 +1,37 @@
+address	name	kind
+# evidence: stores the SX3FastInstanceDraw vftable (RTTI 0x002AD3BC) and constructs the SX3CritterAnimSet at +0xC; called by sgFastInstanceDraw's constructor
+0x0015F4B9	SX3FastInstanceDraw::SX3FastInstanceDraw	function
+# evidence: stores the SX3FastInstanceDraw vftable; only referenced by the unwind funclet 0x00215A2C of sgFastInstanceDraw's destructor (out-of-line copy of the inline destructor; descriptive name)
+0x0015F4CE	SX3FastInstanceDraw_Destruct	function
+# evidence: calls 0x0015F4B9, clears +0x15C..+0x174, stores the sgFastInstanceDraw vftable (RTTI 0x002AD3E8); called by SX3FastInstanceDraw.cpp's `new` (0x000A884D)
+0x0015F4F2	sgFastInstanceDraw::sgFastInstanceDraw	function
+# evidence: deletes each frame's index buffer, vertex buffer and mesh (slot 0 with 1) and the frame array; called by the destructor (descriptive name)
+0x0015F530	sgFastInstanceDraw::ReleaseFrames	function
+# evidence: slot 4: Actor_Free(+0x154), clears it (descriptive name)
+0x0015F5B9	sgFastInstanceDraw::End	function
+# evidence: slot 5: clears the actor skeleton's +0x208/+0x214 vectors, 0x00080A50, sets 0x003069B8 to the actor's matrices, SkAI_UpdateSkeleton(0, 100) (descriptive name)
+0x0015F5CD	sgFastInstanceDraw::Update	function
+# evidence: slot 6: SkAI_ResetUnchained(0), Actor_SetAction(actor, anim, 0) (descriptive name)
+0x0015F64A	sgFastInstanceDraw::SetAnim	function
+# evidence: weighted sum of up to four bone matrices of 0x003272C0 ((index, weight) pairs, index through 0x0016E46B), transforms the position (ESI -> EBX) and the normal (-> EDI); only caller AddFrame (descriptive name)
+0x0015F674	sgFastInstanceDraw_SkinVertex	function
+# evidence: slot 7: matrix world * display view-projection (transposed) added to the current display, the frame's mesh filed into render lists 5 and (if 0x0015D6C4) 6 (descriptive name)
+0x0015F8B8	sgFastInstanceDraw::Draw	function
+# evidence: copies EDX matrices into 0x003272C0[EAX..], raises the count 0x003272B8 (descriptive name)
+0x0015F953	sgFastInstanceDraw_CopyMatrices	function
+# evidence: fills the bone matrix table from the actor's matrices (+0x17C) for model part ECX: the part group's bone range when the skeleton (+0x178) enables the group, else all bones; false when the group is disabled (descriptive name)
+0x0015F990	sgFastInstanceDraw_LoadBoneMatrices	function
+# evidence: stores the sgFastInstanceDraw vftable, ReleaseFrames, unregisters (0x0016AD22) and frees (+0x168) the vertex data block; called by the deleting destructor 0x0015FAE9
+0x0015FA91	sgFastInstanceDraw::~sgFastInstanceDraw	function
+# evidence: allocates "sgFastInstanceDraw VertexData" through the platform memalign callback (0x002EFB04) and registers it with the resource manager (0x0016AC9B) (descriptive name)
+0x0015FB05	sgFastInstanceDraw::AllocVertexData	function
+# evidence: slot 2: new sgVertexBuffer_Xbox / sgIndexBuffer_Xbox / sgMesh with SG_FastInstanceDraw.cpp lines 0x22A/0x22F/0x28A, vertices transformed by the bone matrices (descriptive name; SX3Critters.h calls the slot AddFrame)
+0x0015FBEC	sgFastInstanceDraw::AddFrame	function
+# evidence: slot 3: new of count*4 bytes (line 0x104), Actor_CreateAt(type, level start), AllocVertexData (descriptive name)
+0x0016019E	sgFastInstanceDraw::Begin	function
+# evidence: vertex format of the baked buffers (0x49), read by AllocVertexData and AddFrame (descriptive name)
+0x002E13B8	g_fidVertexFormat	data
+# evidence: number of bone matrices loaded (max of first + count), cleared by LoadBoneMatrices (descriptive name)
+0x003272B8	g_fidMatrixCount	data
+# evidence: 64 Mat4 (to 0x003282BF) filled by CopyMatrices and read by the skinning (descriptive name)
+0x003272C0	g_fidMatrices	data

@@ -6,7 +6,7 @@ address	name	kind
 0x000D2ADD	CNP3MixManProgram::getBusGain	function
 # evidence: descriptive (behaviour; see NP3MixMan.cpp)
 0x000D2AF3	CNP3MixMan::getActiveProgram	function
-# evidence: constructor / destructor of the RTTI class (vptr store)
+# evidence: destructor of the RTTI class (vptr store); out-of-line copy of the inline destructor (config/generated_functions.d/NP3.tsv)
 0x000D2B09	CNP3MixManProgram::~CNP3MixManProgram	function
 # evidence: descriptive (behaviour; see NP3MixMan.cpp)
 0x000D2B10	CNP3MixManProgram::operator=	function

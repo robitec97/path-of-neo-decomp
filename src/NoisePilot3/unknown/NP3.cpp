@@ -2902,6 +2902,11 @@ template <> PON_FUNC(0x000CEDE0) BOOL CChain<CNP3ResourceManRequest>::setup(u32 
 }
 
 // vftable slot 7.
+// The inlined setData() stores the id and compares the stored id with *data
+// again: two aligned halfwords are the same value whether or not they alias, so
+// the failure branch (the link back to the free list) cannot run (only a
+// misaligned *data straddling the new link's id would reach it):
+// PON_TEST: dead=0x000CF801-0x000CF82C
 // PON_TEST: conv=thiscall args={0x40000100|0x4E00000C},{-1|-1|0|2|3|9},{0|0x40200100} ret=int seeds=256 use=chainU
 // PON_TEST: stub=0x000CF8E4:{0|1|1|1} stub=0x00015BAC:{0|1|1|1} out=0x00015BAC:0:{0x4E000038|0x4E000038|0x4E000046}
 // PON_TEST: execute=0x000CD86E poke=0x4E000046:5 poke=0x4E00004A:{0|0x4E00000E} poke=0x4E00004E:{0|0x4E00001C}
@@ -3388,6 +3393,9 @@ template <> PON_FUNC(0x000CF681) BOOL CTrain<CNP3PresetData>::add(const CNP3Pres
 // PON_TEST: poke=0x4D000070:0 poke=0x4D000074:0 poke=0x4D000078:0 poke=0x4D00007C:0x4E000594
 // PON_TEST: poke=0x4D000080:0 poke=0x4D000084:0 poke=0x4D000088:0 poke=0x4D00008C:0x4E000660
 // PON_TEST: poke=0x4E0005AC:{0x05|0x20|0x35|0x60|0x90} poke=0x4E000678:{0x40|0x80|0x15} execute=0x000CAB8F,0x000CABA4
+// (0x000CF772 is the loop's exit when the next node is NULL, a case both
+// branches have already left the loop for.)
+// PON_TEST: dead=0x000CF772
 template <> PON_FUNC(0x000CF706) BOOL CTrain<CNP3Preset>::insertNode(CTrainLink<CNP3Preset>* node) {
     CTrainLink<CNP3Preset>* cur = m_treeRoot;
     if (!cur) {

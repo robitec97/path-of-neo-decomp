@@ -7,3 +7,8 @@ symbol	address	note
 ?vf03@sgDisplay@@UAEXXZ	0x0015F298	sgDisplay vftable slot 3 (SG_Display.cpp), called directly by mgDisplayGame slot 3 0x00159438
 ??0mgPixelShaderOverride@@QAE@I@Z	0x00171A57	sgPixelShaderOverride constructor (SG_Shader.cpp): MG_Display.cpp's view class for the RAII local of RenderCodeVision
 ??1mgPixelShaderOverride@@QAE@XZ	0x001719AE	sgPixelShaderOverride destructor (SG_Shader.cpp)
+?vf02@sgDisplay@@UAEXXZ	0x0015F2A0	sgDisplay vftable slot 2 (SG_Display.cpp DrawScene): inherited slot of the mgDisplayGame vftable the constructor 0x0015BAEA installs
+??0sgRenderList_DepthSorted@@QAE@HE@Z	0x00169B4A	sgRenderList_DepthSorted(capacity, flag) (SG render-list file; vftable 0x002ADE80): lists 0xD and 0x13 of the mgDisplayGame constructor
+??0sgRenderList_ProjectedShadow@@QAE@H@Z	0x00168D60	sgRenderList_ProjectedShadow(capacity) (SG render-list file; vftable 0x002ADE30): list 0x12 of the mgDisplayGame constructor
+??0sgNormalizationCubeMap@@QAE@I@Z	0x001660ED	sgNormalizationCubeMap(size) (vftable 0x002ADCC8, 8 bytes): created by the mgDisplayGame constructor with 0x002E1224 (64)
+??0mgBulletTrails@@QAE@XZ	0x0015EB9F	constructor of the 0xA1C-byte bullet-trail object (file after MG_DripText.cpp), called by 0x0015BA9F

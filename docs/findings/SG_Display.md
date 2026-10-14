@@ -84,6 +84,8 @@ Sources: `src/unknown/FontTexture.cpp` (`0x0015F069`, 1 function), `src/unknown/
   arguments (sgMaterial_Louie's slot 2, sgRenderList_ProjectedShadow's slot 3): the harness
   compares only argument words the callee's body reads, so an empty or fake target hides wrong
   arguments (found with a mutation).
+- Lazily filled memory repeats within a page, so copies from a `ptr` argument (AddEntry's
+  record) only catch field mix-ups when the source is poked with distinct values.
 
 ## Open questions
 

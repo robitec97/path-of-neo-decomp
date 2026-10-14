@@ -151,6 +151,7 @@ PON_FUNC(0x0015F2B4) void sgDisplay::DrawObject(s16 key, sgDisplayObject* object
 
 // The count is poked around the limit (0x1C00); the index is returned in AX.
 // PON_TEST: conv=thiscall args=ptr ret=int16 poke=0x4F02AFD0:{0|5|0x1BFF|0x1C00|0x2000}
+// PON_TEST: poke=0x40000100:0x11111111 poke=0x40000104:0x22223333 poke=0x40000108:0x44444444
 PON_FUNC(0x0015F2D4) s16 sgDisplay::AddEntry(const sgRenderEntry* entry) {
     if (m_entryCount >= kEntries)
         return 0;

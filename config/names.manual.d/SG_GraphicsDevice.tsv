@@ -1,0 +1,51 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/SG/SG_GraphicsDevice.cpp
+address	name	kind
+# evidence: zeroes five floats and returns this; passed with (0x14, 5) to the vector constructor iterator by the sgGraphicsDevice constructor (the device's five depth ranges at +4; TraceDiagnostics prints them)
+0x00160213	sgDepthRange_Construct	function
+# evidence: stores a string and a source line in 0x003282C4/C8; Init passes "GPU: FrameBuffer (%dx%d)" etc. with line numbers before each video-memory allocation; texture creation 0x0017044B reads it back (descriptive)
+0x00160231	sgGpu_SetLabel	function
+# evidence: label = "GPU: Unknown", line 0
+0x00160244	sgGpu_ResetLabel	function
+0x00160256	sgGpu_GetLabel	function
+# evidence: Init sets 1/2/3 before creating the frame, back and depth buffers; 0x001602A6 turns it into a heap address and clears it
+0x0016025C	sgGpu_SetCategory	function
+0x00160266	sgGpu_GetCategory	function
+# evidence: Init stores the aligned "XBoxVideoHeap" block and its size
+0x0016026C	sgGpu_SetHeap	function
+0x0016027F	sgGpu_GetHeapEnd	function
+# evidence: sum of the first n entries of the region size table 0x002E1420
+0x0016028D	sgGpu_GetRegionOffset	function
+0x001602A6	sgGpu_TakeRegionAddress	function
+# evidence: clears the device pointer 0x003282D8 and stores suNonCopyable's vftable; called by both deleting destructors
+0x001602CC	sgGraphicsDevice::~sgGraphicsDevice	function
+# evidence: vftable slot 57: sets the in-scene byte +0x78 and calls slot 63 (TraceDiagnostics) when 0x003282C0 is set; the Xbox slot 57 calls it first
+0x001602DA	sgGraphicsDevice::BeginScene	function
+0x001602F0	sgGraphicsDevice::EndScene	function
+# evidence: writes near/far/allocation of depth range n (Init: (0, 0.01, 0, 0.01), (1, 0.99, 0.01, 10000))
+0x001602F5	sgGraphicsDevice::SetDepthRangeParams	function
+# evidence: scale/offset of a depth range's slice from the allocations and the depth scale +0x6C; used by ApplyDepthRange 0x00160FED and LouieManager
+0x00160323	sgGraphicsDevice::GetDepthRangeTransform	function
+0x001603A7	sgGraphicsDevice::GetClipRange	function
+# evidence: RIMTRACE "sgGraphicsDevice::TraceDiagnostics() - Graphics Device Report"; vftable slot 63
+0x001603BC	sgGraphicsDevice::TraceDiagnostics	function
+# evidence: folded constant bodies in both device vftables (slots 45, 46, 15, 18); names hypotheses from the setter slots
+0x00160494	sgGraphicsDevice::GetTextureFilter	function
+0x0016049A	sgGraphicsDevice::GetMipMapLodBias	function
+0x001604A3	sgGraphicsDevice::GetColourWriteMask	function
+0x001604A7	sgGraphicsDevice::GetDepthBias	function
+# evidence: jmp to the empty function 0x00023ECD; SwapBackBuffer passes (1, "SwapBackBuffer") (a profiling marker, hypothesis; folded with bodies of other files)
+0x001604AE	sgGpu_Marker	function
+# evidence: stores the sgGraphicsDevice vftable 0x002AD634 (RTTI), constructs the depth ranges, sets the globals pointer 0x003282D8
+0x001604B3	sgGraphicsDevice::sgGraphicsDevice	function
+# evidence: __FILE__ "Z:\M3\Code\SG\SG_GraphicsDevice.cpp": sgShaderManager::Create, new sgGraphicsDevice_Xbox (0x2CC bytes), depth ranges, sgShaderUtility::Create; called by main's start-up (XBMain.cpp)
+0x00160548	sgGraphicsDevice::Create	function
+# evidence: static helper of DrawQuad for the full-screen case: one triangle twice the size of the rectangle
+0x001605FD	sgGraphicsDevice::DrawFullScreenTriangle	function
+# evidence: 4 screen vertices (x, y, 0.1, colour, u, v) drawn with slot 61 as a strip between depth range 0 and 1
+0x001606F6	sgGraphicsDevice::DrawQuad	function
+# evidence: vftable slot 53: current range index +0x68 and its near/far into +0x70/+0x74
+0x00160861	sgGraphicsDevice::SetDepthRange	function
+# evidence: .data table of video heap region sizes (0, 4 x 0x168000, 0x80000, ...) summed by 0x0016028D
+0x002E1420	g_gpuRegionSizes	data
+0x003282C0	sgGraphicsDevice::s_traceDiagnostics	data
+0x003282D8	sgGraphicsDevice::s_instance	data

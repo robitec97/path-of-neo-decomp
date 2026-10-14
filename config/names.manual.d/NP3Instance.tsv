@@ -48,3 +48,5 @@ address	name	kind
 0x000D2122	CNP3Instance::setReverbMix	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D2154	CNP3Instance::setChannelGains	function
+# evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
+0x000D2220	CNP3Instance::scalarDeletingDestructor	function

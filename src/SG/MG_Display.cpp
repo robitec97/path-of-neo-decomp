@@ -15,6 +15,7 @@
 #include "Matrix/Shared/General/SX3Player.h"
 #include "SF_FileSystem/SF_Serialiser.h"
 #include "unknown/RimTrace.h"
+#include "SG/MG_DripText.h"
 
 #define MG_DISPLAY_FILE "Z:\\M3\\Code\\SG\\MG_Display.cpp"   // __FILE__
 
@@ -52,10 +53,22 @@ PON_REF(0x002EECCC, &g_mgFrameRate_002EECCC);
 extern u8 g_mgTilingEnabled_002E109F;  // the effect buffer may get a tile
 PON_REF(0x002E109F, &g_mgTilingEnabled_002E109F);
 
-// The viewport (SXCamera.cpp): +0x4C8 letterbox flag (hypothesis).
+// The viewport (SXCamera.cpp) as RenderScene and the letterbox read it.
+struct mgSceneBackground {
+    u8 m_00[0x8C];
+    f32 colour[4];                      // 0x8C: the clear colour
+};
+struct mgViewportScene {
+    u8 m_000[0x13C];
+    mgSceneBackground* background;      // 0x13C
+};
 struct mgViewport {
-    u8 m_000[0x4C8];
-    s32 letterbox;                      // 0x4C8
+    u8 m_000[0x47C];
+    mgViewportScene* scene;             // 0x47C
+    u8 m_480[0x4C0 - 0x480];
+    s32 skipFrames;                     // 0x4C0: frames still drawn without the scene (pause, resume)
+    s32 cinemascope;                    // 0x4C4: 2.35:1 bars (RIM "letterbox reset" sets it)
+    s32 letterbox;                      // 0x4C8: 16:9 bars
 };
 extern mgViewport* g_mgViewport_002EEC5C;
 PON_REF(0x002EEC5C, &g_mgViewport_002EEC5C);
@@ -278,21 +291,26 @@ PON_FUNC(0x00157CF1) void* mgDisplayGame::Get2AF60() {
     return m_2AF60;
 }
 
-struct mgObject2AF94 {
-    u8 m_00[4];
-    void* m_04;
-    void Fn_00166011();                 // another file
+// The normalization cube map (RTTI sgNormalizationCubeMap, vftable 0x002ADCC8;
+// 8 bytes, its code at 0x00166011-0x0016612A): +4 the cube texture.
+class sgNormalizationCubeMap {
+public:
+    sgNormalizationCubeMap(u32 size);                           // 0x001660ED
+    void Build();                                               // 0x00166011: fills the six faces
+    void* m_00;                                                 // (vftable)
+    void* m_cube;                                               // 0x04
 };
-PON_REF(0x00166011, &mgObject2AF94::Fn_00166011);
+PON_SIZE(sgNormalizationCubeMap, 8);
+PON_REF(0x00166011, &sgNormalizationCubeMap::Build);
 
 // PON_TEST: conv=thiscall ret=ptr poke=0x4F02B094:{0|0x40000000}
-PON_FUNC(0x00157CF8) void* mgDisplayGame::Get2AF94Field4() {
-    return m_2AF94 ? m_2AF94->m_04 : NULL;
+PON_FUNC(0x00157CF8) void* mgDisplayGame::GetNormalizationCube() {
+    return m_normalCube ? m_normalCube->m_cube : NULL;
 }
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F02B094:{0|0x40000000}
-PON_FUNC(0x00157D09) void mgDisplayGame::Call2AF94() {
-    if (m_2AF94) m_2AF94->Fn_00166011();
+PON_FUNC(0x00157D09) void mgDisplayGame::BuildNormalizationCubeMap() {
+    if (m_normalCube) m_normalCube->Build();
 }
 
 // ---- render passes ------------------------------------------------------------------------
@@ -334,8 +352,8 @@ extern u8 g_mgNormalMapCopy_002E1098;
 PON_REF(0x002E1098, &g_mgNormalMapCopy_002E1098);
 extern u8 g_mg_002E10B4;
 PON_REF(0x002E10B4, &g_mg_002E10B4);
-extern mgRenderTarget* g_mg_003126A0;
-PON_REF(0x003126A0, &g_mg_003126A0);
+extern mgDripText* g_mgDripText_003126A0;   // created by the constructor
+PON_REF(0x003126A0, &g_mgDripText_003126A0);
 
 PON_DATA(0x003126AC) s32 g_mgNormalMapPass;   // the normal-map pass being drawn (0, 1, 2)
 PON_DATA(0x003126D0) u8 g_mgStencilPasses;    // the passes use the stencil buffer
@@ -482,14 +500,16 @@ PON_FUNC(0x0015875F) void mgDisplayGame::ClearBuffer2AF9C() {
     mgDevice* d = g_mgDevice_003282D8;
     m_2AF9C->Begin();
     d->Clear(g_mgClearColour_002D6F50, 1.0f, g_mgClearFlags_002AD45C);
-    g_mg_003126A0->vf02();
+    g_mgDripText_003126A0->Render();
     g_mgBuffer2AF9CSurface = m_2AF9C->vf02();
     m_2AF9C->End();
     m_2AF9C->vf0E();
 }
 
-// PON_TEST: conv=cdecl ret=void
-PON_FUNC(0x001587C2) void mgSetFlag_002E10B4() {
+// The loading screen starts again: the next RenderLoadingScreen resets the drip
+// text (the resource manager's loading loop tail-jumps here with ECX = the display).
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x001587C2) void mgDisplayGame::RestartLoadingScreen() {
     g_mg_002E10B4 = 1;
 }
 
@@ -573,6 +593,46 @@ PON_FUNC(0x00158125) void mgDisplayGame::ApplyColourCorrection() {
     d->SetTextureFilter(0, 1);
     d->SetVertexShader(g_sgShader_Screen_id, 0);
     d->vf35(1);
+}
+
+// ---- letterbox ----------------------------------------------------------------------------
+PON_DATA(0x003126D4) f32 g_mgLetterboxBar;   // the height of each bar (fraction of the screen)
+
+// The black bars over the top and bottom of the frame: none, 16:9 (0.75 of the
+// height visible) or 2.35:1 (4/3 / 2.35 visible) by the viewport's flags. The
+// end of RenderScene, which tail-jumps here (Ghidra merged the two functions;
+// body in config/function_overrides.d/MG_Display.tsv).
+// PON_TEST: conv=thiscall ret=void use=dev poke=0x002EEC5C:{0|0x40200000|0x40200000|0x40200000}
+// PON_TEST: poke=0x402004C8:{0|1|0|1} poke=0x402004C4:{0|0|1|1}
+// PON_TEST: deref=0x001606F6:0:8 deref=0x001606F6:1:8 deref=0x001606F6:2:16
+PON_FUNC(0x00158315) void mgDisplayGame::DrawLetterbox() {
+    f32 visible = 1.0f;
+    mgViewport* vp = g_mgViewport_002EEC5C;
+    if (vp != NULL) {
+        if (vp->letterbox != 0)
+            visible = 0.75f;
+        else if (vp->cinemascope != 0)
+            visible = 0.5673759f;   // (4 / 3) / 2.35
+    }
+    mgDevice* d = g_mgDevice_003282D8;
+    g_mgLetterboxBar = (1.0f - visible) * 0.5f;
+    d->SetZEnable(0);
+    d->SetZWriteEnable(0);
+    d->SetBlendMode(0);
+    d->SetRenderState3C(0);
+    d->SetStencilEnable(0);
+    d->SetTexture(0, NULL);
+    d->SetVertexShader(g_sgShader_Screen_id, 0);
+    mgVec2 a = {0.0f, 0.0f};
+    mgVec2 b = {1.0f, g_mgLetterboxBar};
+    mgVec2 uv0 = {0.0f, 0.0f};
+    mgVec2 uv1 = {1.0f, 1.0f};
+    ((mgQuadDevice*)d)->DrawQuad_001606F6(&a, &b, g_mgClearColour_002D6F50, uv0, uv1);
+    a.x = 0.0f;
+    a.y = 1.0f - g_mgLetterboxBar;
+    b.x = 1.0f;
+    b.y = 1.0f;
+    ((mgQuadDevice*)d)->DrawQuad_001606F6(&a, &b, g_mgClearColour_002D6F50, uv0, uv1);
 }
 
 // ---- film grain ---------------------------------------------------------------------------
@@ -660,6 +720,148 @@ PON_FUNC(0x00158462) void mgDisplayGame::ApplyFilmGrain() {
         x++;
         fx = (f32)x;
     } while (cols > fx);
+}
+
+// ---- the loading screen ------------------------------------------------------------------
+inline void* operator new(unsigned int, void* where) throw() {
+    return where;
+}
+extern u8 g_mgLoadingDrip_002E116C;          // 1: the drip text runs behind the loading screen
+PON_REF(0x002E116C, &g_mgLoadingDrip_002E116C);
+extern f32 g_mgLoadingGrey_002E1168;         // 0.585
+PON_REF(0x002E1168, &g_mgLoadingGrey_002E1168);
+extern f32 g_mgLoadingTileW_002E1164;        // 0.6
+PON_REF(0x002E1164, &g_mgLoadingTileW_002E1164);
+extern f32 g_mgLoadingTileH_002E1160;        // 0.65
+PON_REF(0x002E1160, &g_mgLoadingTileH_002E1160);
+extern f32 g_mgLoadingBlur_002E115C;         // 0.1
+PON_REF(0x002E115C, &g_mgLoadingBlur_002E115C);
+extern f32 g_mgLoadingBar_002E1158;          // 0.1: the black bars' height
+PON_REF(0x002E1158, &g_mgLoadingBar_002E1158);
+extern f32 g_mgLoadingFadeDir_002E1154;      // 1 or -1
+PON_REF(0x002E1154, &g_mgLoadingFadeDir_002E1154);
+extern f32 g_mgLoadingFadeStep_002E1150;     // 0.05 per frame
+PON_REF(0x002E1150, &g_mgLoadingFadeStep_002E1150);
+PON_REF(0x0015CDB8, &mgDripText::Reset);
+void sgSurface_BlurGaussian_0016A2E6(mgRenderTarget* dst, mgRenderTarget* src, const f32* scale, int passes,
+                                     int a5, f32 a6);   // (PON_REF below)
+// Function-local statics: a matrix (identity, reset with the drip text, otherwise
+// unused) and the loading text's colour (white; its alpha pulses).
+PON_DATA(0x003126F8) Mat4 g_mgLoadingMatrix;
+PON_DATA(0x003126E4) f32 g_mgLoadingColour[4];
+PON_DATA(0x00312738) u32 g_mgLoadingStatics;  // guard bits 1 (matrix) and 2 (colour)
+struct mgColour4 {
+    f32 c[4];
+};
+
+// The loading screen: the drip text (reset after RestartLoadingScreen) drawn in
+// grey tiles from the code buffer, blurred through the 32-bit half buffer and
+// added back twice, black bars at the top and bottom, and the loading text whose
+// alpha runs between 0.3 and 1. Uses the display at 0x003126A8 for the buffers.
+// PON_TEST: conv=thiscall ret=void use=dev use=surf seeds=96 poke=0x003126A8:0x4F000100 poke=0x4F02B060:0x40300000
+// PON_TEST: poke=0x4F02B05C:0x40300000 poke=0x4F02B09C:0x40300000 poke=0x003126A0:0x40700000 poke=0x40700000:0x002AD26C
+// PON_TEST: poke=0x002E116C:{0|1|1} poke=0x002E10B4:{0|1} poke=0x00312738:{0|1|2|3}
+// PON_TEST: poke=0x4F02B15C:{0|0x40800000|0x40800000|0x40800000|0x40800000}
+// PON_TEST: poke=0x003126F0:{0x3F800000|0x3E800000|0x3F000000|0x3F99999A|0x3E99999A}
+// PON_TEST: poke=0x002E1154:{0x3F800000|0xBF800000} execute=0x001101ED,0x0011012B
+// PON_TEST: deref=0x001606F6:0:8 deref=0x001606F6:1:8 deref=0x001606F6:2:16 deref=0x0016A2E6:2:8
+PON_FUNC(0x001587CA) void mgDisplayGame::RenderLoadingScreen() {
+    if (!(g_mgLoadingStatics & 1)) {
+        g_mgLoadingStatics |= 1;
+        new (&g_mgLoadingMatrix) Mat4(g_mat4Identity);
+    }
+    if (g_mgLoadingDrip_002E116C) {
+        if (g_mg_002E10B4) {
+            g_mgDripText_003126A0->Reset();
+            g_mgLoadingMatrix = g_mat4Identity;
+            g_mg_002E10B4 = 0;
+        }
+        g_mgDripText_003126A0->Update();
+        ClearBuffer2AF9C();
+    }
+    mgDevice* d = g_mgDevice_003282D8;
+    d->SetZEnable(0);
+    d->SetZWriteEnable(0);
+    d->SetRenderState3C(0);
+    d->SetBlendMode(0);
+    d->SetVertexShader(g_sgShader_Screen_id, 0);
+    for (int i = 0; i < 4; i++) d->SetTextureStageFloat(i, -12.0f);
+    mgDisplayGame* display = g_mgDisplay_003126A8;
+    f32 colour[4];
+    colour[0] = g_mgLoadingGrey_002E1168;
+    colour[1] = g_mgLoadingGrey_002E1168;
+    colour[2] = g_mgLoadingGrey_002E1168;
+    colour[3] = 1.0f;
+    d->SetTexture(0, m_2AF9C->vf02());
+    d->SetBlendMode(0);
+    d->SetVertexShader(g_sgShader_Screen_id, 0);
+    for (f32 x = 0.0f; x <= 1.0f; x += g_mgLoadingTileW_002E1164) {
+        for (f32 y = 0.0f; y <= 1.0f; y += g_mgLoadingTileH_002E1160) {
+            mgVec2 uv1 = {1.0f, 1.0f};
+            mgVec2 uv0 = {0.0f, 0.0f};
+            mgVec2 b = {g_mgLoadingTileW_002E1164 + x, g_mgLoadingTileH_002E1160 + y};
+            mgVec2 a = {x, y};
+            ((mgQuadDevice*)d)->DrawQuad_001606F6(&a, &b, colour, uv0, uv1);
+        }
+    }
+    d->SetZEnable(0);
+    d->SetZWriteEnable(0);
+    mgRenderTarget* target = d->GetRenderTarget();
+    mgRenderTarget* copy = display->m_2AF60;
+    mgRenderTarget* half = display->m_blurHalf;
+    d->SetBlendMode(0);
+    sgSurface_Copy_00169C6F(copy, target, g_mgWhite_002D6F40);
+    f32 scale[2];
+    scale[0] = g_mgLoadingBlur_002E115C * 0.3f;
+    scale[1] = g_mgLoadingBlur_002E115C;
+    sgSurface_BlurGaussian_0016A2E6(half, copy, scale, 0xC, 2, 1.0f);
+    f32 rect[4];
+    target->vf01(rect);
+    f32 rect2[4];
+    half->vf01(rect2);
+    d->SetBlendMode(2);
+    sgSurface_Copy_00169C6F(target, half, g_mgWhite_002D6F40);
+    sgSurface_Copy_00169C6F(target, half, g_mgWhite_002D6F40);
+    for (int i = 0; i < 4; i++) d->SetTextureStageFloat(i, 0.0f);
+    d->SetTexture(0, NULL);
+    d->SetBlendMode(0);
+    {
+        mgVec2 uv1 = {1.0f, 1.0f};
+        mgVec2 uv0 = {0.0f, 0.0f};
+        mgVec2 b = {1.0f, g_mgLoadingBar_002E1158};
+        mgVec2 a = {0.0f, 0.0f};
+        ((mgQuadDevice*)d)->DrawQuad_001606F6(&a, &b, g_mgClearColour_002D6F50, uv0, uv1);
+    }
+    {
+        mgVec2 uv1 = {1.0f, 1.0f};
+        mgVec2 uv0 = {0.0f, 0.0f};
+        mgVec2 b = {1.0f, 1.0f};
+        mgVec2 a = {0.0f, 1.0f - g_mgLoadingBar_002E1158};
+        ((mgQuadDevice*)d)->DrawQuad_001606F6(&a, &b, g_mgClearColour_002D6F50, uv0, uv1);
+    }
+    if (m_loadingText == NULL) return;
+    d->SetVertexShader(g_sgShader_Screen_id, 0);
+    d->SetBlendMode(1);
+    d->SetCullMode(0);
+    d->SetRenderState3C(0);
+    d->SetTexture(0, m_loadingText);
+    d->SetZEnable(0);
+    d->SetZWriteEnable(0);
+    mgVec2 pos = {0.7f, 0.7f};
+    if (!(g_mgLoadingStatics & 2)) {
+        g_mgLoadingStatics |= 2;
+        *(mgColour4*)g_mgLoadingColour = *(const mgColour4*)g_mgWhite_002D6F40;
+    }
+    f32 alpha = g_mgLoadingColour[3];
+    if (alpha >= 1.0f)
+        g_mgLoadingFadeDir_002E1154 = -1.0f;
+    else if (0.3f >= alpha)
+        g_mgLoadingFadeDir_002E1154 = 1.0f;
+    g_mgLoadingColour[3] = g_mgLoadingFadeStep_002E1150 * g_mgLoadingFadeDir_002E1154 + alpha;
+    mgVec2 uv1 = {1.0f, 0.0f};
+    mgVec2 uv0 = {0.0f, 1.0f};
+    mgVec2 end = {pos.x + 0.2f, pos.y + 0.2f};
+    ((mgQuadDevice*)d)->DrawQuad_001606F6(&pos, &end, g_mgLoadingColour, uv0, uv1);
 }
 
 // ---- textures ------------------------------------------------------------------------------
@@ -869,18 +1071,18 @@ PON_REF(0x003126A4, &g_mgShared_003126A4);
 // PON_TEST: conv=thiscall ret=void poke=0x003126A4:{0|0x40300000} poke=0x40300000:0x002AC950
 // PON_TEST: poke=0x4F02B0A4:{0|7} poke=0x4F02B064:{0|7}
 PON_FUNC(0x001592D2) mgDisplayGame::~mgDisplayGame() {
-    mgSafeDelete_00114D44(&m_2AF94);
+    mgSafeDelete_00114D44(&m_normalCube);
     mgSafeDelete_00114D44(&m_dofTable);
     for (int i = 0; i < 8; i++) mgSafeDelete_00114D44(&m_grain[i]);
-    if (m_2AFA4) mgSafeDelete_00114D44(&m_2AFA4);
+    if (m_reflection) mgSafeDelete_00114D44(&m_reflection);
     mgSafeDelete_00114D44(&m_blurHalf);
     mgSafeDelete_00114D44(&m_2AF60);
     if (m_blurQuarter) mgSafeDelete_00114D44(&m_blurQuarter);
     mgSafeDelete_00114D44(&m_2AF68);
-    mgSafeDelete_00114D44(&m_2AFA8);
-    mgSafeDelete_00114D44(&m_2AFAC);
+    mgSafeDelete_00114D44(&m_shadowBuffer);
+    mgSafeDelete_00114D44(&m_tempShadowBuffer);
     mgSafeDelete_00114D44(&m_2AF9C);
-    mgSafeDelete_00114D44(&m_2AF98);
+    mgSafeDelete_00114D44(&m_motionBlur);
     mgSafeDelete_00114D44(&m_effectBuffer);
     if (g_mgShared_003126A4) g_mgShared_003126A4->Release();
     g_mgShared_003126A4 = NULL;
@@ -2072,4 +2274,242 @@ PON_FUNC(0x0015B290) void mgDisplayGame::RenderMainScene() {
     d->SetTexture(1, NULL);
     d->SetTextureAddress(0, 2, 2);
     d->SetTextureAddress(1, 2, 2);
+}
+
+// ---- RenderScene, the bullet trails, the constructor ---------------------------------------
+extern s32 g_mgGameState_002EF238;              // 2 = in game (SX2Game.cpp)
+PON_REF(0x002EF238, &g_mgGameState_002EF238);
+extern f32 g_mgDefaultClear_002EFAE8[4];        // the clear colour without a scene background
+PON_REF(0x002EFAE8, &g_mgDefaultClear_002EFAE8);
+struct mgDebugSettings {
+    u8 m_000[0x1C4];
+    s32 wireframe;                              // 0x1C4: the scene is drawn with fill mode 1
+};
+extern mgDebugSettings* g_mgDebugSettings_002EF594;
+PON_REF(0x002EF594, &g_mgDebugSettings_002EF594);
+u8 Render_WorldVisible();                       // 0x000A7F44 (RenderFrame.cpp)
+PON_REF(0x000A7F44, &Render_WorldVisible);
+void mgUserInterface_Render_0016F8C2();         // "UserInterface Render"
+PON_REF(0x0016F8C2, &mgUserInterface_Render_0016F8C2);
+int mgCount_0016F7E7();                         // returns the word at 0x00353B2C (0x0016F7ED clears it)
+PON_REF(0x0016F7E7, &mgCount_0016F7E7);
+void mgFn_0015ED75();                           // the bullet-trail file
+PON_REF(0x0015ED75, &mgFn_0015ED75);
+void mgFn_0015EB8F();
+PON_REF(0x0015EB8F, &mgFn_0015EB8F);
+void mgEmptyHook_00023ECD();                    // the empty function, called without arguments
+PON_REF(0x00023ECD, &mgEmptyHook_00023ECD);
+void mgNameObject_00023ECD(void* object, const char* name);   // the same empty function
+PON_REF(0x00023ECD, &mgNameObject_00023ECD);
+
+// mgReflectionScene (SG_Shader_Reflection.cpp) as far as this file uses it.
+class mgReflectionScene {
+public:
+    mgReflectionScene();                        // 0x0017573A
+    void Render();                              // 0x00175135
+    u8 m_00[0x24];
+};
+PON_SIZE(mgReflectionScene, 0x24);
+
+// The g_mgShared_003126A4 object (sgShader_ParticleVolume_CreateStreaks, SG_Shader_Particle.cpp).
+mgSharedObject* mgCreateStreaks_00174E85(int count);
+PON_REF(0x00174E85, &mgCreateStreaks_00174E85);
+void sgGpu_ResetLabel_00160244();               // "GPU: Unknown" (SG_GraphicsDevice.cpp)
+PON_REF(0x00160244, &sgGpu_ResetLabel_00160244);
+PON_REF(0x001689F6, &sgRenderList_ProjectedShadow::SetShadowBuffer);
+PON_REF(0x00168A00, &sgRenderList_ProjectedShadow::SetTempBuffer);
+PON_REF(0x0030BF80, &g_mat4Identity);
+extern u32 g_mgNormalCubeSize_002E1224;         // 64
+PON_REF(0x002E1224, &g_mgNormalCubeSize_002E1224);
+
+// The bullet trails' object (0xA1C bytes; the file after MG_DripText.cpp, constructor 0x0015EB9F).
+class mgBulletTrails {
+public:
+    mgBulletTrails();
+    u8 m_00[0xA1C];
+};
+extern mgBulletTrails* g_mgBulletTrails_00326F48;
+PON_REF(0x00326F48, &g_mgBulletTrails_00326F48);
+
+// The frame's drawing (vftable slot 4): the device state reset and the clear
+// (the scene's background colour), then nothing more while the viewport skips
+// frames, outside the game (state 2) or with game pointers bit 0x2000. Without
+// a visible world only the user interface; otherwise the drip text update, the
+// reflection, the main scene (when the lists 2, 0x11, 7, 9, 0xD, 0xE and
+// 0x0016F7E7 have anything), the post effects, the user interface (unless
+// 0x0016FCEF), and the letterbox (a tail jump: 0x00158315).
+// PON_TEST: conv=thiscall ret=void use=dev seeds=96 poke=0x002EEC5C:{0|0x40200000|0x40200000}
+// PON_TEST: poke=0x4020047C:0x40210000 poke=0x4021013C:{0|0x40220000} poke=0x402004C0:{0|0|0|0|3}
+// PON_TEST: poke=0x002EF238:{2|2|2|2|2|1} poke=0x002EEC54:0x40500000 poke=0x40500000:{0|0|0|0|0|0|0x2000}
+// PON_TEST: stub=0x000A7F44:{1|1|0|1} poke=0x003126A0:0x40700000 poke=0x40700000:0x002AD26C
+// PON_TEST: poke=0x4F02B0A4:{0|0x40600000} stub=0x0015F39B:0x40800000 poke=0x40800000:0x40810000
+// PON_TEST: poke=0x40810014:0x00157CF1 stub=0x00157CF1:{0|1|-1} stub=0x0016F7E7:{0|2|-9}
+// PON_TEST: poke=0x002EF594:0x40900000 poke=0x409001C4:{0|1|1|0|1} stub=0x0016FCEF:{0|1|0}
+// PON_TEST: deref=0x00161BB8:0:16
+PON_FUNC(0x0015B7F1) void mgDisplayGame::RenderScene() {
+    mgDevice* d = g_mgDevice_003282D8;
+    g_mg_0031267C = 0.0f;
+    sgDebugMessage_001604AE(0x46, "mgDisplayGame::RenderScene()");
+    ResetDeviceState();
+    mgViewport* vp = g_mgViewport_002EEC5C;
+    const f32* colour = g_mgDefaultClear_002EFAE8;
+    if (vp != NULL && vp->scene->background != NULL) colour = vp->scene->background->colour;
+    d->Clear(colour, 1.0f, g_mgClearFlags_002AD45C);
+    SetViewport(0);
+    vp = g_mgViewport_002EEC5C;
+    if (vp != NULL && vp->skipFrames != 0) {
+        vp->skipFrames--;
+        return;
+    }
+    if (g_mgGameState_002EF238 != 2) return;
+    if (g_mgGamePointers_002EEC54[1] & 0x20) return;
+    if (!Render_WorldVisible()) {
+        d->SetZEnable(0);
+        d->SetZWriteEnable(0);
+        d->SetTextureAddress(0, 0, 0);
+        d->SetTextureAddress(1, 0, 0);
+        sgDebugMessage_001604AE(0x7D4, "UserInterface Render");
+        mgUserInterface_Render_0016F8C2();
+        return;
+    }
+    sgDebugMessage_001604AE(0x52, "Update Drip Text");
+    g_mgDripText_003126A0->Update();
+    if (m_reflection != NULL) m_reflection->Render();
+    sgRenderList* background = GetRenderList(2);
+    sgRenderList* list11 = GetRenderList(0x11);
+    sgRenderList* list7 = GetRenderList(7);
+    sgRenderList* list9 = GetRenderList(9);
+    sgRenderList* depthSorted = GetRenderList(0xD);
+    sgRenderList* additive = GetRenderList(0xE);
+    int count = depthSorted->GetCount();
+    count += list9->GetCount();
+    count += list7->GetCount();
+    count += additive->GetCount();
+    count += list11->GetCount();
+    count += background->GetCount();
+    count += mgCount_0016F7E7();
+    d->SetFillMode(g_mgDebugSettings_002EF594->wireframe != 0 ? 1 : 2);
+    if (count > 0) RenderMainScene();
+    d->SetRenderState3C(0);
+    d->SetFillMode(2);
+    g_mg_0036775C = 1;
+    ApplyDepthOfField();
+    g_mg_0036775C = 0;
+    UpdateWeather();
+    DownsampleFramebufferQuarter();
+    mgFn_0015ED75();
+    mgEmptyHook_00023ECD();
+    mgFn_0015EB8F();
+    ApplyGlow();
+    ApplyFeedbackMotionBlur();
+    ApplyFilmGrain();
+    RestoreDeviceState();
+    ApplyWarpEffect();
+    ApplyColourCorrection();
+    mgClearTextures();
+    if (!sgFn_0016FCEF()) {
+        d->SetZEnable(1);
+        d->SetZWriteEnable(0);
+        d->SetTextureAddress(0, 0, 0);
+        d->SetTextureAddress(1, 0, 0);
+        sgDebugMessage_001604AE(0x7D4, "UserInterface Render");
+        mgUserInterface_Render_0016F8C2();
+    }
+    sgDebugMessage_001604AE(0x196, "Blit.Draw() Render");
+    DrawLetterbox();
+}
+
+// The bullet-trail normal map and the trails' object (line 0x1089).
+// PON_TEST: conv=thiscall ret=void stub=0x00046D5B:{0|0x40A00000} stub=0x0015EB9F:0x40A00000
+PON_FUNC(0x0015BA9F) void mgDisplayGame::InitBulletTrails() {
+    LoadBulletTrailTexture();
+    g_mgBulletTrails_00326F48 = new (MG_DISPLAY_FILE, 0x1089) mgBulletTrails;
+}
+
+// The render lists by type, the buffers (CreateBuffers, then the depth-of-field
+// table, the normalization cube map, the motion blur, code and shadow buffers;
+// the code and shadow buffers share the 32-bit half blur buffer's memory), the
+// reflection, the drip text, the motion-vector matrices, the streaks, the
+// bullet trails and the possession texture; the display becomes 0x003126A8.
+// Every allocation names line 0x176.. of this file. The names print the sizes
+// the buffers would have at 640x448 (MotionBlurBufferX is created with half its
+// printed height; MotionBlurBufferY is only a name: the feedback buffer is X).
+// PON_TEST: conv=thiscall ret=ptr use=surf use=dev execute=0x001101ED poke=0x4F02B060:0x40300000
+// PON_TEST: stub=0x00046D5B:{0x40A00000|0x40A00000|0} stub=0x001578DD:0x40A00000 stub=0x00169B4A:0x40A00000
+// PON_TEST: stub=0x001687C0:0x40A00000 stub=0x001578C5:0x40A00000 stub=0x00168D60:0x40A00000
+// PON_TEST: stub=0x001660ED:0x40A00000 stub=0x0017573A:0x40A00000 stub=0x0015C59C:0x40A00000
+// PON_TEST: stub=0x00174E85:0x40B00000 stub=0x0015F39B:0x40C00000 stub=0x00157CF1:{0|0x1000|0x40000}
+PON_FUNC(0x0015BAEA) mgDisplayGame::mgDisplayGame() {
+    m_fullScreenEffect = 0;
+    m_2AFB0 = NULL;
+    m_2AFB4 = NULL;
+    m_loadingText = NULL;
+    SetRenderList(2, new (MG_DISPLAY_FILE, 0x176) sgRenderList_Background(3000));
+    SetRenderList(0xD, new (MG_DISPLAY_FILE, 0x177) sgRenderList_DepthSorted(3000, 1));
+    SetRenderList(0xE, new (MG_DISPLAY_FILE, 0x178) sgRenderList(800));
+    SetRenderList(4, new (MG_DISPLAY_FILE, 0x179) sgRenderList_Character(700));
+    SetRenderList(5, new (MG_DISPLAY_FILE, 0x17A) sgRenderList(1400));
+    SetRenderList(6, new (MG_DISPLAY_FILE, 0x17B) sgRenderList(1400));
+    SetRenderList(7, new (MG_DISPLAY_FILE, 0x17C) sgRenderList(3000));
+    SetRenderList(9, new (MG_DISPLAY_FILE, 0x17D) sgRenderList_Character(700));
+    SetRenderList(0xC, new (MG_DISPLAY_FILE, 0x17E) sgRenderList(3700));
+    SetRenderList(0, new (MG_DISPLAY_FILE, 0x17F) sgRenderList(100));
+    SetRenderList(0xF, new (MG_DISPLAY_FILE, 0x180) sgRenderList(200));
+    SetRenderList(0x10, new (MG_DISPLAY_FILE, 0x181) sgRenderList(3000));
+    SetRenderList(0x11, new (MG_DISPLAY_FILE, 0x182) sgRenderList(3000));
+    SetRenderList(0x13, new (MG_DISPLAY_FILE, 0x183) sgRenderList_DepthSorted(500, 1));
+    SetRenderList(0x12, new (MG_DISPLAY_FILE, 0x184) sgRenderList_ProjectedShadow(3000));
+    SetRenderList(0xA, new (MG_DISPLAY_FILE, 0x185) sgRenderList(200));
+
+    mgDevice* d = g_mgDevice_003282D8;
+    mgRect rect;
+    d->GetRenderTarget()->vf01(&rect);
+    CreateBuffers();
+    int w = 1;
+    do w <<= 1; while (w < 0x140);
+    int halfW = w / 2;
+    int h = 1;
+    do h <<= 1; while (h < 0xE0);
+    char name[0x200];
+    sprintf(name, "GPU: DepthOfFieldMap (%dx%d)", 1, 0x200);
+    sgGpu_SetLabel_00160231(name, 0x1B2);
+    m_dofTable = (mgDofTexture*)mgTexture_Create_0017000B(1, 0x200, 1, 9, 0);
+    sgGpu_SetLabel_00160231("GPU: NormalizationCubeMap", 0x1B9);
+    sgGpu_SetCategory_0016025C(9);
+    m_normalCube = new (MG_DISPLAY_FILE, 0x1BB) sgNormalizationCubeMap(g_mgNormalCubeSize_002E1224);
+    sprintf(name, "GPU: MotionBlurBufferX (%dx%d)", halfW, h);
+    sgGpu_SetLabel_00160231(name, 0x1C8);
+    sgGpu_SetCategory_0016025C(7);
+    m_motionBlur = d->CreateSurface(halfW, h / 2, 0, 0, 1, 0);
+    sprintf(name, "GPU: MotionBlurBufferY (%dx%d)", halfW, h);
+    sgGpu_SetLabel_00160231(name, 0x1D7);
+    m_feedback = m_motionBlur;
+    u32 address = m_2AF60->vf05();
+    sprintf(name, "GPU: CodeBuffer (%dx%d)", 0x100, 0x100);
+    sgGpu_SetLabel_00160231(name, 0x210);
+    m_2AF9C = d->CreateSurface(0x100, 0x100, 4, 1, 3, address);
+    address += SX3Heap_AlignUp(m_2AF9C->vf04(), 0x80);
+    sprintf(name, "GPU: ShadowBuffer (%dx%d)", 0x100, 0x100);
+    sgGpu_SetLabel_00160231(name, 0x21D);
+    m_shadowBuffer = d->CreateSurface(0x100, 0x100, 4, 1, 1, address);
+    sprintf(name, "GPU: TempShadowBuffer (%dx%d)", 0x100, 0x100);
+    sgGpu_SetLabel_00160231(name, 0x227);
+    m_tempShadowBuffer = d->CreateSurface(0x100, 0x100, 4, 1, 1,
+                                          address);
+    sgGpu_ResetLabel_00160244();
+    sgRenderList_ProjectedShadow* shadows = (sgRenderList_ProjectedShadow*)GetRenderList(0x12);
+    shadows->SetShadowBuffer(m_shadowBuffer);
+    shadows->SetTempBuffer(m_tempShadowBuffer);
+    m_reflection = NULL;
+    m_reflection = new (MG_DISPLAY_FILE, 0x242) mgReflectionScene;
+    sgGpu_ResetLabel_00160244();
+    g_mgDripText_003126A0 = new (MG_DISPLAY_FILE, 0x247) mgDripText;
+    mgNameObject_00023ECD(g_mgDripText_003126A0, "mgDripText");
+    m_viewProj0 = g_mat4Identity;
+    m_viewProj1 = g_mat4Identity;
+    g_mgShared_003126A4 = mgCreateStreaks_00174E85(400);
+    g_mgShared_003126A4->m_refs++;
+    InitBulletTrails();
+    LoadPossessionTexture();
+    g_mgDisplay_003126A8 = this;
 }

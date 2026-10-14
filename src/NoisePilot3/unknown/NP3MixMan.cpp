@@ -54,7 +54,10 @@ static inline f32 np3FadeTime(u32 fade) {
 }
 
 // "mix": a set-up mix manager at `this`, data loaded, top level {-1|1|3}
-// (programs 5 / 9 / 0x20 at levels 1 / 3 / 0), programs with flag bits.
+// (programs 5 / 9 / 0x20 at levels 1 / 3 / 0). Program p is at
+// 0x4F00040C + 0x48 * p (header +4: fade-out, fade-in, level at +6; buses
+// from +8): 5 at 0x4F000574, 9 at 0x4F000694, 0x20 at 0x4F000D0C; the level
+// programs are at 0x4F00230C, the top level at 0x4F00232C.
 // PON_FIXTURE mix: poke=0x4F000104:{0|1|1|1} poke=0x4F000108:{0|1|1} poke=0x4F00232C:{-1|1|3}
 // PON_FIXTURE mix: poke=0x4F002310:{-1|5} poke=0x4F002318:{-1|9|-1} poke=0x4F00230C:{0x20|-1}
 
@@ -119,7 +122,8 @@ PON_FUNC(0x000D2B62) BOOL CNP3MixManProgram::getHasMusicFlag() {
 // ==== CNP3MixMan (2/3) ==========================================================================
 
 // PON_TEST: conv=thiscall args={0|5|9|0x5F|0x60},ptr ret=int poke=0x4F000104:{0|1|1|1}
-// PON_TEST: poke=0x4F000452:{0|1|7} poke=0x4F000692:{1|3} poke=0x4F002210:{5|-1} poke=0x4F002218:{9|5}
+// PON_TEST: poke=0x4F000412:{0|1} poke=0x4F00057A:{0|1|7} poke=0x4F00069A:{1|3} poke=0x4F00230C:{0|-1}
+// PON_TEST: poke=0x4F002310:{5|-1} poke=0x4F002318:{9|5}
 PON_FUNC(0x000D2B7D) BOOL CNP3MixMan::getIsProgramActive(u32 program, BOOL* out) {
     if (!m_isSetup)
         return FALSE;
@@ -136,9 +140,9 @@ PON_FUNC(0x000D2B7D) BOOL CNP3MixMan::getIsProgramActive(u32 program, BOOL* out)
 // that does not keep it (unity when none); with `keepAbove` only kept buses
 // change. The time is the fade in frames (hypothesis), the mode the slider's.
 // PON_TEST: conv=thiscall args={0|30|0x80000001},{0|1} ret=int seeds=256 use=mix
-// PON_TEST: poke=0x4F000BB2:{0|0x8000} poke=0x4F000BB6:{0x8000|0} poke=0x4F000E02:{0|0x8000}
-// PON_TEST: poke=0x4F000452:0 poke=0x4F000692:{0x8000|0} poke=0x4F000696:{0x8000|0x8000|0}
-// PON_TEST: stub=0x000D82B6:f{0.25|0.7} stub=0x000D2ADD:f{0.5|1} stub=0x000D83B0:{1}
+// PON_TEST: poke=0x4F00057C:{0x8000|0x80000000|0x80008000|0} poke=0x4F00069C:{0x8000|0x80000000|0x80008000|0}
+// PON_TEST: poke=0x4F000D14:{0|0x8000|0x80008000} poke=0x4F002314:{-1|-1|5}
+// PON_TEST: stub=0x000D82B6:f{0.25|0.7} stub=0x000D2ADD:f{0.5|1} stub=0x000D83B0:{1} execute=0x000D2AF3
 PON_FUNC(0x000D2BC2) BOOL CNP3MixMan::applyProgram(u32 fade, BOOL keepAbove) {
     s32 active = getActiveProgram();
     if (active == -1) {
@@ -182,8 +186,8 @@ PON_FUNC(0x000D2BC2) BOOL CNP3MixMan::applyProgram(u32 fade, BOOL keepAbove) {
 // 0x4000 when it has music buses, and everything when its master is flagged.
 // (getHasMusicFlag keeps ECX in the original's caller: it runs for real.)
 // PON_TEST: conv=thiscall ret=int seeds=128 poke=0x4F000108:{0|1|1|1} poke=0x4F000110:{0|1|5}
-// PON_TEST: poke=0x4F000114:{0|31} poke=0x4F00232C:{-1|0} poke=0x4F00220C:2 poke=0x4F0003AC:{0|0x2000}
-// PON_TEST: poke=0x4F0003AE:{0|0x2000|0x4000} poke=0x4F0003B6:{0|0x4000|0x2000} poke=0x4F0003EA:{0|0x2000}
+// PON_TEST: poke=0x4F000114:{0|31} poke=0x4F00232C:{-1|0} poke=0x4F00230C:2 poke=0x4F0004A4:{0|0x2000|0x4000}
+// PON_TEST: poke=0x4F0004A6:{0|0x2000|0x4000} poke=0x4F0004AE:{0|0x4000|0x2000} poke=0x4F0004E2:{0|0x2000|0x4000}
 // PON_TEST: stub=0x000D82B6:f{0.25|0.7|1} execute=0x000D2B62,0x000D2AF3
 PON_FUNC(0x000D2D39) BOOL CNP3MixMan::figureGroupMixingGains() {
     if (!m_dataLoaded) {
@@ -277,8 +281,8 @@ PON_FUNC(0x000D2EFC) BOOL CNP3MixMan::update(f32 dt) {
 // Makes a program its level's; a new top level fades every bus, a lower one
 // only the kept buses. The fade defaults to the top program's fade-in.
 // PON_TEST: conv=thiscall args={0|5|9|0x60},{-1|0|7},int ret=int seeds=256 use=mix
-// PON_TEST: poke=0x4F000312:{1|3|0} poke=0x4F00045A:{1|3|0} poke=0x4F00065A:{1|3} poke=0x4F000311:7
-// PON_TEST: poke=0x4F000459:9 poke=0x4F000659:11 poke=0x4F000C11:13 stub=0x000D2BC2:{1}
+// PON_TEST: poke=0x4F000411:7 poke=0x4F000579:9 poke=0x4F000699:11 poke=0x4F000D11:13
+// PON_TEST: poke=0x4F000412:{1|3|0} poke=0x4F00057A:{1|3|0} poke=0x4F00069A:{1|3} stub=0x000D2BC2:{1}
 PON_FUNC(0x000D2F39) BOOL CNP3MixMan::startProgram(u32 program, s32 fade, BOOL a3) {
     BOOL raised = FALSE;
     if (!m_isSetup)
@@ -303,8 +307,9 @@ PON_FUNC(0x000D2F39) BOOL CNP3MixMan::startProgram(u32 program, s32 fade, BOOL a
 // to the next lower active level (started with this program's fade-out), or
 // every bus fades back; a lower program refades the kept buses.
 // PON_TEST: conv=thiscall args={0|5|9|0x60},{-1|0|7},int ret=int seeds=256 use=mix
-// PON_TEST: poke=0x4F000312:{1|3|0} poke=0x4F00045A:{1|3|0} poke=0x4F00065A:{1|3} poke=0x4F000310:6
-// PON_TEST: poke=0x4F000458:8 poke=0x4F000658:10 stub=0x000D2BC2:{1} stub=0x000D2F39:{1}
+// PON_TEST: poke=0x4F000410:6 poke=0x4F000578:8 poke=0x4F000698:10 poke=0x4F002314:{-1|-1|7}
+// PON_TEST: poke=0x4F000412:{1|3|0} poke=0x4F00057A:{1|3|0} poke=0x4F00069A:{1|3} stub=0x000D2BC2:{1}
+// PON_TEST: stub=0x000D2F39:{1}
 PON_FUNC(0x000D2FB5) BOOL CNP3MixMan::stopProgram(u32 program, s32 fade, BOOL a3) {
     if (!m_isSetup)
         return FALSE;
@@ -341,7 +346,7 @@ PON_FUNC(0x000D2FB5) BOOL CNP3MixMan::stopProgram(u32 program, s32 fade, BOOL a3
 // Stops a level's program (every level for -1: then with the third argument
 // as the fade, an original slip).
 // PON_TEST: conv=thiscall args={-1|0|3|7},{0|5},{0|9} ret=int poke=0x4F000104:{0|1|1|1}
-// PON_TEST: poke=0x4F002218:{-1|9} poke=0x4F00220C:{-1|4} stub=0x000D2FB5:{0|1}
+// PON_TEST: poke=0x4F002318:{-1|9} poke=0x4F00230C:{-1|4} poke=0x4F002328:{-1|3} stub=0x000D2FB5:{0|1}
 PON_FUNC(0x000D3097) BOOL CNP3MixMan::stopLevel(s32 level, s32 fade, BOOL a3) {
     if (!m_isSetup)
         return FALSE;
@@ -420,7 +425,9 @@ PON_FUNC(0x000D3243) CNP3MixMan::~CNP3MixMan() {
 // reports, without loading).
 // PON_TEST: conv=thiscall args=int ret=int seeds=128 poke=0x4F000104:{0|1|1|1} stub=0x000D30EF:{1}
 // PON_TEST: stub=0x000C7D32:{0} out=0x000C7D32:0:0x40300000 poke=0x002EA6D8:0x40800100 poke=0x002EB708:0x40900100
-// PON_TEST: stub=0x000C9D63:{0x40720000} stub=0x000F5044:{0|1|1} stub=0x000D2B3B:{1|1|1|0|1}
+// PON_TEST: stub=0x000C9D63:{0x40720000} stub=0x000F5044:{0|1|1}
+// (Each program fails once in 96: a third of the runs populate all 96.)
+// PON_TEST: stub=0x000D2B3B:{1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|0}
 PON_FUNC(0x000D32B6) BOOL CNP3MixMan::loadData(s32 fade) {
     u8* data = NULL;
     u32 offset = 0;
@@ -458,8 +465,9 @@ PON_FUNC(0x000D32B6) BOOL CNP3MixMan::loadData(s32 fade) {
 }
 
 // Sets the 32 bus sliders up (at unity), clears the levels and loads the data.
-// PON_TEST: conv=thiscall ret=int poke=0x4F000104:{0|0|1} stub=0x000D8339:{1|1|1|0|1} stub=0x000D31F0:{1}
-// PON_TEST: stub=0x000D32B6:{1}
+// (Each slider set-up fails once in 32: a third of the runs set all 32 up.)
+// PON_TEST: conv=thiscall ret=int poke=0x4F000104:{0|0|1} stub=0x000D31F0:{1} stub=0x000D32B6:{1}
+// PON_TEST: stub=0x000D8339:{1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|0}
 PON_FUNC(0x000D33C4) BOOL CNP3MixMan::setup() {
     BOOL result = FALSE;
     if (m_isSetup == TRUE)

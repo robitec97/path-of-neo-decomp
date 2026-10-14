@@ -1,0 +1,3 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0016287F	??_GsgGraphicsDevice_Xbox@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgGraphicsDevice_Xbox vftable (0x002AD89C): calls ~sgGraphicsDevice_Xbox (0x0016282B), deletes when flag & 1

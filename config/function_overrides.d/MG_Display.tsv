@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for MG_Display.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00158315	0x00158315-0x00158461	mgDisplayGame::DrawLetterbox: own function (push ebp / mov ebp, esp ... leave / ret at 0x00158461, next function 0x00158462) that Ghidra merged into 0x0015B7F1 because RenderScene tail-jumps to it (mov ecx, esi / jmp 0x158315 at 0x0015BA9A)
+0x0015B7F1	0x0015B7F1-0x0015BA9E	mgDisplayGame::RenderScene (vftable 0x002ACDBC slot 4): returns at 0x0015B87E, tail-jumps to 0x0016F8C2 at 0x0015B8DE and to 0x00158315 at 0x0015BA9A-0x0015BA9E; next function 0x0015BA9F

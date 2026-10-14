@@ -55,7 +55,7 @@ public:
     virtual void SetRenderState39(int value);                   // 5 (0x14): state 0x39 through 0x00160A6F
     virtual void SetZWriteEnable(u8 enable);                    // 6 (0x18)
     virtual void SetZEnable(u8 enable);                         // 7 (0x1C)
-    virtual void vf08();
+    virtual void SetFillMode(int mode);                         // 8 (0x20): 1 wireframe, 2 solid
     virtual void SetBlendMode(int mode);                        // 9 (0x24)
     virtual void SetRenderState3C(u8 value);                    // 10 (0x28): D3D render state 0x3C
     virtual void SetRenderState3D(f32 value);                   // 11 (0x2C): state 0x3D = value * 255
@@ -137,6 +137,23 @@ public:
     sgRenderList_Background(int capacity);                      // 0x001578DD
 };
 
+// Render lists of the SG render-list file (RTTI names; constructors there).
+class sgRenderList_DepthSorted : public sgRenderList {
+public:
+    sgRenderList_DepthSorted(int capacity, u8 flag);            // 0x00169B4A (vftable 0x002ADE80)
+    u8 m_14[0x30 - 0x14];
+};
+PON_SIZE(sgRenderList_DepthSorted, 0x30);
+
+class sgRenderList_ProjectedShadow : public sgRenderList {
+public:
+    sgRenderList_ProjectedShadow(int capacity);                 // 0x00168D60 (vftable 0x002ADE30)
+    void SetShadowBuffer(class mgRenderTarget* buffer);         // 0x001689F6: +0x14
+    void SetTempBuffer(class mgRenderTarget* buffer);           // 0x00168A00: +0x18
+    u8 m_14[0x8124 - 0x14];
+};
+PON_SIZE(sgRenderList_ProjectedShadow, 0x8124);
+
 // ---- the XDK's xgraphics.h Swizzler (an out-of-line copy of the inline constructor) ------
 struct Swizzler {
     u32 m_width, m_height, m_depth;     // 0x00
@@ -207,15 +224,21 @@ public:
     virtual void RenderScene();                                 // 4: 0x0015B7F1
 
     void SetViewport(u8 fullScreen);                            // 0x00157966
+    void ResetDeviceState();                                    // 0x00157C1C
     void EnableFullScreenEffectBuffer();                        // 0x00157AF4
     void DisableFullScreenEffectBuffer();                       // 0x00157B98
     void* Get2AF60();                                           // 0x00157CF1
-    void* Get2AF94Field4();                                     // 0x00157CF8
-    void Call2AF94();                                           // 0x00157D09
+    void* GetNormalizationCube();                               // 0x00157CF8
+    void BuildNormalizationCubeMap();                           // 0x00157D09
     void RenderNormalMapPasses();                               // 0x00157D19
     void DownsampleFramebufferQuarter();                        // 0x0015802C
     void ClearBuffer2AF9C();                                    // 0x0015875F
+    void RestartLoadingScreen();                                // 0x001587C2
+    void RenderLoadingScreen();                                 // 0x001587CA
+    void ApplyColourCorrection();                               // 0x00158125
+    void DrawLetterbox();                                       // 0x00158315
     void ApplyFilmGrain();                                      // 0x00158462
+    void RestoreDeviceState();                                  // 0x00158709
     void* Get2AFB0Surface();                                    // 0x00158CC1
     void* Get2AFB4Surface();                                    // 0x00158CD8
     void LoadLoadingText();                                     // 0x00158DD3
@@ -226,14 +249,16 @@ public:
     void ApplyDepthOfField();                                   // 0x00159B7E
     void ApplyGlow();                                           // 0x00159F33
     void DrawParticleVolumes(const Vec3* centre, int count);    // 0x0015A4A3
+    void UpdateWeather();                                       // 0x0015A59B
     void ApplyFeedbackMotionBlur();                             // 0x0015A5AC
     void ApplyWarpEffect();                                     // 0x0015AAA7
     mgRenderTarget* LoadNormalMap(const char* name, int levels, u8 compress);   // 0x0015B108
     void LoadPossessionTexture();                               // 0x0015B77B
     void LoadBulletTrailTexture();                              // 0x0015B7B6
     void RenderMainScene();                                     // 0x0015B290
+    void InitBulletTrails();                                    // 0x0015BA9F
 
-    mgRenderTarget* m_feedback;         // 0x2AF58: the motion-blur feedback buffer
+    mgRenderTarget* m_feedback;         // 0x2AF58: the motion-blur feedback buffer (= m_motionBlur)
     mgRenderTarget* m_blurHalf;         // 0x2AF5C: "BlurBufferHalf"
     mgRenderTarget* m_2AF60;            // 0x2AF60: "BlurBufferHalf 32bit" (the frame buffer copy)
     mgRenderTarget* m_blurQuarter;      // 0x2AF64: "BlurBufferQuarter"
@@ -244,15 +269,15 @@ public:
     u8 m_fullScreenEffect;              // 0x2AF8C: the full-screen effect buffer's tile is set
     u8 m_2AF8D[0x2AF90 - 0x2AF8D];
     struct mgDofTexture* m_dofTable;    // 0x2AF90: the depth -> blur lookup (a 1D texture)
-    struct mgObject2AF94* m_2AF94;      // 0x2AF94
-    void* m_2AF98;                      // 0x2AF98
-    mgRenderTarget* m_2AF9C;            // 0x2AF9C
+    class sgNormalizationCubeMap* m_normalCube;   // 0x2AF94: "GPU: NormalizationCubeMap"
+    mgRenderTarget* m_motionBlur;       // 0x2AF98: "MotionBlurBufferX" (half width, quarter height)
+    mgRenderTarget* m_2AF9C;            // 0x2AF9C: "CodeBuffer" (256x256)
     mgRenderTarget* m_effectBuffer;     // 0x2AFA0
-    void* m_2AFA4;                      // 0x2AFA4
-    void* m_2AFA8;                      // 0x2AFA8
-    void* m_2AFAC;                      // 0x2AFAC
-    mgRenderTarget* m_2AFB0;            // 0x2AFB0
-    mgRenderTarget* m_2AFB4;            // 0x2AFB4
+    class mgReflectionScene* m_reflection;   // 0x2AFA4 (SG_Shader_Reflection.cpp)
+    mgRenderTarget* m_shadowBuffer;     // 0x2AFA8: "ShadowBuffer" (256x256, list 0x12)
+    mgRenderTarget* m_tempShadowBuffer; // 0x2AFAC: "TempShadowBuffer"
+    mgRenderTarget* m_2AFB0;            // 0x2AFB0: the bullet-trail normal map
+    mgRenderTarget* m_2AFB4;            // 0x2AFB4: the possession normal map
     struct mgGrainTexture* m_grain[8];  // 0x2AFB8: the film grain textures (7 used)
     Mat4 m_viewProj1;                   // 0x2AFD8: this frame's (for the motion vectors)
     Mat4 m_viewProj0;                   // 0x2B018: last frame's

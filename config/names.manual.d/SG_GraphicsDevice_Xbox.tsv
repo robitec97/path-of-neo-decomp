@@ -1,0 +1,186 @@
+# address<TAB>name<TAB>kind (see config/names.manual.tsv); src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp
+address	name	kind
+# evidence: stores base and base + size in 0x0032C548/4C; the texture and model library loaders (0x0016B7C0, 0x0016BA27, 0x000A95B5) call it with a loaded block (descriptive)
+0x00160881	sgResourceBlock_Set	function
+# evidence: offset + 0x0032C548; called by the resource fix-up code of SX3Material/SX3MaterialLibrary and SG files (descriptive)
+0x00160896	sgResourceBlock_Address	function
+# evidence: XPhysicalProtect(address, size, flag ? 0x604 : 4): PAGE_READWRITE, or with PAGE_NOCACHE | PAGE_WRITECOMBINE (name kept from config/names.manual.tsv)
+0x001608A3	SetPhysicalWriteCombine	function
+# evidence: address & 0x7FFFFFFF (descriptive)
+0x001608C1	XBMem_ToPhysical	function
+# evidence: address | 0x80000000 (descriptive)
+0x001608CB	XBMem_ToVirtual	function
+# evidence: bit 31 of the address (descriptive)
+0x001608D5	XBMem_IsVirtual	function
+# evidence: passed to D3DDevice_SetSwapCallback by Init; rdtsc * 3 / 2200 into a two-entry ring 0x0032C550, the distance into 0x0032C564
+0x001608DF	sgSwapCallback	function
+# evidence: vftable slot 55: returns +0x24C, which SetRenderTarget sets
+0x0016094E	sgGraphicsDevice_Xbox::GetRenderTarget	function
+# evidence: vftable slot 56: slot 54 with the back buffer +0x1FC
+0x00160955	sgGraphicsDevice_Xbox::ResetRenderTarget	function
+# evidence: state caching off, SetStreamSource(0/1, NULL) and SetTexture(0-3, NULL), +0xC0 = 0xFFFFB000, caching on
+0x00160964	sgGraphicsDevice_Xbox::ResetStreamsAndTextures	function
+# evidence: vftable slot 58: 0x00160964, clears +0x299, tail-jumps to sgGraphicsDevice::EndScene
+0x001609C1	sgGraphicsDevice_Xbox::EndScene	function
+# evidence: vftable slot 3: D3DRS_CULLMODE (0x93) 0 / 0x900 / 0x901, cached at 0x003282F4
+0x001609D8	sgGraphicsDevice_Xbox::SetCullMode	function
+# evidence: vftable slot 2: D3DRS_COLORWRITEENABLE (0x43) from bits red, green, blue, alpha
+0x00160A21	sgGraphicsDevice_Xbox::SetColourWriteMask	function
+# evidence: maps 0-7 to D3DCMP_* (0x200-0x207), argument in EAX
+0x00160A6F	sgCmpToD3D	function
+# evidence: vftable slot 5: D3DRS_ZFUNC (0x39)
+0x00160ACB	sgGraphicsDevice_Xbox::SetZFunc	function
+# evidence: vftable slot 10: D3DRS_ALPHATESTENABLE (0x3C)
+0x00160AFA	sgGraphicsDevice_Xbox::SetAlphaTestEnable	function
+# evidence: vftable slot 11: D3DRS_ALPHAREF (0x3D) = value * 255
+0x00160B0A	sgGraphicsDevice_Xbox::SetAlphaRef	function
+# evidence: vftable slot 12: D3DRS_ALPHAFUNC (0x3A)
+0x00160B29	sgGraphicsDevice_Xbox::SetAlphaFunc	function
+# evidence: vftable slot 9; its warning names it sgGraphicsDevice_Xbox::SetPixelBlendMode()
+0x00160B3D	sgGraphicsDevice_Xbox::SetBlendMode	function
+# evidence: vftable slot 13: D3DRS_LINEWIDTH (0x9D), set to 1.0 by SetDefaultStates
+0x00160C5E	sgGraphicsDevice_Xbox::SetLineWidth	function
+# evidence: vftable slot 23: +0x2AD, which every cached setter tests
+0x00160C6F	sgGraphicsDevice_Xbox::SetStateCaching	function
+# evidence: maps 0-7 to D3DSTENCILOP_* (0x1E00, 0, 0x1E01-0x1E03, 0x150A, 0x8507, 0x8508), argument in ECX
+0x00160C7C	sgStencilOpToD3D	function
+# evidence: vftable slot 24: D3DRS_STENCILENABLE (0x90)
+0x00160CD4	sgGraphicsDevice_Xbox::SetStencilEnable	function
+# evidence: vftable slots 26 and 30: D3DRS_STENCILMASK (0x48)
+0x00160CE7	sgGraphicsDevice_Xbox::SetStencilMask	function
+# evidence: vftable slot 29: D3DRS_STENCILREF (0x47)
+0x00160CF5	sgGraphicsDevice_Xbox::SetStencilRef	function
+# evidence: vftable slot 25: D3DRS_STENCILFUNC (0x46)
+0x00160D03	sgGraphicsDevice_Xbox::SetStencilFunc	function
+# evidence: vftable slot 27: D3DRS_STENCILPASS (0x45)
+0x00160D17	sgGraphicsDevice_Xbox::SetStencilPassOp	function
+# evidence: vftable slot 28: D3DRS_STENCILFAIL (0x91)
+0x00160D2B	sgGraphicsDevice_Xbox::SetStencilFailOp	function
+# evidence: vftable slot 31: D3DRS_STENCILZFAIL (0x44)
+0x00160D42	sgGraphicsDevice_Xbox::SetStencilZFailOp	function
+# evidence: vftable slot 6: D3DRS_ZWRITEENABLE (0x40), cached at 0x003282E9
+0x00160D56	sgGraphicsDevice_Xbox::SetZWriteEnable	function
+# evidence: vftable slot 7: D3DRS_ZENABLE (0x8F) USEW/TRUE/FALSE, cached at 0x003282E8
+0x00160D81	sgGraphicsDevice_Xbox::SetZEnable	function
+# evidence: vftable slot 8: D3DRS_FILLMODE (0x8B) 0x1B00-0x1B02
+0x00160DC0	sgGraphicsDevice_Xbox::SetFillMode	function
+# evidence: vftable slot 17: reads D3D's D3DRS_FillMode shadow 0x0022BDEC (XbSymbolDatabase)
+0x00160DED	sgGraphicsDevice_Xbox::GetFillMode	function
+# evidence: D3DDevice_SetPixelShader with the handle cached at +0xBC; only while 0x002E1494 is set
+0x00160E08	sgGraphicsDevice_Xbox::SetPixelShader	function
+# evidence: vftable slot 35: register + 96 to D3DDevice_SetVertexShaderConstant1Fast / NotInlineFast
+0x00160E3F	sgGraphicsDevice_Xbox::SetVertexShaderConstant	function
+# evidence: vftable slot 36: jmp D3DDevice_SetPixelShaderConstant
+0x00160E67	sgGraphicsDevice_Xbox::SetPixelShaderConstant	function
+# evidence: stores 0x002E1494 and binds g_sgShader_Screen_id through slot 32 when set (descriptive)
+0x00160E6C	sgGraphicsDevice_Xbox::SetScreenShader	function
+# evidence: vftable slot 42: texture slot 1 (D3DDevice_SetTexture) unless cached in +0x90[stage]; NULL = +0xA0
+0x00160E8C	sgGraphicsDevice_Xbox::SetTexture	function
+# evidence: vftable slot 43: +0x90[stage]
+0x00160EC3	sgGraphicsDevice_Xbox::GetTexture	function
+# evidence: vftable slot 38: texture stage states 0, 1, 2 (address u, v, w)
+0x00160ED1	sgGraphicsDevice_Xbox::SetTextureAddress	function
+# evidence: vftable slot 39: texture stage states 3, 4, 5 (mag, min, mip filter)
+0x00160F72	sgGraphicsDevice_Xbox::SetTextureFilter	function
+# evidence: vftable slot 40: texture stage state 6
+0x00160FC9	sgGraphicsDevice_Xbox::SetMipMapLodBias	function
+# evidence: vftable slot 41: texture stage state 7
+0x00160FDB	sgGraphicsDevice_Xbox::SetMaxMipLevel	function
+# evidence: D3DDevice_SetDepthClipPlanes from the current range's transform and the viewport z constants c-96/c-95
+0x00160FED	sgGraphicsDevice_Xbox::ApplyDepthRange	function
+# evidence: vftable slot 53: sgGraphicsDevice::SetDepthRange then 0x00160FED
+0x00161180	sgGraphicsDevice_Xbox::SetDepthRange	function
+# evidence: slot 35 with register -94, +0xD8, 4 registers
+0x00161197	sgGraphicsDevice_Xbox::UploadWorldViewProjection	function
+# evidence: vftable slot 1: new sgTexture (__FILE__ line 0x651) wrapped by 0x00169BDD; Init makes the frame, back and depth buffers with it
+0x001611AB	sgGraphicsDevice_Xbox::CreateRenderTarget	function
+# evidence: marker text "SwapBackBuffer"; D3DDevice_Swap twice around a back-to-front-buffer copy
+0x00161208	sgGraphicsDevice_Xbox::SwapBackBuffer	function
+# evidence: passed to D3DDevice_SetVerticalBlankCallback by Init; increments 0x00328328
+0x001613BD	sgVBlankCallback	function
+# evidence: every state slot with its default value, state caching off (called by Init)
+0x001613C5	sgGraphicsDevice_Xbox::SetDefaultStates	function
+# evidence: D3DDevice_SetVertexShaderConstantNotInline(17, 0x002E14C4, 12) and three D3DDevice_SetVertexData4f
+0x001614C2	sgGraphicsDevice_Xbox::SetDefaultShaderConstants	function
+# evidence: 16 vertex elements (0x100 bytes, type 2 = unused) from FVF bits with 0x00170979's component sizes (descriptive)
+0x00161535	sgBuildFVFDeclaration	function
+# evidence: draws MG_Display's dirty-disc error (0x00312698) or recovered (0x0031269C) texture on a frame of its own; SX2Game calls it four times
+0x00161854	sgDrawDirtyDiscScreen	function
+# evidence: std::_Copy_opt for pointers (memmove), a library instance placed in this file; MeshMender.cpp calls it MM_Copy_opt
+0x00161A29	sgShaderPtr_Copy_opt	function
+# evidence: vftable slot 57: sgGraphicsDevice::BeginScene, SwapBackBuffer, state reset, back buffer as target
+0x00161A4F	sgGraphicsDevice_Xbox::BeginScene	function
+# evidence: vftable slot 4: D3DRS_ZBIAS (0x95) = bias * 16 clamped to 0..16, cached at 0x003282E0
+0x00161B1A	sgGraphicsDevice_Xbox::SetDepthBias	function
+# evidence: vftable slot 32: +0xB4 = program id; the program's pixel shader (manager slot 11) through 0x00160E08
+0x00161B74	sgGraphicsDevice_Xbox::SetShader	function
+# evidence: vftable slot 47: D3DDevice_Clear with flags 1 -> 0xF0, 2 -> 1, 4 -> 2 and the packed colour
+0x00161BB8	sgGraphicsDevice_Xbox::Clear	function
+# evidence: vftable slot 48: copies +0xA4 into the result (returned by value)
+0x00161C05	sgGraphicsDevice_Xbox::GetViewport	function
+# evidence: viewport constants from +0xA4 and the render target size, D3DDevice_SetViewport
+0x00161C18	sgGraphicsDevice_Xbox::UpdateViewport	function
+# evidence: vftable slot 49: +0xA4 = rect, 0x00161C18
+0x00161D01	sgGraphicsDevice_Xbox::SetViewport	function
+# evidence: vftable slot 51: +0xD8 = matrix, upload
+0x00161D1E	sgGraphicsDevice_Xbox::SetWorldViewProjection	function
+# evidence: +0xD8 = +0x118 * +0x158 * +0x198, upload
+0x00161D3B	sgGraphicsDevice_Xbox::UpdateWorldViewProjection	function
+# evidence: manager slot 12 microcode to D3DDevice_LoadVertexShaderProgram, D3DDevice_SelectVertexShaderDirect(declaration)
+0x00161D7A	sgGraphicsDevice_Xbox::LoadVertexShader	function
+# evidence: vftable slot 37: D3DDevice_SetStreamSource(stream, buffer + 0x1C, stride +0xC), cached in +0xC8[stream]
+0x00161DBC	sgGraphicsDevice_Xbox::SetStreamSource	function
+# evidence: vftable slot 62: D3DDevice_DrawIndexedVertices
+0x00161E13	sgGraphicsDevice_Xbox::DrawIndexedPrimitive	function
+# evidence: vftable slot 61: D3DDevice_DrawVerticesUP with stride 0x18 in the screen declaration 0x00328330
+0x00161E8A	sgGraphicsDevice_Xbox::DrawPrimitiveUP	function
+# evidence: vftable slot 59: D3DDevice_DrawVertices
+0x00161F46	sgGraphicsDevice_Xbox::DrawPrimitive	function
+# evidence: a 4x4 texture filled with 0xFF into +0xA0 (SetTexture's NULL replacement); Init labels it "GPU: NullTexture"
+0x00161FF9	sgGraphicsDevice_Xbox::CreateNullTexture	function
+# evidence: finds or builds (0x00161535) an FVF's declaration in the 64-entry cache 0x00328430; called on the device by sgVertexBuffer_Xbox (0x00171087)
+0x00162035	sgGraphicsDevice_Xbox::GetFVFDeclaration	function
+# evidence: D3DDevice_SetTexture(stage, NULL) for 4 stages under SX3ResourceLock(1); called by ~sgTexture_Xbox (0x0017033D)
+0x00162090	sgGraphicsDevice_Xbox::UnbindTextures	function
+# evidence: deletes *p (non-virtual ~XBBufferAllocator, operator delete) and clears it; called on 0x0032C544 by Shutdown
+0x001620D0	suSafeDelete<XBBufferAllocator>	function
+# evidence: vftable slot 54: D3DDevice_SetRenderTarget(colour, depth surface), viewport = the whole target
+0x001620F0	sgGraphicsDevice_Xbox::SetRenderTarget	function
+# evidence: vftable slot 50: +0x118 / +0x158 / +0x198 by type, then 0x00161D3B
+0x00162150	sgGraphicsDevice_Xbox::SetTransform	function
+# evidence: __FILE__ lines 0x7B8/0x864; "XBoxVideoHeap", Direct3D_CreateDevice, "GPU: FrameBuffer/BackBuffer/DepthBuffer"
+0x0016218C	sgGraphicsDevice_Xbox::Init	function
+# evidence: std::_Uninitialized_copy of const_iterators (calls 0x0015124C with an uninitialised tag), a library instance placed here; used by reserve 0x00162A55
+0x00162774	sgShaderPtr_Uninitialized_copy	function
+# evidence: suSafeDelete of +0x84[i] for every program, then the vector's _Tidy
+0x00162791	sgGraphicsDevice_Xbox::ReleaseShaders	function
+# evidence: deletes the three buffers and 0x0032C53C, D3DDevice_Release, shaders, buffer allocator
+0x001627CC	sgGraphicsDevice_Xbox::Shutdown	function
+# evidence: vftable slot 34: +0x84[id]; the draws call its slot 2
+0x00162819	sgGraphicsDevice_Xbox::GetShaderObject	function
+# evidence: stores the sgGraphicsDevice_Xbox vftable, Shutdown, clears 0x0032C568, the vector's _Tidy, ~sgGraphicsDevice
+0x0016282B	sgGraphicsDevice_Xbox::~sgGraphicsDevice_Xbox	function
+# evidence: vftable slot 52: &+0xD8
+0x00162878	sgGraphicsDevice_Xbox::GetWorldViewProjection	function
+# evidence: throws length_error("vector<T> too long")
+0x0016289B	sgShaderPtrVector::_Xlen	function
+# evidence: Dinkumware vector<T*>::_Insert_n (same code as SG_Shader.cpp's 0x00172166 except its own _Xlen)
+0x001628DB	sgShaderPtrVector::_Insert_n	function
+# evidence: vector<T*>::reserve with a catch block 0x00162AE1
+0x00162A55	sgShaderPtrVector::reserve	function
+# evidence: vector<T*>::insert(where, value)
+0x00162AF4	sgShaderPtrVector::insert	function
+# evidence: vector<T*>::push_back
+0x00162B31	sgShaderPtrVector::push_back	function
+# evidence: fills +0x80 with the manager's shader objects, parses the screen declaration 0x002AD738 into 0x00328330
+0x00162B71	sgGraphicsDevice_Xbox::InitShaders	function
+# evidence: Init, InitShaders, two begin/end scene pairs; called by the constructor
+0x00162BFE	sgGraphicsDevice_Xbox::Initialise	function
+# evidence: stores the sgGraphicsDevice_Xbox vftable 0x002AD89C (RTTI), RtlInitializeCriticalSection(+0x2B0), 0x00162BFE; called after new(0x2CC) in sgGraphicsDevice::Create
+0x00162C3E	sgGraphicsDevice_Xbox::sgGraphicsDevice_Xbox	function
+# evidence: set by the constructor, cleared by the destructor
+0x0032C568	sgGraphicsDevice_Xbox::s_instance	data
+# evidence: 16 vertex elements parsed from 0x002AD738 by InitShaders; DrawPrimitiveUP's declaration
+0x00328330	g_sgScreenDeclaration	data
+# evidence: 64 entries of 0x104 bytes (FVF + 16 elements), count 0x0032C56C
+0x00328430	g_sgFVFDeclarations	data

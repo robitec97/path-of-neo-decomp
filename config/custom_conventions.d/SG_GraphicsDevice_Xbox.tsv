@@ -1,0 +1,4 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x00160A6F	eax	sgCmpToD3D(cmp): `cmp eax, 7; ja` without setting EAX; callers 0x00160ACB/0x00160B29/0x00160D03 load the argument into EAX and push nothing
+0x00160C7C	ecx	sgStencilOpToD3D(op): `cmp ecx, 7` without setting ECX; callers 0x00160D17/0x00160D2B/0x00160D42 load the argument into ECX and push nothing

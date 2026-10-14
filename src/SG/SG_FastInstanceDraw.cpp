@@ -153,7 +153,9 @@ public:
 
     u32 m_04;
     s32 count;                 // 0x08
+    u8 m_0C[0x38 - 0x0C];
 };
+PON_SIZE(FidVertexBuffer, 0x38);
 PON_REF(0x00170C5B, &FidVertexBuffer::LockPositions_00170C5B);
 PON_REF(0x00170CA5, &FidVertexBuffer::LockPositionsW_00170CA5);
 PON_REF(0x00170CEF, &FidVertexBuffer::LockNormals_00170CEF);
@@ -171,7 +173,9 @@ public:
     u32 m_04;
     s32 count;                 // 0x08
     s32 primitive;             // 0x0C
+    u8 m_10[0x24 - 0x10];
 };
+PON_SIZE(FidIndexBuffer, 0x24);
 
 class FidMesh {                // sgMesh (vftable 0x002ADA00, 0x1C bytes)
 public:
@@ -182,7 +186,15 @@ public:
     virtual void vf03(s32 a);             // 3: 0x00162EFE
     FidVertexBuffer* GetVertexBuffer_00117B81();   // +0x0C (a folded getter)
     FidIndexBuffer* GetIndexBuffer_00162F13();     // +0x14
+
+    void* m_material;          // 0x04
+    u32 m_08;                  // 0x08
+    FidVertexBuffer* m_vb;     // 0x0C
+    u32 m_10;                  // 0x10
+    FidIndexBuffer* m_ib;      // 0x14
+    u32 m_18;                  // 0x18
 };
+PON_SIZE(FidMesh, 0x1C);
 PON_REF(0x00117B81, &FidMesh::GetVertexBuffer_00117B81);
 PON_REF(0x00162F13, &FidMesh::GetIndexBuffer_00162F13);
 
@@ -211,7 +223,9 @@ PON_REF(0x0016E46B, &sgBoneMatrixIndex_0016E46B);
 u8 sgCodeVisionOn_0015D6C4();                            // (the bullet-trail file)
 PON_REF(0x0015D6C4, &sgCodeVisionOn_0015D6C4);
 
-PON_REF(0x00038AF6, &Mat4::Transform_00038AF6);
+// Mat4 * point, returned by value (an out-of-line copy in another file).
+Vec3* __thiscall Mat4_TransformPoint_00038AF6(const Mat4* m, Vec3* result, const Vec3* v);
+PON_REF(0x00038AF6, &Mat4_TransformPoint_00038AF6);
 PON_REF(0x0002DFFA, &Mat4::InvTransform_0002DFFA);
 extern Vec3 g_vec3Zero_0030BFC0;
 PON_REF(0x0030BFC0, &g_vec3Zero_0030BFC0);
@@ -322,12 +336,24 @@ PON_FUNC(0x0015F64A) void sgFastInstanceDraw::SetAnim(int anim) {
 // The vertex skinned by up to four bones: (index, weight) pairs in
 // bones01.xy, bones01.zw, bones23.xy, bones23.zw; the matrix is the weighted
 // sum of the bones' 3x4 parts with 1.0 in the fourth column.
+// The bone index floats give bones 20/50, 18/16, 26/-16 and 10/27 (through
+// (i + 50) / 3, run for real); those matrices get random elements.
 // PON_TEST: args=ptr,ptr,ptr,ptr,0x40500000,0x40600000 ret=void seeds=64
-// PON_TEST: poke=0x40500000:{0x41200000|0xC2C80000|0x42C80000} poke=0x40500004:float
-// PON_TEST: poke=0x40500008:{0x40A00000|0|0x43000000} poke=0x4050000C:float
-// PON_TEST: poke=0x40600000:{0x41F00000|0x3F800000} poke=0x40600004:float
+// PON_TEST: poke=0x40000100:float poke=0x40000104:float poke=0x40000108:float
+// PON_TEST: poke=0x40300100:float poke=0x40300104:float poke=0x40300108:float
+// PON_TEST: poke=0x40500000:{0x41200000|0x42C80000} poke=0x40500004:float
+// PON_TEST: poke=0x40500008:{0x40A00000|0} poke=0x4050000C:float
+// PON_TEST: poke=0x40600000:{0x41F00000|0xC2C80000} poke=0x40600004:float
 // PON_TEST: poke=0x40600008:{0xC1A00000|0x42000000} poke=0x4060000C:float
 // PON_TEST: execute=0x0016E46B,0x00110BEC,0x0002DFFA deref=0x00110BEC:ecx:64
+// PON_TEST: poke=0x003277C0:float poke=0x003277C4:float poke=0x003277C8:float poke=0x003277D0:float poke=0x003277D4:float
+// PON_TEST: poke=0x003277D8:float poke=0x003277E0:float poke=0x003277E4:float poke=0x003277E8:float poke=0x003277F0:float
+// PON_TEST: poke=0x003277F4:float poke=0x003277F8:float poke=0x00327F40:float poke=0x00327F54:float poke=0x00327F64:float
+// PON_TEST: poke=0x00327F74:float poke=0x00327740:float poke=0x00327754:float poke=0x00327764:float poke=0x00327774:float
+// PON_TEST: poke=0x003276C0:float poke=0x003276D4:float poke=0x003276E4:float poke=0x003276F4:float poke=0x00327940:float
+// PON_TEST: poke=0x00327954:float poke=0x00327964:float poke=0x00327974:float poke=0x00326EC0:float poke=0x00326ED4:float
+// PON_TEST: poke=0x00326EE4:float poke=0x00326EF4:float poke=0x00327540:float poke=0x00327554:float poke=0x00327564:float
+// PON_TEST: poke=0x00327574:float poke=0x00327980:float poke=0x00327994:float poke=0x003279A4:float poke=0x003279B4:float
 PON_FUNC(0x0015F674) void sgFastInstanceDraw_SkinVertex(const Vec3* pos, Vec3* outPos, Vec3* outNormal,
                                                         const Vec3* normal, const Vec4* bones01,
                                                         const Vec4* bones23) {
@@ -406,8 +432,10 @@ PON_FUNC(0x0015F8B8) void sgFastInstanceDraw::Draw(u32 frame, const Mat4* world)
     }
 }
 
-// The table grows to first + count; the matrices are copied one by one.
+// The table grows to first + count; the matrices are copied one by one (the
+// source matrices are numbered: lazily filled memory repeats within a page).
 // PON_TEST: args={0|3|60},{0|1|2|4|-1},ptr ret=void poke=0x003272B8:{0|2|5|64} execute=0x001101ED
+// PON_TEST: poke=0x40200100:0x2000 poke=0x40200144:0x2001 poke=0x40200188:0x2002 poke=0x402001CC:0x2003 poke=0x40200200:0x2004
 PON_FUNC(0x0015F953) void sgFastInstanceDraw_CopyMatrices(s32 first, s32 count, const Mat4* src) {
     s32 end = first + count;
     if (g_fidMatrixCount <= end)
@@ -422,7 +450,8 @@ PON_FUNC(0x0015F953) void sgFastInstanceDraw_CopyMatrices(s32 first, s32 count, 
 // PON_FIXTURE bones: poke=0x40100178:{0x40200000|0} poke=0x4010017C:0x41000000
 // PON_FIXTURE bones: poke=0x40100144:0x40110000 poke=0x40110048:0x40120000 poke=0x40120040:0x40130000
 // PON_FIXTURE bones: poke=0x40130050:0x40140000 poke=0x40130054:0x40150000
-// PON_FIXTURE bones: poke=0x4014002C:{-1|0|2|31} poke=0x40150000:{1|0|-1|3}
+// PON_FIXTURE bones: poke=0x4014002C:{-1|0|2|31} poke=0x4015002C:{3|-1} poke=0x40150030:{2|0}
+// PON_FIXTURE bones: poke=0x4015003C:0x40160000 poke=0x4019000C:0x00020004 poke=0x401B000C:0x00010006
 // PON_FIXTURE bones: poke=0x40140030:{0|1|3} poke=0x4014003C:0x40160000
 // PON_FIXTURE bones: poke=0x40160000:{0|2|9} poke=0x40160004:{1|3} poke=0x40160008:4
 // PON_FIXTURE bones: poke=0x402006F0:{0|5|0xFFFFFFFF|0x80000004} poke=0x402006F4:{0|3|-2}
@@ -432,7 +461,15 @@ PON_FUNC(0x0015F953) void sgFastInstanceDraw_CopyMatrices(s32 first, s32 count, 
 // PON_FIXTURE bones: poke=0x40190000:0x00020001 poke=0x40190008:0x00030002 poke=0x4019007C:0x00010005
 // PON_FIXTURE bones: poke=0x401A0008:0x401B0000 poke=0x401B0000:0x00040000 poke=0x401B0008:0x00020003
 // PON_FIXTURE bones: poke=0x401B007C:0x00010001
-// PON_TEST: args={0|1},0x40100000 ret=int seeds=128 use=bones stub=0x0015F953:{}
+// The harness compares only as many leading words of a call to a /GL register
+// function as the callee reads from its stack (here 1: EAX), so the count and
+// the matrices pointer are compared through what they point at (deref; the
+// count as an address into lazily filled low memory); the matrices are numbered.
+// PON_FIXTURE bones: poke=0x40FFFF40:0xFFD poke=0x40FFFF80:0xFFE poke=0x40FFFFC0:0xFFF poke=0x41000000:0x1000 poke=0x41000040:0x1001
+// PON_FIXTURE bones: poke=0x41000080:0x1002 poke=0x410000C0:0x1003 poke=0x41000100:0x1004 poke=0x41000140:0x1005 poke=0x41000180:0x1006
+// PON_FIXTURE bones: poke=0x410001C0:0x1007 poke=0x41000200:0x1008 poke=0x41000240:0x1009 poke=0x41000280:0x100A poke=0x410002C0:0x100B
+// PON_FIXTURE bones: poke=0x41000300:0x100C poke=0x41000340:0x100D poke=0x41000380:0x100E poke=0x410003C0:0x100F
+// PON_TEST: args={0|1},0x40100000 ret=bool seeds=128 use=bones deref=0x0015F953:2:16 deref=0x0015F953:1:4
 PON_FUNC(0x0015F990) u8 sgFastInstanceDraw_LoadBoneMatrices(s32 part, FidActor* actor) {
     FidSkeleton* skeleton = actor->skeleton;
     FidSkelData* data = NULL;
@@ -445,9 +482,13 @@ PON_FUNC(0x0015F990) u8 sgFastInstanceDraw_LoadBoneMatrices(s32 part, FidActor* 
     u8 result = 1;
     s32 first, count;
     if (group >= 0) {
-        if (skeleton->groupMask & (1u << (group & 31))) {
+        // No NULL test here in the original (a NULL skeleton reads low memory);
+        // the opaque copy keeps clang from dropping the later test on that account.
+        FidSkeleton* s = skeleton;
+        asm("" : "+r"(s));
+        if (s->groupMask & (1u << (group & 31))) {
             FidBoneRange* ranges = model->rangeTable ? model->rangeTable->ranges : data->info->ranges;
-            first = ranges[group].first + skeleton->groupOffset[group];
+            first = ranges[group].first + s->groupOffset[group];
             count = ranges[group].count;
         } else {
             first = 0;
@@ -468,7 +509,7 @@ PON_FUNC(0x0015F990) u8 sgFastInstanceDraw_LoadBoneMatrices(s32 part, FidActor* 
 
 // The vertex data block is freed through the platform callback after the
 // resource manager forgets it; the base's inline destructor stores its vftable.
-// PON_TEST: conv=thiscall ret=void poke=0x4F000268:{0|0x40700000} stub=0x0015F530:{}
+// PON_TEST: conv=thiscall ret=void poke=0x4F000268:{0|0x40700000}
 // PON_TEST: poke=0x002EFB0C:0x7C100000
 PON_FUNC(0x0015FA91) sgFastInstanceDraw::~sgFastInstanceDraw() {
     ReleaseFrames();
@@ -507,7 +548,48 @@ PON_FUNC(0x0015FB05) void sgFastInstanceDraw::AllocVertexData() {
     m_indexData = m_vertexData + vertexBytes;
 }
 
-// Slot 2: bakes frame `index` (see SG_FastInstanceDraw.h).
+// Slot 2: bakes frame `index` (see SG_FastInstanceDraw.h). The test builds the
+// actor's source mesh (sgMesh and sgIndexBuffer_Xbox vftables), gives every
+// element accessor a stride and a buffer (out=), and lets the three new
+// objects share one address with the index buffer's vftable. The matrix and
+// normal helpers run for real; the skinning and bone loading functions are
+// stubs whose inputs are compared by deref (their leading register arguments
+// only as pointers). The normal handed to the packer is compared too: in the
+// skinned path nothing writes it (the stubbed skinning would), and the stale
+// stack bytes are equal in both builds.
+// PON_FIXTURE frame: poke=0x4F000254:0x40100000 poke=0x4F00025C:0x40900000 poke=0x4F00026C:0x41000000
+// PON_FIXTURE frame: poke=0x4F000274:0x41800000 poke=0x40100144:0x40110000 poke=0x40110048:0x40120000
+// PON_FIXTURE frame: poke=0x40120040:0x40130000 poke=0x4013004C:0x40140000 poke=0x40140008:0x40150000
+// PON_FIXTURE frame: poke=0x40150000:0x40160000 poke=0x40160000:0x002ADA00 stub=0x00162EFA:0x40190000
+// PON_FIXTURE frame: stub=0x00117B81:0x40170000 stub=0x00162F13:0x40180000 poke=0x40180000:0x002AD9EC
+// PON_FIXTURE frame: poke=0x40170008:{0|1|3} poke=0x40180008:{0|2|5} poke=0x4018000C:{4|5}
+// PON_FIXTURE frame: stub=0x00046D5B:{0x42000000|0x42000000|0x42000000|0} poke=0x42000000:0x002AD9EC
+// PON_FIXTURE frame: stub=0x00162E74:{0x43000000|0x43100000} stub=0x00170A50:{12|24|36}
+// PON_FIXTURE frame: out=0x00170C5B:0@0:{12|16|20} out=0x00170C5B:0@4:{0x44000000|0x44010000|0x44020000}
+// PON_FIXTURE frame: out=0x00170E61:0@0:{8|12|24} out=0x00170E61:0@4:{0x44100000|0x44110000|0x44120000}
+// PON_FIXTURE frame: out=0x00170D39:0@0:{4|8|16} out=0x00170D39:0@4:{0x44200000|0x44210000|0x44220000}
+// PON_FIXTURE frame: out=0x00170CA5:0@0:{16|20|32} out=0x00170CA5:0@4:{0x44300000|0x44310000|0x44320000}
+// PON_FIXTURE frame: out=0x00170CEF:0@0:{12|16|20} out=0x00170CEF:0@4:{0x44400000|0x44410000|0x44420000}
+// PON_FIXTURE frame: out=0x00170ECE:0@0:{16|32|20} out=0x00170ECE:0@4:{0x44500000|0x44510000|0x44520000}
+// PON_FIXTURE frame: stub=0x00170D39:{0|1|0x100} stub=0x00170CEF:{0|1|0x100} stub=0x00170ECE:{0|1|0x100}
+// PON_FIXTURE frame: stub=0x0015F990:{0|1|0x100} stub=0x0016E46B:f{0|1|5|63|20.75}
+// PON_FIXTURE frame: execute=0x00038AF6,0x0002DFFA,0x001708AA deref=0x0002DFFA:1:12
+// PON_FIXTURE frame: deref=0x0015F674:3:12 deref=0x0015F674:4:16 deref=0x0015F674:5:16 deref=0x0015F674:0:16
+// PON_FIXTURE frame: deref=0x0015F674:1:4 deref=0x0015F990:1:4 deref=0x00170861:0:12
+// Lazily filled memory repeats within a page, so the material, the source
+// texture coordinates and packed normals get distinct values.
+// PON_FIXTURE frame: poke=0x40190000:0x002AFA8C
+// PON_FIXTURE frame: poke=0x44100000:0x11111357 poke=0x44100004:0x111126AE poke=0x44100008:0x11113A05 poke=0x4410000C:0x11114D5C
+// PON_FIXTURE frame: poke=0x44100018:0x111160B3 poke=0x4410001C:0x1111740A poke=0x44100030:0x11118761 poke=0x44100034:0x11119AB8
+// PON_FIXTURE frame: poke=0x44110000:0x1111AE0F poke=0x44110004:0x1111C166 poke=0x44110008:0x1111D4BD poke=0x4411000C:0x1111E814
+// PON_FIXTURE frame: poke=0x44110018:0x1111FB6B poke=0x4411001C:0x11120EC2 poke=0x44110030:0x11122219 poke=0x44110034:0x11123570
+// PON_FIXTURE frame: poke=0x44120000:0x111248C7 poke=0x44120004:0x11125C1E poke=0x44120008:0x11126F75 poke=0x4412000C:0x111282CC
+// PON_FIXTURE frame: poke=0x44120018:0x11129623 poke=0x4412001C:0x1112A97A poke=0x44120030:0x1112BCD1 poke=0x44120034:0x1112D028
+// PON_FIXTURE frame: poke=0x44200000:0x357B7D09 poke=0x44200004:0x59E429EA poke=0x44200008:0x7E4CD6CB poke=0x44200010:0xA2B583AC
+// PON_FIXTURE frame: poke=0x44200020:0xC71E308D poke=0x44210000:0xEB86DD6E poke=0x44210004:0x0FEF8A4F poke=0x44210008:0x34583730
+// PON_FIXTURE frame: poke=0x44210010:0x58C0E411 poke=0x44210020:0x7D2990F2 poke=0x44220000:0xA1923DD3 poke=0x44220004:0xC5FAEAB4
+// PON_FIXTURE frame: poke=0x44220008:0xEA639795 poke=0x44220010:0x0ECC4476 poke=0x44220020:0x3334F157
+// PON_TEST: conv=thiscall args={0|1|2|5} ret=int seeds=96 use=frame poke=0x4F000264:{0|3|8}
 PON_FUNC(0x0015FBEC) int sgFastInstanceDraw::AddFrame(int index) {
     if (index >= m_capacity)
         return 0;
@@ -579,7 +661,7 @@ PON_FUNC(0x0015FBEC) int sgFastInstanceDraw::AddFrame(int index) {
             p.y = src->y;
             p.z = src->z;
             Vec3 t;
-            *dst = *bone->Transform_00038AF6(&t, &p);
+            *dst = *Mat4_TransformPoint_00038AF6(bone, &t, &p);
             Vec3 r;
             n = *bone->InvTransform_0002DFFA(&r, &normal);
         }
@@ -606,7 +688,7 @@ PON_FUNC(0x0015FBEC) int sgFastInstanceDraw::AddFrame(int index) {
 // at the level start with flag 4.
 // PON_TEST: conv=thiscall args={0|1|5},{0|0x47|3} ret=void stub=0x00046D5B:0x40700000
 // PON_TEST: poke=0x002EEC54:0x40100000 poke=0x4010013C:0x40200000 stub=0x000B2155:0x40300000
-// PON_TEST: poke=0x40300088:{0|4|0x10} stub=0x0015FB05:{}
+// PON_TEST: poke=0x40300088:{0|4|0x10}
 PON_FUNC(0x0016019E) void sgFastInstanceDraw::Begin(int count, int actorType) {
     m_capacity = count;
     m_frames = (FidMesh**)operator new(count * 4, SG_FASTINSTANCEDRAW_FILE, 0x104);

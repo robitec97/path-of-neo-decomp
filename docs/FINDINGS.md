@@ -812,6 +812,18 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   retarget; `SpawnOnActor` returns false for a flock with a drawer; the height
   map steps rows by the height instead of the width and mixes up its x/z
   fractions. [critters](findings/SX3Critters.md), [level](findings/Level3D2.md)
+- **NoisePilot3 audio, part 1** (`0x000C9CAA`–`0x000D3453`, 328 functions + 11
+  generated, `src/NoisePilot3/unknown/{NP3,NP3Group,NP3Instance,NP3MiscMan,NP3MixMan}.cpp`
+  and headers; file names from RTTI classes, hypotheses): CAudioManVector,
+  the CChain<u16> / CChain<CNP3ResourceManRequest> / CTrain<CNP3PresetData> /
+  CTrain<CNP3Preset> instances, CNP3Group, CNP3Instance (abstract; its slot
+  0 `0x000D2220` written out), the misc manager and the mix manager
+  (CNP3MixManProgram). `0x000C9C01`, `0x000C9C22`, `0x000C9C43` belong to the
+  CIMS file (stale result entries for them remain in
+  `build/validation_results.json` until it is reconstructed). CNP3Preset
+  starts at `0x000D3454`. Notes: destructors the original inlines must be
+  `inline`, with the out-of-line copy listed as a generated function.
+  [findings](findings/NP3.md)
 
 ## Harness (`tools/emu/`)
 
@@ -987,7 +999,7 @@ launch one agent each as slots free up):
   the level loader `0x000C43E0`, the RIM binder `0x000C1F98`, ~76 functions
 - `0x000C78CC`–`0x000C9C43` CIMS interactive music (~69 functions; ends just
   past `0x000C9C00`, before the NoisePilot3 agent's first file)
-- `0x000D3000`–`0x000DC000` NoisePilot3: CNP3Preset(Instance), CNP3Sample-,
+- `0x000D3454`–`0x000DC000` NoisePilot3: CNP3Preset(Instance), CNP3Sample-,
   CNP3Sequence(Instance), CNP3ResourceManRequest, CChain<CAudioMan*Back>
 - `0x000DC000`–`0x000E4A00` NoisePilot3 audio manager back end (CAudioMan*Back,
   CAudioManPlayState/Matrix/Voice/Wave)

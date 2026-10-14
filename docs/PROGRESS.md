@@ -6,13 +6,13 @@ Scope: 8425 game functions, 1,470,807 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 4998 |
-| PARTIAL | 1 |
-| RECONSTRUCTED | 145 |
-| NAMED | 752 |
-| UNKNOWN | 2529 |
+| VALIDATED | 5002 |
+| PARTIAL | 2 |
+| RECONSTRUCTED | 163 |
+| NAMED | 751 |
+| UNKNOWN | 2507 |
 
-Validated code: 870,090 of 1,470,807 bytes (59.16%).
+Validated code: 875,287 of 1,470,807 bytes (59.51%).
 
 ## Reconstructed files
 
@@ -818,7 +818,7 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x0013EC0E` | 775 | VALIDATED | `LouieHook_PrevOption` |
 | `0x0013EF59` | 59 | VALIDATED | `LouieHook_SaveOptions` |
 
-### `src/Louie/LouieKeyframe.cpp` — 143/147 validated
+### `src/Louie/LouieKeyframe.cpp` — 143/148 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -969,6 +969,7 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x00141A5F` | 111 | VALIDATED | `LouieLayerGroup::Finish` |
 | `0x00141ACE` | 201 | RECONSTRUCTED | `LouieLayerGroup::Update_00141ACE` |
 | `0x00141B97` | 466 | VALIDATED | `LouieLayerGroup::Tween` |
+| `0x00141D69` | 616 | RECONSTRUCTED | `LouieLayerGroup::Render` |
 
 ### `src/Louie/LouieManager.cpp` — 70/70 validated
 
@@ -1437,7 +1438,7 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 30/31 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 31/31 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1471,7 +1472,33 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x0008F9AB` | 84 | VALIDATED | `AI_UpdateLookOf` |
 | `0x0008F9FF` | 1644 | VALIDATED | `AI_UpdatePerception` |
 | `0x0009006B` | 961 | VALIDATED | `AI_UpdateHeader` |
-| `0x0009042C` | 5032 | RECONSTRUCTED | `FUN_0009042c` |
+| `0x0009042C` | 5032 | VALIDATED | `AI_UpdatePlayerLock` |
+
+### `src/Matrix/Shared/AI/SX3AIOverlord.cpp` — 0/21 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00097864` | 7 | RECONSTRUCTED | `FUN_00097864` |
+| `0x0009786B` | 29 | RECONSTRUCTED | `SX3AIEntity::vf00` |
+| `0x00097888` | 62 | RECONSTRUCTED | `FUN_00097888` |
+| `0x000978C6` | 45 | RECONSTRUCTED | `FUN_000978c6` |
+| `0x000978F3` | 45 | RECONSTRUCTED | `FUN_000978f3` |
+| `0x00097920` | 37 | RECONSTRUCTED | `FUN_00097920` |
+| `0x00097945` | 183 | RECONSTRUCTED | `FUN_00097945` |
+| `0x000979FC` | 135 | RECONSTRUCTED | `FUN_000979fc` |
+| `0x00097A83` | 34 | RECONSTRUCTED | `FUN_00097a83` |
+| `0x00097AA5` | 133 | RECONSTRUCTED | `FUN_00097aa5` |
+| `0x00097B2A` | 124 | RECONSTRUCTED | `FUN_00097b2a` |
+| `0x00097BA6` | 62 | RECONSTRUCTED | `FUN_00097ba6` |
+| `0x00097BE4` | 153 | RECONSTRUCTED | `FUN_00097be4` |
+| `0x00097C7D` | 73 | RECONSTRUCTED | `FUN_00097c7d` |
+| `0x00097CC6` | 60 | RECONSTRUCTED | `FUN_00097cc6` |
+| `0x00097D02` | 36 | RECONSTRUCTED | `FUN_00097d02` |
+| `0x00097D26` | 65 | RECONSTRUCTED | `FUN_00097d26` |
+| `0x00097D67` | 377 | RECONSTRUCTED | `FUN_00097d67` |
+| `0x00097EE0` | 44 | RECONSTRUCTED | `FUN_00097ee0` |
+| `0x00097F0C` | 211 | RECONSTRUCTED | `FUN_00097f0c` |
+| `0x00097FDF` | 74 | RECONSTRUCTED | `FUN_00097fdf` |
 
 ### `src/Matrix/Shared/AI/SX3NavLoad.cpp` — 5/5 validated
 
@@ -1608,7 +1635,7 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x000A54C7` | 30 | VALIDATED | `Scheduler_Replace` |
 | `0x000A54E5` | 28 | VALIDATED | `Scheduler_ReplaceSame` |
 
-### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 12/12 validated
+### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 12/13 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1624,6 +1651,7 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x000ABBE8` | 197 | VALIDATED | `Actor_StartTieUp` |
 | `0x000ABCAD` | 52 | VALIDATED | `Actor_FreeMatrices` |
 | `0x000ABCE1` | 249 | VALIDATED | `Actor_AllocMatrices` |
+| `0x000ABDDA` | 1134 | PARTIAL | `Actor_SetOwner` |
 
 ### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 52/52 validated
 
@@ -2534,7 +2562,7 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x00102B83` | 505 | VALIDATED | `SX2LevitateLaunchController::CreateShellBody` |
 | `0x00102D7C` | 169 | VALIDATED | `SX2LevitateLaunchController::SX2LevitateLaunchController` |
 
-### `src/Matrix/Shared/havok/SX2Physics.cpp` — 81/85 validated
+### `src/Matrix/Shared/havok/SX2Physics.cpp` — 84/85 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -2591,9 +2619,9 @@ Validated code: 870,090 of 1,470,807 bytes (59.16%).
 | `0x00104A1D` | 699 | VALIDATED | `SX2Physics::CountObjectsInBox` |
 | `0x00104CD8` | 558 | VALIDATED | `SX2Physics::CountObjectsInSphere` |
 | `0x00104F06` | 108 | RECONSTRUCTED | `FUN_00104f06` |
-| `0x00104F72` | 106 | RECONSTRUCTED | `FUN_00104f72` |
-| `0x00104FDC` | 36 | RECONSTRUCTED | `FUN_00104fdc` |
-| `0x00105000` | 23 | RECONSTRUCTED | `FUN_00105000` |
+| `0x00104F72` | 106 | VALIDATED | `hkShapeArrayLocal::~hkShapeArrayLocal` |
+| `0x00104FDC` | 36 | VALIDATED | `SX2Physics::RemoveOldestProjectile` |
+| `0x00105000` | 23 | VALIDATED | `SX2Physics::RemoveActorBody_00105000` |
 | `0x00105017` | 1471 | VALIDATED | `SX2Physics::AddPendingObjects` |
 | `0x001055D6` | 717 | VALIDATED | `SX2Physics::OnConstraintBroken` |
 | `0x001058A3` | 38 | VALIDATED | `SX2ConstraintListener::constraintBrokenCallback` |

@@ -62,14 +62,24 @@ struct SX2ActorTieUp {             // gamepointers +0x444
 };
 PON_OFFSET(SX2ActorTieUp, m_actor, 0xD8);
 PON_OFFSET(SX2ActorTieUp, m_active, 0x12C);
+class SX2ActorCollisionWorld {
+public:
+    void RemoveActor(SX2Actor* actor);     // 0x00105000 (SX2Physics.cpp)
+};
+PON_REF(0x00105000, &SX2ActorCollisionWorld::RemoveActor);
 struct SX2ActorGamePointers {
-    u8 m_000[0x13C];
+    u8 m_000[0x10C];
+    s32 m_actorCount;          // 0x10C
+    u8 m_110[0x13C - 0x110];
     SX2ActorLevelGeometry* m_geometry;     // 0x13C
     u8 m_140[0x144 - 0x140];
     SX2Actor* m_player;        // 0x144
     u8 m_148[0x14C - 0x148];
     SX2Actor* m_actors;        // 0x14C
-    u8 m_150[0x444 - 0x150];
+    SX2Actor* m_actors2;       // 0x150: second list, linked through +0x80 only
+    u8 m_154[0x1BC - 0x154];
+    SX2ActorCollisionWorld* m_collisionWorld;  // 0x1BC
+    u8 m_1C0[0x444 - 0x1C0];
     SX2ActorTieUp m_tieUp;     // 0x444
 };
 PON_OFFSET(SX2ActorGamePointers, m_tieUp, 0x444);
@@ -100,6 +110,13 @@ void Header_FreeResources_0014A8F5(SX2ActorHeader* header);
 PON_REF(0x0014A8F5, &Header_FreeResources_0014A8F5);
 void AI_CreateAimData_00085E89(SX2Actor* actor);
 PON_REF(0x00085E89, &AI_CreateAimData_00085E89);
+// The sector of the segment's end (SX2Game.cpp's visibility walk).
+SX2ActorZone* Actor_TraceZone_00044F93(const Vec3* from, const Vec3* to, SX2ActorZone* zone, s32 depth);
+PON_REF(0x00044F93, &Actor_TraceZone_00044F93);
+void Actor_RegisterProjectile_00049BDA(SX2Actor* actor, s32 type);
+PON_REF(0x00049BDA, &Actor_RegisterProjectile_00049BDA);
+void Actor_UpdateInventory(SX2Actor* actor);   // 0x000B5780 (this file)
+PON_REF(0x000B5780, &Actor_UpdateInventory);
 
 // ---- collision materials ------------------------------------------------------------------------
 // Decodes a triangle's material word: group = word >> 23, index = word >> 10 &
@@ -324,4 +341,173 @@ PON_FUNC(0x000ABCE1) void Actor_AllocMatrices(SX2Actor* actor) {
     }
     SXAlloc_SetThreadHeap(-1, 1);
     actor->m_matrices = actor->m_matrixBuffer;
+}
+
+// ---- owners ------------------------------------------------------------------------------------------
+// Moves an actor (a weapon) between owners: out of the old owner's child list
+// (clearing the owner's references to it, taking its zone and position) or out
+// of the world lists, then into the new owner's child list (after `after`, else
+// at the head) or the world list.
+// "own": the actor (0x40000100) in the world list or owned by 0x4C000000 (with
+// references), the new owner 0x40100100 / after 0x40200100.
+// PON_FIXTURE own: poke=0x002EEC54:0x4D000000 poke=0x4D00014C:{0x40000100|0x4C500000} poke=0x4D000150:{0|0x4C600000|0x40000100}
+// PON_FIXTURE own: poke=0x4C600080:{0x40000100|0} poke=0x4C500084:0 poke=0x40000180:{0|0x4C700000} poke=0x40000184:{0|0x4C800000}
+// PON_FIXTURE own: poke=0x400004F4:{0|0x4C000000|0x4C000000} poke=0x4C00041C:{0x40000100|0} poke=0x4C000420:{0x40000100|0}
+// PON_FIXTURE own: poke=0x4C000424:{0x40000100|0} poke=0x4C000430:{0x40000100|0} poke=0x4C000428:{0x40000100|0}
+// PON_FIXTURE own: poke=0x4C00042C:{0x40000100|0} poke=0x40000278:{0|0x4CA00000} poke=0x4CA002E8:float
+// PON_FIXTURE own: poke=0x40000194:{-1|0|5} poke=0x40000244:0x4CB00000
+// PON_FIXTURE own: poke=0x40200180:{0|0x4C900000}
+// PON_TEST: args=ptr,{0|0x40100100},{0|0x40200100} ret=void seeds=128 use=own
+PON_FUNC(0x000ABDDA) void Actor_SetOwner(SX2Actor* actor, SX2Actor* owner, SX2Actor* after) {
+    if (actor->m_owner == NULL && owner != NULL)
+        g_actorGamePointers_002EEC54->m_collisionWorld->RemoveActor(actor);
+    SX2Actor* oldOwner = actor->m_owner;
+    SX2ActorGamePointers* gp = g_actorGamePointers_002EEC54;
+    if (oldOwner != NULL) {
+        actor->m_zone = oldOwner->m_zone;
+        oldOwner->m_lock = NULL;
+        actor->m_owner->m_3E4 = 0;
+        if (actor->m_owner->m_heldLeft == actor) {
+            actor->m_owner->m_flags &= ~0x400u;
+            actor->m_owner->m_heldLeft = NULL;
+        }
+        if (actor->m_owner->m_heldRight == actor) {
+            actor->m_owner->m_flags &= ~0x400u;
+            actor->m_owner->m_heldRight = NULL;
+        }
+        if (actor->m_owner->m_424 == actor)
+            actor->m_owner->m_424 = NULL;
+        if (actor->m_owner->m_430 == actor)
+            actor->m_owner->m_430 = NULL;
+        if (actor->m_owner->m_428 == actor)
+            actor->m_owner->m_428 = NULL;
+        if (actor->m_owner->m_42C == actor) {
+            actor->m_owner->m_42C = NULL;
+            actor->m_owner->m_428 = NULL;
+        }
+        actor->m_zone = actor->m_owner->m_zone;
+        if (actor->m_next != NULL)
+            actor->m_next->m_prev = actor->m_prev;
+        else
+            actor->m_owner->m_childTail = actor->m_prev;
+        if (actor->m_prev != NULL)
+            actor->m_prev->m_next = actor->m_next;
+        else
+            actor->m_owner->m_childHead = actor->m_next;
+        if (actor->m_ai == NULL) {
+            actor->m_pos.x = actor->m_world.m[12];
+            actor->m_pos.y = actor->m_world.m[13];
+            actor->m_pos.z = actor->m_world.m[14];
+            actor->m_world.SetIdentity();
+            actor->m_world.m[12] = actor->m_pos.x;
+            actor->m_world.m[13] = actor->m_pos.y;
+            actor->m_world.m[14] = actor->m_pos.z;
+        } else {
+            Vec3* p = &actor->m_owner->m_pos;
+            actor->m_pos.x = p->x;
+            actor->m_pos.y = p->y;
+            actor->m_pos.z = p->z;
+        }
+        actor->m_D8.x = actor->m_pos.x;
+        actor->m_D8.y = actor->m_pos.y;
+        actor->m_D8.z = actor->m_pos.z;
+        actor->m_108.x = actor->m_pos.x;
+        actor->m_108.y = actor->m_pos.y;
+        actor->m_108.z = actor->m_pos.z;
+        actor->m_F0.x = actor->m_pos.x;
+        actor->m_F0.y = actor->m_pos.y;
+        actor->m_F0.z = actor->m_pos.z;
+        if (actor->m_ai != NULL) {
+            actor->m_F0.y = actor->m_ai->m_height + actor->m_F0.y + 1.1f;
+            actor->m_FC.x = actor->m_F0.x;
+            actor->m_FC.y = actor->m_F0.y;
+            actor->m_FC.z = actor->m_F0.z;
+        }
+        actor->m_zone = Actor_TraceZone_00044F93(&actor->m_owner->m_D8, &actor->m_F0, actor->m_owner->m_zone, 0);
+        if (actor->m_ai == NULL) {
+            actor->m_E4.x = actor->m_world.m[12];
+            actor->m_E4.y = actor->m_world.m[13];
+            actor->m_E4.z = actor->m_world.m[14];
+        }
+    } else {
+        gp->m_actorCount--;
+        SX2Actor* prev = actor->m_prev;
+        if (prev == NULL && gp->m_actors != actor)
+            actor->m_flags |= 8;
+        else
+            actor->m_flags &= ~8u;
+        if (!(actor->m_flags & 8)) {
+            if (prev == NULL) {
+                SX2Actor* next = actor->m_next;
+                gp->m_actors = next;
+                next->m_prev = NULL;
+            } else {
+                prev->m_next = actor->m_next;
+            }
+            if (actor->m_next != NULL)
+                actor->m_next->m_prev = actor->m_prev;
+        } else {
+            SX2Actor* a = gp->m_actors2;
+            SX2Actor* before = NULL;
+            if (a != NULL) {
+                while (a != actor) {
+                    before = a;
+                    a = a->m_next;
+                    if (a == NULL)
+                        break;
+                }
+            }
+            if (before == NULL)
+                gp->m_actors2 = actor->m_next;
+            else
+                before->m_next = actor->m_next;
+        }
+    }
+    actor->m_flags &= 0xE5FF7FF7;
+    actor->m_owner = owner;
+    if (owner != NULL) {
+        if (after != NULL) {
+            SX2Actor* next = after->m_next;
+            if (next != NULL) {
+                actor->m_next = next;
+                next->m_prev = actor;
+            } else {
+                actor->m_next = NULL;
+                owner->m_childTail = actor;
+            }
+            after->m_next = actor;
+            actor->m_prev = after;
+        } else {
+            actor->m_next = owner->m_childHead;
+            actor->m_prev = NULL;
+            if (owner->m_childHead != NULL)
+                owner->m_childHead->m_prev = actor;
+            else
+                owner->m_childTail = actor;
+            owner->m_childHead = actor;
+        }
+        actor->m_zone = NULL;
+    } else {
+        if (gp->m_actors != NULL)
+            gp->m_actors->m_prev = actor;
+        actor->m_next = gp->m_actors;
+        actor->m_prev = NULL;
+        gp->m_actorCount++;
+        gp->m_actors = actor;
+    }
+    if (owner != NULL)
+        Actor_UpdateInventory(owner);
+    if (oldOwner != NULL) {
+        Actor_UpdateInventory(oldOwner);
+        if (actor->m_owner == NULL && actor->m_94 != -1)
+            Actor_RegisterProjectile_00049BDA(actor, actor->m_header->m_type);
+    }
+    if (actor->m_94 > 0)
+        actor->m_94 = 100;
+    actor->m_4AC = 0;
+    actor->m_4B0 = 0;
+    actor->m_4B4 = 0;
+    actor->m_4B8 = 0;
+    actor->m_4BC = 0;
+    actor->m_4C0 = 0;
 }

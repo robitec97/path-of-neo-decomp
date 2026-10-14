@@ -1918,6 +1918,7 @@ address	name	source
 0x0008F9AB	AI_UpdateLookOf	manual
 0x0008F9FF	AI_UpdatePerception	manual
 0x0009006B	AI_UpdateHeader	manual
+0x0009042C	AI_UpdatePlayerLock	recon
 0x0009786B	SX3AIEntity::vf00	rtti-vf
 0x0009CAD5	SX3AIFactionController::vf01	rtti-vf
 0x0009CB8C	SX3AIOverlord::vf00	rtti-vf
@@ -2163,6 +2164,7 @@ address	name	source
 0x000ABBE8	Actor_StartTieUp	recon
 0x000ABCAD	Actor_FreeMatrices	recon
 0x000ABCE1	Actor_AllocMatrices	recon
+0x000ABDDA	Actor_SetOwner	recon
 0x000BB86C	SX3Critter::vf03	rtti-vf
 0x000BBB9F	SX3Critter::vf02	rtti-vf
 0x000BBBC9	SX3Critter::vf05	rtti-vf
@@ -3279,6 +3281,9 @@ address	name	source
 0x001045D8	SX2Physics::~SX2Physics	recon
 0x00104A1D	SX2Physics::CountObjectsInBox	recon
 0x00104CD8	SX2Physics::CountObjectsInSphere	recon
+0x00104F72	hkShapeArrayLocal::~hkShapeArrayLocal	recon
+0x00104FDC	SX2Physics::RemoveOldestProjectile	recon
+0x00105000	SX2Physics::RemoveActorBody_00105000	recon
 0x00105017	SX2Physics::AddPendingObjects	recon
 0x001055D6	SX2Physics::OnConstraintBroken	recon
 0x001058A3	SX2ConstraintListener::constraintBrokenCallback	recon
@@ -4901,6 +4906,7 @@ address	name	source
 0x00141A5F	LouieLayerGroup::Finish	recon
 0x00141ACE	LouieLayerGroup::Update_00141ACE	recon
 0x00141B97	LouieLayerGroup::Tween	recon
+0x00141D69	LouieLayerGroup::Render	recon
 0x00141FD1	LouieKeyframeCommandCallHook::vf00	rtti-vf
 0x00141FE7	LouieKeyframeCommandGoto::vf00	rtti-vf
 0x001420C8	LouieKeyframeCommandRemoveObject::vf00	rtti-vf

@@ -3045,9 +3045,9 @@ static inline __attribute__((always_inline)) void SX3Triggers_Rearm(void** trigg
 // PON_FIXTURE upd: poke=0x40800200:0x40700100 poke=0x40800300:0x40700300
 // PON_FIXTURE upd: poke=0x40700030:{0|0x200|0x4000000|0x2000|0x22002000} poke=0x40700130:{0x2000|0|0x4002000}
 // PON_FIXTURE upd: poke=0x40700230:{0x4000000|0x2000|0x20002000} poke=0x40700330:{0x200|0|0x2000|0x20002000}
-// PON_TEST: conv=thiscall ret=void use=upd seeds=384 poke=0x4F000100:0x002AB728 poke=0x002EEC64:{0|1|1|1|2}
+// PON_TEST: conv=thiscall ret=void use=upd seeds=768 poke=0x4F000100:0x002AB728 poke=0x002EEC64:{0|1|1|1|2}
 // PON_TEST: poke=0x4F000138:{0|0x100} poke=0x4F00013C:{0|0|0|1|2} poke=0x4F000174:{0|0|1} poke=0x4F000150:{0|0x40900000}
-// PON_TEST: poke=0x40900000:0 stub=0x0012A113:{0|1} stub=0x0014D1AE:{1|0}
+// PON_TEST: poke=0x40900000:0 stub=0x0012A113:{0|1} stub=0x0014D1AE:{0|0|1}
 PON_FUNC(0x0014ECBF) void SX3ResourceManager::Update() {
     if (g_streaming_002EEC64 == 2)
         return;

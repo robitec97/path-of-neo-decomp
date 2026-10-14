@@ -461,3 +461,12 @@ def test_reused_argument_slot_keeps_the_earlier_calls_count():
     assert counts[0x00037C2F] == 1          # 0x000E3853(float)
     assert counts[0x00037C48] == 3          # 0x000CADE2
     assert IMAGE.push_counts(0x0008309E)[0x00083147] == 2   # sqrt(double)
+
+
+def test_c_string_at_the_end_of_mapped_memory():
+    """A literal in the last bytes of the reconstructed object is still readable."""
+    from emu.machine import RECON_BASE, Machine
+    blob = b"\xC3" + b"\x00" * (0x1000 - 7) + b"abcde\x00"     # one page, string in its last 6 bytes
+    m = Machine(IMAGE, 0, extra=((RECON_BASE, blob),), signatures={})
+    assert m.c_string(RECON_BASE + 0x1000 - 6) == b"abcde"
+    assert m.c_string(RECON_BASE + 1) is None                    # empty string: not relaxed

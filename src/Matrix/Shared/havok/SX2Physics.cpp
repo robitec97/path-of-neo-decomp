@@ -3294,7 +3294,7 @@ PON_FUNC(0x0010989A) void SX2Physics::CreateConstraint(SX2PhysicsObject* object)
 // PON_FIXTURE gren: poke=0x4E100000:0x4E400000 poke=0x4E400000:0x0016F10B
 // PON_FIXTURE gren: poke=0x4E200000:0x4E300000 poke=0x4E300050:0x0016F10B poke=0x4E300054:0x0016F10B
 // PON_FIXTURE gren: stub=0x00184D90:0 stub=0x001041DE:0x40800100 deref=0x0016F10B:0:16
-// PON_FIXTURE gren: deref=0x00111D73:0:12 deref=0x0010A81F:1@0x30:12
+// PON_FIXTURE gren: deref=0x00111D73:0:12 deref=0x0010A81F:1@0x30:12 deref=0x000FA134:0@0:0xC0
 // 0x00107B99 cannot run: the steep throw needs height = |dy| / 100 > 1, so the
 // angle min(|dy| / 10, 90) / 2 is above 5 and never below 1.
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=void use=gren seeds=192 dead=0x00107B99-0x00107B9E
@@ -3502,7 +3502,7 @@ aimed:
 // / 0.4, an AI thrower aims 100 units higher, and weapon 0xF9 skips the steep
 // angle limits and keeps the target's height in aim mode 0.
 // PON_FIXTURE thrw: poke=0x40000244:0x40800000 poke=0x4080002C:{0xF9|3} poke=0x40200100:{20|5|40|1|0}
-// PON_FIXTURE thrw: poke=0x40400010:{0x43480000|0xC4FA0000|0x41200000|0x447A0000}
+// PON_FIXTURE thrw: poke=0x40400010:{0x43480000|0xC4FA0000|0x41200000|0x447A0000} deref=0x001BDA80:0:16
 // 0x001085EC cannot run (as in the grenade): height > 1 means |dy| > 100, so the
 // limited angle min(|dy| / 10, 90) / 2 is above 5 and never below 1.
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=void use=gren,thrw seeds=192 dead=0x001085EC-0x001085F1

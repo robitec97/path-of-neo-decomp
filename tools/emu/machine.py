@@ -415,10 +415,18 @@ class Machine:
         return dict(regs=regs, fp=self.fp_top(), mem=mem, lazy=lazy, stack=stack, calls=list(self.calls))
 
     def c_string(self, addr, limit=256):
-        try:
-            raw = bytes(self.uc.mem_read(addr, limit))
-        except UcError:
-            return None
+        """The C string at addr (up to `limit` bytes, or to the end of mapped
+        memory: a literal may sit at the very end of the reconstructed object)."""
+        raw = b""
+        while len(raw) < limit:
+            n = min(limit - len(raw), PAGE - ((addr + len(raw)) & (PAGE - 1)))
+            try:
+                chunk = bytes(self.uc.mem_read(addr + len(raw), n))
+            except UcError:
+                break
+            raw += chunk
+            if b"\0" in chunk:
+                break
         end = raw.find(b"\0")
         return raw[:end] if end > 0 else None
 

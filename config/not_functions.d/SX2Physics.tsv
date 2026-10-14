@@ -1,0 +1,3 @@
+# Not functions of their own (src/Matrix/Shared/havok/SX2Physics.cpp)
+address	evidence
+0x00103283	the jump table of hkWorldCinfo::setupSolverInfo 0x0010319C (jmp dword ptr [eax*4 + 0x103283] at 0x001031AC), right after its ret 4 at 0x00103280

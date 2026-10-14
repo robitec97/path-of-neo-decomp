@@ -119,6 +119,7 @@ template <> void LouieKeyframeTree::Grow(s32 count);
 template <> LouieKeyframeTree::Node* LouieKeyframeTree::GetFreeNode();
 template <> void LouieKeyframeTree::Insert(Node* node, s32 key);
 template <> s32 LouieKeyframeTree::GetTotalCount();
+template <> LouieTextIter* LouieKeyframeTree::Find(LouieTextIter* result, s32 key);
 template <> void LouieTimelineTree::AllocNodes(Node** out, s32 count);
 template <> void LouieTimelineTree::AddBlock(s32 count);
 template <> void LouieTimelineTree::Clear();
@@ -153,6 +154,7 @@ PON_REF(0x0014769E, &LouieTimelineTree::Insert);
 PON_REF(0x0014769E, &LouieKeyframeObjectTree::Insert);
 PON_REF(0x0014769E, &LouieTree<LouieLayer>::Insert);
 PON_REF(0x000F7E2F, &LouieTimelineTree::Find);
+PON_REF(0x000F7E2F, &LouieKeyframeTree::Find);
 PON_REF(0x000F7E2F, &LouieKeyframeObjectTree::Find);
 PON_REF(0x000A8DC3, &LouieTimelineTree::GetTotalCount);
 PON_REF(0x000A8DC3, &LouieKeyframeObjectTree::GetTotalCount);
@@ -2430,4 +2432,104 @@ PON_FUNC(0x00141B97) void LouieLayerGroup::Tween(LouieKeyframeObject* from, Loui
             (1.0f - t) * ((LouieRenderObjectText*)from->m_object)->m_textSize +
             ((LouieRenderObjectText*)((LouieKeyframeObjectTree::Node*)node)->m_data.m_object)->m_textSize * t;
     }
+}
+
+// Draws the timeline: for every layer's current keyframe (visible layers: flag 1) each object
+// is copied into a local blit or text object (other types reuse the previous copy: the first
+// object must be a blit or text), tweened towards the next keyframe when the keyframe tweens
+// (by keyframe while the file's state is 0, else by time), then added to the viewport, or
+// drawn through its embedded timeline placed in the copy (with this group's own object).
+// A tween on a layer's last keyframe is dropped with a warning.
+// "render": layer node 0x4E000000 (flags at +0x48, keyframe tree root +0x1C), keyframe
+// 0x4C000000 (tween +0x28, objects root +0x34) with the object nodes 0x4B000000 (render object
+// +0x18: a blit, embedded timeline +0x34) and 0x4B100000 (a text).
+// PON_FIXTURE render: use=iter poke=0x4F000144:{0x4E000000|0x4E000000|0} poke=0x4E000000:0 poke=0x4E000004:0
+// PON_FIXTURE render: poke=0x4E000008:0 poke=0x4E000048:{1|1|0} stub=0x00140927:{0x4C000000}
+// PON_FIXTURE render: poke=0x4C000000:2 poke=0x4C000028:{0|1|1} poke=0x4C000034:0x4B000000
+// PON_FIXTURE render: poke=0x4B000000:0 poke=0x4B000004:0x4B100000 poke=0x4B000008:0 poke=0x4B000018:0x4A000000
+// PON_FIXTURE render: poke=0x4B100000:0 poke=0x4B100004:0 poke=0x4B100008:0x4B000000 poke=0x4B100018:0x4A100000
+// PON_FIXTURE render: poke=0x4B000034:{0|0x49000000} poke=0x4B100034:0 poke=0x49000044:0
+// PON_FIXTURE render: poke=0x4A000014:2 poke=0x4A100014:{3|4} execute=0x00146E70,0x00146EB6
+// PON_FIXTURE render: out=0x000F7E2F:0:{0x4D000000} out=0x000F7E2F:0@4:{0x4E000014}
+// PON_FIXTURE render: poke=0x4D000004:{0x4D100000|0} poke=0x4D100004:0 poke=0x4D100014:0x4C100000 poke=0x4C100000:{4|2}
+// PON_FIXTURE render: poke=0x4F000128:0x40100100 poke=0x401002E4:{0|1|2} poke=0x4F000108:{2|3} poke=0x4F00010C:{30|25}
+// PON_FIXTURE render: poke=0x4F000100:{0xFFFFFFFF|66|100}
+// PON_TEST: conv=thiscall args=0x40200100,{0|0x40300100} ret=void use=render seeds=128
+PON_FUNC(0x00141D69) void LouieLayerGroup::Render(LouieViewport* viewport, LouieRenderObject* parent) {
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_layers;
+    u32 blitStorage[sizeof(LouieRenderObjectBlit) / 4];
+    u32 textStorage[sizeof(LouieRenderObjectText) / 4];
+    LouieRenderObjectBlit* blit = new (blitStorage) LouieRenderObjectBlit;
+    LouieRenderObjectText* text = new (textStorage) LouieRenderObjectText;
+    LouieRenderObject* copy;
+    it.Begin();
+    if (it.m_node != NULL) {
+        do {
+            LouieLayer* layer = &((LouieTree<LouieLayer>::Node*)it.m_node)->m_data;
+            LouieKeyframe* keyframe = GetCurrentKeyframe(layer);
+            LouieTextIter next;
+            next.m_node = NULL;
+            if (keyframe->m_tween != 0) {
+                LouieTextIter found;
+                LouieTextIter* f = layer->m_keyframes.Find(&found, keyframe->m_index);
+                next.m_node = f->m_node;
+                next.m_tree = f->m_tree;
+                next.Next(0);
+                if (next.m_node == NULL) {
+                    RimTrace("Warning:  Tween placed on last keyframe of layer!  Ignoring tween.\n");
+                    keyframe->m_tween = 0;
+                }
+            }
+            if (layer == NULL || (layer->m_flags & 1)) {
+                LouieTextIter objects;
+                objects.m_node = NULL;
+                objects.m_tree = &keyframe->m_objects;
+                objects.Begin();
+                while (objects.m_node != NULL) {
+                    LouieKeyframeObject* object = &((LouieKeyframeObjectTree::Node*)objects.m_node)->m_data;
+                    LouieRenderObject* source = object->m_object;
+                    if (source->m_type == 2)
+                        copy = blit;
+                    else if (source->m_type == 3)
+                        copy = text;
+                    copy->CopyFrom(source);
+                    if (keyframe->m_tween != 0) {
+                        f32 t;
+                        if (m_owner->m_1E4 == 0) {
+                            s32 index = keyframe->m_index;
+                            LouieKeyframe* following = ((LouieKeyframeTree::Node*)next.m_node)->m_data;
+                            t = (f32)(m_loaded - index) / (f32)(following->m_index - index);
+                        } else {
+                            s32 now = (m_loaded * 1000 - 1000) / m_fps;
+                            s32 start = GetCurrentKeyframe(layer)->m_index * 1000 - 1000;
+                            s32 fps = m_fps;
+                            start /= fps;
+                            s32 end = (((LouieKeyframeTree::Node*)next.m_node)->m_data->m_index * 1000 - 1000) / fps;
+                            s32 time = m_time;
+                            if (time == -1)
+                                time = now;
+                            else
+                                time -= 1000 / m_fps;
+                            t = (f32)(time - start) / (f32)(end - start);
+                        }
+                        if (t > 0.0f)
+                            Tween(object, ((LouieKeyframeTree::Node*)next.m_node)->m_data, t, copy);
+                    }
+                    LouieLayerGroup* timeline = object->m_timeline;
+                    if (timeline != NULL)
+                        timeline->Render(viewport, PlaceObject(parent, copy));
+                    else if (parent != NULL)
+                        viewport->AddObject(copy, m_owner, parent, &m_bounds);
+                    else
+                        viewport->AddObject(copy, m_owner, NULL, NULL);
+                    objects.Next(0);
+                }
+            }
+            it.Next(0);
+        } while (it.m_node != NULL);
+    }
+    LouieRenderObject_Destruct(text);
+    LouieRenderObject_Destruct(blit);
 }

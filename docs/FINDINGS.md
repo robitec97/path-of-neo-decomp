@@ -810,9 +810,11 @@ briefing gives a `perl alarm` substitute for `timeout`.
 DONE (2026-10-14): argument counts across an intervening thiscall (see the
 harness section).
 
-Harness requests, not done yet: a string literal within 256 bytes of the end
-of the reconstructed object cannot be read for the string comparison (the
-call fails; SX3NavMesh pads with a dummy string); a seed that reaches the lazy-page limit
+DONE (2026-10-14): string literals within 256 bytes of the end of the
+reconstructed object are compared (`Machine.c_string` reads up to the end of
+mapped memory); SX3NavMesh's padding string is no longer needed.
+
+Harness requests, not done yet: a seed that reaches the lazy-page limit
 passes (both builds trap alike) but takes ~3 minutes; data reachable only
 through a pointer field of a stubbed callee's argument is not compared
 (`deref=` reads one level); transparent CRT functions (`fabs`) ignore

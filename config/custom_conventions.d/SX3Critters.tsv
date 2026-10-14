@@ -1,0 +1,4 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x000BB581	esi	Critter_HardpointToWorld(out, actor, brp, local): stores the Vec3 result through ESI without setting it (mov eax, esi; ret); callers 0x000BE3E2/0x000BF31D/0x000BF36B/0x000BF759 load `lea esi, [ebp-...]` and push only actor, brp and the point (add esp, 0xC)
+0x000BB5D5	esi	Critter_WorldToHardpoint(out, actor, brp, world): same as 0x000BB581 with the matrix inverted; callers 0x000BE5D0/0x000BF2FA/0x000BF35B load ESI with the result's address

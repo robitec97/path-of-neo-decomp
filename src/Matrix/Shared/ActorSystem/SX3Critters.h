@@ -112,8 +112,8 @@ public:
 };
 PON_SIZE(SX3CritterAnimSet, 0x148);
 
-// The object that receives the frame list (SX3FastInstanceDraw, another file):
-// the virtual methods 0x000BB646 calls.
+// The instanced sprite drawer (SX3FastInstanceDraw, SX3FastInstanceDraw.cpp;
+// sgFastInstanceDraw vftable 0x002AD3E8) as this file uses it.
 class SX3CritterAnimSink {
 public:
     virtual void vf00();
@@ -335,7 +335,7 @@ public:
     SUPointerArray<SX3Critter> m_critters;   // 0x88
     SUArray<SX3CritterTarget> m_targets;     // 0x94
     SX3CritterAnimSet m_anims;               // 0xA0
-    SX3FastInstanceDraw* m_draw;   // 0x1E8
+    SX3CritterAnimSink* m_draw;    // 0x1E8: the SX3FastInstanceDraw (0x000A884D)
     f32 m_time;                    // 0x1EC
     f32 m_soundTime;               // 0x1F0
     u8 m_hidden;                   // 0x1F4

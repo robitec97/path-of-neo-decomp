@@ -187,7 +187,7 @@ PON_FUNC(0x00155C34) s32 XBInput_ThumbValue(s16 value) {
     if (value < 0) v = -v;
     v -= g_xbThumbButtonDeadZone;
     if (v < 0) v = 0;
-    return v * 255 / (256 - g_xbThumbButtonDeadZone);
+    return v * 255 / (255 - g_xbThumbButtonDeadZone);
 }
 
 // Adds one XInput state to a pad's next values.
@@ -214,7 +214,7 @@ PON_FUNC(0x00155C8D) void XBInput_MapState(XInputState* state, s32 padIndex) {
     next[g_xbButtonMap[14]] += state->analog[4];
     next[g_xbButtonMap[6]] += state->analog[3];
     next[g_xbButtonMap[8]] += state->analog[0];
-    next[g_xbButtonMap[7]] += state->analog[2];
+    next[g_xbButtonMap[7]] += state->analog[1];
     next[g_xbButtonMap[9]] += state->analog[2];
     if (state->buttons & 0x10) next[g_xbButtonMap[1]] = 255;
     if (state->buttons & 0x20) next[g_xbButtonMap[0]] = 255;
@@ -238,9 +238,11 @@ PON_FUNC(0x00155C8D) void XBInput_MapState(XInputState* state, s32 padIndex) {
 
 // The second port's pad: mapped into pad 1 once both triggers, the white button
 // and the right thumb button were held together.
-// PON_TEST: conv=cdecl ret=void poke=0x00310030:{0|7|7} poke=0x0031017C:{0|0|1}
-// PON_TEST: out=0x00277E10:1@4:{0x40|0|0x40|0x40} out=0x00277E10:1@8:{0x00810000|0x00800000|0x00810000}
-// PON_TEST: out=0x00277E10:1@12:{0xC9C9|0xC9C8|0xC8C9|0xC9C9}
+// PON_TEST: conv=cdecl ret=void poke=0x00310030:{0|7|7|7} poke=0x0031017C:{0|0|0|1}
+// Outs of one call draw the same index from equally long lists: five combinations,
+// each failing one condition at its boundary (or none).
+// PON_TEST: out=0x00277E10:1@4:{0x40|0x40|0x40|0x40|0} out=0x00277E10:1@8:{0x810000|0x810000|0x810000|0x800000|0x810000}
+// PON_TEST: out=0x00277E10:1@12:{0xC9C9|0xC8C9|0xC9C8|0xC9C9|0xC9C9}
 PON_FUNC(0x00155E35) void XBInput_PollSecondPad() {
     void* handle = g_xbControllers[1].handle;
     if (handle == NULL) return;
@@ -251,7 +253,7 @@ PON_FUNC(0x00155E35) void XBInput_PollSecondPad() {
         XBInput_MapState(&state, 1);
         return;
     }
-    if (state.analog[6] >= 200 && state.analog[7] > 200 && state.analog[4] > 128 && (state.buttons & 0x40))
+    if (state.analog[6] > 200 && state.analog[7] > 200 && state.analog[4] > 128 && (state.buttons & 0x40))
         g_xbSecondPadMirror = 1;
 }
 
@@ -310,7 +312,7 @@ PON_FUNC(0x00155F87) void Pad::SetMotor_00155F87(s32 motor, f32 value) {
     if (c == NULL) return;
     void* handle = c->handle;
     if (handle == NULL) return;
-    u16 strength = (u16)(s32)((x87)value * 65534.0f);
+    u16 strength = (u16)(s32)((x87)value * 65535.0f);
     u8 changed = 0;
     if (motor == 4) {
         if (strength != c->rumbleRight) changed++;

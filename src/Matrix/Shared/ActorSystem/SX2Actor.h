@@ -19,6 +19,10 @@ struct SX2ActorMaterial;
 struct SX2ActorMaterialEntry;
 struct SX2ActorCollide;
 struct SX2ActorFightCom;
+// Something the actor owns at +0x470, deleted through its virtual destructor (slot 0).
+struct SX2ActorOwned470 {
+    virtual void Delete(s32 flags);
+};
 
 // One slot of a light set-up (0x40 bytes); slot 0 is the ambient colour. The
 // actor holds eight (+0x1B8): four lights, then the shadow lights.
@@ -185,22 +189,36 @@ public:
     u32 m_330;                 // 0x330: 0x4000 turns towards near bullets
     u8 m_334[0x33C - 0x334];
     u8 m_33C;                  // 0x33C
+    u8 m_33D[0x6CC - 0x33D];
+    void* m_6CC;               // 0x6CC: cleared with +0x6D0
+    SX2Actor* m_6D0;           // 0x6D0: an actor the brain is busy with (forgotten when it is freed)
+    u8 m_6D4[0x6DA - 0x6D4];
+    u8 m_6DA;                  // 0x6DA
 };
 PON_OFFSET(SX2ActorBrain, m_330, 0x330);
 struct SX2ActorAIHeader {
     void OnAttacked(SX2Actor* attacker, s32 unused);       // 0x0008D61F (SX2AIHeader::OnAttacked)
     void OnHurt(SX2Actor* attacker, s32 damage, u32 how);  // 0x00091BCD (SX2AIHeader::OnHurt)
-    u8 m_00[0x48];
+    u8 m_00[0x40];             // 0x000: held items: a pose matrix (from the hold record or identity)
+    u32 m_40;                  // 0x040: the hold record's value
+    u32 m_44;                  // 0x044: copy of m_40
     f32 m_48;                  // 0x048: held items: raised by the owner's ChainMax238, at most 1
     u8 m_4C[0x50 - 0x4C];
     f32 m_50;                  // 0x050
-    u8 m_54[0x5C - 0x54];
+    Mat4* m_holdRecord;        // 0x054: the hold record (SkAI_FindKeyedRecord)
+    Mat4* m_58;                // 0x058: copy of m_holdRecord
     SX2ActorBrain* m_brain;    // 0x5C
     u8 m_60[0xB0 - 0x60];
     u32 m_B0;                  // 0x0B0: bit 0 set for actors created with noLift; 0x2000 no trigger tests
     u8 m_B4[0xB8 - 0xB4];
     u32 m_B8;                  // 0x0B8: 0x80010: no trigger handling at all
-    u8 m_BC[0x1D8 - 0xBC];
+    u8 m_BC[0xDC - 0xBC];
+    s32 m_DC;                  // 0x0DC: count of the 8-byte records at +0xE0 (actor first)
+    u8 m_E0[0x1B4 - 0xE0];
+    SX2Actor* m_1B4;           // 0x1B4: the flight partner (debug flight mode)
+    u8 m_1B8[0x1C0 - 0x1B8];
+    Vec3 m_lookPoint;          // 0x1C0
+    u8 m_1CC[0x1D8 - 0x1CC];
     SX2Actor* m_lastAttacker;  // 0x1D8: the shooter of the last bullet that hit
     u8 m_1DC[0x2D4 - 0x1DC];
     u32 m_2D4;                 // 0x2D4: the marker's +0x60; 0x80000 for inactive spawns (no flushing)
@@ -225,7 +243,9 @@ struct SX2ActorFightStats {
     s8 m_capFloor;             // 0x51: lowest cap, percent of the maximum health
     u8 m_52[0x56 - 0x52];
     s16 m_capShare;            // 0x56: the cap drops once the health is at most this percent of it
-    u8 m_58[0xA8 - 0x58];
+    u8 m_58[0x65 - 0x58];
+    u8 m_65;                   // 0x65 (FightAI +0x75): may take a second weapon
+    u8 m_66[0xA8 - 0x66];
     s16 m_focusCost;           // 0xA8 (FightAI +0xB8): focus needed (x 0.001) to start using it
     s8 m_focusRegenBelow;      // 0xAA: the focus regenerates while below this
     s8 m_focusRegen;           // 0xAB: per frame (times the frame scale)
@@ -237,7 +257,9 @@ struct SX2ActorFightStats {
     s8 m_focusDrainAnim;       // 0xB1: ... during the animations 0x1E76 / 0x1E81 / 0x1E89
     s8 m_focusDrain;           // 0xB2: otherwise
     s8 m_focusDrain1000000;    // 0xB3: ... 0x1000000
-    u8 m_B4[0x414 - 0xB4];
+    u8 m_B4[0x38C - 0xB4];
+    SX2ActorAI* m_moveTarget;  // 0x38C (FightAI +0x39C): the AI the current move targets
+    u8 m_390[0x414 - 0x390];
     f32 m_fallStart;           // 0x414 (FightAI +0x424): height of the last ground contact (0: none)
 };
 PON_OFFSET(SX2ActorFightStats, m_fallStart, 0x414);
@@ -277,6 +299,7 @@ struct SX2ActorAI {
     x87 TakeHit(f32 damage, SX2ActorAI* attacker, s32 move);   // 0x000697FE (SkAI_TakeHit)
     // The constructor (0x0007AC8F, AnimEd): skeleton, the header's name and model.
     SX2ActorAI(void* skeleton, const char* name, SX2ActorModelData* model, u8 a4);
+    ~SX2ActorAI();                                     // 0x0007ADF3
     void SetFightMoodForClass(u32 actorClass);         // 0x0005E7DF (FightActorAI)
     u8 m_000[0x30];
     Vec3 m_30;                 // 0x030: moved with the actor
@@ -343,7 +366,9 @@ struct SX2ActorAI {
     SX2ActorAI* m_chainParent; // 0x684
     u8 m_688[0x6D4 - 0x688];
     struct SX2ActorAnimState* m_6D4;   // 0x6D4: current animation (its +0x34 -> +2 the anim id)
-    u8 m_6D8[0x6EC - 0x6D8];
+    u8 m_6D8[0x6E0 - 0x6D8];
+    u32 m_6E0;                 // 0x6E0: cleared when the health changes
+    u8 m_6E4[0x6EC - 0x6E4];
     u32* m_matrixCounts;       // 0x6EC: [0] skinned, [1] single
     u8 m_6F0[0x73C - 0x6F0];
     Vec3 m_73C;                // 0x73C
@@ -421,6 +446,8 @@ struct SX2ActorWeaponStats {
     s32 m_30;                  // 0x30
     u8 m_34[0xCC - 0x34];
     s16 m_CC;                  // 0xCC
+    u8 m_CE[0xD4 - 0xCE];
+    s32 m_D4;                  // 0xD4: may be held with a second weapon (dual wielding, hypothesis)
 };
 struct SX2ActorGrenadeStats {
     u8 m_00[0x24];
@@ -463,7 +490,9 @@ PON_OFFSET(SX2ActorWeaponFX, m_effectEmitters, 0xA8);
 PON_OFFSET(SX2ActorWeaponFX, m_130, 0x130);
 
 struct SX2ActorLock {
-    u8 m_00[0x60];
+    u8 m_00[0x08];
+    SX2Actor* m_target;        // 0x08: the locked-on actor
+    u8 m_0C[0x60 - 0x0C];
     f32 m_60;                  // 0x60: < 0 stops the owner's bullets hitting actors
     u8 m_64[0x6C - 0x64];
     u32 m_6C;                  // 0x6C: the tie-up's argument
@@ -491,6 +520,7 @@ struct SX2Actor {
     void AddFocus(f32 amount);                             // 0x000B2046
     void RegenFocus();                                     // 0x000B20BA
     void Hurt(f32 amount);                                 // 0x000B3F36
+    void ChangeHealth(f32 delta);                          // 0x000B4C89
     // The compiler-generated copy (out of line in ScripterCams.cpp as ScriptActor::operator=).
     SX2Actor& operator=(const SX2Actor& other);            // 0x00039697
 
@@ -569,7 +599,7 @@ struct SX2Actor {
     f32 m_focusMax;
     u8 m_pad3D8[0x3E0 - 0x3D8];
     SX2ActorLock* m_lock;   // lock / aim data (AnimEd camera)
-    u32 m_3E4;
+    SX2ActorLock* m_lock2;   // a second lock (cleared with m_lock)
     SX2ActorLock* m_lockStore;   // copied into m_lock by the tie-up
     SX2Actor* m_childHead;   // actors owned by this one (weapons), linked through +0x80/+0x84
     SX2Actor* m_childTail;
@@ -600,7 +630,7 @@ struct SX2Actor {
     f32 m_464;
     SX2ActorController* m_controller;   // the character controller (havok\\SX2CharacterController.cpp)
     u32 m_46C;   // set for physics actors (the fall-out trace says PHYSICS ACTOR)
-    u32 m_470;
+    SX2ActorOwned470* m_470;   // deleted (virtual slot 0, flag 1) when the actor is freed
     u8 m_474;
     u8 m_475;
     u8 m_pad476[0x478 - 0x476];
@@ -615,7 +645,8 @@ struct SX2Actor {
     u8 m_pad490[0x494 - 0x490];
     s32 m_markerHandle;   // the spawning marker's handle (+1, +2 for its held items)
     u8 m_active;   // set while the actor is in the level's active list
-    u8 m_pad499[0x4A0 - 0x499];
+    u8 m_pad499[0x49C - 0x499];
+    s32 m_goneFrames;   // frames the actor has been gone (+0x94 == -1); freed after 2 (sleeping) / 3
     s32 m_4A0;   // -1
     s32 m_4A4;   // -1
     struct SX2ActorFightCom* m_fightCom;   // FightCom (0x200 bytes) of actors with header flag 0x40
@@ -706,7 +737,7 @@ PON_OFFSET(SX2Actor, m_3CC, 0x3CC);
 PON_OFFSET(SX2Actor, m_focus, 0x3D0);
 PON_OFFSET(SX2Actor, m_focusMax, 0x3D4);
 PON_OFFSET(SX2Actor, m_lock, 0x3E0);
-PON_OFFSET(SX2Actor, m_3E4, 0x3E4);
+PON_OFFSET(SX2Actor, m_lock2, 0x3E4);
 PON_OFFSET(SX2Actor, m_lockStore, 0x3E8);
 PON_OFFSET(SX2Actor, m_childHead, 0x3EC);
 PON_OFFSET(SX2Actor, m_childTail, 0x3F0);
@@ -745,6 +776,7 @@ PON_OFFSET(SX2Actor, m_488, 0x488);
 PON_OFFSET(SX2Actor, m_48C, 0x48C);
 PON_OFFSET(SX2Actor, m_markerHandle, 0x494);
 PON_OFFSET(SX2Actor, m_active, 0x498);
+PON_OFFSET(SX2Actor, m_goneFrames, 0x49C);
 PON_OFFSET(SX2Actor, m_4A0, 0x4A0);
 PON_OFFSET(SX2Actor, m_4A4, 0x4A4);
 PON_OFFSET(SX2Actor, m_fightCom, 0x4A8);

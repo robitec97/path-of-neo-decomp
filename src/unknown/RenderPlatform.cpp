@@ -20,6 +20,7 @@
 
 #include "unknown/RimTrace.h"
 #include "unknown/SXAlloc.h"
+#include "Matrix/Shared/General/SXCamera.h"
 #include "unknown/RenderPlatform.h"
 #include "unknown/VectorMath.h"
 
@@ -1130,7 +1131,6 @@ PON_FUNC(0x000A6A1B) void Shadow_SelectLights(RenderLightOwner* owner) {
 }
 
 // ---- render callbacks of the platform interface ----------------------------------------------------
-#include "Matrix/Shared/General/SXCamera.h"
 
 PON_REF(0x002EF240, &g_renderCallbacks);
 PON_REF(0x002EF3E8, &g_renderCallbacksBase);

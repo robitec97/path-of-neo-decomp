@@ -438,6 +438,7 @@ struct SX2AIHeader {
     void Kill(u32 how);                                     // 0x00092583
     Vec3* Steer(Vec3* out, const Vec3* target);             // 0x00092262 (Vec3 result)
     void Update();                                          // 0x000925B2
+    void CeilingHeight(Vec3* p);                            // 0x00097839
     // AIHeader.cpp
     bool ReleasePath_000897FC();
     void AlertOthers_000881F0();

@@ -1,0 +1,95 @@
+address	name	kind
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5501	DCPatchModel_Free	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5532	DCPatchModel_Load	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5B28	RtLight_Create	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5C9D	RtLights_Clear	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5CFC	RtLight_SetColour	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5D28	RtLights_Remove	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5D88	RtLightMod_New	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5DDB	RtLightMod_Delete	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5E1C	RtLightMods_Update	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5EFB	RtLight_FadeColour	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5F23	RtLight_FadeValue	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5F52	Shadow_FreeViewportLists	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A5FB9	Shadow_CreateHeader	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6060	Shadow_ReleaseCasters	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A60A9	Shadow_AddCaster	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6118	Shadow_AddActors	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A62C9	Shadow_AssignLights	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6320	Shadow_SetupLightView	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A63B1	RtLight::operator=	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A656A	RtLights_Update	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6601	Light_ColourAt	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A677C	Shadow_AddBgObjects	function
+# evidence: viewport constructor (zeroes the 18 frustum planes; called by the dynamic initializers of the RenderFrame viewports 0x00219034/0x00219051); descriptive
+0x000A68D0	RenderViewport::RenderViewport	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6A1B	Shadow_SelectLights	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6DC8	Render_ClipTriangle	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6EC7	Render_Forward080	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6ECD	Render_Forward07C	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6ED3	Render_ClipQuad	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6EFF	Render_AddSorted	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A6FDE	Render_FlushSorted	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7167	Render_WaitFrame	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A71CD	Render_ClearViewFade	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7220	Render_ResetViewFade	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7284	Render_ResetFrameTime	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7306	Viewport_Create	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A748E	Viewport_SetAspect	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7577	Viewport_SetRect	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7610	Render_Forward048	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7616	RenderCallbacks::operator=	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7A55	Render_ResetTextureOffsets	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7A6C	Platform_SetFrameRate	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7AE9	Render_EndFrame	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7AFB	Render_Init	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x000A7D58	Platform_Init	function
+# evidence: RenderPlatform.cpp (range, callers, platform slots, strings); descriptive, see docs/findings/RenderPlatform.md
+0x00303DF8	g_shadowListCount_00303DF8	data
+# evidence: render part of the platform interface: filled by Render_Init 0x000A7AFB, copied to 0x002EF3E8 by 0x000A7616; descriptive
+0x002EF240	g_renderCallbacks	data
+# evidence: copy of g_renderCallbacks made by Render_Init (main stores the shared init in its +0x3C slot 0x002EF424); descriptive
+0x002EF3E8	g_renderCallbacksBase	data

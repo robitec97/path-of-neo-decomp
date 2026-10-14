@@ -81,6 +81,10 @@ public:
     SX2ActorMoveResult* MoveCharacter(SX2ActorMoveResult* result, SX2Actor* actor, Mat4* matrix);   // 0x000FED4C
 };
 PON_REF(0x00105000, &SX2ActorCollisionWorld::RemoveActor);
+struct SX2ActorFlyEntry {              // gamepointers +0x5D8 (0x14 bytes each, count +0x5D4)
+    SX2Actor* m_actor;
+    u8 m_04[0x14 - 4];
+};
 struct SX2ActorGamePointers {
     u32 m_flags;               // 0x000: bit 4 selects the 0x800 lights over the 0x400 ones
     s32 m_frame;               // 0x004: frames played (0x000B19EC); dropped weapons fall from frame 2 on
@@ -97,7 +101,7 @@ struct SX2ActorGamePointers {
     SX2ActorLevelGeometry* m_geometry;     // 0x13C
     u8 m_140[0x144 - 0x140];
     SX2Actor* m_player;        // 0x144
-    u8 m_148[0x14C - 0x148];
+    SX2Actor* m_148;           // 0x148: an actor reference cleared when it is freed
     SX2Actor* m_actors;        // 0x14C
     SX2Actor* m_actors2;       // 0x150: second list, linked through +0x80 only
     SX2ActorHeader* m_headers; // 0x154: "ActorHeaders", m_headerCount records
@@ -116,9 +120,14 @@ struct SX2ActorGamePointers {
     struct SX2Light* m_dynamicLights;  // 0x1AC: linked through +0x1C8
     u8 m_1B0[0x1BC - 0x1B0];
     SX2ActorCollisionWorld* m_collisionWorld;  // 0x1BC
-    u8 m_1C0[0x444 - 0x1C0];
+    u8 m_1C0[0x1D0 - 0x1C0];
+    u32 m_1D0;                 // 0x1D0: 0x800 resets the player's health every frame
+    u8 m_1D4[0x444 - 0x1D4];
     SX2ActorTieUp m_tieUp;     // 0x444
-    u8 m_5C4[0x6B0 - 0x5C4];
+    u8 m_5C4[0x5D4 - 0x5C4];
+    s32 m_flyCount;            // 0x5D4: flight list (debug flight mode)
+    SX2ActorFlyEntry m_fly[10];    // 0x5D8
+    u8 m_6A0[0x6B0 - 0x6A0];
     s32 m_timeWhole;           // 0x6B0: (s32)m_time
 };
 PON_OFFSET(SX2ActorGamePointers, m_tieUp, 0x444);
@@ -184,7 +193,8 @@ extern SX2ActorPadInput g_actorPadInput_002EED68[4];
 PON_REF(0x002EED68, &g_actorPadInput_002EED68);
 // The debug settings (unknown/GamePointers.h) as far as used here.
 struct SX2ActorDebugSettings {
-    u8 m_000[0xB4];
+    u8 m_000[0xB0];
+    s32 m_B0;                  // 0x0B0: reset the player's health every frame
     s32 m_B4;                  // 0x0B4: set while +0x1CC is
     u8 m_0B8[0xD4 - 0xB8];
     s32 m_D4;                  // 0x0D4: cleared around the fall damage
@@ -549,7 +559,7 @@ PON_FUNC(0x000ABDDA) void Actor_SetOwner(SX2Actor* actor, SX2Actor* owner, SX2Ac
     if (oldOwner != NULL) {
         actor->m_zone = oldOwner->m_zone;
         oldOwner->m_lock = NULL;
-        actor->m_owner->m_3E4 = 0;
+        actor->m_owner->m_lock2 = NULL;
         if (actor->m_owner->m_heldLeft == actor) {
             actor->m_owner->m_flags &= ~0x400u;
             actor->m_owner->m_heldLeft = NULL;
@@ -3580,7 +3590,7 @@ PON_DATA(0x003069C0) char g_actorLastPlayerName[16] = {0};
 // PON_FIXTURE make: stub=0x0006EE26:{0x4A700000} execute=0x00040344,0x001F9DF0
 // PON_FIXTURE make: poke=0x002EF594:0x4A300000 poke=0x4A300314:{0|3|4} poke=0x4A300344:{0|1}
 // PON_FIXTURE make: poke=0x40100160:0x4A800000 poke=0x401001BC:0x4A900000 poke=0x4010011C:int
-// PON_FIXTURE make: stub=0x0004968E:{0|1|0} stub=0x00049856:{0|1|0} stub=0x00046D90:{0x4AA00000}
+// PON_FIXTURE make: stub=0x0004968E:{0|1|0} stub=0x00049856:{0|1|0} stub=0x00046D90:{0x4AA00000} out=0x00089B8B:0@0x16C:{0|0x4A900000}
 // PON_FIXTURE make: poke=0x002CF220:0x4AB00000 poke=0x4AB000D8:int poke=0x002EEC5C:0x4AC00000
 // PON_FIXTURE make: poke=0x4C0005B8:{0|0x4AD00000} poke=0x4AD00020:0x4AE00000 poke=0x4C000420:0x4AF00000
 // PON_FIXTURE make: poke=0x4AF00070:{0|1|2} poke=0x4AF00074:{1|0} poke=0x4AF00078:2 poke=0x4AF0007C:{3|0} poke=0x4AF00080:1
@@ -3683,7 +3693,7 @@ PON_FUNC(0x000B1110) SX2Actor* Actor_Create(s32 type, s32 zone, const Mat4* plac
         a->m_fightCom = new (SX2ACTOR_FILE, 0x373) SX2ActorFightCom(a);
         Actor_DebugName_00023ECD(a->m_fightCom, "FightCom");
     }
-    a->m_470 = 0;
+    a->m_470 = NULL;
     a->m_474 = 0;
     if (header->m_flags & 1) {
         if (!noLift) {
@@ -4318,6 +4328,7 @@ static __forceinline void Actor_DropDeadTarget(SX2ActorAI** slot) {
 // PON_FIXTURE upd: poke=0x002EEC5C:0x4A000000 poke=0x4A0002B0:float poke=0x002EECA4:{0x3D088889|0x3F800000}
 // PON_FIXTURE upd: poke=0x40100144:{0x40000000|0x40400000|0x40400000} poke=0x40000088:{0x20000000|0x20020000|0|0x20000004}
 // PON_FIXTURE upd: execute=0x000ABA1B poke=0x40100164:{0|0x4A100000} poke=0x002CF220:0x4A200000 poke=0x4A2001A8:{0|1}
+// PON_FIXTURE upd: poke=0x400001A0:{0|0x4E100000|0x4E100000} poke=0x4E100000:{0|1|2|4}
 // PON_FIXTURE upd: poke=0x00310188:0x4A400000 poke=0x4A4002A0:{0|1} poke=0x4C000864:{0x4E000000|0} poke=0x40000144:0x4B000000
 // PON_FIXTURE upd: poke=0x4B000028:{0xA|1} stub=0x00044F93:{0x4A500000} poke=0x4000016C:{0|0x4D000000|0x4D000000}
 // PON_FIXTURE upd: poke=0x4D0000B8:{0|0x10|0} poke=0x4D0000B0:{0|0x2000} poke=0x40000094:{0|-1|5} poke=0x4B000024:{0|0x7C200000}
@@ -4922,7 +4933,7 @@ static __forceinline f32 Actor_Wrap180(f32 a) {
 // PON_FIXTURE hit: poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float
 // PON_FIXTURE hit: stub=0x000AEC07:{0xFF|3|0} out=0x000AEC07:3:float out=0x000AEC07:3@4:float out=0x000AEC07:3@8:float
 // PON_FIXTURE hit: poke=0x4030041C:{0|0x40700000} poke=0x40700148:{0x4A|1} poke=0x40300040:float poke=0x40300048:float
-// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45} stub=0x00112CEF:f{0|90|-170|45|135}
+// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135}
 // PON_FIXTURE hit: stub=0x00047263:{0x4A400000} poke=0x4A4000BC:{0|0|1} poke=0x002EEC5C:0x4A500000
 // PON_FIXTURE hit: poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}
 // PON_FIXTURE hit: poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}
@@ -5359,4 +5370,445 @@ PON_FUNC(0x000B40BA) s32 Actor_PlayHitSound(SX2Actor* a) {
         }
     }
     return 1;
+}
+
+// ---- freeing an actor ---------------------------------------------------------------------------------------
+void AI_ClearPlayerMark_Actor_00086B0C(SX2Actor* actor);
+PON_REF(0x00086B0C, &AI_ClearPlayerMark_Actor_00086B0C);
+class SX2ActorAIRelease {
+public:
+    void Release_0007736C();                   // 0x0007736C (AnimEd)
+};
+PON_REF(0x0007736C, &SX2ActorAIRelease::Release_0007736C);
+class SX2ActorRimRunTimeRemove {
+public:
+    u8 RemoveActor(SX2Actor* actor);           // 0x0012CE1D (RimRunTimeManager::RemoveActor)
+};
+PON_REF(0x0012CE1D, &SX2ActorRimRunTimeRemove::RemoveActor);
+void Actor_Fn_000BB180(SX2Actor* actor);       // SX2AnimPlayerCallback.cpp area
+PON_REF(0x000BB180, &Actor_Fn_000BB180);
+class SX2ActorDialogMan {
+public:
+    static SX2ActorDialogMan* GetInstance();                   // 0x00149747
+    s32 stifleCustom(void* actor, s32 dialogId);               // 0x00148FDE
+    s32 stifleDefault(void* actor, s32 voice, s32 dialogId);   // 0x00148F78
+};
+PON_REF(0x00149747, &SX2ActorDialogMan::GetInstance);
+PON_REF(0x00148FDE, &SX2ActorDialogMan::stifleCustom);
+PON_REF(0x00148F78, &SX2ActorDialogMan::stifleDefault);
+class SX2ActorShockwaves {
+public:
+    void RemoveForActor(SX2Actor* actor, s32 hardpoint);       // 0x000AB657 (SX3PostFX.cpp)
+};
+PON_REF(0x000AB657, &SX2ActorShockwaves::RemoveForActor);
+void __thiscall SX2Physics_DeleteController_Actor_000FE584(SX2ActorCollisionWorld* self, SX2Actor* actor);
+PON_REF(0x000FE584, &SX2Physics_DeleteController_Actor_000FE584);
+class SX2ActorFightAIMove {
+public:
+    void ResetMove();                          // 0x0005E234 (FightAI)
+};
+PON_REF(0x0005E234, &SX2ActorFightAIMove::ResetMove);
+class SX2ActorFightComSlots {
+public:
+    s32 FindSlot(SX2Actor* occupant);          // 0x0005A4BB (FightCom)
+};
+PON_REF(0x0005A4BB, &SX2ActorFightComSlots::FindSlot);
+extern s32 g_actorFlySmithSoundOwner_002CFB24;
+PON_REF(0x002CFB24, &g_actorFlySmithSoundOwner_002CFB24);
+void SX3Collide_Destroy_Actor_00046DF1(SX2ActorCollide* c);
+PON_REF(0x00046DF1, &SX3Collide_Destroy_Actor_00046DF1);
+void AI_DeleteHeader_Actor_000891C3(SX2ActorAIHeader* h);
+PON_REF(0x000891C3, &AI_DeleteHeader_Actor_000891C3);
+extern void (*g_actorFreeHook_002EF34C)(SX2Actor* actor);
+PON_REF(0x002EF34C, &g_actorFreeHook_002EF34C);
+PON_REF(0x000AF4A7, &SX2Actor::SetLTF);
+PON_REF(0x000B3D5A, &ActorSequence_Stop);
+PON_REF(0x000ABDDA, &Actor_SetOwner);
+PON_REF(0x000ABCAD, &Actor_FreeMatrices);
+struct SX2ActorPlayerLock {            // CSX3Player +0xD4 (SX3Player.h) as far as used here
+    u32 m_flags;               // 0x00: 0x400 locked on
+    u32 m_04;
+    SX2Actor* m_target;        // 0x08
+};
+
+static __forceinline void Actor_ForgetPtr(void* slot, void* who) {
+    if (*(void**)slot == who)
+        *(void**)slot = NULL;
+}
+
+// Frees an actor: detaches it from the AI, RIM, dialogue, effects and physics,
+// frees its held items first, removes every reference other actors keep to it
+// or its AI, unlinks it from its list and frees what it owns.
+// "free": the actor 0x40000000 (header 0x4B000000), another actor 0x40200000 (AI 0x4C200000, aiheader 0x4D200000).
+// PON_FIXTURE free: poke=0x40000178:{0|0x4C000000} poke=0x40000144:0x4B000000 poke=0x4B000028:{0xA|0xF|1|0x12}
+// PON_FIXTURE free: poke=0x400004A8:{0|0x4A000000} poke=0x4B000000:{0|1} poke=0x002EEC54:0x40100000 poke=0x401001BC:0x4A100000
+// PON_FIXTURE free: poke=0x40000470:{0|0x4A200000} poke=0x4A200000:0x7C200000 poke=0x400003F4:{0|0x40300000} poke=0x400003EC:0
+// PON_FIXTURE free: poke=0x40000084:{0|0x40400000} poke=0x40400080:0x40000000 poke=0x4010014C:{0x40200000|0x40000000|0}
+// PON_FIXTURE free: poke=0x40100150:{0|0x40200000} poke=0x40200080:{0|0x40000000} poke=0x40000080:{0|0x40500000}
+// PON_FIXTURE free: poke=0x40000088:{0|8} poke=0x40500084:0x40000000 poke=0x402003F8:{0x40000000|0} poke=0x402003FC:{0x40000000|0}
+// PON_FIXTURE free: poke=0x40200178:{0x4C200000|0} poke=0x4C200864:{0x4E200000|0} poke=0x4E20039C:{0x4C000000|0x4C300000}
+// PON_FIXTURE free: poke=0x4C30041C:0x40000000 poke=0x4020016C:{0x4D200000|0} poke=0x40200144:0x4B100000 poke=0x4B100000:{1|0}
+// PON_FIXTURE free: poke=0x4D20005C:{0x4E300000|0} poke=0x4E3006D0:{0x40000000|0} poke=0x4D200088:{0x40000000|0}
+// PON_FIXTURE free: poke=0x4D2001B4:{0x40000000|0} poke=0x4D2001D8:{0x40000000|0} poke=0x4D20030C:{0x40000000|0}
+// PON_FIXTURE free: poke=0x4D2000DC:{0|2} poke=0x4D2000E0:{0x40000000|0} poke=0x4D2000E8:{0|0x40000000}
+// PON_FIXTURE free: poke=0x402003E0:{0|0x4A300000} poke=0x402003E4:{0|0x4A300000} poke=0x4A300008:{0x40000000|0}
+// PON_FIXTURE free: poke=0x402003E8:{0|0x4A400000} poke=0x4A400008:{0x40000000|0|5} poke=0x402004A8:{0|0x4A500000}
+// PON_FIXTURE free: stub=0x0005A4BB:{-1|0|1} poke=0x002EF594:0x4A600000 poke=0x4A600314:{0|4}
+// PON_FIXTURE free: poke=0x401005D4:{0|1|2} poke=0x401005D8:{0x40200000|0x40300000} poke=0x401005EC:{0x40200000|0}
+// PON_FIXTURE free: poke=0x002CFB24:{0|1|-1} execute=0x001F9AB0
+// PON_FIXTURE free: poke=0x4C200664:{0x4C000000|0} poke=0x4C200688:{0x4C000000|0} poke=0x4C200410:{0x4C000000|0}
+// PON_FIXTURE free: poke=0x4C200660:{0x4C000000|0} poke=0x4C200674:{0x4C000000|0}
+// PON_FIXTURE free: poke=0x002CF220:{0|0x4A700000} poke=0x4A7000D4:{0|0x4A800000} poke=0x4A800008:{0x40000000|0}
+// PON_FIXTURE free: poke=0x40100144:{0x40000000|0x40200000} poke=0x40000440:{0|0x4A900000} poke=0x40100148:{0x40000000|0}
+// PON_FIXTURE free: poke=0x002EEC5C:0x4AA00000 poke=0x4AA00278:{0x40000000|0} poke=0x4AA004BC:0x4AB00000
+// PON_FIXTURE free: poke=0x4000016C:{0|0x4D000000} poke=0x400003E8:{0|0x4AC00000} poke=0x40000168:{0|0x4AD00000}
+// PON_FIXTURE free: poke=0x4AD00008:{0|0x4AE00000} poke=0x4AE00008:0 poke=0x40000164:{0|0x4AF00000}
+// PON_FIXTURE free: poke=0x002EF34C:{0|0x7C300000} poke=0x002EFB0C:0x7C400000
+// PON_TEST: args=0x40000000 ret=void use=free seeds=1024
+PON_FUNC(0x000B4160) void Actor_Free(SX2Actor* a) {
+    AI_ClearPlayerMark_Actor_00086B0C(a);
+    a->SetLTF(NULL);
+    if (a->m_ai != NULL)
+        ((SX2ActorAIRelease*)a->m_ai)->Release_0007736C();
+    ((SX2ActorRimRunTimeRemove*)&g_actorRimRunTime_0030F7B4)->RemoveActor(a);
+    g_actorLastPlayerId = a->m_id;
+    strncpy(g_actorLastPlayerName, a->m_header->m_name, 15);
+    g_actorLastPlayerName[15] = 0;
+    Actor_Fn_000BB180(a);
+    if (a->m_fightCom != NULL) {
+        operator delete(a->m_fightCom);
+        a->m_fightCom = NULL;
+    }
+    ActorSequence_Stop(a, 0xFFFF);
+    if (a->m_header->m_category == 0xA) {
+        SX2ActorDialogMan* dm = SX2ActorDialogMan::GetInstance();
+        dm->stifleCustom(a, -1);
+        dm->stifleDefault(a, -1, -1);
+        ((SX2ActorShockwaves*)(*(u8**)((u8*)g_actorViewport_002EEC5C + 0x4BC) + 0xDC))->RemoveForActor(a, -1);
+    }
+    s32 category = a->m_header->m_category;
+    if (category != 0x12 && category != 0xF && category != 0x1B)
+        RimTrace("Freed actor %s, EntityID: %d\n", a->m_header->m_name, a->m_id);
+    if (a->m_header->m_flags & 1)
+        SX2Physics_DeleteController_Actor_000FE584(g_actorGamePointers_002EEC54->m_collisionWorld, a);
+    a->m_94 = -1;
+    a->m_98 = -1.0f;
+    g_actorGamePointers_002EEC54->m_collisionWorld->RemoveActor(a);
+    if (a->m_470 != NULL)
+        a->m_470->Delete(1);
+    a->m_474 = 0;
+    if (a->m_owner != NULL)
+        Actor_SetOwner(a, NULL, 0);
+    while (a->m_childHead != NULL)
+        Actor_Free(a->m_childHead);
+    SX2ActorGamePointers* gp = g_actorGamePointers_002EEC54;
+    if (a->m_prev == NULL && gp->m_actors != a)
+        a->m_flags |= 8;
+    else
+        a->m_flags &= ~8;
+    if (a->m_header->m_category != 0xF) {
+        for (s32 pass = 0; pass < 2; pass++) {
+            for (SX2Actor* o = pass == 0 ? gp->m_actors : gp->m_actors2; o != NULL; o = o->m_next) {
+                Actor_ForgetPtr(&o->m_shooter, a);
+                Actor_ForgetPtr(&o->m_weapon, a);
+                if (o->m_ai != NULL && o->m_ai->m_fightAI != NULL) {
+                    SX2ActorAI* target = o->m_ai->m_fightAI->m_stats.m_moveTarget;
+                    if (target != NULL && target->m_actor == a) {
+                        o->m_ai->m_fightAI->m_stats.m_moveTarget = NULL;
+                        o->m_ai->m_flags5D4 &= ~4;
+                        ((SX2ActorFightAIMove*)o->m_ai->m_fightAI)->ResetMove();
+                    }
+                }
+                if (o->m_aiHeader == NULL || !(o->m_header->m_flags & 1))
+                    continue;
+                SX2ActorBrain* brain = o->m_aiHeader->m_brain;
+                if (brain != NULL && brain->m_6D0 == a) {
+                    brain->m_6D0 = NULL;
+                    brain->m_6CC = NULL;
+                    brain->m_6DA = 0;
+                }
+                static const u16 kHeaderRefs[] = {0x88,  0x1B4, 0x1B8, 0x1BC, 0x1D4, 0x1D8,
+                                                  0x1DC, 0x1F0, 0x30C, 0x310, 0x1F0};
+                for (u32 k = 0; k < sizeof(kHeaderRefs) / sizeof(kHeaderRefs[0]); k++)
+                    Actor_ForgetPtr((u8*)o->m_aiHeader + kHeaderRefs[k], a);
+                for (s32 j = 0; j < o->m_aiHeader->m_DC; j++)
+                    Actor_ForgetPtr((u8*)o->m_aiHeader + 0xE0 + j * 8, a);
+                if ((o->m_lock != NULL && o->m_lock->m_target == a) ||
+                    (o->m_lock2 != NULL && o->m_lock2->m_target == a)) {
+                    o->m_flags &= ~0x400;
+                    o->m_lock = NULL;
+                    o->m_lock2 = NULL;
+                }
+                SX2ActorLock* store = o->m_lockStore;
+                if (store != NULL && store->m_target != NULL && store->m_target == a) {
+                    store->m_target = NULL;
+                    o->m_flags &= ~0x400;
+                }
+                if (o->m_fightCom != NULL) {
+                    s32 slot = ((SX2ActorFightComSlots*)o->m_fightCom)->FindSlot(a);
+                    if (slot != -1) {
+                        *(u32*)((u8*)o->m_fightCom + slot * 0x44 + 0x1C) = 0;
+                        *((u8*)o->m_fightCom + slot * 0x44 + 0x24) = 0;
+                        *(f32*)((u8*)o->m_fightCom + slot * 0x44 + 0x20) = 0.0f;
+                    }
+                }
+                if (g_actorDebugSettings_002EF594->m_314 == 4) {
+                    // The flight list loses the entries of `o` (not of the freed actor).
+                    SX2ActorGamePointers* g = g_actorGamePointers_002EEC54;
+                    s32 count = g->m_flyCount;
+                    SX2ActorFlyEntry* e = g->m_fly;
+                    for (s32 i = 0; i < count; i++, e++) {
+                        if (e->m_actor != o)
+                            continue;
+                        if (i == g_actorFlySmithSoundOwner_002CFB24)
+                            g_actorFlySmithSoundOwner_002CFB24 = -1;
+                        SX2ActorFlyEntry* d = e;
+                        for (s32 k = i; k < g->m_flyCount - 1; k++, d++)
+                            memcpy(d, d + 1, sizeof(SX2ActorFlyEntry));
+                        g->m_flyCount--;
+                    }
+                }
+                if (a->m_ai == NULL || o->m_ai == NULL)
+                    continue;
+                SX2ActorFightAI* f = o->m_ai->m_fightAI;
+                if (f != NULL && f->m_stats.m_moveTarget == a->m_ai)
+                    f->m_stats.m_moveTarget = NULL;
+                static const u16 kAIRefs[] = {0x664, 0x688, 0x668, 0x66C, 0x410, 0x650, 0x670, 0x68C, 0x674, 0x660};
+                for (u32 k = 0; k < sizeof(kAIRefs) / sizeof(kAIRefs[0]); k++)
+                    Actor_ForgetPtr((u8*)o->m_ai + kAIRefs[k], a->m_ai);
+            }
+        }
+        SX2ActorPlayerLock* lock;
+        if (g_actorPlayer_002CF220 != NULL &&
+            (lock = *(SX2ActorPlayerLock**)((u8*)g_actorPlayer_002CF220 + 0xD4)) != NULL && lock->m_target == a) {
+            lock->m_target = NULL;
+            (*(SX2ActorPlayerLock**)((u8*)g_actorPlayer_002CF220 + 0xD4))->m_flags &= ~0x400;
+        }
+    }
+    if (a != gp->m_player) {
+        if (a->m_inventory != NULL) {
+            g_pfnFree(a->m_inventory);
+            a->m_inventory = NULL;
+        }
+        if (a == gp->m_player)
+            gp->m_player = NULL;
+    } else {
+        gp->m_player = NULL;
+    }
+    Actor_ForgetPtr(&gp->m_148, a);
+    Actor_ForgetPtr((u8*)g_actorViewport_002EEC5C + 0x278, a);
+    gp->m_actorCount--;
+    Actor_ReleaseFX(a, 1);
+    SX3Collide_Destroy_Actor_00046DF1(a->m_collide);
+    if (a->m_flags & 8) {
+        SX2Actor* prev = NULL;
+        for (SX2Actor* o = gp->m_actors2; o != NULL && o != a; o = o->m_next)
+            prev = o;
+        if (prev == NULL)
+            gp->m_actors2 = a->m_next;
+        else
+            prev->m_next = a->m_next;
+    } else {
+        if (a->m_prev == NULL) {
+            gp->m_actors = a->m_next;
+            if (a->m_next != NULL)
+                a->m_next->m_prev = NULL;
+        } else {
+            a->m_prev->m_next = a->m_next;
+        }
+        if (a->m_next != NULL)
+            a->m_next->m_prev = a->m_prev;
+    }
+    SX2ActorAI* ai = a->m_ai;
+    if (ai != NULL)
+        delete ai;
+    if (a->m_aiHeader != NULL)
+        AI_DeleteHeader_Actor_000891C3(a->m_aiHeader);
+    if (a->m_lockStore != NULL)
+        g_pfnFree(a->m_lockStore);
+    Actor_FreeMatrices(a);
+    if (g_actorFreeHook_002EF34C != NULL)
+        g_actorFreeHook_002EF34C(a);
+    for (SX2ActorEventTime* e = a->m_eventTimes; e != NULL;) {
+        SX2ActorEventTime* next = e->m_next;
+        g_pfnFree(e);
+        e = next;
+    }
+    if (a->m_164 != 0)
+        g_pfnFree((void*)a->m_164);
+    g_pfnFree(a);
+}
+
+PON_REF(0x000B4160, &Actor_Free);
+
+// Frees actors that are gone (+0x94 == -1, not the player) after two frames
+// in the sleeping list or three in the active one; within one call only the
+// first one and those after the tenth are actually freed.
+// "gone": sleeping actors 0x40200000 / 0x40300000, active 0x40400000 / 0x40500000.
+// PON_FIXTURE gone: poke=0x002EEC54:0x40100000 poke=0x40100150:{0x40200000|0} poke=0x40200080:{0x40300000|0} poke=0x40300080:0
+// PON_FIXTURE gone: poke=0x4010014C:{0x40400000|0} poke=0x40400080:{0x40500000|0} poke=0x40500080:0
+// PON_FIXTURE gone: poke=0x40200094:{-1|0} poke=0x40300094:{-1|5} poke=0x40400094:{-1|0} poke=0x40500094:-1
+// PON_FIXTURE gone: poke=0x4020049C:{0|1|5} poke=0x4030049C:{1|0} poke=0x4040049C:{1|2|0} poke=0x4050049C:{2|0}
+// PON_FIXTURE gone: poke=0x40100144:{0|0x40200000|0x40400000}
+// PON_TEST: ret=void use=gone seeds=256
+PON_FUNC(0x000B48CB) void Actors_FreeGone() {
+    SX2ActorGamePointers* gp = g_actorGamePointers_002EEC54;
+    s32 freed = 0;
+    for (SX2Actor* a = gp->m_actors2; a != NULL;) {
+        a->m_flags |= 8;
+        SX2Actor* next = a->m_next;
+        if (a->m_94 == -1 && a != g_actorGamePointers_002EEC54->m_player) {
+            if (++a->m_goneFrames >= 2) {
+                if (freed == 0 || freed > 10)
+                    Actor_Free(a);
+                freed++;
+            }
+        } else {
+            a->m_goneFrames = 0;
+        }
+        a = next;
+    }
+    for (SX2Actor* a = gp->m_actors; a != NULL;) {
+        SX2Actor* next = a->m_next;
+        if (a->m_94 == -1 && a != g_actorGamePointers_002EEC54->m_player) {
+            if (++a->m_goneFrames >= 3) {
+                if (freed == 0 || freed > 10)
+                    Actor_Free(a);
+                freed++;
+            }
+        } else {
+            a->m_goneFrames = 0;
+        }
+        a = next;
+    }
+}
+
+// ---- the actor pass -----------------------------------------------------------------------------------------
+class SX2ActorCamBlender {
+public:
+    void* FindCamera(s32 id, u8 create, f32 blend);           // 0x00054C97 (CCamBlender::FindCamera)
+};
+PON_REF(0x00054C97, &SX2ActorCamBlender::FindCamera);
+class SX2ActorAIHeaderLook {
+public:
+    void SetLookPoint(Vec3 p);                                 // 0x0008D7D5 (SX2AIHeader::SetLookPoint)
+};
+PON_REF(0x0008D7D5, &SX2ActorAIHeaderLook::SetLookPoint);
+class SX2ActorFightComUpdate {
+public:
+    void Update();                                             // 0x00061373 (FightCom::Update)
+};
+PON_REF(0x00061373, &SX2ActorFightComUpdate::Update);
+PON_REF(0x000B24D9, &Actor_Update);
+PON_REF(0x000AFEA3, &Actor_UpdatePhysics);
+PON_REF(0x000B3E23, &Actors_UpdateLists);
+PON_REF(0x000AED23, &Actor_FlushSector);
+
+// The frame's actor pass: with `playerOnly` just the player (update, physics
+// with `physics`, health reset unless +0x1D0 bit 11 / debug +0xB0 are clear);
+// else the sleeping lists, every other actor's update (thrown items of a
+// shooter without a right-hand item are gone; +0x3BE counts down to gone),
+// then physics for all but the player, and the sector flushing.
+// "pass": gamepointers 0x40100000, the player 0x40200000, actors 0x40300000 / 0x40400000.
+// PON_FIXTURE pass: poke=0x002EEC54:0x40100000 poke=0x002EEC5C:0x4A000000 poke=0x4A0002AC:0x4A100000 stub=0x00054C97:{0|0x4A200000}
+// PON_FIXTURE pass: poke=0x002EF594:0x4A300000 poke=0x4A300314:{0|4} poke=0x40100570:{0|0x40300000} poke=0x4010051C:{0x40200000|0}
+// PON_FIXTURE pass: poke=0x4020016C:0x4D200000 poke=0x4030016C:{0x4D300000|0} poke=0x402003E8:{0|0x4A400000}
+// PON_FIXTURE pass: poke=0x402000CC:float poke=0x402000D0:float poke=0x402000D4:float
+// PON_FIXTURE pass: poke=0x40100144:{0x40200000|0x40200000|0} poke=0x40200178:{0|0x4C200000} poke=0x402004A8:{0|0x4A500000}
+// PON_FIXTURE pass: poke=0x40200094:{0|-1} poke=0x4A3000B0:{0|1} poke=0x401001D0:{0|0x800} poke=0x4C2005D4:{0|0x400000}
+// PON_FIXTURE pass: poke=0x4010014C:{0x40300000|0x40200000} poke=0x40200080:{0x40300000|0} poke=0x40300080:{0x40400000|0}
+// PON_FIXTURE pass: poke=0x40400080:0 poke=0x4A3001B0:{0|1} poke=0x40300498:{0|1} poke=0x40400498:0
+// PON_FIXTURE pass: poke=0x40300144:0x4B000000 poke=0x40400144:0x4B100000 poke=0x4B00002C:{4|1} poke=0x4B10002C:4
+// PON_FIXTURE pass: poke=0x403003F8:{0|0x40500000} poke=0x404003F8:0x40500000 poke=0x40500420:{0|0x40600000}
+// PON_FIXTURE pass: poke=0x40300438:0x4A600000 poke=0x40400438:0x4A600000 poke=0x4A600060:{0|0x10}
+// PON_FIXTURE pass: poke=0x403004A8:{0|0x4A500000} poke=0x403003BE:{0|1|2} poke=0x404003BE:0 poke=0x40300094:{0|-1}
+// PON_FIXTURE pass: poke=0x40300178:{0|0x4C300000} poke=0x40400178:0 poke=0x40400094:0
+// PON_FIXTURE pass: poke=0x403003F4:{0|0x40700000} poke=0x404003F4:{0|0x40700000}
+// PON_TEST: args={0|1|0},{0|1},{0|1} ret=void use=pass seeds=512
+PON_FUNC(0x000B4989) void Actors_UpdateAll(u8 playerOnly, s32 readPad, s32 physics) {
+    SX2ActorGamePointers* gp = g_actorGamePointers_002EEC54;
+    if (((SX2ActorCamBlender*)((SX2ActorViewportCamera*)g_actorViewport_002EEC5C)->m_camera)->FindCamera(0xB, 0, 1.0f))
+        g_actorGamePointers_002EEC54->m_flags |= 0x20;
+    else
+        g_actorGamePointers_002EEC54->m_flags &= ~0x20;
+    if (g_actorDebugSettings_002EF594->m_314 == 4) {
+        SX2Actor* other = (SX2Actor*)gp->m_tieUp.m_active;
+        SX2Actor* p = gp->m_tieUp.m_actor;
+        if (other != NULL && p != NULL) {
+            p->m_aiHeader->m_1B4 = other;
+            other->m_aiHeader->m_1B4 = p;
+            if (p->m_lockStore != NULL) {
+                p->m_lock = p->m_lockStore;
+                p->m_lockStore->m_6C = (u32)other;
+            }
+            if (other->m_aiHeader != NULL) {
+                other->m_aiHeader->m_lookPoint = p->m_pos;
+                ((SX2ActorAIHeaderLook*)other->m_aiHeader)->SetLookPoint(p->m_pos);
+            }
+        }
+    }
+    if (playerOnly) {
+        SX2Actor* pl = gp->m_player;
+        if (pl == NULL)
+            return;
+        Actor_Update(pl, readPad != 0, physics != 0);
+        if (gp->m_player->m_fightCom != NULL)
+            ((SX2ActorFightComUpdate*)gp->m_player->m_fightCom)->Update();
+        if (physics) {
+            pl = gp->m_player;
+            if (pl->m_94 >= 0 && pl->m_ai != NULL)
+                pl->m_ai->StartAction();
+            Actor_UpdatePhysics(gp->m_player);
+        }
+        if (g_actorDebugSettings_002EF594->m_B0 == 0 && !(g_actorGamePointers_002EEC54->m_1D0 & 0x800))
+            return;
+        pl = gp->m_player;
+        if (pl->m_ai != NULL && (pl->m_ai->m_flags5D4 & 0x400000))
+            return;
+        pl->ResetHealth();
+        return;
+    }
+    Actors_UpdateLists(gp, 0);
+    SX2Actor* player = gp->m_player;
+    for (SX2Actor* a = gp->m_actors; a != NULL;) {
+        SX2Actor* next = a->m_next;
+        if (a != player && (g_actorDebugSettings_002EF594->m_1B0 == 0 || !a->m_active)) {
+            if (a->m_header->m_type == 4 && a->m_shooter != NULL && a->m_shooter->m_heldRight == NULL &&
+                !(a->m_bulletFX->m_flags60 & 0x10)) {
+                a->m_94 = -1;
+                a->m_98 = -1.0f;
+            }
+            Actor_Update(a, readPad != 0, physics != 0);
+            if (a->m_fightCom != NULL)
+                ((SX2ActorFightComUpdate*)a->m_fightCom)->Update();
+            s16 t = a->m_3BE;
+            if (t > 0) {
+                t--;
+                a->m_3BE = t;
+                if (t == 0) {
+                    a->m_94 = -1;
+                    a->m_98 = -1.0f;
+                }
+            }
+            if (physics && a->m_94 >= 0 && a->m_ai != NULL)
+                a->m_ai->StartAction();
+            if (next != NULL && next != a->m_next) {
+                // The update changed the list: held items stop the pass.
+                if (a->m_owner != NULL && next->m_owner != NULL)
+                    break;
+                if (next->m_owner != NULL)
+                    next = a->m_next;
+            }
+        }
+        a = next;
+    }
+    if (physics) {
+        for (SX2Actor* a = gp->m_actors; a != NULL;) {
+            SX2Actor* next = a->m_next;
+            if (a != player)
+                Actor_UpdatePhysics(a);
+            a = next;
+        }
+    }
+    Actor_FlushSector(gp);
 }

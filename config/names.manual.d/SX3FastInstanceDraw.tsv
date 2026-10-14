@@ -1,0 +1,3 @@
+address	name	kind
+# evidence: __FILE__ SX3FastInstanceDraw.cpp line 0x47, new sgFastInstanceDraw (RTTI); descriptive
+0x000A884D	SX3FastInstanceDraw_Create	function

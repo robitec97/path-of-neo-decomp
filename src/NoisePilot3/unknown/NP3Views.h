@@ -7,6 +7,7 @@
 // not full declarations: the files that reconstruct these classes should
 // replace them with their own headers.
 #pragma once
+#include "NoisePilot3/unknown/NP3Group.h"
 #include "NoisePilot3/unknown/NP3Instance.h"
 
 // ---- presets (RTTI CNP3Preset, vftable 0x0028EEAC, 0xC0 bytes) ------------------------------
@@ -29,16 +30,13 @@ public:
 
     u32 m_flags;          // 0x04
     s32 m_index;          // 0x08 index in CNP3's preset train
-    u16 m_id;             // 0x0C (the train's key)
-    u8 m_0E[0x18 - 0x0E];
+    u32 m_id;             // 0x0C (the train's key: its low halfword)
+    u8 m_10[0x18 - 0x10];
     s32 m_state;          // 0x18
     u8 m_1C[0xA0 - 0x1C];
     u16 m_refCount;       // 0xA0
     u8 m_A2[0xB0 - 0xA2];
-    u16 m_B0;             // 0xB0
-    u8 m_B2[0xB6 - 0xB2];
-    u16 m_groupId;        // 0xB6 0xFFFF = none
-    u8 m_B8[0xC0 - 0xB8];
+    CNP3PresetData m_data;   // 0xB0 (m_data.m_06 = group id, 0xFFFF = none)
 };
 PON_SIZE(CNP3Preset, 0xC0);
 
@@ -116,3 +114,71 @@ public:
 };
 #pragma pack(pop)
 PON_SIZE(CNP3Sequence, 0x1A);
+
+// ---- singletons NP3.cpp creates / uses -----------------------------------------------------
+#include "NoisePilot3/unknown/Singleton.h"
+
+// RTTI CAudioManFront (base CSingleton<CAudioManFront>, vftable 0x00298C00,
+// 0x208 bytes): the audio manager's front end (its own files).
+class CAudioManFront : public CSingleton<CAudioManFront> {
+public:
+    CAudioManFront();                // 0x000E9A06
+    virtual ~CAudioManFront();       // 0x000EA45F
+
+    // The compiler's vector deleting destructor (slot 0), emitted in NP3.cpp's range.
+    void* vectorDeletingDestructor(u32 flags);   // 0x000CAA85
+
+    u8 m_04[0x208 - 4];
+};
+PON_SIZE(CAudioManFront, 0x208);
+
+// RTTI CNP3ResourceManRequest (vftable 0x00290A10, 0xC8 bytes): a resource
+// manager request; it holds a CChain<unsigned short> at +0x2C.
+class CNP3ResourceManRequest : public CHeapBase {
+public:
+    CNP3ResourceManRequest();                                                       // 0x000D61B5
+    virtual ~CNP3ResourceManRequest();                                              // 0x000D64F2
+    virtual CNP3ResourceManRequest& operator=(const CNP3ResourceManRequest& other); // slot 1
+    virtual BOOL operator==(const CNP3ResourceManRequest& other);                   // slot 2
+
+    u8 m_04[0xC8 - 4];
+};
+PON_SIZE(CNP3ResourceManRequest, 0xC8);
+
+// RTTI CNP3ResourceMan (base CSingleton<CNP3ResourceMan>, vftable 0x002906B8,
+// 0x40 bytes): loads the local WADs; holds a CChain<CNP3ResourceManRequest> at +8.
+class CNP3ResourceMan : public CSingleton<CNP3ResourceMan> {
+public:
+    CNP3ResourceMan();               // 0x000D5BD5
+    virtual ~CNP3ResourceMan();      // 0x000D5BF7
+
+    // The compiler's vector deleting destructor (slot 0), emitted in NP3.cpp's range.
+    void* vectorDeletingDestructor(u32 flags);   // 0x000CAB1E
+
+    u8 m_04[0x40 - 4];
+};
+PON_SIZE(CNP3ResourceMan, 0x40);
+
+// The interactive music system (RTTI CIMS; its file precedes NP3.cpp). Only
+// what CNP3 calls: the out-of-line getInstance (0x000C87EE), the set-up flag,
+// pause and resume.
+class CIMS {
+public:
+    static CIMS* getInstance();      // 0x000C87EE (create, then the instance)
+    static BOOL create();            // 0x000C87C7
+    BOOL pause();                    // 0x000C7F94
+    BOOL resume(BOOL all);           // 0x000C7FD3
+
+    void* m_vptr;     // 0x00
+    u32 m_isSetup;    // 0x04
+};
+
+// The reverb manager (name from "CNP3::setup():  Failed to setup ReverbMan!";
+// its file follows NP3.cpp's neighbours). getInstance is out of line
+// (0x000D8EA9: create, then the instance 0x0030ACC0).
+class CNP3ReverbMan {
+public:
+    static CNP3ReverbMan* getInstance();     // 0x000D8EA9
+    BOOL setup();                            // 0x000D8D0F
+    BOOL setIsPaused(BOOL paused, BOOL a2);  // 0x000D8BD5 (name descriptive)
+};

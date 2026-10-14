@@ -1,0 +1,29 @@
+address	name	kind
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A7E6C	Render_GetMainViewport	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A7E72	Materials_UpdateTime	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A7ED1	RenderCamera::operator=	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A7F44	Render_WorldVisible	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A7F79	RenderViewport::operator=	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A82FC	Render_DrawWorld	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A83C9	Render_SetupMaterialCameras	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x000A8647	Render_Frame	function
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x00303E00	g_renderMainViewport	data
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x00303E04	g_renderTargetViewports	data
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x00306954	g_renderNoMainDraw	data
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x00306958	g_renderTargetPortalSector	data
+# evidence: RenderFrame.cpp (range, callers, .bss); descriptive, see docs/findings/RenderPlatform.md
+0x0030695C	g_renderTargetOneSector	data
+# evidence: eight viewports (dynamic initializer 0x00219034, constructor 0x000A68D0) and a ninth at 0x00306488 (0x00219051); used by Render_SetupMaterialCameras; descriptive
+0x00303E28	g_renderViewports	data

@@ -20,3 +20,5 @@ address	ret	args	evidence
 0x00083602		int,int,int,bool	Actor_CanReach(a, b, range, bool fallback): SX2AIHeader::Update pushes a byte local as a dword (upper bytes stale)
 0x0008A297		int,float,int,bool	AI_AlertEnemies(h, range, level, bool nearest): SX2AIHeader::Update pushes IsPlayer's whole EAX
 0x00112E0F	double		Vec3_AngleDegrees (VectorMath.cpp): x87 angle in ST0; AI_FindPath (0x0009686F) stores it with fstp dword
+0x00096E11	float		AI_NearestFreeNode (SX2AI.cpp): returns the best distance with fld dword
+0x00096ED4		int,int,s16,int,int,int,int,int,s16	AI_ZonePath(world, zone, s16 goal, ..., s16 prev): the recursion pushes a zero-extended u16 id as prev

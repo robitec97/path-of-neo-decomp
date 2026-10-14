@@ -6,13 +6,13 @@ Scope: 8414 game functions, 1,470,320 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 5850 |
-| PARTIAL | 5 |
-| RECONSTRUCTED | 41 |
-| NAMED | 624 |
-| UNKNOWN | 1894 |
+| VALIDATED | 5900 |
+| PARTIAL | 3 |
+| RECONSTRUCTED | 46 |
+| NAMED | 619 |
+| UNKNOWN | 1846 |
 
-Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
+Validated code: 1,066,494 of 1,470,320 bytes (72.53%).
 
 ## Reconstructed files
 
@@ -407,7 +407,7 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 121/135 validated
+### `src/AnimEd/Skeleton.cpp` — 132/135 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -532,20 +532,20 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x000713E4` | 1129 | VALIDATED | `SkAI_UpdateAnim` |
 | `0x0007184D` | 4513 | VALIDATED | `SkAI_EventStrike` |
 | `0x000729EE` | 1075 | VALIDATED | `SkAI_StartHideInterpolate` |
-| `0x00072E21` | 554 | RECONSTRUCTED | `SkAI_SteerFromWall` |
-| `0x0007304B` | 885 | RECONSTRUCTED | `SkAI_ApplyVelocity` |
-| `0x000733C0` | 249 | RECONSTRUCTED | `SkLib_Construct` |
+| `0x00072E21` | 554 | VALIDATED | `SkAI_SteerFromWall` |
+| `0x0007304B` | 885 | VALIDATED | `SkAI_ApplyVelocity` |
+| `0x000733C0` | 249 | VALIDATED | `SkLib_Construct` |
 | `0x000734B9` | 172 | RECONSTRUCTED | `SkLib_Destruct` |
-| `0x00073565` | 1386 | RECONSTRUCTED | `Sk_SolveTwoBoneIK` |
-| `0x00073ACF` | 1014 | RECONSTRUCTED | `SkAI_ApplyLipSync` |
-| `0x00073EC5` | 8680 | RECONSTRUCTED | `SkAI_BuildPose` |
+| `0x00073565` | 1386 | VALIDATED | `Sk_SolveTwoBoneIK` |
+| `0x00073ACF` | 1014 | VALIDATED | `SkAI_ApplyLipSync` |
+| `0x00073EC5` | 8680 | VALIDATED | `SkAI_BuildPose` |
 | `0x000760AD` | 3367 | RECONSTRUCTED | `SkAI_UpdateSkeleton` |
-| `0x00076DD4` | 916 | RECONSTRUCTED | `SkAI_StartAnim` |
-| `0x00077168` | 353 | RECONSTRUCTED | `SkAI_ResetState` |
-| `0x000772C9` | 47 | RECONSTRUCTED | `SkAI_ResetUnchained` |
+| `0x00076DD4` | 916 | VALIDATED | `SkAI_StartAnim` |
+| `0x00077168` | 353 | VALIDATED | `SkAI_ResetState` |
+| `0x000772C9` | 47 | VALIDATED | `SkAI_ResetUnchained` |
 | `0x000772F8` | 116 | RECONSTRUCTED | `SkAI_StopSound` |
-| `0x0007736C` | 97 | RECONSTRUCTED | `SkAI_StopAllSounds` |
-| `0x000773CD` | 1964 | RECONSTRUCTED | `SkAI_Reinit` |
+| `0x0007736C` | 97 | VALIDATED | `SkAI_StopAllSounds` |
+| `0x000773CD` | 1964 | VALIDATED | `SkAI_Reinit` |
 
 ### `src/Louie/LouieFile.cpp` — 176/176 validated
 
@@ -1907,7 +1907,7 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x000A54C7` | 30 | VALIDATED | `Scheduler_Replace` |
 | `0x000A54E5` | 28 | VALIDATED | `Scheduler_ReplaceSame` |
 
-### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 87/97 validated
+### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 92/100 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1994,20 +1994,43 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x000B20BA` | 110 | VALIDATED | `SX2Actor::RegenFocus` |
 | `0x000B2128` | 45 | VALIDATED | `Actor_CreateFired` |
 | `0x000B2155` | 81 | VALIDATED | `Actor_CreateAt` |
-| `0x000B21A6` | 819 | RECONSTRUCTED | `Actor_ReleaseFX` |
-| `0x000B24D9` | 1534 | RECONSTRUCTED | `Actor_Update` |
+| `0x000B21A6` | 819 | VALIDATED | `Actor_ReleaseFX` |
+| `0x000B24D9` | 1534 | VALIDATED | `Actor_Update` |
 | `0x000B2AD7` | 505 | VALIDATED | `Actor_CheckVisible` |
-| `0x000B2CD0` | 639 | PARTIAL | `Actors_PrepareFrame` |
+| `0x000B2CD0` | 639 | VALIDATED | `Actors_PrepareFrame` |
 | `0x000B2F4F` | 822 | VALIDATED | `Bullet_PlayFlyBy` |
 | `0x000B3285` | 2558 | PARTIAL | `Bullet_HitActors` |
-| `0x000B3C83` | 215 | PARTIAL | `ActorSequence_Play` |
+| `0x000B3C83` | 215 | VALIDATED | `ActorSequence_Play` |
 | `0x000B3D5A` | 116 | VALIDATED | `ActorSequence_Stop` |
 | `0x000B3DCE` | 85 | RECONSTRUCTED | `ActorSequence_Update` |
 | `0x000B3E23` | 275 | VALIDATED | `Actors_UpdateLists` |
 | `0x000B3F36` | 388 | RECONSTRUCTED | `SX2Actor::Hurt` |
 | `0x000B40BA` | 166 | VALIDATED | `Actor_PlayHitSound` |
-| `0x000B5059` | 30 | RECONSTRUCTED | `Actor_HeldLeft` |
+| `0x000B4160` | 1899 | RECONSTRUCTED | `FUN_000b4160` |
+| `0x000B48CB` | 190 | RECONSTRUCTED | `FUN_000b48cb` |
+| `0x000B4989` | 768 | RECONSTRUCTED | `FUN_000b4989` |
+| `0x000B5059` | 30 | VALIDATED | `Actor_HeldLeft` |
 | `0x000B5077` | 30 | VALIDATED | `Actor_HeldRight` |
+
+### `src/Matrix/Shared/ActorSystem/SX3Critters.cpp` — 0/15 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000BB4A0` | 64 | RECONSTRUCTED | `FUN_000bb4a0` |
+| `0x000BB4E0` | 57 | RECONSTRUCTED | `FUN_000bb4e0` |
+| `0x000BB519` | 5 | RECONSTRUCTED | `thunk_FUN_00019e36` |
+| `0x000BB51E` | 55 | RECONSTRUCTED | `FUN_000bb51e` |
+| `0x000BB555` | 44 | RECONSTRUCTED | `FUN_000bb555` |
+| `0x000BB581` | 84 | RECONSTRUCTED | `FUN_000bb581` |
+| `0x000BB5D5` | 92 | RECONSTRUCTED | `FUN_000bb5d5` |
+| `0x000BB631` | 21 | RECONSTRUCTED | `FUN_000bb631` |
+| `0x000BB646` | 111 | RECONSTRUCTED | `FUN_000bb646` |
+| `0x000BB6B5` | 58 | RECONSTRUCTED | `FUN_000bb6b5` |
+| `0x000BB71B` | 146 | RECONSTRUCTED | `FUN_000bb71b` |
+| `0x000BB7AD` | 59 | RECONSTRUCTED | `FUN_000bb7ad` |
+| `0x000BB7E8` | 132 | RECONSTRUCTED | `FUN_000bb7e8` |
+| `0x000BB86C` | 13 | RECONSTRUCTED | `SX3Critter::vf03` |
+| `0x000BB879` | 299 | RECONSTRUCTED | `FUN_000bb879` |
 
 ### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 52/52 validated
 
@@ -2351,6 +2374,12 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x0012CDF2` | 43 | VALIDATED | `RimRunTimeManager::RemoveRim` |
 | `0x0012CE1D` | 43 | VALIDATED | `RimRunTimeManager::RemoveActor` |
 | `0x0012CE48` | 31 | VALIDATED | `RimRunTimeManager::RimRunTimeManager` |
+
+### `src/Matrix/Shared/Rendering/SX3FastInstanceDraw.cpp` — 1/1 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000A884D` | 62 | VALIDATED | `SX3FastInstanceDraw_Create` |
 
 ### `src/Matrix/Shared/Rendering/SX3Material.cpp` — 36/36 validated
 
@@ -3593,6 +3622,32 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x000F02AD` | 5 | VALIDATED | `CHeapBase::operator_new[]` |
 | `0x000F02B2` | 59 | VALIDATED | `CHeapBase::operator_delete` |
 | `0x000F02ED` | 5 | VALIDATED | `CHeapBase::operator_delete[]` |
+
+### `src/NoisePilot3/unknown/NP3.cpp` — 20/21 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000C9C01` | 33 | VALIDATED | `CNP3::getIsGroupMuted` |
+| `0x000C9C22` | 33 | VALIDATED | `CNP3::getIsGroupPaused` |
+| `0x000C9C43` | 103 | VALIDATED | `CNP3::getIsCategoryPaused` |
+| `0x000C9CAA` | 59 | VALIDATED | `CAudioManVector::operator?8` |
+| `0x000C9CE5` | 28 | VALIDATED | `CAudioManVector::scalarDeletingDestructor` |
+| `0x000C9D01` | 98 | VALIDATED | `CNP3::getIsPresetLoaded` |
+| `0x000C9D63` | 132 | VALIDATED | `CNP3::figureFilename` |
+| `0x000C9DE7` | 50 | VALIDATED | `CNP3::releasePreset` |
+| `0x000C9E19` | 171 | VALIDATED | `CNP3::releasePresetByID` |
+| `0x000C9EC4` | 52 | VALIDATED | `CNP3::getSampleInstance` |
+| `0x000C9EF8` | 54 | VALIDATED | `CNP3::getPreset` |
+| `0x000C9F2E` | 52 | VALIDATED | `CNP3::getPresetInstance` |
+| `0x000C9F62` | 72 | VALIDATED | `CNP3::getSequence` |
+| `0x000C9FAA` | 52 | VALIDATED | `CNP3::getSequenceInstance` |
+| `0x000C9FDE` | 72 | VALIDATED | `CNP3::getGroup` |
+| `0x000CA026` | 61 | VALIDATED | `CNP3::setIsPresetLoaded` |
+| `0x000CA063` | 146 | RECONSTRUCTED | `CNP3::digPresetData` |
+| `0x000CA0F5` | 15 | VALIDATED | `CNP3::setPresetsChanged` |
+| `0x000CA104` | 15 | VALIDATED | `CNP3::setPresetInstancesChanged` |
+| `0x000CA113` | 51 | VALIDATED | `CNP3::setIsPresetListed` |
+| `0x000CA146` | 64 | VALIDATED | `CNP3::getIsPresetListed` |
 
 ### `src/NoisePilot3/unknown/Sleeper.cpp` — 4/4 validated
 
@@ -5610,6 +5665,19 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x00112BEA` | 83 | VALIDATED | `Quat::Quat_00112BEA` |
 | `0x00112C3D` | 26 | VALIDATED | `Quat::Quat_00112C3D` |
 
+### `src/unknown/RenderFrame.cpp` — 8/8 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000A7E6C` | 6 | VALIDATED | `Render_GetMainViewport` |
+| `0x000A7E72` | 95 | VALIDATED | `Materials_UpdateTime` |
+| `0x000A7ED1` | 115 | VALIDATED | `RenderCamera::operator=` |
+| `0x000A7F44` | 53 | VALIDATED | `Render_WorldVisible` |
+| `0x000A7F79` | 899 | VALIDATED | `RenderViewport::operator=` |
+| `0x000A82FC` | 205 | VALIDATED | `Render_DrawWorld` |
+| `0x000A83C9` | 638 | VALIDATED | `Render_SetupMaterialCameras` |
+| `0x000A8647` | 518 | VALIDATED | `Render_Frame` |
+
 ### `src/unknown/RenderPlatform.cpp` — 44/44 validated
 
 | Address | Size | Status | Name |
@@ -6117,6 +6185,16 @@ Validated code: 1,042,475 of 1,470,320 bytes (70.90%).
 | `0x0015610C` | 444 | VALIDATED | `XBInput_Update` |
 | `0x001562C8` | 43 | VALIDATED | `Pad::SetRumbleEnabled` |
 | `0x001562F3` | 261 | VALIDATED | `XBInput_InitPads` |
+
+### `src/unknown/XBMain.cpp` — 5/5 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x001563F8` | 117 | VALIDATED | `Initialize` |
+| `0x0015646D` | 247 | VALIDATED | `XB_PrintMemoryStatus` |
+| `0x00156564` | 33 | VALIDATED | `XB_DebugPrintf` |
+| `0x001566C3` | 106 | VALIDATED | `XB_InitDiskMan` |
+| `0x0015672D` | 276 | VALIDATED | `main` |
 
 ### `src/unknown/gameRimExeAI.cpp` — 201/201 validated
 

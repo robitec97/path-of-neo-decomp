@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000A82FC		int,u8	Render_DrawWorld: cmp byte ptr [esp+0x10], bl tests only the low byte of its second argument

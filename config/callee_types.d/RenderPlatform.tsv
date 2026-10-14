@@ -1,3 +1,9 @@
 address	ret	args	evidence
 0x000A5501		ptr,u8	DCPatchModel_Free(model, keep): tests byte ptr [esp+8]
 0x000A5CFC		ptr,ptr,u8,u8,u8	RtLight_SetColour(owner, light, r, g, b): reads byte ptr [ebp+0x10/0x14/0x18]; RtLightMods_Update pushes cvttss2si words
+0x000A6118		ptr,int,ptr,ptr,ptr,u16,ptr	Shadow_AddActors: the mask is or-ed in with mov ax, word ptr [ebp+0x1c]
+0x000A677C		ptr,int,ptr,ptr,ptr,u8,int,ptr	Shadow_AddBgObjects: the mask is or-ed in with mov al, byte ptr [ebp+0x1c]
+0x000A7220		u8	Render_ResetViewFade: cmp byte ptr [esp+4], 0
+0x000A7284		u8	Render_ResetFrameTime: cmp byte ptr [esp+4], 0
+0x000A748E		u8	Viewport_SetAspect: cmp byte ptr [esp+0x14], 0 (after sub esp, 0x10)
+0x000A7AE9		u8	Render_EndFrame: cmp byte ptr [esp+4], 0

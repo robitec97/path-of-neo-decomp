@@ -1,0 +1,3 @@
+symbol	address	note
+??0CAudioManVector@@QAE@XZ	0x000E3B24	CAudioManVector constructor (audio manager file): x = y = z = 0
+??1CAudioManVector@@UAE@XZ	0x000E3B6B	CAudioManVector destructor (audio manager file): resets the vptr; called by its scalar deleting destructor 0x000C9CE5 and by CNP3 functions with a local vector

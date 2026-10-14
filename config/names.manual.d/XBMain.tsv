@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: messages "Initialize() - after XBCreateAudioBuffers()", "ERROR: Failed to load default resources"; called by main
+0x001563F8	Initialize	function
+# evidence: GlobalMemoryStatus printed as "%2.3f total MB of virtual memory." ... (descriptive)
+0x0015646D	XB_PrintMemoryStatus	function
+# evidence: vsprintf into a 0x400-byte local buffer that is dropped (descriptive)
+0x00156564	XB_DebugPrintf	function
+# evidence: messages "Initialize(): Failed to setup ADMAN heap!" / "Failed to setup DiskMan!" (descriptive)
+0x001566C3	XB_InitDiskMan	function
+# evidence: video heap size, "main() - after InitAllocHeap() VIDEO MEMORY %d"
+0x002D89D8	g_xbVideoHeapSize	data
+# evidence: "main() - after InitAllocHeap() STREAMDATA MEMORY %d"
+0x002D89DC	g_xbStreamHeapSize	data

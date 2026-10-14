@@ -1,0 +1,45 @@
+address	name	kind
+# evidence: rdtsc; ret; XBRender's timer scales it by 1/733.3 MHz (0x002D8970)
+0x00155A94	XB_ReadTimeStamp	function
+# evidence: message "Controller_SetState: %d"
+0x00155A97	Controller_SetState	function
+# evidence: XInitDevices once, XGetDevices, XInputOpen per inserted gamepad, identity button map (descriptive)
+0x00155AF1	XBInput_Init	function
+# evidence: zeroes thumb values within 0.48 * 32767 (descriptive)
+0x00155BB1	XBInput_ApplyDeadZone	function
+# evidence: thumb value scaled by 1/128 beyond a dead zone of 100 to 0..255 (descriptive)
+0x00155C34	XBInput_ThumbValue	function
+# evidence: XINPUT_STATE buttons/analog/thumbs added to g_pads[i].next through the map 0x00310108 (descriptive)
+0x00155C8D	XBInput_MapState	function
+# evidence: reads port 1's handle and maps it into pad 1 after a trigger combination (descriptive)
+0x00155E35	XBInput_PollSecondPad	function
+# evidence: XGetDeviceChanges, XInputClose/Open, XInputGetState, XInputSetState per port (descriptive)
+0x00155E8F	XBInput_PollControllers	function
+# evidence: Pads_FindDown(8), else Pads_FindDown(1): the pad's port (descriptive)
+0x0015600F	XBInput_FindActivePort	function
+# evidence: messages "siLockPlayerController_Xbox - Locking ..."
+0x0015602C	siLockPlayerController_Xbox	function
+# evidence: resets the ports locked by siLockPlayerController_Xbox to -1 and the pads to the combined pad (name by analogy)
+0x001560CE	siUnlockPlayerController_Xbox	function
+# evidence: returns the debug port 0x002D8988 (descriptive)
+0x00156106	XBInput_GetDebugPort	function
+# evidence: per-frame poll, Pad_Update/Pad_UpdateRepeat for the 4 ports, controller-removed prompt (descriptive)
+0x0015610C	XBInput_Update	function
+# evidence: SetMotor(4, 0), SetMotor(5, 0), stores the byte argument at +0x10 (LouieManager.h's name)
+0x001562C8	Pad::SetRumbleEnabled	function
+# evidence: Pads_Init, pad table 0x002EB7A0 and thresholds 0x33 for buttons 16-23, player pads (descriptive)
+0x001562F3	XBInput_InitPads	function
+# evidence: XInputSetState with 0..65535 motor strength (Pad.h's name)
+0x00155F87	Pad::SetMotor_00155F87	function
+# evidence: 1/733.3 MHz, read by XBRender 0x00177DCD
+0x002D8970	g_xbSecondsPerTick	data
+# evidence: four 0x68-byte XInput port records (caps, feedback, handle, connected)
+0x0030FF68	g_xbControllers	data
+# evidence: 25-entry identity table indexing g_pads[i].next
+0x00310108	g_xbButtonMap	data
+# evidence: pad pointers: [0] player (Pads_Find(player port)), [1] debug
+0x00310188	g_xbPads	data
+# evidence: siLockPlayerController_Xbox's "player control" port
+0x002D8984	g_xbPlayerPort	data
+# evidence: siLockPlayerController_Xbox's "debug control" port
+0x002D8988	g_xbDebugPort	data

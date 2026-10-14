@@ -23,3 +23,8 @@ _XGetDeviceChanges@12	0x00277EFF	XAPI XGetDeviceChanges(type, &insertions, &remo
 _XInputSetState@8	0x00277E83	XAPI XInputSetState(handle, feedback); ret 8
 _g_DeviceType_Gamepad	0x00276D14	XAPI XDEVICE_TYPE_GAMEPAD table (XbSymbolDatabase name; data)
 _g_DeviceType_MU	0x00276C98	XAPI XDEVICE_TYPE_MEMORY_UNIT table (XbSymbolDatabase name; data)
+_GlobalMemoryStatus@4	0x0017E422	XAPI GlobalMemoryStatus: MmQueryStatistics; ret 4 (XBMain.cpp's memory report)
+_VirtualAlloc@16	0x0017E3B8	XAPI VirtualAlloc: NtAllocateVirtualMemory; ret 0x10
+_VirtualFree@12	0x0017E3E6	XAPI VirtualFree: NtFreeVirtualMemory; ret 0xC
+_XGetGameRegion@0	0x0017E471	XAPI XGetGameRegion (reads the EEPROM setting through 0x0018288C); SetXboxGameRegion maps 1/2/4 to its messages
+_XGetLanguage@0	0x0017E499	XAPI XGetLanguage (reads the EEPROM setting through 0x0018288C)

@@ -1,0 +1,2 @@
+address	name	evidence
+0x00044EC5	SX2Game_Frame	not a real noreturn: SX2Game_Frame returns, but its only call site is main's endless frame loop (0x0015683A, jmp back at 0x0015683F); listing it ends main's test after the first frame (XBMain.cpp)

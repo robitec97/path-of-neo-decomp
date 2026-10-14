@@ -733,6 +733,39 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   overflowing lengths); `SetUpData` copies triangles with uninitialised
   `handled`/`group` fields (every pass resets them).
   [findings](findings/MeshMender.md)
+- **SX2Physics.cpp and the rest of the havok wrappers** (`0x00102E25`–`0x001100F4`,
+  214 functions: SX2Physics 92, HavokConvert 6, SX2CharacterRigidBody 41
+  (the ragdoll), SX2RigidBody 12, SX2ObjHeaderBody 16, SXRigidBody 24
+  (impact/break sounds), SX2SimpleSpaceWarp 19, ShinyMath 7 (HSV, packed
+  colour, pow/wrap/gaussian); `src/Matrix/Shared/havok/`, `src/unknown/`;
+  new `SX2PhysicsLib.h`, additions to `HavokLib.h`, `SX2RigidBody.h`): the
+  physics world is GamePointers `+0x1BC` (other files call it
+  SXCollisionWorld). `0x00103283` is a jump table (`not_functions.d`); the
+  adjustor thunks `0x0010B38D` / `0x0010B653` are not validated (the
+  original's `jmp` to the deleting destructor is recorded as a call, the
+  reconstruction's runs inline). Original quirks: shell/bullet offsets added
+  unrotated; the ragdoll's Drive keyframes the root body for every bone; Reset
+  leaves a pointer to its own stack buffer; the pair collector prints "Tell
+  Ross that this code has been called, he doesn't think it should be".
+  [physics](findings/SX2Physics.md), [convert](findings/HavokConvert.md),
+  [ragdoll](findings/SX2CharacterRigidBody.md), [rigid body](findings/SX2RigidBody.md),
+  [obj header](findings/SX2ObjHeaderBody.md), [sounds](findings/SXRigidBody.md),
+  [space warp](findings/SX2SimpleSpaceWarp.md), [math](findings/ShinyMath.md)
+- **Render platform, frame render, SX3FastInstanceDraw.cpp** (`0x000A5501`–`0x000A888A`,
+  44 + 8 + 1 functions, `src/unknown/{RenderPlatform,RenderFrame}.cpp` (names
+  descriptive; probably `Matrix\Shared\Rendering`, no string names them),
+  `src/Matrix/Shared/Rendering/SX3FastInstanceDraw.cpp` (`.rdata` triple
+  `0x00288AB0`)): `.dcs` patch models, real-time lights and colour fades,
+  shadow pools, viewports, render callbacks, the shared render init
+  `0x000A7AFB` and platform init `0x000A7D58`; the per-frame world render and
+  material cameras rendering into 8 extra viewports. The file split comes from
+  the dynamic initializers and `.bss` order (no triple). `Render_Init` copies
+  its 0x1A8-byte callback block `0x002EF240` to `0x002EF3E8`; `main` stores the
+  shared init there and `XBRender_Init` calls it through the copy. Original
+  quirks: the model free leaks objects, joints and cloth; expired lights
+  flagged 0x8000 are unlinked when their successor is removed; the ninth
+  viewport's shadow list is freed in a loop of eight; background-object
+  bounds grow by 0.375 where actors use 0.5. [findings](findings/RenderPlatform.md)
 
 ## Harness (`tools/emu/`)
 
@@ -878,7 +911,10 @@ DONE (2026-10-14): string literals within 256 bytes of the end of the
 reconstructed object are compared (`Machine.c_string` reads up to the end of
 mapped memory); SX3NavMesh's padding string is no longer needed.
 
-Harness requests, not done yet: a seed that reaches the lazy-page limit
+Harness requests, not done yet: adjustor thunks (`sub ecx, N; jmp f`) — the
+original's tail jump is recorded as a call while clang's thunk runs the
+target inline (`0x0010B38D`, `0x0010B653`); clang emits `__chkstk` for frames
+over 4 KiB (the original never does); a seed that reaches the lazy-page limit
 passes (both builds trap alike) but takes ~3 minutes; data reachable only
 through a pointer field of a stubbed callee's argument is not compared
 (`deref=` reads one level); transparent CRT functions (`fabs`) ignore

@@ -1,0 +1,2 @@
+symbol	address	note
+??0sgFastInstanceDraw@@QAE@XZ	0x0015F4F2	sgFastInstanceDraw constructor (SG_FastInstanceDraw.cpp code; RTTI vftable 0x002AD3E8); called by SX3FastInstanceDraw_Create 0x000A884D after the tracked new of 0x178 bytes

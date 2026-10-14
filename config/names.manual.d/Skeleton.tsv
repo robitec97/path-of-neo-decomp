@@ -274,3 +274,21 @@ address	name	kind
 0x002D06B0	g_skCounterFrames_002D06B0	data
 # evidence: SkAI_RunEvents' counter search radius (360.0), passed to SkAI_FindActorsInRange
 0x002D079C	g_skCounterRange_002D079C	data
+# evidence: "tried to start action with ID -1" / "Unused action ID %d"; SkAI_FindAction, SkAI_BestVariant, runs the variant's events (+0x30) through SkAI_RunEvents on the playing animation or the idle instance 0x002FBB38; returns 1
+0x0008000B	SkAI_SetAction	function
+# evidence: like SkAI_SetAction but starts the variant's animation (SkAI_StartAnim) when it has any (+0x27), shifts the 16-entry name history at +0x524 (names 0x002FBDB0), returns the playing animation
+0x0008016C	SkAI_StartAction	function
+# evidence: stores the turned angle at +0x69C/+0x6A8 and the height at +0x6A4, actor +0x3DC = -50, SkAI_SetAction checked except for 0xCE5/0xC90
+0x00080328	SkAI_HitReaction	function
+# evidence: SkAI_TurnTowardsLimited to +0x660, SkAI_FindActorsInRange 120 (state 0x15) pushes self away (+0x214/+0x73C/+0x70, factor +0x854), probe +0x2D0 within 90 knocks the other AI into SkAI_HitReaction 0x9DA
+0x000803C3	SkAI_UpdateCrowd	function
+# evidence: per-frame AI update: hand matrices (Actor_HeldRight/Left), NP3 sound positions, timers += frame time, stun/slow motion, dead references (+0x5D5 bit 2), pending action (+0x690), up to 16 SkAI_UpdateAnim, SkAI_ApplyVelocity, scripted move (+0x6AC), SkAI_ApplyRootMotion, SkAI_UpdateCrowd, SkAI_BlendFocus, more than 10 animations stopped
+0x00080A50	SkAI_Update	function
+# evidence: SkAI_SetAction / SkAI_StartAction fill it (owner +0x30, action +0x34, blend 1.0) for an AI without animations
+0x002FBB38	g_skIdleInst_002FBB38	data
+# evidence: SkAI_Update sets +0x5E0 bit 0x4000000 every frame while this byte is set
+0x002FBE01	g_skStateDirty_002FBE01	data
+# evidence: SkAI_Update returns after the sound positions while this byte is set
+0x002FBE02	g_skNoUpdate_002FBE02	data
+# evidence: SkAI_Update copies game pointers +4 here while an AI plays no animation (.data -6)
+0x002D07A0	g_skIdleStamp_002D07A0	data

@@ -1,9 +1,8 @@
-# AnimEd Skeleton.cpp (`0x00067607`– , in progress)
+# AnimEd Skeleton.cpp (`0x00067607`–`0x00082090`)
 
 Source: `src/AnimEd/Skeleton.cpp`, `Skeleton.h`. Kinds as in `docs/FINDINGS.md`.
-Reconstructed in address order; every function below `0x00077B79` is
-VALIDATED (mutation-checked) unless noted. The file is large (it runs to
-about `0x00082090`); the rest is still open.
+Reconstructed in address order; every function of the file is VALIDATED
+(mutation-checked) unless noted.
 
 ## Translation unit
 
@@ -19,7 +18,12 @@ about `0x00082090`); the rest is still open.
   nesting counter `0x002FBDC0`, the ragdoll shift `0x002FBDC8`, lip-sync
   tuning `0x002D0780`–`0x002D0793` and `0x002FBDD4`–`0x002FBDDF`, the head-look
   reference bone/flag `0x002D0794`/`0x002D0798`, the input direction tables
-  `0x00285850`/`0x00285890`/`0x002858B0`, the face bone names `0x002D0644`.
+  `0x00285850`/`0x00285890`/`0x002858B0`, the face bone names `0x002D0644`,
+  the counter-search tuning `0x002D06B0`/`0x002D079C`, the idle stamp
+  `0x002D07A0`, the idle action instance `0x002FBB38` (0x224 bytes), the
+  script command statics `0x002FBDE0`–`0x002FBDFF` (guard bits at
+  `0x002FBDFC`), the switches `0x002FBE00`–`0x002FBE02`.
+- **inferred** The file ends with SkAI_Update (`0x00080A50`–`0x00082090`).
 
 ## Layout notes (views in Skeleton.h, hypotheses where marked)
 
@@ -62,6 +66,25 @@ about `0x00082090`); the rest is still open.
 - **observed** The parameter of SkAI_UpdateSkeleton compared with the bones'
   detail byte is an integer; its stack slot is then reused for a float.
 
+- **observed** SkAI_ScriptCommand dispatches on `cmd & 0xFF` but compares the
+  whole `cmd` with 0x3D, 0x37 and 0x3C (high bits change those commands'
+  behaviour). Command 0x29/0x3D's box kinds 7/0x10 look for another box of
+  the same group and never use the result. The statics at `0x002FBDE4` and
+  `0x002FBDF0` are consumed (zeroed) by every placement / jump.
+- **observed** SkAI_RunEvents' counter search (action 0x18) filters the
+  actors found by the stick direction but tests the first entry every
+  time; its third pass can only see entries without a hit frame (the code
+  for the others is dead, `dead=` with the proof). Action 0x0E tests the
+  target's +0x694 for less than 11 right after setting it to 11; action 0x0A
+  tests the old phase for less than -10000 right after testing it for more
+  (both `dead=`).
+- **observed** SkAI_RunEvents, SkAI_Update and SkAI_BuildPose use the AI's
+  callback (+0x5F0) result bits as a pointer for some events (0x91 here).
+- **observed** SkAI_UpdateCrowd tests the length of +0x2C4 in its first pass
+  but probes with +0x2D0 in both; the AI found is the one put into hit
+  reaction 0x9DA. SkAI_Update copies only the x of +0x2C4 into +0x2D0.
+- **observed** SkAI_Construct's third argument is unused.
+
 ## Cross-file notes
 
 - **observed** `0x001F9E64` is CRT `acos` (fxch before fpatan, error record
@@ -82,3 +105,15 @@ about `0x00082090`); the rest is still open.
 - NaN payload/sign differences are not detected by the float comparison
   ("relaxed"); x87 round trips and `x * -1` are still written as in the
   original (asm barriers).
+- Sk_TypeCategory (`0x00069537`) keeps `ecx`/`edx`: SkAI_RunEvents relies on
+  that (callback arguments), so its test executes it.
+- The empty debug-draw stub `0x00023ECD` is called with 5 and with 9
+  arguments (identical-code folding): two declarations reference it.
+- AnimEdError is varargs: a test that passes one argument masks the
+  second stack word (`argmask`).
+- SkAI_RunEvents' fixture is generated (random event programs over fixed
+  objects; `0x002FBE00` and the AI pointers poked); inconsistent random
+  chain links (`+0x680`/`+0x684`) can loop forever, which shows as a few
+  inconclusive timeouts.
+- callee types added: `0x0006913B` (FModF, ST0), `0x0006DC70` (SkAI_Chain's
+  flag is a byte; the event runner passes `(w >> 15) & 0xFFFFFF01`).

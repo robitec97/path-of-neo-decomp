@@ -697,3 +697,15 @@ void __thiscall SkAI_AddSound(SkAI* self, s32 id, s32 sub);               // 0x0
 void __thiscall SkAI_StopSoundById(SkAI* self, s32 id, s32 sub);          // 0x0007AEC5
 // Sound callback: event 9 (finished) frees the AI's slot.
 void Sk_SoundEvent(s32 event, s32 sub, s32 id, SkAI* ai);                 // 0x0007AEF6
+// Starts action `id` through its events (checked: refused while busy, else
+// unchaining first); returns false when it could not.
+u8 __thiscall SkAI_SetAction(SkAI* self, s32 id, u8 checked, u8 main, u8 stopAll);   // 0x0008000B
+// Starts action `id` now (its animation, or its events) and records it in the
+// action history; returns the playing animation.
+SkAnimInst* __thiscall SkAI_StartAction(SkAI* self, s32 id, s32 variant, u8 unchain, u8 checked);   // 0x0008016C
+// Hit reaction `id` from the angle and height given.
+u8 __thiscall SkAI_HitReaction(SkAI* self, s32 id, f32 height, f32 angle);   // 0x00080328
+// Turning to the target and the crowd pushes once a frame.
+void __thiscall SkAI_UpdateCrowd(SkAI* self);                             // 0x000803C3
+// The AI's update once a frame.
+void __thiscall SkAI_Update(SkAI* self);                                  // 0x00080A50

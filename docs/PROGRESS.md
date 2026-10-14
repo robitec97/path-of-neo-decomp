@@ -8,9 +8,9 @@ Scope: 8411 game functions, 1,469,939 bytes of code.
 |---|---|
 | VALIDATED | 6757 |
 | PARTIAL | 7 |
-| RECONSTRUCTED | 6 |
+| RECONSTRUCTED | 11 |
 | NAMED | 412 |
-| UNKNOWN | 1229 |
+| UNKNOWN | 1224 |
 
 Validated code: 1,210,904 of 1,469,939 bytes (82.38%).
 
@@ -427,7 +427,7 @@ Validated code: 1,210,904 of 1,469,939 bytes (82.38%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 141/142 validated
+### `src/AnimEd/Skeleton.cpp` — 141/147 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -573,6 +573,11 @@ Validated code: 1,210,904 of 1,469,939 bytes (82.38%).
 | `0x0007AEC5` | 49 | VALIDATED | `SkAI_StopSoundById` |
 | `0x0007AEF6` | 31 | VALIDATED | `Sk_SoundEvent` |
 | `0x0007AF15` | 20090 | RECONSTRUCTED | `SkAI_RunEvents` |
+| `0x0008000B` | 353 | RECONSTRUCTED | `FUN_0008000b` |
+| `0x0008016C` | 444 | RECONSTRUCTED | `FUN_0008016c` |
+| `0x00080328` | 155 | RECONSTRUCTED | `FUN_00080328` |
+| `0x000803C3` | 1677 | RECONSTRUCTED | `FUN_000803c3` |
+| `0x00080A50` | 5697 | RECONSTRUCTED | `FUN_00080a50` |
 
 ### `src/Louie/LouieFile.cpp` — 176/176 validated
 

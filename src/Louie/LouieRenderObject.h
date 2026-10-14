@@ -98,6 +98,7 @@ PON_SIZE(LouieRenderObjectBlit, 0x58);
 // another file, only the serialiser is here.
 class LouieRenderObjectQuad : public LouieRenderObject {
 public:
+    LouieRenderObjectQuad();                              // 0x0013EFDC (LouieKeyframe.cpp; allocated with 0x84 bytes)
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);   // 0: 0x00146179
 
     f32 m_texBottom;                     // 0x44
@@ -109,7 +110,16 @@ public:
 class LouieRenderObjectLine : public LouieRenderObject {
 public:
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);   // 0: 0x00146173 (returns TRUE)
+    // Added for LouieKeyframe.cpp (constructor and copy; the fields have no labels).
+    LouieRenderObjectLine();                              // 0x0013EFF5: size 0.02
+    LouieRenderObjectLine* CopyLine(LouieRenderObjectLine* other);   // 0x0013F04E
+
+    f32 m_44;                            // 0x44 (0)
+    f32 m_48;                            // 0x48 (0)
+    f32 m_4C;                            // 0x4C (0)
+    s32 m_50;                            // 0x50 (0)
 };
+PON_SIZE(LouieRenderObjectLine, 0x54);
 
 // A glyph of a Louie font (11 words, copied out of the font's table).
 struct LouieGlyph {

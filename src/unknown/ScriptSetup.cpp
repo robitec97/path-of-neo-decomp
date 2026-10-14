@@ -1671,13 +1671,13 @@ PON_FUNC(0x0002B8B6) s32 __thiscall Cs_Actor_Fn_0002B8B6(LsActor* actor) {
 // The first weapon of the player's list (+0x3EC) of a weapon category (0x11,
 // 0xD, 0x13, 0x14, 0x1E) and type `type`; with `loaded` only one with ammo or
 // reserve.
-// PON_FIXTURE fw: poke=0x002EEC54:0x40000000 poke=0x40000144:0x40100000 poke=0x401004EC:{0|0x40200000}
+// PON_FIXTURE fw: poke=0x002EEC54:0x40000000 poke=0x40000144:0x40100000 poke=0x401003EC:{0|0x40200000}
 // PON_FIXTURE fw: poke=0x40200144:0x40300000 poke=0x40300028:{0x11|0xD|0x13|0x14|0x1E|5} poke=0x4030002C:{7|8}
-// PON_FIXTURE fw: poke=0x4020053C:0x40400000 poke=0x4040009C:{0|1|0x10000} poke=0x40200180:{0|0x40500000}
-// PON_FIXTURE fw: poke=0x40500144:0x40600000 poke=0x40600028:{0x1E|0x11} poke=0x4060002C:7 poke=0x4050053C:0x40700000
-// PON_FIXTURE fw: poke=0x4070009C:{0|2} poke=0x40500180:0
+// PON_FIXTURE fw: poke=0x4020043C:0x40400000 poke=0x4040009C:{0|1|0x10000} poke=0x40200080:{0|0x40500000}
+// PON_FIXTURE fw: poke=0x40500144:0x40600000 poke=0x40600028:{0x1E|0x11} poke=0x4060002C:7 poke=0x4050043C:0x40700000
+// PON_FIXTURE fw: poke=0x4070009C:{0|2} poke=0x40500080:0
 // PON_TEST: args={7|8},{0|1|0x100} ret=ptr seeds=128 use=fw
-PON_FUNC(0x0002B8CA) LsActor* Ss_FindWeapon_0002B8CA(s32 type, u8 loaded) {
+PON_FUNC(0x0002B8CA) LsActor* Ss_FindWeapon_0002B8CA(s32 type, s32 loaded) {
     for (LsActor* a = g_lsGame_002EEC54->player->m_3EC; a != NULL; a = a->next) {
         s32 category = a->cls->m_28;
         if ((category == 0x11 || category == 0xD || category == 0x13 || category == 0x14 || category == 0x1E) &&
@@ -1716,4 +1716,1086 @@ PON_FUNC(0x0002B934) void LsActor::Fn_0002B934(LsActor* target, bool take) {
     Ss_Actor_Equip_000B59FB(this, weapon, 1, 1, -1);
     ai->m_flags5D4 &= 0xFDEFFF7A;
     ai->m_flags5D4 |= 0x100000;
+}
+
+// A weapon fires one projectile at `at` along `m` jittered by the stats'
+// spread (thiscall; the second argument is not used).
+// PON_FIXTURE fire: poke=0x4F00053C:0x40800000 poke=0x40800128:0x40900000 poke=0x40900084:{4|-3|0}
+// PON_FIXTURE fire: execute=0x0002AD8B stub=0x0004BDBB:{5|40000} stub=0x00044F93:0x40A00000 stub=0x000B2128:0x40B00000
+// PON_FIXTURE fire: poke=0x002EEC5C:0x40C00000 poke=0x40C002B0:{0x3F800000|0x3F000000} poke=0x002EECA4:0x3F800000
+// PON_FIXTURE fire: poke=0x002EEC54:0x40D00000 poke=0x40D00144:{0|0x40E00000} poke=0x40E00178:{0|0x40F00000}
+// PON_FIXTURE fire: poke=0x40F005D4:{0|0x100} poke=0x40B00438:{0|0x41000000} poke=0x4F000244:0x41100000 poke=0x4110002C:9
+// PON_FIXTURE fire: deref=0x000B2128:3:64
+// PON_TEST: conv=thiscall args=int,int,ptr,ptr ret=ptr seeds=128 use=fire
+PON_FUNC(0x0002B9C1) LsActor* __thiscall Ss_Weapon_Fire_0002B9C1(LsActor* weapon, s32 type, s32, const Vec3* at,
+                                                               const Mat4* m) {
+    f32 spread = (f32)weapon->weaponFX->stats->spread;
+    Mat4 jittered;
+    Ss_JitterMatrix(&jittered, m, spread, spread, spread);
+    LsZone* zone = Ss_TraceSegment_00044F93(&weapon->m_0D8, at, weapon->zone, 0);
+    LsActor* shot = Ss_SpawnProjectile_000B2128(weapon, type, zone->number, &jittered, 0, 0, 0);
+    shot->weapon = weapon;
+    f32 step = g_lsViewport_002EEC5C->m_2B0 / g_ssFrameRate_002EECA4;
+    LsActor* player = g_lsGame_002EEC54->player;
+    u8 plain = 0;
+    if (player != NULL && player->ai != NULL && (player->ai->m_flags5D4 & 0x100))
+        plain++;
+    if (step != 1.0f)
+        plain = 1;
+    if (!plain)
+        shot->m_flags8C |= 0x100;
+    Ss_TagProjectile(weapon, shot);
+    return shot;
+}
+
+// Spawns character record `record` in `zone` at `pos` (by value); unless
+// `keep`, gives it the id +0x14C and starts its first animation.
+// PON_TEST: args=int,int,int,float,float,float,{0|1|0x100},int ret=ptr stub=0x000B2155:0x40800000
+PON_FUNC(0x0002BAD1) LsActor* Ss_Spawn_0002BAD1(s32 record, s32 zone, s32 id, Vec3 pos, u8 keep, s32 a8) {
+    LsActor* actor = Actor_Spawn_000B2155(record, zone, &pos, 0, 0, 0, a8, 0);
+    if (!keep) {
+        actor->m_14C = id;
+        Actor_Fn_000AC56D(actor, 1, 1);
+    }
+    return actor;
+}
+
+// Positions a particle emitter: attached (mode 1), absolute (2) or as an offset.
+void __thiscall Ss_Emitter_SetPosAttached_0012FF28(void* emitter, const Vec3* pos, s32 a);
+PON_REF(0x0012FF28, &Ss_Emitter_SetPosAttached_0012FF28);
+void __thiscall Ss_Emitter_SetPos_00130131(void* emitter, const Vec3* pos, s32 a);
+PON_REF(0x00130131, &Ss_Emitter_SetPos_00130131);
+void __thiscall Ss_Emitter_SetPosOffset_0012FE9E(void* emitter, const Vec3* pos);
+PON_REF(0x0012FE9E, &Ss_Emitter_SetPosOffset_0012FE9E);
+// PON_TEST: args={0|0x40000100},ptr,{0|1|2|3} ret=void
+PON_FUNC(0x0002BB14) void Ss_SetEmitterPos_0002BB14(void* emitter, const Vec3* pos, s32 mode) {
+    if (emitter == NULL)
+        return;
+    if (mode == 1)
+        Ss_Emitter_SetPosAttached_0012FF28(emitter, pos, 0);
+    else if (mode == 2)
+        Ss_Emitter_SetPos_00130131(emitter, pos, 0);
+    else
+        Ss_Emitter_SetPosOffset_0012FE9E(emitter, pos);
+}
+
+// Whether the actor faces the trigger (thiscall): its forward vector turned
+// by the AI's +0x65C (degrees, sin / cos) against the trigger's direction,
+// a dot product of at least 0.8 (true for NaN too).
+extern "C" double sin(double x);   // CRT 0x001FA0A4
+extern "C" double cos(double x);   // CRT 0x001F9FF4
+// PON_TEST: conv=thiscall args=ptr ret=bool seeds=128 poke=0x4F000278:{0x40800000|0x40800000|0}
+// PON_TEST: poke=0x4080065C:{0|0x42B40000|0xC3340000|0x41F00000} poke=0x4F000160:{0|0x3F800000|0xBF3504F3}
+// PON_TEST: poke=0x4F000164:{0|0x3F000000} poke=0x4F000168:{0xBF800000|0|0x3F3504F3}
+// PON_TEST: poke=0x40000148:{0|0x3F800000|0xBF800000} poke=0x4000014C:0 poke=0x40000150:{0x3F800000|0|0x7FC00000}
+// PON_TEST: stub=0x001FA0A4:f{0|1|-1|0.5} stub=0x001F9FF4:f{1|0|-0.5|0.866}
+PON_FUNC(0x0002BB4C) u8 __thiscall Ss_Actor_FacesTrigger_0002BB4C(LsActor* actor, const LsTrigger* trigger) {
+    if (actor->ai == NULL)
+        return 0;
+    f32 vx = 0.0f - actor->matrix[8];
+    f32 vz = 0.0f - actor->matrix[10];
+    f32 vy = 0.0f - actor->matrix[9];
+    f32 angle = actor->ai->m_65C * -0.0055555556900799274f * 3.1415927410125732f;
+    f32 s = (f32)sin((f64)angle);
+    f32 c = (f32)cos((f64)angle);
+    f32 x = s * vz + c * vx;
+    f32 z = c * vz - vx * s;
+    f32 dot = trigger->dir.z * z + trigger->dir.y * vy + trigger->dir.x * x;
+    return !(0.8f > dot);
+}
+
+// Whether the level is 14.1.
+// PON_TEST: ret=bool poke=0x002EEC54:0x40000000 poke=0x40000120:{14|13} poke=0x40000124:{1|0}
+PON_FUNC(0x0002BC39) u8 Ss_IsLevel14_1_0002BC39() {
+    return g_lsGame_002EEC54->level == 14 && g_lsGame_002EEC54->loadpoint == 1;
+}
+
+void Ss_Pad1_Rumble_0003A682(s32 motor, f32 strength, s32 frames, s32 fade, s32 slot);   // Pad.cpp
+PON_REF(0x0003A682, &Ss_Pad1_Rumble_0003A682);
+void Ss_Pad2_Rumble_0003A725(s32 motor, f32 strength, s32 frames, s32 fade, s32 slot);
+PON_REF(0x0003A725, &Ss_Pad2_Rumble_0003A725);
+// PON_TEST: args=int,float,int,int,int ret=void
+PON_FUNC(0x0002BC56) void Ss_Rumble1_0002BC56(s32 motor, f32 strength, s32 frames, s32 fade, s32 slot) {
+    Ss_Pad1_Rumble_0003A682(motor, strength, frames, fade, slot);
+}
+// PON_TEST: args=int,float,int,int,int ret=void
+PON_FUNC(0x0002BC76) void Ss_Rumble2_0002BC76(s32 motor, f32 strength, s32 frames, s32 fade, s32 slot) {
+    Ss_Pad2_Rumble_0003A725(motor, strength, frames, fade, slot);
+}
+
+// Restarts the level (17.0 restarts at 17.4, 17.3 at 17.2).
+// PON_TEST: ret=void poke=0x002EEC54:0x40000000 poke=0x40000120:{17|16} poke=0x40000124:{0|3|1}
+PON_FUNC(0x0002BC96) void Ss_RestartLevel_0002BC96() {
+    s32 level = g_lsGame_002EEC54->level;
+    if (level == 0x11 && g_lsGame_002EEC54->loadpoint == 0) {
+        Ss_Pads_StopRumble_0003AC87();
+        Ss_ScheduleLoadLevel_001383B3(level, 4, 0, 0);
+    } else if (level == 0x11 && g_lsGame_002EEC54->loadpoint == 3) {
+        Ss_Pads_StopRumble_0003AC87();
+        Ss_ScheduleLoadLevel_001383B3(0x11, 2, 0, 0);
+    } else {
+        s32 index = g_lsGame_002EEC54->loadpoint;
+        Ss_Pads_StopRumble_0003AC87();
+        Ss_ScheduleLoadLevel_001383B3(level, index, 0, 0);
+    }
+}
+
+// ==== menu events ====================================================================================
+extern s32 g_ssDifficulty_002EF598;    // MainScript.cpp's g_msDifficulty_002EF598
+PON_REF(0x002EF598, &g_ssDifficulty_002EF598);
+extern s32 g_ssDifficulty2_002EFCF8;   // set with it (hypothesis: the chosen difficulty)
+PON_REF(0x002EFCF8, &g_ssDifficulty2_002EFCF8);
+void __thiscall Ss_ChoicePrompt_Close_000F8760(void* overlay);   // Overlays.cpp's CChoicePromptOverlay::Close
+PON_REF(0x000F8760, &Ss_ChoicePrompt_Close_000F8760);
+void* Ss_LouieManager_ShowFile_00145B7C(s32 id, s32 subId);
+PON_REF(0x00145B7C, &Ss_LouieManager_ShowFile_00145B7C);
+
+// The game's answer to a menu event: 2-4 a new game at difficulty 0-2 (level
+// 4.0), 5 level 3.0 (the player object's +0x3C counts it once), 7 / 8 the
+// viewport's +0x4C0 (8: then level 10.2), 9 / 11 close the prompt and show
+// Louie file 0x12, 10 / 13 / 14 / 16 / 17 restart the level, 15 level 19.2.
+// PON_TEST: args={1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18},ptr ret=void seeds=128
+// PON_TEST: poke=0x002CF220:0x40800000 poke=0x4080003C:{0|1} poke=0x002EEC5C:0x40900000
+PON_FUNC(0x0002BCF4) void Game_OnMenuEvent_0002BCF4(s32 event, void* prompt) {
+    switch (event) {
+    case 2:
+        g_ssDifficulty_002EF598 = 0;
+        g_ssDifficulty2_002EFCF8 = 0;
+        Ss_ScheduleLoadLevel_001383B3(4, 0, 1, 1);
+        break;
+    case 3:
+        g_ssDifficulty_002EF598 = 1;
+        g_ssDifficulty2_002EFCF8 = 1;
+        Ss_ScheduleLoadLevel_001383B3(4, 0, 1, 1);
+        break;
+    case 4:
+        g_ssDifficulty_002EF598 = 2;
+        g_ssDifficulty2_002EFCF8 = 2;
+        Ss_ScheduleLoadLevel_001383B3(4, 0, 1, 1);
+        break;
+    case 5:
+        if (g_lsPlayer_002CF220->m_3C == 0)
+            g_lsPlayer_002CF220->m_3C++;
+        Ss_ScheduleLoadLevel_001383B3(3, 0, 1, 0);
+        break;
+    case 7:
+        g_lsViewport_002EEC5C->m_4C0 = 0x18;
+        break;
+    case 8:
+        g_lsViewport_002EEC5C->m_4C0 = 3;
+        Ss_ScheduleLoadLevel_001383B3(10, 2, 0, 0);
+        break;
+    case 9:
+    case 11:
+        Ss_ChoicePrompt_Close_000F8760(prompt);
+        Ss_LouieManager_ShowFile_00145B7C(0x12, 0);
+        break;
+    case 10:
+    case 13:
+    case 14:
+    case 16:
+    case 17:
+        Ss_RestartLevel_0002BC96();
+        break;
+    case 15:
+        Ss_Pads_StopRumble_0003AC87();
+        Ss_ScheduleLoadLevel_001383B3(0x13, 2, 0, 0);
+        break;
+    }
+}
+
+// ==== NoisePilot3 CSleeper singleton (template instances placed here) =================================
+#include "NoisePilot3/unknown/Sleeper.h"
+#include "NoisePilot3/Engine/Extras/Common/Source/Heap/ChainImpl.h"
+
+extern "C" void CSleeper_Ctor_000F03E8();
+PON_REF(0x000F03E8, &CSleeper_Ctor_000F03E8);
+extern "C" void CSingleton_Sleeper_Dtor_000F03FA();
+PON_REF(0x000F03FA, &CSingleton_Sleeper_Dtor_000F03FA);
+void __thiscall Ss_CSingleton_Sleeper_Dtor_000F03FA(void* self);
+PON_REF(0x000F03FA, &Ss_CSingleton_Sleeper_Dtor_000F03FA);
+PON_REF(0x001F93BA, &eh_vector_constructor_iterator_001F93BA);
+PON_REF(0x001F92F8, &eh_vector_destructor_iterator_001F92F8);
+PON_REF(0x002EB6A4, &CSingleton<CSleeper>::s_instance);
+
+// PON_TEST: args=ptr,{0|0|1|4} ret=void stub=0x000F0253:{0|0x40800100|0x40800100} stub=0x000F02AD:{0|0x40800100}
+template <> PON_FUNC(0x0002BDF8) void NP3New<CSleeper>(CSleeper*& p, u32 count) {
+    NP3ChainImpl::np3New(p, count, (void*)&CSleeper_Ctor_000F03E8, (void*)&CSingleton_Sleeper_Dtor_000F03FA);
+}
+
+// Slot 0 of the CSleeper vftable (0x0029B944): MSVC's vector deleting
+// destructor (CSleeper has no destructor of its own: ~CSingleton<CSleeper>).
+// PON_TEST: conv=thiscall args={0|1|2|3} ret=ptr poke=0x4F0000FC:{0|1|4} poke=0x4F000100:0x0029B944
+PON_FUNC(0x0002BE96) void* __thiscall CSleeper_VectorDeletingDestructor_0002BE96(CSleeper* self, u32 flags) {
+    if (flags & 2) {
+        u32* cookie = (u32*)self - 1;
+        eh_vector_destructor_iterator_001F92F8(self, sizeof(CSleeper), *cookie, (void*)&CSingleton_Sleeper_Dtor_000F03FA);
+        if (flags & 1)
+            CHeapBase::operator delete[](cookie);
+        return cookie;
+    }
+    Ss_CSingleton_Sleeper_Dtor_000F03FA(self);
+    if (flags & 1)
+        CHeapBase::operator delete(self);
+    return self;
+}
+
+// Preloads character record `id` (waits until 0x0002B523 says it is in)
+// unless 0x002EEC64 is set; returns true.
+// PON_TEST: args=int ret=bool poke=0x002EEC64:{0|1} stub=0x0002B523:{1|0|1}
+PON_FUNC(0x0002BEE1) u8 Script_LoadResource_0002BEE1(s32 id) {
+    if (g_lsNoPreload_002EEC64 == 0) {
+        while (!Ss_ResourceReady_0002B523(id)) {
+        }
+    }
+    return 1;
+}
+
+// PON_TEST: ret=int poke=0x002EB6A4:{0|0x40000100}
+template <> PON_FUNC(0x0002BEFB) BOOL CSingleton<CSleeper>::create() {
+    if (!s_instance)
+        NP3New(s_instance, 0);
+    return TRUE;
+}
+
+// Fades the audio engine out over 30 sleeps of 33.3 ms (0x000CEFF0(1, 1) each)
+// after 0x000CC42C; returns true.
+class CNP3;
+PON_REF(0x00022E10, &CSingleton<CNP3>::create);
+PON_REF(0x002EA6D8, &CSingleton<CNP3>::s_instance);
+void __thiscall Ss_NP3_Fn_000CC42C(CNP3* np3);
+PON_REF(0x000CC42C, &Ss_NP3_Fn_000CC42C);
+void __thiscall Ss_NP3_Fn_000CEFF0(CNP3* np3, f32 a, f32 b);
+PON_REF(0x000CEFF0, &Ss_NP3_Fn_000CEFF0);
+PON_REF(0x000F0405, &CSleeper::sleep);
+// PON_TEST: ret=int poke=0x002EA6D8:0x40000100 poke=0x002EB6A4:0x40100100
+PON_FUNC(0x0002BF16) s32 Ss_FadeAudio_0002BF16() {
+    Ss_Pads_StopRumble_0003AC87();
+    CSingleton<CNP3>::create();
+    CNP3* np3 = CSingleton<CNP3>::s_instance;
+    CSingleton<CSleeper>::create();
+    CSleeper* sleeper = CSingleton<CSleeper>::s_instance;
+    Ss_NP3_Fn_000CC42C(np3);
+    for (s32 i = 30; i != 0; i--) {
+        Ss_NP3_Fn_000CEFF0(np3, 1.0f, 1.0f);
+        sleeper->sleep(0x8234);
+    }
+    return 1;
+}
+
+// ==== level change ===================================================================================
+extern s32 g_ssLoadMode_002EED48;      // non-zero: a saved game is being loaded (hypothesis)
+PON_REF(0x002EED48, &g_ssLoadMode_002EED48);
+extern s32 g_ssNextLevel_002EED4C;     // the scheduled level (-1: none)
+PON_REF(0x002EED4C, &g_ssNextLevel_002EED4C);
+extern s32 g_ssNextIndex_002EED50;     // its load point
+PON_REF(0x002EED50, &g_ssNextIndex_002EED50);
+extern void (*g_ssLevelChangeCb_002EFB3C)(s32 a);
+PON_REF(0x002EFB3C, &g_ssLevelChangeCb_002EFB3C);
+extern void (*g_ssPlatformCb_002EFB40)(s32 a);   // MainScript.cpp's g_msPlatformCallback_002EFB40
+PON_REF(0x002EFB40, &g_ssPlatformCb_002EFB40);
+void __thiscall Ss_Loader_Fn_0014FC0E(void* loader);
+PON_REF(0x0014FC0E, &Ss_Loader_Fn_0014FC0E);
+void SX2UnloadLevel_000442BF(s32 a);
+PON_REF(0x000442BF, &SX2UnloadLevel_000442BF);
+void SX2Game_ResumeFrame_00043F53(s32 a1, s32 a2);
+PON_REF(0x00043F53, &SX2Game_ResumeFrame_00043F53);
+void Ss_Fn_00155A97(s32 a);
+PON_REF(0x00155A97, &Ss_Fn_00155A97);
+
+// Performs a scheduled level change (thiscall on the main script's actor):
+// fades the audio, unloads the level (or hands over to the pack loader) and
+// makes the scheduled level the current one; for a loaded saved game only
+// the level is switched. False when no level is scheduled.
+// PON_TEST: conv=thiscall args=ptr ret=bool poke=0x002EED4C:{-1|3|5} poke=0x002EED50:{2|0} poke=0x002EED48:{0|0|1}
+// PON_TEST: poke=0x002EFB3C:{0|0x00023ECD} poke=0x002EFB40:{0|0x00023ECD} poke=0x002EEC54:0x40800000
+// PON_TEST: poke=0x002EEC64:{0|1|1} poke=0x0030FDE8:{0x40900000|0} poke=0x002EF594:0x40A00000 poke=0x40A00314:{0|4}
+// PON_TEST: stub=0x0002BF16:1
+PON_FUNC(0x0002BF68) u8 __thiscall Ms_Actor_Fn_0002BF68(LsActor*, LsGame* game) {
+    if (g_ssNextLevel_002EED4C < 0)
+        return 0;
+    if (g_ssLoadMode_002EED48 == 0) {
+        if (g_ssLevelChangeCb_002EFB3C != NULL)
+            g_ssLevelChangeCb_002EFB3C(1);
+        g_lsGame_002EEC54->m_000[1] |= 0x20;
+        Ss_FadeAudio_0002BF16();
+        if (g_lsNoPreload_002EEC64 != 0 && g_ssLoader_0030FDE8 != NULL) {
+            Ss_Loader_Fn_0014FC0E(g_ssLoader_0030FDE8);
+            return 1;
+        }
+        SX2UnloadLevel_000442BF(1);
+        SX2Game_ResumeFrame_00043F53(0, 0);
+        game->clock = 0;
+        game->m_008 = 0.0f;
+        game->loadpoint = g_ssNextIndex_002EED50;
+        game->level = g_ssNextLevel_002EED4C;
+        g_ssNextLevel_002EED4C = -1;
+        g_ssNextIndex_002EED50 = -1;
+        return 1;
+    }
+    SX2Game_ResumeFrame_00043F53(0, 0);
+    game->loadpoint = g_ssNextIndex_002EED50;
+    game->level = g_ssNextLevel_002EED4C;
+    g_ssNextLevel_002EED4C = -1;
+    g_ssNextIndex_002EED50 = -1;
+    Ss_Fn_00155A97(g_lsDebug_002EF594->m_314 == 4 ? 0xB : 1);
+    if (g_ssPlatformCb_002EFB40 != NULL)
+        g_ssPlatformCb_002EFB40(0);
+    return 1;
+}
+
+// ==== bullet attractors ==============================================================================
+// The vector from the closest point of a ray (a matrix: position row +0x30,
+// direction (-x, y, -z) of row 2 times `scale`, 0..1 along it) to the
+// trigger's position; returns its length (ST0).
+// PON_FIXTURE seg: poke=0x40000120:{0x3F800000|0|0x3F3504F3} poke=0x40000124:{0|0x3F800000|0x3E99999A}
+// PON_FIXTURE seg: poke=0x40000128:{0|0x3F800000|0xBF3504F3} poke=0x40000130:{0|0x42C80000} poke=0x40000134:0x41200000
+// PON_FIXTURE seg: poke=0x40000138:{0|0xC2480000} poke=0x40100138:{0x42C80000|0|0x3F99999A} poke=0x4010013C:{0x41200000|0x7FC00000}
+// PON_FIXTURE seg: poke=0x40100140:{0xC2C80000|0x44FA0000}
+// PON_TEST: args=ptr,ptr,{0x42C80000|0x3F800000|0},ptr ret=double use=seg stub=0x00019E36:f{0|5|123.25}
+// PON_TEST: deref=0x00019E36:ecx:12
+PON_FUNC(0x0002C067) x87 Ss_RayToTrigger_0002C067(const Mat4* ray, const LsTrigger* trigger, f32 scale, Vec3* out) {
+    f32 dz = 0.0f - ray->m[10] * scale;
+    f32 tx = trigger->pos.x;
+    f32 tz = trigger->pos.z;
+    f32 px = ray->m[12];
+    f32 ty = trigger->pos.y;
+    f32 dx = 0.0f - ray->m[8] * scale;
+    f32 dy = ray->m[9] * scale;
+    f32 py = ray->m[13];
+    f32 pz = ray->m[14];
+    f32 num = (tz - pz) * dz + (ty - py) * dy + (tx - px) * dx;
+    f32 den = dz * dz + dy * dy + dx * dx;
+    f32 t = num / den;
+    if (0.0f > t)
+        t = 0.0f;
+    else if (t > 1.0f)
+        t = 1.0f;
+    f32 cx = dx * t + px;
+    f32 cy = dy * t + py;
+    f32 cz = dz * t + pz;
+    Vec3 v;
+    v.x = tx - cx;
+    v.y = ty - cy;
+    v.z = tz - cz;
+    out->x = v.x;
+    out->y = v.y;
+    out->z = v.z;
+    return Vec3_Length_00019E36(&v);
+}
+
+// A list of bullet attractor triggers ("bulletAttractor" nodes of 8 bytes).
+struct SsAttractorNode {
+    LsTrigger* trigger;          // 0x00
+    SsAttractorNode* next;       // 0x04
+};
+struct SsAttractorList {
+    SsAttractorNode* head;       // 0x00
+    s32 count;                   // 0x04
+
+    SsAttractorList();
+    void Clear();
+    u8 Add(LsTrigger* trigger);
+    u8 FindNearest(Vec3* pos, Vec3* dir, const Mat4* ray, f32 scale);
+};
+extern void (*g_ssPfnFree_002EFB0C)(void* p);
+PON_REF(0x002EFB0C, &g_ssPfnFree_002EFB0C);
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x0002C194) SsAttractorList::SsAttractorList() {
+    head = NULL;
+    count = 0;
+}
+
+// Frees the nodes from the last one (the head pointer itself is left as it was).
+// PON_FIXTURE al: poke=0x4F000100:0x40800000 poke=0x4F000104:{0|1|2|3} poke=0x40800004:{0|0x40900000}
+// PON_FIXTURE al: poke=0x40900004:{0|0x40A00000} poke=0x40A00004:0 poke=0x002EFB0C:0x00023ECD
+// PON_TEST: conv=thiscall ret=void use=al
+PON_FUNC(0x0002C19E) void SsAttractorList::Clear() {
+    while (count != 0) {
+        SsAttractorNode* first = head;
+        SsAttractorNode* node = first;
+        SsAttractorNode* prev = NULL;
+        bool freed = false;
+        for (s32 i = 0; i < count; i++) {
+            if (i != 0) {
+                prev = node;
+                node = node->next;
+            } else {
+                prev = NULL;
+            }
+            if (node->next == NULL) {
+                if (prev != NULL) {
+                    g_ssPfnFree_002EFB0C(node);
+                    prev->next = NULL;
+                } else {
+                    g_ssPfnFree_002EFB0C(first);
+                }
+                count--;
+                freed = true;
+                break;
+            }
+        }
+        (void)freed;
+    }
+}
+
+// Appends a trigger; false when the list ends early.
+// PON_TEST: conv=thiscall args=ptr ret=bool use=al poke=0x4F000100:{0|0x40800000} poke=0x002EFB00:0x00046AC8
+// PON_TEST: stub=0x00046AC8:0x40B00000
+PON_FUNC(0x0002C1FA) u8 SsAttractorList::Add(LsTrigger* trigger) {
+    if (count == 0 && head == NULL) {
+        head = (SsAttractorNode*)g_pfnAlloc(8, "bulletAttractor");
+        head->trigger = trigger;
+        head->next = NULL;
+        count++;
+        return 1;
+    }
+    SsAttractorNode* node = head;
+    for (s32 i = 0; i < count - 1; i++) {
+        node = node->next;
+        if (node == NULL)
+            return 0;
+    }
+    node->next = (SsAttractorNode*)g_pfnAlloc(8, "bulletAttractor");
+    node->next->trigger = trigger;
+    node->next->next = NULL;
+    count++;
+    return 1;
+}
+
+// The attractor nearest to the ray within its radius (+0x54; the unrounded
+// distance) and closer than any before (1e8 at first): its position and the
+// vector to it. False when none qualifies.
+// PON_FIXTURE fn: poke=0x4F000100:0x40800000 poke=0x4F000104:{0|1|2} poke=0x40800000:0x40900000 poke=0x40800004:0x40A00000
+// PON_FIXTURE fn: poke=0x40A00000:0x40B00000 poke=0x40900054:{0x42C80000|0x41200000} poke=0x40B00054:{0x447A0000|0x40A00000}
+// PON_FIXTURE fn: stub=0x0002C067:f{5|50|100|100.000001|99.9999999|1e9|nan} out=0x0002C067:3:float
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr,float ret=bool seeds=128 use=fn
+PON_FUNC(0x0002C273) u8 SsAttractorList::FindNearest(Vec3* pos, Vec3* dir, const Mat4* ray, f32 scale) {
+    f32 best = 100000000.0f;
+    u8 found = 0;
+    SsAttractorNode* node = NULL;
+    for (s32 i = 0; i < count; i++) {
+        node = node != NULL ? node->next : head;
+        LsTrigger* t = node->trigger;
+        Vec3 v;
+        x87 len = Ss_RayToTrigger_0002C067(ray, t, scale, &v);
+        f32 d = (f32)len;
+        if ((x87)t->radius > len && best > d) {
+            pos->x = t->pos.x;
+            pos->y = t->pos.y;
+            pos->z = t->pos.z;
+            dir->x = v.x;
+            dir->y = v.y;
+            dir->z = v.z;
+            best = d;
+            found = 1;
+        }
+    }
+    return found;
+}
+
+// Collects the bullet attractor triggers (kind 0x27) of `zone` (flag 0x80) and
+// of the zone where the ray from the source's +0xC0 along its +0x20 direction
+// (scaled, as (-x, y, -z)) ends.
+struct SsRaySource {
+    u8 m_00[0x20];
+    Vec3 dir;                    // 0x20
+    u8 m_2C[0xC0 - 0x2C];
+    Vec3 pos;                    // 0xC0
+};
+// PON_FIXTURE ga: poke=0x400001E8:{0|0x80} poke=0x40000134:{0|2} poke=0x4000016C:0x40800000
+// PON_FIXTURE ga: poke=0x40800064:{0x27|5} poke=0x408000EC:{0x27|0x23} stub=0x00044F93:{0x40000100|0x40900000}
+// PON_FIXTURE ga: poke=0x409000E8:{0x80|0} poke=0x40900034:{1|0} poke=0x4090006C:0x40A00000 poke=0x40A00064:0x27
+// PON_FIXTURE ga: deref=0x00044F93:0:12 deref=0x00044F93:1:12
+// PON_TEST: args=ptr,ptr,ptr,float ret=void seeds=128 use=ga
+PON_FUNC(0x0002C701) void Ss_GatherAttractors_0002C701(LsZone* zone, const SsRaySource* src, SsAttractorList* list,
+                                                       f32 scale) {
+    if (zone->m_E8 & 0x80) {
+        for (s32 i = 0; i < zone->numTriggers; i++) {
+            LsTrigger* t = &zone->triggers[i];
+            if (t->kind == 0x27)
+                list->Add(t);
+        }
+    }
+    Vec3 from;
+    Vec3 to;
+    from.x = src->pos.x;
+    to.x = from.x - src->dir.x * scale;
+    from.y = src->pos.y;
+    to.y = src->dir.y * scale + from.y;
+    from.z = src->pos.z;
+    to.z = from.z - src->dir.z * scale;
+    LsZone* end = Ss_TraceSegment_00044F93(&from, &to, zone, 0);
+    if (end != zone && (end->m_E8 & 0x80)) {
+        for (s32 i = 0; i < end->numTriggers; i++) {
+            LsTrigger* t = &end->triggers[i];
+            if (t->kind == 0x27)
+                list->Add(t);
+        }
+    }
+}
+
+// ==== camera track triggers ==========================================================================
+// PON_TEST: conv=thiscall ret=ptr poke=0x002EEC54:0x40000000 poke=0x40000144:0x40100000
+PON_FUNC(0x0002C341) ScriptCamTrackList::ScriptCamTrackList() {
+    head = NULL;
+    count = 0;
+    zone = g_lsGame_002EEC54->player->zone;
+    heading = 5000.0f;
+    path = NULL;
+    active = 0;
+    m_0C = 0;
+    m_1C = 0;
+    m_20 = 0;
+    m_24 = 0;
+}
+
+// Frees the nodes from the last one (as SsAttractorList::Clear); clears +0x0C first.
+// PON_FIXTURE tl: poke=0x4F000100:0x40800000 poke=0x4F000104:{0|1|2|3} poke=0x40800004:{0|0x40900000}
+// PON_FIXTURE tl: poke=0x40900004:{0|0x40A00000} poke=0x40A00004:0 poke=0x002EFB0C:0x00023ECD
+// PON_TEST: conv=thiscall ret=void use=tl
+PON_FUNC(0x0002C37F) void ScriptCamTrackList::Clear_0002C37F() {
+    m_0C = 0;
+    while (count != 0) {
+        ScriptTriggerNode* first = head;
+        ScriptTriggerNode* node = first;
+        ScriptTriggerNode* prev = NULL;
+        for (s32 i = 0; i < count; i++) {
+            if (i != 0) {
+                prev = node;
+                node = node->next;
+            } else {
+                prev = NULL;
+            }
+            if (node->next == NULL) {
+                if (prev != NULL) {
+                    g_ssPfnFree_002EFB0C(node);
+                    prev->next = NULL;
+                } else {
+                    g_ssPfnFree_002EFB0C(first);
+                }
+                count--;
+                break;
+            }
+        }
+    }
+}
+
+// Appends a camera track trigger ("cameraTrackTrigger"); false when the list ends early.
+// PON_TEST: conv=thiscall args=ptr ret=bool use=tl poke=0x4F000100:{0|0x40800000} poke=0x002EFB00:0x00046AC8
+// PON_TEST: stub=0x00046AC8:0x40B00000
+PON_FUNC(0x0002C3DF) u8 ScriptCamTrackList::Add_0002C3DF(LsTrigger* trigger) {
+    if (count == 0 && head == NULL) {
+        head = (ScriptTriggerNode*)g_pfnAlloc(8, "cameraTrackTrigger");
+        head->trigger = trigger;
+        head->next = NULL;
+        count++;
+        return 1;
+    }
+    ScriptTriggerNode* node = head;
+    for (s32 i = 0; i < count - 1; i++) {
+        node = node->next;
+        if (node == NULL)
+            return 0;
+    }
+    node->next = (ScriptTriggerNode*)g_pfnAlloc(8, "cameraTrackTrigger");
+    node->next->trigger = trigger;
+    node->next->next = NULL;
+    count++;
+    return 1;
+}
+
+// The track camera (2) of the fired camera track triggers (thiscall): a fired
+// trigger (+0x30 bit 6) starts the camera on its path (object 0 of the
+// trigger, a camera path of the level) for `actor` (NULL: the player) unless
+// it already ran (+0x31 bit 5: until the pad / 0x002EED68 says otherwise);
+// a trigger without +0x2C ends it as soon as the pad moves (0x002EED80 /
+// 0x002EED84) or 0x002EED6B bits 6/7 are set. False (and the camera
+// released) when no trigger is active.
+void* __thiscall Ss_Cam_GetActor_00038C8C(void* camera);
+PON_REF(0x00038C8C, &Ss_Cam_GetActor_00038C8C);
+void __thiscall Ss_Cam_SetActor_0003A379(void* camera, LsActor* actor);
+PON_REF(0x0003A379, &Ss_Cam_SetActor_0003A379);
+void __thiscall Ss_Cam_SetTrigger_000BB86C(void* camera, LsTrigger* trigger);   // a folded function (also SX3Critter slot 3)
+PON_REF(0x000BB86C, &Ss_Cam_SetTrigger_000BB86C);
+void __thiscall Ss_Cam_Release_00039233(void* camera, s32 frames);
+PON_REF(0x00039233, &Ss_Cam_Release_00039233);
+x87 __thiscall Ss_Mat4_HeadingXDegrees_000680A4(const void* m);
+PON_REF(0x000680A4, &Ss_Mat4_HeadingXDegrees_000680A4);
+extern u32 g_ssPadFlags_002EED68;       // MainScript.cpp's g_msGameFlags_002EED68
+PON_REF(0x002EED68, &g_ssPadFlags_002EED68);
+extern f32 g_ssPadX_002EED80;
+PON_REF(0x002EED80, &g_ssPadX_002EED80);
+extern f32 g_ssPadY_002EED84;
+PON_REF(0x002EED84, &g_ssPadY_002EED84);
+static inline void* Ss_TrackCamera(bool create) {
+    return ((LsCamBlender*)g_lsViewport_002EEC5C->blender)->FindCamera(2, create, 1.0f);
+}
+static inline u32& Ss_TriggerFlags(LsTrigger* t) {
+    return *(u32*)&t->m_flags30;
+}
+// PON_FIXTURE tu: stub=0x00054C97:{0|0x40800000|0x40800000} stub=0x00038C8C:{0x40000100|0x40000100|0} poke=0x002EEC54:0x40100000
+// PON_FIXTURE tu: poke=0x40100244:{0x40200000|0x40200000|0} poke=0x002EEC5C:0x40300000 poke=0x40300278:{1|1|1|0}
+// PON_FIXTURE tu: poke=0x403002AC:{0x40400000|0x40400000|0} poke=0x4F000100:{0x40500000|0x40500000|0}
+// PON_FIXTURE tu: poke=0x4F000104:{1|2|2|-1|0} poke=0x4F000108:{0|0|0x40A00000} poke=0x4F00010C:{0|0|0|1}
+// PON_FIXTURE tu: poke=0x4F000118:{0x459C4000|0x459C4000|0x3F800000} poke=0x4010023C:0x40600000
+// PON_FIXTURE tu: poke=0x406000A0:0x40A00000 poke=0x40500000:0x40700000 poke=0x40500004:{0|0x40800100}
+// PON_FIXTURE tu: poke=0x40800100:0x40900000 poke=0x4070007C:0x40B00000 poke=0x40B00000:0 poke=0x4090007C:0x40B00000
+// PON_FIXTURE tu: poke=0x40700030:{0x40|0x40|0x2040|0|0x2000} poke=0x40900030:{0x40|0x2040|0} poke=0x4070002C:{0|0|1}
+// PON_FIXTURE tu: poke=0x4090002C:{0|1} poke=0x002EED68:{0|1|1|0xC0000000} poke=0x002EED80:{0|0|0|0x3F800000}
+// PON_FIXTURE tu: poke=0x002EED84:{0|0x40000000|0xBF800000} stub=0x000680A4:f{10|-45.5}
+// PON_TEST: conv=thiscall args={0x40000100|0x40000100|0} ret=bool seeds=1024 use=tu
+PON_FUNC(0x0002C458) u8 ScriptCamTrackList::Update_0002C458(LsActor* actor) {
+    void* cam = Ss_TrackCamera(false);
+    if (cam != NULL && Ss_Cam_GetActor_00038C8C(cam) != actor)
+        return 0;
+    ScriptCamTrackList* self = this;
+    __asm__("" : "+r"(self));
+    if (self == NULL)
+        return 0;
+    LsGame* g = g_lsGame_002EEC54;
+    if (actor == NULL && (g == NULL || g->player == NULL))
+        return 0;
+    if (*(s32*)&g_lsViewport_002EEC5C->camera[0x278 - 0x234] == 0)
+        return 0;
+    ScriptTriggerNode* node = head;
+    if (node == NULL || count == 0 || g == NULL || g->map == NULL || g->map->cameraPaths == NULL)
+        return 0;
+    u8 running = 0;
+    if (count > 0) {
+        for (s32 i = 0; i < count; i++) {
+            LsTrigger* t = node->trigger;
+            void* p = g->map->cameraPaths + t->objects[0] * 0xE0;
+            u32 flags = Ss_TriggerFlags(t);
+            if (flags & 0x40) {
+                if (m_0C) {
+                    void* c = Ss_TrackCamera(false);
+                    if (c != NULL)
+                        Ss_Cam_Release_00039233(c, -1);
+                    m_0C = 0;
+                    active = 0;
+                    t->m_flags31 |= 0x20;
+                    return 0;
+                }
+                if (!(flags & 0x2000)) {
+                    if (path != p) {
+                        if (heading == 5000.0f && g_lsViewport_002EEC5C->blender != NULL)
+                            heading = (f32)(Ss_Mat4_HeadingXDegrees_000680A4((u8*)g_lsViewport_002EEC5C->blender + 8) +
+                                            (x87)180.0f);
+                        path = p;
+                    }
+                    void* c = Ss_TrackCamera(true);
+                    if (actor != NULL)
+                        Ss_Cam_SetActor_0003A379(c, actor);
+                    if (c != NULL) {
+                        Ss_Cam_SetTrigger_000BB86C(c, t);
+                        active = 1;
+                        if (t->m_2C == 0 && (g_ssPadX_002EED80 != 0.0f || g_ssPadY_002EED84 != 0.0f ||
+                                             (g_ssPadFlags_002EED68 & 0xC0000000))) {
+                            Ss_Cam_Release_00039233(c, -1);
+                            active = 0;
+                            Ss_TriggerFlags(t) |= 0x2000;
+                            return 0;
+                        }
+                    }
+                    running = 1;
+                    g = g_lsGame_002EEC54;
+                } else {
+                    running = 1;
+                    if ((g_ssPadFlags_002EED68 & 0xF) && g_ssPadX_002EED80 == 0.0f && g_ssPadY_002EED84 == 0.0f) {
+                        Ss_TriggerFlags(t) = flags & ~0x2000u;
+                        g = g_lsGame_002EEC54;
+                    }
+                }
+            } else {
+                Ss_TriggerFlags(t) = flags & ~0x2000u;
+                g = g_lsGame_002EEC54;
+            }
+            if (node->next != NULL)
+                node = node->next;
+        }
+        if (running)
+            return running;
+    }
+    path = NULL;
+    void* c = Ss_TrackCamera(false);
+    if (c != NULL) {
+        Ss_Cam_Release_00039233(c, 0x14);
+        active = 0;
+        running = 0;
+    }
+    return running;
+}
+
+// Rebuilds the list for the player's zone (flag 8): its camera track triggers
+// (kind 0x23) with a camera ("Camera Track Trigger has no Camera attached, %s").
+// PON_FIXTURE rb: poke=0x4F000100:{0|0x40800000} stub=0x0002C37F:0 stub=0x00054C97:{0|0x40900000}
+// PON_FIXTURE rb: poke=0x002EEC54:0x40000000 poke=0x40000144:0x40100000 poke=0x401001A0:0x40200000
+// PON_FIXTURE rb: poke=0x402000E8:{0|8} poke=0x40200034:{0|1|2} poke=0x4020006C:0x40300000
+// PON_FIXTURE rb: poke=0x40300064:{0x23|5} poke=0x40300078:{0|1} poke=0x403000EC:0x23 poke=0x40300100:{1|0}
+// PON_TEST: conv=thiscall ret=void use=rb
+PON_FUNC(0x0002C7F0) void ScriptCamTrackList::Rebuild_0002C7F0() {
+    if (head != NULL)
+        Clear_0002C37F();
+    void* c = Ss_TrackCamera(false);
+    if (c != NULL)
+        Ss_Cam_Release_00039233(c, 0x14);
+    head = NULL;
+    count = 0;
+    zone = g_lsGame_002EEC54->player->zone;
+    LsZone* z = g_lsGame_002EEC54->player->zone;
+    active = 0;
+    if (z->m_E8 & 8) {
+        for (s32 i = 0; i < z->numTriggers; i++) {
+            LsTrigger* t = &z->triggers[i];
+            if (t->kind == 0x23) {
+                if (t->numObjects != 0)
+                    Add_0002C3DF(t);
+                else
+                    RimTrace("Camera Track Trigger has no Camera attached, %s", t);
+            }
+        }
+    }
+}
+
+// rand() % n (0 for n == 0).
+extern "C" int rand(void);
+// PON_TEST: args={0|1|7|-5|100} ret=int stub=0x001F9A11:{0|5|32767|12345}
+PON_FUNC(0x0002C89F) s32 Ss_RandomMod_0002C89F(s32 n) {
+    if (n == 0)
+        return 0;
+    return rand() % n;
+}
+
+// ==== doors ==========================================================================================
+// The door routine of a trigger (the path routines call it): with the fired
+// trigger in front of the actor it starts a door animation (shoulder 0x34D /
+// 0x14D0 with AI +0x5D5 bit 0, kicks 0x88C / 0xBC0 with actor +0xA0 bit 6, else
+// pushes 0x884 / 0x886 / 0x1099 by `mode`) and returns 1; while one plays it
+// opens the trigger's doors (0x0002AD25 with the door entry `doors`; the fifth
+// argument is not used) at the animation's event, at double
+// speed for shoulder and kick animations (returns 2 for kicks). -1 otherwise.
+static inline bool Ss_IsAnim(LsActor* actor, s32 anim) {
+    return Cs_Actor_Fn_0002B8B6(actor) == anim;
+}
+// PON_FIXTURE door: poke=0x40100278:0x40800000 poke=0x408005D4:{0|0|0|0x100|0x400} poke=0x40200100:0x40900000
+// PON_FIXTURE door: poke=0x40900030:{0x40|0x40|0x40|0} poke=0x4020010C:0x40A00000 stub=0x0002B4E8:0x40B00000
+// PON_FIXTURE door: poke=0x40B00050:{0|0|0x40000} stub=0x0002BB4C:{1|1|1|0}
+// PON_FIXTURE door: stub=0x0002B8B6:{5|5|5|5|0x34D|0x882|0x883|0x14D0|0x88C|0x88D|0x88E|0xBC0|0xBC1|0xBC2|0x383|0x884|0x886|0x1099}
+// PON_FIXTURE door: poke=0x401001A0:{0|0x1000|0x40|0x1040} poke=0x40000244:{0x40100100|0} poke=0x408006D4:0x40C00000
+// PON_FIXTURE door: poke=0x40C00044:{0|2|2}
+// PON_TEST: args=ptr,ptr,ptr,int,int,{0x3F800000|0x3FC00000|0x7FC00000},{0|1|2|3} ret=int seeds=512 use=door
+PON_FUNC(0x0002C8B6) s32 Script_Fn_0002C8B6(LsGame* game, LsActor* actor, LsState* state, s32 doors, s32, f32 speed,
+                                           s32 mode) {
+    if (actor->ai->m_flags5D4 & 0x1404C00)
+        return -1;
+    LsTrigger* t = state->trigger;
+    if (!(t->m_flags30 & 0x40))
+        return -1;
+    LsBgObject* obj = Script_TriggerObject_0002B4E8(state->zone, t, 0);
+    state->object = obj;
+    if (obj->flags & 0x40000) {
+        actor->m_flagsA0 &= ~0x80000u;
+        actor->m_flagsA0 &= ~0x1000u;
+        return -1;
+    }
+    if (!Ss_Actor_FacesTrigger_0002BB4C(actor, state->trigger))
+        return -1;
+    Ss_Actor_Hint_0002A7DA(actor, 0x10);
+    if (!(Ss_IsAnim(actor, 0x1099) || Ss_IsAnim(actor, 0x383) || Ss_IsAnim(actor, 0x884) || Ss_IsAnim(actor, 0x886) ||
+          Ss_IsAnim(actor, 0x34D) || Ss_IsAnim(actor, 0x882) || Ss_IsAnim(actor, 0x883) || Ss_IsAnim(actor, 0x14D0) ||
+          Ss_IsAnim(actor, 0x88C) || Ss_IsAnim(actor, 0x88D) || Ss_IsAnim(actor, 0x88E) || Ss_IsAnim(actor, 0xBC0) ||
+          Ss_IsAnim(actor, 0xBC1) || Ss_IsAnim(actor, 0xBC2))) {
+        u32 a0 = actor->m_flagsA0;
+        if ((a0 & 0x1000) || actor != game->player) {
+            if (actor->ai->m_flags5D4 & 0x100) {
+                Ss_Actor_SetAction_000AC5C3(actor, mode != 0 ? 0x14D0 : 0x34D, 1);
+            } else if (a0 & 0x40) {
+                if (mode == 0)
+                    Ss_Actor_SetAction_000AC5C3(actor, 0x88C, 1);
+                else if (mode == 1 || mode == 3)
+                    Ss_Actor_SetAction_000AC5C3(actor, 0xBC0, 1);
+            } else {
+                if (mode == 0)
+                    Ss_Actor_SetAction_000AC5C3(actor, 0x884, 1);
+                else if (mode == 1)
+                    Ss_Actor_SetAction_000AC5C3(actor, 0x886, 1);
+                else if (mode == 3)
+                    Ss_Actor_SetAction_000AC5C3(actor, 0x1099, 1);
+            }
+            actor->m_flagsA0 &= ~0x1000u;
+            return 1;
+        }
+    }
+    if (Ss_IsAnim(actor, 0x34D) || Ss_IsAnim(actor, 0x882) || Ss_IsAnim(actor, 0x883) || Ss_IsAnim(actor, 0x14D0)) {
+        if (actor->ai->m_6D4->flags44 & 2)
+            actor->Fn_0002AD25(state->trigger, 0, speed * 2.0f, doors, 0);
+    } else if (Ss_IsAnim(actor, 0x88C) || Ss_IsAnim(actor, 0x88D) || Ss_IsAnim(actor, 0x88E) ||
+               Ss_IsAnim(actor, 0xBC0) || Ss_IsAnim(actor, 0xBC1) || Ss_IsAnim(actor, 0xBC2)) {
+        if (actor->ai->m_6D4->flags44 & 2)
+            actor->Fn_0002AD25(state->trigger, 0, speed * 2.0f, doors, 0);
+        return 2;
+    } else if (Ss_IsAnim(actor, 0x383) || Ss_IsAnim(actor, 0x884) || Ss_IsAnim(actor, 0x886) ||
+               Ss_IsAnim(actor, 0x1099)) {
+        if (actor->ai->m_6D4->flags44 & 2)
+            actor->Fn_0002AD25(state->trigger, 0, speed, doors, 0);
+        return 1;
+    }
+    actor->m_flagsA0 &= ~0x1000u;
+    return -1;
+}
+
+// ceil(log2(n)) (0 for 0 and 1).
+// PON_TEST: args={0|1|2|3|4|5|7|8|9|0x80000000|0xFFFFFFFF|0x40000001} ret=int
+PON_FUNC(0x0002CC5D) s32 Ss_CeilLog2_0002CC5D(u32 n) {
+    s32 bits = 0;
+    s32 rest = 0;
+    if (n == 0)
+        return 0;
+    if (n != 1) {
+        do {
+            if (n & 1)
+                rest = 1;
+            n >>= 1;
+            bits++;
+        } while (n != 1);
+    }
+    if (rest == 1)
+        bits++;
+    return bits;
+}
+
+// ==== NoisePilot3 CDiskManFront singleton (template instances placed here) ===========================
+class CDiskManFront;
+template <> BOOL CSingleton<CDiskManFront>::create();   // 0x0002CD82, defined below
+#include "NoisePilot3/unknown/DiskManFront.h"
+
+extern "C" void CDiskManFront_Ctor_000F54E8();
+PON_REF(0x000F54E8, &CDiskManFront_Ctor_000F54E8);
+extern "C" void CDiskManFront_Dtor_000F5593();
+PON_REF(0x000F5593, &CDiskManFront_Dtor_000F5593);
+PON_REF(0x002EB708, &CSingleton<CDiskManFront>::s_instance);
+
+// PON_TEST: args=ptr,{0|0|1|4} ret=void stub=0x000F0253:{0|0x40800100|0x40800100} stub=0x000F02AD:{0|0x40800100}
+template <> PON_FUNC(0x0002CC86) void NP3New<CDiskManFront>(CDiskManFront*& p, u32 count) {
+    NP3ChainImpl::np3New(p, count, (void*)&CDiskManFront_Ctor_000F54E8, (void*)&CDiskManFront_Dtor_000F5593);
+}
+
+// Slot 0 of the CDiskManFront vftable (0x0029DC34): MSVC's vector deleting destructor.
+// PON_TEST: conv=thiscall args={0|1|2|3} ret=ptr poke=0x4F0000FC:{0|1|4} poke=0x4F000100:0x0029DC34
+PON_FUNC(0x0002CD34) void* __thiscall CDiskManFront_VectorDeletingDestructor_0002CD34(CDiskManFront* self, u32 flags) {
+    if (flags & 2) {
+        u32* cookie = (u32*)self - 1;
+        eh_vector_destructor_iterator_001F92F8(self, sizeof(CDiskManFront), *cookie, (void*)&CDiskManFront_Dtor_000F5593);
+        if (flags & 1)
+            CHeapBase::operator delete[](cookie);
+        return cookie;
+    }
+    self->CDiskManFront::~CDiskManFront();
+    if (flags & 1)
+        CHeapBase::operator delete(self);
+    return self;
+}
+
+// PON_TEST: ret=int poke=0x002EB708:{0|0x40000100}
+template <> PON_FUNC(0x0002CD82) BOOL CSingleton<CDiskManFront>::create() {
+    if (!s_instance)
+        NP3New(s_instance, 0);
+    return TRUE;
+}
+
+// ==== hit sounds and effects =========================================================================
+s32 __thiscall Ss_NP3_Play_000CB7B3(CNP3* np3, s32 sound, s32 a2, void* cb, LsActor* actor, s32 a5, s32* handle);
+PON_REF(0x000CB7B3, &Ss_NP3_Play_000CB7B3);
+void __thiscall Ss_NP3_SetPos_000CAF7C(CNP3* np3, s32 handle, s32 a2, f32 x, f32 y, f32 z);
+PON_REF(0x000CAF7C, &Ss_NP3_SetPos_000CAF7C);
+void __thiscall Ss_NP3_SetVolume_000CB0B7(CNP3* np3, s32 handle, s32 a2, f32 volume);
+PON_REF(0x000CB0B7, &Ss_NP3_SetVolume_000CB0B7);
+void __thiscall Ss_Actor_AddSound_0007AE65(LsActor* actor, s32 handle, s32 a2);
+PON_REF(0x0007AE65, &Ss_Actor_AddSound_0007AE65);
+void Ss_SoundDone_0007AEF6();   // the sound callback passed to the engine
+PON_REF(0x0007AEF6, &Ss_SoundDone_0007AEF6);
+extern u8* g_ssHitSounds_002EB6B4;      // rows of 0x1C s16 entries (+8 bytes)
+PON_REF(0x002EB6B4, &g_ssHitSounds_002EB6B4);
+extern u8* g_ssHitEffects_002EB6B0;     // 36-byte rows of s16 effects (+8 bytes)
+PON_REF(0x002EB6B0, &g_ssHitEffects_002EB6B0);
+
+static inline void Ss_PlaySound(s32 sound, const Vec3* p, LsActor* actor, LsActor* other, s32 a7) {
+    CSingleton<CNP3>::create();
+    CNP3* np3 = CSingleton<CNP3>::s_instance;
+    s32 handle = -1;
+    if (Ss_NP3_Play_000CB7B3(np3, sound, 2, (void*)&Ss_SoundDone_0007AEF6, actor, a7, &handle) == 1) {
+        Ss_NP3_SetPos_000CAF7C(np3, handle, 2, p->x, p->y, p->z);
+        Ss_NP3_SetVolume_000CB0B7(np3, handle, 2, other->m_4E4);
+        Ss_Actor_AddSound_0007AE65(actor, handle, 2);
+    }
+}
+
+// A bullet's hit at `pos`: by the hit type (0xBF-0xCA: a column of the hit
+// sound table and an effect slot) and the material of the actor's +0x41C
+// object (+0x404 -> +0x3A, or +0x4C2): a sound (the type itself for others)
+// and up to three particle effects.
+// PON_FIXTURE hit: poke=0x4030041C:0x40800000 poke=0x40800404:{0|0x40900000|0x40900000} poke=0x4090003A:{0|0x00010000|0x6005|0x2003}
+// PON_FIXTURE hit: poke=0x408004BC:{0|0|1} poke=0x408004C0:0x00110000 stub=0x00022E10:1 poke=0x002EA6D8:0x40A00000
+// PON_FIXTURE hit: stub=0x000CB7B3:{0|1|1} poke=0x002EB6B4:0x40B00000 poke=0x40B00008:0x00050004 poke=0x40B00014:0x00070006
+// PON_FIXTURE hit: poke=0x002EB6B0:0x40C00000 poke=0x40C00008:{0x00030002|0xFFFFFFFF} poke=0x40C0000C:{0xFFFF0005|0x00060007}
+// PON_FIXTURE hit: poke=0x40C00010:{0x0009FFFF|0x00080001} poke=0x40C00014:0x000B000A poke=0x408002A0:0x40D00000
+// PON_FIXTURE hit: stub=0x0002CC5D:{0|1|3|10}
+// PON_TEST: args={0xC4|0xC3|0xC0|0xCA|0xC8|0xC9|0xC5|0xC1|0xC7|0xC2|0xBF|0xC6|0x10},float,float,float,ptr,ptr,int
+// PON_TEST: ret=void seeds=512 use=hit
+PON_FUNC(0x0002CD9D) void Ss_PlayHitEffects_0002CD9D(s32 type, f32 x, f32 y, f32 z, LsActor* actor, LsActor* other,
+                                                    s32 a7) {
+    Vec3 p;
+    p.x = x;
+    p.y = y;
+    p.z = z;
+    s32 column = -1;
+    s32 fx = -1;
+    LsActor* obj = actor->leftWeapon;
+    switch (type) {
+    case 0xC4: column = 0; break;
+    case 0xC3: column = 7; fx = 3; break;
+    case 0xC0: column = 6; fx = 3; break;
+    case 0xCA: column = 0xB; fx = 9; break;
+    case 0xC8: column = 0xA; fx = 6; break;
+    case 0xC9: column = 9; fx = 6; break;
+    case 0xC5: column = 5; fx = 0; break;
+    case 0xC1: column = 8; fx = 3; break;
+    case 0xC7: column = 4; fx = 0; break;
+    case 0xC2: column = 2; fx = 0; break;
+    case 0xBF: column = 1; fx = 0; break;
+    case 0xC6: column = 3; fx = 0; break;
+    }
+    LsSurfaceInfo* surface = obj->surface;
+    if (surface == NULL)
+        return;
+    if (column == -1) {
+        Ss_PlaySound(type, &p, actor, other, a7);
+        return;
+    }
+    u32 material = surface->material;
+    if (obj->m_4BC != 0)
+        material = obj->m_4C2;
+    u32 bits = (u32)Ss_CeilLog2_0002CC5D(material & 0x1FFF);
+    s32 row = (material >> 13) & 7;
+    if (material == 0)
+        bits = (u32)Ss_CeilLog2_0002CC5D(8);
+    row = row + bits * 8;
+    s32 sound = *(s16*)(g_ssHitSounds_002EB6B4 + (row * 0x1C + column) * 2 + 8);
+    if (bits > 9)
+        return;
+    Ss_PlaySound(sound, &p, actor, other, a7);
+    if (fx == -1)
+        return;
+    u8* effects = g_ssHitEffects_002EB6B0 + row * 36;
+    Mat4 m;
+    m = *(Mat4*)obj->matrix;
+    Vec3 copy;
+    copy.x = p.x;
+    copy.y = p.y;
+    copy.z = p.z;
+    (void)copy;
+    s32 e = *(s16*)(effects + fx * 2 + 8);
+    if (e != -1)
+        Script_StartParticle_0002B6B9(e, &p, 0, (s32)&m, 0x48000000, (s32)obj->zone, NULL);
+    e = *(s16*)(effects + fx * 2 + 0xA);
+    if (e != -1)
+        Script_StartParticle_0002B6B9(e, &p, 0, (s32)&m, 0x48000000, (s32)obj->zone, NULL);
+    e = *(s16*)(effects + fx * 2 + 0xC);
+    if (e != -1)
+        Script_StartParticle_0002B6B9(e, &p, 0, (s32)&m, 0x48000000, (s32)obj->zone, NULL);
+}
+
+// A weapon sound at (x, y, z): types 6-0xA and 0xCC-0xD1 pick a column of the
+// weapon sound table (0x002EB6BC, 0x1C-byte records keyed by the class +0x44
+// of the actor's +0x41C weapon; none while the disk manager's +0x134 is
+// set), other types are sounds themselves.
+extern u32 g_ssWeaponSoundCount_002EB6B8;
+PON_REF(0x002EB6B8, &g_ssWeaponSoundCount_002EB6B8);
+extern u8* g_ssWeaponSounds_002EB6BC;
+PON_REF(0x002EB6BC, &g_ssWeaponSounds_002EB6BC);
+// PON_FIXTURE ws: poke=0x002EB708:0x40800000 poke=0x40800134:{0|0|1} poke=0x4040041C:0x40900000 poke=0x40900144:0x40A00000
+// PON_FIXTURE ws: poke=0x40A00044:{5|6|9} poke=0x002EB6B8:{0|2|3} poke=0x002EB6BC:0x40B00000 poke=0x40B00000:6
+// PON_FIXTURE ws: poke=0x40B0001C:5 poke=0x40B00004:0x00220011 poke=0x40B00020:0x00440033 poke=0x40B0000C:0x00660055
+// PON_FIXTURE ws: poke=0x40B00028:0x00880077 poke=0x002EA6D8:0x40C00000 stub=0x00022E10:1 stub=0x0002CD82:1
+// PON_FIXTURE ws: stub=0x000CB7B3:{0|1|1}
+// PON_TEST: args={6|7|0xD1|8|9|0xA|0xCC|0xCD|0xCF|0xD0|0xCE|0x30},float,float,float,ptr,ptr,int ret=void seeds=256
+// PON_TEST: use=ws
+PON_FUNC(0x0002D0DD) void Ss_PlayWeaponSound_0002D0DD(s32 type, f32 x, f32 y, f32 z, LsActor* actor, LsActor* other,
+                                                     s32 a7) {
+    s32 column;
+    switch (type) {
+    case 6: column = 0; break;
+    case 7: column = 1; break;
+    case 0xD1: column = 2; break;
+    case 8: column = 3; break;
+    case 9: column = 4; break;
+    case 0xA: column = 5; break;
+    case 0xCC: column = 6; break;
+    case 0xCD: column = 7; break;
+    case 0xCF: column = 8; break;
+    case 0xD0: column = 9; break;
+    case 0xCE: column = 0xA; break;
+    default: {
+        Vec3 p;
+        p.x = x;
+        p.y = y;
+        p.z = z;
+        Ss_PlaySound(type, &p, actor, other, a7);
+        return;
+    }
+    }
+    CSingleton<CDiskManFront>::create();
+    if (*(s32*)((u8*)CSingleton<CDiskManFront>::s_instance + 0x134) != 0)
+        return;
+    s32 key = actor->leftWeapon->cls->soundId;
+    u8* rec = g_ssWeaponSounds_002EB6BC;
+    for (u32 i = 0; i < g_ssWeaponSoundCount_002EB6B8; i++, rec += 0x1C) {
+        if (*(s32*)rec == key) {
+            Vec3 p;
+            p.x = x;
+            p.y = y;
+            p.z = z;
+            Ss_PlaySound(*(s16*)(rec + column * 2 + 4), &p, actor, other, a7);
+            return;
+        }
+    }
+}
+
+// The bullet-on-body sound of an actor hit by a projectile (kind 4, not from
+// weapon type 0xBB): looked up by the actor's class +0x44 in 0x003069D8 (8-byte
+// records), played 100 units above the actor ("playHitReax():  No
+// bullet-on-body sound to play for actor ID %i!").
+extern u32 g_ssBodySoundCount_003069DC;
+PON_REF(0x003069DC, &g_ssBodySoundCount_003069DC);
+extern u8* g_ssBodySounds_003069D8;
+PON_REF(0x003069D8, &g_ssBodySounds_003069D8);
+// PON_FIXTURE hr: poke=0x40200400:{0|0x40300000|0x40300000} poke=0x40300144:0x40400000 poke=0x4040002C:{5|0xBB}
+// PON_FIXTURE hr: poke=0x40000244:0x40500000 poke=0x40500044:{7|8} poke=0x003069DC:{0|1|2} poke=0x003069D8:0x40600000
+// PON_FIXTURE hr: poke=0x40600000:8 poke=0x40600004:0x1234 poke=0x40600008:7 poke=0x4060000C:0x8001
+// PON_FIXTURE hr: poke=0x400001CC:0x3F800000 poke=0x400001D0:{0x42C80000|0x3F8CCCCD} poke=0x400001D4:0x447A0000
+// PON_FIXTURE hr: poke=0x002EA6D8:0x40C00000 stub=0x00022E10:1 stub=0x000CB7B3:{0|1|1}
+// PON_TEST: args=ptr,{4|4|3},{0|0x40200100|0x40200100} ret=void seeds=128 use=hr
+PON_FUNC(0x0002D2A3) void Ss_PlayHitReax_0002D2A3(LsActor* actor, s32 kind, LsActor* projectile) {
+    if (kind != 4 || projectile == NULL || projectile->weapon == NULL || projectile->weapon->cls->id == 0xBB)
+        return;
+    s32 key = actor->cls->soundId;
+    u8* rec = g_ssBodySounds_003069D8;
+    u32 i = 0;
+    for (; i < g_ssBodySoundCount_003069DC; i++, rec += 8) {
+        if (*(s32*)rec == key)
+            break;
+    }
+    if (i >= g_ssBodySoundCount_003069DC) {
+        RimTrace("playHitReax():  No bullet-on-body sound to play for actor ID %i!\n", key);
+        return;
+    }
+    s32 handle = -1;
+    CSingleton<CNP3>::create();
+    if (Ss_NP3_Play_000CB7B3(CSingleton<CNP3>::s_instance, *(u16*)(rec + 4), 2, NULL, NULL, 0, &handle) == 1) {
+        CSingleton<CNP3>::create();
+        Ss_NP3_SetPos_000CAF7C(CSingleton<CNP3>::s_instance, handle, 2, actor->pos.x, actor->pos.y + 100.0f,
+                               actor->pos.z);
+    }
 }

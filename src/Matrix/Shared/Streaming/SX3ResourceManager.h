@@ -45,14 +45,14 @@ struct SX3StreamCluster {
     char* m_actors;            // 0x48
     void* m_4C;                // 0x4C
     void* m_50;                // 0x50
-    u32 m_54;                  // 0x54
+    u32 m_54;                  // 0x54: a block freed with the cluster's platform objects
     void* m_58;                // 0x58
     void* m_5C;                // 0x5C: the level that loads it (LoadCluster's third argument)
     u32 m_60;                  // 0x60
     u32 m_64;                  // 0x64
     u32 m_68;                  // 0x68: file offset (".clt" entry of the level's memory map)
     void* m_6C;                // 0x6C
-    u32 m_70;                  // 0x70
+    u32 m_70;                  // 0x70: a block freed on unload
 };
 PON_SIZE(SX3StreamCluster, 0x74);
 
@@ -110,7 +110,7 @@ struct SX3StreamData {
     u32 m_regionCount;                 // 0x108
     SX3StreamCluster* m_clusters;      // 0x10C
     SX3StreamRegion* m_regions;        // 0x110
-    void* m_level;                     // 0x114
+    void* m_geometry;                  // 0x114: the level geometry the triggers belong to
 };
 PON_SIZE(SX3StreamData, 0x118);
 
@@ -132,12 +132,14 @@ struct SX3LevelParticles {
     SX3ParticleTextures* m_textures;   // 0x00
     void* m_wad;                       // 0x04
     void* m_spaceWarpWad;              // 0x08
+    u32 m_0C;
 };
 
 // A loaded level ("SX3Level"; list +0x04, current one at +0x70). Layout known
 // only where this file uses it.
 struct SX3Level {
     SX3LevelFile* FindFile(u32 hash);  // 0x0014A1A0
+    void Release();                    // 0x0014BC17
 
     u32 m_00;
     u32 m_fileCount;           // 0x04
@@ -259,8 +261,10 @@ PON_SIZE(SX3PendingLoad, 0xC);
 // declares the same class).
 class SX3NP3Resource {
 public:
-    SX3NP3Resource();                                       // 0x0014A2B7
-    ~SX3NP3Resource();                                      // folded empty 0x00023ECD
+    // Inline (LoadClusterSound); out of line at 0x0014A2B7 (SX3NP3Resource_Construct)
+    // for the chain's link constructor (ScriptObjects.cpp maps ??0 there).
+    SX3NP3Resource() : m_00((u32)-1), m_04(0) {}
+    ~SX3NP3Resource() {}                                    // out of line: the folded empty 0x00023ECD
     SX3NP3Resource& operator=(const SX3NP3Resource& other); // 0x0014A2C1
     BOOL operator==(const SX3NP3Resource& other) const;     // 0x0014A2D8
     u32 m_00;                  // 0x00: sound bank handle
@@ -279,10 +283,11 @@ public:
 };
 PON_SIZE(suCriticalSection, 8);
 
-// Waits for and holds one of the platform manager's locks (0x0014AACF / 0x0014AAF6).
+// Waits for and holds one of the platform manager's locks. The destructor is
+// inline (out of line at 0x0014AAF6, SX3ResourceLock_Destroy).
 struct SX3ResourceLock {
-    SX3ResourceLock(u8 id);
-    ~SX3ResourceLock();
+    SX3ResourceLock(u8 id);    // 0x0014AACF
+    inline ~SX3ResourceLock();
     u8 m_id;
 };
 
@@ -297,14 +302,16 @@ public:
     virtual bool UnLoadCluster(SX3StreamCluster* cluster, bool force);             // 2  0x0014CBFD
     virtual void UnLoadClusterSound(SX3StreamCluster* cluster);                    // 3  0x0014C121
     virtual void ReleaseStreamedMaterials();                                       // 4  0x0014CB80
-    virtual bool LoadCluster(void* level, SX3StreamCluster* cluster, void* owner); // 5  0x0014C705
+    virtual bool LoadCluster(void* data, SX3StreamCluster* cluster, void* geometry);   // 5  0x0014C705
     virtual bool vf06(void* level, SX3StreamCluster* cluster, void* owner);        // 6  0x0014A784
     virtual bool vf07(void* level, SX3StreamCluster* cluster, void* owner);        // 7  0x0014A784
-    virtual bool LoadClusterSound(void* level, SX3StreamCluster* cluster);         // 8  0x0014C019
+    virtual bool LoadClusterSound(void* level, SX3StreamCluster* cluster, void* owner);   // 8  0x0014C019
     virtual void vf09(const char* name, s32 a2, void* a3, void* a4, s32 a5);       // 9  0x000AB706 (other file)
     virtual void ReleaseActorEntry(SX3ActorEntry* entry);                          // 10 0x0014AD05
     virtual u32 GetCluster38(SX3StreamCluster* cluster);                           // 11 0x0014A834
 
+    // SG_SX3ResourceManager's lock release (0x0016AB06), called on the base.
+    void PlatformUnlock_0016AB06(u8 id);
     bool RequestCluster(void* level, SX3StreamCluster* cluster, void* owner);      // 0x0014A752
     void ResolveRegionTriggers(SX3StreamData* data);                                // 0x0014A436
     void SetParticleResources(SX3Level* level);                                     // 0x0014A8B5
@@ -323,6 +330,20 @@ public:
     void LoadRegion(SX3StreamData* data, SX3StreamRegion* region, void* level);    // 0x0014B658
     void* TakePendingLoad(u32 hash);                                                // 0x0014B6C1
     void* TakePendingLoadBy04(u32 key);                                             // 0x0014B6EF
+    SX3StreamData* GetStreamData(const char* name, void* geometry);                 // 0x0014BC92
+    void AddFile(u32 hash);                                                         // 0x0014BFEE
+    void WaitForRequests();                                                         // 0x0014C1A3
+    void Reset();                                                                   // 0x0014E7DD
+    void QueueRegion(SX3StreamRegion* region, s32 unused);                          // 0x0014E967
+    bool StartStreaming(const char* name, void* geometry, SX3StreamData* data);     // 0x0014EC52
+    void QueueCluster(SX3StreamCluster* cluster);                                   // 0x0014CFED
+    SX3MaterialEntry* AddMaterial(u32 hash, u32 flags);                             // 0x0014CAC2
+    SX3TextureEntry* AddTexture(u32 hash, u32 flags);                               // 0x0014CB21
+    void RemoveFile(SX3FileResource* file);                                         // 0x0014CBD6
+    bool UnLoadRegion(SX3StreamRegion* region, bool force);                         // 0x0014D1AE
+    void PreloadNextLevel();                                                        // 0x0014D25A
+    bool RequestRead(const char* path, SX3Level* level, u32 offset, void* buffer, u32 size, void* callback,
+                     void* context, u32 userData);                                  // 0x0014C2CD
 
     // 0x000 vftable
     SU_LinkList<SX3Level*> m_levels;                         // 0x004
@@ -335,7 +356,7 @@ public:
     u8 m_38;                                                 // 0x038 (1)
     u8 m_busy;                                               // 0x039: loading; particle WADs are kept
     u8 m_3A;                                                 // 0x03A
-    u8 m_noStreaming;                                        // 0x03B
+    u8 m_reloading;                                          // 0x03B: reloading into the loaded level
     u8 m_3C;                                                 // 0x03C
     u8 m_soundEnabled;                                       // 0x03D
     u8 m_3E[2];
@@ -366,3 +387,7 @@ PON_OFFSET(SX3ResourceManager, m_sounds, 0x108);
 PON_SIZE(SX3ResourceManager, 0x140);
 
 extern SX3ResourceManager* g_resourceManager;   // 0x0030FDE8
+
+inline SX3ResourceLock::~SX3ResourceLock() {
+    g_resourceManager->PlatformUnlock_0016AB06(m_id);
+}

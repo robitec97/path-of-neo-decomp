@@ -11,3 +11,9 @@ symbol	address	note
 ??0hkSphereShape@@QAE@M@Z	0x0019ACA0	Havok sphere shape constructor (library, radius; 0x10 bytes, memory class 0x22), ret 4: SX2Physics's sphere shapes
 ??0hkBoxShape@@QAE@ABUhkVector4@@M@Z	0x0019B0D0	Havok box shape constructor (library, half extents and convex radius; 0x20 bytes), ret 8
 ??0hkConvexVerticesShape@@QAE@UhkStridedVertices@@ABU?$hkArray@UhkVector4@@@@@Z	0x0019BD90	Havok convex vertices shape constructor (library; strided vertices by value, plane equations; 0xE0 bytes), ret 0x10
+??0hkShapeArrayLocal@@QAE@XZ	0x0019CB40	Havok list shape construction info constructor (library; a word and two arrays): 0x001065FF's local
+??0hkTransformShapeCinfo@@QAE@XZ	0x0019C980	Havok transform shape construction info constructor (library): 0x001065FF's local
+??0hkTransformShape@@QAE@PBUhkTransformShapeCinfo@@@Z	0x0019C910	Havok transform shape constructor (library; 0x50 bytes, memory class 0x22), ret 4
+??0hkListShape@@QAE@PBUhkShapeArrayLocal@@@Z	0x0019C2E0	Havok list shape constructor (library; 0x38 bytes), ret 4
+??0hkConvexWelderShapeCinfo@@QAE@XZ	0x0019A8F0	Havok convex welder shape construction info constructor (library): 0x00108D06's local
+??0SX2WorldBackground@@QAE@PBXPAVSX2CollisionMesh@@@Z	0x0010CF6E	SX2WorldBackground constructor (SX2RigidBody's file): SX2RigidBody(cinfo, 1), +0xB4 = mesh, ret 8

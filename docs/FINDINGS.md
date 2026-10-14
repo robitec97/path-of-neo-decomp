@@ -635,6 +635,18 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   MapNewButtonIcon's messages name the wrong variables.
   [file](findings/LouieFile.md), [font](findings/LouieFont.md),
   [hooks](findings/LouieHooks.md)
+- **Matrix\Shared\AI\SX2AI.cpp (first part)** (`0x00089B8B`–`0x0009006B`, 30
+  of ~75 functions, `src/Matrix/Shared/AI/SX2AI.cpp`, `SX2AI.h`): perception,
+  side scoring, cover state machine, lock-on. SX2AI.cpp ends at `0x00097863`;
+  the next TU (`0x00097864`, no `__FILE__`; SX3AIEntity, SX3AICombatantBase,
+  SX3AIBrain, SX3AIFactionController; `.rdata` triple `0x002879AC`, type
+  descriptor `0x002D08BC`) may run past `0x0009CB8C` (hypothesis: it is
+  SX3AIOverlord.cpp). The tunables `0x002D0840`–`0x002D0854` (inside
+  AIHeader.cpp's `.data`) are defined here. Original quirks: the sight
+  counter tests a flag never set; side scoring wraps angles by 180°;
+  `0x0008BABB` passes its own actor parameter's address as an output id; a
+  65000-update cover wait is unreachable; a lock that is neither actor nor
+  object leaves a stale point. [findings](findings/SX2AI.md)
 
 ## Harness (`tools/emu/`)
 
@@ -777,10 +789,15 @@ through a pointer field of a stubbed callee's argument is not compared
 Next ranges after the 2026-10-14 batch (approximate splits at file anchors;
 launch one agent each as slots free up):
 
-- `0x00089B8B`–`0x0009CB8C` `Matrix\Shared\AI\SX2AI.cpp` ...
-- `0x0009CB8C`–`0x000A8B1F` SX3AIOverlord, SX3NavLoad, SX3NavMesh, SX3Scheduler
-- `0x000A8B1F`–`0x000B1F00` SX3Material(Library), SX3PostFX, SX3Prim,
-  SX3WeatherSystem, SX2Actor.cpp
+- `0x00097864`–`0x0009F522` Matrix\Shared\AI\SX3AIOverlord.cpp (~100
+  functions): one TU by its `.rdata` (single triple `0x002879AC`, then the
+  SX3AIEntity, SX3AIBrain, SX3AICombatantBase, SX3AIFactionController and
+  SX3AIOverlord vftables, the SX3AIOverlord.cpp path `0x00287F40` used by
+  `0x0009D393`, squad strings, SX3AISquad vftable `0x00288028`); the
+  difficulty table (`.data` `0x002D09B8`) and a `g_navMeshes.Reset` wrapper at
+  `0x0009F3EA`–`0x0009F519` stay with it (weak evidence). SX3NavLoad.cpp starts
+  at `0x0009F523`; the dynamic initializers at `0x00218FBC` follow the same
+  TU order.
 - `0x000B1F00`–`0x000BBC00` actor system after SX2Actor.cpp
 - `0x000BBC00`–`0x000C9C00` SX3Critters, SX3HeightMap, ...
 - `0x000C9C00`–`0x000DC000` NoisePilot3 audio (CNP3*, CChain/CTrain instances)

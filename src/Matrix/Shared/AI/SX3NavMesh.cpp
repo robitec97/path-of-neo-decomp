@@ -144,7 +144,7 @@ PON_FUNC(0x0009FE91) void NavRoute::Init(s32 mesh, u16 poly) {
 // PON_TEST: conv=thiscall ret=void
 PON_FUNC(0x0009FED7) void NavRoute::ClearState() {
     m_2B = 0x25;
-    m_2C = 0;
+    portal = 0;
 }
 
 // ---- the manager -----------------------------------------------------------------------------
@@ -1404,7 +1404,7 @@ PON_FUNC(0x000A2911) bool SX3NavMeshManager::HasPortal(s32 mesh, s32 otherMesh) 
 // PON_TEST: conv=thiscall args={3|5|-1},ptr,ptr,ptr,{0|1|0x100},{0|1|0x100} ret=ptr seeds=512 use=fm
 // PON_TEST: poke=0x40000100:{0|0x41200000|0xC2C80000} poke=0x40000104:{0|0x41A00000|0xC1200000|0x7FC00000}
 // PON_TEST: poke=0x40000108:{0x41A00000|0xC2C80000}
-// PON_TEST: stub=0x000A03B0:{0|0|0|0|0|0|0|0|0|1} stub=0x00113376:f{0|1e5|1e9|nan|50|8200|1e38}
+// PON_TEST: stub=0x000A03B0:{0|0|0|0|0|0|0|0|0|1} stub=0x00113376:f{0|1e5|1e9|nan|50|8200|1e38|12000|480}
 // PON_TEST: stub=0x00017DC0:f{0|1e5|1e38|nan|50.5|3e37}
 PON_FUNC(0x000A29C1) SX3NavMesh* SX3NavMeshManager::FindMesh(s32 zone, Vec3 pos, bool anyZone, bool quiet) {
     foundPoly = 0;
@@ -1707,7 +1707,7 @@ PON_FUNC(0x000A31AE) void NavPathFormer::Init() {
 // PON_FIXTURE astar: poke=0x408000A8:{0x00020503|0x00050003} poke=0x408000CC:{0x00000004|0x00000400}
 // PON_FIXTURE astar: poke=0x4080007A:{0|0x20} poke=0x4F051D15:{0|0x01000100|0x00010001} poke=0x4F051D19:{0|1}
 // PON_TEST: conv=thiscall args={1|2},5 ret=bool seeds=256 use=astar execute=0x000A2254,0x000A21B6
-// PON_TEST: stub=0x000A2074:{1|1|1|0} stub=0x000A21E3:f{1|2.5|10|0.1} stub=0x000A219C:f{0|1.5|100.1|3e38|7.25}
+// PON_TEST: stub=0x000A2074:{1|1|1|0} stub=0x000A21E3:f{1|2.5|10|0.1} stub=0x000A219C:f{0|1.5|100.1|3e38|7.25|nan}
 // PON_TEST: stub=0x0009FD69:{0|1|2|6|0|1}
 PON_FUNC(0x000A322C) bool NavPathFormer::FindPath(s32 start, s32 goal) {
     ClearMarks();
@@ -2229,7 +2229,7 @@ PON_FUNC(0x000A5002) void SX3NavMeshManager::Reset() {
 // PON_FIXTURE conn: poke=0x40100104:0x40800000 poke=0x40200104:0x40800000
 // PON_FIXTURE conn: poke=0x40800032:{0x40|0|0x60} poke=0x40800056:{0x40|0x40|0} poke=0x4080007A:{0x40|0}
 // PON_TEST: conv=thiscall ret=void seeds=256 use=conn stub=0x00083459:{0|0|0x40300000|0x40400000}
-// PON_TEST: stub=0x000A39A7:{0x40400000|0x40500000} stub=0x00017DC0:f{0|1e5|1e7|nan|50.5|3e37}
+// PON_TEST: stub=0x000A39A7:{0x40400000|0x40500000} stub=0x00017DC0:f{0|1e5|1e7|nan|50.5|3e37|5e5}
 // PON_TEST: stub=0x000A3799:{-1|0|1|2}
 // PON_TEST: deref=0x000A3799:3:2
 PON_FUNC(0x000A4B30) void SX3NavMeshManager::ConnectPortals() {
@@ -2342,4 +2342,396 @@ PON_FUNC(0x000A4B30) void SX3NavMeshManager::ConnectPortals() {
         }
     }
     RimTrace("Nav Connection table complete\n", linked);
+}
+
+#define NAV_PAD16 "................"
+#define NAV_STRING_PAD                                                                                 \
+    NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 \
+        NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16 NAV_PAD16
+
+// ---- steering --------------------------------------------------------------------------------
+
+// Whether a point is within a trigger (another file).
+bool Trigger_Contains_000C2918(const Vec3* pos, NavTrigger* trigger, f32 margin);
+PON_REF(0x000C2918, &Trigger_Contains_000C2918);
+
+// Draws a polygon 10 above the mesh in the steering debug view.
+static inline void Nav_DrawPolyRaised(NavPoly* q) {
+    Vec3 a = q->verts[q->v[0]];
+    a.y = a.y + 10.0f;
+    Vec3 b = q->verts[q->v[1]];
+    b.y = b.y + 10.0f;
+    Vec3 c = q->verts[q->v[2]];
+    c.y = c.y + 10.0f;
+    NavMesh_DebugDraw_00023ECD(0x10, &a, &b, &c, 5.0f);
+}
+
+// One steering step of an actor at pos towards goal: sets route->target and
+// returns (and stores in route->m_2B) a state: 0 follow the path table (or
+// the straight line), 1 on the polygon to reach, 2 back onto the mesh, 3/4
+// near the goal (off the goal polygon / off the mesh), 5 no way (stay), 6 no
+// route, 7 heading for a portal, 8 crossed to the next mesh, 9 into a nav link.
+// "steer": the mesh at 0x4F000100 (polygons 1-5 at 0x40800024..), the route
+// at 0x40500000, a trigger at 0x40600000 linked to itself.
+// PON_FIXTURE steer: use=mesh poke=0x4F000100:6 poke=0x4F000180:{1|1|1|1|0} poke=0x4F00017C:{0|0|1}
+// PON_FIXTURE steer: poke=0x4F000184:{0|0x2000} poke=0x40800044:0x40900000 poke=0x40800068:0x40900000
+// PON_FIXTURE steer: poke=0x4080008C:0x40900000 poke=0x408000B0:0x40900000 poke=0x408000D4:0x40900000
+// PON_FIXTURE steer: poke=0x40800032:{0|0x20|0x2000} poke=0x40800056:{0x20|0|0x2000} poke=0x4080007A:{0|0x2000}
+// PON_FIXTURE steer: poke=0x4080003C:{0x00000302|0x00030002} poke=0x40800060:{0x00040301|0x00000001}
+// PON_FIXTURE steer: poke=0x40800084:{0x00000402|0x02040000} poke=0x408000A8:{0x00000503|0}
+// PON_FIXTURE steer: poke=0x40500010:{0|0|0|2} poke=0x4050000C:{0x40700000|0x40700000|0}
+// PON_FIXTURE steer: poke=0x40500011:{0x0100|0x0001|0x01000000} poke=0x40500014:{0x00000001|0x00030002|0x00020003|0|0x00010004|0x00000002|0x00030001}
+// PON_FIXTURE steer: poke=0x40500018:{0x00020000|0x00040003|0x00010002|0} poke=0x4050001C:{0x0300|0x0201|0x01FF|0x0000|0x0502}
+// PON_FIXTURE steer: poke=0x40500028:{0x07000000|0x00000000|0x01070000} poke=0x4050002C:{0|1|2}
+// PON_FIXTURE steer: poke=0x00303AF4:{0|3} poke=0x003035F0:{0x00010001|0x01020000} poke=0x003035F4:{0x00030201|0x02000100}
+// PON_FIXTURE steer: poke=0x003035F8:{0x00010002|0x00020301} poke=0x00300830:{0x4F000100|0x40400100} poke=0x00300834:0x4F000100
+// PON_FIXTURE steer: poke=0x40400104:0x40800000 poke=0x002D2F00:0 poke=0x002EF594:0x40A00000 poke=0x40A00188:{0|0|1}
+// PON_FIXTURE steer: poke=0x00300824:{0|0|0|0|0|1} poke=0x40600054:{0x41200000|0x7FC00000|0}
+// PON_FIXTURE steer: stub=0x00083459:{0x40600000|0x40600000|0} stub=0x000A39A7:{0x40600000}
+// PON_FIXTURE steer: deref=0x00023ECD:1:12 deref=0x00023ECD:2:12 poke=0x00302CF0:{0x00000100|0x00000101|0x000000FF}
+// PON_FIXTURE steer: poke=0x00302D20:{0x00000001|0x00000100} poke=0x4080003C:{0x00000302|0x00030002|0x00030002}
+// PON_TEST: conv=thiscall args=float,float,float,float,float,float,0x40500000 ret=int seeds=8192 use=steer
+// PON_TEST: stub=0x000A0610:{0x40700000|0} stub=0x00017DC0:f{0|1|100|nan|2.78|5} stub=0x000A03B0:{0|1}
+// PON_TEST: stub=0x000A3839:{0} out=0x000A3839:0@0x1C:{0|0x0100|0x0201|0x00FF|0x0300} stub=0x0002BC39:{0|1}
+// PON_TEST: stub=0x0008341B:{0|1|2|3|6|7|0x0E|1} stub=0x000A0A75:{1|2|3} stub=0x000A1942:{1|2|3|4}
+// PON_TEST: stub=0x000A285A:{-1|0|1|2} stub=0x00113376:f{0|1|100|50} stub=0x000C2918:{1|1|0}
+// PON_TEST: stub=0x000A2835:{0|2}
+PON_FUNC(0x000A3C10) s32 SX3NavMesh::Steer(Vec3 pos, Vec3 goal, NavRoute* route) {
+    Vec3 g = goal;
+    if (g_navNoTables_00300824 != 0) {
+        route->target = goal;
+        route->m_2B = 0;
+        return 0;
+    }
+    if (route->delay != 0) {
+        route->delay--;
+        return 0;
+    }
+    u8 foreign;
+    u8 offPoly;
+    u8 goalOff;
+    s32 gm;
+    u8 nm;
+    s32 pi;
+    s32 cur;
+    s32 e;
+    s32 v;
+    Vec3* tp;
+    Vec3 w;
+    if (route->table == NULL) {
+        route->table = GetTable(route->mask);
+        if (route->table == NULL) {
+            AI_ReportCurrent_0009D13E(-1);
+            goto stay;
+        }
+    }
+    foreign = 0;
+    if (!(2.78f > Vec3_DistanceSq_00017DC0((Vec3*)route->lastGoal, &g))) {
+        Vec3* last = (Vec3*)route->lastGoal;
+        last->x = goal.x;
+        last->y = goal.y;
+        last->z = goal.z;
+    }
+    offPoly = 0;
+    if (*(s32*)&g_debugSettings->m_184[4] != 0) {
+        if (route->poly != 0)
+            Nav_DrawPolyRaised(&polys[(s16)route->poly]);
+        if (route->m_18 != 0) {
+            Nav_DrawPolyRaised(&polys[(s16)route->m_18]);
+            Vec3 a;
+            a.x = pos.x;
+            a.z = pos.z;
+            a.y = pos.y + 22.0f;
+            NavPoly* q = &polys[(s16)route->m_18];
+            Vec3 b;
+            b.x = q->center.x;
+            b.y = q->center.y;
+            b.z = q->center.z;
+            b.y = b.y + 10.0f;
+            NavMesh_DebugDraw_00023ECD(0x10, &a, &b, NULL, 5.0f);
+        }
+        if (route->m_1A != 0)
+            Nav_DrawPolyRaised(&polys[(s16)route->m_1A]);
+    }
+    if (m_80 == 0 || numPolys == 0) {
+        route->target.x = goal.x;
+        route->target.y = goal.y;
+        route->m_2B = 4;
+        route->target.z = goal.z;
+        return 4;
+    }
+    if (route->poly == 0 || !polys[(s16)route->poly].Contains(&pos))
+        offPoly = 1;
+    {
+        u32 oldGoalPoly = route->goalPoly;
+        s32 oldGoalMesh = route->goalMesh;
+        g_navMeshes.SetGoal(route, goal);
+        if (oldGoalMesh != route->goalMesh || oldGoalPoly != route->goalPoly)
+            Level_IsTutorial_0002BC39();
+    }
+    gm = route->goalMesh;
+    goalOff = 0;
+    if (gm == slot) {
+        route->m_1A = route->goalPoly;
+        if (route->goalPoly == 0 || !polys[(s16)(u16)route->goalPoly].Contains(&g)) {
+            goalOff = 1;
+            if ((s16)(u16)route->goalPoly < 1) {
+                AI_ReportCurrent_0009D13E(-1);
+                if (Level_IsTutorial_0002BC39())
+                    RimTrace("Goal (%i,%i,%i) too far from poly. Not asserting, but movement is cancled\n", (s32)goal.x,
+                             (s32)goal.y, (s32)(0.0f - goal.z));
+                route->target.x = goal.x;
+                route->target.y = goal.y;
+                route->m_1A = 1;
+                route->m_2B = 6;
+                route->target.z = goal.z;
+                return 6;
+            }
+        }
+    } else {
+        foreign = 1;
+    }
+    if (route->goalMesh == -1) {
+        AI_ReportCurrent_0009D13E(-1);
+        RimTrace("NavMesh Assert!(Outputting warning, not stopping:\n >>>   %s",
+                 "Nav mesh oddities, Foreign mesh is -1. Canceling move\n");
+        goto stay;
+    }
+    if (foreign) {
+        route->nextMesh = g_navMeshes.next[route->mesh][gm];
+    } else if (route->m_2B != 7) {
+        goto follow;
+    }
+    nm = g_navMeshes.next[route->mesh][gm];
+    route->nextMesh = nm;
+    if (route->m_2B == 7) {
+        NavPortal* pp = &g_navMeshes.portals[route->portal];
+        u8 om = pp->otherMesh;
+        NavPoly* op = &g_navMeshes.meshes[om]->polys[pp->otherPoly];
+        g = op->center;
+        if (offPoly) {
+            bool in = op->Contains(&pos);
+            route->target = g;
+            if (!in) {
+                route->m_2B = 7;
+                return 7;
+            }
+            route->mesh = om;
+            route->m_2B = 8;
+            return 8;
+        }
+    }
+    if ((s8)nm < 0)
+        goto noRoute;
+    if (slot == (s8)nm)
+        goto crossed;
+    pi = g_navMeshes.NearestPortal(slot, (s8)nm, &pos);
+    if (pi == -1)
+        goto noRoute;
+    route->portal = (u8)pi;
+    {
+        u16 pp = g_navMeshes.portals[(u8)pi].poly;
+        route->m_1A = pp;
+        if ((s16)pp < 1)
+            goto noRoute;
+        if (pp == route->poly) {
+            NavPortal* portal = &g_navMeshes.portals[(u8)pi];
+            if (portal == NULL)
+                goto toPortal;
+            u8 om = portal->otherMesh;
+            NavPoly* op = &g_navMeshes.meshes[om]->polys[portal->otherPoly];
+            g = op->center;
+            if ((((u8*)&polys[(s16)route->poly].flags)[0] >> 5 & 1) != 0) {
+                if (offPoly) {
+                    route->target.x = pos.x;
+                    route->target.y = pos.y;
+                    route->m_2B = 2;
+                    route->target.z = pos.z;
+                    return 2;
+                }
+                NavTrigger* t = GetLink((s16)route->poly);
+                if (t == NULL) {
+                    AI_ReportCurrent_0009D13E(-1);
+                    goto toPortal;
+                }
+                bool inside = Trigger_Contains_000C2918(&pos, t, 0.0f);
+                route->target = t->pos;
+                if (inside)
+                    goto toLink;
+                goto follow0;
+            }
+            if (op->Contains(&pos)) {
+                route->mesh = om;
+                goto crossed;
+            }
+            route->portal = (u8)g_navMeshes.PortalIndex(portal);
+            goto toPortal;
+        }
+        g = polys[(s16)pp].center;
+    }
+follow:
+    if (goalOff) {
+        if (offPoly) {
+            if ((s16)route->poly < 1) {
+                AI_ReportCurrent_0009D13E(-1);
+                RimTrace("AI unexpected knocked onto another mesh, or never had a good mesh to begin with. MeshiD: %i Section %i\n",
+                         slot, zone);
+                route->target.x = g.x;
+                route->poly = 0;
+                route->target.y = g.y;
+                route->m_2B = 4;
+                route->target.z = g.z;
+                return 4;
+            }
+            if (route->m_1A == route->poly)
+                route->target = g;
+            else
+                route->target = polys[(s16)route->poly].center;
+            route->m_2B = 4;
+            return 4;
+        }
+        if (route->m_1A == 0 || route->m_1A == route->poly) {
+            route->target = g;
+            route->m_2B = 3;
+            return 3;
+        }
+    } else if (offPoly) {
+        s16 p = (s16)FindNearestEdgePoly(pos, false);
+        route->poly = p;
+        route->target = polys[p].center;
+        route->m_2B = 2;
+        return 2;
+    }
+    if (route->poly == route->m_1A) {
+        route->target = g;
+        route->m_2B = 1;
+        return 1;
+    }
+    cur = (s16)route->poly;
+    e = route->table->Get(cur, (s16)route->m_1A);
+    if ((e & 7) == 7)
+        goto stay;
+    if ((e & 7) == 6) {
+        NavPoly* q = &polys[cur];
+        u32 blocked = m_84;
+        if ((u16)(q->flags & blocked) == 0)
+            goto noRoute;
+        u8* n = q->m_18;
+        for (s32 k = 0; k < 3; k++, n++) {
+            s32 other = *n;
+            if (other != 0 && (u16)(polys[other].flags & blocked) == 0) {
+                AI_ReportCurrent_0009D13E(-1);
+                RimTrace("NavMesh Assert!(Outputting warning, not stopping:\n >>>   %s",
+                         "AI was trapped on a destroyed poly, trying to get him out\n");
+                route->target = polys[other].center;
+                route->m_2B = 5;
+                return 5;
+            }
+        }
+        goto noRoute;
+    }
+    route->m_16 = polys[cur].m_18[(u8)e];
+    if ((e & 7) == 3) {
+        NavTrigger* t = GetLink(cur);
+        if (t == NULL)
+            goto stay;
+        f32 r = t->radius;
+        if ((x87)r * r > Vec3_DistanceSq_00017DC0(&pos, &t->pos)) {
+            NavTrigger* last = NavTrigger_LastLinked(t, NULL);
+            route->target.x = last->pos.x;
+            route->target.y = last->pos.y;
+            route->target.z = last->pos.z;
+            goto toLink;
+        }
+        route->target.x = t->pos.x;
+        route->target.y = t->pos.y;
+        route->target.z = t->pos.z;
+        goto follow0;
+    }
+    if (goalOff) {
+        Vec3 gp = polys[(s16)route->m_1A].center;
+        v = FurthestVisible(cur, &pos, (s16)route->m_1A, &gp, route);
+        route->m_18 = (u16)v;
+        if (v == (s16)route->m_1A) {
+            route->target.x = gp.x;
+            route->target.y = gp.y;
+            route->m_2B = 3;
+            route->target.z = gp.z;
+            return 3;
+        }
+        route->target = polys[(s16)v].center;
+        route->m_2B = 3;
+        return 3;
+    }
+    if (route->m_16 == route->m_1A) {
+        v = FurthestVisible(cur, &pos, (s16)route->m_1A, &g, route);
+        if (v == (s16)route->m_1A)
+            goto atGoal;
+        tp = &polys[(s16)route->m_1A].center;
+        goto setTarget;
+    }
+    if (route->m_16 == 0)
+        goto stay;
+    v = FurthestVisible(cur, &pos, (s16)route->m_1A, &g, route);
+    if (v == (s16)route->poly) {
+        NavPoly* np = &polys[(s16)route->m_16];
+        NavPoly* cp = &polys[(s16)route->poly];
+        u16* ev = (u16*)((u8*)np + 0x10 + (u8)e * 2);   // v[e]; e = 3 reads m_16
+        s32 e1 = (u8)e + 1;
+        f32 d1 = (f32)Vec3_DistanceSqXZ(&cp->center, &np->verts[*ev]);
+        x87 d2 = Vec3_DistanceSqXZ(&cp->center, polys[(s16)route->m_16].GetVertex(e1));
+        if (d2 > d1)
+            tp = &polys[(s16)route->m_16].verts[*(u16*)((u8*)&polys[(s16)route->m_16] + 0x10 + (u8)e * 2)];
+        else
+            tp = polys[(s16)route->m_16].GetVertex(e1);
+        goto setTarget;
+    }
+    route->m_18 = (u16)v;
+    if (v == (s16)route->m_1A)
+        goto atGoal;
+    tp = &polys[(s16)v].center;
+setTarget:
+    route->target.x = tp->x;
+    route->target.y = tp->y;
+    route->target.z = tp->z;
+follow0:
+    route->m_2B = 0;
+    return 0;
+atGoal:
+    route->target.x = g.x;
+    route->target.y = g.y;
+    route->m_2B = 0;
+    route->target.z = g.z;
+    return 0;
+toLink:
+    route->m_2B = 9;
+    return 9;
+crossed:
+    route->target.x = g.x;
+    route->target.y = g.y;
+    route->m_2B = 8;
+    route->target.z = g.z;
+    return 8;
+toPortal:
+    route->target.x = g.x;
+    route->target.y = g.y;
+    route->m_2B = 7;
+    route->target.z = g.z;
+    return 7;
+noRoute:
+    route->target.x = pos.x;
+    route->target.y = pos.y;
+    route->m_2B = 6;
+    route->target.z = pos.z;
+    return 6;
+stay:
+    route->target.x = pos.x;
+    route->target.y = pos.y;
+    route->m_2B = 5;
+    route->target.z = pos.z;
+    // Harness workaround (no behaviour): a 256-byte literal emitted after this
+    // function's strings, so that the harness can read each of them in full
+    // (it reads 256 bytes to compare a string argument with the original's).
+    __asm__ volatile("" ::"r"(NAV_STRING_PAD));
+    return 5;
 }

@@ -10,3 +10,4 @@ address	ret	args	evidence
 0x00113376	double		Vec3_DistanceSqXZ (VectorMath.cpp): x87 result in ST0
 0x0008542C	double		AIPathRef::SlotW (AIHeader.cpp): slot width in ST0, subtracted on the x87 stack by 0x0008E8C0
 0x000853AD		bool	AIHeader::NextCorridorSlot(bool back): 0x0008E8C0 pushes sete al / eax (upper bits stale)
+0x00089E20	double		AI_AngleToActor (SX2AI.cpp): returns Vec2_SignedAngleDegrees unrounded in ST0

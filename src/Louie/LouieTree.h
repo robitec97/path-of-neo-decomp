@@ -21,6 +21,9 @@ struct LouieTextIter {
 
     void Begin();                      // 0x0013C5D0
     void Next(s32 a1);                 // 0x0013FFAC
+    // Added for LouieKeyframe.cpp.
+    void Last();                       // 0x0013FF94: the last (rightmost) node
+    void Remove();                     // 0x001406E7: steps on, then removes the node it was at
 };
 
 // The SUTree.h template part for an int key: nodes {SUTreeNode, key, payload}.

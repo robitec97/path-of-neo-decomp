@@ -108,8 +108,53 @@ PON_SIZE(LouieViewport, 0xB0);
 struct LouieRenderObjectView;
 
 // ---- layer groups (Louie\LouieKeyframe.cpp) ----------------------------------------------
-class LouieLayerGroupContext {
+// The keyframe classes are declared in Louie/LouieKeyframe.h (LouieKeyframe.cpp's header).
+class LouieLayer;
+class LouieKeyframe;
+class LouieKeyframeObject;
+class LouieKeyframeCommand;
+struct LouieFrameLabel;
+class LouieRenderObject;
+
+// An axis-aligned rectangle (min / max per axis; empty: min 1000, max 0). LouieViewport.h has
+// the same struct.
+struct LouieBounds {
+    f32 m_y0;                          // 0x00
+    f32 m_y1;                          // 0x04
+    f32 m_x0;                          // 0x08
+    f32 m_x1;                          // 0x0C
+
+    void Union(LouieBounds* other);    // 0x0013FC09
+    x87 GetWidth();                    // 0x0013FC50: x1 - x0
+    x87 GetHeight();                   // 0x0013FC57: y1 - y0
 };
+
+// The playback state of a timeline (RTTI base of LouieLayerGroup; 0x24 bytes, copied into
+// the objects that embed a symbol's timeline, 0x000676F4).
+class LouieLayerGroupContext {
+public:
+    LouieLayerGroupContext();                         // 0x0013FC5D
+    LouieLayerGroupContext& operator=(const LouieLayerGroupContext& other);   // 0x000676F4 (folded)
+
+    s32 m_time;                   // 0x00: ms since the timeline (re)started (-1: restart)
+    s32 m_maxKeyframes;           // 0x04: "MaxNumKeyframes" (100)
+    s32 m_loaded;                 // 0x08: the current keyframe (1; LouieFile::Load sets it)
+    s32 m_fps;                    // 0x0C: "KeyframesPerSecond" (30)
+    s32 m_10;                     // 0x10
+    s32 m_14;                     // 0x14
+    s32 m_stopped;                // 0x18: a Stop command ran (Continue clears it)
+    s32 m_gotoFrame;              // 0x1C: the keyframe to jump to (-1 none)
+    s32 m_20;                     // 0x20: updated this frame (cleared for every symbol before the update)
+};
+PON_SIZE(LouieLayerGroupContext, 0x24);
+
+// The layer tree of a timeline; its constructor is out of line (0x001431F6).
+template <> void LouieTree<LouieLayer>::Clear();      // 0x00142E5E (LouieKeyframe.cpp)
+struct LouieLayerTree : public LouieTree<LouieLayer> {
+    LouieLayerTree();                                 // 0x001431F6
+    ~LouieLayerTree() { Clear(); }                    // Clear 0x00142E5E
+};
+
 // The keyframe timeline of a file, a scene or a symbol (0xD0 bytes; the file's own at +4).
 class LouieLayerGroup : public LouieLayerGroupContext {
 public:
@@ -125,17 +170,52 @@ public:
     u8 ForwardEvent_0014231D(s32 event, LouieLayerGroup* group);   // 0x0014231D
     void Update_00141ACE();                           // 0x00141ACE
     s32 Serialise(sfSerialiser* s, sfFileHeader* header);   // 0x00144028
+    // Added for LouieKeyframe.cpp (declared in LouieKeyframe.h's comments).
+    BOOL IsOwnerActive();                             // 0x0013FCA6
+    s32 FindFrameLabel(SUString* label);              // 0x00140609
+    void GotoFrame(s32 frame);                        // 0x001405C6
+    LouieKeyframe* GetCurrentKeyframe(LouieLayer* layer);   // 0x00140927
+    void CopyContextToObjects();                      // 0x0014099D
+    s32 GetLastFrame();                               // 0x001409C6
+    s32 GetFrameAtTime(s32* lastFrame, f32 msPerFrame);     // 0x00140A26
+    BOOL HasTimeline(LouieLayerGroup* group);         // 0x001413AA
+    void Render(LouieViewport* viewport, LouieRenderObject* parent);   // 0x00141D69
+    void Reset();                                     // 0x00142241
+    void GetBounds(LouieBounds* out);                 // 0x00142268
+    void UpdateBounds();                              // 0x001422F5
+    void BuildFrameLabels(SU_LinkList<LouieFrameLabel>* labels);   // 0x00142546
+    void EnterFrame(s32 first);                       // 0x00142912
+    void SetFrame(s32 frame);                         // 0x00142D28
+    void AddTimeline(LouieLayerGroup* group);         // 0x00142D53
+    void Finish(s32 first);                           // 0x00141A5F
+    void ClearLayers();                               // 0x00143210
+    void LinkObjects(u16* count);                     // 0x00143689
+    LouieRenderObject* MakeObject(LouieRenderObject* object, LouieRenderObject* parent);   // 0x00140472
 
-    u8 m_00[0x08];
-    s32 m_loaded;                 // 0x08: set when its file has been read
-    u8 m_0C[0x20 - 0x0C];
-    s32 m_20;                     // 0x20: cleared for every symbol before the update
-    s32 m_type;                   // 0x24: 1 symbol, 2 scene
-    LouieFile* m_owner;           // 0x28
-    u8 m_2C[0x68 - 0x2C];
-    s32 m_id;                     // 0x68
-    u8 m_6C[0xD0 - 0x6C];
+    s32 m_type;                                       // 0x24: 1 symbol, 2 scene
+    LouieFile* m_owner;                               // 0x28
+    LouieBounds m_bounds;                             // 0x2C (empty: 1000, 0, 1000, 0)
+    LouieLayerTree m_layers;                          // 0x3C: "NumLayers" (key: position)
+    LouieLayer* m_firstLayer;                         // 0x5C
+    s32 m_nextLayerId;                                // 0x60: "NextLayerID"
+    LouieFileString m_name;                           // 0x64: "Name"
+    s32 m_id;                                         // 0x68: "ID" (a running count, 0x0030F978)
+    LouieRenderObject* m_object;                      // 0x6C: the group's own render object
+    SUList<LouieKeyframeObject*> m_embedders;         // 0x70: objects that embed this timeline
+    s32 m_tabOrder;                                   // 0x90: "Tab Order" (-1)
+    s32 m_keyMap;                                     // 0x94: "Key Map" (4 bytes: the next tab per direction)
+    s32 m_tab;                                        // 0x98: the current tab (-1 none)
+    LouieTree<LouieLayerGroup*> m_timelines;          // 0x9C: embedded timelines with a tab order
+    SU_LinkList<LouieFrameLabel> m_frameLabels;       // 0xBC: "LouieFrameLabel"
+    u16 m_linkCount;                                  // 0xCC
+    u8 m_CE[2];
 };
+PON_OFFSET(LouieLayerGroup, m_type, 0x24);
+PON_OFFSET(LouieLayerGroup, m_layers, 0x3C);
+PON_OFFSET(LouieLayerGroup, m_id, 0x68);
+PON_OFFSET(LouieLayerGroup, m_embedders, 0x70);
+PON_OFFSET(LouieLayerGroup, m_timelines, 0x9C);
+PON_OFFSET(LouieLayerGroup, m_frameLabels, 0xBC);
 PON_SIZE(LouieLayerGroup, 0xD0);
 
 

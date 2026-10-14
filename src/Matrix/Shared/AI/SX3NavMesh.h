@@ -50,7 +50,9 @@ struct NavTrigger {
                                 //       0x200 also closes a portal
     u8 m_34[0x38 - 0x34];
     Vec3 pos;                   // 0x38
-    u8 m_44[0x68 - 0x44];
+    u8 m_44[0x54 - 0x44];
+    f32 radius;                 // 0x54
+    u8 m_58[0x68 - 0x58];
     NavTrigger* link;           // 0x68: the trigger it links to (a nav link needs it)
     NavTrigger* backLink;       // 0x6C: the trigger linking to it (a nav link needs it NULL)
     u32 variation;              // 0x70: path-table variation bits; bit 9 set when linked
@@ -221,6 +223,7 @@ struct SX3NavMesh {
     void DrawLinks(s32 color);                                  // 0x000A1579
     void DrawEdges(s32 color);                                  // 0x000A1712
     void DrawOpenEdges(s32 color);                              // 0x000A1849
+    s32 Steer(Vec3 pos, Vec3 goal, NavRoute* route);            // 0x000A3C10
     s32 FurthestVisible(s32 start, const Vec3* pos, s32 goal, const Vec3* goalPos, NavRoute* route);  // 0x000A1942
     s32 Walk(const Vec3* from, const Vec3* to, s32 fromHint, s32 toHint);                             // 0x000A1DDB
     // Inline in a header (out-of-line copy 0x00083459, AIHeader.cpp's range):
@@ -253,22 +256,21 @@ PON_REF(0x0008341B, &NavTable::Get);
 // Where an actor is and where it goes on the meshes (0x30 bytes; an AI
 // brain holds one at +0x248).
 struct NavRoute {
-    u8 m_00[0x0C];
+    Vec3 target;                // 0x00: the point to steer for (SX3NavMesh::Steer)
     NavTable* table;            // 0x0C: the path table in use
-    u8 m_10;
+    u8 delay;                   // 0x10: Steer skips this many calls
     s8 mesh;                    // 0x11: the mesh it is on
     u16 mask;                   // 0x12: variation bits the route may use
     u16 poly;                   // 0x14: the polygon it is on
-    u16 m_16;                   // 0x16
-    u16 m_18;                   // 0x18
-    u16 m_1A;                   // 0x1A
+    u16 m_16;                   // 0x16: the next polygon towards m_1A
+    u16 m_18;                   // 0x18: the furthest polygon seen in a straight line
+    u16 m_1A;                   // 0x1A: the polygon to reach on this mesh (goal or portal)
     s8 goalMesh;                // 0x1C
     u8 goalPoly;                // 0x1D
     u8 nextMesh;                // 0x1E: the manager's next[mesh][goalMesh]
-    u8 m_1F[0x2B - 0x1F];
-    u8 m_2B;                    // 0x2B: 0x25 after a reset
-    u8 m_2C;                    // 0x2C
-    u8 m_2D[3];
+    u8 lastGoal[12];            // 0x1F: a Vec3 (unaligned): the goal Steer last saw move
+    u8 m_2B;                    // 0x2B: Steer's state (0-9; 0x25 after a reset)
+    u8 portal;                  // 0x2C: the portal being crossed
 
     void Reset(s32 mesh);                       // 0x0009FE6D
     void Init(s32 mesh, u16 poly);              // 0x0009FE91

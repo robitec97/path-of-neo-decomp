@@ -22,10 +22,13 @@
 #include "unknown/RimTrace.h"
 #include "unknown/GamePointers.h"
 #include "Matrix/Shared/havok/SX2ObjHeaderBody.h"
+#include "Matrix/Shared/havok/SX2AntiGravityRegion.h"
+#include "Matrix/Shared/havok/SX2BroadPhaseBorder.h"
 
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" double fabs(double x);
+extern "C" int sprintf(char* buffer, const char* format, ...);
 
 // ---- library functions and globals --------------------------------------------------------
 // Havok's zero vector (library global).
@@ -168,8 +171,10 @@ struct hkGeometry {
     hkArrayMember<hkGeometryTriangle> m_triangles;  // 0x0C
     ~hkGeometry();                                  // 0x00104F06 (out of line)
 };
-// A local of 0x001065FF: a word and two pointer arrays (name hypothesis).
+// A local of 0x001065FF, the list shape's construction info: a word and two
+// arrays, the shapes first (library constructor; name hypothesis).
 struct hkShapeArrayLocal {
+    hkShapeArrayLocal();                // 0x0019CB40 (library)
     u32 m_00;
     hkArrayMember<hkShape*> m_shapes;   // 0x04
     hkArrayMember<void*> m_10;          // 0x10
@@ -182,6 +187,145 @@ public:
     virtual void s05();
     virtual void getEntities(hkArray<hkEntity*>& entities);   // slot 6 (+0x18)
 };
+
+// The rigid body construction info (library constructor 0x001A6110; its
+// destructor is the world-object info's 0x000FB18E, SX2BroadPhaseBorder.cpp).
+struct hkRigidBodyCinfo {
+    hkRigidBodyCinfo();     // 0x001A6110
+    ~hkRigidBodyCinfo();    // 0x000FB18E
+    u32 m_00;
+    hkShape* m_shape;       // 0x04
+    u8 m_08[0x20 - 0x08];
+    hkVector4 m_position;   // 0x20
+    u8 m_30[0x60 - 0x30];
+    hkVector4 m_inertia[3]; // 0x60
+    u8 m_90[0xA0 - 0x90];
+    f32 m_mass;             // 0xA0
+    u8 m_A4[0xAC - 0xA4];
+    f32 m_AC;               // 0xAC: 1.0 for the background (hypothesis: friction)
+    f32 m_B0;               // 0xB0: 1.0 for the background (hypothesis: restitution)
+    u8 m_motionType;        // 0xB4: 7 for the background
+    u8 m_B5[0xC0 - 0xB5];
+};
+PON_OFFSET(hkRigidBodyCinfo, m_motionType, 0xB4);
+PON_SIZE(hkRigidBodyCinfo, 0xC0);
+
+// Mass properties of a solid (library: hkInertiaTensorComputer).
+struct hkMassProperties {
+    f32 m_volume;           // 0x00
+    f32 m_mass;             // 0x04
+    u8 m_08[8];
+    hkVector4 m_centerOfMass;   // 0x10
+    hkVector4 m_inertia[3];     // 0x20
+};
+PON_SIZE(hkMassProperties, 0x50);
+void hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80(const hkVector4* halfExtents, f32 mass,
+                                                                     hkMassProperties* out);
+PON_REF(0x001BDA80, &hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80);
+// Library methods of the entity: listeners (meaning of 0x001A6440 on an entity:
+// the collision listener, hypothesis) and the activation listener.
+void __thiscall hkEntity_addCollisionListener_001A6440(hkEntity* entity, void* listener);
+PON_REF(0x001A6440, &hkEntity_addCollisionListener_001A6440);
+void __thiscall hkEntity_addActivationListener_001A6400(hkEntity* entity, SX2EntityActivationListener* listener);
+PON_REF(0x001A6400, &hkEntity_addActivationListener_001A6400);
+
+// The game's random numbers (SX3Player.h; global generator 0x002D6CD0).
+class SXRandom {
+public:
+    u32 m_seed;
+    x87 FloatRange(f32 lo, f32 hi);   // 0x00047C7D: lo..hi, unrounded in ST0
+};
+extern SXRandom g_sxRandom_002D6CD0;
+PON_REF(0x002D6CD0, &g_sxRandom_002D6CD0);
+
+// The projectile actors the physics adds bodies for (SX2Actor / WeaponActor;
+// fields as used here).
+struct SX2ProjectileStats {
+    u8 m_00[4];
+    char m_name[0x50];        // 0x04
+    f32 m_radius;             // 0x54: 50 when unset
+};
+struct SX2ProjectileModel {
+    u8 m_00[0xB0];
+    f32 m_size[3];            // 0xB0: box size (game units)
+};
+struct SX2ProjectileWeapon {
+    u8 m_00[0x128];
+    SX2ProjectileModel* m_model;   // 0x128
+};
+struct SX2ProjectileActor {
+    u8 m_00[0x40];
+    Mat4 m_matrix;                 // 0x40
+    u8 m_80[0x144 - 0x80];
+    SX2ProjectileStats* m_stats;   // 0x144
+    u8 m_148[0x43C - 0x148];
+    SX2ProjectileWeapon* m_43C;    // 0x43C
+    u8 m_440[0x46C - 0x440];
+    SX2ActorBody* m_body;          // 0x46C
+};
+
+// SX2KeyframeBodyAction (SX2KeyframeBodyAction.cpp; declared there): drives a
+// keyframed object body. Memory class 0x24.
+class SX2KeyframeBodyAction : public hkUnaryAction {
+public:
+    HK_DECLARE_ALLOCATOR(HK_MEMCLASS_ACTION)
+    SX2KeyframeBodyAction(hkRigidBody* body);          // 0x0010132F
+    void applyAction(const void* stepInfo) override;   // 0x0010134E
+};
+PON_SIZE(SX2KeyframeBodyAction, 0x1C);
+// Sector objects become solid (SX2Game.cpp's name, hypothesis there).
+void Obj_Activate_000C3260(void* object);
+PON_REF(0x000C3260, &Obj_Activate_000C3260);
+
+// The console's output stream (library; singleton 0x0037B1A8) and its printers.
+class hkConsoleOut {
+public:
+    virtual void s00();
+    virtual class hkOstreamOut* getOut();   // slot 1
+};
+class hkOstreamOut;
+extern hkConsoleOut* g_hkConsole_0037B1A8;
+PON_REF(0x0037B1A8, &g_hkConsole_0037B1A8);
+hkOstreamOut* __thiscall hkOstream_print_00184310(hkOstreamOut* out, const char* s);
+PON_REF(0x00184310, &hkOstream_print_00184310);
+hkOstreamOut* __thiscall hkOstream_printInt_00184360(hkOstreamOut* out, s32 v);
+PON_REF(0x00184360, &hkOstream_printInt_00184360);
+void hkOstream_endl_00184470(hkOstreamOut* out);
+PON_REF(0x00184470, &hkOstream_endl_00184470);
+
+// The world (library constructor, with the SDK version 0x4F4C; memory class
+// 0x2A, 0x260 bytes) and its methods used by the constructor.
+struct hkWorldCinfo;
+hkWorld* __thiscall hkWorld_ctor_001AA8A0(hkWorld* world, const hkWorldCinfo* info, u32 version);
+PON_REF(0x001AA8A0, &hkWorld_ctor_001AA8A0);
+struct hkWorldDispatcherView {
+    u8 m_00[0xC8];
+    void* m_dispatcher;   // 0xC8: the collision dispatcher
+};
+class hkCollisionDispatcher;
+void SX2RegisterCollisionAgents(hkCollisionDispatcher* dispatcher);   // 0x000FF0B5 (SX2CollisionAgents.cpp)
+void hkAgentRegisterUtil_001BEE50(void* dispatcher);
+PON_REF(0x001BEE50, &hkAgentRegisterUtil_001BEE50);
+void __thiscall hkWorld_addCollisionListener_001A70D0(hkWorld* world, hkCollisionListener* listener);
+PON_REF(0x001A70D0, &hkWorld_addCollisionListener_001A70D0);
+void __thiscall hkWorld_addWorldPostSimulationListener_001A7090(hkWorld* world, hkWorldPostSimulationListener* l);
+PON_REF(0x001A7090, &hkWorld_addWorldPostSimulationListener_001A7090);
+void __thiscall hkWorld_setCollisionFilter_001AAFC0(hkWorld* world, hkCollisionFilter* filter, hkBool update);
+PON_REF(0x001AAFC0, &hkWorld_setCollisionFilter_001AAFC0);
+void __thiscall hkWorld_Fn_001A7150(hkWorld* world, hkBool flag);
+PON_REF(0x001A7150, &hkWorld_Fn_001A7150);
+// The level data the constructor reads: its box at +0xC8 / +0xD4 (game space).
+struct SX2LevelBounds {
+    u8 m_00[0xC8];
+    struct { f32 x, y, z; } m_min;   // 0xC8
+    struct { f32 x, y, z; } m_max;   // 0xD4
+};
+template <class T>
+static inline void hkArrayInit(hkArray<T>& a) {
+    a.m_data = NULL;
+    a.m_size = 0;
+    a.m_capacityAndFlags = 0x80000000;
+}
 
 // ---- Havok shapes created here (library constructors; layouts partial) ----------------------------
 class hkSphereShape : public hkShape {
@@ -226,6 +370,41 @@ public:
     u8 m_10[0xE0 - 0x10];
 };
 PON_SIZE(hkConvexVerticesShape, 0xE0);
+// A shape under a transform: the construction info (library constructor) and
+// the shape, of a fixed-size allocator (memory class 0x22, 0x50 bytes; its
+// operator delete 0x00102EA4) that MSVC tests for NULL.
+struct hkTransformShapeCinfo {
+    hkTransformShapeCinfo();      // 0x0019C980
+    u32 m_00;
+    hkShape* m_shape;             // 0x04
+    u8 m_08[8];
+    hkTransform m_transform;      // 0x10
+};
+PON_OFFSET(hkTransformShapeCinfo, m_transform, 0x10);
+class hkTransformShape : public hkShape {
+public:
+    static void* operator new(unsigned int) throw() { return g_hkMemory_0037B1A0->allocateChunk(0x50, 0x22); }
+    static void operator delete(void* p) { g_hkMemory_0037B1A0->deallocateChunk(p, 0x50, 0x22); }
+    hkTransformShape(const hkTransformShapeCinfo* cinfo);   // 0x0019C910
+    u8 m_08[0x50 - 0x08];
+};
+PON_SIZE(hkTransformShape, 0x50);
+class hkListShape : public hkShape {
+public:
+    HK_DECLARE_ALLOCATOR(0x22)
+    hkListShape(const struct hkShapeArrayLocal* cinfo);   // 0x0019C2E0
+    u8 m_08[0x38 - 0x08];
+};
+PON_SIZE(hkListShape, 0x38);
+void hkArray_reserve_00184D20(void* array, int capacity, int elementSize);
+PON_REF(0x00184D20, &hkArray_reserve_00184D20);
+void __thiscall hkTransform_set4x4ColumnMajor_001B6780(hkTransform* t, const Mat4* m);
+PON_REF(0x001B6780, &hkTransform_set4x4ColumnMajor_001B6780);
+// Game -> Havok matrix (the next file; translation / 100, axes swapped),
+// returned through the hidden result pointer.
+Mat4 GameToHavokMatrix_0010A81F(const Mat4* m);
+PON_REF(0x0010A81F, &GameToHavokMatrix_0010A81F);
+
 // The convex hull of the vertices (library, cdecl): geometry and plane equations.
 void hkGeometryUtility_createConvexGeometry_001B7290(const hkStridedVertices* vertices, hkGeometry* geometry,
                                                      hkArray<hkVector4>* planes);
@@ -273,6 +452,7 @@ PON_SIZE(SX2FlagMovedAction, 0x50);
 // hkConvexWelderShape (Havok header class, vftable 0x0029F510): a shape around
 // a referenced child (the construction info's fields are hypotheses).
 struct hkConvexWelderShapeCinfo {
+    hkConvexWelderShapeCinfo();   // 0x0019A8F0 (library)
     u32 m_userData;
     hkShape* m_child;
 };
@@ -304,14 +484,14 @@ static inline hkMotionPhysicsView* MotionOf(const hkEntity* e) {
 class hkRigidBodyPhysicsView : public hkRigidBody {
 public:
     hkBool* IsNotSimulated(hkBool* result) const;           // 0x00102E25 (name hypothesis)
-    void SetPosition(const hkVector4& position);            // 0x00102E41 (motion slot 19)
+    void SetTransform(const hkTransform& transform);        // 0x00102E41 (motion slot 19)
 };
 struct hkEntityByte40View {
     u8 m_00[0x40];
     u8 m_40;
 };
 
-// The motion's slot 19 (+0x4C): sets the position (hypothesis, from 0x00102E41's callers).
+// The motion's slot 19 (+0x4C): sets the transform (0x00102E41's callers pass one).
 class hkMotionSlots : public hkReferencedObject {
 public:
     virtual void s01();
@@ -332,7 +512,7 @@ public:
     virtual void s16();
     virtual void setRotation(const hkVector4& q);            // slot 17 (+0x44)
     virtual void s18();
-    virtual void setPosition(const hkVector4& p);            // slot 19 (+0x4C)
+    virtual void setTransform(const hkTransform& t);         // slot 19 (+0x4C)
     virtual void setLinearVelocity(const hkVector4& v);      // slot 20 (+0x50)
     virtual void setAngularVelocity(const hkVector4& v);     // slot 21 (+0x54)
     virtual void getPointVelocity(const hkVector4& p, hkVector4& out);   // slot 22
@@ -419,7 +599,11 @@ struct hkConstraintPhysicsView {
 // ---- the world construction info ---------------------------------------------------------
 struct hkWorldCinfo {
     hkWorldCinfo();            // 0x001AF730
-    u8 m_00[0x44];
+    hkVector4 m_gravity;       // 0x00
+    u8 m_10[0x10];
+    hkVector4 m_broadPhaseMin; // 0x20
+    hkVector4 m_broadPhaseMax; // 0x30
+    u8 m_40[4];
     f32 m_solverTau;           // 0x44
     f32 m_solverDamp;          // 0x48
     s32 m_solverIterations;    // 0x4C
@@ -456,11 +640,11 @@ PON_FUNC(0x00102E25) hkBool* hkRigidBodyPhysicsView::IsNotSimulated(hkBool* resu
 // PON_TEST: conv=thiscall args=ptr ret=void execute=0x00102E25
 // PON_TEST: poke=0x4F000140:{0|1|1} poke=0x4F000108:{0|0|0x40000100}
 // PON_TEST: poke=0x4F00013C:0x40100100 poke=0x40100100:0x40200100 poke=0x4020014C:0x0016F10B
-PON_FUNC(0x00102E41) void hkRigidBodyPhysicsView::SetPosition(const hkVector4& position) {
+PON_FUNC(0x00102E41) void hkRigidBodyPhysicsView::SetTransform(const hkTransform& transform) {
     activateIfInIsland();
     hkBool b;
     if (*IsNotSimulated(&b))
-        ((hkMotionSlots*)m_motion)->setPosition(position);
+        ((hkMotionSlots*)m_motion)->setTransform(transform);
 }
 
 // PON_TEST: conv=thiscall args=ptr ret=bool
@@ -1986,4 +2170,681 @@ PON_FUNC(0x001063D6) hkShape* SX2Physics::GetObjectCapsuleShape(SX2PhysicsObject
     node->m_shape = shape;
     m_shapes.Insert(node, hash);
     return shape;
+}
+
+// A group of objects (kind 4 members of the group list) as one list shape of
+// transform shapes, relative to the object; a single member's transform shape
+// is used directly. Each member's matrix becomes its packed placement times the
+// object's matrix first; the members' boxes are copied into the object's
+// definition on the way (original quirk: the object's box ends up the last
+// member's).
+// PON_FIXTURE group: poke=0x40000180:0x40010100 poke=0x40010128:{0|0x40100000|0x40100000} poke=0x40100058:0x1234
+// PON_FIXTURE group: poke=0x40100080:0x40110100 poke=0x40110104:{4|4|3} poke=0x4011012C:{0|0x40200000}
+// PON_FIXTURE group: poke=0x40200080:{0x40210100|0} poke=0x40210104:4 poke=0x4021012C:0
+// PON_FIXTURE group: poke=0x40100064:0x40120100 poke=0x40200064:0x40220100 poke=0x4010006C:0x40130100
+// PON_FIXTURE group: poke=0x4020006C:0x40230100 poke=0x4000016C:0x40030100
+// PON_FIXTURE group: execute=0x0010330F stub=0x000A9043:{0|0|0x40700100} poke=0x40700114:0x40710100
+// PON_FIXTURE group: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:{0x4E100000|0|0x4E200000}
+// PON_FIXTURE group: out=0x0019CB40:ecx@4:0x40400100 out=0x0019CB40:ecx@8:0 out=0x0019CB40:ecx@0xC:{0|8}
+// PON_FIXTURE group: poke=0x40400100:0x40410100 poke=0x40400104:0x40420100 poke=0x40410106:{1|2} poke=0x40420106:1
+// PON_FIXTURE group: poke=0x40410100:0x40430100 poke=0x40420100:0x40430100 poke=0x40430100:0x0016F10B
+// PON_FIXTURE group: stub=0x001058C9:0x40720100 stub=0x00184D90:0 stub=0x00184D20:0
+// PON_FIXTURE group: poke=0x4E100006:{1|2} poke=0x4E100000:0x40430100 poke=0x4E200006:1 poke=0x4E200000:0x40430100
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=group seeds=96 deref=0x0010A81F:1:64 deref=0x001116DA:0:12
+PON_FUNC(0x001065FF) hkShape* SX2Physics::GetGroupShape(SX2PhysicsObject* object) {
+    SX2PhysicsRecord* rec = object->m_record;
+    SX2ShapeTree* tree = &m_shapes;
+    SX2ShapeTreeNode* found = tree->Find(rec->m_group->m_58);
+    if (found != NULL)
+        return (hkShape*)found->m_shape;
+    s32 n = 0;
+    for (SX2PhysicsObject* o = rec->m_group; o != NULL;) {
+        SX2PhysicsRecord* r = o->m_record;
+        if (r == NULL)
+            break;
+        if (SX2PhysicsRecord_GetKind(r) == 4) {
+            Mat4 placement;
+            placement.SetPacked((const Mat4Packed*)(o->m_64 + 4));
+            ((Mat4*)o)->SetProduct(&placement, (const Mat4*)object);
+            n++;
+        }
+        o = r->m_next;
+    }
+    hkShapeArrayLocal shapes;
+    s32 cap = shapes.m_shapes.m_capacityAndFlags & 0x7FFFFFFF;
+    if (cap < n) {
+        cap = cap + cap;
+        hkArray_reserve_00184D20(&shapes.m_shapes, n >= cap ? n : cap, 4);
+    }
+    SX2ObjectDef* def = object->m_def;
+    Vec3 centre;
+    centre.x = (def->m_min.x + def->m_max.x) * 0.5f;
+    centre.y = (def->m_min.y + def->m_max.y) * 0.5f;
+    centre.z = (def->m_min.z + def->m_max.z) * 0.5f;
+    Mat4 om(*(const Mat4*)object);
+    Vec3 rotated;
+    Mat4_RotateVector(&centre, &rotated, &om);
+    om.m[12] = om.m[12] + rotated.x;
+    om.m[13] = om.m[13] + rotated.y;
+    om.m[14] = om.m[14] + rotated.z;
+    Mat4 inv = GameToHavokMatrix_0010A81F(&om);
+    inv.Invert();
+    hkTransformShapeCinfo cinfo;
+    for (SX2PhysicsObject* o = object->m_record->m_group; o != NULL;) {
+        SX2PhysicsRecord* r = o->m_record;
+        if (r == NULL)
+            break;
+        if (SX2PhysicsRecord_GetKind(r) == 4) {
+            def->m_min = o->m_def->m_min;
+            def->m_max = o->m_def->m_max;
+            centre.x = (def->m_min.x + def->m_max.x) * 0.5f;
+            centre.y = (def->m_min.y + def->m_max.y) * 0.5f;
+            centre.z = (def->m_min.z + def->m_max.z) * 0.5f;
+            Mat4 m(*(const Mat4*)o);
+            Mat4_RotateVector(&centre, &rotated, &m);
+            m.m[12] = m.m[12] + rotated.x;
+            m.m[13] = m.m[13] + rotated.y;
+            m.m[14] = m.m[14] + rotated.z;
+            Mat4 hm = GameToHavokMatrix_0010A81F(&m);
+            Mat4 rel;
+            rel.SetProduct(&hm, &inv);
+            hkTransform_set4x4ColumnMajor_001B6780(&cinfo.m_transform, &rel);
+            cinfo.m_shape = GetObjectShape(o);
+            hkTransformShape* ts = new hkTransformShape(&cinfo);
+            hkArrayPushBack<hkShape*>(shapes.m_shapes, ts);
+        }
+        o = r->m_next;
+    }
+    hkShape* shape;
+    if (shapes.m_shapes.m_size > 1) {
+        shape = new hkListShape(&shapes);
+        for (s32 i = 0; i < shapes.m_shapes.m_size; i++)
+            shapes.m_shapes.m_data[i]->removeReference();
+    } else {
+        shape = shapes.m_shapes.m_data[0];
+    }
+    SX2ShapeTreeNode* node = tree->GetFreeNode();
+    tree->m_count++;
+    node->m_shape = shape;
+    tree->Insert(node, object->m_record->m_group->m_58);
+    return shape;
+}
+
+// The shape of an object by its record's shape type.
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x40000180:0x40100100
+// PON_TEST: poke=0x40100124:{0|0x3F800000|0x40000000|0x40400000|0x40800000|0x40A00000|0x40C00000|0xBF800000|0x40A66666}
+PON_FUNC(0x00108E8A) hkShape* SX2Physics::GetObjectShape(SX2PhysicsObject* object) {
+    switch ((s32)object->m_record->m_shapeType) {
+    case 0:
+        return GetObjectBoxShape(object);
+    case 1:
+        return GetObjectSphereShape(object);
+    case 2:
+        return GetObjectCylinderShape(object);
+    case 3:
+        return GetObjectCapsuleShape(object);
+    case 5:
+        return GetGroupShape(object);
+    }
+    return NULL;
+}
+
+// Creates (caches) an object's shape at load time; the failure message is
+// formatted into a local buffer and never printed.
+// PON_TEST: conv=thiscall args=ptr ret=void stub=0x00108E8A:{0|0x40100100} poke=0x4000016C:0x40200100
+PON_FUNC(0x00108ED7) void SX2Physics::PreRegisterObjectShape(SX2PhysicsObject* object) {
+    if (GetObjectShape(object) == NULL) {
+        char message[200];
+        sprintf(message, "Collision could not be pre-registered for object: %s\n", object->m_def->m_name);
+    }
+}
+
+// ---- level bodies ------------------------------------------------------------------------------
+// An anti-gravity region: the box centre +- |extents| (Havok space), layer 11.
+// PON_TEST: conv=thiscall args=ptr,ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_TEST: poke=0x0030BF64:{0|3} out=0x000FCABB:0@0:{0x3F800000|0xBF800000} out=0x000FCABB:0@4:{0x40000000|0xC0000000}
+// PON_TEST: out=0x000FCABB:0@8:{0x3E800000|0xBE800000} deref=0x000FA698:0:0x40
+PON_FUNC(0x00108BAE) void SX2Physics::AddAntiGravityRegion(const Vec3* centre, const Vec3* extents) {
+    hkAabbPhantomCinfo info;
+    hkVector4 in;
+    in.m_quad = (hkQuadReal){centre->x, centre->y, centre->z, 0.0f};
+    hkVector4 c;
+    GameToHavokPoint(&c, &in);
+    in.m_quad = (hkQuadReal){extents->x, extents->y, extents->z, 0.0f};
+    hkVector4 tmp;
+    hkQuadReal e = AbsQuad(GameToHavokPoint(&tmp, &in)->m_quad);
+    info.m_aabbMin.m_quad = c.m_quad - e;
+    info.m_aabbMax.m_quad = c.m_quad + e;
+    info.m_00 = 11;
+    SX2AntiGravityRegion* region = new SX2AntiGravityRegion(&info);
+    g_antiGravityRegions[g_numAntiGravityRegions] = region;
+    m_world->addPhantom_001A8BE0(region);
+    g_numAntiGravityRegions++;
+}
+
+// The level's collision mesh and, when it has triangles, the background body
+// (SX2WorldBackground, motion type 7) on a welded copy of its tree.
+// PON_TEST: conv=thiscall args=ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_TEST: stub=0x00182EE0:{0x4E100000|0x4E200000|0x4E300000} poke=0x4E10000C:{0|5} poke=0x4E200006:{1|2}
+// PON_TEST: poke=0x4E200000:0x40430100 poke=0x40430100:0x0016F10B stub=0x000F584B:0x40700100
+// PON_TEST: deref=0x0010CF6E:0@4:4 deref=0x0010CF6E:0@0x20:16 deref=0x0010CF6E:0@0xAC:9 deref=0x00103CA5:0@4:4
+PON_FUNC(0x00108D06) void SX2Physics::CreateLevelMesh(SX2CollisionMeshSource* source) {
+    m_levelMesh = new SX2CollisionMesh(source);
+    hkRigidBodyCinfo info;
+    info.m_shape = (hkShape*)SX2CollisionMesh_GetBvTree_000F584B(m_levelMesh);
+    info.m_position.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    info.m_motionType = 7;
+    info.m_AC = 1.0f;
+    info.m_B0 = 1.0f;
+    hkConvexWelderShapeCinfo wc;
+    wc.m_child = (hkShape*)SX2CollisionMesh_GetBvTree_000F584B(m_levelMesh);
+    hkConvexWelderShape* welder = new hkConvexWelderShape(wc);
+    info.m_shape = welder;
+    if (m_levelMesh->m_numTriangles != 0) {
+        SX2WorldBackground* body = new SX2WorldBackground(&info, m_levelMesh);
+        m_14 = body;
+        hkWorld_addEntity_001A9A10(m_world, body);
+    } else {
+        m_14 = NULL;
+    }
+    welder->removeReference();
+}
+
+// ---- projectile bodies -------------------------------------------------------------------------
+// The common test set-up: the actor (arg 0x40000100), its stats / weapon /
+// model, the allocator, a body whose motion has a fake vftable.
+// PON_FIXTURE proj: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E100000
+// PON_FIXTURE proj: poke=0x4E10003C:0x4E200000 poke=0x4E200000:0x4E300000 poke=0x4E300050:0x0016F10B
+// PON_FIXTURE proj: poke=0x4E300054:0x0016F10B stub=0x000FA134:0x4E100000 stub=0x00047C7D:f{0.5|0.75|1}
+// PON_FIXTURE proj: out=0x000FCABB:0@0:{0x3F800000|0xBF800000} out=0x000FCABB:0@4:{0x40000000|0xC0400000}
+// PON_FIXTURE proj: out=0x000FCABB:0@8:{0x3E800000|0xBE800000} out=0x000FCABB:0@0xC:0
+// PON_FIXTURE proj: out=0x0010A81F:0@0x30:{0x3F800000|0x40000000} out=0x0010A81F:0@0x34:0x40400000
+// PON_FIXTURE proj: out=0x0010A81F:0@0x38:{0x40800000|0xC0800000} stub=0x00184D90:0 stub=0x001041DE:0x40800100
+// PON_FIXTURE proj: deref=0x000FA134:0@0:0xC0 deref=0x001BDA80:0:16 deref=0x00111D73:0:12 deref=0x0010A81F:1:64
+// PON_FIXTURE proj: deref=0x0016F10B:0:16
+
+// A body for a projectile (a weapon dropped or thrown; name hypothesis): a box
+// from the weapon model's size or the stats radius (50 when unset; logged),
+// mass 10, motion type 4, raised by its half height (the offset is added to the
+// matrix unrotated: original quirk), random spin.
+// PON_TEST: conv=thiscall args=ptr ret=void use=proj seeds=96
+// PON_TEST: poke=0x4000056C:{0|0|0|0x40900100} poke=0x4000047C:{0|0x40100100|0x40100100}
+// PON_TEST: poke=0x40100228:{0|0x40110100} poke=0x401101B0:0x41200000 poke=0x401101B4:0x40A00000
+// PON_TEST: poke=0x401101B8:0x40000000 poke=0x40000184:0x40120100 poke=0x40120154:{0|0x41000000}
+PON_FUNC(0x00106A5B) void SX2Physics::AddProjectileBody(SX2ProjectileActor* actor) {
+    if (actor->m_body != NULL)
+        return;
+    hkVector4 velocity;
+    velocity.m_quad[1] = (f32)(g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f) + 1.0f);
+    velocity.m_quad[0] = 0.0f;
+    velocity.m_quad[2] = 0.0f;
+    velocity.m_quad[3] = 0.0f;
+    SX2ProjectileWeapon* weapon = actor->m_43C;
+    f32 sx, sy, sz;
+    if (weapon != NULL && weapon->m_model != NULL) {
+        velocity.m_quad[0] = 0.0f;
+        velocity.m_quad[1] = (f32)(g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f) + 1.0f);
+        velocity.m_quad[2] = 0.0f;
+        SX2ProjectileModel* model = weapon->m_model;
+        sy = model->m_size[1];
+        sx = model->m_size[0];
+        sz = model->m_size[2];
+    } else {
+        velocity.m_quad[0] = (f32)(g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f) + 1.0f);
+        velocity.m_quad[1] = (f32)(g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f) + 1.0f);
+        velocity.m_quad[2] = (f32)(g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f) + 1.0f);
+        if (actor->m_stats->m_radius == 0.0f)
+            actor->m_stats->m_radius = 50.0f;
+        SX2ProjectileStats* stats = actor->m_stats;
+        f32 r = stats->m_radius;
+        sx = r;
+        sy = r;
+        sz = r;
+        RimTrace("adding physics to %s with %f radius\n", stats->m_name, (double)stats->m_radius);
+    }
+    hkVector4 in;
+    in.m_quad = (hkQuadReal){sx, sy, sz, 0.0f};
+    hkVector4 tmp;
+    hkVector4 ext;
+    ext.m_quad = AbsQuad(GameToHavokPoint(&tmp, &in)->m_quad);
+    Vec3 offset;
+    offset.y = ext.m_quad[1];
+    in.m_quad = (hkQuadReal){ext.m_quad[1], ext.m_quad[0], ext.m_quad[2], 0.0f};
+    offset.x = 0.0f;
+    offset.z = 0.0f;
+    hkShape* shape = GetBoxOrCapsuleShape(&in, 1);
+    hkMassProperties mass;
+    mass.m_volume = 0.0f;
+    mass.m_mass = 0.0f;
+    mass.m_centerOfMass.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    mass.m_inertia[0].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    mass.m_inertia[1].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    mass.m_inertia[2].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    ext.m_quad = (hkQuadReal){0.5f, 0.5f, 0.5f, 0.5f} * ext.m_quad;
+    hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80(&ext, 10.0f, &mass);
+    hkRigidBodyCinfo info;
+    info.m_inertia[0] = mass.m_inertia[0];
+    info.m_inertia[1] = mass.m_inertia[1];
+    info.m_inertia[2] = mass.m_inertia[2];
+    info.m_shape = shape;
+    info.m_mass = 10.0f;
+    info.m_motionType = 4;
+    info.m_AC = 1.0f;
+    info.m_B0 = 1.0f;
+    Mat4 m(actor->m_matrix);
+    if (weapon != NULL && weapon->m_model != NULL)
+        m.m[13] = m.m[13] + sy;
+    Vec3 rotated;
+    m.RotateVector(&offset, &rotated);
+    m.m[12] = m.m[12] + offset.x;
+    m.m[13] = offset.y + m.m[13];
+    m.m[14] = m.m[14] + offset.z;
+    Mat4 hm = GameToHavokMatrix_0010A81F(&m);
+    hkVector4 pos;
+    pos.m_quad = (hkQuadReal){hm.m[12], hm.m[13], hm.m[14], 0.0f};
+    info.m_position = pos;
+    SX2ActorBody* body = new SX2ActorBody(&info);
+    actor->m_body = body;
+    hkTransform t;
+    hkTransform_set4x4ColumnMajor_001B6780(&t, &hm);
+    ((hkRigidBodyPhysicsView*)body)->SetTransform(t);
+    hkArrayPushBack<SX2RigidBody*>(m_2C, body);
+    body->m_actor = (SX2ActorPhysicsView*)actor;
+    body->m_offset = offset;
+    hkEntity_addCollisionListener_001A6440(body, m_contacts);
+    hkEntity_addActivationListener_001A6400(body, m_activationListener);
+    body->setLinearVelocity(velocity);
+    hkVector4 spin;
+    f32 c = (f32)g_sxRandom_002D6CD0.FloatRange(0.2f, 1.0f);
+    f32 b = (f32)g_sxRandom_002D6CD0.FloatRange(0.2f, 1.0f);
+    f32 a = (f32)g_sxRandom_002D6CD0.FloatRange(0.2f, 1.0f);
+    spin.m_quad = (hkQuadReal){a, b, c, 0.0f};
+    body->setAngularVelocity(spin);
+    body->m_C4 = (u32)m_D4.AddTailValue(body, "actorBodies");
+}
+
+// A body for a spent shell (name hypothesis): a capsule of 10 x 40 x 20 game
+// units, mass 10, motion type 5, flagged as a projectile (+0xAC, counted in
+// +0x28; the oldest goes beyond 128), optionally thrown with a random velocity
+// and spin in the actor's frame.
+// PON_TEST: conv=thiscall args=ptr,{0|1} ret=void use=proj seeds=96 poke=0x4F000128:{0|0x7F|0x80|0x90}
+PON_FUNC(0x00107034) void SX2Physics::AddShellBody(SX2ProjectileActor* actor, u8 throwIt) {
+    if (m_28 >= 0x80)
+        RemoveOldestProjectile();
+    hkVector4 in;
+    in.m_quad = (hkQuadReal){10.0f, 40.0f, 20.0f, 0.0f};
+    hkVector4 tmp;
+    hkQuadReal ext = AbsQuad(GameToHavokPoint(&tmp, &in)->m_quad);
+    Vec3 offset;
+    offset.y = ext[1];
+    f32 hy = ext[1] * 0.5f;
+    f32 hx = ext[0] * 0.5f;
+    f32 hz = ext[2] * 0.5f;
+    offset.x = 0.0f;
+    offset.z = 0.0f;
+    in.m_quad = (hkQuadReal){hx, hy, hz, 0.0f};
+    hkShape* shape = GetBoxOrCapsuleShape(&in, 0);
+    hkMassProperties mass;
+    mass.m_centerOfMass.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    mass.m_inertia[0].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    mass.m_inertia[1].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    mass.m_inertia[2].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    mass.m_volume = 0.0f;
+    mass.m_mass = 0.0f;
+    f32 r;
+    if (hx > (hy > hz ? hy : hz))
+        r = hx;
+    else
+        r = hy > hz ? hy : hz;
+    r = r * 0.25f;
+    f32 mz = hz > r ? hz : r;
+    f32 my = hy > r ? hy : r;
+    f32 mx = hx > r ? hx : r;
+    hkVector4 half;
+    half.m_quad = (hkQuadReal){mx, my, mz, 0.0f};
+    hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80(&half, 10.0f, &mass);
+    hkRigidBodyCinfo info;
+    info.m_inertia[0] = mass.m_inertia[0];
+    info.m_inertia[1] = mass.m_inertia[1];
+    info.m_inertia[2] = mass.m_inertia[2];
+    info.m_mass = 10.0f;
+    info.m_shape = shape;
+    info.m_motionType = 5;
+    info.m_AC = 1.0f;
+    info.m_B0 = 1.0f;
+    Mat4 m(actor->m_matrix);
+    Vec3 rotated;
+    m.RotateVector(&offset, &rotated);
+    m.m[12] = m.m[12] + offset.x;
+    m.m[13] = m.m[13] + offset.y;
+    m.m[14] = m.m[14] + offset.z;
+    Mat4 hm = GameToHavokMatrix_0010A81F(&m);
+    hkVector4 pos;
+    pos.m_quad = (hkQuadReal){hm.m[12], hm.m[13], hm.m[14], 0.0f};
+    info.m_position = pos;
+    SX2ActorBody* body = new SX2ActorBody(&info);
+    body->m_AC = 1;
+    actor->m_body = body;
+    hkTransform t;
+    hkTransform_set4x4ColumnMajor_001B6780(&t, &hm);
+    ((hkRigidBodyPhysicsView*)body)->SetTransform(t);
+    if (throwIt) {
+        Vec3 v;
+        v.z = (f32)g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f);
+        v.y = (f32)(g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f) + 1.5f);
+        v.x = (f32)g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f);
+        m.RotateVector(&v, &v);
+        hkVector4 velocity;
+        velocity.m_quad = (hkQuadReal){v.x, v.y, v.z, 0.0f};
+        body->setLinearVelocity(velocity);
+        Vec3 w;
+        w.z = (f32)g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f);
+        w.y = (f32)g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f);
+        w.x = (f32)g_sxRandom_002D6CD0.FloatRange(0.5f, 1.0f);
+        m.RotateVector(&w, &w);
+        hkVector4 spin;
+        spin.m_quad = (hkQuadReal){w.x, w.y, w.z, 0.0f};
+        body->setAngularVelocity(spin);
+    }
+    hkArrayPushBack<SX2RigidBody*>(m_2C, body);
+    body->m_actor = (SX2ActorPhysicsView*)actor;
+    body->m_offset = offset;
+    hkEntity_addCollisionListener_001A6440(body, m_contacts);
+    hkEntity_addActivationListener_001A6400(body, m_activationListener);
+    body->m_C4 = (u32)m_D4.AddTailValue(body, "actorBodies");
+    m_28++;
+}
+
+// ---- object bodies (enable / disable) ---------------------------------------------------------
+// Switches an object's body on (queued for the world: m_2C, or m_38 when not
+// forced; a body queued in the other list moves over) or off (removed, kept
+// for later: handle -2). A body created for the first time with a keyframed
+// definition (+0x64 -> +0x4C) gets an SX2KeyframeBodyAction (m_68 and the
+// object activated when flag 4 of +0x52 is set, else m_80); a body already in
+// the world is only activated (forced).
+// PON_FIXTURE enable: poke=0x40000180:{0|0x40100100|0x40100100|0x40100100|0x40100100}
+// PON_FIXTURE enable: poke=0x40100100:{0x40200100|0|0xFFFFFFFF|0xFFFFFFFE|0x40200100|0x40200100}
+// PON_FIXTURE enable: poke=0x40200104:{0x40300100|0x40300100|0|0x40300100} poke=0x40300144:{0|0|1}
+// PON_FIXTURE enable: poke=0x4F00012C:0x40400100 poke=0x4F000130:{0|1|2} poke=0x4F000134:{8|1}
+// PON_FIXTURE enable: poke=0x4F000138:0x40410100 poke=0x4F00013C:{0|1|2} poke=0x4F000140:{8|2}
+// PON_FIXTURE enable: poke=0x40400100:{0x40300100|7} poke=0x40400104:0x40300100 poke=0x40410100:{9|0x40300100}
+// PON_FIXTURE enable: poke=0x40410104:{0x40300100|5}
+// PON_FIXTURE enable: poke=0x40000164:{0|0x40500100} poke=0x4050014C:{0|1} poke=0x40000150:{0|0x40000}
+// PON_FIXTURE enable: poke=0x4030013C:0x40600100 poke=0x40600100:0x40610100 poke=0x40610118:0x000187A3
+// PON_FIXTURE enable: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E100000
+// PON_FIXTURE enable: stub=0x00184D90:0 poke=0x4F00016C:{0|1} poke=0x4F000170:{8|1} poke=0x4F000184:{0|1}
+// PON_FIXTURE enable: poke=0x4F000188:{8|1} poke=0x4F000168:0x40420100 poke=0x4F000180:0x40430100
+// PON_FIXTURE enable: out=0x00108F0E:0@0x80:0x40100100
+// PON_TEST: conv=thiscall args=ptr,{0|1},{0|1} ret=void use=enable seeds=128
+PON_FUNC(0x00109657) void SX2Physics::EnableObject(SX2PhysicsObject* object, u8 enable, u8 force) {
+    if (object->m_record == NULL)
+        return;
+    SX2PhysicsHandle* handle = object->m_record->m_handle;
+    if (handle == NULL || handle == (SX2PhysicsHandle*)-1)
+        return;
+    if (!enable) {
+        RemoveLoadedObject_001043ED(object, 0);
+        return;
+    }
+    if (handle == (SX2PhysicsHandle*)-2)
+        CreateObjectBody(object, 0);
+    SX2RigidBody* body = (SX2RigidBody*)object->m_record->m_handle->m_body;
+    if (body == NULL)
+        return;
+    if (body->m_island != NULL) {
+        if (force)
+            body->activate_001A6210();
+        return;
+    }
+    hkArray<SX2RigidBody*>* list;
+    if (force) {
+        s32 i = hkArrayIndexOf<SX2RigidBody*>(m_38, body);
+        if (i != -1) {
+            m_38.m_size--;
+            m_38.m_data[i] = m_38.m_data[m_38.m_size];
+            hkArrayPushBack<SX2RigidBody*>(m_2C, body);
+            return;
+        }
+        list = &m_2C;
+    } else {
+        s32 i = hkArrayIndexOf<SX2RigidBody*>(m_2C, body);
+        if (i != -1) {
+            m_2C.m_size--;
+            m_2C.m_data[i] = m_2C.m_data[m_2C.m_size];
+            hkArrayPushBack<SX2RigidBody*>(m_38, body);
+            return;
+        }
+        list = &m_38;
+    }
+    if (hkArrayIndexOf<SX2RigidBody*>(*list, body) != -1)
+        return;
+    hkArrayPushBack<SX2RigidBody*>(*list, body);
+    if (object->m_keyframes != NULL && object->m_keyframes->m_4C != 0) {
+        body->m_motion->getType();
+        hkAction* action = new SX2KeyframeBodyAction(body);
+        if (object->m_flags52 & 4) {
+            hkArrayPushBack(m_68, action);
+            Obj_Activate_000C3260(object);
+        } else {
+            hkArrayPushBack(m_80, action);
+        }
+    }
+    m_B0 = 1;
+}
+
+// ---- creation ----------------------------------------------------------------------------------
+// Starts Havok's base system and creates the manager (tracked new, line 0xF6).
+// PON_TEST: args=ptr ret=ptr stub=0x00046D5B:{0x40300000|0}
+PON_FUNC(0x0010A5F9) SX2Physics* SX2Physics_Create(void* level) {
+    SX2BaseSystem_Init();
+    return new ("Z:\\M3\\Code\\Matrix\\Shared\\havok\\SX2Physics.cpp", 0xF6) SX2Physics(level);
+}
+
+// ---- SX2PhysicsError (vftable 0x0029F814) ----------------------------------------------------
+// The error handler: every message is enabled (slot 5) and printed through the
+// console's output stream (slots 2 and 3, one function): parts 1, 3, 4, 5
+// separated by " : ". Written as free thiscall functions (hkError's virtual
+// slots are not declared here); slot 0 is ~hkReferencedObject's deleting
+// destructor 0x000FADB7 (folded, SX2BaseSystem.cpp).
+// PON_TEST: conv=thiscall args=ptr,int ret=ptr
+PON_FUNC(0x0010A642) hkBool* __thiscall SX2PhysicsError_IsEnabled(SX2PhysicsError* self, hkBool* result, s32 id) {
+    result->m_bool = 1;
+    return result;
+}
+
+// PON_TEST: conv=thiscall args=ptr,int,ptr,ptr,int ret=void poke=0x0037B1A8:0x40500100
+// PON_TEST: poke=0x40500100:0x40510100 poke=0x40510104:0x000187A3 stub=0x000187A3:0x40520100
+// PON_TEST: stub=0x00184310:0x40520100 stub=0x00184360:0x40530100
+PON_FUNC(0x0010A64C) void __thiscall SX2PhysicsError_Message(SX2PhysicsError* self, const char* type, s32 id,
+                                                             const char* text, const char* file, s32 line) {
+    hkOstream_endl_00184470(hkOstream_printInt_00184360(
+        hkOstream_print_00184310(
+            hkOstream_print_00184310(
+                hkOstream_print_00184310(
+                    hkOstream_print_00184310(
+                        hkOstream_print_00184310(hkOstream_print_00184310(g_hkConsole_0037B1A8->getOut(), type), " : "),
+                        text),
+                    " : "),
+                file),
+            " : "),
+        line));
+}
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x0010A6AA) SX2PhysicsError::SX2PhysicsError() {
+}
+
+// The manager: a world over the level's box (+0xC8 / +0xD4, game space) widened
+// by 20, 8 solver iterations (hard), gravity -10; the collision agents, the
+// contact handler, the activation and constraint listeners, the collision
+// filter and the broad-phase border; then the level mesh, the level's objects
+// and the first pending objects while m_loading is set.
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_TEST: stub=0x00182EE0:{0x4E100000|0x4E200000|0x4E300000} stub=0x00046D5B:{0x40500100|0|0x40500100}
+// PON_TEST: poke=0x4E2000C8:0x40600100 poke=0x4E3000C8:0x40600100 poke=0x4E100006:{1|2} poke=0x4E200006:1
+// PON_TEST: poke=0x4E300006:{2|1} poke=0x4E100000:0x40720100 poke=0x4E200000:0x40720100 poke=0x4E300000:0x40720100
+// PON_TEST: poke=0x40720100:0x0016F10B
+// PON_TEST: out=0x000FCABB:0@0:{0x3F800000|0xBF800000} out=0x000FCABB:0@4:{0x40000000|0x7FC00000}
+// PON_TEST: out=0x000FCABB:0@8:{0xC0000000|0x41000000} out=0x000FCABB:0@0xC:0 deref=0x001AA8A0:0@0:16 deref=0x001AA8A0:0@0x20:32
+// PON_TEST: poke=0x4F000134:{0|4|0x10|0x80000000} stub=0x00104199:0
+PON_FUNC(0x0010A138) SX2Physics::SX2Physics(void* level) {
+    m_levelMesh = NULL;
+    m_14 = NULL;
+    m_level = level;
+    m_28 = 0;
+    hkArrayInit(m_2C);
+    hkArrayInit(m_38);
+    hkArrayInit(m_removeBodies);
+    hkArrayInit(m_50);
+    hkArrayInit(m_removeConstraints);
+    hkArrayInit(m_68);
+    hkArrayInit(m_removeActions);
+    hkArrayInit(m_80);
+    hkArrayInit(m_8C);
+    hkArrayInit(m_98);
+    hkArrayInit(m_A4);
+    m_B0 = 0;
+    hkArrayInit(m_F8);
+    hkArrayInit(m_104);
+    hkArrayInit(m_110);
+    hkArrayInit(m_11C);
+    hkArrayInit(m_128);
+    m_loading = 0;
+    RimTrace("Init physics\n");
+    m_08 = 1.0f / 30.0f;
+    m_0C = 29.999998f;
+    hkWorldCinfo info;
+    SX2LevelBounds* bounds = (SX2LevelBounds*)level;
+    hkVector4 lo;
+    lo.m_quad = (hkQuadReal){bounds->m_min.x, bounds->m_min.y, bounds->m_min.z, 0.0f};
+    hkVector4 hi;
+    hi.m_quad = (hkQuadReal){bounds->m_max.x, bounds->m_max.y, bounds->m_max.z, 0.0f};
+    hkQuadReal margin = (hkQuadReal){20.0f, 20.0f, 20.0f, 0.0f};
+    hkVector4 tmp;
+    hkQuadReal a = GameToHavokPoint(&tmp, &lo)->m_quad;
+    hkVector4 tmp2;
+    hkQuadReal b = GameToHavokPoint(&tmp2, &hi)->m_quad;
+    info.m_broadPhaseMin.m_quad = __builtin_ia32_minps(a, b) - margin;
+    info.m_broadPhaseMax.m_quad = __builtin_ia32_maxps(a, b) + margin;
+    info.setupSolverInfo(8);
+    info.m_gravity.m_quad = (hkQuadReal){0.0f, -10.0f, 0.0f, 0.0f};
+    hkWorld* world = (hkWorld*)g_hkMemory_0037B1A0->allocateChunk(0x260, 0x2A);
+    ((hkReferencedObject*)world)->m_memSizeAndFlags = 0x260;
+    m_world = hkWorld_ctor_001AA8A0(world, &info, 0x4F4C);
+    SX2RegisterCollisionAgents((hkCollisionDispatcher*)((hkWorldDispatcherView*)m_world)->m_dispatcher);
+    hkAgentRegisterUtil_001BEE50(((hkWorldDispatcherView*)m_world)->m_dispatcher);
+    m_contacts = new ("Z:\\M3\\Code\\Matrix\\Shared\\havok\\SX2Physics.cpp", 0x139) SX2ContactEventHandler(this);
+    hkWorld_addCollisionListener_001A70D0(m_world, m_contacts);
+    hkWorld_addWorldPostSimulationListener_001A7090(
+        m_world, m_contacts != NULL ? (hkWorldPostSimulationListener*)m_contacts : NULL);
+    m_activationListener =
+        new ("Z:\\M3\\Code\\Matrix\\Shared\\havok\\SX2Physics.cpp", 0x13E) SX2EntityActivationListener(this);
+    m_constraintListener =
+        new ("Z:\\M3\\Code\\Matrix\\Shared\\havok\\SX2Physics.cpp", 0x141) SX2ConstraintListener(this);
+    m_filter = new SX2CollisionFilter();
+    hkWorld_setCollisionFilter_001AAFC0(m_world, m_filter, hkBool(false));
+    SX2BroadPhaseBorder* border = new SX2BroadPhaseBorder(this);
+    border->removeReference();
+    hkWorld_Fn_001A7150(m_world, hkBool(false));
+    s32 cap = m_removeConstraints.m_capacityAndFlags & 0x7FFFFFFF;
+    if (cap < 0x10) {
+        cap = cap + cap;
+        if (cap <= 0x10)
+            cap = 0x10;
+        hkArray_reserve_00184D20(&m_removeConstraints, cap, 4);
+    }
+    m_loading = 1;
+    CreateLevelMesh((SX2CollisionMeshSource*)level);
+    CreateLevelObjects(level);
+    AddPendingObjects();
+    m_loading = 0;
+    RimTrace("finished initializing physics\n");
+}
+
+// The level's objects at start-up: every record's handle is cleared and the
+// kinds counted (kind 2 objects lose flag 0x10 of +0x51); then, if any, every
+// kind 2 object first bakes the placements of its group (kinds 3 / 4, walked
+// depth first) relative to itself, and gets its body now (record +0x0C < 0.5)
+// or later (shape cached, handle -2); then kind 0 objects get their
+// constraints.
+// PON_FIXTURE lvl: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x40100100 poke=0x40100130:{0|2|1}
+// PON_FIXTURE lvl: poke=0x40100168:0x40200000 poke=0x40100220:{0|1} poke=0x40100258:0x40210000
+// PON_FIXTURE lvl: poke=0x40200080:{0x40300100|0} poke=0x40200110:0x40310100 poke=0x40210080:0x40320100
+// PON_FIXTURE lvl: poke=0x40300104:{2|0|4} poke=0x40310104:{3|0|2|1|4} poke=0x40320104:{2|3}
+// PON_FIXTURE lvl: poke=0x4030010C:{0|0x3F800000} poke=0x4031010C:0x3E800000 poke=0x40300128:{0|0x40200090}
+// PON_FIXTURE lvl: poke=0x40200110:0x40310100 poke=0x4031012C:0 poke=0x40310128:0
+// PON_FIXTURE lvl: poke=0x40200064:0x40400100 poke=0x402000F4:0x40410100 poke=0x40320128:0
+// PON_TEST: conv=thiscall args=ptr ret=void use=lvl seeds=96 execute=0x0010330F
+PON_FUNC(0x00109ED5) void SX2Physics::CreateLevelObjects(void* levelPtr) {
+    SX2Level* level = (SX2Level*)levelPtr;
+    s32 nKind2 = 0;
+    s32 nKind0 = 0;
+    s32 nOther = 0;
+    for (s32 s = 0; s < level->m_numSectors; s++) {
+        SX2LevelSector* sector = &level->m_sectors[s];
+        for (s32 i = 0; i < sector->m_numObjects; i++) {
+            SX2PhysicsObject* object = &sector->m_objects[i];
+            if (object->m_record == NULL)
+                continue;
+            object->m_record->m_handle = NULL;
+            SX2PhysicsRecord* rec = object->m_record;
+            if (SX2PhysicsRecord_GetKind(rec) == 2) {
+                object->m_50[1] &= ~0x10;
+                nKind2++;
+            } else if (SX2PhysicsRecord_GetKind(rec) == 0) {
+                nKind0++;
+            } else {
+                nOther++;
+            }
+        }
+    }
+    if (nOther + nKind0 + nKind2 != 0) {
+        for (s32 s = 0; s < level->m_numSectors; s++) {
+            SX2LevelSector* sector = &level->m_sectors[s];
+            for (s32 i = 0; i < sector->m_numObjects; i++) {
+                SX2PhysicsObject* object = &sector->m_objects[i];
+                if (object->m_record == NULL || SX2PhysicsRecord_GetKind(object->m_record) != 2)
+                    continue;
+                SX2PhysicsObject* stack[64];
+                stack[0] = object;
+                s32 sp = 1;
+                do {
+                    sp--;
+                    SX2PhysicsObject* o = stack[sp];
+                    Mat4 inv(*(const Mat4*)o);
+                    inv.Invert();
+                    for (SX2PhysicsObject* g = o->m_record->m_group; g != NULL;) {
+                        SX2PhysicsRecord* r = g->m_record;
+                        if (r == NULL)
+                            break;
+                        s32 kind = SX2PhysicsRecord_GetKind(r);
+                        if (kind == 3 || kind == 4) {
+                            Mat4 placement;
+                            placement.SetPacked((const Mat4Packed*)(g->m_64 + 4));
+                            placement.SetProduct((const Mat4*)g, &inv);
+                            ((Mat4Packed*)(g->m_64 + 4))->Set(&placement);
+                            stack[sp++] = g;
+                        }
+                        g = r->m_next;
+                    }
+                } while (sp != 0);
+                if (0.5f > object->m_record->m_0C) {
+                    CreateObjectBody(object, 1);
+                } else {
+                    PreRegisterObjectShape(object);
+                    object->m_record->m_handle = (SX2PhysicsHandle*)-2;
+                }
+            }
+        }
+    }
+    if (nKind0 != 0) {
+        for (s32 s = 0; s < level->m_numSectors; s++) {
+            SX2LevelSector* sector = &level->m_sectors[s];
+            for (s32 i = 0; i < sector->m_numObjects; i++) {
+                SX2PhysicsObject* object = &sector->m_objects[i];
+                if (object->m_record != NULL && SX2PhysicsRecord_GetKind(object->m_record) == 0)
+                    CreateConstraint(object);
+            }
+        }
+    }
 }

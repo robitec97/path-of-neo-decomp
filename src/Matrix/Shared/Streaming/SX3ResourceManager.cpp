@@ -13,6 +13,8 @@
 
 #include "Matrix/Shared/Dialog/DialogMan.h"
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/Heap.h"
+#include "NoisePilot3/unknown/DiskManFront.h"
+#include "NoisePilot3/unknown/Sleeper.h"
 #include "NoisePilot3/unknown/Ticker.h"
 #include "unknown/RimTrace.h"
 #include "unknown/SXAlloc.h"
@@ -104,6 +106,12 @@ PON_REF(0x002EEC64, &g_streaming_002EEC64);
 // SXAlloc.cpp.
 bool SXAlloc_Get2F2DBC();                       // 0x00046552
 PON_REF(0x00046552, &SXAlloc_Get2F2DBC);
+void SXAlloc_SetThreadHeapOffset(s32 offset);   // 0x000465A7
+PON_REF(0x000465A7, &SXAlloc_SetThreadHeapOffset);
+void SXAlloc_SkipNextClear();                   // 0x000465F6
+PON_REF(0x000465F6, &SXAlloc_SkipNextClear);
+u32 SXAlloc_GetHeap1C(int heap);                // 0x00046603
+PON_REF(0x00046603, &SXAlloc_GetHeap1C);
 
 // CRT.
 extern "C" char* strcpy(char* dst, const char* src);
@@ -155,24 +163,92 @@ struct ResTextureLib {
 };
 PON_OFFSET(ResTextureLib, m_size, 0x74);
 
+// Sets up a level's loaded geometry block (relocation; level code, 0x000C337A);
+// returns the geometry (zones +0x4C/+0x9C).
+void* Level_SetupGeometry_000C337A(u8* data);
+PON_REF(0x000C337A, &Level_SetupGeometry_000C337A);
+
 // Actors (+0x4C an object with a virtual destructor).
 struct ResActor {
     u8 m_00[0x4C];
     ResVirtualObject* m_4C;      // 0x4C
 };
 
+// A Dinkumware std::deque<T> (T trivially destructible; the element type is not
+// known): _Tidy() is emitted here (0x0014C356).
+struct ResDeque {
+    void _Tidy();
+    u32 m_alloc;                 // 0x00
+    void** m_map;                // 0x04
+    u32 m_mapSize;               // 0x08
+    u32 m_offset;                // 0x0C
+    u32 m_size;                  // 0x10
+};
+PON_SIZE(ResDeque, 0x14);
+
 // The platform manager (SG_SX3ResourceManager.cpp, code 0x0016AACE..): what this
-// file calls on g_resourceManager.
+// file calls on g_resourceManager, and the members after the base class.
 struct ResPlatformManager {
+    u8 m_base[0x140];
+    ResDeque m_queue;            // 0x140
+    RTL_CRITICAL_SECTION m_lock; // 0x154
     bool TryLock_0016AACE(u8 id);               // 0x0016AACE
     void Unlock_0016AB06(u8 id);                // 0x0016AB06
-    ResVirtualObject* TakeActorObject_0016ADA9(u8* actor);   // 0x0016ADA9
+    ResVirtualObject* TakeActorObject_0016ADA9(void* key);   // 0x0016ADA9: the platform objects of an actor / cluster
+    void ReleaseKey_0016AD22(void* key);        // 0x0016AD22
     void ReleaseActor_0016ADB6(u8* actor);      // 0x0016ADB6
 };
 PON_REF(0x0016AACE, &ResPlatformManager::TryLock_0016AACE);
 PON_REF(0x0016AB06, &ResPlatformManager::Unlock_0016AB06);
+PON_REF(0x0016AB06, &SX3ResourceManager::PlatformUnlock_0016AB06);
 PON_REF(0x0016ADA9, &ResPlatformManager::TakeActorObject_0016ADA9);
 PON_REF(0x0016ADB6, &ResPlatformManager::ReleaseActor_0016ADB6);
+PON_REF(0x0016AD22, &ResPlatformManager::ReleaseKey_0016AD22);
+PON_OFFSET(ResPlatformManager, m_lock, 0x154);
+// Other platform objects flushed with the manager (0x003126A8, 0x0032C568).
+struct ResPlatform3126A8 {
+    void Flush_0015F349();                      // 0x0015F349
+};
+PON_REF(0x0015F349, &ResPlatform3126A8::Flush_0015F349);
+extern ResPlatform3126A8* g_resPlatform_003126A8;
+PON_REF(0x003126A8, &g_resPlatform_003126A8);
+struct ResPlatform32C568 {
+    void Flush_00160964();                      // 0x00160964
+};
+PON_REF(0x00160964, &ResPlatform32C568::Flush_00160964);
+extern ResPlatform32C568* g_resPlatform_0032C568;
+PON_REF(0x0032C568, &g_resPlatform_0032C568);
+// The graphics device (0x003282D8): a hook that is empty in this build.
+struct ResGraphicsDevice {
+    void Hook_00023ECD();
+};
+PON_REF(0x00023ECD, &ResGraphicsDevice::Hook_00023ECD);
+extern ResGraphicsDevice* g_resDevice_003282D8;
+PON_REF(0x003282D8, &g_resDevice_003282D8);
+// The object at gamepointers +0x160 (its destructor, 0x000734B9).
+struct ResGame160 {
+    void Destroy_000734B9();
+};
+PON_REF(0x000734B9, &ResGame160::Destroy_000734B9);
+extern u8 g_resGameFlags_002EED30;
+PON_REF(0x002EED30, &g_resGameFlags_002EED30);
+
+// The animation library (gamepointers +0x160, Skeleton.cpp's SkLib): action files by name.
+struct ResAnimLibrary {
+    void* FindActionFile_0006EFA6(void* set, const char* name);              // 0x0006EFA6
+    void AddActionFile_0006EFD0(void* set, const char* name, void* data);    // 0x0006EFD0
+    void ReleaseActionFile_0006F0AF(void* set, const char* name);            // 0x0006F0AF
+    u32 m_00;
+    void* m_set;                 // 0x04
+};
+PON_REF(0x0006EFA6, &ResAnimLibrary::FindActionFile_0006EFA6);
+PON_REF(0x0006EFD0, &ResAnimLibrary::AddActionFile_0006EFD0);
+PON_REF(0x0006F0AF, &ResAnimLibrary::ReleaseActionFile_0006F0AF);
+// Set when every animation module is loaded up front (SX2Game.cpp's g_allModules).
+extern s32 g_allModules_0030B75C;
+PON_REF(0x0030B75C, &g_allModules_0030B75C);
+u32 File_GetSize_001572E0(const char* name, bool inWad);
+PON_REF(0x001572E0, &File_GetSize_001572E0);
 
 // The particle engine's resources (particleMain.cpp).
 extern void* g_pfxWad;                          // 0x0030F7D8
@@ -201,6 +277,10 @@ template <> void SU_LinkList<SX3MaterialEntry*>::Remove(SULinkNode<SX3MaterialEn
 template <> void SU_LinkList<SX3TextureEntry*>::Remove(SULinkNode<SX3TextureEntry*>* node);
 template <> void SU_LinkList<SX3StreamRegion*>::Remove(SULinkNode<SX3StreamRegion*>* node);
 template <> void SU_LinkList<SX3StreamCluster*>::Remove(SULinkNode<SX3StreamCluster*>* node);
+template <> void SU_LinkList<SX3Level*>::Remove(SULinkNode<SX3Level*>* node);
+PON_REF(0x0012BEE9, &SU_LinkList<SX3Level*>::Remove);
+template <> void SU_LinkList<SX3ClusterRef>::Remove(SULinkNode<SX3ClusterRef>* node);
+PON_REF(0x0012BEE9, &SU_LinkList<SX3ClusterRef>::Remove);
 PON_REF(0x0012BEE9, &SU_LinkList<SX3PendingLoad>::Remove);
 PON_REF(0x0012BEE9, &SU_LinkList<SX3MaterialEntry*>::Remove);
 PON_REF(0x0012BEE9, &SU_LinkList<SX3TextureEntry*>::Remove);
@@ -210,6 +290,61 @@ template <> SULinkNode<SX3StreamRegion*>* SU_LinkList<SX3StreamRegion*>::FindVal
 template <> SULinkNode<SX3StreamCluster*>* SU_LinkList<SX3StreamCluster*>::FindValue(SX3StreamCluster* value, SULinkNode<SX3StreamCluster*>* after);
 PON_REF(0x0003DF2D, &SU_LinkList<SX3StreamRegion*>::FindValue);
 PON_REF(0x0003DF2D, &SU_LinkList<SX3StreamCluster*>::FindValue);
+// Clear() of the pointer lists: the folded body defined below (0x0014A9F7).
+template <> void SU_LinkList<SX3StreamRegion*>::Clear();
+template <> void SU_LinkList<SX3StreamCluster*>::Clear();
+template <> void SU_LinkList<SX3MaterialEntry*>::Clear();
+template <> void SU_LinkList<SX3TextureEntry*>::Clear();
+PON_REF(0x0014A9F7, &SU_LinkList<SX3StreamRegion*>::Clear);
+PON_REF(0x0014A9F7, &SU_LinkList<SX3StreamCluster*>::Clear);
+PON_REF(0x0014A9F7, &SU_LinkList<SX3MaterialEntry*>::Clear);
+PON_REF(0x0014A9F7, &SU_LinkList<SX3TextureEntry*>::Clear);
+
+// The NoisePilot3 sound engine (CNP3 singleton 0x002EA6D8, created by 0x00022E10).
+typedef void (*ResSoundCallback)(s32 event);
+struct ResSoundEngine {
+    BOOL LoadBank_000CC2C6(const char* path, ResSoundCallback callback, s32 a3, s32 a4, s32* handle);   // 0x000CC2C6
+    BOOL UnloadBank_000CC316(s32 handle);                    // 0x000CC316
+    BOOL PauseCategory_000CB998(s32 category);               // 0x000CB998
+    BOOL ResumeCategory_000CBB4A(s32 category, s32 a2);      // 0x000CBB4A
+    BOOL Update_000CEFF0(f32 a1, f32 a2);                    // 0x000CEFF0
+};
+PON_REF(0x000CC2C6, &ResSoundEngine::LoadBank_000CC2C6);
+PON_REF(0x000CC316, &ResSoundEngine::UnloadBank_000CC316);
+PON_REF(0x000CB998, &ResSoundEngine::PauseCategory_000CB998);
+PON_REF(0x000CBB4A, &ResSoundEngine::ResumeCategory_000CBB4A);
+PON_REF(0x000CEFF0, &ResSoundEngine::Update_000CEFF0);
+s32 NP3_Create_00022E10();
+PON_REF(0x00022E10, &NP3_Create_00022E10);
+extern ResSoundEngine* g_resSound_002EA6D8;
+PON_REF(0x002EA6D8, &g_resSound_002EA6D8);
+// Debug settings (+0x2E0: sound on).
+extern u8* g_resDebugSettings_002EF594;
+PON_REF(0x002EF594, &g_resDebugSettings_002EF594);
+// Game files (SF_File_SXSystem.cpp's neighbourhood).
+const char* File_FullPath_00156FFD(const char* name);
+PON_REF(0x00156FFD, &File_FullPath_00156FFD);
+u8 File_Exists_00157291(const char* name, u8 inWad);
+PON_REF(0x00157291, &File_Exists_00157291);
+u32* File_Load_001576CD(const char* name, u8 inWad, s32 a3);
+PON_REF(0x001576CD, &File_Load_001576CD);
+// Frame helpers called while waiting for the disk.
+void Pads_StopRumble_0003AC87();
+PON_REF(0x0003AC87, &Pads_StopRumble_0003AC87);
+void SX2Game_RestorePausedFlag_00042419();
+PON_REF(0x00042419, &SX2Game_RestorePausedFlag_00042419);
+PON_REF(0x0002CD82, &CSingleton<CDiskManFront>::create);
+PON_REF(0x002EB708, &CSingleton<CDiskManFront>::s_instance);
+PON_REF(0x0002BEFB, &CSingleton<CSleeper>::create);
+PON_REF(0x002EB6A4, &CSingleton<CSleeper>::s_instance);
+
+// Hides an object's address from clang so that calls through it stay virtual
+// (MSVC did not devirtualize calls on the manager's CChain member).
+template <class T>
+static inline __attribute__((always_inline)) T* ResOpaque(T* p) {
+    __asm__("" : "+r"(p));
+    return p;
+}
 
 // ---- CChain<int>: declarations (definitions below) ------------------------------------------
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/ChainImpl.h"
@@ -279,13 +414,16 @@ PON_DATA(0x002D86F4) CChain<int> g_loadingVoices;
 // size mismatch / miss).
 PON_DATA(0x002D8728) u8 g_preloadSizeWarning = 1;
 PON_DATA(0x002D8729) u8 g_preloadMissWarning = 1;
+// The memory map entry LoadCluster makes up for an animation file read without
+// streaming ("common\animation\chicken2_<name>.ach_40": offset 0, its size).
+PON_DATA(0x0030FDEC) SX3LevelFile g_localAnimFile;
 
 // ---- SX3StreamData --------------------------------------------------------------------------------
 
 // PON_TEST: conv=thiscall ret=ptr
 PON_FUNC(0x0014A138) SX3StreamData::SX3StreamData() {
     m_data = NULL;
-    m_level = NULL;
+    m_geometry = NULL;
 }
 
 // "sd": regions at 0x40100000 (stride 0x54) with trigger arrays set or not.
@@ -397,10 +535,12 @@ PON_FUNC(0x0014A25F) ResZoneTrigger* SX3Zones_FindTrigger(u32 handle, ResLevelGe
 
 // ---- SX3NP3Resource ---------------------------------------------------------------------------
 
+// The out-of-line constructor.
 // PON_TEST: conv=thiscall ret=ptr
-PON_FUNC(0x0014A2B7) SX3NP3Resource::SX3NP3Resource() {
-    m_00 = (u32)-1;
-    m_04 = 0;
+PON_FUNC(0x0014A2B7) SX3NP3Resource* __thiscall SX3NP3Resource_Construct(SX3NP3Resource* resource) {
+    resource->m_00 = (u32)-1;
+    resource->m_04 = 0;
+    return resource;
 }
 
 // PON_TEST: conv=thiscall args={0x4F000100|0x40100000} ret=ptr
@@ -557,19 +697,9 @@ PON_FUNC(0x0014A436) void SX3ResourceManager::ResolveRegionTriggers(SX3StreamDat
     }
 }
 
-// Sets up a stream data file read into m_data: header {cluster count, region
-// count}, the clusters, their arrays, the regions, their arrays (cluster indices
-// become pointers).
-// "hdr": a file at 0x40100000 with two clusters and two regions.
-// PON_FIXTURE hdr: poke=0x4F000200:0x40100000 poke=0x40100000:{2|1|0} poke=0x40100004:{2|1|0}
-// PON_FIXTURE hdr: poke=0x4010002C:{1|0} poke=0x4010002E:{0|2} poke=0x40100030:{3|0|1} poke=0x40100032:{0|1}
-// PON_FIXTURE hdr: poke=0x40100034:{1|0} poke=0x40100036:{2|0} poke=0x40100038:{0|1} poke=0x4010003A:{1|0}
-// PON_FIXTURE hdr: poke=0x4010003C:{0|3} poke=0x4010003E:{1|0}
-// PON_FIXTURE hdr: poke=0x401000A0:{0|1} poke=0x401000A2:{1|0} poke=0x401000A4:{2|0} poke=0x401000A6:{0|1}
-// PON_FIXTURE hdr: poke=0x401000A8:{1|1} poke=0x401000AA:{0|2} poke=0x401000AC:{4|0} poke=0x401000AE:{0|1}
-// PON_FIXTURE hdr: poke=0x401000B0:{1|0} poke=0x401000B2:{0|3}
-// PON_TEST: args=0x4F000100 ret=void use=hdr seeds=96
-PON_FUNC(0x0014A574) void SX3StreamData_Setup(SX3StreamData* data) {
+// Sets up the clusters of a stream data file read into m_data (the code
+// SX3StreamData_Setup and GetStreamData share); returns the end of the arrays.
+static inline __attribute__((always_inline)) u8* SX3StreamData_SetupClusters(SX3StreamData* data) {
     u32* file = data->m_data;
     data->m_clusterCount = file[0];
     data->m_regionCount = file[1];
@@ -614,6 +744,23 @@ PON_FUNC(0x0014A574) void SX3StreamData_Setup(SX3StreamData* data) {
             next += cluster->m_count2C * 4;
         }
     }
+    return next;
+}
+
+// Sets up a stream data file read into m_data: header {cluster count, region
+// count}, the clusters, their arrays, the regions, their arrays (cluster indices
+// become pointers).
+// "hdr": a file at 0x40100000 with two clusters and two regions.
+// PON_FIXTURE hdr: poke=0x4F000200:0x40100000 poke=0x40100000:{2|1|0} poke=0x40100004:{2|1|0}
+// PON_FIXTURE hdr: poke=0x4010002C:{1|0} poke=0x4010002E:{0|2} poke=0x40100030:{3|0|1} poke=0x40100032:{0|1}
+// PON_FIXTURE hdr: poke=0x40100034:{1|0} poke=0x40100036:{2|0} poke=0x40100038:{0|1} poke=0x4010003A:{1|0}
+// PON_FIXTURE hdr: poke=0x4010003C:{0|3} poke=0x4010003E:{1|0}
+// PON_FIXTURE hdr: poke=0x401000A0:{0|1} poke=0x401000A2:{1|0} poke=0x401000A4:{2|0} poke=0x401000A6:{0|1}
+// PON_FIXTURE hdr: poke=0x401000A8:{1|1} poke=0x401000AA:{0|2} poke=0x401000AC:{4|0} poke=0x401000AE:{0|1}
+// PON_FIXTURE hdr: poke=0x401000B0:{1|0} poke=0x401000B2:{0|3}
+// PON_TEST: args=0x4F000100 ret=void use=hdr seeds=96
+PON_FUNC(0x0014A574) void SX3StreamData_Setup(SX3StreamData* data) {
+    u8* next = SX3StreamData_SetupClusters(data);
     u32 regions = data->m_regionCount;
     data->m_regions = (SX3StreamRegion*)next;
     SX3StreamRegion* region = data->m_regions;
@@ -846,9 +993,10 @@ PON_FUNC(0x0014AACF) SX3ResourceLock::SX3ResourceLock(u8 id) {
     }
 }
 
+// The out-of-line destructor (unwind tables).
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|1|0x7F01} poke=0x0030FDE8:0x40100000
-PON_FUNC(0x0014AAF6) SX3ResourceLock::~SX3ResourceLock() {
-    ((ResPlatformManager*)g_resourceManager)->Unlock_0016AB06(m_id);
+PON_FUNC(0x0014AAF6) void __thiscall SX3ResourceLock_Destroy(SX3ResourceLock* lock) {
+    lock->~SX3ResourceLock();
 }
 
 // ---- resource records ---------------------------------------------------------------------------
@@ -991,16 +1139,16 @@ PON_FUNC(0x0014AD50) SX3StreamRegion* SX3ResourceManager::GetOnlyActiveRegion() 
 // loaded (zone flag 1); always true without streaming.
 // "act": two active-region nodes; region 0x40200000 with clusters 0x40300000 /
 // 0x40300100 whose chunk names match zones of the geometry 0x40400000.
-// PON_FIXTURE act: poke=0x4F000140:{0x40100000|0} poke=0x40100000:{0x40100100|0} poke=0x40100100:0
-// PON_FIXTURE act: poke=0x40100008:{0x40200000|0} poke=0x40100108:0x40200000
-// PON_FIXTURE act: poke=0x40200038:{2|1|0} poke=0x4020003C:0x40210000 poke=0x40210000:0x40300000 poke=0x40210004:0x40300100
-// PON_FIXTURE act: poke=0x40300024:{2|1|0} poke=0x40300038:0x40310000 poke=0x4030005C:0x40400000
+// PON_FIXTURE act: poke=0x4F000140:{0x40100000|0x40100000|0} poke=0x40100000:{0x40100100|0} poke=0x40100100:0
+// PON_FIXTURE act: poke=0x40100008:{0x40200000|0x40200000|0} poke=0x40100108:0x40200000
+// PON_FIXTURE act: poke=0x40200038:{2|2|1|0} poke=0x4020003C:0x40210000 poke=0x40210000:0x40300000 poke=0x40210004:0x40300100
+// PON_FIXTURE act: poke=0x40300024:{2|2|1|0} poke=0x40300038:0x40310000 poke=0x4030005C:0x40400000
 // PON_FIXTURE act: poke=0x40300124:1 poke=0x40300138:0x40310100 poke=0x4030015C:0x40400000
 // PON_FIXTURE act: poke=0x40310000:0x61 poke=0x40310020:0x62 poke=0x40310100:0x63
-// PON_FIXTURE act: poke=0x4040004C:{2|0|3} poke=0x4040009C:0x40500000
-// PON_FIXTURE act: poke=0x40500010:0x62 poke=0x40500002:{1|0|1} poke=0x40500100:0x63 poke=0x405000F2:{1|1|0}
+// PON_FIXTURE act: poke=0x4040004C:{2|0|3|3} poke=0x4040009C:0x40500000
+// PON_FIXTURE act: poke=0x40500010:0x62 poke=0x40500002:{1|0} poke=0x40500100:0x63 poke=0x405000F2:{1|0}
 // PON_FIXTURE act: poke=0x405001F0:0x61 poke=0x405001E2:1
-// PON_TEST: conv=thiscall ret=bool use=act seeds=128 poke=0x002EEC64:{0|1|1|1}
+// PON_TEST: conv=thiscall ret=bool use=act seeds=256 poke=0x002EEC64:{0|1|1|1}
 PON_FUNC(0x0014AD60) bool SX3ResourceManager::IsStreamingDone() {
     if (g_streaming_002EEC64 == 0)
         return true;
@@ -1064,6 +1212,1463 @@ PON_FUNC(0x0014AE7E) SULinkNode<SX3ClusterRef>* SX3ResourceManager::FindClusterR
 // PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F000104:{0|0x40300000} stub=0x0014AA48:{0x40100000|0x40200000}
 template <> PON_FUNC(0x0014AE9B) SX3ClusterRef* SU_LinkList<SX3ClusterRef>::AddTail(const char* name) {
     return AddTailBody(name);
+}
+
+// ---- list instances (2) -----------------------------------------------------------------------
+
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014B38D) SULinkNode<SX3MaterialEntry>::~SULinkNode() {
+}
+
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014B395) SULinkNode<SX3TextureEntry>::~SULinkNode() {
+}
+
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014B39D) SULinkNode<SX3ActorEntry>::~SULinkNode() {
+}
+
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=ptr stub=0x00046D5B:{0x40100000|0}
+template <> PON_FUNC(0x0014B3A5) SULinkNode<SX3StreamData>* SU_LinkList<SX3StreamData>::NewNode(SULinkNode<SX3StreamData>* prev,
+                                                                                   SULinkNode<SX3StreamData>* next,
+                                                                                   const char* name) {
+    return NewNodeBody(prev, next, name);
+}
+
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=ptr stub=0x00046D5B:{0x40100000|0}
+template <> PON_FUNC(0x0014B401) SULinkNode<SX3PendingLoad>* SU_LinkList<SX3PendingLoad>::NewNode(SULinkNode<SX3PendingLoad>* prev,
+                                                                                     SULinkNode<SX3PendingLoad>* next,
+                                                                                     const char* name) {
+    return NewNodeBody(prev, next, name);
+}
+
+// The element constructor keeps EDX (the node), so it runs for real.
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=ptr stub=0x00046D5B:{0x40100000|0} execute=0x0014A1C3
+template <> PON_FUNC(0x0014B43F) SULinkNode<SX3FileResource>* SU_LinkList<SX3FileResource>::NewNode(SULinkNode<SX3FileResource>* prev,
+                                                                                       SULinkNode<SX3FileResource>* next,
+                                                                                       const char* name) {
+    return NewNodeBody(prev, next, name);
+}
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x0014B47E) SX3ActorEntry::SX3ActorEntry() : m_hash(0), m_kind(0), m_flags(0) {
+    m_actor = NULL;
+    m_10 = NULL;
+    m_9C = 0;
+    m_A0 = 0;
+    m_18 = 0;
+    m_A4 = 0;
+    m_98 = NULL;
+    m_14 = 0;
+    m_AC = 0;
+    m_B0 = NULL;
+}
+
+// ---- the manager (3) ------------------------------------------------------------------------
+
+// A material library by name hash, of this manager's heap: in a "streamfast"
+// list (flags 0x20 / 0x40; a one-shot entry, kind 1, leaves it and *node gets its
+// main list node), else in the main list with any of `flags` set.
+// "mats": main list nodes 0x40100000/+0x100 (hash +8, kind +0xC, heap +0xD, flags +0xE),
+// fast lists 0x40200000 / 0x40210000 pointing to the elements.
+// PON_FIXTURE mats: poke=0x4F000188:0x40100000 poke=0x40100000:0x40100100 poke=0x40100100:0
+// PON_FIXTURE mats: poke=0x40100008:0x11 poke=0x4010000C:{0x00010101|0x00020100|0x00010100} poke=0x40100108:0x22 poke=0x4010010C:{0x00040101|0x00010001}
+// PON_FIXTURE mats: poke=0x4F0001C8:{0x40200000|0} poke=0x40200000:0x40200100 poke=0x40200100:0 poke=0x40200008:0x40100008 poke=0x40200108:0x40100108
+// PON_FIXTURE mats: poke=0x4F0001D8:{0x40210000|0} poke=0x40210000:0 poke=0x40210008:0x40100108
+// PON_TEST: conv=thiscall args={0x11|0x22|0x33},{0|0x40300000},{0x20|0x40|1|2|4|0x10001} ret=ptr use=mats seeds=192
+// PON_TEST: poke=0x4F00012C:{1|0x101}
+PON_FUNC(0x0014B4CD) SX3MaterialEntry* SX3ResourceManager::FindMaterial(u32 hash, SULinkNode<SX3MaterialEntry>** nodeOut, u32 flags) {
+    SU_LinkList<SX3MaterialEntry*>* list;
+    if (flags & 0x20)
+        list = &m_fastMaterials20;
+    else if (flags & 0x40)
+        list = &m_fastMaterials40;
+    else {
+        for (SULinkNode<SX3MaterialEntry>* node = m_materials.m_head; node != NULL; node = node->m_next) {
+            SX3MaterialEntry* entry = &node->m_data;
+            if (entry->m_hash == hash && entry->m_heap == (u8)m_heap && (u16)(entry->m_flags & flags) != 0) {
+                if (nodeOut != NULL)
+                    *nodeOut = node;
+                return entry;
+            }
+        }
+        return NULL;
+    }
+    for (SULinkNode<SX3MaterialEntry*>* node = list->m_head; node != NULL; node = node->m_next) {
+        SX3MaterialEntry* entry = node->m_data;
+        if (entry->m_hash == hash && entry->m_heap == (u8)m_heap) {
+            if (nodeOut != NULL) {
+                if (entry->m_kind == 1)
+                    list->Remove(node);
+                *nodeOut = (SULinkNode<SX3MaterialEntry>*)((u8*)entry - 8);
+            }
+            return entry;
+        }
+    }
+    return NULL;
+}
+
+// The same for texture libraries (the main list search ignores the flags).
+// PON_FIXTURE texs: poke=0x4F000198:0x40100000 poke=0x40100000:0x40100100 poke=0x40100100:0
+// PON_FIXTURE texs: poke=0x40100008:0x11 poke=0x4010000C:{0x00010101|0x00020100} poke=0x40100108:0x22 poke=0x4010010C:{0x00040101|0x00010001}
+// PON_FIXTURE texs: poke=0x4F0001E8:{0x40200000|0} poke=0x40200000:0x40200100 poke=0x40200100:0 poke=0x40200008:0x40100008 poke=0x40200108:0x40100108
+// PON_FIXTURE texs: poke=0x4F0001F8:{0x40210000|0} poke=0x40210000:0 poke=0x40210008:0x40100108
+// PON_TEST: conv=thiscall args={0x11|0x22|0x33},{0|0x40300000},{0x20|0x40|1|0} ret=ptr use=texs seeds=192
+// PON_TEST: poke=0x4F00012C:{1|0x101}
+PON_FUNC(0x0014B59D) SX3TextureEntry* SX3ResourceManager::FindTexture(u32 hash, SULinkNode<SX3TextureEntry>** nodeOut, u32 flags) {
+    SU_LinkList<SX3TextureEntry*>* list;
+    if (flags & 0x20)
+        list = &m_fastTextures20;
+    else if (flags & 0x40)
+        list = &m_fastTextures40;
+    else {
+        for (SULinkNode<SX3TextureEntry>* node = m_textures.m_head; node != NULL; node = node->m_next) {
+            SX3TextureEntry* entry = &node->m_data;
+            if (entry->m_hash == hash && entry->m_heap == (u8)m_heap) {
+                if (nodeOut != NULL)
+                    *nodeOut = node;
+                return entry;
+            }
+        }
+        return NULL;
+    }
+    for (SULinkNode<SX3TextureEntry*>* node = list->m_head; node != NULL; node = node->m_next) {
+        SX3TextureEntry* entry = node->m_data;
+        if (entry->m_hash == hash && entry->m_heap == (u8)m_heap) {
+            if (nodeOut != NULL) {
+                if (entry->m_kind == 1)
+                    list->Remove(node);
+                *nodeOut = (SULinkNode<SX3TextureEntry>*)((u8*)entry - 8);
+            }
+            return entry;
+        }
+    }
+    return NULL;
+}
+
+// Activates a region (unless flag 2) and loads its clusters.
+// PON_TEST: conv=thiscall args=ptr,0x40100000,ptr ret=void poke=0x40100020:{0|2|6|0x15} poke=0x40100038:{0|1|3}
+// PON_TEST: poke=0x4010003C:0x40200000 poke=0x4F000100:0x002AB728
+PON_FUNC(0x0014B658) void SX3ResourceManager::LoadRegion(SX3StreamData* data, SX3StreamRegion* region, void* geometry) {
+    region->m_flags &= ~4;
+    u32 flags = region->m_flags;
+    if (!(flags & 2)) {
+        region->m_flags = flags | 0x10;
+        m_activeRegions.AddTailValue(region, "activeregion");
+    }
+    RimTrace("LoadRegion: %s, time %d\n", region, g_np3Ticker_0030ACE4.getTime());
+    for (u32 i = 0; i < region->m_clusterCount; i++)
+        LoadCluster(data, region->m_clusters[i], geometry);
+}
+
+// The result of the pending load with this hash (the entry is removed), or NULL.
+// PON_TEST: conv=thiscall args={0x11|0x22|0x33} ret=ptr poke=0x4F000160:{0x40100000|0} poke=0x40100000:0x40100100
+// PON_TEST: poke=0x40100100:0 poke=0x40100008:0x11 poke=0x40100010:0x111 poke=0x40100108:0x22 poke=0x40100110:0x222
+PON_FUNC(0x0014B6C1) void* SX3ResourceManager::TakePendingLoad(u32 hash) {
+    for (SULinkNode<SX3PendingLoad>* node = m_pendingLoads.m_head; node != NULL; node = node->m_next) {
+        if (node->m_data.m_hash == hash) {
+            void* result = node->m_data.m_result;
+            m_pendingLoads.Remove(node);
+            return result;
+        }
+    }
+    return NULL;
+}
+
+// The same by the second key.
+// PON_TEST: conv=thiscall args={0x11|0x22|0x33} ret=ptr poke=0x4F000160:{0x40100000|0} poke=0x40100000:0x40100100
+// PON_TEST: poke=0x40100100:0 poke=0x4010000C:0x11 poke=0x40100010:0x111 poke=0x4010010C:0x22 poke=0x40100110:0x222
+PON_FUNC(0x0014B6EF) void* SX3ResourceManager::TakePendingLoadBy04(u32 key) {
+    for (SULinkNode<SX3PendingLoad>* node = m_pendingLoads.m_head; node != NULL; node = node->m_next) {
+        if (node->m_data.m_04 == key) {
+            void* result = node->m_data.m_result;
+            m_pendingLoads.Remove(node);
+            return result;
+        }
+    }
+    return NULL;
+}
+
+// Disk callback of a voice's default dialog lines (user data: voice << 16 | size):
+// hands the buffer to the dialog manager, forgets the voice, frees the buffer.
+// PON_TEST: args={0x40|0x80},ptr,{0x00030040|0x00050080} ret=void poke=0x0030FDE8:0x40200000
+// PON_TEST: stub=0x0014932A:{0|1} stub=0x0014B2B4:{1} out=0x0014B2B4:1:{-1|2} poke=0x002EFB0C:0x7C100000
+PON_FUNC(0x0014B71D) void SX3ResourceManager_DialogLinesLoaded(u32 bytesRead, u8* buffer, u32 user) {
+    s32 index = -1;
+    u32 size = (u16)user;
+    s32 voice = user >> 16;
+    if (bytesRead != size)
+        RimTrace("RESMAN: Only read %u of %u bytes for default dialog, VoiceID %u!", bytesRead, size, voice);
+    else if (!CDialogMan::GetInstance()->loadLines(voice, buffer, size))
+        RimTrace("RESMAN: Failed to load default dialog lines for VoiceID %u!\n", voice);
+    g_loadingVoices.findIndex(&voice, &index, 1, -1);
+    if (index != -1)
+        g_loadingVoices.remove(index, NULL);
+    g_pfnFree(buffer);
+    g_resourceManager->m_pendingRequests--;
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F000104:{0|0x40300000} stub=0x0014B3A5:{0x40100000|0x40200000}
+template <> PON_FUNC(0x0014B7B0) SX3StreamData* SU_LinkList<SX3StreamData>::AddTail(const char* name) {
+    return AddTailBody(name);
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F000104:{0|0x40300000} stub=0x0014B401:{0x40100000|0x40200000}
+template <> PON_FUNC(0x0014B7D8) SX3PendingLoad* SU_LinkList<SX3PendingLoad>::AddTail(const char* name) {
+    return AddTailBody(name);
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F000104:{0|0x40300000} stub=0x0014B43F:{0x40100000|0x40200000}
+template <> PON_FUNC(0x0014B800) SX3FileResource* SU_LinkList<SX3FileResource>::AddTail(const char* name) {
+    return AddTailBody(name);
+}
+
+// "nodes": three nodes 0x40100000 -> +0x100 -> +0x200.
+// PON_FIXTURE nodes: poke=0x4F000100:{0x40100000|0} poke=0x40100000:0x40100100 poke=0x40100100:0x40100200 poke=0x40100200:0
+// PON_FIXTURE nodes: poke=0x4F000108:3
+// PON_TEST: conv=thiscall ret=void use=nodes
+template <> PON_FUNC(0x0014BA41) void SU_LinkList<SX3StreamData>::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0} ret=void
+template <> PON_FUNC(0x0014BA71) void SU_LinkList<SX3StreamData>::DeleteNode(SULinkNode<SX3StreamData>* node) {
+    delete node;
+    m_count--;
+}
+
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=ptr stub=0x00046D5B:{0x40100000|0}
+template <> PON_FUNC(0x0014BA93) SULinkNode<SX3MaterialEntry>* SU_LinkList<SX3MaterialEntry>::NewNode(SULinkNode<SX3MaterialEntry>* prev,
+                                                                                         SULinkNode<SX3MaterialEntry>* next,
+                                                                                         const char* name) {
+    return NewNodeBody(prev, next, name);
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0} ret=void
+template <> PON_FUNC(0x0014BAD5) void SU_LinkList<SX3MaterialEntry>::DeleteNode(SULinkNode<SX3MaterialEntry>* node) {
+    delete node;
+    m_count--;
+}
+
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=ptr stub=0x00046D5B:{0x40100000|0}
+template <> PON_FUNC(0x0014BAF7) SULinkNode<SX3TextureEntry>* SU_LinkList<SX3TextureEntry>::NewNode(SULinkNode<SX3TextureEntry>* prev,
+                                                                                       SULinkNode<SX3TextureEntry>* next,
+                                                                                       const char* name) {
+    return NewNodeBody(prev, next, name);
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0} ret=void
+template <> PON_FUNC(0x0014BB3F) void SU_LinkList<SX3TextureEntry>::DeleteNode(SULinkNode<SX3TextureEntry>* node) {
+    delete node;
+    m_count--;
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0} ret=void
+template <> PON_FUNC(0x0014BB61) void SU_LinkList<SX3ActorEntry>::DeleteNode(SULinkNode<SX3ActorEntry>* node) {
+    delete node;
+    m_count--;
+}
+
+// PON_TEST: conv=thiscall ret=void use=nodes
+template <> PON_FUNC(0x0014BB83) void SU_LinkList<SX3FileResource>::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0} ret=void
+template <> PON_FUNC(0x0014BBB3) void SU_LinkList<SX3FileResource>::DeleteNode(SULinkNode<SX3FileResource>* node) {
+    delete node;
+    m_count--;
+}
+
+// ---- SX3Level ---------------------------------------------------------------------------------
+
+// Frees what a level owns: the file table, +0x5C, the particle resources, the
+// stream data's memory map; closes its disk file.
+// PON_TEST: conv=thiscall ret=void poke=0x4F000158:{0|0x40100000} poke=0x4F00015C:{0x40200000|0}
+// PON_TEST: poke=0x4F000170:{0|0x40300000} poke=0x40300000:{0x40400000|0} poke=0x40400000:0x0027EAF4
+// PON_TEST: poke=0x4F000168:0x40500000 poke=0x405000FC:{0|0x40600000} poke=0x4F000174:{-1|7}
+// PON_TEST: poke=0x002EFB0C:0x7C100000 poke=0x002EB708:0x40700000
+PON_FUNC(0x0014BC17) void SX3Level::Release() {
+    if (m_files != NULL) {
+        g_pfnFree(m_files);
+        m_files = NULL;
+    }
+    if (m_5C != NULL) {
+        g_pfnFree(m_5C);
+        m_5C = NULL;
+    }
+    if (m_particles != NULL) {
+        if (m_particles->m_textures != NULL)
+            delete m_particles->m_textures;
+        operator delete(m_particles);
+        m_particles = NULL;
+    }
+    if (m_streamData->m_memoryMap != NULL)
+        g_pfnFree(m_streamData->m_memoryMap);
+    if (m_diskFile != -1)
+        CDiskManFront::getInstance()->closeFile(m_diskFile);
+}
+
+// The stream data of a level file (by name without extension): from the list,
+// else loaded from "<name>.hdr_5" and set up, its region triggers resolved
+// against `geometry` (no message for a missing file: NULL).
+// PON_TEST: conv=thiscall args=str:levels\a.lvl|levels\b|x.y,0x40400000 ret=ptr seeds=96 execute=0x001FA1D0,0x001FA1E0
+// PON_TEST: poke=0x4F000114:{0|0x40100000} poke=0x40100000:{0|0x40100200} poke=0x40100200:0
+// PON_TEST: poke=0x40100008:0x6576656C poke=0x4010000C:0x625C736C poke=0x40100010:0
+// PON_TEST: stub=0x001FC68A:{1|0|1} stub=0x00157291:{0|1|1} stub=0x0014B7B0:{0x40500000}
+// PON_TEST: stub=0x001576CD:{0x40600000} poke=0x40600000:{1|0|2} poke=0x40600004:{2|1|0}
+// PON_TEST: poke=0x4060002C:{1|0} poke=0x4060002E:{0|1} poke=0x40600030:{2|0} poke=0x40600032:{0|1} poke=0x40600034:{1|0}
+// PON_TEST: poke=0x40600036:{0|2} poke=0x40600038:{2|1} poke=0x4060003A:{0|1} poke=0x4060003C:{1|0} poke=0x4060003E:{2|0}
+// PON_TEST: poke=0x406000A0:0 poke=0x406000A4:0 poke=0x406000A8:0 poke=0x406000AC:0 poke=0x406000B0:0
+// PON_TEST: poke=0x40600114:0 poke=0x40600118:0 poke=0x4060011C:0 poke=0x40600120:0 poke=0x40600124:0
+// PON_TEST: poke=0x40600188:{2|0|1} poke=0x4060018A:{1|0|2} poke=0x4060019C:{2|0|1}
+// PON_TEST: poke=0x406001DC:{0|1} poke=0x406001DE:{1|0} poke=0x406001F0:{0|1}
+// PON_TEST: poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x40700000|0x40710000|0x40720000|0x40730000}
+// PON_TEST: stub=0x0014A25F:{0x40800000|0|0x40800100}
+PON_FUNC(0x0014BC92) SX3StreamData* SX3ResourceManager::GetStreamData(const char* name, void* geometry) {
+    char path[0x100];
+    char suffix[0x10];
+    strcpy(path, name);
+    char* dot = strrchr(path, '.');
+    if (dot != NULL)
+        *dot = 0;
+    for (SULinkNode<SX3StreamData>* node = m_streamData.m_head; node != NULL;) {
+        SX3StreamData* data = &node->m_data;
+        node = node->m_next;
+        if (_stricmp(data->m_name, path) == 0)
+            return data;
+    }
+    sprintf(suffix, ".hdr_%d", 5);
+    strcat(path, suffix);
+    if (!File_Exists_00157291(path, 1))
+        return NULL;
+    SX3StreamData* data = m_streamData.AddTail("StreamDataList");
+    data->m_data = File_Load_001576CD(path, 1, 0);
+    u8* next = SX3StreamData_SetupClusters(data);
+    u32 regions = data->m_regionCount;
+    data->m_regions = (SX3StreamRegion*)next;
+    SX3StreamRegion* region = data->m_regions;
+    next += regions * sizeof(SX3StreamRegion);
+    for (u32 i = 0; i < data->m_regionCount; i++, region++) {
+        if (region->m_loadTriggerCount != 0) {
+            region->m_loadHandles = (u32*)next;
+            next += region->m_loadTriggerCount * 4;
+            void** out = (void**)g_pfnAlloc(region->m_loadTriggerCount * 4, "sx3streamdata");
+            region->m_loadTriggers = out;
+            u32* handles = region->m_loadHandles;
+            for (s32 j = 0; j < region->m_loadTriggerCount; j++) {
+                u32 handle = *handles++;
+                ResZoneTrigger* trigger = SX3Zones_FindTrigger(handle, (ResLevelGeometry*)geometry, NULL);
+                if (trigger == NULL)
+                    RimTrace("RESOURCE ERROR, unable to find load trigger with handle %x\n", handle);
+                *out++ = trigger;
+            }
+        }
+        if (region->m_unloadTriggerCount != 0) {
+            region->m_unloadHandles = (u32*)next;
+            next += region->m_unloadTriggerCount * 4;
+            void** out = (void**)g_pfnAlloc(region->m_unloadTriggerCount * 4, "sx3streamdata");
+            region->m_unloadTriggers = out;
+            u32* handles = region->m_unloadHandles;
+            for (s32 j = 0; j < region->m_unloadTriggerCount; j++) {
+                u32 handle = *handles++;
+                ResZoneTrigger* trigger = SX3Zones_FindTrigger(handle, (ResLevelGeometry*)geometry, NULL);
+                if (trigger == NULL)
+                    RimTrace("RESOURCE ERROR, unable to find unload trigger with handle %x\n", handle);
+                *out++ = trigger;
+            }
+        }
+        u32 count = region->m_clusterCount;
+        if (count != 0) {
+            region->m_40 = next;
+            next += count * 0x20;
+            region->m_clusters = (SX3StreamCluster**)next;
+            next += count * 4;
+            for (u32 k = 0; k < region->m_clusterCount; k++)
+                region->m_clusters[k] = (SX3StreamCluster*)((u32)region->m_clusters[k] * sizeof(SX3StreamCluster) +
+                                                            (u32)data->m_clusters);
+        }
+    }
+    if (dot != NULL)
+        *dot = 0;
+    strcpy(data->m_name, path);
+    return data;
+}
+
+// Registers a streamed file (slot 1's twin for the file list).
+// PON_TEST: conv=thiscall args=int ret=void stub=0x0014B800:{0x40100000} poke=0x4F00012C:{1|0x205}
+// PON_TEST: poke=0x40100004:{0|0xFFFFFFFF}
+PON_FUNC(0x0014BFEE) void SX3ResourceManager::AddFile(u32 hash) {
+    SX3FileResource* file = m_files.AddTail("StreamMaterials");
+    file->m_hash = hash;
+    u8 heap = (u8)m_heap;
+    *(u8*)&file->m_flags |= 2;
+    file->m_heap = heap;
+    file->m_kind = 1;
+}
+
+// Requests the cluster's sound banks ("Sound/<name>.WAD"; once, flag 0x20) and
+// adds them to the NP3 resource chain.
+// PON_TEST: conv=thiscall args=ptr,0x40100000,ptr ret=bool poke=0x4F00013D:{0|1|1|1} poke=0x40100020:{0|0x20|1}
+// PON_TEST: poke=0x4010002E:{0|1|3} poke=0x4010003C:0x40200000 poke=0x002EF594:0x40300000 poke=0x403002E0:{0|1|1}
+// PON_TEST: poke=0x4F000108:0x0027F00C stub=0x000CC2C6:{0|1|1} out=0x000CC2C6:4:{5|6} stub=0x000F18C8:{0|1|1}
+// PON_TEST: seeds=96
+PON_FUNC(0x0014C019) bool SX3ResourceManager::LoadClusterSound(void* level, SX3StreamCluster* cluster, void* owner) {
+    if (!m_soundEnabled || (cluster->m_flags & 0x20))
+        return false;
+    s32 handle = -1;
+    SX3NP3Resource resource;
+    cluster->m_flags |= 0x20;
+    char path[0x60] = "";
+    NP3_Create_00022E10();
+    if (*(s32*)(g_resDebugSettings_002EF594 + 0x2E0) != 0) {
+        ResSoundEngine* engine = g_resSound_002EA6D8;
+        for (u16 i = 0; i < cluster->m_soundCount; i++) {
+            sprintf(path, "Sound/%s.WAD", cluster->m_sounds + i * 0x40);
+            if (!engine->LoadBank_000CC2C6(File_FullPath_00156FFD(path), (ResSoundCallback)SX3ResourceManager_SoundLoaded, 0, 0,
+                                           &handle)) {
+                RimTrace("SX3ResourceManager::LoadClusterSound():  Failed to request load of WAD %s!\n", path);
+            } else {
+                m_pendingRequests++;
+                resource.m_00 = handle;
+                resource.m_04 = (u32)cluster;
+                if (!ResOpaque(&m_sounds)->append(&resource, NULL))
+                    RimTrace("SX3ResourceManager::LoadClusterSound():  Failed to add NP3 resource for WAD %s!\n", path);
+            }
+        }
+    }
+    return true;
+}
+
+// Releases the cluster's sound banks (flag 0x20): every NP3 resource of the
+// cluster is unloaded and removed from the chain.
+// "snd": the chain at +0x108 with the instance vftable (slots 3 get, 8 remove).
+// PON_TEST: conv=thiscall args=0x40100000 ret=void poke=0x40100020:{0|0x20|0x21} poke=0x4F000208:0x0027F00C
+// PON_TEST: stub=0x00013833:{-1|0|1} stub=0x0001BB88:{1|-1|2|-1} stub=0x00014878:{0x40200000|0x40200100|0x40200200}
+// PON_TEST: poke=0x40200004:0x40100000 poke=0x40200104:{0x40100000|7} poke=0x40200204:0x40100000 seeds=96
+PON_FUNC(0x0014C121) void SX3ResourceManager::UnLoadClusterSound(SX3StreamCluster* cluster) {
+    if (!(cluster->m_flags & 0x20))
+        return;
+    cluster->m_flags &= ~0x20;
+    NP3_Create_00022E10();
+    ResSoundEngine* engine = g_resSound_002EA6D8;
+    s32 index = m_sounds.getFirst();
+    while (index != -1) {
+        SX3NP3Resource* resource = (*ResOpaque(&m_sounds))[index];
+        s32 next = m_sounds.getNext(index);
+        if (resource->m_04 == (u32)cluster) {
+            engine->UnloadBank_000CC316(resource->m_00);
+            ResOpaque(&m_sounds)->remove(index, NULL);
+        }
+        index = next;
+    }
+}
+
+// Blocks until every outstanding request is done: pauses the game (unless it is)
+// and the sound categories, keeps the sound engine and the disk manager running.
+// PON_TEST: conv=thiscall ret=void poke=0x4F000128:{0|1} poke=0x002EEC54:0x40100000 poke=0x40100000:{0|0x2000}
+// PON_TEST: out=0x0002BEFB:*0x4F000128:0 poke=0x002EB6A4:0x40200000 poke=0x002EB708:0x40300000
+PON_FUNC(0x0014C1A3) void SX3ResourceManager::WaitForRequests() {
+    if (*(volatile s32*)&m_pendingRequests == 0)
+        return;
+    u32 flags = g_resGamePointers_002EEC54->m_flags;
+    u8 paused = (flags >> 13) & 1;
+    if (!paused)
+        g_resGamePointers_002EEC54->m_flags = flags | 0x2000;
+    NP3_Create_00022E10();
+    ResSoundEngine* engine = g_resSound_002EA6D8;
+    engine->PauseCategory_000CB998(0);
+    engine->PauseCategory_000CB998(4);
+    engine->PauseCategory_000CB998(1);
+    engine->PauseCategory_000CB998(5);
+    engine->PauseCategory_000CB998(6);
+    engine->PauseCategory_000CB998(3);
+    engine->PauseCategory_000CB998(2);
+    Pads_StopRumble_0003AC87();
+    while (*(volatile s32*)&m_pendingRequests != 0) {
+        NP3_Create_00022E10();
+        g_resSound_002EA6D8->Update_000CEFF0(1.0f, 1.0f);
+        CDiskManFront::getInstance()->update(1);
+        CSleeper::getInstance()->sleep(0x411A);
+    }
+    if (!paused)
+        SX2Game_RestorePausedFlag_00042419();
+    engine->ResumeCategory_000CBB4A(0, 0);
+    engine->ResumeCategory_000CBB4A(4, 0);
+    engine->ResumeCategory_000CBB4A(1, 0);
+    engine->ResumeCategory_000CBB4A(5, 0);
+    engine->ResumeCategory_000CBB4A(6, 0);
+    engine->ResumeCategory_000CBB4A(3, 0);
+    engine->ResumeCategory_000CBB4A(2, 0);
+}
+
+// Requests a read of `size` bytes at `offset` of a file: of the level's disk file
+// (batch read) while streaming, else of the named file.
+// PON_TEST: conv=thiscall args=ptr,{0|0x40100000},int,ptr,int,ptr,ptr,int ret=bool poke=0x002EEC64:{0|1|1}
+// PON_TEST: poke=0x40100074:7 poke=0x40100078:0x1000 poke=0x002EB708:0x40200000 stub=0x000F5365:{0|1} stub=0x000F5044:{0|1}
+// PON_TEST: poke=0x4F000130:{8|0x108} poke=0x4F000134:{0|0x101}
+PON_FUNC(0x0014C2CD) bool SX3ResourceManager::RequestRead(const char* path, SX3Level* level, u32 offset, void* buffer, u32 size,
+                                                          void* callback, void* context, u32 userData) {
+    if (g_streaming_002EEC64 != 0 && level != NULL)
+        return CDiskManFront::getInstance()->requestReadBatch(m_diskPriority, level->m_diskFile, level->m_diskOffset + offset, 0,
+                                                              buffer, size, m_34, (CDiskManRequest::Callback)callback, context,
+                                                              userData, NULL) != 0;
+    return CDiskManFront::getInstance()->requestRead(m_diskPriority, path, offset, 0, buffer, size, m_34,
+                                                     (CDiskManRequest::Callback)callback, context, userData, NULL, 1, 1) != 0;
+}
+
+// ---- list instances (3) -----------------------------------------------------------------------
+
+// PON_TEST: conv=thiscall args={0x40100000|0x40100100|0x40100200} ret=void use=nodes
+// PON_TEST: poke=0x4F000104:0x40100200 poke=0x40100004:0 poke=0x40100104:0x40100000 poke=0x40100204:0x40100100
+template <> PON_FUNC(0x0014C3A6) void SU_LinkList<SX3StreamData>::Remove(SULinkNode<SX3StreamData>* node) {
+    RemoveBody(node);
+}
+
+// PON_TEST: conv=thiscall ret=void use=nodes
+template <> PON_FUNC(0x0014C3DB) void SU_LinkList<SX3MaterialEntry>::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0x40100100|0x40100200} ret=void use=nodes
+// PON_TEST: poke=0x4F000104:0x40100200 poke=0x40100004:0 poke=0x40100104:0x40100000 poke=0x40100204:0x40100100
+template <> PON_FUNC(0x0014C40B) void SU_LinkList<SX3MaterialEntry>::Remove(SULinkNode<SX3MaterialEntry>* node) {
+    RemoveBody(node);
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F000104:{0|0x40300000} stub=0x0014BA93:{0x40100000|0x40200000}
+template <> PON_FUNC(0x0014C440) SX3MaterialEntry* SU_LinkList<SX3MaterialEntry>::AddTail(const char* name) {
+    return AddTailBody(name);
+}
+
+// PON_TEST: conv=thiscall ret=void use=nodes
+template <> PON_FUNC(0x0014C468) void SU_LinkList<SX3TextureEntry>::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0x40100100|0x40100200} ret=void use=nodes
+// PON_TEST: poke=0x4F000104:0x40100200 poke=0x40100004:0 poke=0x40100104:0x40100000 poke=0x40100204:0x40100100
+template <> PON_FUNC(0x0014C498) void SU_LinkList<SX3TextureEntry>::Remove(SULinkNode<SX3TextureEntry>* node) {
+    RemoveBody(node);
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F000104:{0|0x40300000} stub=0x0014BAF7:{0x40100000|0x40200000}
+template <> PON_FUNC(0x0014C4CD) SX3TextureEntry* SU_LinkList<SX3TextureEntry>::AddTail(const char* name) {
+    return AddTailBody(name);
+}
+
+// PON_TEST: conv=thiscall ret=void use=nodes
+template <> PON_FUNC(0x0014C4F5) void SU_LinkList<SX3ActorEntry>::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0x40100100|0x40100200} ret=void use=nodes
+// PON_TEST: poke=0x4F000104:0x40100200 poke=0x40100004:0 poke=0x40100104:0x40100000 poke=0x40100204:0x40100100
+template <> PON_FUNC(0x0014C525) void SU_LinkList<SX3ActorEntry>::Remove(SULinkNode<SX3ActorEntry>* node) {
+    RemoveBody(node);
+}
+
+// PON_TEST: conv=thiscall args={0x40100000|0x40100100|0x40100200} ret=void use=nodes
+// PON_TEST: poke=0x4F000104:0x40100200 poke=0x40100004:0 poke=0x40100104:0x40100000 poke=0x40100204:0x40100100
+template <> PON_FUNC(0x0014C55A) void SU_LinkList<SX3FileResource>::Remove(SULinkNode<SX3FileResource>* node) {
+    RemoveBody(node);
+}
+
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=ptr stub=0x00046D5B:{0x40100000|0}
+template <> PON_FUNC(0x0014C657) SULinkNode<SX3ActorEntry>* SU_LinkList<SX3ActorEntry>::NewNode(SULinkNode<SX3ActorEntry>* prev,
+                                                                                   SULinkNode<SX3ActorEntry>* next,
+                                                                                   const char* name) {
+    return NewNodeBody(prev, next, name);
+}
+
+// The out-of-line list destructors (jumps to Clear).
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014C6EC) SU_LinkList<SX3StreamData>::~SU_LinkList() {
+    Clear();
+}
+
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014C6F1) SU_LinkList<SX3MaterialEntry>::~SU_LinkList() {
+    Clear();
+}
+
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014C6F6) SU_LinkList<SX3TextureEntry>::~SU_LinkList() {
+    Clear();
+}
+
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014C6FB) SU_LinkList<SX3ActorEntry>::~SU_LinkList() {
+    Clear();
+}
+
+// std::deque<T>::_Tidy(): pops every element, frees the blocks and the map.
+// PON_TEST: conv=thiscall ret=void poke=0x4F000104:{0|0x40100000} poke=0x4F000108:{0|1|3} poke=0x4F000110:{0|2|5}
+// PON_TEST: poke=0x40100000:{0|0x40200000} poke=0x40100004:0x40200100 poke=0x40100008:{0x40200200|0}
+PON_FUNC(0x0014C356) void ResDeque::_Tidy() {
+    while (m_size != 0) {
+        if (m_size != 0 && --m_size == 0)
+            m_offset = 0;
+    }
+    for (u32 count = m_mapSize; count > 0;) {
+        count--;
+        if (m_map[count] != NULL)
+            operator delete(m_map[count]);
+    }
+    if (m_map != NULL)
+        operator delete(m_map);
+    m_mapSize = 0;
+    m_map = NULL;
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F0001AC:{0|0x40300000} stub=0x0014C657:{0x40100000|0x40200000}
+template <> PON_FUNC(0x0014DED9) SX3ActorEntry* SU_LinkList<SX3ActorEntry>::AddTail(const char* name) {
+    return AddTailBody(name);
+}
+
+// PON_TEST: conv=thiscall ret=ptr stub=0x0001C138:this
+PON_FUNC(0x0014DF7B) SX3ResourceManager::SX3ResourceManager() {
+    m_busy = 0;
+    m_3A = 0;
+    m_reloading = 0;
+    m_3C = 0;
+    m_soundEnabled = 0;
+    m_streamedMaterialCount = 0;
+    m_level = NULL;
+    m_38 = 1;
+    m_heap = 1;
+    m_diskPriority = 8;
+    m_34 = 0;
+    m_sounds.setup(0x40, 0, NULL, NULL);
+    m_pendingRequests = 0;
+    m_13C = 0;
+}
+
+// Slot 1: registers an actor.
+// PON_TEST: conv=thiscall args=int ret=void stub=0x0014DED9:{0x40100000} poke=0x4F00012C:{1|0x205}
+// PON_TEST: poke=0x40100004:{0|0xFFFFFFFF}
+PON_FUNC(0x0014E72A) void SX3ResourceManager::AddActor(u32 hash) {
+    SX3ActorEntry* actor = m_actors.AddTail("StreamMaterials");
+    actor->m_hash = hash;
+    u8 heap = (u8)m_heap;
+    *(u8*)&actor->m_flags |= 2;
+    actor->m_heap = heap;
+    actor->m_kind = 1;
+}
+
+// Flushes the platform manager's queue (when empty) and two platform objects
+// under the manager's lock.
+// PON_TEST: ret=void poke=0x0030FDE8:0x40100000 poke=0x40100250:{0|1} stub=0x0016AACE:{1}
+PON_FUNC(0x0014E755) void SX3ResourceManager_FlushPlatform() {
+    suCriticalSection lock(&((ResPlatformManager*)g_resourceManager)->m_lock);
+    if (((ResPlatformManager*)g_resourceManager)->m_queue.m_size == 0)
+        ((ResPlatformManager*)g_resourceManager)->m_queue._Tidy();
+    g_resPlatform_003126A8->Flush_0015F349();
+    SX3ResourceLock resourceLock(1);
+    g_resPlatform_0032C568->Flush_00160964();
+}
+
+// Unloads the level's resources (when the next level is another one, the loaded
+// level, its stream data, actors and libraries are kept: "reloading").
+// "rst": levels list 0x40100000/+0x100 holding levels 0x40200000/0x40210000, stream data
+// nodes 0x40300000/+0x200, actor nodes 0x40400000/+0x100.
+// PON_FIXTURE rst: poke=0x4F000104:{0x40100000|0} poke=0x40100000:{0x40100100|0} poke=0x40100100:0
+// PON_FIXTURE rst: poke=0x40100008:0x40200000 poke=0x40100108:0x40210000 poke=0x4020006C:{0|4} poke=0x4021006C:{4|0}
+// PON_FIXTURE rst: poke=0x4F000114:{0x40300000|0} poke=0x40300000:{0x40300200|0} poke=0x40300200:0
+// PON_FIXTURE rst: poke=0x4030011C:{0|1} poke=0x4030031C:{1|0}
+// PON_FIXTURE rst: poke=0x4F0001A8:{0x40400000|0} poke=0x40400000:{0x40400100|0} poke=0x40400100:0
+// PON_TEST: conv=thiscall ret=void use=rst seeds=128 poke=0x4F000100:0x002AB728 poke=0x4F000174:{0|0x40500000|0x40600000}
+// PON_TEST: poke=0x4F000170:{0|0x40500000|0x40700000} poke=0x002EED30:{0|2} poke=0x002EEC64:{0|1}
+// PON_TEST: poke=0x002EEC54:0x40800000 poke=0x40800160:{0|0x40900000}
+PON_FUNC(0x0014E7DD) void SX3ResourceManager::Reset() {
+    SX3ResourceManager_FlushPlatform();
+    m_reloading = 0;
+    if (m_74 != 0 && m_level != NULL && (SX3Level*)m_74 != m_level && !(g_resGameFlags_002EED30 & 2))
+        m_reloading = 1;
+    if (g_streaming_002EEC64 != 0) {
+        for (SULinkNode<SX3Level*>* node = m_levels.m_head; node != NULL;) {
+            SULinkNode<SX3Level*>* current = node;
+            SX3Level* level = node->m_data;
+            node = node->m_next;
+            if (!m_reloading || !(level->m_6C & 4)) {
+                level->Release();
+                g_pfnFree(level);
+                m_levels.Remove(current);
+            }
+        }
+    }
+    for (SULinkNode<SX3StreamData>* node = m_streamData.m_head; node != NULL;) {
+        SULinkNode<SX3StreamData>* current = node;
+        SX3StreamData* data = &node->m_data;
+        node = node->m_next;
+        if (!m_reloading || data->m_geometry != NULL) {
+            UnloadAllClusters(data);
+            m_streamData.Remove(current);
+        }
+    }
+    if (!m_reloading) {
+        for (SULinkNode<SX3ActorEntry>* node = m_actors.m_head; node != NULL;) {
+            SX3ActorEntry* actor = &node->m_data;
+            node = node->m_next;
+            ReleaseActorEntry(actor);
+        }
+        m_actors.Clear();
+    }
+    ReleaseStreamedMaterials();
+    if (g_streaming_002EEC64 != 0) {
+        ResGame160* object = (ResGame160*)g_resGamePointers_002EEC54->m_160;
+        if (object != NULL) {
+            object->Destroy_000734B9();
+            operator delete(object);
+            g_resGamePointers_002EEC54->m_160 = NULL;
+        }
+    }
+    m_activeRegions.Clear();
+    m_activeClusters.Clear();
+    if (!m_reloading) {
+        m_materials.Clear();
+        m_textures.Clear();
+        m_fastMaterials20.Clear();
+        m_fastMaterials40.Clear();
+        m_fastTextures20.Clear();
+        m_fastTextures40.Clear();
+    }
+    if (g_streaming_002EEC64 != 0)
+        CDialogMan::GetInstance()->unloadLines(-1);
+    g_resDevice_003282D8->Hook_00023ECD();
+}
+
+// Queues the region's clusters once (flag 4; clusters with flag 8 are skipped).
+// PON_TEST: conv=thiscall args=0x40100000,int ret=void poke=0x40100020:{0|4|1} poke=0x40100038:{0|1|3}
+// PON_TEST: poke=0x4010003C:0x40200000 poke=0x40200000:0x40300000 poke=0x40200004:0x40300100 poke=0x40200008:0x40300200
+// PON_TEST: poke=0x40300020:{0|8} poke=0x40300120:{8|0} poke=0x40300220:0
+PON_FUNC(0x0014E967) void SX3ResourceManager::QueueRegion(SX3StreamRegion* region, s32 unused) {
+    if (region->m_flags & 4)
+        return;
+    region->m_flags |= 4;
+    SX3StreamCluster** clusters = region->m_clusters;
+    for (u32 i = 0; i < region->m_clusterCount; i++) {
+        SX3StreamCluster* cluster = *clusters++;
+        if (!(cluster->m_flags & 8))
+            QueueCluster(cluster);
+    }
+}
+
+// Starts streaming a level: its stream data (given or by file name), then the
+// start region is queued and loaded. False without a start region (geometry
+// flag 4 cleared).
+// PON_TEST: conv=thiscall args=ptr,0x40100000,{0|0x40200000} ret=bool stub=0x0014BC92:{0|0x40200000}
+// PON_TEST: stub=0x0014AC4E:{0|0x40300000|0x40300000}
+PON_FUNC(0x0014EC52) bool SX3ResourceManager::StartStreaming(const char* name, void* geometry, SX3StreamData* data) {
+    if (data == NULL) {
+        data = GetStreamData(name, geometry);
+        if (data == NULL)
+            return false;
+    }
+    data->m_geometry = geometry;
+    SX3StreamRegion* region = GetStartRegion(data);
+    if (region == NULL) {
+        *(u32*)((u8*)geometry + 0xC0) &= ~4;
+        return false;
+    }
+    *(u32*)((u8*)geometry + 0xC0) |= 4;
+    QueueRegion(region, 1);
+    LoadRegion(data, region, geometry);
+    return true;
+}
+
+// ---- loading and unloading clusters ------------------------------------------------------------
+
+// Slot 5: loads a cluster: registers it ("Clusters", "activecluster"), requests
+// its data block (the level's ".clt_63" entry), marks its background chunks
+// (zones) wanted, loads its animations (".ach_40"; without streaming from
+// common\animation\chicken2_<name>) and actors (".dcs_11", slot 9). While
+// reloading, data already loaded is taken over instead.
+// "lc": cluster 0x40100000 (chunks 0x40110000, anims 0x40120000, actors 0x40130000), level 0x40200000,
+// geometry 0x40300000 with zones at 0x40310000, animation library 0x40400000.
+// PON_FIXTURE lc: poke=0x40100020:{0|1|8|9} poke=0x40100024:{0|1|2} poke=0x40100026:3 poke=0x40100032:{0|1|2} poke=0x40100034:{0|2|1}
+// PON_FIXTURE lc: poke=0x40100038:0x40110000 poke=0x40100044:{0x40120000|0x40120000|0} poke=0x40100048:{0x40130000|0x40130000|0}
+// PON_FIXTURE lc: poke=0x40100060:{0|1|1} poke=0x40110000:0x61 poke=0x40110020:0x62 poke=0x40120000:0x6E61 poke=0x40120040:0x6E62
+// PON_FIXTURE lc: poke=0x40130000:0x6361 poke=0x40130020:0x6362
+// PON_FIXTURE lc: poke=0x4F000170:{0x40200000|0x40200000|0} poke=0x40200034:0x766C
+// PON_FIXTURE lc: poke=0x4030004C:{2|0|3} poke=0x4030009C:0x40310000 poke=0x40310002:{0|1} poke=0x40310010:0x62
+// PON_FIXTURE lc: poke=0x403100F2:{0|1} poke=0x40310100:0x61 poke=0x403101E2:0 poke=0x403101F0:0x63
+// PON_FIXTURE lc: poke=0x002EEC54:0x40500000 poke=0x40500160:{0x40400000|0x40400000|0} poke=0x40400004:0x40410000
+// PON_TEST: conv=thiscall args=ptr,{0x40100000|0x40100000|0},0x40300000 ret=bool use=lc seeds=256
+// PON_TEST: poke=0x4F000100:0x002AB728 poke=0x4F000139:{0|1} poke=0x4F00013B:{0|0|1} poke=0x002EEC64:{0|1|1}
+// PON_TEST: poke=0x0030B75C:{0|0|0|1} stub=0x0014AE7E:{0|0x40600000} stub=0x0014A1A0:{0|0x40700000|0x40700000}
+// PON_TEST: stub=0x0014A752:{0|1|1} stub=0x0006EFA6:{0|0|1} stub=0x0014A307:{0|0x1000} stub=0x0014AC8D:{0|0|0x40800000}
+// PON_TEST: stub=0x0014AE9B:{0x40900000} poke=0x40700000:0x123 poke=0x40700004:0x456 poke=0x40700008:0x789
+// PON_TEST: execute=0x001FC68A
+PON_FUNC(0x0014C705) bool SX3ResourceManager::LoadCluster(void* data, SX3StreamCluster* cluster, void* geometry) {
+    char path[0x80];
+    if (cluster == NULL)
+        return false;
+    RimTrace("LoadCluster: %s, refcount %d, time %d\n", cluster, cluster->m_refCount, g_np3Ticker_0030ACE4.getTime());
+    if (FindClusterRef(cluster) != NULL) {
+        if (!m_busy)
+            return true;
+    } else {
+        SX3ClusterRef* ref = m_clusters.AddTail("Clusters");
+        ref->m_0C = 0;
+        ref->m_08 = 0;
+        ref->m_cluster = cluster;
+        ref->m_time = g_np3Ticker_0030ACE4.getTime();
+    }
+    cluster->m_flags &= ~1;
+    cluster->m_5C = geometry;
+    if (!(cluster->m_flags & 8))
+        m_activeClusters.AddTailValue(cluster, "activecluster");
+    if (m_level != NULL) {
+        if (m_reloading)
+            goto requested;
+        sprintf(path, "levels\\%s_%s.clt_%d", m_level->m_name, cluster->m_name, 0x3F);
+        SX3LevelFile* file = m_level->FindFile(Hash_String(path));
+        if (file == NULL)
+            goto requested;
+        cluster->m_68 = file->m_offset;
+    }
+    if (!m_reloading && !RequestCluster(data, cluster, geometry))
+        return false;
+requested:
+    if (cluster->m_60 != 0 && !(cluster->m_flags & 1)) {
+        cluster->m_flags |= 0x80;
+        char* chunk = cluster->m_chunks;
+        for (s32 k = 0; k < cluster->m_chunkCount; k++, chunk += 0x20) {
+            ResLevelGeometry* g = (ResLevelGeometry*)cluster->m_5C;
+            ResZone* zone = g->m_zones;
+            s32 zones = g->m_zoneCount;
+            for (s32 z = 0; z < zones; z++, zone++) {
+                if (!(((u8*)zone)[2] & 1) && _stricmp((char*)zone + 0x10, chunk) == 0) {
+                    ((u8*)zone)[2] |= 0x20;
+                    break;
+                }
+            }
+        }
+    }
+    {
+        char* anim = cluster->m_anims;
+        if (anim != NULL && g_allModules_0030B75C == 0) {
+            ResAnimLibrary* library = (ResAnimLibrary*)g_resGamePointers_002EEC54->m_160;
+            if (library != NULL) {
+                void* set = library->m_set;
+                for (s32 i = 0; i < cluster->m_animCount; i++, anim += 0x40) {
+                    if (library->FindActionFile_0006EFA6(set, anim) != NULL)
+                        continue;
+                    sprintf(path, "animation\\%s.ach_%d", anim, 0x28);
+                    SX3LevelFile* file;
+                    const char* source;
+                    u32 hash;
+                    if (g_streaming_002EEC64 != 0) {
+                        hash = Hash_String(path);
+                        file = m_level->FindFile(hash);
+                        source = (const char*)m_level->m_5C;
+                    } else {
+                        hash = Hash_String(path);
+                        sprintf(path, "common\\animation\\chicken2_%s.ach_%d", anim, 0x28);
+                        g_localAnimFile.m_offset = 0;
+                        source = path;
+                        g_localAnimFile.m_hash = hash;
+                        g_localAnimFile.m_size = File_GetSize_001572E0(path, true);
+                        file = &g_localAnimFile;
+                    }
+                    void* block;
+                    if (m_reloading) {
+                        block = TakePendingLoad(hash);
+                    } else {
+                        if (file != NULL)
+                            RimTrace("RESMAN: Loading %s...\n", path);
+                        u32 offset = FindPreloadedBlock(0, file->m_hash, 9, file->m_size);
+                        if (offset != 0) {
+                            SXAlloc_SetThreadHeap(m_heap, 1);
+                            SXAlloc_SetThreadHeapOffset(offset);
+                        }
+                        SXAlloc_SkipNextClear();
+                        block = g_pfnMemAlign(0x40, file->m_size, "asbchunk");
+                        SXAlloc_SetThreadHeap(-1, 1);
+                        RequestRead(source, m_level, file->m_offset, block, file->m_size, NULL, NULL, 0);
+                    }
+                    library->AddActionFile_0006EFD0(set, anim, block);
+                }
+            }
+        }
+    }
+    if (!m_reloading) {
+        char* actor = cluster->m_actors;
+        if (actor != NULL) {
+            for (s32 i = 0; i < cluster->m_actorCount; i++, actor += 0x20) {
+                sprintf(path, "actors\\%s.dcs_%d", actor, 0xB);
+                if (g_streaming_002EEC64 != 0) {
+                    u32 hash = Hash_String(path);
+                    if (FindActor(hash, NULL) == NULL) {
+                        SX3LevelFile* file = m_level->FindFile(hash);
+                        if (file != NULL)
+                            RimTrace("RESMAN: Loading %s...\n", path);
+                        vf09(path, 0, cluster, file, 0);
+                    }
+                } else {
+                    vf09(path, 0, NULL, NULL, 0);
+                }
+            }
+        }
+    }
+    return true;
+}
+
+// Registers a streamed material library (and in a "streamfast" list for flags
+// 0x20 / 0x40).
+// PON_TEST: conv=thiscall args=int,{0|0x20|0x40|0x60|0x10|0x10020} ret=ptr stub=0x0014C440:{0x40100000}
+// PON_TEST: poke=0x40100006:{0|0x1000} poke=0x4F00012C:{1|0x205}
+PON_FUNC(0x0014CAC2) SX3MaterialEntry* SX3ResourceManager::AddMaterial(u32 hash, u32 flags) {
+    SX3MaterialEntry* entry = m_materials.AddTail("StreamMaterials");
+    entry->m_hash = hash;
+    entry->m_heap = (u8)m_heap;
+    entry->m_flags |= (u16)(flags | 2);
+    entry->m_kind = 1;
+    if (flags & 0x20)
+        m_fastMaterials20.AddTailValue(entry, "streamfast");
+    else if (flags & 0x40)
+        m_fastMaterials40.AddTailValue(entry, "streamfast");
+    return entry;
+}
+
+// The same for texture libraries.
+// PON_TEST: conv=thiscall args=int,{0|0x20|0x40|0x60|0x10|0x10020} ret=ptr stub=0x0014C4CD:{0x40100000}
+// PON_TEST: poke=0x40100006:{0|0x1000} poke=0x4F00012C:{1|0x205}
+PON_FUNC(0x0014CB21) SX3TextureEntry* SX3ResourceManager::AddTexture(u32 hash, u32 flags) {
+    SX3TextureEntry* entry = m_textures.AddTail("StreamMaterials");
+    entry->m_hash = hash;
+    entry->m_heap = (u8)m_heap;
+    entry->m_flags |= (u16)(flags | 2);
+    entry->m_kind = 1;
+    if (flags & 0x20)
+        m_fastTextures20.AddTailValue(entry, "streamfast");
+    else if (flags & 0x40)
+        m_fastTextures40.AddTailValue(entry, "streamfast");
+    return entry;
+}
+
+// Slot 4: removes the materials registered by index (hashes 1..count, flag 0x10)
+// on heap 0; entries not owned (4) lose their pointer first.
+// PON_TEST: conv=thiscall ret=void poke=0x4F000124:{0|1|3|-1} poke=0x4F00012C:{1|2}
+// PON_TEST: stub=0x0014B4CD:{0|0x40100000|0x40100000} out=0x0014B4CD:1:{0x40200000} poke=0x40100006:{0|4|0x104}
+PON_FUNC(0x0014CB80) void SX3ResourceManager::ReleaseStreamedMaterials() {
+    u32 heap = m_heap;
+    m_heap = 0;
+    if (m_streamedMaterialCount > 0) {
+        s32 i = 0;
+        do {
+            i++;
+            SULinkNode<SX3MaterialEntry>* node;
+            SX3MaterialEntry* entry = FindMaterial(i, &node, 0x10);
+            if (entry != NULL) {
+                if (*(u8*)&entry->m_flags & 4)
+                    entry->m_material = NULL;
+                m_materials.Remove(node);
+            }
+        } while (i < m_streamedMaterialCount);
+    }
+    m_streamedMaterialCount = 0;
+    m_heap = heap;
+}
+
+// Removes a streamed file's record (streaming only).
+// PON_TEST: conv=thiscall args=ptr ret=void poke=0x002EEC64:{0|1} stub=0x0014A9DB:{0x40100000}
+PON_FUNC(0x0014CBD6) void SX3ResourceManager::RemoveFile(SX3FileResource* file) {
+    if (g_streaming_002EEC64 != 0)
+        m_files.Remove(SX3FileList_NodeOf(&m_files, file));
+}
+
+// The zone (background chunk) of the geometry named `chunk`: its "loaded" flag
+// is cleared (the two loops of UnLoadCluster).
+static inline __attribute__((always_inline)) void SX3Cluster_ReleaseChunks(SX3StreamCluster* cluster) {
+    char* chunk = cluster->m_chunks;
+    for (s32 k = 0; k < cluster->m_chunkCount; k++, chunk += 0x20) {
+        ResLevelGeometry* g = (ResLevelGeometry*)cluster->m_5C;
+        ResZone* zone = g->m_zones;
+        s32 zones = g->m_zoneCount;
+        if (zones > 0) {
+            s32 z = 0;
+            for (; z < zones; z++, zone++) {
+                if (_stricmp((char*)zone + 0x10, chunk) == 0)
+                    break;
+            }
+            if (z < zones)
+                ((u8*)zone)[2] &= ~1;
+        }
+    }
+}
+
+// Slot 2: drops a reference to a cluster (with the platform manager's mode 1:
+// only once, flag 2). Without `force` the cluster is only marked unloaded (2) and
+// its chunks released; with it everything it loaded goes: platform objects,
+// textures and materials (by reference count), Louie files, actors, animations,
+// sounds and its "Clusters" entry.
+// "uc": cluster 0x40100000 with chunk names, textures/materials hashes (0x40140000 /
+// 0x40150000), actors 0x40130000, animations 0x40120000, Louie files 0x40160000.
+// PON_FIXTURE uc: poke=0x40100020:{0|2|0x22|0x2A} poke=0x40100024:{0|1|2} poke=0x40100026:{0|1|2}
+// PON_FIXTURE uc: poke=0x40100028:{0|1|2} poke=0x4010002A:{0|2|1} poke=0x40100032:{0|1} poke=0x40100034:{0|1|2}
+// PON_FIXTURE uc: poke=0x40100036:{0|1|2} poke=0x40100038:0x40110000 poke=0x40100044:{0x40120000|0}
+// PON_FIXTURE uc: poke=0x40100048:0x40130000 poke=0x4010004C:0x40150000 poke=0x40100050:0x40140000
+// PON_FIXTURE uc: poke=0x40100054:{0|0x40170000} poke=0x4010005C:{0x40300000|0} poke=0x4010006C:0x40160000
+// PON_FIXTURE uc: poke=0x40110000:0x61 poke=0x40110020:0x62 poke=0x40120000:0x6E61 poke=0x40130000:0x6361 poke=0x40130020:0x6362
+// PON_FIXTURE uc: poke=0x40140000:0x11 poke=0x4014000C:0x12 poke=0x40150000:0x21 poke=0x4015000C:0x22
+// PON_FIXTURE uc: poke=0x40160000:0x6C61 poke=0x40160040:0x6C62
+// PON_FIXTURE uc: poke=0x4030004C:{2|0|3} poke=0x4030009C:0x40310000 poke=0x40310010:0x62 poke=0x40310100:0x61 poke=0x403101F0:0x63
+// PON_FIXTURE uc: poke=0x002EEC54:0x40500000 poke=0x40500160:{0x40400000|0} poke=0x40400004:0x40410000
+// PON_TEST: conv=thiscall args=0x40100000,{0|1|1} ret=bool use=uc seeds=256 poke=0x4F00013C:{0|1|0|0}
+// PON_TEST: poke=0x4F000100:0x002AB728 poke=0x002EEC64:{0|1|1} poke=0x0030B75C:{0|0|1} poke=0x002EFB0C:0x7C100000
+// PON_TEST: execute=0x001FC68A,0x001FA1D0 stub=0x0016ADA9:{0|0x40600000} poke=0x4060BB80:{0|2|-1} poke=0x40600000:{0|0x40610000}
+// PON_TEST: poke=0x40600004:0x40610000 poke=0x40610000:0x0027EAF4
+// PON_TEST: stub=0x0014B59D:{0|0x40700000|0x40700100} stub=0x0014B4CD:{0|0x40710000|0x40710100}
+// PON_TEST: out=0x0014B59D:1:{0x40780000|0x40780100} out=0x0014B4CD:1:{0x40790000|0x40790100}
+// PON_TEST: poke=0x40700004:{1|2} poke=0x40700104:{1|5} poke=0x40710004:{1|3} poke=0x40710104:{1|0}
+// PON_TEST: stub=0x0014ACC9:{0|0x40720000|0x40720100} poke=0x40720004:{0|1|2} poke=0x40720104:{1|0}
+// PON_TEST: stub=0x0014AC8D:{0|0x40730000|0x40730100} out=0x0014AC8D:1:{0|0x40740000} poke=0x40730004:{0|1|2} poke=0x40730104:{1|1}
+PON_FUNC(0x0014CBFD) bool SX3ResourceManager::UnLoadCluster(SX3StreamCluster* cluster, bool force) {
+    char path[0x80];
+    cluster->m_flags &= ~8;
+    u32 flags = cluster->m_flags;
+    if (m_13C == 1) {
+        if (!(flags & 2))
+            return false;
+    } else {
+        if (cluster->m_refCount == 0)
+            return false;
+        cluster->m_refCount--;
+        RimTrace("UnLoadCluster: %s, refcount %d\n", cluster, cluster->m_refCount);
+        if (cluster->m_refCount != 0)
+            return false;
+    }
+    if (!force) {
+        cluster->m_flags |= 2;
+        if (cluster->m_5C != NULL)
+            SX3Cluster_ReleaseChunks(cluster);
+        return true;
+    }
+    m_activeClusters.Remove(m_activeClusters.FindValue(cluster, NULL));
+    cluster->m_flags &= 0x20;
+    if (cluster->m_5C != NULL)
+        SX3Cluster_ReleaseChunks(cluster);
+    if (cluster->m_54 != 0) {
+        u8* objects = (u8*)((ResPlatformManager*)this)->TakeActorObject_0016ADA9(cluster);
+        if (objects != NULL) {
+            for (s32 i = 0; i < *(s32*)(objects + 0xBB80); i++) {
+                ResVirtualObject* object = ((ResVirtualObject**)objects)[i];
+                if (object != NULL)
+                    object->~ResVirtualObject();
+            }
+        }
+        g_pfnFree((void*)cluster->m_54);
+        cluster->m_54 = 0;
+        ((ResPlatformManager*)this)->ReleaseKey_0016AD22(cluster);
+        ((ResPlatformManager*)this)->ReleaseKey_0016AD22((u8*)cluster + 1);
+    }
+    u32* texture = (u32*)cluster->m_50;
+    for (s32 i = 0; i < cluster->m_count2A; i++, texture += 3) {
+        SULinkNode<SX3TextureEntry>* node;
+        SX3TextureEntry* entry = FindTexture(*texture, &node, 0x20);
+        if (entry != NULL && --entry->m_kind == 0)
+            m_textures.Remove(node);
+    }
+    u32* material = (u32*)cluster->m_4C;
+    for (s32 i = 0; i < cluster->m_count28; i++, material += 3) {
+        SULinkNode<SX3MaterialEntry>* node;
+        SX3MaterialEntry* entry = FindMaterial(*material, &node, 0x20);
+        if (entry != NULL && --entry->m_kind == 0)
+            m_materials.Remove(node);
+    }
+    g_pfnFree((void*)cluster->m_70);
+    cluster->m_70 = 0;
+    if (g_streaming_002EEC64 != 0) {
+        if (cluster->m_count36 != 0) {
+            strcpy(path, "louie\\matlib.msb");
+            SX3FileResource* file = FindFile(Hash_String(path), NULL);
+            if (file != NULL && file->m_kind != 0 && --file->m_kind == 0)
+                RemoveFile(file);
+            char* name = (char*)cluster->m_6C;
+            for (s32 i = 0; i < cluster->m_count36; i++, name += 0x40) {
+                file = FindFile(Hash_String(name), NULL);
+                if (file != NULL && file->m_kind != 0 && --file->m_kind == 0)
+                    RemoveFile(file);
+            }
+        }
+        char* actor = cluster->m_actors;
+        for (s32 i = 0; i < cluster->m_actorCount; i++, actor += 0x20) {
+            sprintf(path, "actors\\%s.dcs_%d", actor, 0xB);
+            SULinkNode<SX3ActorEntry>* node = NULL;
+            SX3ActorEntry* entry = FindActor(Hash_String(path), &node);
+            if (entry != NULL && entry->m_kind != 0 && --entry->m_kind == 0) {
+                ReleaseActorEntry(entry);
+                if (node != NULL)
+                    m_actors.Remove(node);
+            }
+        }
+    }
+    char* anim = cluster->m_anims;
+    if (anim != NULL && g_allModules_0030B75C == 0) {
+        ResAnimLibrary* library = (ResAnimLibrary*)g_resGamePointers_002EEC54->m_160;
+        if (library != NULL) {
+            void* set = library->m_set;
+            for (s32 i = 0; i < cluster->m_animCount; i++, anim += 0x40)
+                library->ReleaseActionFile_0006F0AF(set, anim);
+        }
+    }
+    UnLoadClusterSound(cluster);
+    m_clusters.Remove(FindClusterRef(cluster));
+    return true;
+}
+
+// Adds a reference to a cluster; the first time (no "Clusters" entry yet) its
+// materials (looked up once into "clustermatlookup"), textures, animations and
+// actors gain a reference too (new materials / textures are registered with
+// flag 8). While reloading the references are not counted again.
+// "qc": cluster 0x40100000, material hashes 0x40150000, texture hashes 0x40140000, lookup 0x40160000.
+// PON_FIXTURE qc: poke=0x40100026:3 poke=0x40100028:{0|1|2} poke=0x4010002A:{0|2|1} poke=0x40100032:{0|1|2}
+// PON_FIXTURE qc: poke=0x40100034:{0|1|2} poke=0x40100044:{0x40120000|0} poke=0x40100048:{0x40130000|0}
+// PON_FIXTURE qc: poke=0x4010004C:0x40150000 poke=0x40100050:0x40140000 poke=0x40100070:{0|0x40160000}
+// PON_FIXTURE qc: poke=0x40150000:0x21 poke=0x4015000C:0x22 poke=0x40140000:0x11 poke=0x4014000C:0x12
+// PON_FIXTURE qc: poke=0x40160000:{0|0x40170000} poke=0x40160004:0x40170100 poke=0x40120000:0x6E61 poke=0x40120040:0x6E62
+// PON_FIXTURE qc: poke=0x40130000:0x6361 poke=0x40130020:0x6362
+// PON_TEST: conv=thiscall args=0x40100000 ret=void use=qc seeds=192 poke=0x4F000100:0x002AB728 poke=0x4F00013B:{0|1|0}
+// PON_TEST: stub=0x0014AE7E:{0|0|0|0x40200000} poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x40180000}
+// PON_TEST: stub=0x0014B4CD:{0|0x40300000} stub=0x0014B59D:{0x40310000|0} poke=0x0030FDE8:0x4F000100
+// PON_TEST: stub=0x0014CAC2:{0x40320000} stub=0x0014CB21:{0x40330000} poke=0x0030B75C:{0|0|1}
+// PON_TEST: poke=0x002EEC54:0x40500000 poke=0x40500160:{0x40400000|0} poke=0x40400004:0x40410000
+// PON_TEST: stub=0x0006EFA6:{0|0x40340000} stub=0x0014AC8D:{0|0x40350000}
+PON_FUNC(0x0014CFED) void SX3ResourceManager::QueueCluster(SX3StreamCluster* cluster) {
+    char path[0x80];
+    cluster->m_refCount++;
+    if (FindClusterRef(cluster) != NULL)
+        return;
+    SX3MaterialEntry** lookup = NULL;
+    if (cluster->m_70 != 0)
+        lookup = (SX3MaterialEntry**)cluster->m_70;
+    else if (cluster->m_count28 != 0)
+        cluster->m_70 = (u32)g_pfnAlloc(cluster->m_count28 << 2, "clustermatlookup");
+    u32* material = (u32*)cluster->m_4C;
+    for (s32 i = 0; i < cluster->m_count28; i++, material += 3) {
+        SX3MaterialEntry* entry;
+        if (lookup != NULL)
+            entry = lookup[i];
+        else
+            entry = FindMaterial(*material, NULL, 0x20);
+        if (entry != NULL) {
+            if (!m_reloading)
+                entry->m_kind++;
+        } else {
+            entry = g_resourceManager->AddMaterial(*material, 0x20);
+            *(u8*)&entry->m_flags |= 8;
+        }
+        if (lookup == NULL)
+            ((SX3MaterialEntry**)cluster->m_70)[i] = entry;
+    }
+    u32* texture = (u32*)cluster->m_50;
+    for (s32 i = 0; i < cluster->m_count2A; i++, texture += 3) {
+        SX3TextureEntry* entry = FindTexture(*texture, NULL, 0x20);
+        if (entry != NULL) {
+            if (!m_reloading)
+                entry->m_kind++;
+        } else {
+            entry = g_resourceManager->AddTexture(*texture, 0x20);
+            *(u8*)&entry->m_flags |= 8;
+        }
+    }
+    char* anim = cluster->m_anims;
+    if (anim != NULL && g_allModules_0030B75C == 0) {
+        ResAnimLibrary* library = (ResAnimLibrary*)g_resGamePointers_002EEC54->m_160;
+        if (library != NULL) {
+            void* set = library->m_set;
+            for (s32 i = 0; i < cluster->m_animCount; i++, anim += 0x40) {
+                u8* file = (u8*)library->FindActionFile_0006EFA6(set, anim);
+                if (file != NULL && !m_reloading)
+                    (*(s32*)(file + 0x30))++;
+            }
+        }
+    }
+    char* actor = cluster->m_actors;
+    if (actor != NULL) {
+        for (s32 i = 0; i < cluster->m_actorCount; i++, actor += 0x20) {
+            sprintf(path, "actors\\%s.dcs_%d", actor, 0xB);
+            SX3ActorEntry* entry = FindActor(Hash_String(path), NULL);
+            if (entry != NULL && !m_reloading)
+                entry->m_kind++;
+        }
+    }
+}
+
+// Unloads a region's clusters (waits first when the region is still loading);
+// returns whether any cluster was unloaded. Without `force` the region is then
+// marked unloaded (8).
+// PON_TEST: conv=thiscall args=0x40100000,{0|1|0x100} ret=bool poke=0x40100020:{0|0x10|8|2|0x1A} poke=0x40100038:{0|1|3}
+// PON_TEST: poke=0x4010003C:0x40200000 poke=0x4F000100:0x002AB728 stub=0x0014CBFD:{0|1|0|0}
+PON_FUNC(0x0014D1AE) bool SX3ResourceManager::UnLoadRegion(SX3StreamRegion* region, bool force) {
+    if (region->m_flags & 0x10) {
+        RimTrace("RESMAN: WARNING! UnLoadRegion was requested for %s while it was still loading!\n", region);
+        WaitForRequests();
+        region->m_flags &= ~0x10;
+    }
+    if (!(region->m_flags & 8)) {
+        RimTrace("UnLoadRegion: %s\n", region);
+        if (!(region->m_flags & 2))
+            m_activeRegions.Remove(m_activeRegions.FindValue(region, NULL));
+    }
+    bool unloaded = false;
+    SX3StreamCluster** clusters = region->m_clusters;
+    for (u32 i = 0; i < region->m_clusterCount; i++) {
+        if (UnLoadCluster(*clusters++, force))
+            unloaded = true;
+    }
+    if (!force && unloaded)
+        region->m_flags |= 8;
+    else
+        region->m_flags &= ~8;
+    return unloaded;
+}
+
+// ---- preloading the next level -----------------------------------------------------------------
+
+// Allocates the block for a level file: on its preloaded heap block when the
+// memory map has one (type: 4 geometry, 5 collision, 9 animation, 0xB textures,
+// 0xC particle WADs), not cleared.
+static inline __attribute__((always_inline)) void* SX3Resource_AllocBlock(SX3ResourceManager* manager, SX3LevelFile* file,
+                                                                          u32 type, const char* name) {
+    u32 offset = manager->FindPreloadedBlock(0, file->m_hash, type, file->m_size);
+    if (offset != 0) {
+        SXAlloc_SetThreadHeap(manager->m_heap, 1);
+        SXAlloc_SetThreadHeapOffset(offset);
+    }
+    SXAlloc_SkipNextClear();
+    void* block = g_pfnMemAlign(0x40, file->m_size, name);
+    SXAlloc_SetThreadHeap(-1, 1);
+    return block;
+}
+
+// Starts reading the next level (the first loaded level flagged 2) in the
+// background: the start region's cluster files (".clt_63" offsets, animations,
+// actors, Louie files and texture libraries, particle WADs), then the level's
+// geometry (".3d2_63", set up by SX3ResourceManager_GeometryLoaded), collision
+// (".mop_63") and RIM pack (".rmp_5"). Each block is remembered as a pending load
+// ("preloadfile1".."7") for LoadCluster / the level load to take over. The level
+// becomes the current one (the previous one is kept at +0x74) and gets flag 4.
+// "pl": levels list node 0x40100000 -> level 0x40200000 (memory map lookups stubbed), start
+// region 0x40300000 with clusters 0x40400000 / 0x40400100.
+// PON_FIXTURE pl: poke=0x4F000104:{0|0x40100000|0x40100000} poke=0x40100000:{0|0x40100100} poke=0x40100100:0
+// PON_FIXTURE pl: poke=0x40100008:0x40200000 poke=0x40100108:0x40210000 poke=0x4020006C:{2|3|0} poke=0x4021006C:2
+// PON_FIXTURE pl: poke=0x40200034:0x766C poke=0x4020005C:0x40250000 poke=0x40210034:0x7776 poke=0x4021005C:0x40250000
+// PON_FIXTURE pl: poke=0x40300038:{1|2|0} poke=0x4030003C:0x40310000 poke=0x40310000:0x40400000 poke=0x40310004:0x40400100
+// PON_FIXTURE pl: poke=0x40400030:{0|1} poke=0x40400032:{0|2|1} poke=0x40400034:{0|1|2} poke=0x40400036:{0|1|2}
+// PON_FIXTURE pl: poke=0x40400040:0x40410000 poke=0x40400044:{0x40420000|0} poke=0x40400048:0x40430000 poke=0x4040006C:0x40440000
+// PON_FIXTURE pl: poke=0x40400130:1 poke=0x40400132:0 poke=0x40400134:0 poke=0x40400136:1
+// PON_FIXTURE pl: poke=0x40400140:0x40410000 poke=0x40400144:0 poke=0x40400148:0x40430000 poke=0x4040016C:0x40440000
+// PON_FIXTURE pl: poke=0x40410000:0x6170 poke=0x40420000:0x6E61 poke=0x40420040:0x6E62 poke=0x40430000:0x6361 poke=0x40430020:0x6362
+// PON_FIXTURE pl: poke=0x40440000:0x6C61 poke=0x40440040:0x6C62
+// PON_FIXTURE pl: poke=0x40600000:0x111 poke=0x40600004:0x2000 poke=0x40600008:0x800
+// PON_TEST: conv=thiscall ret=void use=pl seeds=256 poke=0x4F000100:0x002AB728 poke=0x002EEC64:{0|1|1|1}
+// PON_TEST: poke=0x0030B75C:{0|0|1} poke=0x002EF594:0x40500000 poke=0x405002E8:{0|1|1} poke=0x405002DC:{0|1|0}
+// PON_TEST: poke=0x405002EC:{0|1} stub=0x0014AC4E:{0x40300000} stub=0x0014A1A0:{0x40600000|0x40600000|0x40600000|0}
+// PON_TEST: stub=0x0014A307:{0|0x1000} stub=0x0014AC8D:{0|0x40700000} stub=0x00046D5B:{0x40800000}
+// PON_TEST: stub=0x0014B7D8:{0x40900000|0x40900100} poke=0x4F000170:{0|0x40200000}
+PON_FUNC(0x0014D25A) void SX3ResourceManager::PreloadNextLevel() {
+    char path[0x100];
+    if (g_streaming_002EEC64 == 0)
+        return;
+    SULinkNode<SX3Level*>* node = m_levels.m_head;
+    if (node == NULL)
+        return;
+    SX3Level* level;
+    for (;;) {
+        level = node->m_data;
+        node = node->m_next;
+        if (level->m_6C & 2)
+            break;
+        if (node == NULL)
+            return;
+    }
+    m_heap = 1;
+    m_74 = (u32)m_level;
+    m_level = level;
+    level->m_6C &= ~2;
+    SX3StreamRegion* region = GetStartRegion(level->m_streamData);
+    SX3StreamCluster** clusters = region->m_clusters;
+    s32 count = (s32)region->m_clusterCount;
+    if (count > 0) {
+        do {
+            SX3StreamCluster* cluster = *clusters++;
+            if (m_level != NULL) {
+                sprintf(path, "levels\\%s_%s.clt_%d", m_level->m_name, cluster->m_name, 0x3F);
+                SX3LevelFile* file = m_level->FindFile(Hash_String(path));
+                if (file != NULL)
+                    cluster->m_68 = file->m_offset;
+            }
+            char* anim = cluster->m_anims;
+            if (anim != NULL && g_allModules_0030B75C == 0 && cluster->m_animCount != 0) {
+                s32 i = 0;
+                do {
+                    sprintf(path, "animation\\%s.ach_%d", anim, 0x28);
+                    u32 hash = Hash_String(path);
+                    SX3LevelFile* file = m_level->FindFile(hash);
+                    const char* source = (const char*)m_level->m_5C;
+                    if (file != NULL)
+                        RimTrace("RESMAN: Loading %s...\n", path);
+                    void* block = SX3Resource_AllocBlock(this, file, 9, "asbchunk2");
+                    m_pendingRequests++;
+                    RequestRead(source, m_level, file->m_offset, block, file->m_size, (void*)SX3ResourceManager_RequestDone, NULL, 0);
+                    SX3PendingLoad* pending = m_pendingLoads.AddTail("preloadfile1");
+                    anim += 0x40;
+                    i++;
+                    pending->m_hash = hash;
+                    pending->m_result = block;
+                } while (i < cluster->m_animCount);
+            }
+            char* actor = cluster->m_actors;
+            s32 actors = cluster->m_actorCount;
+            if (actors > 0) {
+                do {
+                    sprintf(path, "actors\\%s.dcs_%d", actor, 0xB);
+                    u32 hash = Hash_String(path);
+                    if (FindActor(hash, NULL) == NULL) {
+                        SX3LevelFile* file = m_level->FindFile(hash);
+                        if (file != NULL)
+                            RimTrace("RESMAN: Loading %s...\n", path);
+                        vf09((const char*)m_level->m_5C, 0, cluster, file, 0);
+                    }
+                    actor += 0x20;
+                } while (--actors);
+            }
+            if (*(s32*)(g_resDebugSettings_002EF594 + 0x2E8) != 0 && cluster->m_count36 != 0) {
+                u8 materials = 0;
+                strcpy(path, "louie\\matlib.msb");
+                u32 hash = Hash_String(path);
+                SX3LevelFile* file = level->FindFile(hash);
+                if (file != NULL) {
+                    materials = 1;
+                    RimTrace("RESMAN: Loading %s...\n", path);
+                    void* block = SX3Resource_AllocBlock(this, file, 0xB, "louietex");
+                    m_pendingRequests++;
+                    RequestRead((const char*)level->m_5C, level, file->m_offset, block, file->m_size,
+                                (void*)SX3ResourceManager_RequestDone, NULL, 0);
+                    SX3PendingLoad* pending = m_pendingLoads.AddTail("preloadfile3");
+                    pending->m_hash = hash;
+                    pending->m_result = block;
+                }
+                char* name = (char*)cluster->m_6C;
+                for (s32 i = 0; i < cluster->m_count36; i++, name += 0x40) {
+                    sprintf(path, "louie\\%s.lou", name);
+                    hash = Hash_String(path);
+                    file = level->FindFile(hash);
+                    if (file != NULL)
+                        RimTrace("RESMAN: Loading %s...\n", path);
+                    SXAlloc_SetThreadHeap(0, 0);
+                    SXAlloc_SkipNextClear();
+                    void* block = g_pfnMemAlign(0x40, file->m_size, "louiefile");
+                    SXAlloc_SetThreadHeap(-1, 1);
+                    m_pendingRequests++;
+                    RequestRead((const char*)level->m_5C, level, file->m_offset, block, file->m_size,
+                                (void*)SX3ResourceManager_RequestDone, NULL, 0);
+                    SX3PendingLoad* pending = m_pendingLoads.AddTail("preloadfile2");
+                    pending->m_hash = hash;
+                    pending->m_result = block;
+                    if (!materials) {
+                        sprintf(path, "louie\\%s.mib_lep%d", name, 0x1C);
+                        if (level->FindFile(Hash_String(path)) == NULL) {
+                            sprintf(path, "louie\\%s.msb_lep%d", name, 0x1C);
+                            hash = Hash_String(path);
+                            file = level->FindFile(hash);
+                            if (file != NULL) {
+                                RimTrace("RESMAN: Loading %s...\n", path);
+                                block = SX3Resource_AllocBlock(this, file, 0xB, "louietex");
+                                m_pendingRequests++;
+                                RequestRead((const char*)level->m_5C, level, file->m_offset, block, file->m_size,
+                                            (void*)SX3ResourceManager_RequestDone, NULL, 0);
+                                pending = m_pendingLoads.AddTail("preloadfile3");
+                                pending->m_hash = hash;
+                                pending->m_result = block;
+                            }
+                        }
+                    }
+                }
+            }
+            if (*(s32*)(g_resDebugSettings_002EF594 + 0x2DC) != 0) {
+                char* name = (char*)cluster->m_40;
+                for (s32 i = 0; i < cluster->m_count30; i++, name += 0x40) {
+                    level->m_particles = (SX3LevelParticles*)operator new(0x10, SX3RESMAN_FILE, 0x110E);
+                    NP3_NameAllocation_00023ECD(level->m_particles, "particlemem");
+                    sprintf(path, "particles\\%s.wad", name);
+                    SX3LevelFile* file = level->FindFile(Hash_String(path));
+                    if (file != NULL)
+                        RimTrace("RESMAN: Loading %s...\n", path);
+                    level->m_particles->m_wad = SX3Resource_AllocBlock(this, file, 0xC, "particlewad");
+                    m_pendingRequests++;
+                    RequestRead((const char*)level->m_5C, level, file->m_offset, level->m_particles->m_wad, file->m_size,
+                                (void*)SX3ResourceManager_RequestDone, NULL, 0);
+                    sprintf(path, "particles\\%s_sw.wad", name, 7);
+                    file = level->FindFile(Hash_String(path));
+                    if (file != NULL)
+                        RimTrace("RESMAN: Loading %s...\n", path);
+                    level->m_particles->m_spaceWarpWad = SX3Resource_AllocBlock(this, file, 0xC, "particlewadsw");
+                    m_pendingRequests++;
+                    RequestRead((const char*)level->m_5C, level, file->m_offset, level->m_particles->m_spaceWarpWad,
+                                file->m_size, (void*)SX3ResourceManager_RequestDone, NULL, 0);
+                    sprintf(path, "particles\\%s_tex.msb_sop%d", name, 7);
+                    u32 hash = Hash_String(path);
+                    file = level->FindFile(hash);
+                    if (file != NULL)
+                        RimTrace("RESMAN: Loading %s...\n", path);
+                    void* block = SX3Resource_AllocBlock(this, file, 0xB, "particletex");
+                    m_pendingRequests++;
+                    RequestRead((const char*)level->m_5C, level, file->m_offset, block, file->m_size,
+                                (void*)SX3ResourceManager_RequestDone, NULL, 0);
+                    SX3PendingLoad* pending = m_pendingLoads.AddTail("preloadfile4");
+                    pending->m_hash = hash;
+                    pending->m_result = block;
+                    pending->m_04 = 4;
+                }
+            }
+        } while (--count);
+    }
+    sprintf(path, "levels\\%s.3d2_%d", level->m_name, 0x3F);
+    u32 hash = Hash_String(path);
+    SX3LevelFile* file = level->FindFile(hash);
+    if (file != NULL)
+        RimTrace("RESMAN: Loading %s...\n", path);
+    void* block = SX3Resource_AllocBlock(this, file, 4, "3d2file");
+    m_pendingRequests++;
+    RequestRead((const char*)level->m_5C, level, file->m_offset, block, file->m_size, (void*)SX3ResourceManager_GeometryLoaded, block,
+                (u32)level);
+    SX3PendingLoad* pending = m_pendingLoads.AddTail("preloadfile5");
+    pending->m_hash = hash;
+    pending->m_result = block;
+    pending->m_04 = 1;
+    sprintf(path, "levels\\%s.mop_%d", level->m_name, 0x3F);
+    hash = Hash_String(path);
+    file = level->FindFile(hash);
+    if (file != NULL)
+        RimTrace("RESMAN: Loading %s...\n", path);
+    block = SX3Resource_AllocBlock(this, file, 5, "mop_static");
+    m_pendingRequests++;
+    RequestRead((const char*)level->m_5C, level, file->m_offset, block, file->m_size, (void*)SX3ResourceManager_RequestDone, NULL, 0);
+    pending = m_pendingLoads.AddTail("preloadfile6");
+    pending->m_hash = hash;
+    pending->m_result = block;
+    pending->m_04 = 2;
+    if (*(s32*)(g_resDebugSettings_002EF594 + 0x2EC) != 0) {
+        sprintf(path, "levels\\%s.rmp_%d", level->m_name, 5);
+        hash = Hash_String(path);
+        file = level->FindFile(hash);
+        if (file != NULL)
+            RimTrace("RESMAN: Loading %s...\n", path);
+        SXAlloc_SkipNextClear();
+        block = g_pfnMemAlign(0x40, file->m_size, "rimpack");
+        m_pendingRequests++;
+        RequestRead((const char*)level->m_5C, level, file->m_offset, block, file->m_size, (void*)SX3ResourceManager_RequestDone, NULL,
+                    0);
+        pending = m_pendingLoads.AddTail("preloadfile7");
+        pending->m_hash = hash;
+        pending->m_result = block;
+        pending->m_04 = 3;
+    }
+    level->m_6C |= 4;
 }
 
 // ==== CChain<int> (NoisePilot3 Heap\Chain.h; links of 0x10 bytes) ==================================

@@ -3410,7 +3410,9 @@ PON_FUNC(0x0006DF43) x87 __thiscall SkAI_CorridorDistance(SkAI* self, u8 along) 
 struct SkPhysics {
     void RemoveRagdoll_000FCB83(SkActor* actor);
     void DeactivateRagdoll_000FC900(SkActor* actor);     // SX2Physics_DeactivateRagdoll
+    void UpdateRagdoll_000FC87C(SkActor* actor, Mat4* bones);   // SX2Physics_UpdateRagdoll
 };
+PON_REF(0x000FC87C, &SkPhysics::UpdateRagdoll_000FC87C);
 PON_REF(0x000FCB83, &SkPhysics::RemoveRagdoll_000FCB83);
 PON_REF(0x000FC900, &SkPhysics::DeactivateRagdoll_000FC900);
 // Hurts the actor of `ai` (type, ai, amount pointer); a float in ST0 (another file).
@@ -6230,4 +6232,811 @@ PON_FUNC(0x00073ACF) void __thiscall SkAI_ApplyLipSync(SkAI* self, Quat* rots, V
             tr += 8;
         } while (k < SK_FIELD(s16, tracks, 0xA));
     }
+}
+
+// ==== pose ===========================================================================================
+// .bss 0x002FBDB4 / 0x002FBDB8: the rotation and translation track samplers in
+// use (Sk_SampleQuatTrack4(Smooth), Sk_PathSpline...; set by 0x000760AD).
+PON_DATA(0x002FBDB4) void (*g_skSampleRotation)(const u8* track, Quat* out, f32 t);
+PON_DATA(0x002FBDB8) void (*g_skSampleTranslation)(const SkPath* path, Vec3* out, f32 t);
+// .bss 0x002FBDC8: how far the ragdoll moved the root this frame.
+PON_DATA(0x002FBDC8) Vec3 g_skRagdollShift;
+// .data 0x002D0794 / 0x002D0798: the bone the head look is relative to (7) and
+// "always look fully" (1).
+PON_DATA(0x002D0794) s32 g_skLookReferenceBone = 7;
+PON_DATA(0x002D0798) u8 g_skLookAlways = 1;
+
+// Squared vector length (thiscall, another file), unrounded.
+x87 __thiscall SkVec3_LengthSq_00056CF8(const Vec3* v);
+PON_REF(0x00056CF8, &SkVec3_LengthSq_00056CF8);
+
+static inline s32 Sk_FloatBits(f32 f) {
+    union {
+        f32 f;
+        s32 i;
+    } u;
+    u.f = f;
+    return u.i;
+}
+
+// 3u^2 - 2u^3 (smoothstep), in the original's operation order.
+static inline f32 Sk_Smooth(f32 u) {
+    f32 u2 = u * u;
+    return u2 * 3.0f - u2 * u * 2.0f;
+}
+
+// One limb's grab: blends the bone towards the held object's matrix (+0x110 /
+// +0x150 keeps the offset when the grab starts) and solves the limb's IK.
+// Returns nothing; written out in SkAI_BuildPose for the two limbs.
+
+// Fixture "pose": two animation instances (0x41000000/0x41100000) over shared
+// tracks 0x42200000, skeleton definitions 0x43000000 (a chain), the callback
+// (+0x5F0) pointed at the Acos stub so its "point" can be 0.
+// PON_FIXTURE pose: poke=0x4F0006F0:0x00023F1D poke=0x002FBDB4:0x7C100000 poke=0x002FBDB8:0x7C200000 poke=0x002EF594:0x4A400000
+// PON_FIXTURE pose: poke=0x4A400178:{0|0|1} poke=0x4A40017C:{0|0|1} poke=0x002EEC54:0x4A000000 poke=0x4A0001BC:0x4A100000
+// PON_FIXTURE pose: poke=0x002D0798:{1|0}
+// PON_FIXTURE pose: poke=0x4F0007EC:0x43000000 poke=0x43000004:{0x14|0x14|0x18}
+// PON_FIXTURE pose: poke=0x43000088:0xFFFF poke=0x43000104:0x0000 poke=0x43000180:0x0001 poke=0x430001FC:0x0002 poke=0x43000278:0x0003 poke=0x430002F4:0x0004
+// PON_FIXTURE pose: poke=0x43000370:0x0005 poke=0x430003EC:0x0006 poke=0x43000468:0x0007 poke=0x430004E4:0x0008 poke=0x43000560:0x0009 poke=0x430005DC:0x000A
+// PON_FIXTURE pose: poke=0x43000658:0x000B poke=0x430006D4:0x000C poke=0x43000750:0x000D poke=0x430007CC:0x000E poke=0x43000848:0x000F poke=0x430008C4:0x0010
+// PON_FIXTURE pose: poke=0x43000940:0x0011 poke=0x430009BC:0x0012 poke=0x43000A38:0x0013 poke=0x43000AB4:0x0014 poke=0x43000B30:0x0015 poke=0x43000BAC:0x0016
+// PON_FIXTURE pose: poke=0x43000C28:0x0017 poke=0x43000CA4:0x0018 poke=0x43000D20:0x0019 poke=0x43000D9C:0x001A poke=0x43000E18:0x001B poke=0x43000E94:0x001C
+// PON_FIXTURE pose: poke=0x43000F10:0x001D poke=0x43000F8C:0x001E
+// PON_FIXTURE pose: poke=0x4F0007F4:0 poke=0x4F0007F8:0 poke=0x4F0007FC:4 poke=0x4F000950:0x43800000
+// PON_FIXTURE pose: poke=0x43800000:0x00040014 poke=0x43800004:{0x00040018|0x00020018} poke=0x43800008:0x0004001C
+// PON_FIXTURE pose: poke=0x4F0007D4:{0x41000000|0x41000000|0x41000000|0} poke=0x41000208:{0|0x41100000|0x41100000} poke=0x41100208:0
+// PON_FIXTURE pose: poke=0x41000038:{0x42000000|0x42000000|0x42000000|0} poke=0x41100038:{0x42100000|0x42100000|0}
+// PON_FIXTURE pose: poke=0x42000030:{0|0|0x100|0x200|0} poke=0x42100030:{0x100|0|0x100}
+// PON_FIXTURE pose: poke=0x4200001C:{0x42200000|0x42200000|0} poke=0x4210001C:0x42200000
+// PON_FIXTURE pose: poke=0x4200002C:{0x00080000|0x00100000} poke=0x4210002C:0x00080000 poke=0x42000028:{0x0000FFFF|0x00000002}
+// PON_FIXTURE pose: poke=0x42100028:{0x0000FFFF|0x00000001} poke=0x4200000C:{0|0x40A00000} poke=0x42000018:{0|0x3F800000}
+// PON_FIXTURE pose: poke=0x4210000C:0x40000000 poke=0x42100018:{0x3F800000|0}
+// PON_FIXTURE pose: poke=0x42200008:{0x00040000|0x00020000|0x00040000|0}
+// PON_FIXTURE pose: poke=0x4220000C:{0x42C80000|0x42480000} poke=0x42200010:{0|1|0x15} poke=0x42200014:{0x42480000|0x42C80000}
+// PON_FIXTURE pose: poke=0x42200018:{0x00010002|0x00010000} poke=0x4220001C:{0x42C80000|0x41F00000} poke=0x42200020:{0x00000015|0x00000003}
+// PON_FIXTURE pose: poke=0x42200024:{0x41F00000|0x42C80000} poke=0x42200028:{0x00010000|0x00010016}
+// PON_FIXTURE pose: poke=0x41000004:{0|0x3F000000|0x3F800000} poke=0x4100000C:{0|0x3F000000|0x3F800000|0x3F800000} poke=0x41000014:{0|0x3F000000|0x3F800000} poke=0x4100001C:{0|0x3F000000|0x40000000}
+// PON_FIXTURE pose: poke=0x41000034:0x42800000 poke=0x41000048:{0x3F800000|0x3F000000|0x3F800000} poke=0x41000050:{0|0xBF800000|0} poke=0x41000054:{0|0x40400000|0x40F00000|0xC0000000|0x41700000}
+// PON_FIXTURE pose: poke=0x41000070:{0x44000000|0} poke=0x41000074:{0x44100000|0} poke=0x41000078:{0x44200000|0} poke=0x4100007C:{0x44300000|0} poke=0x41000214:{0|0x41F00000} poke=0x41000218:{0|0x41200000} poke=0x4100021C:{0|0x40A00000}
+// PON_FIXTURE pose: poke=0x41100004:{0|0x3F000000|0x3F800000} poke=0x4110000C:{0|0x3F000000|0x3F800000|0x3F800000} poke=0x41100014:{0|0x3F000000|0x3F800000} poke=0x4110001C:{0|0x3F000000|0x40000000}
+// PON_FIXTURE pose: poke=0x41100034:0x42800000 poke=0x41100048:{0x3F800000|0x3F000000|0x3F800000} poke=0x41100050:{0|0xBF800000|0} poke=0x41100054:{0|0x40400000|0x40F00000|0xC0000000|0x41700000}
+// PON_FIXTURE pose: poke=0x41100070:{0x44000000|0} poke=0x41100074:{0x44100000|0} poke=0x41100078:{0x44200000|0} poke=0x4110007C:{0x44300000|0} poke=0x41100214:{0|0x41F00000} poke=0x41100218:{0|0x41200000} poke=0x4110021C:{0|0x40A00000}
+// PON_FIXTURE pose: poke=0x42800014:{0|0|0xBF800000} poke=0x4280000C:{0|0x41200000}
+// PON_FIXTURE pose: poke=0x44000008:{0xFFFF|0x0005|0x0005}
+// PON_FIXTURE pose: poke=0x44100008:{0xFFFF|0x0005|0x0005}
+// PON_FIXTURE pose: poke=0x44200008:{0xFFFF|0x0005|0x0005}
+// PON_FIXTURE pose: poke=0x44300008:{0xFFFF|0x0005|0x0005}
+// PON_FIXTURE pose: poke=0x4F0006B8:0x4B400000 poke=0x4B40001C:0x4B500000 poke=0x4F000520:0x4BB00000 poke=0x4BB000AC:{3|0x40|5}
+// PON_FIXTURE pose: poke=0x4BB000B0:{4|0x41|6} poke=0x4F00051C:0x4B000000
+// PON_FIXTURE pose: poke=0x4F0007C8:{0|0|0x3F000000} poke=0x4F0007CC:{0|0x3E000000|0} poke=0x4F0007D0:{0|0|0xBF000000}
+// PON_FIXTURE pose: poke=0x4F00075C:{0|0x41200000} poke=0x4F0006F4:{0x3F800000|0x40000000} poke=0x4F0002D4:{0|0x41200000}
+// PON_FIXTURE pose: poke=0x4F0002D8:{0|0x40A00000} poke=0x4F0002DC:{0x41200000|0} poke=0x4F0002C0:{0|0x3F800000} poke=0x4F0002C4:{0|0x3F800000}
+// PON_FIXTURE pose: poke=0x4F000498:{0|0x3DCCCCCD|0} poke=0x4F00048C:{0|0x3F800000} poke=0x4F000490:0 poke=0x4F000494:0
+// PON_FIXTURE pose: poke=0x4F0004C8:{0|0xBDCCCCCD} poke=0x4F0004BC:{0|0x3F800000} poke=0x4F0004C0:0 poke=0x4F0004C4:0
+// PON_FIXTURE pose: poke=0x4F00029C:{0|0x45000000|0x45000000} poke=0x4F0002A0:{0x3F000000|0x40000000} poke=0x4F000294:{2|3}
+// PON_FIXTURE pose: poke=0x4F000298:0x45100000 poke=0x4F000290:{1|4} poke=0x4F0002B4:{0|0x45200000|0x45200000} poke=0x4F0002B8:{0x3F000000|0x40000000}
+// PON_FIXTURE pose: poke=0x4F0002AC:{2|5} poke=0x4F0002B0:0x45300000 poke=0x4F0002A8:{1|6} poke=0x4F0006F9:{0|1|2|3}
+// PON_FIXTURE pose: poke=0x4F000344:{0|0x3F800000|0x3F800000} poke=0x4F000350:{0xFFFFFFFF|0}
+// PON_TEST: conv=thiscall args={0x18|0x20|0x18},{0|1|3|2},0x40800000,0,0,0 ret=void use=pose seeds=768
+// PON_TEST: stub=0x00023F1D:f{0|0.5|1|2.5|0} stub=0x00027528:f{0|1|-2|3} stub=0x00019E36:f{1|10}
+// PON_TEST: stub=0x00056CF8:f{0|1} execute=0x001F9F1B stub=0x00067FBE:{0x46000000}
+PON_FUNC(0x00073EC5) void __thiscall SkAI_BuildPose(SkAI* self, s32 count, u32 segments, Mat4* bones, s32 unused1,
+                                                    s32 unused2, f32 unused3) {
+    (void)unused1;
+    (void)unused2;
+    (void)unused3;
+    Quat quats[96];
+    f32 rotW[96];
+    f32 transW[96];
+    Vec3 trans[96];
+    s32 cbOut = 0;
+    g_skRagdollShift.x = 0.0f;
+    g_skRagdollShift.y = 0.0f;
+    g_skRagdollShift.z = 0.0f;
+    f32 rootWeight = 0.0f;
+    x87 (*callback)(s32, SkAI*, s32*) = (x87(*)(s32, SkAI*, s32*))self->m_5F0;
+    f32 lookAt = (f32)callback(0x27, self, &cbOut);     // a Vec3 pointer passed through ST0
+    if (count > 0) {
+        memset(transW, 0, count * 4);
+        memset(rotW, 0, count * 4);
+    }
+    s32 pass = 0;
+    f32 turn = 0.0f;
+    f32 bendB = 0.0f;
+    f32 bendC = 0.0f;
+    f32 grabHoldA = 0.0f;   // +0x0C weights: limb A's hold blend
+    f32 grabA = 0.0f;       // +0x04 weights
+    f32 grabHoldB = 0.0f;   // +0x1C weights
+    f32 grabB = 0.0f;       // +0x14 weights
+    for (;;) {
+        SkAnimInst* inst = (SkAnimInst*)self->anim;
+        u8 additive = 0;
+        if (inst == NULL)
+            break;
+        do {
+            u8* def = inst->def;
+            u8* tracks;
+            if (def == NULL || (tracks = SK_FIELD(u8*, def, 0x1C)) == NULL)
+                goto nextInst;
+            {
+                u16 dflags = SK_FIELD(u16, def, 0x30);
+                if (pass == 0) {
+                    grabHoldA = SK_FIELD(f32, inst, 0xC) * SK_FIELD(f32, inst, 0x48) + grabHoldA;
+                    grabA = SK_FIELD(f32, inst, 4) * SK_FIELD(f32, inst, 0x48) + grabA;
+                    grabHoldB = SK_FIELD(f32, inst, 0x1C) * SK_FIELD(f32, inst, 0x48) + grabHoldB;
+                    grabB = SK_FIELD(f32, inst, 0x14) * SK_FIELD(f32, inst, 0x48) + grabB;
+                    if (dflags & 0x100) {
+                        additive = 1;
+                        goto nextInst;
+                    }
+                } else if (!(dflags & 0x100)) {
+                    goto nextInst;
+                }
+                if (dflags & 0x200)
+                    goto nextInst;
+                u8* te = tracks + 0xC;
+                if (SK_FIELD(f32, SK_FIELD(u8*, inst, 0x34), 0x14) >= 0.0f && SK_FIELD(f32, inst, 0x50) >= 0.0f) {
+                    // Face the target (+0x1D4, local to the placement) by moving through the
+                    // animation (a full turn over the animation's frames).
+                    s32 root = SK_FIELD(s16, SK_FIELD(u8*, def, 0x1C), 0x10);
+                    rootWeight = SK_FIELD(f32, inst, 0x48) + rootWeight;
+                    Mat4 frame;
+                    if (root > 0) {
+                        s32 b = SK_FIELD(s16, self->m_6EC + root * 0x7C, 0x88);
+                        Mat4_SetIdentity_00068257(&frame);
+                        while (b >= 0) {
+                            Mat4 t;
+                            if (rotW[b] != 0.0f) {
+                                Mat4_FromQuatTrans_000690D0(&t, &quats[b], (const Vec3*)(self->m_6EC + b * 0x7C + 0x48));
+                            } else {
+                                u8* rec = self->m_6EC + b * 0x7C;
+                                SkMat3 r;
+                                SkMat3_Copy(&r, (const SkMat3*)(rec + 0x54));
+                                Mat4_FromMat3Trans(&t, &r, (const Vec3*)(rec + 0x48));
+                            }
+                            Mat4_MulAffineAssign(&frame, &t);
+                            b = SK_FIELD(s16, self->m_6EC + b * 0x7C, 0x88);
+                        }
+                    } else {
+                        Mat4 z;
+                        f32* zm = z.m;
+                        zm[0] = 1.0f;
+                        zm[1] = 0.0f;
+                        zm[2] = 0.0f;
+                        zm[3] = 0.0f;
+                        zm[4] = 0.0f;
+                        zm[5] = 0.0f;
+                        zm[6] = -1.0f;
+                        zm[7] = 0.0f;
+                        zm[8] = 0.0f;
+                        zm[9] = 1.0f;
+                        zm[10] = 0.0f;
+                        zm[11] = 0.0f;
+                        zm[12] = 0.0f;
+                        zm[13] = 0.0f;
+                        zm[14] = 0.0f;
+                        zm[15] = 1.0f;
+                        Mat4_Assign_00056CDB(&frame, &z);
+                    }
+                    Mat4_MulAffineAssign(&frame, (const Mat4*)self->matrix);
+                    const f32* m = self->matrix;
+                    f32 tx = SK_FIELD(f32, self, 0x1D4);
+                    f32 ty = SK_FIELD(f32, self, 0x1D8);
+                    f32 tz = SK_FIELD(f32, self, 0x1DC);
+                    f32 dx = (((m[8] * tz + m[4] * ty) + tx * m[0]) + self->pos.x) - frame.m[12];
+                    f32 dy = (((m[9] * tz + m[5] * ty) + m[1] * tx) + self->pos.y) - frame.m[13];
+                    f32 dz = (((m[10] * tz + m[6] * ty) + m[2] * tx) + self->pos.z) - frame.m[14];
+                    const f32* f = frame.m;
+                    Vec3 l;
+                    l.x = (f[0] * dx + dy * f[1]) + f[2] * dz;
+                    l.y = (dy * f[5] + dx * f[4]) + f[6] * dz;
+                    l.z = (dy * f[9] + dx * f[8]) + f[10] * dz;
+                    f32 ang = (f32)(Atan2_00027528(0.0f - l.x, 0.0f - l.y) * (x87)57.2957763671875f);
+                    SkVec3_Length_00019E36(&l);
+                    f32 last = (f32)SK_FIELD(s16, inst->def, 0x2E) - 1.0f;
+                    f32 rate = last * 0.0027777778f;
+                    SkMat3 unusedRot;
+                    SkMat3_FromQuat(&unusedRot, &quats[0]);
+                    f32 a = ang;
+                    if (-180.0f > ang) {
+                        do
+                            a = a + 360.0f;
+                        while (-180.0f > a);
+                    }
+                    while (a >= 180.0f)
+                        a = a - 360.0f;
+                    f32 diff = a - inst->frame / rate - SK_FIELD(f32, self, 0x65C);
+                    while (-180.0f >= diff)
+                        diff = diff + 360.0f;
+                    f32 fr = diff * rate + inst->frame;
+                    inst->frame = fr;
+                    if (fr >= last) {
+                        do
+                            fr = fr - last;
+                        while (fr >= last);
+                        inst->frame = fr;
+                    }
+                    if (0.0f >= inst->frame) {
+                        f32 g = inst->frame;
+                        do
+                            g = last + g;
+                        while (0.0f >= g);
+                        inst->frame = g;
+                    }
+                    SK_FIELD(u32, inst, 0x58) = SK_FIELD(u32, inst, 0x54);
+                }
+                if (SK_FIELD(f32, inst, 0x218) != 0.0f)
+                    bendB = SK_FIELD(f32, inst, 0x48) * SK_FIELD(f32, inst, 0x218) + bendB;
+                if (SK_FIELD(f32, inst, 0x21C) != 0.0f)
+                    bendC = SK_FIELD(f32, inst, 0x48) * SK_FIELD(f32, inst, 0x21C) + bendC;
+                f32 at = inst->frame;
+                if (0.0f > at)
+                    at = 0.0f;
+                s32 lastFrame = SK_FIELD(s16, inst->def, 0x2E) - 1;
+                if ((s32)at > lastFrame)
+                    at = (f32)lastFrame;
+                f32 w = SK_FIELD(f32, inst, 0x48);
+                SkAnimInst_StreamKeys(inst);
+                s32 seg = -1;
+                s32 limit = SK_FIELD(s32, self->m_6EC, 4);
+                SkDecompEntry** cache = &inst->cache[0];
+                s32 base = 0;
+                for (s32 k = 0; k < SK_FIELD(s16, tracks, 0xA); k++, te += 8, cache++) {
+                    s32 bone = SK_FIELD(s16, te, 4);
+                    while (bone >= limit) {
+                        if (segments == 0)
+                            goto nextInst;
+                        seg++;
+                        base = SK_FIELD(s32, self, 0x6F4 + seg * 4);
+                        s16* range = (s16*)(SK_FIELD(u8*, self, 0x850) + seg * 4);
+                        limit = range[1] + range[0];
+                    }
+                    s32 slot = bone + base;
+                    f32 tf = SK_FIELD(f32, te, 0);
+                    f32 tw;
+                    if (w == 1.0f)
+                        tw = tf;
+                    else if (tf == 100.0f)
+                        tw = SK_FIELD(f32, te, 0) * w;
+                    else
+                        tw = 100.0f / (1.0f - tf * w / (SK_FIELD(f32, te, 0) + 100.0f)) - 100.0f;
+                    SkDecompEntry* e = *cache;
+                    const Quat* rest = (const Quat*)(self->m_6EC + bone * 0x7C + 0x78);
+                    if (e == NULL) {
+                        if (te[6] != 0)
+                            continue;
+                        f32* rw = &rotW[slot];
+                        if (*rw == 0.0f) {
+                            quats[slot] = *rest;
+                            *rw = tw;
+                        } else {
+                            Quat r = *rest;
+                            f32 sum = *rw + tw;
+                            Quat_Slerp_00057DBB(&quats[slot], &quats[slot], &r, tw / sum);
+                            *rw = sum;
+                        }
+                        continue;
+                    }
+                    if (te[6] == 0) {
+                        Quat q;
+                        if (SK_FIELD(s16, e, 8) < 0)
+                            q = SK_FIELD(Quat, e, 0x10);
+                        else
+                            g_skSampleRotation((const u8*)e + 4, &q, at);
+                        if (bone == 0) {
+                            if (SK_FIELD(f32, inst, 0x214) != 0.0f) {
+                                SkMat3 qa, qb;
+                                SkMat3_FromQuat(&qa, &q);
+                                SkMat3_SetIdentity(&qb);
+                                SkMat3_RotateY(&qb, SK_FIELD(f32, inst, 0x214));
+                                SkMat3_MulAssign(&qa, &qb);
+                                Quat_FromMat3(&q, &qa);
+                            }
+                            turn = turn - SK_FIELD(f32, SK_FIELD(u8*, inst, 0x34), 0xC) * tw * 0.01f;
+                        }
+                        f32* rw = &rotW[slot];
+                        if (pass != 0) {
+                            if (*rw == 0.0f) {
+                                *rw = 100.0f;
+                                quats[slot] = *(const Quat*)(self->m_6EC + bone * 0x7C + 0x78);
+                            }
+                            Quat r;
+                            quats[slot] = *Quat_Mul(&q, &r, &quats[slot]);
+                        } else if (*rw == 0.0f) {
+                            quats[slot] = q;
+                            *rw = tw;
+                        } else {
+                            f32 sum = *rw + tw;
+                            Quat_Slerp_00057DBB(&quats[slot], &quats[slot], &q, tw / sum);
+                            *rw = sum;
+                        }
+                    } else {
+                        Vec3 p;
+                        if (SK_FIELD(s16, e, 8) < 0) {
+                            p.x = SK_FIELD(f32, e, 0x10);
+                            p.y = SK_FIELD(f32, e, 0x14);
+                            p.z = SK_FIELD(f32, e, 0x18);
+                        } else if (transW[slot] == 0.0f) {
+                            Sk_PathSpline((const SkPath*)((u8*)e + 4), &p, at);
+                        } else {
+                            g_skSampleTranslation((const SkPath*)((u8*)e + 4), &p, at);
+                        }
+                        if (bone == 0) {
+                            u8* d = inst->def;
+                            if (SK_FIELD(s16, d, 0x28) >= 0) {
+                                p.x = 0.0f;
+                                p.z = 0.0f;
+                            }
+                            if (SK_FIELD(f32, d, 0x18) != 0.0f)
+                                p.y = SK_FIELD(f32, d, 0xC);
+                        }
+                        f32* tw2 = &transW[slot];
+                        Vec3* t = &trans[slot];
+                        if (*tw2 == 0.0f) {
+                            t->x = p.x;
+                            t->y = p.y;
+                            t->z = p.z;
+                            *tw2 = tw;
+                        } else {
+                            f32 sum = *tw2 + tw;
+                            f32 inv = 1.0f / sum;
+                            f32 k1 = inv * *tw2;
+                            t->x = t->x * k1;
+                            f32 z1 = k1 * t->z;
+                            f32 y1 = k1 * t->y;
+                            t->z = z1;
+                            t->y = y1;
+                            f32 k2 = inv * tw;
+                            f32 px = k2 * p.x;
+                            f32 py = k2 * p.y;
+                            f32 pz = k2 * p.z;
+                            f32 ny = py + t->y;
+                            f32 nz = pz + t->z;
+                            t->x = t->x + px;
+                            t->y = ny;
+                            t->z = nz;
+                            *tw2 = sum;
+                        }
+                    }
+                }
+            }
+        nextInst:
+            inst = SK_FIELD(SkAnimInst*, inst, 0x208);
+        } while (inst != NULL);
+        if (!additive)
+            break;
+        if (++pass >= 2)
+            break;
+    }
+    SkAI_ApplyLipSync(self, quats, trans, rotW, transW);
+    {
+        s32 seg = -1;
+        s32 limit = SK_FIELD(s32, self->m_6EC, 4);
+        s32 shift = 0;
+        u32 bit = 1;
+        for (s32 i = 0; i < count; i++) {
+            while (i >= limit) {
+                if (segments == 0)
+                    goto done;
+                s32 n = ((s16*)(SK_FIELD(u8*, self, 0x850) + (seg + 1) * 4))[1];
+                seg++;
+                if (bit & segments)
+                    limit += n;
+                else
+                    shift -= n;
+                bit <<= 1;
+            }
+            {
+                f32 tw = transW[i];
+                f32 rw = rotW[i];
+                s32 b = i - shift;
+                Mat4* out = &bones[i];
+                u8* rec = self->m_6EC + b * 0x7C + 0x14;
+                Vec3* tp;
+                if (tw != 0.0f) {
+                    tp = &trans[i];
+                    if (i == 0 || i >= SK_FIELD(s32, self->m_6EC, 4)) {
+                        if (100.0f > tw) {
+                            f32 k = tw * 0.01f;
+                            tp->x = tp->x * k;
+                            f32 y = k * tp->y;
+                            f32 z = k * tp->z;
+                            tp->y = y;
+                            tp->z = z;
+                        }
+                        if (i == 0) {
+                            tp->x = tp->x * self->height;
+                            tp->y = self->height * tp->y;
+                            tp->z = self->height * tp->z;
+                        }
+                    }
+                    const f32* off = (const f32*)(self->model->m_1C + b * 12);
+                    tp->x = tp->x + off[0];
+                    tp->y = off[1] + tp->y;
+                    tp->z = off[2] + tp->z;
+                } else {
+                    tp = (Vec3*)(self->model->m_1C + b * 12);
+                }
+                if (rw > 0.0f) {
+                    if (100.0f > rw && i >= SK_FIELD(s32, self->m_6EC, 4)) {
+                        Quat r = *(const Quat*)(rec + 0x64);
+                        Quat_Slerp_00057DBB(&quats[i], &r, &quats[i], rw * 0.01f);
+                    }
+                    Mat4_FromQuatTrans_000690D0(out, &quats[i], tp);
+                } else {
+                    Mat4_FromMat3Trans(out, (const SkMat3*)(rec + 0x40), tp);
+                }
+                if (i == 0) {
+                    f32 tiltA = SK_FIELD(f32, self, 0x6C8);
+                    f32 tiltB = SK_FIELD(f32, self, 0x6CC);
+                    f32 tiltC = SK_FIELD(f32, self, 0x6D0);
+                    if ((double)tiltA > 0.01 || -0.01 > (double)tiltA || (double)tiltB > 0.01 || -0.01 > (double)tiltB ||
+                        (double)tiltC > 0.01 || -0.01 > (double)tiltC) {
+                        Mat4 t;
+                        Mat4_SetIdentity_00068257(&t);
+                        Mat4_RotateRowsXYZ(&t, 0.0f, 0.0f, SK_FIELD(f32, self, 0x6C8) * 3.5f + SK_FIELD(f32, self, 0x6D0));
+                        Mat4_MulAffineAssign(bones, &t);
+                        Mat4_RotateRowsXYZ(bones, 0.0f - SK_FIELD(f32, self, 0x6CC), 0.0f, 0.0f);
+                    }
+                    turn = turn - SK_FIELD(f32, self, 0x65C);
+                    if (turn != 0.0f)
+                        Mat4_RotateColumnsY(bones, 0.0f - turn);
+                    Mat4_MulAffineAssign(bones, (const Mat4*)self->matrix);
+                    continue;
+                }
+                s32 parent = SK_FIELD(s16, rec, 0x74);
+                s32 skelCount = SK_FIELD(s32, self->m_6EC, 4);
+                if (parent >= skelCount)
+                    parent += shift;
+                Mat4* pm = &bones[parent];
+                if (i >= skelCount) {
+                    Mat4_MulAffineAssign(out, pm);
+                    if (i != 0xF)
+                        continue;
+                    goto ragdoll;
+                }
+                u8* table;
+                table = (u8*)self->actionTable;
+                if (i == SK_FIELD(s32, table, 0xAC)) {
+                    if (bendC != 0.0f)
+                        Mat4_RotateRowsXYZ(out, 0.0f, 0.0f, bendC * 0.5f);
+                    Mat4_MulAffineAssign(out, pm);
+                    if (bendB != 0.0f) {
+                        Vec3 e;
+                        e.x = 0.0f;
+                        e.y = 0.0f;
+                        e.z = bendB * 0.5f;
+                        Mat4 rot, tmp;
+                        Mat4_SetEulerDegrees(&rot, &e);
+                        Mat4_Assign_00056CDB(out, Mat4_MulAffine(&rot, &tmp, out));
+                    }
+                    continue;
+                }
+                if (i == SK_FIELD(s32, table, 0xB0)) {
+                    if (bendC != 0.0f)
+                        Mat4_RotateRowsXYZ(out, 0.0f, 0.0f, bendC * 0.5f);
+                    Mat4_MulAffineAssign(out, pm);
+                    if (bendB != 0.0f) {
+                        Vec3 e;
+                        e.x = 0.0f;
+                        e.y = 0.0f;
+                        e.z = bendB * 0.5f;
+                        Mat4 rot, tmp;
+                        Mat4_SetEulerDegrees(&rot, &e);
+                        Mat4_Assign_00056CDB(out, Mat4_MulAffine(&rot, &tmp, out));
+                    }
+                    continue;
+                }
+                Mat4_MulAffineAssign(out, pm);
+                if (i == 0x17 || i == 0x11) {
+                    if (i == 0x11 && count > 0x16)
+                        continue;
+                    if (rootWeight != 0.0f) {
+                        if (rootWeight > 1.0f)
+                            rootWeight = 1.0f;
+                        const f32* m = self->matrix;
+                        f32 tx = SK_FIELD(f32, self, 0x1D4);
+                        f32 ty = SK_FIELD(f32, self, 0x1D8);
+                        f32 tz = SK_FIELD(f32, self, 0x1DC);
+                        Vec3 tgt;
+                        tgt.x = ((m[8] * tz + m[4] * ty) + tx * m[0]) + self->pos.x;
+                        tgt.y = ((m[9] * tz + m[5] * ty) + m[1] * tx) + self->pos.y;
+                        tgt.z = ((m[10] * tz + m[6] * ty) + m[2] * tx) + self->pos.z;
+                        if (SK_FIELD(f32, self, 0x1C0) != 0.0f) {
+                            Mat4 ref;
+                            Mat4_MulAffine((const Mat4*)((u8*)self + 0x80), &ref, &bones[0x11]);
+                            Sk_AimBone(bones, &tgt, 0xB, 0xD, 0x11, Sk_FloatBits(SK_FIELD(f32, self, 0x1C0) * rootWeight), &ref);
+                        }
+                        if (SK_FIELD(f32, self, 0x1C4) != 0.0f) {
+                            Mat4 ref;
+                            Mat4_MulAffine((const Mat4*)((u8*)self + 0xC0), &ref, &bones[0x10]);
+                            Sk_AimBone(bones, &tgt, 0xA, 0xC, 0x10, Sk_FloatBits(rootWeight * SK_FIELD(f32, self, 0x1C4)), &ref);
+                        }
+                    }
+                    if ((x87)fabs((double)SK_FIELD(f32, self, 0x398)) > (x87)0.05f ||
+                        SkVec3_LengthSq_00056CF8(&SK_FIELD(Vec3, self, 0x38C)) > (x87)0.05f) {
+                        Vec3 e;
+                        e.x = 0.0f - SK_FIELD(f32, self, 0x398);
+                        e.y = 0.0f;
+                        e.z = 0.0f;
+                        Mat4 rot, tmp;
+                        Mat4_SetEulerDegrees(&rot, &e);
+                        Mat4_Assign_00056CDB(&bones[0x11], Mat4_MulAffine(&rot, &tmp, &bones[0x11]));
+                        Sk_SolveTwoBoneIK(&bones[0xB], &bones[0xD], &bones[0x11], &SK_FIELD(Vec3, self, 0x38C));
+                    }
+                    if ((x87)fabs((double)SK_FIELD(f32, self, 0x3C8)) > (x87)0.05f ||
+                        SkVec3_LengthSq_00056CF8(&SK_FIELD(Vec3, self, 0x3BC)) > (x87)0.05f) {
+                        Vec3 e;
+                        e.x = 0.0f - SK_FIELD(f32, self, 0x3C8);
+                        e.y = 0.0f;
+                        e.z = 0.0f;
+                        Mat4 rot, tmp;
+                        Mat4_SetEulerDegrees(&rot, &e);
+                        Mat4_Assign_00056CDB(&bones[0x10], Mat4_MulAffine(&rot, &tmp, &bones[0x10]));
+                        Sk_SolveTwoBoneIK(&bones[0xA], &bones[0xC], &bones[0x10], &SK_FIELD(Vec3, self, 0x3BC));
+                    }
+                    if (grabA > 0.0f && SK_FIELD(Mat4*, self, 0x19C) != NULL) {
+                        if (grabA > 1.0f)
+                            grabA = 1.0f;
+                        Mat4 r;
+                        if (1.0f > SK_FIELD(f32, self, 0x1A0)) {
+                            f32 s = Sk_Smooth(SK_FIELD(f32, self, 0x1A0));
+                            Mat4 c, d;
+                            __builtin_memcpy((void*)&c, SK_FIELD(Mat4*, self, 0x19C), sizeof(Mat4));
+                            Mat4_MulAffineAssign(&c, &bones[SK_FIELD(s32, self, 0x194)]);
+                            __builtin_memcpy((void*)&d, SK_FIELD(Mat4*, self, 0x198), sizeof(Mat4));
+                            Mat4_MulAffineAssign(&d, &bones[SK_FIELD(s32, self, 0x190)]);
+                            Quat qc, qd, q;
+                            Quat_FromMat4(&qc, &c);
+                            Quat_FromMat4(&qd, &d);
+                            Quat_Slerp_00057DBB(&q, &qd, &qc, s);
+                            Vec3 p;
+                            p.x = (c.m[12] - d.m[12]) * s + d.m[12];
+                            p.y = (c.m[13] - d.m[13]) * s + d.m[13];
+                            p.z = (c.m[14] - d.m[14]) * s + d.m[14];
+                            Mat4_FromQuatTrans_000690D0(&r, &q, &p);
+                        } else {
+                            Mat4_Assign_00056CDB(&r, SK_FIELD(Mat4*, self, 0x19C));
+                            Mat4_MulAffineAssign(&r, &bones[SK_FIELD(s32, self, 0x194)]);
+                        }
+                        if (grabHoldA > 0.0f) {
+                            if (SK_FIELD(u8, self, 0x5F9) & 1) {
+                                Mat4 inv;
+                                Mat4_Assign_00056CDB((Mat4*)((u8*)self + 0x110), Mat4_MulRigidInverse(&r, &inv, &bones[0x10]));
+                                SK_FIELD(u8, self, 0x5F9) &= 0xFE;
+                            } else {
+                                Mat4 e;
+                                Mat4_MulAffine((const Mat4*)((u8*)self + 0x110), &e, &bones[0x10]);
+                                if (grabHoldA >= 1.0f) {
+                                    Mat4_Assign_00056CDB(&r, &e);
+                                } else {
+                                    f32 s2 = Sk_Smooth(grabHoldA);
+                                    Quat qe, qr, q;
+                                    Quat_FromMat4(&qe, &e);
+                                    Quat_FromMat4(&qr, &r);
+                                    Quat_Slerp_00057DBB(&q, &qr, &qe, s2);
+                                    Vec3 p;
+                                    p.x = (e.m[12] - r.m[12]) * s2 + r.m[12];
+                                    p.y = (e.m[13] - r.m[13]) * s2 + r.m[13];
+                                    p.z = (e.m[14] - r.m[14]) * s2 + r.m[14];
+                                    Mat4_FromQuatTrans_000690D0(&r, &q, &p);
+                                }
+                            }
+                        } else {
+                            SK_FIELD(u8, self, 0x5F9) |= 1;
+                        }
+                        if (grabHoldA > 1.0f)
+                            grabHoldA = 1.0f;
+                        Vec3 dp;
+                        dp.x = (r.m[12] - bones[0x10].m[12]) * grabA;
+                        dp.y = (r.m[13] - bones[0x10].m[13]) * grabA;
+                        dp.z = (r.m[14] - bones[0x10].m[14]) * grabA;
+                        Vec3 p;
+                        p.x = bones[0x10].m[12];
+                        p.y = bones[0x10].m[13];
+                        p.z = bones[0x10].m[14];
+                        Quat qr2, qb, q;
+                        Quat_FromMat4(&qr2, &r);
+                        Quat_FromMat4(&qb, &bones[0x10]);
+                        Quat_Slerp_00057DBB(&q, &qb, &qr2, grabA);
+                        Mat4_FromQuatTrans_000690D0(&bones[0x10], &q, &p);
+                        Sk_SolveTwoBoneIK(&bones[0xA], &bones[0xC], &bones[0x10], &dp);
+                    }
+                    if (grabB > 0.0f && SK_FIELD(Mat4*, self, 0x1B4) != NULL) {
+                        if (grabB > 1.0f)
+                            grabB = 1.0f;
+                        Mat4 r;
+                        if (1.0f > SK_FIELD(f32, self, 0x1B8)) {
+                            f32 s = Sk_Smooth(SK_FIELD(f32, self, 0x1B8));
+                            Mat4 c, d;
+                            __builtin_memcpy((void*)&c, SK_FIELD(Mat4*, self, 0x1B4), sizeof(Mat4));
+                            Mat4_MulAffineAssign(&c, &bones[SK_FIELD(s32, self, 0x1AC)]);
+                            __builtin_memcpy((void*)&d, SK_FIELD(Mat4*, self, 0x1B0), sizeof(Mat4));
+                            Mat4_MulAffineAssign(&d, &bones[SK_FIELD(s32, self, 0x1A8)]);
+                            Quat qc, qd, q;
+                            Quat_FromMat4(&qc, &c);
+                            Quat_FromMat4(&qd, &d);
+                            Quat_Slerp_00057DBB(&q, &qd, &qc, s);
+                            Vec3 p;
+                            p.x = (c.m[12] - d.m[12]) * s + d.m[12];
+                            p.y = (c.m[13] - d.m[13]) * s + d.m[13];
+                            p.z = (c.m[14] - d.m[14]) * s + d.m[14];
+                            Mat4_FromQuatTrans_000690D0(&r, &q, &p);
+                        } else {
+                            Mat4_Assign_00056CDB(&r, SK_FIELD(Mat4*, self, 0x1B4));
+                            Mat4_MulAffineAssign(&r, &bones[SK_FIELD(s32, self, 0x1AC)]);
+                        }
+                        if (grabHoldB > 0.0f) {
+                            if (SK_FIELD(u8, self, 0x5F9) & 2) {
+                                Mat4 inv;
+                                Mat4_Assign_00056CDB((Mat4*)((u8*)self + 0x150), Mat4_MulRigidInverse(&r, &inv, &bones[0x11]));
+                                SK_FIELD(u8, self, 0x5F9) &= 0xFD;
+                            } else {
+                                Mat4 e;
+                                Mat4_MulAffine((const Mat4*)((u8*)self + 0x150), &e, &bones[0x11]);
+                                if (grabHoldB >= 1.0f) {
+                                    Mat4_Assign_00056CDB(&r, &e);
+                                } else {
+                                    f32 s2 = Sk_Smooth(grabHoldB);
+                                    Quat qe, qr, q;
+                                    Quat_FromMat4(&qe, &e);
+                                    Quat_FromMat4(&qr, &r);
+                                    Quat_Slerp_00057DBB(&q, &qr, &qe, s2);
+                                    Vec3 p;
+                                    p.x = (e.m[12] - r.m[12]) * s2 + r.m[12];
+                                    p.y = (e.m[13] - r.m[13]) * s2 + r.m[13];
+                                    p.z = (e.m[14] - r.m[14]) * s2 + r.m[14];
+                                    Mat4_FromQuatTrans_000690D0(&r, &q, &p);
+                                }
+                            }
+                        } else {
+                            SK_FIELD(u8, self, 0x5F9) |= 2;
+                        }
+                        if (grabHoldB > 1.0f)
+                            grabHoldB = 1.0f;
+                        Vec3 dp;
+                        dp.x = (r.m[12] - bones[0x11].m[12]) * grabB;
+                        dp.y = (r.m[13] - bones[0x11].m[13]) * grabB;
+                        dp.z = (r.m[14] - bones[0x11].m[14]) * grabB;
+                        Vec3 p;
+                        p.x = bones[0x11].m[12];
+                        p.y = bones[0x11].m[13];
+                        p.z = bones[0x11].m[14];
+                        Quat qr2, qb, q;
+                        Quat_FromMat4(&qr2, &r);
+                        Quat_FromMat4(&qb, &bones[0x11]);
+                        Quat_Slerp_00057DBB(&q, &qb, &qr2, grabB);
+                        Mat4_FromQuatTrans_000690D0(&bones[0x11], &q, &p);
+                        Sk_SolveTwoBoneIK(&bones[0xB], &bones[0xD], &bones[0x11], &dp);
+                    }
+                }
+                if (i != 0xF)
+                    continue;
+                if (Sk_FloatBits(lookAt) != 0 && SK_FIELD(f32, self, 0x244) != 0.0f) {
+                    const f32* b7 = bones[7].m;
+                    const f32* b14 = bones[14].m;
+                    const f32* b15 = bones[15].m;
+                    f32 dA = (b7[6] * b15[6] + b7[5] * b15[5]) + b15[4] * b7[4];
+                    f32 dB = (b7[10] * b15[10] + b7[9] * b15[9]) + b7[8] * b15[8];
+                    f32 c1 = dA - (1.0f - dB);
+                    f32 dC = (b15[6] * b14[6] + b15[5] * b14[5]) + b14[4] * b15[4];
+                    f32 dD = (b14[10] * b15[10] + b14[9] * b15[9]) + b14[8] * b15[8];
+                    f32 c2 = dC - (1.0f - dD);
+                    f32 c = c1;
+                    if (c1 > c2)
+                        c = c2;
+                    if (c > 1.0f)
+                        c = 1.0f;
+                    if (-1.0f > c)
+                        c = -1.0f;
+                    f32 w = (f32)((x87)1.0f - Acos_00023F1D(c) * (x87)0.8185111284255981f);
+                    if (g_skLookAlways != 0)
+                        w = 1.0f;
+                    if (0.0f > w)
+                        w = 0.0f;
+                    Vec3 hp;
+                    ((u32*)&hp)[0] = ((u32*)out)[12];
+                    ((u32*)&hp)[1] = ((u32*)out)[13];
+                    ((u32*)&hp)[2] = ((u32*)out)[14];
+                    Mat4 look;
+                    Mat4_FromYAxis(&look, &hp, (const Vec3*)Sk_FloatBits(lookAt), (const Vec3*)&bones[0xF].m[8]);
+                    Quat ql, qref, qinv;
+                    Quat_FromMat4(&ql, &look);
+                    Quat_FromMat4(&qref, &bones[g_skLookReferenceBone]);
+                    Mat4 inv;
+                    __builtin_memcpy((void*)&inv, &bones[g_skLookReferenceBone], sizeof(Mat4));
+                    Mat4_InvertRigidApprox(&inv);
+                    Quat_FromMat4(&qinv, &inv);
+                    Quat_MulAssign(&ql, &qinv);
+                    Mat4 e;
+                    Mat4_FromQuatTrans_000690D0(&e, &ql, &g_skOrigin);
+                    f32 yawMax = w * SK_FIELD(f32, self, 0x244) * 50.0f;
+                    f32 yawMin = w * SK_FIELD(f32, self, 0x244) * -40.0f;
+                    f32 yawEnd = w * SK_FIELD(f32, self, 0x244) * 75.0f;
+                    f32 pitchLim = w * SK_FIELD(f32, self, 0x244) * 80.0f;
+                    f32 rollLim = w * SK_FIELD(f32, self, 0x244) * 135.0f;
+                    Vec3 eul;
+                    u8 changed = 0;
+                    Mat4_ToEulerDegrees(&e, &eul);
+                    f32 ex = eul.x;
+                    f32 ezOrig = eul.z;
+                    if (ex > yawMax) {
+                        f32 r = (yawEnd - ex) / (yawEnd - yawMax);
+                        if (0.0f > r)
+                            r = 0.0f;
+                        eul.z = Sk_Smooth(r) * eul.z;
+                        ex = yawMax;
+                        eul.x = yawMax;
+                        changed = 1;
+                    }
+                    if (yawMin > ex) {
+                        f32 r = (ex + yawEnd) / (yawEnd + yawMin);
+                        if (0.0f > r)
+                            r = 0.0f;
+                        eul.z = Sk_Smooth(r) * eul.z;
+                        eul.x = yawMin;
+                        changed = 1;
+                    }
+                    if (eul.z > pitchLim) {
+                        eul.z = pitchLim;
+                        changed = 1;
+                    }
+                    if (0.0f - pitchLim > eul.z) {
+                        eul.z = 0.0f - pitchLim;
+                        changed = 1;
+                    }
+                    f32 az = (f32)fabs((double)ezOrig);
+                    if (az > rollLim) {
+                        f32 r = (180.0f - az) / (180.0f - rollLim);
+                        eul.z = Sk_Smooth(r) * eul.z;
+                    }
+                    if (changed) {
+                        Mat4_SetEulerDegrees(&e, &eul);
+                        Quat_FromMat4(&ql, &e);
+                    }
+                    Quat_MulAssign(&ql, &qref);
+                    Mat4_FromQuatTrans_000690D0(out, &ql, &hp);
+                }
+            ragdoll:
+                if (SK_FIELD(s32, self, 0x250) != -1) {
+                    g_skRagdollShift.x = bones[0].m[12];
+                    g_skRagdollShift.y = bones[0].m[13];
+                    g_skRagdollShift.z = bones[0].m[14];
+                    SK_FIELD(SkPhysics*, g_skGamePointers_002EEC54, 0x1BC)->UpdateRagdoll_000FC87C(self->actor, bones);
+                    g_skRagdollShift.x = g_skRagdollShift.x - bones[0].m[12];
+                    g_skRagdollShift.y = g_skRagdollShift.y - bones[0].m[13];
+                    g_skRagdollShift.z = g_skRagdollShift.z - bones[0].m[14];
+                }
+            }
+        }
+    }
+done:
+    if (SK_FIELD(s32, g_skDebugSettings_002EF594, 0x178) != 0 && Sk_FloatBits(lookAt) != 0)
+        Sk_DebugDraw_00023ECD(1, (const Vec3*)&bones[0xF].m[12], (const Vec3*)Sk_FloatBits(lookAt), 0, 5.0f);
+    if (SK_FIELD(s32, g_skDebugSettings_002EF594, 0x17C) != 0) {
+        f32 other = (f32)callback(0x91, self, &cbOut);
+        Sk_DebugDraw_00023ECD(1, (const Vec3*)&bones[0x11].m[12], (const Vec3*)Sk_FloatBits(other), 0, 5.0f);
+        x87 heading = callback(0x26, self, &cbOut);
+        Vec3 v;
+        v.x = 0.0f;
+        v.y = 100.0f;
+        v.z = -200.0f;
+        Vec3_RotateYApprox(&v, (f32)heading);
+        const f32* m = self->matrix;
+        f32 wx = ((m[8] * v.z + m[4] * v.y) + v.x * m[0]) + self->pos.x;
+        f32 wy = ((m[1] * v.x + m[9] * v.z) + m[5] * v.y) + self->pos.y;
+        f32 wz = ((m[2] * v.x + m[10] * v.z) + m[6] * v.y) + self->pos.z;
+        Vec3 from;
+        ((u32*)&from)[0] = ((u32*)&self->pos)[0];
+        ((u32*)&from)[1] = ((u32*)&self->pos)[1];
+        ((u32*)&from)[2] = ((u32*)&self->pos)[2];
+        v.x = wx;
+        from.y = from.y + 100.0f;
+        v.z = wz;
+        v.y = wy;
+        Sk_DebugDraw_00023ECD(1, &from, &v, 0, 5.0f);
+        Sk_DebugDraw_00023ECD(1, (const Vec3*)((u8*)bones + 0x5B0), (const Vec3*)&bones[0].m[12], 0, 5.0f);
+        Sk_DebugDraw_00023ECD(1, (const Vec3*)((u8*)bones + 0x5F0), (const Vec3*)&bones[0].m[12], 0, 5.0f);
+    }
+    return;
 }

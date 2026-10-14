@@ -5,6 +5,7 @@
 // Class names from RTTI; fields and methods descriptive (hypotheses).
 #pragma once
 #include "Matrix/Shared/havok/SX2RigidBody.h"
+#include "Matrix/Shared/havok/SX2WorldBackground.h"
 
 // The level object a body belongs to (the "loaded object" of SX2RigidBody slot
 // 12): +0x50 flags tested by slot 15, +0x6C its definition, +0x80 the physics

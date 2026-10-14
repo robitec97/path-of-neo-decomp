@@ -644,3 +644,10 @@ void __stdcall Sk_SolveTwoBoneIK(Mat4* hip, Mat4* knee, Mat4* foot, const Vec3* 
 // by the curve value (faded in/out over 250 ms) and summed weights (x100).
 void __thiscall SkAI_ApplyLipSync(SkAI* self, Quat* rots, Vec3* trans, f32* rotWeights,
                                   f32* transWeights);                     // 0x00073ACF
+// Builds the bone matrices (`bones`, `count` of them; `segments` enables the
+// skeleton's extra bone segments) from the playing animations: blended per-slot
+// rotations/translations (additive animations second), lip sync, the root's
+// tilt and turn, bend bones, foot aiming and leg IK, grabbing hands, the head
+// look (callback 0x27's point), the ragdoll; debug lines.
+void __thiscall SkAI_BuildPose(SkAI* self, s32 count, u32 segments, Mat4* bones, s32 unused1, s32 unused2,
+                               f32 unused3);                              // 0x00073EC5

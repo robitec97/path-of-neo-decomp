@@ -1,3 +1,5 @@
 address	ret	args	evidence
 0x0016AACE		u8	SG_SX3ResourceManager lock test (thiscall): SX3ResourceLock 0x0014AACF passes the lock id zero-extended from a byte
 0x0016AB06		u8	SG_SX3ResourceManager unlock (thiscall): ~SX3ResourceLock 0x0014AAF6 passes the lock id zero-extended from a byte
+0x000F5044		u8,int,int,int,int,int,u8,int,int,int,int,int,int	CDiskManFront::requestRead: priority and cacheType go on as whole dwords to CDiskManRequest::setPriority / setCacheType (0x000F0846 / 0x000F0892), which read one byte; RequestRead 0x0014C2CD pushes the manager dwords +0x30 / +0x34
+0x000F5365		u8,int,int,int,int,int,u8,int,int,int,int	CDiskManFront::requestReadBatch: as requestRead (priority, cacheType read as bytes further down)

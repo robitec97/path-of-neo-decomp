@@ -22,6 +22,9 @@
 
 struct SX2ActorPhysicsView;
 class SX2Physics;
+class SX2PhysicsError;
+SX2Physics* SX2Physics_Create(void* level);   // 0x0010A5F9
+s32 SX2Physics_Destroy(SX2Physics* physics);  // 0x001032DB
 class SX2CollisionMesh;
 class SX2CollisionFilter;
 class SX2ContactEventHandler;
@@ -135,8 +138,13 @@ struct SX2PhysicsHandle {
 struct SX2PhysicsRecord {
     SX2PhysicsHandle* m_handle;   // 0x00
     u32 m_kind;                   // 0x04
-    u8 m_08[0x20 - 0x08];
+    u8 m_08[4];
+    f32 m_0C;                     // 0x0C: < 0.5: the body is created at start-up
+    u8 m_10[0x20 - 0x10];
     f32 m_flags;                  // 0x20: bit flags kept in a float (2: ..., 8: added while loading)
+    f32 m_shapeType;              // 0x24: 0 box, 1 sphere, 2 cylinder, 3 capsule, 5 group (a float)
+    struct SX2PhysicsObject* m_group;   // 0x28: first object of the object's group
+    struct SX2PhysicsObject* m_next;    // 0x2C: next object of the group
 };
 s32 SX2PhysicsRecord_GetKind(const SX2PhysicsRecord* record);   // 0x0010330F
 // An object's definition (object +0x6C): +4 the name, +0x70 / +0x7C the
@@ -148,13 +156,44 @@ struct SX2ObjectDef {
     struct { f32 x, y, z; } m_max;   // 0x7C
 };
 // A level object (only the fields the manager uses).
+struct SX2ObjectKeyframes {
+    u8 m_00[0x4C];
+    s32 m_4C;                     // 0x4C: keyframed when set
+};
 struct SX2PhysicsObject {
-    u8 m_00[0x6C];
+    u8 m_00[0x50];                // 0x00: the object's matrix (a Mat4)
+    u8 m_50[2];
+    u8 m_flags52;                 // 0x52: bit 2: activated with its keyframe action
+    u8 m_53[0x58 - 0x53];
+    u32 m_58;                     // 0x58: key of the group's shape (on the group's first object)
+    u8 m_5C[0x64 - 0x5C];
+    union {
+        u8* m_64;                     // 0x64: +4 a packed matrix (relative placement)
+        SX2ObjectKeyframes* m_keyframes;
+    };
+    u8 m_68[0x6C - 0x68];
     SX2ObjectDef* m_def;          // 0x6C
     u8 m_70[0x80 - 0x70];
     SX2PhysicsRecord* m_record;   // 0x80
+    u8 m_84[0x90 - 0x84];
 };
+PON_SIZE(SX2PhysicsObject, 0x90);
 typedef SX2PhysicsObject SX2PhysicsObjectDef;
+// The level's sectors (0xF0 bytes each) and their objects (0x90 bytes each).
+struct SX2LevelSector {
+    u8 m_00[0x30];
+    s32 m_numObjects;               // 0x30
+    u8 m_34[0x68 - 0x34];
+    SX2PhysicsObject* m_objects;    // 0x68
+    u8 m_6C[0xF0 - 0x6C];
+};
+PON_SIZE(SX2LevelSector, 0xF0);
+struct SX2Level {
+    u8 m_00[0x4C];
+    s32 m_numSectors;               // 0x4C
+    u8 m_50[0x9C - 0x50];
+    SX2LevelSector* m_sectors;      // 0x9C
+};
 // The state object of a body (body +0x54; SX2KeyframeBodyAction tests state 2).
 class SX2BodyStateObject {
 public:
@@ -215,6 +254,17 @@ public:
     hkShape* GetObjectBoxShape(SX2PhysicsObject* object);         // 0x00105E77
     hkShape* GetObjectCylinderShape(SX2PhysicsObject* object);    // 0x00106087
     hkShape* GetObjectCapsuleShape(SX2PhysicsObject* object);     // 0x001063D6
+    hkShape* GetGroupShape(SX2PhysicsObject* object);             // 0x001065FF
+    hkShape* GetObjectShape(SX2PhysicsObject* object);            // 0x00108E8A
+    void PreRegisterObjectShape(SX2PhysicsObject* object);        // 0x00108ED7
+    void AddAntiGravityRegion(const struct Vec3* centre, const struct Vec3* extents);   // 0x00108BAE
+    void CreateLevelMesh(struct SX2CollisionMeshSource* source);  // 0x00108D06
+    void AddProjectileBody(struct SX2ProjectileActor* actor);     // 0x00106A5B
+    void AddShellBody(struct SX2ProjectileActor* actor, u8 throwIt);   // 0x00107034
+    void CreateObjectBody(SX2PhysicsObject* object, s32 a2);      // 0x00108F0E
+    void EnableObject(SX2PhysicsObject* object, u8 enable, u8 force);   // 0x00109657
+    void CreateLevelObjects(void* level);                         // 0x00109ED5
+    void CreateConstraint(SX2PhysicsObject* object);              // 0x0010989A
 
     SX2CollisionMesh* m_levelMesh;        // 0x04: the level's collision mesh (SX2CollisionMesh.cpp)
     f32 m_08;                             // 0x08
@@ -225,7 +275,7 @@ public:
     SX2CollisionFilter* m_filter;         // 0x1C
     SX2ContactEventHandler* m_contacts;   // 0x20
     SX2ConstraintListener* m_constraintListener;   // 0x24
-    u32 m_28;                             // 0x28
+    s32 m_28;                             // 0x28: projectile bodies (at most 0x80)
     hkArrayMember<class SX2RigidBody*> m_2C;    // 0x2C: bodies to add
     hkArrayMember<class SX2RigidBody*> m_38;    // 0x38: bodies to add (forced, see AddBody)
     hkArrayMember<hkRigidBody*> m_removeBodies; // 0x44: bodies to remove (0x00104304)

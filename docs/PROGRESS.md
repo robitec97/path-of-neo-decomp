@@ -6,17 +6,17 @@ Scope: 8425 game functions, 1,470,807 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 4700 |
+| VALIDATED | 4848 |
 | PARTIAL | 1 |
-| RECONSTRUCTED | 63 |
-| NAMED | 810 |
-| UNKNOWN | 2851 |
+| RECONSTRUCTED | 140 |
+| NAMED | 765 |
+| UNKNOWN | 2671 |
 
-Validated code: 814,701 of 1,470,807 bytes (55.39%).
+Validated code: 844,736 of 1,470,807 bytes (57.43%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 137/140 validated
+### `(compiler-generated)` — 138/140 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -129,7 +129,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x00102ED5` | 29 | VALIDATED | `hkConstraintListener::`scalar_deleting_destructor'` |
 | `0x00103A22` | 40 | VALIDATED | `SX2KeyFrameObjHeaderBody::`scalar_deleting_destructor'` |
 | `0x00103CCF` | 40 | VALIDATED | `hkConvexWelderShape::`scalar_deleting_destructor'` |
-| `0x00104118` | 28 | RECONSTRUCTED | `SX2EntityActivationListener::vf00` |
+| `0x00104118` | 28 | VALIDATED | `SX2EntityActivationListener::`scalar_deleting_destructor'` |
 | `0x00104176` | 28 | VALIDATED | `SX2ConstraintListener::`scalar_deleting_destructor'` |
 | `0x0010590F` | 28 | VALIDATED | `SX2Physics::`scalar_deleting_destructor'` |
 | `0x00114872` | 29 | VALIDATED | `suDataSet::`scalar_deleting_destructor'` |
@@ -395,7 +395,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 121/127 validated
+### `src/AnimEd/Skeleton.cpp` — 121/128 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -520,12 +520,13 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x000713E4` | 1129 | VALIDATED | `SkAI_UpdateAnim` |
 | `0x0007184D` | 4513 | VALIDATED | `SkAI_EventStrike` |
 | `0x000729EE` | 1075 | VALIDATED | `SkAI_StartHideInterpolate` |
-| `0x00072E21` | 554 | RECONSTRUCTED | `FUN_00072e21` |
-| `0x0007304B` | 885 | RECONSTRUCTED | `FUN_0007304b` |
-| `0x000733C0` | 249 | RECONSTRUCTED | `FUN_000733c0` |
-| `0x000734B9` | 172 | RECONSTRUCTED | `FUN_000734b9` |
-| `0x00073565` | 1386 | RECONSTRUCTED | `FUN_00073565` |
-| `0x00073ACF` | 1014 | RECONSTRUCTED | `FUN_00073acf` |
+| `0x00072E21` | 554 | RECONSTRUCTED | `SkAI_SteerFromWall` |
+| `0x0007304B` | 885 | RECONSTRUCTED | `SkAI_ApplyVelocity` |
+| `0x000733C0` | 249 | RECONSTRUCTED | `SkLib_Construct` |
+| `0x000734B9` | 172 | RECONSTRUCTED | `SkLib_Destruct` |
+| `0x00073565` | 1386 | RECONSTRUCTED | `Sk_SolveTwoBoneIK` |
+| `0x00073ACF` | 1014 | RECONSTRUCTED | `SkAI_ApplyLipSync` |
+| `0x00073EC5` | 8680 | RECONSTRUCTED | `FUN_00073ec5` |
 
 ### `src/Louie/LouieFile.cpp` — 176/176 validated
 
@@ -816,6 +817,86 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x0013E8C1` | 777 | VALIDATED | `LouieHook_NextOption` |
 | `0x0013EC0E` | 775 | VALIDATED | `LouieHook_PrevOption` |
 | `0x0013EF59` | 59 | VALIDATED | `LouieHook_SaveOptions` |
+
+### `src/Louie/LouieKeyframe.cpp` — 72/75 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0013EF94` | 34 | VALIDATED | `LouieRenderObject::GetPosition` |
+| `0x0013EFB6` | 38 | VALIDATED | `LouieRenderObject::GetSize` |
+| `0x0013EFDC` | 25 | VALIDATED | `LouieRenderObjectQuad::LouieRenderObjectQuad` |
+| `0x0013EFF5` | 60 | VALIDATED | `LouieRenderObjectLine::LouieRenderObjectLine` |
+| `0x0013F031` | 29 | VALIDATED | `Louie_IsLevel13Point2_0013F031` |
+| `0x0013F04E` | 40 | VALIDATED | `LouieRenderObjectLine::CopyLine` |
+| `0x0013F076` | 56 | VALIDATED | `LouieKeyframeCommandPlaySound::Serialise` |
+| `0x0013F0AE` | 33 | VALIDATED | `LouieIntVariable_Assign` |
+| `0x0013F0CF` | 54 | VALIDATED | `LouieKeyframeCommandSetVariableObjectString::~LouieKeyframeCommandSetVariableObjectString` |
+| `0x0013F105` | 54 | VALIDATED | `LouieKeyframeCommandChangeMaterial::~LouieKeyframeCommandChangeMaterial` |
+| `0x0013F13B` | 28 | VALIDATED | `LouieKeyframeCommandChangeMaterial_DeletingDtor` |
+| `0x0013F157` | 54 | VALIDATED | `LouieKeyframeCommandGoto::~LouieKeyframeCommandGoto` |
+| `0x0013F18D` | 28 | VALIDATED | `LouieKeyframeCommandGoto_DeletingDtor` |
+| `0x0013F1A9` | 5 | VALIDATED | `LouieRenderObjectBlit_Destruct` |
+| `0x0013F1AE` | 56 | VALIDATED | `LouieKeyframeCommandCallHook::Serialise` |
+| `0x0013F1E6` | 155 | VALIDATED | `LouieHook_SaveSlotState_0013F1E6` |
+| `0x0013F281` | 36 | VALIDATED | `LouieHook_SetManagerFlag_0013F281` |
+| `0x0013F2A5` | 56 | VALIDATED | `LouieKeyframeCommandLinkFile::Serialise` |
+| `0x0013F2DD` | 40 | VALIDATED | `LouieKeyframeCommandLinkFile::Execute` |
+| `0x0013F305` | 56 | VALIDATED | `LouieKeyframeCommandContinue::Serialise` |
+| `0x0013F33D` | 31 | VALIDATED | `LouieKeyframeCommandContinue::Execute` |
+| `0x0013F35C` | 84 | VALIDATED | `LouieKeyframeCommandGoto::LouieKeyframeCommandGoto` |
+| `0x0013F3B0` | 202 | VALIDATED | `LouieKeyframeCommandGoto::Serialise` |
+| `0x0013F47A` | 122 | VALIDATED | `LouieKeyframeCommandSetVariableObjectString::Serialise` |
+| `0x0013F4F4` | 51 | VALIDATED | `LouieKeyframeCommandSetPosition::LouieKeyframeCommandSetPosition` |
+| `0x0013F527` | 151 | VALIDATED | `LouieKeyframeCommandSetPosition::Serialise` |
+| `0x0013F5BE` | 157 | VALIDATED | `LouieKeyframeCommandSetPosition::Apply` |
+| `0x0013F65B` | 98 | RECONSTRUCTED | `LouieKeyframeCommandChangeMaterial::LouieKeyframeCommandChangeMaterial` |
+| `0x0013F6BD` | 200 | VALIDATED | `LouieKeyframeCommandChangeMaterial::Serialise` |
+| `0x0013F785` | 26 | VALIDATED | `LouieKeyframeCommandChangeMaterial::GetMaterialId` |
+| `0x0013F79F` | 56 | VALIDATED | `LouieKeyframeCommandLoadFont::Serialise` |
+| `0x0013F7D7` | 56 | VALIDATED | `LouieKeyframeCommandLoadMaterial::Serialise` |
+| `0x0013F80F` | 56 | VALIDATED | `LouieKeyframeCommandLoadText::Serialise` |
+| `0x0013F847` | 68 | RECONSTRUCTED | `LouieKeyframeCommandQuit::Execute` |
+| `0x0013F88B` | 56 | VALIDATED | `LouieKeyframeCommandRemoveObject::Serialise` |
+| `0x0013F8C3` | 28 | VALIDATED | `LouieKeyframeCommandSetText::LouieKeyframeCommandSetText` |
+| `0x0013F8DF` | 28 | VALIDATED | `LouieKeyframeCommand_DeletingDtor_0013F8DF` |
+| `0x0013F8FB` | 98 | VALIDATED | `LouieKeyframeCommandSetText::Serialise` |
+| `0x0013F95D` | 28 | VALIDATED | `LouieKeyframeCommandSetObjectSize::LouieKeyframeCommandSetObjectSize` |
+| `0x0013F979` | 88 | VALIDATED | `LouieKeyframeCommandSetObjectSize::Serialise` |
+| `0x0013F9D1` | 28 | VALIDATED | `LouieKeyframeCommandSetVariableObjectFloat::LouieKeyframeCommandSetVariableObjectFloat` |
+| `0x0013F9ED` | 72 | VALIDATED | `LouieKeyframeCommandSetVariableObjectFloat::Serialise` |
+| `0x0013FA35` | 24 | VALIDATED | `LouieKeyframeCommandSetVariableObjectFloat::Execute` |
+| `0x0013FA4D` | 72 | VALIDATED | `LouieKeyframeCommandSetVariableObjectInt::Serialise` |
+| `0x0013FA95` | 34 | VALIDATED | `LouieKeyframeCommandStop::Execute` |
+| `0x0013FAB7` | 112 | VALIDATED | `LouieMessage::Serialise` |
+| `0x0013FB27` | 167 | VALIDATED | `LouieHook::Serialise` |
+| `0x0013FBCE` | 32 | VALIDATED | `LouieKeyframeObject::UpdateText` |
+| `0x0013FBEE` | 27 | VALIDATED | `LouieKeyframeObject::ApplyLayerFlags` |
+| `0x0013FC09` | 71 | VALIDATED | `LouieBounds::Union` |
+| `0x0013FC50` | 7 | VALIDATED | `LouieBounds::GetWidth` |
+| `0x0013FC57` | 6 | VALIDATED | `LouieBounds::GetHeight` |
+| `0x0013FC5D` | 44 | VALIDATED | `LouieLayerGroupContext::LouieLayerGroupContext` |
+| `0x0013FC89` | 29 | RECONSTRUCTED | `LouieLayerGroup::IsLinked_0013FC89` |
+| `0x0013FCA6` | 23 | VALIDATED | `LouieLayerGroup::IsOwnerActive` |
+| `0x0013FCBD` | 56 | VALIDATED | `LouieKeyframeCommandCallMessage::Serialise` |
+| `0x0013FCF5` | 88 | VALIDATED | `LouieKeyframeCommandRandomNumber::Serialise` |
+| `0x0013FD4D` | 45 | VALIDATED | `Louie_ShuffleRandomDeck` |
+| `0x0013FD7A` | 33 | VALIDATED | `Louie_DrawRandomCard` |
+| `0x0013FD9B` | 40 | VALIDATED | `LouieKeyframeCommandSetTextFormatting::LouieKeyframeCommandSetTextFormatting` |
+| `0x0013FDC3` | 88 | VALIDATED | `LouieKeyframeCommandSetTextFormatting::Serialise` |
+| `0x0013FE1B` | 35 | VALIDATED | `LouieKeyframeCommandSetAlpha::LouieKeyframeCommandSetAlpha` |
+| `0x0013FE3E` | 104 | VALIDATED | `LouieKeyframeCommandSetAlpha::Serialise` |
+| `0x0013FEA6` | 70 | VALIDATED | `LouieKeyframeCommandSetAlpha::Apply` |
+| `0x0013FEEC` | 19 | VALIDATED | `LouieFrameLabel::LouieFrameLabel` |
+| `0x0013FEFF` | 39 | VALIDATED | `SUList<...>::~SUList<...>_0013FEFF` |
+| `0x0013FF26` | 22 | VALIDATED | `SUList<...>::GetTotalCount_0013FF26` |
+| `0x0013FF3C` | 39 | VALIDATED | `SUList<...>::~SUList<...>_0013FF3C` |
+| `0x0013FF63` | 22 | VALIDATED | `SUList<...>::GetTotalCount_0013FF63` |
+| `0x0013FF7E` | 22 | VALIDATED | `SUList<...>::GetTotalCount_0013FF7E` |
+| `0x0013FF94` | 24 | VALIDATED | `LouieTextIter::Last` |
+| `0x0013FFAC` | 29 | VALIDATED | `LouieTextIter::Next` |
+| `0x0013FFC9` | 98 | VALIDATED | `LouieTree<...>::AllocNodes` |
+| `0x0014002B` | 96 | VALIDATED | `SUList<...>::RemoveNode` |
+| `0x0014008B` | 95 | VALIDATED | `SUList<...>::AllocNodes_0014008B` |
 
 ### `src/Louie/LouieManager.cpp` — 70/70 validated
 
@@ -1284,7 +1365,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
 
-### `src/Matrix/Shared/AI/SX2AI.cpp` — 26/27 validated
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 30/30 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1314,7 +1395,10 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x0008DE6F` | 740 | VALIDATED | `SX2AIHeader::FindCoverPoint` |
 | `0x0008E153` | 827 | VALIDATED | `SX2AIHeader::TakeCover` |
 | `0x0008E48E` | 1074 | VALIDATED | `SX3AIBrain::CoverStep` |
-| `0x0008E8C0` | 4291 | PARTIAL | `SX3AIBrain::UpdateCover` |
+| `0x0008E8C0` | 4291 | VALIDATED | `SX3AIBrain::UpdateCover` |
+| `0x0008F9AB` | 84 | VALIDATED | `AI_UpdateLookOf` |
+| `0x0008F9FF` | 1644 | VALIDATED | `AI_UpdatePerception` |
+| `0x0009006B` | 961 | VALIDATED | `AI_UpdateHeader` |
 
 ### `src/Matrix/Shared/AI/SX3NavLoad.cpp` — 5/5 validated
 
@@ -1326,7 +1410,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x0009FB0B` | 214 | VALIDATED | `NavLoad_LoadMeshes` |
 | `0x0009FBE1` | 267 | VALIDATED | `NavLoad_LoadNavTables` |
 
-### `src/Matrix/Shared/AI/SX3NavMesh.cpp` — 90/90 validated
+### `src/Matrix/Shared/AI/SX3NavMesh.cpp` — 91/91 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1412,6 +1496,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x000A39A7` | 42 | VALIDATED | `NavTrigger_LastLinked` |
 | `0x000A39D1` | 456 | VALIDATED | `SX3NavMeshManager::SetPosition` |
 | `0x000A3B99` | 119 | VALIDATED | `SX3NavMesh::FreeTable` |
+| `0x000A3C10` | 3264 | VALIDATED | `SX3NavMesh::Steer` |
 | `0x000A48D0` | 38 | VALIDATED | `NavPathFormer::NavPathFormer` |
 | `0x000A48F6` | 227 | VALIDATED | `NavPathFormer::Build` |
 | `0x000A49D9` | 343 | VALIDATED | `SX3NavMesh::CreatePaths` |
@@ -1661,7 +1746,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x00048E91` | 33 | VALIDATED | `CSX3Player::SetGoalDone` |
 | `0x00048EB2` | 34 | VALIDATED | `CSX3Player::IsGoalDone` |
 | `0x00048ED4` | 75 | VALIDATED | `SX3PlayerGoalNode_VectorDeletingDtor` |
-| `0x00048F1F` | 160 | VALIDATED | `SUList<...>::AllocNodes` |
+| `0x00048F1F` | 160 | VALIDATED | `SUList<...>::AllocNodes_00048F1F` |
 | `0x00048FBF` | 48 | VALIDATED | `CSX3Player::ResetForLevel` |
 | `0x00048FEF` | 26 | VALIDATED | `CSX3Player::CountEnemiesInPlayerTeam` |
 | `0x00049009` | 64 | VALIDATED | `CSX3Player::CountEnemiesInAllTeams` |
@@ -1825,7 +1910,31 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x000A95B5` | 261 | VALIDATED | `SX3MaterialLibrary_Load` |
 | `0x000A96BA` | 97 | VALIDATED | `SX3MaterialLibrary_LoadXbox` |
 
-### `src/Matrix/Shared/Streaming/SX3ResourceManager.cpp` — 12/57 validated
+### `src/Matrix/Shared/Rendering/SX3PostFX.cpp` — 18/19 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000A971B` | 29 | VALIDATED | `Vec4_Assign_000A971B` |
+| `0x000A9738` | 107 | VALIDATED | `Mat4_TransformPoint4_000A9738` |
+| `0x000A97A3` | 69 | VALIDATED | `SX3PostFXRamp::Set` |
+| `0x000A97E8` | 5 | VALIDATED | `SX3PostFX_SgEffectOn` |
+| `0x000A97ED` | 281 | VALIDATED | `SX3PostFX_PS2DDraw1` |
+| `0x000A9906` | 200 | VALIDATED | `SX3PostFX_PS2DDraw2` |
+| `0x000A99CE` | 87 | VALIDATED | `SX3PostFX_PS2DDraw3` |
+| `0x000A9A25` | 452 | PARTIAL | `SX3PostFX_Fan` |
+| `0x000A9BE9` | 142 | VALIDATED | `SX3PostFX_FanIndices` |
+| `0x000A9C77` | 20 | VALIDATED | `SX3PostFXRamp::SX3PostFXRamp` |
+| `0x000A9C8B` | 88 | VALIDATED | `SX3PostFXLevels::SX3PostFXLevels` |
+| `0x000A9CE3` | 42 | VALIDATED | `SX3PostFXLevels::Reset` |
+| `0x000A9D0D` | 285 | VALIDATED | `SX3PostFXLevels::Update` |
+| `0x000A9E2A` | 147 | VALIDATED | `SX3PostFXLevels::SetLevels` |
+| `0x000A9EBD` | 123 | VALIDATED | `SX3PostFXTint::Set` |
+| `0x000A9F38` | 25 | VALIDATED | `SX3PostFXShake::SX3PostFXShake` |
+| `0x000A9F51` | 14 | VALIDATED | `SX3PostFXShake::Reset` |
+| `0x000A9F5F` | 123 | VALIDATED | `SX3PostFXShake::Update` |
+| `0x000A9FDA` | 320 | VALIDATED | `SX3PostFXShake::Start` |
+
+### `src/Matrix/Shared/Streaming/SX3ResourceManager.cpp` — 12/134 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1867,6 +1976,19 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x0014AAC7` | 8 | RECONSTRUCTED | `FUN_0014aac7` |
 | `0x0014AACF` | 39 | RECONSTRUCTED | `FUN_0014aacf` |
 | `0x0014AAF6` | 17 | RECONSTRUCTED | `sub_0014AAF6` |
+| `0x0014AB07` | 98 | RECONSTRUCTED | `FUN_0014ab07` |
+| `0x0014AB69` | 62 | RECONSTRUCTED | `FUN_0014ab69` |
+| `0x0014ABA7` | 167 | RECONSTRUCTED | `FUN_0014aba7` |
+| `0x0014AC4E` | 63 | RECONSTRUCTED | `FUN_0014ac4e` |
+| `0x0014AC8D` | 60 | RECONSTRUCTED | `SX3ResourceManager::vf00` |
+| `0x0014ACC9` | 60 | RECONSTRUCTED | `FUN_0014acc9` |
+| `0x0014AD05` | 36 | RECONSTRUCTED | `SX3ResourceManager::vf0A` |
+| `0x0014AD29` | 39 | RECONSTRUCTED | `FUN_0014ad29` |
+| `0x0014AD50` | 16 | RECONSTRUCTED | `FUN_0014ad50` |
+| `0x0014AD60` | 193 | RECONSTRUCTED | `FUN_0014ad60` |
+| `0x0014AE21` | 93 | RECONSTRUCTED | `FUN_0014ae21` |
+| `0x0014AE7E` | 29 | RECONSTRUCTED | `FUN_0014ae7e` |
+| `0x0014AE9B` | 40 | RECONSTRUCTED | `FUN_0014ae9b` |
 | `0x0014AEC3` | 52 | RECONSTRUCTED | `CChain<int>::vf04` |
 | `0x0014AEF7` | 35 | RECONSTRUCTED | `FUN_0014aef7` |
 | `0x0014AF1A` | 301 | RECONSTRUCTED | `CChain<int>::vf08` |
@@ -1874,18 +1996,82 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x0014B18D` | 295 | RECONSTRUCTED | `CChain<int>::vf0A` |
 | `0x0014B2B4` | 69 | RECONSTRUCTED | `FUN_0014b2b4` |
 | `0x0014B2F9` | 148 | RECONSTRUCTED | `CChain<int>::vf0E` |
+| `0x0014B38D` | 8 | RECONSTRUCTED | `FUN_0014b38d` |
+| `0x0014B395` | 8 | RECONSTRUCTED | `FUN_0014b395` |
+| `0x0014B39D` | 8 | RECONSTRUCTED | `FUN_0014b39d` |
+| `0x0014B3A5` | 92 | RECONSTRUCTED | `FUN_0014b3a5` |
+| `0x0014B401` | 62 | RECONSTRUCTED | `FUN_0014b401` |
+| `0x0014B43F` | 63 | RECONSTRUCTED | `FUN_0014b43f` |
+| `0x0014B47E` | 79 | RECONSTRUCTED | `FUN_0014b47e` |
+| `0x0014B4CD` | 208 | RECONSTRUCTED | `FUN_0014b4cd` |
+| `0x0014B59D` | 187 | RECONSTRUCTED | `FUN_0014b59d` |
+| `0x0014B658` | 105 | RECONSTRUCTED | `FUN_0014b658` |
+| `0x0014B6C1` | 46 | RECONSTRUCTED | `FUN_0014b6c1` |
+| `0x0014B6EF` | 46 | RECONSTRUCTED | `FUN_0014b6ef` |
+| `0x0014B71D` | 147 | RECONSTRUCTED | `FUN_0014b71d` |
+| `0x0014B7B0` | 40 | RECONSTRUCTED | `FUN_0014b7b0` |
+| `0x0014B7D8` | 40 | RECONSTRUCTED | `FUN_0014b7d8` |
+| `0x0014B800` | 40 | RECONSTRUCTED | `FUN_0014b800` |
 | `0x0014B828` | 212 | RECONSTRUCTED | `CChain<int>::vf02` |
 | `0x0014B8FC` | 25 | RECONSTRUCTED | `FUN_0014b8fc` |
 | `0x0014B915` | 51 | RECONSTRUCTED | `FUN_0014b915` |
 | `0x0014B948` | 98 | RECONSTRUCTED | `CChain<int>::vf0D` |
 | `0x0014B9AA` | 151 | RECONSTRUCTED | `FUN_0014b9aa` |
+| `0x0014BA41` | 48 | RECONSTRUCTED | `FUN_0014ba41` |
+| `0x0014BA71` | 34 | RECONSTRUCTED | `FUN_0014ba71` |
+| `0x0014BA93` | 66 | RECONSTRUCTED | `FUN_0014ba93` |
+| `0x0014BAD5` | 34 | RECONSTRUCTED | `FUN_0014bad5` |
+| `0x0014BAF7` | 72 | RECONSTRUCTED | `FUN_0014baf7` |
+| `0x0014BB3F` | 34 | RECONSTRUCTED | `FUN_0014bb3f` |
+| `0x0014BB61` | 34 | RECONSTRUCTED | `FUN_0014bb61` |
+| `0x0014BB83` | 48 | RECONSTRUCTED | `FUN_0014bb83` |
+| `0x0014BBB3` | 34 | RECONSTRUCTED | `FUN_0014bbb3` |
 | `0x0014BBD5` | 66 | RECONSTRUCTED | `FUN_0014bbd5` |
+| `0x0014BC17` | 123 | RECONSTRUCTED | `FUN_0014bc17` |
+| `0x0014BC92` | 860 | RECONSTRUCTED | `FUN_0014bc92` |
+| `0x0014BFEE` | 43 | RECONSTRUCTED | `FUN_0014bfee` |
+| `0x0014C019` | 264 | RECONSTRUCTED | `SX3ResourceManager::vf08` |
+| `0x0014C121` | 130 | RECONSTRUCTED | `SX3ResourceManager::vf03` |
+| `0x0014C1A3` | 298 | RECONSTRUCTED | `FUN_0014c1a3` |
+| `0x0014C2CD` | 137 | RECONSTRUCTED | `FUN_0014c2cd` |
+| `0x0014C356` | 80 | RECONSTRUCTED | `FUN_0014c356` |
+| `0x0014C3A6` | 53 | RECONSTRUCTED | `FUN_0014c3a6` |
+| `0x0014C3DB` | 48 | RECONSTRUCTED | `FUN_0014c3db` |
+| `0x0014C40B` | 53 | RECONSTRUCTED | `FUN_0014c40b` |
+| `0x0014C440` | 40 | RECONSTRUCTED | `FUN_0014c440` |
+| `0x0014C468` | 48 | RECONSTRUCTED | `FUN_0014c468` |
+| `0x0014C498` | 53 | RECONSTRUCTED | `FUN_0014c498` |
+| `0x0014C4CD` | 40 | RECONSTRUCTED | `FUN_0014c4cd` |
+| `0x0014C4F5` | 48 | RECONSTRUCTED | `FUN_0014c4f5` |
+| `0x0014C525` | 53 | RECONSTRUCTED | `FUN_0014c525` |
+| `0x0014C55A` | 53 | RECONSTRUCTED | `FUN_0014c55a` |
 | `0x0014C59A` | 189 | RECONSTRUCTED | `FUN_0014c59a` |
+| `0x0014C657` | 68 | RECONSTRUCTED | `FUN_0014c657` |
 | `0x0014C69B` | 81 | RECONSTRUCTED | `CChain<int>::vf00` |
+| `0x0014C6EC` | 5 | RECONSTRUCTED | `sub_0014C6EC` |
+| `0x0014C6F1` | 5 | RECONSTRUCTED | `sub_0014C6F1` |
+| `0x0014C6F6` | 5 | RECONSTRUCTED | `sub_0014C6F6` |
+| `0x0014C6FB` | 5 | RECONSTRUCTED | `sub_0014C6FB` |
+| `0x0014C705` | 957 | RECONSTRUCTED | `SX3ResourceManager::vf05` |
+| `0x0014CAC2` | 95 | RECONSTRUCTED | `FUN_0014cac2` |
+| `0x0014CB21` | 95 | RECONSTRUCTED | `FUN_0014cb21` |
+| `0x0014CB80` | 86 | RECONSTRUCTED | `SX3ResourceManager::vf04` |
+| `0x0014CBD6` | 39 | RECONSTRUCTED | `FUN_0014cbd6` |
+| `0x0014CBFD` | 1008 | RECONSTRUCTED | `SX3ResourceManager::vf02` |
+| `0x0014CFED` | 449 | RECONSTRUCTED | `FUN_0014cfed` |
+| `0x0014D1AE` | 172 | RECONSTRUCTED | `FUN_0014d1ae` |
+| `0x0014D25A` | 2741 | RECONSTRUCTED | `FUN_0014d25a` |
+| `0x0014DED9` | 40 | RECONSTRUCTED | `FUN_0014ded9` |
 | `0x0014DF01` | 122 | RECONSTRUCTED | `CChain<int>::vf01` |
+| `0x0014DF7B` | 337 | RECONSTRUCTED | `FUN_0014df7b` |
+| `0x0014E72A` | 43 | RECONSTRUCTED | `SX3ResourceManager::vf01` |
+| `0x0014E755` | 136 | RECONSTRUCTED | `FUN_0014e755` |
+| `0x0014E7DD` | 394 | RECONSTRUCTED | `FUN_0014e7dd` |
+| `0x0014E967` | 65 | RECONSTRUCTED | `FUN_0014e967` |
 | `0x0014E9A8` | 287 | RECONSTRUCTED | `CChain<int>::vf07` |
 | `0x0014EAC7` | 246 | RECONSTRUCTED | `FUN_0014eac7` |
 | `0x0014EBBD` | 149 | RECONSTRUCTED | `FUN_0014ebbd` |
+| `0x0014EC52` | 109 | RECONSTRUCTED | `FUN_0014ec52` |
 
 ### `src/Matrix/Shared/havok/SX2ActorBody.cpp` — 9/9 validated
 
@@ -2177,7 +2363,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x00102B83` | 505 | VALIDATED | `SX2LevitateLaunchController::CreateShellBody` |
 | `0x00102D7C` | 169 | VALIDATED | `SX2LevitateLaunchController::SX2LevitateLaunchController` |
 
-### `src/Matrix/Shared/havok/SX2Physics.cpp` — 63/67 validated
+### `src/Matrix/Shared/havok/SX2Physics.cpp` — 75/81 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -2248,6 +2434,20 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x00105E77` | 528 | VALIDATED | `SX2Physics::GetObjectBoxShape` |
 | `0x00106087` | 847 | VALIDATED | `SX2Physics::GetObjectCylinderShape` |
 | `0x001063D6` | 553 | VALIDATED | `SX2Physics::GetObjectCapsuleShape` |
+| `0x001065FF` | 1116 | VALIDATED | `SX2Physics::GetGroupShape` |
+| `0x00106A5B` | 1497 | VALIDATED | `SX2Physics::AddProjectileBody` |
+| `0x00107034` | 1475 | VALIDATED | `SX2Physics::AddShellBody` |
+| `0x00108BAE` | 344 | VALIDATED | `SX2Physics::AddAntiGravityRegion` |
+| `0x00108D06` | 388 | VALIDATED | `SX2Physics::CreateLevelMesh` |
+| `0x00108E8A` | 77 | VALIDATED | `SX2Physics::GetObjectShape` |
+| `0x00108ED7` | 55 | VALIDATED | `SX2Physics::PreRegisterObjectShape` |
+| `0x00109657` | 579 | RECONSTRUCTED | `SX2Physics::EnableObject` |
+| `0x00109ED5` | 611 | RECONSTRUCTED | `SX2Physics::CreateLevelObjects` |
+| `0x0010A138` | 1217 | VALIDATED | `SX2Physics::SX2Physics` |
+| `0x0010A5F9` | 73 | VALIDATED | `SX2Physics_Create` |
+| `0x0010A642` | 10 | VALIDATED | `SX2PhysicsError_IsEnabled` |
+| `0x0010A64C` | 94 | VALIDATED | `SX2PhysicsError_Message` |
+| `0x0010A6AA` | 15 | VALIDATED | `SX2PhysicsError::SX2PhysicsError` |
 
 ### `src/Matrix/xbox/Code/Graphics/XBRender.cpp` — 12/12 validated
 
@@ -4717,7 +4917,7 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x00046D5B` | 23 | VALIDATED | `operator_new_00046D5B` |
 | `0x00046D72` | 24 | VALIDATED | `operator_new_00046D72` |
 
-### `src/unknown/ScriptSetup.cpp` — 37/42 validated
+### `src/unknown/ScriptSetup.cpp` — 77/77 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -4758,11 +4958,46 @@ Validated code: 814,701 of 1,470,807 bytes (55.39%).
 | `0x0002B739` | 48 | VALIDATED | `Ss_Actor_AddGoo_0002B739` |
 | `0x0002B769` | 34 | VALIDATED | `LsActor::ZoneIndex_0002B769` |
 | `0x0002B78B` | 43 | VALIDATED | `Ms_Fn_0002B78B` |
-| `0x0002B7B6` | 70 | RECONSTRUCTED | `FUN_0002b7b6` |
-| `0x0002B7FC` | 186 | RECONSTRUCTED | `FUN_0002b7fc` |
-| `0x0002B8B6` | 20 | RECONSTRUCTED | `FUN_0002b8b6` |
-| `0x0002B8CA` | 106 | RECONSTRUCTED | `FUN_0002b8ca` |
-| `0x0002B934` | 141 | RECONSTRUCTED | `FUN_0002b934` |
+| `0x0002B7B6` | 70 | VALIDATED | `Ms_Actor_Fn_0002B7B6` |
+| `0x0002B7FC` | 186 | VALIDATED | `Ss_Weapon_Reserve_0002B7FC` |
+| `0x0002B8B6` | 20 | VALIDATED | `Cs_Actor_Fn_0002B8B6` |
+| `0x0002B8CA` | 106 | VALIDATED | `Ss_FindWeapon_0002B8CA` |
+| `0x0002B934` | 141 | VALIDATED | `LsActor::Fn_0002B934` |
+| `0x0002B9C1` | 272 | VALIDATED | `Ss_Weapon_Fire_0002B9C1` |
+| `0x0002BAD1` | 67 | VALIDATED | `Ss_Spawn_0002BAD1` |
+| `0x0002BB14` | 56 | VALIDATED | `Ss_SetEmitterPos_0002BB14` |
+| `0x0002BB4C` | 237 | VALIDATED | `Ss_Actor_FacesTrigger_0002BB4C` |
+| `0x0002BC39` | 29 | VALIDATED | `Ss_IsLevel14_1_0002BC39` |
+| `0x0002BC56` | 32 | VALIDATED | `Ss_Rumble1_0002BC56` |
+| `0x0002BC76` | 32 | VALIDATED | `Ss_Rumble2_0002BC76` |
+| `0x0002BC96` | 94 | VALIDATED | `Ss_RestartLevel_0002BC96` |
+| `0x0002BCF4` | 196 | VALIDATED | `Game_OnMenuEvent_0002BCF4` |
+| `0x0002BDF8` | 158 | VALIDATED | `VCSleeper::NP3New::operator?$` |
+| `0x0002BE96` | 75 | VALIDATED | `CSleeper_VectorDeletingDestructor_0002BE96` |
+| `0x0002BEE1` | 26 | VALIDATED | `Script_LoadResource_0002BEE1` |
+| `0x0002BEFB` | 27 | VALIDATED | `CSingleton<...>::create_0002BEFB` |
+| `0x0002BF16` | 82 | VALIDATED | `Ss_FadeAudio_0002BF16` |
+| `0x0002BF68` | 255 | VALIDATED | `Ms_Actor_Fn_0002BF68` |
+| `0x0002C067` | 301 | VALIDATED | `Ss_RayToTrigger_0002C067` |
+| `0x0002C194` | 10 | VALIDATED | `SsAttractorList::SsAttractorList` |
+| `0x0002C19E` | 92 | VALIDATED | `SsAttractorList::Clear` |
+| `0x0002C1FA` | 121 | VALIDATED | `SsAttractorList::Add` |
+| `0x0002C273` | 206 | VALIDATED | `SsAttractorList::FindNearest` |
+| `0x0002C341` | 62 | VALIDATED | `ScriptCamTrackList::ScriptCamTrackList` |
+| `0x0002C37F` | 96 | VALIDATED | `ScriptCamTrackList::Clear_0002C37F` |
+| `0x0002C3DF` | 121 | VALIDATED | `ScriptCamTrackList::Add_0002C3DF` |
+| `0x0002C458` | 681 | VALIDATED | `ScriptCamTrackList::Update_0002C458` |
+| `0x0002C701` | 239 | VALIDATED | `Ss_GatherAttractors_0002C701` |
+| `0x0002C7F0` | 175 | VALIDATED | `ScriptCamTrackList::Rebuild_0002C7F0` |
+| `0x0002C89F` | 23 | VALIDATED | `Ss_RandomMod_0002C89F` |
+| `0x0002C8B6` | 935 | VALIDATED | `Script_Fn_0002C8B6` |
+| `0x0002CC5D` | 41 | VALIDATED | `Ss_CeilLog2_0002CC5D` |
+| `0x0002CC86` | 174 | VALIDATED | `VCDiskManFront::NP3New::operator?$` |
+| `0x0002CD34` | 78 | VALIDATED | `CDiskManFront_VectorDeletingDestructor_0002CD34` |
+| `0x0002CD82` | 27 | VALIDATED | `CSingleton<...>::create_0002CD82` |
+| `0x0002CD9D` | 832 | VALIDATED | `Ss_PlayHitEffects_0002CD9D` |
+| `0x0002D0DD` | 454 | VALIDATED | `Ss_PlayWeaponSound_0002D0DD` |
+| `0x0002D2A3` | 228 | VALIDATED | `Ss_PlayHitReax_0002D2A3` |
 
 ### `src/unknown/VectorMath.cpp` — 45/45 validated
 

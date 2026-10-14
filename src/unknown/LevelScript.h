@@ -69,7 +69,7 @@ struct LsTrigger {               // gameRimExeAI.h's RimTrigger, 0x88 bytes
     s32 m_20;                    // 0x20: parameters (MainScript.cpp: camera offset x / lift height)
     s32 m_24;                    // 0x24: (camera offset y / lift mode 0, 100 or a percentage)
     s32 m_28;                    // 0x28: (camera offset z)
-    u8 m_2C[0x30 - 0x2C];
+    s32 m_2C;                    // 0x2C: of a camera track trigger: 0 lets the pad end the track (ScriptSetup.cpp)
     u8 m_flags30;                // 0x30: 0x40 = fired (AITutorialScript.cpp)
     u8 m_flags31;                // 0x31: 2 = flagged by a script; 0x20 = a teleport target (B13)
     u8 m_32[0x34 - 0x32];
@@ -77,7 +77,8 @@ struct LsTrigger {               // gameRimExeAI.h's RimTrigger, 0x88 bytes
     Vec3 pos;                    // 0x38
     u8 m_44[0x48 - 0x44];
     Vec3 dir;                    // 0x48: orientation
-    u8 m_54[0x5C - 0x54];
+    f32 radius;                  // 0x54: of a bullet attractor (ScriptSetup.cpp)
+    u8 m_58[0x5C - 0x58];
     LsTriggerShape* shape;       // 0x5C
     u8 m_60[0x64 - 0x60];
     u16 kind;                    // 0x64: trigger type (0x20-0x22 lift edges, 0x2B camera offset; MainScript.cpp)
@@ -119,6 +120,7 @@ struct LsLevel {                 // gameRimExeAI.h's RimLevel
     f32 startHeading;            // 0x80
     u8 m_84[0x9C - 0x84];
     LsZone* zones;               // 0x9C
+    u8* cameraPaths;             // 0xA0: 0xE0-byte camera paths (a camera track trigger's object 0)
 };
 PON_OFFSET(LsLevel, zones, 0x9C);
 
@@ -145,6 +147,8 @@ struct LsAnim34 {
 struct LsAnimPlayer {
     u8 m_00[0x34];
     LsAnim34* current;           // 0x34
+    u8 m_38[0x44 - 0x38];
+    u32 flags44;                 // 0x44: bit 1: at the animation's event (ScriptSetup.cpp's door routine)
 };
 
 struct LsActorAI {               // actor+0x178 (gameRimExeAI.h's RimActorAI)
@@ -170,7 +174,8 @@ struct LsActorAI {               // actor+0x178 (gameRimExeAI.h's RimActorAI)
     f32 (*m_5F0)(s32 id, LsActorAI* ai, s32 a3);
     u8 m_5F4[0x5F8 - 0x5F4];
     u32 m_flags5F8;              // 0x5F8: 0x4000 (byte 0x5F9 bit 6): aim at the eyes instead of +0x784 / +0x790
-    u8 m_5FC[0x660 - 0x5FC];
+    u8 m_5FC[0x65C - 0x5FC];
+    f32 m_65C;                   // 0x65C: heading offset in degrees (ScriptSetup.cpp 0x0002BB4C)
     LsActorAI* m_660;            // 0x660: the B13 Mega Smith points it at the player's AI
     u8 m_664[0x680 - 0x664];
     LsActorAI* m_680;            // 0x680: (0x0006D51F releases it; CharacterScripts.cpp)
@@ -322,7 +327,8 @@ struct LsActorClass {            // actor+0x144
     s32 m_24;                    // 0x24: copied to a character spawned in the player's place
     s32 m_28;                    // 0x28: category (WeaponStats.h's m_category)
     s32 id;                      // 0x2C
-    u8 m_30[0x48 - 0x30];
+    u8 m_30[0x44 - 0x30];
+    s32 soundId;                 // 0x44: the key of the weapon / body sound tables (ScriptSetup.cpp)
     LsItemInfo* item;            // 0x48
 };
 
@@ -371,6 +377,12 @@ PON_OFFSET(LsWeaponFX, m_060, 0x60);
 PON_OFFSET(LsWeaponFX, m_ammo, 0x9C);
 PON_OFFSET(LsWeaponFX, m_11C, 0x11C);
 PON_OFFSET(LsWeaponFX, stats, 0x128);
+
+// actor+0x404 (ScriptSetup.cpp's hit effects).
+struct LsSurfaceInfo {
+    u8 m_00[0x3A];
+    u16 material;                // 0x3A: bits 0-12 a mask (ceil log2 -> row), 13-15 a column
+};
 
 // actor+0x1B0: the actor's collision contact (ScriptSetup.cpp 0x0002B739).
 struct LsContactSurface {
@@ -461,7 +473,9 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     LsActor* holder;             // 0x3F4: of a weapon / pick-up: the actor holding it (MainScript.cpp)
     u8 m_3F8[0x3FC - 0x3F8];
     LsActor* weapon;             // 0x3FC: of a projectile: the weapon that fired it
-    u8 m_400[0x41C - 0x400];
+    u8 m_400[0x404 - 0x400];
+    struct LsSurfaceInfo* surface;   // 0x404: its +0x3A is the material bits of the surface sounds (ScriptSetup.cpp)
+    u8 m_408[0x41C - 0x408];
     LsActor* leftWeapon;         // 0x41C (WeaponStats.h: hypothesis left hand)
     LsActor* rightWeapon;        // 0x420 (WeaponStats.h: hypothesis right hand)
     s32 m_424;                   // 0x424: takes +0x430 unless the AI's 0x0006C038 has bit 4
@@ -483,8 +497,14 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     f32 m_464;                   // 0x464: a countdown (frame time / GamePointers... per frame, CharacterScripts.cpp)
     u8 m_468[0x498 - 0x468];
     u8 m_498;                    // 0x498
-    u8 m_499[0x4C8 - 0x499];
+    u8 m_499[0x4BC - 0x499];
+    s32 m_4BC;                   // 0x4BC: use +0x4C2 as the material bits
+    u8 m_4C0[0x4C2 - 0x4C0];
+    u16 m_4C2;                   // 0x4C2
+    u8 m_4C4[0x4C8 - 0x4C4];
     u32 m_4C8;                   // 0x4C8: bit 2 keeps the player's camera mode (MainScript.cpp 0x00025708)
+    u8 m_4CC[0x4E4 - 0x4CC];
+    f32 m_4E4;                   // 0x4E4: a sound volume (ScriptSetup.cpp's hit sounds)
 
     u8 IsPlayer_000AF083();      // == GamePointers +0x144
     // MainScript.cpp: trigger `index` of zone `zone` (*zoneOut = the zone); when
@@ -541,7 +561,8 @@ struct LsCollisionWorld {        // GamePointers +0x1BC
 struct LsGame {
     u8 m_000[4];
     s32 clock;                   // 0x004: GamePointers.h's m_004
-    u8 m_008[0x120 - 0x8];
+    f32 m_008;                   // 0x008: cleared with the clock at a level change (ScriptSetup.cpp)
+    u8 m_00C[0x120 - 0xC];
     s32 level;                   // 0x120: level list
     s32 loadpoint;               // 0x124: index in the list
     u8 m_128[0x13C - 0x128];
@@ -643,7 +664,8 @@ struct LsPlayerState {
     u8 m_08[0x24 - 0x08];
     s32 m_24;                    // 0x24: restored at a level start (MainScript.cpp 0x00026AC2)
     s32 m_28;                    // 0x28
-    u8 m_2C[0x40 - 0x2C];
+    u8 m_2C[0x3C - 0x2C];
+    s32 m_3C;                    // 0x3C: counted once when menu event 5 starts level 3.0 (ScriptSetup.cpp)
     s32 m_40;                    // 0x40: from the level save +0x08
     s32 m_44;                    // 0x44: from the level save +0x0C
     u8 m_48[0x8C - 0x48];
@@ -743,8 +765,8 @@ PON_REF(0x0002AD25, &LsActor::Fn_0002AD25);
 PON_REF(0x00097A83, &LsAgent::SetFightFlags_00097A83);
 PON_REF(0x00097AA5, &LsAgent::FlagsChanged_00097AA5);
 PON_REF(0x00017B23, &LsAgent::AddFlags_00017B23);
-// MainScript.cpp (cdecl, 7 arguments; meaning not established).
-void Script_Fn_0002C8B6(LsGame* game, LsActor* actor, LsState* state, s32 a4, s32 a5, f32 a6, s32 a7);
+// ScriptSetup.cpp's door routine (cdecl): 1 / 2 while a door animation runs, -1 otherwise.
+s32 Script_Fn_0002C8B6(LsGame* game, LsActor* actor, LsState* state, s32 a4, s32 a5, f32 a6, s32 a7);
 PON_REF(0x0002C8B6, &Script_Fn_0002C8B6);
 // Restarts the object's animation state (0x000C3295) and sets bits 6 of its
 // animation's first byte.

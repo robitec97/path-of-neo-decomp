@@ -61,3 +61,18 @@ address	name	kind
 0x0008E48E	SX3AIBrain::CoverStep	function
 # evidence: .bss read by UpdateMelee: while set the fight mode never attacks (descriptive)
 0x002FBE40	g_aiNoMelee	data
+# evidence: the brain's cover state machine (+0x2AC states 0-9, virtual pad bits +0x320, CoverStep) (descriptive)
+0x0008E8C0	SX3AIBrain::UpdateCover	function
+# evidence: the player looks at its lock-on actor (aim data +0x6C) through UpdateLook, others keep SetLookPoint(+0x1C0) (descriptive)
+0x0008F9AB	AI_UpdateLookOf	function
+# evidence: rebuilds header +0xD8..+0x180 (20 entries: seen within reach / field of view, heard within noise range) (descriptive)
+0x0008F9FF	AI_UpdatePerception	function
+# evidence: per-update header work: head tracking, nav mesh poly (SX3NavMesh::FindPoly / FindMesh), nearest corridor path, FindNearestAttacker, UpdateEngaged, AI_AlertEnemies every 32nd update (descriptive)
+0x0009006B	AI_UpdateHeader	function
+# evidence: .data read only by SX3AIBrain::UpdateCover (60, 420, 40, 90.0, 80.0); 0x002D084C (100) is not referenced (descriptive)
+0x002D0840	g_aiCoverRetreatMax	data
+0x002D0844	g_aiCoverExposeMax	data
+0x002D0848	g_aiCoverWaitMax	data
+0x002D084C	g_ai_2D084C	data
+0x002D0850	g_aiCoverSlotMargin	data
+0x002D0854	g_aiCoverExposure	data

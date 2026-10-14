@@ -10,16 +10,33 @@
 LsScriptFn Script_GetActorScript(LsGame* game, LsActor* actor, LsState* state);
 PON_REF(0x000245C3, &Script_GetActorScript);
 
-// ScriptSetup.cpp's camera track list ("camTrackList", 0x28 bytes, at 0x002EB6AC).
+// ScriptSetup.cpp's camera track list ("camTrackList", 0x28 bytes, at 0x002EB6AC):
+// the camera track triggers (kind 0x23) of the player's zone.
+struct ScriptTriggerNode {       // 8 bytes ("cameraTrackTrigger" / "bulletAttractor")
+    LsTrigger* trigger;          // 0x00
+    ScriptTriggerNode* next;     // 0x04
+};
 struct ScriptCamTrackList {
-    void* m_00;                  // 0x00
-    u8 m_04[0x10 - 0x04];
+    ScriptTriggerNode* head;     // 0x00
+    s32 count;                   // 0x04
+    void* path;                  // 0x08: the camera path in use (level +0xA0, 0xE0-byte records)
+    u8 m_0C;                     // 0x0C: release the camera at the next fired trigger
+    u8 m_0D[0x10 - 0x0D];
     LsZone* zone;                // 0x10: the player's zone it was built for
-    u8 m_14[0x28 - 0x14];
+    u8 active;                   // 0x14: the track camera runs
+    u8 m_15[0x18 - 0x15];
+    f32 heading;                 // 0x18: 5000 until set from the view
+    s32 m_1C;                    // 0x1C
+    s32 m_20;                    // 0x20
+    s32 m_24;                    // 0x24
 
     ScriptCamTrackList();        // 0x0002C341
+    void Clear_0002C37F();
+    u8 Add_0002C3DF(LsTrigger* trigger);
+    u8 Update_0002C458(LsActor* actor);
     void Rebuild_0002C7F0();     // 0x0002C7F0
 };
+PON_SIZE(ScriptCamTrackList, 0x28);
 PON_REF(0x0002C7F0, &ScriptCamTrackList::Rebuild_0002C7F0);
 extern ScriptCamTrackList* g_scriptCamTracks_002EB6AC;
 PON_REF(0x002EB6AC, &g_scriptCamTracks_002EB6AC);

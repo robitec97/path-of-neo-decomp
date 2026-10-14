@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/ActorSystem/SX2Actor.cpp that PON_REF cannot name (constructors)
+symbol	address	note
+??0SX2ActorAI@@QAE@PAXPBDPAUSX2ActorModelData@@E@Z	0x0007AC8F	the animation player (SkAI / FightActorAI) constructor: skeleton, name, model, flag (ret 0x10); built by Actor_Create (0x000B1110) after its tracked new of 0x880 bytes
+??0SX2ActorFightCom@@QAE@PAUSX2Actor@@@Z	0x0005E854	FightCom::FightCom(actor) (AnimEd\\FightAI.cpp); built by Actor_Create after its tracked new of 0x200 bytes

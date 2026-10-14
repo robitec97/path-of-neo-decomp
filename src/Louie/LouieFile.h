@@ -154,8 +154,7 @@ PON_SIZE(LouieLayerGroupContext, 0x24);
 // The layer tree of a timeline; its constructor is out of line (0x001431F6).
 template <> void LouieTree<LouieLayer>::Clear();      // 0x00142E5E (LouieKeyframe.cpp)
 struct LouieLayerTree : public LouieTree<LouieLayer> {
-    LouieLayerTree();                                 // 0x001431F6
-    ~LouieLayerTree() { Clear(); }                    // Clear 0x00142E5E
+    LouieLayerTree();                                 // 0x001431F6 (the destructor is LouieTree's: Clear)
 };
 
 // The keyframe timeline of a file, a scene or a symbol (0xD0 bytes; the file's own at +4).
@@ -212,7 +211,7 @@ public:
     s32 m_tab;                                        // 0x98: the current tab (-1 none)
     LouieTree<LouieLayerGroup*> m_timelines;          // 0x9C: embedded timelines with a tab order
     SU_LinkList<LouieFrameLabel> m_frameLabels;       // 0xBC: "LouieFrameLabel"
-    u16 m_linkCount;                                  // 0xCC
+    u16 m_linkCount;                                  // 0xCC: embedded timelines with a tab order (counted, s16)
     u8 m_CE[2];
 };
 PON_OFFSET(LouieLayerGroup, m_type, 0x24);

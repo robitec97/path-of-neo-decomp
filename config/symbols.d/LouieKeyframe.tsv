@@ -1,0 +1,7 @@
+# symbol<TAB>address<TAB>note: symbols of src/Louie/LouieKeyframe.cpp
+symbol	address	note
+?Execute@LouieKeyframeCommandLoadFont@@UAEXPAVLouieKeyframe@@PAVLouieFile@@PAVLouieLayerGroup@@PAULouieCommandList@@H@Z	0x0009C255	slot 0 of the Load Font command's vftable (0x002A8E18): shared code of another file (`ret 0x14`)
+?Execute@LouieKeyframeCommandLoadText@@UAEXPAVLouieKeyframe@@PAVLouieFile@@PAVLouieLayerGroup@@PAULouieCommandList@@H@Z	0x0009C255	slot 0 of the Load Text command's vftable (0x002A8E28): the same shared code
+?Execute@LouieKeyframeCommandLoadMaterial@@UAEXPAVLouieKeyframe@@PAVLouieFile@@PAVLouieLayerGroup@@PAULouieCommandList@@H@Z	0x0009C255	slot 0 of the Load Material command's vftable (0x002A8E58): the same shared code
+?Serialise@LouieKeyframeCommandStop@@UAEHPAVsfSerialiser@@PAVsfFileHeader@@@Z	0x00146173	slot 1 of the Stop command's vftable (0x002A8E48): `return TRUE` (LouieRenderObjectLine::Serialise, folded)
+?Serialise@LouieKeyframeCommandQuit@@UAEHPAVsfSerialiser@@PAVsfFileHeader@@@Z	0x00146173	slot 1 of the Quit command's vftable (0x002A8E68): the same folded `return TRUE`

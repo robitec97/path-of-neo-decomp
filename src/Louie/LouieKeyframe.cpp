@@ -102,6 +102,8 @@ template <> void LouieMessageHandlerList::AddBlock(s32 count);
 template <> LouieMessageHandlerList::Node* LouieMessageHandlerList::GetFreeNode();
 template <> LouieMessageHandlerList::Node* LouieMessageHandlerList::Iterator::Insert();
 PON_REF(0x0014008B, &LouieEmbedderList::AllocNodes);   // the command list's (identical)
+PON_REF(0x00140377, &LouieKeyframeCommandSetText::operator=);         // Random Number's (identical)
+PON_REF(0x00140377, &LouieKeyframeCommandSetObjectSize::operator=);
 void __thiscall LouieCommandList_InitBlock(LouieCommandListBase* list, s32 count, s32 append, s32 fixed);
 void __thiscall LouieEmbedderList_InitBlock(LouieEmbedderList* list, s32 count, s32 append, s32 fixed);
 void __thiscall LouieMessageHandlerList_InitBlock(LouieMessageHandlerList* list, s32 count, s32 append, s32 fixed);
@@ -871,7 +873,6 @@ PON_FUNC(0x0013F8C3) LouieKeyframeCommandSetText::LouieKeyframeCommandSetText() 
 // The out-of-line destructor of a command (its own vptr store is dead: only the base's is
 // left), shared by every command without members to destroy.
 void __thiscall LouieKeyframeCommand_Destruct_0014042C(LouieKeyframeCommand* self);
-PON_REF(0x0014042C, &LouieKeyframeCommand_Destruct_0014042C);
 
 // Slot 2 of most command vftables (compiler-generated scalar deleting destructor, folded).
 // PON_TEST: conv=thiscall args={0|1} ret=ptr
@@ -1401,6 +1402,13 @@ PON_FUNC(0x00140402) LouieKeyframeCommandSetXPosition::LouieKeyframeCommandSetXP
 // PON_TEST: conv=thiscall ret=ptr execute=0x0013F4F4
 PON_FUNC(0x00140417) LouieKeyframeCommandSetYPosition::LouieKeyframeCommandSetYPosition() {
     m_type = 0xF;
+}
+
+// The out-of-line copy of the inline ~LouieKeyframeCommand (folded with every command
+// destructor that has nothing else to do: only the base vptr store is left).
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0014042C) void __thiscall LouieKeyframeCommand_Destruct_0014042C(LouieKeyframeCommand* self) {
+    self->LouieKeyframeCommand::~LouieKeyframeCommand();
 }
 
 // The context's constructor keeps EDX (/GL): it runs for real.
@@ -2745,8 +2753,8 @@ PON_FUNC(0x001422F5) void LouieLayerGroup::UpdateBounds() {
 // one to keyframe 2. FALSE when the group is not the focused one or nothing changed.
 // PON_TEST: conv=thiscall args={3|4|5|6|7},0x40100100 ret=bool seeds=256 poke=0x4F000198:{1|1|1|0|0xFFFFFFFF}
 // PON_TEST: poke=0x40100190:{1|1|2|0xFFFFFFFF}
-// PON_TEST: stub=0x001413AA:{0|1|1} poke=0x40100194:{0x03020100|0x00FF0201|0x05050505} poke=0x4F000128:0x40200100
-// PON_TEST: poke=0x402003AC:0x00040003 poke=0x402003B0:0x00060005 stub=0x000A8DC3:{2|4}
+// PON_TEST: stub=0x001413AA:{0|1|1} poke=0x40100194:{0x01000302|0x03020100|0xFF000102|0x05050505}
+// PON_TEST: poke=0x4F000128:0x40200100 poke=0x402003AC:0x00040003 poke=0x402003B0:0x00060005 stub=0x000A8DC3:{4|4|2}
 // PON_TEST: out=0x000F7E2F:0:{0|0x4E000000|0x4E000000} poke=0x4E000014:{0|0x40300100|0x40300100}
 PON_FUNC(0x0014231D) u8 LouieLayerGroup::ForwardEvent_0014231D(s32 event, LouieLayerGroup* group) {
     if (m_tab != group->m_tabOrder)
@@ -3294,4 +3302,654 @@ PON_FUNC(0x0014327D) LouieKeyframeCommandIntConditional& LouieKeyframeCommandInt
     m_true.Assign((LouieCommandList*)&other.m_true);
     m_false.Assign((LouieCommandList*)&other.m_false);
     return *this;
+}
+
+// ==== serialisers, layer group construction ========================================================
+
+// "Begin Layer": a layer and, when reading, its keyframes (allocated from heap 0 for the front
+// end, level 0x13 load point 2). Writing serialises no keyframes and returns FALSE.
+// PON_TEST: conv=thiscall args=ptr,ptr ret=int stub=0x001175C5:{0|4} stub=0x000A8DC3:{0|1|2} stub=0x0011818F:{0|1|1}
+// PON_TEST: stub=0x0013F031:{0|1} stub=0x0014269C:{0x4E000000} stub=0x00046D5B:{0|0x4D000000|0x4D000000}
+// PON_TEST: stub=0x0014448A:{0|1|1} poke=0x4D000000:{3|5} use=iter poke=0x4F000108:{0|0x4C000000} poke=0x4C000000:0
+// PON_TEST: poke=0x4C000004:0 poke=0x4C000008:0
+PON_FUNC(0x001432C2) BOOL LouieLayer::Serialise(sfSerialiser* s, sfFileHeader* header) {
+    BOOL result = FALSE;
+    s->BeginBlock("Begin Layer");
+    s->Serialise(&m_id, "ID:\t\t\t");
+    s32 length = m_name.Str()->GetLength() + 1;
+    s->Serialise(&length, "NameLength:\t\t");
+    s->Serialise(m_name.Str()->GetBuffer(length), length, "Name:\t\t\t");
+    LouieKeyframe_DebugHook_00023ECD(&m_name);
+    s->Serialise(&m_depth, "TreeDepth:\t\t");
+    s->Serialise(&m_row, "TimelineGridRow:\t");
+    s->Serialise((s32*)&m_flags, "LayerFlags:\t\t");
+    s32 count = m_keyframes.GetTotalCount();
+    s->Serialise(&count, "NumKeyframes:\t\t");
+    if (Louie_IsLevel13Point2_0013F031())
+        SXAlloc_SetThreadHeap(0, 1);
+    m_keyframes.AddBlock(count);
+    SXAlloc_SetThreadHeap(-1, 1);
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_keyframes;
+    s32 i = 0;
+    it.Begin();
+    if (count > 0) {
+        do {
+            if (s->IsReading()) {
+                if (Louie_IsLevel13Point2_0013F031())
+                    SXAlloc_SetThreadHeap(0, 1);
+                LouieKeyframeTree::Node* node = m_keyframes.GetFreeNode();
+                m_keyframes.m_count++;
+                SXAlloc_SetThreadHeap(-1, 1);
+                if (Louie_IsLevel13Point2_0013F031())
+                    SXAlloc_SetThreadHeap(0, 1);
+                LouieKeyframe* keyframe = new (LOUIEKEYFRAME_FILE, 0x896) LouieKeyframe;
+                KEEP_NULL_CHECK();
+                node->m_data = keyframe;
+                SXAlloc_SetThreadHeap(-1, 1);
+                keyframe->m_layer = this;
+                result = keyframe->Serialise(s, header);
+                m_keyframes.Insert(node, keyframe->m_index);
+            }
+            if (result == FALSE)
+                break;
+            i++;
+            it.Next(0);
+        } while (i < count);
+    }
+    s->EndBlock("End Layer");
+    return result;
+}
+
+// Links the object to its embedded timeline (looked up once by id, which then knows its
+// embedders); a timeline with a tab order is counted (`count`) or added to the group's tabs.
+// PON_TEST: conv=thiscall args={0|0x40100100} ret=void poke=0x4F000124:{0xFFFFFFFF|3|3} poke=0x4F000120:{0|0x40200100}
+// PON_TEST: poke=0x4F00011C:0x40300100 poke=0x40300128:0x40400100 stub=0x0013A465:{0x40500100}
+// PON_TEST: poke=0x40500190:{0xFFFFFFFF|1} poke=0x40200190:{0xFFFFFFFF|2}
+PON_FUNC(0x001434A9) void LouieKeyframeObject::LinkTimeline(u16* count) {
+    s32 id = m_timelineId;
+    if (id < 0)
+        return;
+    if (m_timeline == NULL) {
+        m_timeline = m_group->m_owner->FindSymbol(id);
+        m_timeline->AddEmbedder(this);
+    }
+    if (m_timeline->m_tabOrder < 0)
+        return;
+    if (count != NULL)
+        (*count)++;
+    else
+        m_group->AddTimeline(m_timeline);
+}
+
+// PON_TEST: conv=thiscall ret=ptr poke=0x0030F978:{0|7}
+PON_FUNC(0x001434F6) LouieLayerGroup::LouieLayerGroup() {
+    m_type = 0;
+    m_owner = NULL;
+    m_bounds.m_y0 = 1000.0f;
+    m_bounds.m_y1 = 0.0f;
+    m_bounds.m_x1 = 0.0f;
+    m_bounds.m_x0 = 1000.0f;
+    m_firstLayer = NULL;
+    m_object = NULL;
+    m_tabOrder = -1;
+    m_keyMap = 0;
+    m_tab = 0;
+    m_nextLayerId = 0;
+    Reset();
+    m_id = g_louieNextGroupId++;
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F00016C:{0|0x40100100}
+PON_FUNC(0x001435C9) LouieLayerGroup::~LouieLayerGroup() {
+    LouieRenderObject* object = m_object;
+    if (object != NULL) {
+        LouieRenderObject_Destruct(object);
+        operator delete(object);
+    }
+    ClearLayers();
+}
+
+// PON_TEST: conv=thiscall args={0|0x40100100} ret=void use=iter poke=0x4F000134:{0|0x4E000000}
+// PON_TEST: poke=0x4E000000:0 poke=0x4E000004:0 poke=0x4E000008:0
+PON_FUNC(0x0014364E) void LouieKeyframe::LinkObjects(u16* count) {
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_objects;
+    it.Begin();
+    while (it.m_node != NULL) {
+        ((LouieKeyframeObjectTree::Node*)it.m_node)->m_data.LinkTimeline(count);
+        it.Next(0);
+    }
+}
+
+// PON_TEST: conv=thiscall args={0|0x40100100} ret=void use=iter poke=0x4F000108:{0|0x4E000000}
+// PON_TEST: poke=0x4E000000:0 poke=0x4E000004:0 poke=0x4E000008:0 poke=0x4E000014:0x4C000000
+PON_FUNC(0x00143689) void LouieLayer::LinkObjects(u16* count) {
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_keyframes;
+    it.Begin();
+    while (it.m_node != NULL) {
+        ((LouieKeyframeTree::Node*)it.m_node)->m_data->LinkObjects(count);
+        it.Next(0);
+    }
+}
+
+// PON_TEST: conv=thiscall ret=ptr poke=0x4F000110:{0|0x4E000000} poke=0x4F000114:{0|0x4E100000} poke=0x4F000118:{0|1}
+// PON_TEST: poke=0x4E100010:{0|0x4E000040} poke=0x4E100014:{0|0x4E200000} poke=0x4E100018:{0|1} poke=0x4E10001C:0x4E100010
+// PON_TEST: poke=0x4E200010:{0|0x4E000080} poke=0x4E200014:0 poke=0x4E200018:{0|1} poke=0x4E20001C:0x4E200010
+// PON_TEST: poke=0x4F00011C:0x4F000110 out=0x0014311F:0:{0x4E0000C0}
+template <> PON_FUNC(0x001436C1) LouieTree<LouieLayer>::Node* LouieTree<LouieLayer>::GetFreeNode() {
+    return LouieTreeGetFreeNodeBody(this);
+}
+
+// PON_TEST: conv=thiscall ret=ptr poke=0x4F000100:{0|0x4E100000|0x4E200000} poke=0x4F000104:0x40500000
+// PON_TEST: poke=0x40500008:{0|0x4E100000} poke=0x4050000C:{0|0x4E100000} stub=0x001431B3:{0x4E000000}
+// PON_TEST: poke=0x4E100024:{0|0x4E300000}
+template <> PON_FUNC(0x00143707) LouieMessageHandlerList::Node* LouieMessageHandlerList::Iterator::Insert() {
+    return InsertBody();
+}
+
+// The command factory (by "Type:"; a copy of `from` when given; NULL for unknown types).
+// Constructors of the small commands are inline, so are their copies.
+// PON_TEST: conv=thiscall args={0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25},{0|0x40100100}
+// PON_TEST: ret=ptr seeds=512 stub=0x00046D5B:{0x40200000|0x40200000|0}
+PON_FUNC(0x00143777) LouieKeyframeCommand* LouieCommandList::CreateCommand(s32 type, LouieKeyframeCommand* from) {
+    switch (type) {
+    case 6: {
+        LouieKeyframeCommandCallHook* c = new (LOUIEKEYFRAME_FILE, 0x16F) LouieKeyframeCommandCallHook;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandCallHook*)from;
+        return c;
+    }
+    case 8: {
+        LouieKeyframeCommandContinue* c = new (LOUIEKEYFRAME_FILE, 0x179) LouieKeyframeCommandContinue;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandContinue*)from;
+        return c;
+    }
+    case 4: {
+        LouieKeyframeCommandGoto* c = new (LOUIEKEYFRAME_FILE, 0x183) LouieKeyframeCommandGoto;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandGoto*)from;
+        return c;
+    }
+    case 5: {
+        LouieKeyframeCommandIntConditional* c =
+            new (LOUIEKEYFRAME_FILE, 0x18D) LouieKeyframeCommandIntConditional;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandIntConditional*)from;
+        return c;
+    }
+    case 0: {
+        LouieKeyframeCommandLoadFont* c = new (LOUIEKEYFRAME_FILE, 0x197) LouieKeyframeCommandLoadFont;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandLoadFont*)from;
+        return c;
+    }
+    case 2: {
+        LouieKeyframeCommandLoadMaterial* c = new (LOUIEKEYFRAME_FILE, 0x1A1) LouieKeyframeCommandLoadMaterial;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandLoadMaterial*)from;
+        return c;
+    }
+    case 1: {
+        LouieKeyframeCommandLoadText* c = new (LOUIEKEYFRAME_FILE, 0x1AB) LouieKeyframeCommandLoadText;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandLoadText*)from;
+        return c;
+    }
+    case 9: {
+        LouieKeyframeCommandQuit* c = new (LOUIEKEYFRAME_FILE, 0x1B5) LouieKeyframeCommandQuit;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandQuit*)from;
+        return c;
+    }
+    case 10: {
+        LouieKeyframeCommandRemoveObject* c = new (LOUIEKEYFRAME_FILE, 0x1BF) LouieKeyframeCommandRemoveObject;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandRemoveObject*)from;
+        return c;
+    }
+    case 11: {
+        LouieKeyframeCommandSetText* c = new (LOUIEKEYFRAME_FILE, 0x1C9) LouieKeyframeCommandSetText;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetText*)from;
+        return c;
+    }
+    case 7: {
+        LouieKeyframeCommandSetVariableObjectInt* c =
+            new (LOUIEKEYFRAME_FILE, 0x1D3) LouieKeyframeCommandSetVariableObjectInt;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetVariableObjectInt*)from;
+        return c;
+    }
+    case 3: {
+        LouieKeyframeCommandStop* c = new (LOUIEKEYFRAME_FILE, 0x1DD) LouieKeyframeCommandStop;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandStop*)from;
+        return c;
+    }
+    case 12: {
+        LouieKeyframeCommandChangeMaterial* c =
+            new (LOUIEKEYFRAME_FILE, 0x1E7) LouieKeyframeCommandChangeMaterial;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandChangeMaterial*)from;
+        return c;
+    }
+    case 13: {
+        LouieKeyframeCommandSetVariableObjectString* c =
+            new (LOUIEKEYFRAME_FILE, 0x1F1) LouieKeyframeCommandSetVariableObjectString;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetVariableObjectString*)from;
+        return c;
+    }
+    case 14: {
+        LouieKeyframeCommandSetPosition* c = new (LOUIEKEYFRAME_FILE, 0x1FB) LouieKeyframeCommandSetXPosition;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetPosition*)from;
+        return c;
+    }
+    case 15: {
+        LouieKeyframeCommandSetPosition* c = new (LOUIEKEYFRAME_FILE, 0x205) LouieKeyframeCommandSetYPosition;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetPosition*)from;
+        return c;
+    }
+    case 16: {
+        LouieKeyframeCommandSetPosition* c = new (LOUIEKEYFRAME_FILE, 0x20F) LouieKeyframeCommandSetPosition;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetPosition*)from;
+        return c;
+    }
+    case 17: {
+        LouieKeyframeCommandCallMessage* c = new (LOUIEKEYFRAME_FILE, 0x219) LouieKeyframeCommandCallMessage;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandCallMessage*)from;
+        return c;
+    }
+    case 18: {
+        LouieKeyframeCommandRandomNumber* c = new (LOUIEKEYFRAME_FILE, 0x223) LouieKeyframeCommandRandomNumber;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandRandomNumber*)from;
+        return c;
+    }
+    case 19: {
+        LouieKeyframeCommandSetAlpha* c = new (LOUIEKEYFRAME_FILE, 0x22D) LouieKeyframeCommandSetAlpha;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetAlpha*)from;
+        return c;
+    }
+    case 20: {
+        LouieKeyframeCommandPlaySound* c = new (LOUIEKEYFRAME_FILE, 0x236) LouieKeyframeCommandPlaySound;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandPlaySound*)from;
+        return c;
+    }
+    case 21: {
+        LouieKeyframeCommandSetVariableObjectFloat* c =
+            new (LOUIEKEYFRAME_FILE, 0x23F) LouieKeyframeCommandSetVariableObjectFloat;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetVariableObjectFloat*)from;
+        return c;
+    }
+    case 22: {
+        LouieKeyframeCommandSetObjectSize* c =
+            new (LOUIEKEYFRAME_FILE, 0x248) LouieKeyframeCommandSetObjectSize;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetObjectSize*)from;
+        return c;
+    }
+    case 23: {
+        LouieKeyframeCommandSetTextFormatting* c =
+            new (LOUIEKEYFRAME_FILE, 0x251) LouieKeyframeCommandSetTextFormatting;
+        KEEP_NULL_CHECK();
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandSetTextFormatting*)from;
+        return c;
+    }
+    case 24: {
+        LouieKeyframeCommandLinkFile* c = new (LOUIEKEYFRAME_FILE, 0x25B) LouieKeyframeCommandLinkFile;
+        if (from != NULL)
+            *c = *(LouieKeyframeCommandLinkFile*)from;
+        return c;
+    }
+    }
+    return NULL;
+}
+
+// "Begin Command List": the count, then each command's type and data (reading creates the
+// commands through the factory).
+// IsReading / IsWriting run for real on the serialiser's stream flag (0x40800004).
+// PON_TEST: conv=thiscall args=0x40000100,ptr ret=int stub=0x0013FF26:{0|1|2} execute=0x00118196,0x0011818F
+// PON_TEST: poke=0x40000104:0x40800000 poke=0x40800004:{0|1}
+// PON_TEST: poke=0x4F000108:0x40500000 poke=0x40500000:0x40600000 poke=0x40500008:0x40500010 poke=0x40500018:0
+// PON_TEST: poke=0x40500010:0x40600100 poke=0x40600000:0x002A8E48 poke=0x40600100:0x002A8E48
+// PON_TEST: stub=0x00142DF9:{0x40700000} stub=0x00143777:{0x40600100}
+PON_FUNC(0x00143D7A) BOOL LouieCommandList::Serialise(sfSerialiser* s, sfFileHeader* header) {
+    s->BeginBlock("Begin Command List");
+    s32 count = GetTotalCount();
+    s->Serialise(&count, "NumCommands:\t");
+    s32 i = 0;
+    Node* node = m_head;
+    s32 type;
+    Node* added;
+    if (count > 0) {
+        do {
+            s->BeginBlock("Begin Command");
+            if (s->IsWriting())
+                type = node->m_data->m_type;
+            else
+                added = LouieCommandList_Append(this);
+            s->Serialise(&type, "Type:\t");
+            LouieKeyframeCommand* command;
+            if (s->IsReading()) {
+                command = CreateCommand(type, NULL);
+                added->m_data = command;
+            } else {
+                command = node->m_data;
+            }
+            command->Serialise(s, header);
+            s->EndBlock("End Command");
+            i++;
+            if (node != NULL)
+                node = node->m_next;
+        } while (i < count);
+    }
+    s->EndBlock("End Command List");
+    return TRUE;
+}
+
+// PON_TEST: conv=thiscall args=ptr,ptr ret=int
+PON_FUNC(0x00143E5D) BOOL LouieMessageHandler::Serialise(sfSerialiser* s, sfFileHeader* header) {
+    s->BeginBlock("Begin Message Handler");
+    s->Serialise(&m_messageId, "MessageID:\t");
+    m_commands.Serialise(s, header);
+    s->EndBlock("End Message Handler");
+    return TRUE;
+}
+
+// Links every object to its embedded timeline: the first pass counts the timelines with a tab
+// order (m_linkCount), the second makes room for them in the tab tree and adds them.
+// PON_TEST: conv=thiscall args={0|1} ret=void poke=0x4F0001CC:{0|3|0xFFFF8000} use=iter poke=0x4F000144:{0|0x4E000000}
+// PON_TEST: poke=0x4E000000:0 poke=0x4E000004:0 poke=0x4E000008:0
+PON_FUNC(0x00143E9F) void LouieLayerGroup::Prepare_00143E9F(s32 first) {
+    u16* count = &m_linkCount;
+    if (first != 0)
+        *count = 0;
+    else if ((s16)*count > 0)
+        m_timelines.AddBlock((s16)*count);
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_layers;
+    it.Begin();
+    if (it.m_node == NULL)
+        return;
+    u16* arg = first != 0 ? count : NULL;
+    do {
+        ((LouieTree<LouieLayer>::Node*)it.m_node)->m_data.LinkObjects(arg);
+        it.Next(0);
+    } while (it.m_node != NULL);
+}
+
+// PON_TEST: conv=thiscall ret=ptr poke=0x4F00010C:{0|0x4E100000} poke=0x4E100028:{0|0x4E200000}
+// PON_TEST: stub=0x00143707:{0x4E000000} deref=0x00143707:ecx:8
+PON_FUNC(0x00143F13) LouieMessageHandlerList::Node* __thiscall LouieMessageHandlerList_Append(LouieMessageHandlerList* list) {
+    return LkListAppendBody(list);
+}
+
+// PON_TEST: conv=thiscall args={0|1|3},{0|1},{0|1} ret=void stub=0x00142FBA:{0} out=0x00142FBA:0:{0x4E000000}
+PON_FUNC(0x00143F35) void __thiscall LouieMessageHandlerList_InitBlock(LouieMessageHandlerList* list, s32 count,
+                                                                      s32 append, s32 fixed) {
+    LkListInitBlockBody(list, count, append, fixed, LouieMessageHandlerList_Append);
+}
+
+// PON_TEST: conv=thiscall args=ptr,0x40100100 ret=int seeds=256 poke=0x40100134:{5|6|0x1C} stub=0x0011818F:{0|1}
+// PON_TEST: poke=0x4F000108:{3|4|5|6|7}
+PON_FUNC(0x00143F73) BOOL LouieKeyframeCommandIntConditional::Serialise(sfSerialiser* s, sfFileHeader* header) {
+    s->BeginBlock("Begin Command Int Conditional");
+    s->Serialise(&m_compareType, "CompareType:\t");
+    if (header->m_version <= 5 && s->IsReading()) {
+        switch (m_compareType) {
+        case 3:
+            m_compareType = 4;
+            break;
+        case 4:
+            m_compareType = 3;
+            break;
+        case 5:
+            m_compareType = 8;
+            break;
+        case 6:
+            m_compareType = 7;
+            break;
+        }
+    }
+    s->Serialise(&m_lvalueId, "LValueID:\t");
+    s->Serialise(&m_compare.m_value, "CompareValue:\t");
+    m_true.Serialise(s, header);
+    m_false.Serialise(s, header);
+    s->EndBlock("End Command Int Conditional");
+    return TRUE;
+}
+
+// "Begin Layer Group": the timeline's settings and (when reading) its layers, keyed by their
+// position, which also becomes their id; then the bounds are recomputed.
+// PON_TEST: conv=thiscall args=ptr,ptr ret=int stub=0x001175C5:{0|4} stub=0x000A8DC3:{0|1|2} stub=0x0011818F:{0|1|1}
+// PON_TEST: stub=0x0013F031:{0|1} stub=0x001436C1:{0x4E000000} stub=0x001432C2:{0|1|1}
+// PON_TEST: use=iter poke=0x4F000144:{0|0x4D000000} poke=0x4D000000:0 poke=0x4D000004:0 poke=0x4D000008:0
+PON_FUNC(0x00144028) s32 LouieLayerGroup::Serialise(sfSerialiser* s, sfFileHeader* header) {
+    m_linkCount = 0;
+    s32 result = 1;
+    s->BeginBlock("Begin Layer Group");
+    s->Serialise(&m_fps, "KeyframesPerSecond:\t");
+    s->Serialise(&m_maxKeyframes, "MaxNumKeyframes:\t");
+    s->Serialise(&m_nextLayerId, "NextLayerID:\t\t");
+    s32 length = m_name.Str()->GetLength() + 1;
+    s->Serialise(&length, "NameLength:\t\t");
+    s->Serialise(m_name.Str()->GetBuffer(length), length, "Name:\t\t");
+    s->Serialise(&m_id, "ID:\t\t\t");
+    s->Serialise(&m_tabOrder, "Tab Order:\t\t\t");
+    s->Serialise(&m_keyMap, "Key Map:\t\t\t");
+    s32 count = m_layers.GetTotalCount();
+    s->Serialise(&count, "NumLayers:\t\t");
+    if (Louie_IsLevel13Point2_0013F031())
+        SXAlloc_SetThreadHeap(0, 1);
+    m_layers.AddBlock(count);
+    SXAlloc_SetThreadHeap(-1, 1);
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_layers;
+    if (s->IsReading()) {
+        s32 i = 0;
+        it.Begin();
+        if (count > 0) {
+            do {
+                if (Louie_IsLevel13Point2_0013F031())
+                    SXAlloc_SetThreadHeap(0, 1);
+                LouieTree<LouieLayer>::Node* node = m_layers.GetFreeNode();
+                m_layers.m_count++;
+                SXAlloc_SetThreadHeap(-1, 1);
+                LouieLayer* layer = &node->m_data;
+                layer->m_group = this;
+                result = layer->Serialise(s, header);
+                if (result == 0)
+                    break;
+                layer->m_id = i;
+                m_layers.Insert(node, i);
+                i++;
+                it.Next(0);
+            } while (i < count);
+        }
+    }
+    if (s->IsReading() && count > 0) {
+        it.Begin();
+        m_firstLayer = &((LouieTree<LouieLayer>::Node*)it.m_node)->m_data;
+    }
+    s->EndBlock("End Layer Group");
+    UpdateBounds();
+    return result;
+}
+
+// "Begin Keyframe Object": id, type (reading creates the render object of the type: 1 quad,
+// 2 blit, 3 text, 4 line), bounds, material list, the render object's own data; files
+// before version 15 sized text objects from the bounds; files before version 7 embedded a
+// whole layer group here, which is read into a local one and dropped.
+// PON_TEST: conv=thiscall args=ptr,0x40100100 ret=int stub=0x00118196:{0|1} stub=0x0011818F:{0|1|1}
+// PON_TEST: stub=0x0013F031:{0|1} stub=0x00046D5B:{0|0x40200000|0x40200000} poke=0x4F000104:0x40300000
+// PON_TEST: poke=0x40300014:{1|2|3|4|5} poke=0x4F00011C:0x40400000 poke=0x40400028:0x40500000
+// PON_TEST: poke=0x40100134:{6|7|14|15|28} out=0x001184D9:0:{1|2|3|4|0xFFFFFFFE|0xFFFFFFFF}
+PON_FUNC(0x0014420D) BOOL LouieKeyframeObject::Serialise(sfSerialiser* s, sfFileHeader* header) {
+    s->BeginBlock("Begin Keyframe Object");
+    s->Serialise(&m_id, "ID:\t\t");
+    s32 type;
+    if (s->IsWriting())
+        type = m_object->m_type;
+    s->Serialise(&type, "Type:\t\t");
+    if (s->IsReading()) {
+        if (Louie_IsLevel13Point2_0013F031())
+            SXAlloc_SetThreadHeap(0, 1);
+        LouieRenderObject* object;
+        switch (type) {
+        case 1: {
+            void* memory = operator new(0x84, LOUIEKEYFRAME_FILE, 0xFB7);
+            object = memory != NULL ? new (memory) LouieRenderObjectQuad : NULL;
+            m_object = object;
+            break;
+        }
+        case 2:
+            object = new (LOUIEKEYFRAME_FILE, 0xFAD) LouieRenderObjectBlit;
+            KEEP_NULL_CHECK();
+            m_object = object;
+            break;
+        case 3:
+            object = new (LOUIEKEYFRAME_FILE, 0xFA8) LouieRenderObjectText;
+            KEEP_NULL_CHECK();
+            m_object = object;
+            break;
+        case 4:
+            object = new (LOUIEKEYFRAME_FILE, 0xFB2) LouieRenderObjectLine;
+            KEEP_NULL_CHECK();
+            m_object = object;
+            break;
+        }
+        SXAlloc_SetThreadHeap(-1, 1);
+    }
+    s->Serialise(&m_boundsX, "BoundsX:\t");
+    s->Serialise(&m_boundsY, "BoundsY:\t");
+    s->Serialise(&m_boundsZ, "BoundsZ:\t");
+    s->Serialise(&m_materialList, "MaterialListsIdx: ");
+    if (s->IsReading() && m_materialList < -1)
+        m_materialList = -1;
+    m_object->SerialiseBase(s, header);
+    m_object->m_materials = (LouieMaterialList*)m_group->m_owner->m_materials;
+    if (header->m_version < 0xF && s->IsReading() && type == 3) {
+        LouieRenderObject* o = m_object;
+        o->m_size[0] = m_boundsX;
+        o->m_size[1] = m_boundsY;
+        o->m_size[2] = m_boundsZ;
+    }
+    s->IsReading();
+    if (header->m_version > 6)
+        s->Serialise(&m_timelineId, "Embedded Timeline ID:\t");
+    s->EndBlock("End Keyframe Object");
+    if (header->m_version <= 6) {
+        LouieLayerGroup embedded;
+        embedded.Serialise(s, header);
+    }
+    return TRUE;
+}
+
+// "Begin Keyframe": index, tween, sound (version > 18), label (version > 19), objects (keyed by
+// id; written objects first get the layer's flags), message handlers and the command list.
+// A failing part returns FALSE before "End Keyframe".
+// PON_TEST: conv=thiscall args=ptr,0x40100100 ret=int stub=0x0011818F:{0|1|1} poke=0x40100134:{0x12|0x13|0x1C}
+// PON_TEST: stub=0x001175C5:{0|4} stub=0x000A8DC3:{0|1|2} stub=0x0013F031:{0|1} stub=0x00142B60:{0x4E000000}
+// PON_TEST: stub=0x0014420D:{0|1|1} stub=0x0013FF7E:{0|1|2} stub=0x00143F13:{0x4D000000} stub=0x00143E5D:{0|1|1}
+// PON_TEST: stub=0x00143D7A:{0|1|1} execute=0x0013FBEE poke=0x4F000104:0x40200000 poke=0x40200024:0x40300000
+// PON_TEST: poke=0x40200034:{4|0} use=iter poke=0x4F000134:{0|0x4C000000} poke=0x4C000000:0 poke=0x4C000004:0
+// PON_TEST: poke=0x4C000008:0 poke=0x4C000018:0 poke=0x4F000154:{0|0x4B000000} poke=0x4B000028:0
+PON_FUNC(0x0014448A) BOOL LouieKeyframe::Serialise(sfSerialiser* s, sfFileHeader* header) {
+    BOOL result = TRUE;
+    s->BeginBlock("Begin Keyframe");
+    s->Serialise(&m_index, "Idx:\t\t\t");
+    s->Serialise(&m_tween, "Tween:\t\t\t");
+    if (header->m_version > 0x12)
+        s->Serialise(&m_soundId, "Sound ID:\t\t");
+    s32 i;
+    if (header->m_version > 0x13) {
+        s32 length = m_label.Str()->GetLength() + 1;
+        s->Serialise(&length, "FrameLabelLength:\t\t");
+        s->Serialise(m_label.Str()->GetBuffer(length), length, "FrameLabel:\t\t");
+    }
+    s32 count = m_objects.GetTotalCount();
+    s->Serialise(&count, "NumObjects:\t\t");
+    if (Louie_IsLevel13Point2_0013F031())
+        SXAlloc_SetThreadHeap(0, 1);
+    m_objects.AddBlock(count);
+    SXAlloc_SetThreadHeap(-1, 1);
+    LouieTextIter it;
+    it.m_node = NULL;
+    i = 0;
+    it.m_tree = &m_objects;
+    it.Begin();
+    if (count > 0) {
+        do {
+            if (s->IsReading()) {
+                if (Louie_IsLevel13Point2_0013F031())
+                    SXAlloc_SetThreadHeap(0, 1);
+                LouieKeyframeObjectTree::Node* node = m_objects.GetFreeNode();
+                m_objects.m_count++;
+                SXAlloc_SetThreadHeap(-1, 1);
+                LouieKeyframeObject* object = &node->m_data;
+                object->m_group = m_layer->m_group;
+                result = object->Serialise(s, header);
+                m_objects.Insert(node, object->m_id);
+            } else {
+                LouieKeyframeObject* object = &((LouieKeyframeObjectTree::Node*)it.m_node)->m_data;
+                object->ApplyLayerFlags(m_layer->m_flags);
+                result = object->Serialise(s, header);
+            }
+            if (result == FALSE)
+                return FALSE;
+            i++;
+            it.Next(0);
+        } while (i < count);
+    }
+    s32 handlers = m_handlers.GetTotalCount();
+    s->Serialise(&handlers, "NumMessageHandlers:\t");
+    i = 0;
+    LouieMessageHandlerList::Node* node = m_handlers.m_head;
+    if (handlers > 0) {
+        do {
+            LouieMessageHandler* handler;
+            if (s->IsReading())
+                handler = &LouieMessageHandlerList_Append(&m_handlers)->m_data;
+            else
+                handler = &node->m_data;
+            result = handler->Serialise(s, header);
+            if (result == FALSE)
+                return FALSE;
+            i++;
+            if (node != NULL)
+                node = node->m_next;
+        } while (i < handlers);
+    }
+    if (!m_commands.Serialise(s, header))
+        return FALSE;
+    s->EndBlock("End Keyframe");
+    return result;
 }

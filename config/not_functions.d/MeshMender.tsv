@@ -1,0 +1,11 @@
+# Ghidra "functions" inside src/unknown/MeshMender.cpp that are EH catch funclets (see config/not_functions.tsv)
+address	kind	parent	evidence
+0x00152261	eh_catch	0x00152155	catch block of vector<MMTriangle>::_Insert_n: operator delete(newVec), rethrow (_CxxThrowException(0, 0)); 0x00152273-0x0015231C is _Insert_n's own body (function_overrides.d/MeshMender.tsv)
+0x00152379	eh_catch	0x0015231D	catch block of vector<u32>'s copy constructor: _Tidy, rethrow, int3
+0x001524AD	eh_catch	0x0015238B	catch block of vector<Vec3>::_Insert_n: operator delete(newVec), rethrow; 0x001524BF-0x0015256C is _Insert_n's own body
+0x001526CC	eh_catch	0x001525C0	catch block of vector<MMVertex>::_Insert_n: operator delete(newVec), rethrow; 0x001526DE-0x00152787 is _Insert_n's own body
+0x00152F45	eh_catch	0x00152F0D	catch block of _Uninit_copy for vectors: _Tidy of every copy made so far, rethrow; 0x00152F62-0x00152F73 is the function's own exit
+0x0015314C	eh_catch	0x001530F4	catch block of map _Buynode: operator delete(node), rethrow, int3
+0x001531B1	eh_catch	0x00153179	catch block of _Uninit_fill_n for vectors: _Tidy of every copy made so far, rethrow; 0x001531CE-0x001531DC is the function's own exit
+0x001539B9	eh_catch	0x0015389D	catch block of vector<vector<u32>>::_Insert_n (reallocation): destroys the new copies, operator delete(newVec), jumps to the rethrow at 0x00153A59
+0x00153A3B	eh_catch	0x0015389D	catch block of vector<vector<u32>>::_Insert_n (growth past the end): destroys the moved copies, rethrow at 0x00153A59; 0x00153A62-0x00153AA9 is _Insert_n's own body

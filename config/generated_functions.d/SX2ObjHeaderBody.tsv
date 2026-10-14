@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/Matrix/Shared/havok/SX2ObjHeaderBody.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0010D760	??_GSX2ObjHeaderBody@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xE8|0x80E8}	slot 0 of the SX2ObjHeaderBody vftable (0x0029FB64): ~SX2ObjHeaderBody (0x0010D0C0), then SX2RigidBody's operator delete (memory class 0x28, size from +4) when flag & 1

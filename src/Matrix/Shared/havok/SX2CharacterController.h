@@ -251,25 +251,8 @@ PON_OFFSET(SX2ObjectBody, m_touched, 0xD8);
 PON_OFFSET(SX2ObjectBody, m_breakSpeedSq, 0xE0);
 
 // The 0x318-byte ragdoll of a character (constructor 0x0010C084, destructor
-// 0x0010B077; SX2CharacterRigidBody's file). Name hypothesis.
-class SX2CharacterRagdoll {
-public:
-    SX2CharacterRagdoll(SX2CharacterActor* actor, SX2Physics* physics);   // 0x0010C084
-    ~SX2CharacterRagdoll();                                               // 0x0010B077
-    void Deactivate_0010B698();
-    void Remove_0010BDDF();
-    void Update_0010BE05(f32 a1, s32 a2);
-
-    u8 m_00[0x14];
-    u32 m_14;               // 0x14: 0 = not active
-    u8 m_18[0x2C - 0x18];
-    hkRigidBody* m_root;    // 0x2C
-    u8 m_30[0x318 - 0x30];
-};
-PON_SIZE(SX2CharacterRagdoll, 0x318);
-PON_REF(0x0010B698, &SX2CharacterRagdoll::Deactivate_0010B698);
-PON_REF(0x0010BDDF, &SX2CharacterRagdoll::Remove_0010BDDF);
-PON_REF(0x0010BE05, &SX2CharacterRagdoll::Update_0010BE05);
+// 0x0010B077): SX2CharacterRigidBody.cpp, whose header declares it.
+#include "Matrix/Shared/havok/SX2CharacterRigidBody.h"
 
 // ---- this file -------------------------------------------------------------------------
 // Collects the velocity of the first animated (keyframed) body it touches.

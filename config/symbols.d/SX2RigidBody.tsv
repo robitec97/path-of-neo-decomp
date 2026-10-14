@@ -1,0 +1,4 @@
+# symbol	address	note: symbols of src/Matrix/Shared/havok/SX2RigidBody.cpp that PON_REF cannot name
+symbol	address	note
+??0hkRigidBody@@QAE@PBX@Z	0x001AEFC0	Havok hkRigidBody constructor from the construction info (library, ret 4): SX2RigidBody's constructor
+??1hkRigidBody@@UAE@XZ	0x001AE800	Havok hkRigidBody destructor (library): ~SX2RigidBody jumps to it

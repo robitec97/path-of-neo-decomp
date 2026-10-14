@@ -395,6 +395,10 @@ PON_REF(0x001A6210, &hkEntity::activate_001A6210);
 
 class hkRigidBody : public hkEntity {
 public:
+    // Library constructor (from the construction info) and destructor
+    // (config/symbols.d/SX2RigidBody.tsv; SX2RigidBody.cpp calls them).
+    hkRigidBody(const void* cinfo);      // 0x001AEFC0
+    ~hkRigidBody();                      // 0x001AE800
     x87 getMass() const;                 // 0x000FA368 (SX2AntiGravityAction.cpp)
     void activateIfInIsland();           // 0x000FA370 (SX2AntiGravityAction.cpp)
     // Inline; out-of-line copies 0x000FB6FA / 0x000FB70B (SX2BuoyancyAction.cpp).

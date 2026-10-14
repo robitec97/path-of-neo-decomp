@@ -1,0 +1,8 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00150B5A		int,int,int,int,char	set<u32> node constructor (left, parent, right, value, colour): reads only byte ptr [ebp+0x18]
+0x001510D2		int,int,int,int,char	set<u32> _Buynode(left, parent, right, value, colour): passes the colour word on to the node constructor
+0x00151C38		int,bool,int,int	set<u32> _Insert(ret, bool addLeft, node, value): tests only byte ptr [ebp+0xc]
+0x0015330B		int,bool,int,int	map<Vec3, vector<u32>> _Insert(ret, bool addLeft, node, value): tests only byte ptr [ebp+0xc]
+0x001530F4		int,int,int,int,char	map _Buynode(left, parent, right, value, colour): passes the colour word on to the node constructor
+0x00152E96		int,int,int,int,char	map node constructor (left, parent, right, value, colour): reads only byte ptr [ebp+0x18]

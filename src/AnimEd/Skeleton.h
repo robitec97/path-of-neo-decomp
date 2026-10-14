@@ -661,3 +661,18 @@ void __thiscall SkAI_UpdateSkeleton(SkAI* self, u8 smooth, s32 lod);      // 0x0
 // instance, added in front (blending in, replacing the target) or at the back;
 // the instances it supersedes start fading out. Returns the instance.
 SkAnimInst* __thiscall SkAI_StartAnim(SkAI* self, u8* action, s32 variant, u8 front);   // 0x00076DD4
+// Back to a neutral state: clears targets, IK offsets and flags, applies the
+// root motion, stops the animations (`keep`: not the looping ones, +0x64 bit 8)
+// and anchors the AI where it stands.
+void __thiscall SkAI_ResetState(SkAI* self, u8 keep);                     // 0x00077168
+// SkAI_ResetState after unchaining the AI from both sides.
+void __thiscall SkAI_ResetUnchained(SkAI* self, u8 keep);                 // 0x000772C9
+// Stops the AI's sound `index` (u16 id/sub pairs at +0x3EC, 7 slots) and
+// moves the later ones down.
+void __thiscall SkAI_StopSound(SkAI* self, u32 index);                    // 0x000772F8
+// Stops all eight sound slots.
+void __thiscall SkAI_StopAllSounds(SkAI* self);                           // 0x0007736C
+// (Re)initializes an AI: limits, grabs, targets, placement, fight AI, chain
+// links, the 14 points, head look, gravity; frees and reallocates the cloth
+// buffers for the model's skeleton; resets unchained.
+void __thiscall SkAI_Reinit(SkAI* self);                                  // 0x000773CD

@@ -4458,10 +4458,14 @@ PON_REF(0x0009FE91, &SX2AINavRoute::Init_0009FE91);
 // empty in this build.
 struct SX2AIDebugMarks {
     void Mark_0009C255(s32 a1, SX2AIHeader* h, s32 a3, s32 a4, s32 a5);
+    void Line_0009C252(s32 a1, Vec3 p, s32 a3, s32 a4, s32 a5);            // empty too
+    void Mark_0009C258(s32 a1, s32 a2, SX2AIHeader* h, s32 a4, s32 a5, s32 a6);  // empty too
 };
 extern SX2AIDebugMarks g_aiDebugMarks_002D094C;
 PON_REF(0x002D094C, &g_aiDebugMarks_002D094C);
 PON_REF(0x0009C255, &SX2AIDebugMarks::Mark_0009C255);
+PON_REF(0x0009C252, &SX2AIDebugMarks::Line_0009C252);
+PON_REF(0x0009C258, &SX2AIDebugMarks::Mark_0009C258);
 
 // The point to walk to on the way to `target`: the brain's route on its nav
 // mesh (found again by the zone and position when lost) steers; states 7 / 8
@@ -4568,4 +4572,1327 @@ PON_FUNC(0x00092583) void SX2AIHeader::Kill(u32 how) {
     actor->m_3C0 = 0.0f;
     m_208 = (u16)how;
     OnDeath(actor, how);
+}
+
+// ---- the per-update work of an AI ----------------------------------------------------------------
+
+PON_REF(0x000897FC, &SX2AIHeader::ReleasePath_000897FC);
+PON_REF(0x000881F0, &SX2AIHeader::AlertOthers_000881F0);
+PON_REF(0x00088140, &SX2AIHeader::IsClose_00088140);
+PON_REF(0x000884C3, &SX2AIHeader::OnTargetLost_000884C3);
+PON_REF(0x00087547, &SX2AIHeader::FindWeapon_00087547);
+PON_REF(0x0008729A, &SX2AIHeader::FindBackOffPoint_0008729A);
+PON_REF(0x000878DA, &SX2AIHeader::IsEngagedNow_000878DA);
+PON_REF(0x00084630, &SX2AIHeader::EngageRange_00084630);
+PON_REF(0x00087F09, &SX2AIHeader::KeepDistance_00087F09);
+PON_REF(0x00087C31, &SX2AIHeader::ShouldFlee_00087C31);
+PON_REF(0x00087AD6, &SX2AIHeader::FindHideNode_00087AD6);
+PON_REF(0x0008982F, &SX2AIHeader::HideEntrance_0008982F);
+PON_REF(0x00085570, &SX2AIHeader::OnPathEvent_00085570);
+PON_REF(0x00083AF4, &SX2AIHeader::CanThrow_00083AF4);
+PON_REF(0x00087A58, &SX2AIHeader::WantsMelee_00087A58);
+PON_REF(0x00083BF2, &SX2AIHeader::StartAim_00083BF2);
+PON_REF(0x00083C57, &SX2AIHeader::StopAim_00083C57);
+PON_REF(0x00083F5D, &SX2AIHeader::ChooseSpeed_00083F5D);
+PON_REF(0x00083CCB, &SX2AIHeader::SetTurn_00083CCB);
+PON_REF(0x00084020, &SX2AIHeader::DampSpeed_00084020);
+PON_REF(0x00083E9F, &SX2AIHeader::SetSpeed_00083E9F);
+PON_REF(0x000840EB, &SX2AIHeader::ApplyPad_000840EB);
+PON_REF(0x000847AB, &SX2AIHeader::BeginUpdate_000847AB);
+PON_REF(0x0006E40F, &SX2AIActorAI::ProbeWall_0006E40F);
+PON_REF(0x000979FC, &SX3AIBrain::Fn_000979FC);
+PON_REF(0x0009A16D, &SX3AIBrain::Fn_0009A16D);
+PON_REF(0x000978C6, &SX3AIBrain::Fn_000978C6);
+PON_REF(0x00099096, &SX3AIBrain::Fn_00099096);
+PON_REF(0x00098F1A, &SX3AIBrain::Fn_00098F1A);
+PON_REF(0x000995FD, &SX3AIBrain::Fn_000995FD);
+PON_REF(0x00098029, &SX3AIBrain::Fn_00098029);
+PON_REF(0x0009870A, &SX3AIBrain::Fn_0009870A);
+PON_REF(0x0009B9CF, &SX3AIBrain::Fn_0009B9CF);
+PON_REF(0x00098431, &SX3AIBrain::Fn_00098431);
+PON_REF(0x00097F0C, &SX3AIBrain::Fn_00097F0C);
+PON_REF(0x0009E0A4, &SX3AISquad::Fn_0009E0A4);
+PON_REF(0x000A071B, &SX2AINavMesh::IsPolyOpenFor_000A071B);
+PON_REF(0x000A1DDB, &SX2AINavMesh::Walk_000A1DDB);
+void Actor_EquipFromInventory_00049CFC(SX2AIActor* actor, s32 a2);    // WeaponStats.cpp
+PON_REF(0x00049CFC, &Actor_EquipFromInventory_00049CFC);
+bool Actor_HasCategory13Weapon_00049E0D(SX2AIActor* actor);          // WeaponStats.cpp
+PON_REF(0x00049E0D, &Actor_HasCategory13Weapon_00049E0D);
+bool Actor_WeaponCheck_00049E2C(SX2AIActor* actor);                  // WeaponStats.cpp
+PON_REF(0x00049E2C, &Actor_WeaponCheck_00049E2C);
+bool AI_CanReachActor_0008364C(SX2AIActor* from, SX2AIActor* actor); // AIHeader.cpp
+PON_REF(0x0008364C, &AI_CanReachActor_0008364C);
+Vec2* HeadingToDir2_0008337E(Vec2* out, f32 degrees);                // AIHeader.cpp
+PON_REF(0x0008337E, &HeadingToDir2_0008337E);
+x87 AI_Distance_000C2BC0(const Vec3* p, s32 a2);                     // returned in ST0 (another file)
+PON_REF(0x000C2BC0, &AI_Distance_000C2BC0);
+bool Vec3_WithinDistance_00114096(Vec3 a, Vec3 b, f32 distance);     // VectorMath.cpp's range
+PON_REF(0x00114096, &Vec3_WithinDistance_00114096);
+x87 __thiscall Vec3_LengthSq_00056CF8(const Vec3* v);                 // header copy (FightAI.cpp's range)
+PON_REF(0x00056CF8, &Vec3_LengthSq_00056CF8);
+// The empty debug hook 0x00023ECD as the update calls it (a sphere at `p`).
+void SX2AI_DebugSphere_00023ECD(s32 a1, s32 a2, Vec3* p, f32 radius, f32 a5, f32 a6, s32 a7, s32 a8, f32 a9);
+PON_REF(0x00023ECD, &SX2AI_DebugSphere_00023ECD);
+
+// A wall the actor stands at (header +0x27C).
+struct SX2AIWall {
+    u8 m_00[0x48];
+    Vec3 normal;                // 0x48
+};
+// The faction groups (0x1D0 bytes each) indexed by a brain's faction (+0x98).
+struct SX2AIFactionGroup {
+    u8 m_000[0x1D0];
+};
+extern SX2AIFactionGroup g_aiFactionGroups_002FBF9C[];
+PON_REF(0x002FBF9C, &g_aiFactionGroups_002FBF9C);
+inline SX3AIGroup* SX2AI_FactionGroup(s32 faction) {
+    return (SX3AIGroup*)&g_aiFactionGroups_002FBF9C[faction];
+}
+// brain+0x2C1: an unaligned Vec3 (the point steered for last update).
+inline Vec3* SX2AI_BrainLastStep(SX3AIBrain* b) {
+    return (Vec3*)b->m_2C1;
+}
+inline s32 SX2AI_DebugDraw() {              // debugsettings +0x18C: draws the AI's goals
+    return *(s32*)((u8*)g_debugSettings + 0x18C);
+}
+inline s32 SX2AI_DebugKillAll() {           // debugsettings +0x2AC: every AI but the player dies
+    return *(s32*)((u8*)g_debugSettings + 0x2AC);
+}
+inline s32 SX2AI_DebugNoBlend() {           // debugsettings +0x2C0: steering turns straight for the goal
+    return *(s32*)((u8*)g_debugSettings + 0x2C0);
+}
+
+// The AI being updated (AIHeader.cpp's g_aiUpdateBrain: brain +0x94).
+extern s32 g_aiCurrentId_002FBE34;
+PON_REF(0x002FBE34, &g_aiCurrentId_002FBE34);
+// .data: the fatigue lost per update while not moving, and the entity kind
+// that g_aiFrozenKind_002FBE47 freezes.
+PON_DATA(0x002D08A8) f32 g_aiFatigueStep = 10.0f;
+PON_DATA(0x002D08AC) s32 g_aiFrozenKind_002D08AC = 999;
+// .bss
+PON_DATA(0x002FBE38) u8 g_aiNoSteer;               // set: no steering or speed for any AI
+PON_DATA(0x002FBE45) u8 g_aiAvoidAll_002FBE45;     // set: every AI avoids others while steering
+PON_DATA(0x002FBE46) u8 g_aiFrozenOthers_002FBE46; // set: AIs of other kinds are not updated
+PON_DATA(0x002FBE47) u8 g_aiFrozenKind_002FBE47;   // set: AIs of kind g_aiFrozenKind_002D08AC are not updated
+PON_DATA(0x002FBE48) u8 g_aiFrozenAll_002FBE48;    // set: no AI is updated
+
+// SX2AIHeader::Update: one AI's update (the brain's header). See the findings
+// (docs/findings/SX2AI.md) for an outline: kill debug option, pending barks,
+// freezes, death (aims 1000 behind), head tracking, target bookkeeping
+// (dead / disabled targets dropped, faction targets, the leader's target),
+// melee, routes (weapon pickup, cover, back-off, approach, flee, hide nodes),
+// steering along the nav mesh with corridor blending, shooting / grenades /
+// melee decisions, aiming, crouching, speed and turning, and the stuck test.
+// PON_FIXTURE upd: execute=0x00083751,0x00087261,0x00113018
+// PON_FIXTURE upd: poke=0x002EEC54:0x41000000 poke=0x41000004:{0|5|15|32|47|7|20} poke=0x410006B0:{1000|100|5000}
+// PON_FIXTURE upd: poke=0x41000120:{4|1} poke=0x41000144:{0x40100000|0x40200000|0x40100000} poke=0x002EF594:0x41100000
+// PON_FIXTURE upd: poke=0x4110018C:{0|1} poke=0x411002AC:{0|0|0|0|1} poke=0x411002C0:{0|0|0|1}
+// PON_FIXTURE upd: poke=0x002FBE44:{0|0|0|0|0x01000000|0x00010000|0x00000100} poke=0x002FBE48:{0|0|0|0|0|1}
+// PON_FIXTURE upd: poke=0x002FBE38:{0|0|0|1} poke=0x002D08AC:{999|1}
+// PON_FIXTURE upd: poke=0x4F00015C:0x40000000 poke=0x4F000160:0x40100000
+// PON_FIXTURE upd: poke=0x4F0002B4:{0|0x40200000|0x40200000|0x40200000|0x40300000} poke=0x4F0002BC:{0|0|0x40300000}
+// PON_FIXTURE upd: poke=0x4F0002FC:{0|0|1000|990|-10000|-10000|5000} poke=0x4F0002F8:{0|990} poke=0x4F0002F4:{0|995|-100}
+// PON_FIXTURE upd: poke=0x4F00030C:{0|2000} poke=0x4F000314:{0x41200000|0x44160000} poke=0x4F000318:{0|0x43C80000}
+// PON_FIXTURE upd: poke=0x4F00031C:{0x42C80000|0xC2C80000} poke=0x4F000344:{0|0x41F00000|0xC1200000|0x3FC00000|0x42480000}
+// PON_FIXTURE upd: poke=0x4F000368:{0|0|0x40D10000} poke=0x4F000370:{0|5} poke=0x4F000378:{0|0x42480000}
+// PON_FIXTURE upd: poke=0x4F00037C:{0|0x40400000} poke=0x4F000380:{0|0x42C80000} poke=0x4F000388:{0|0x41200000}
+// PON_FIXTURE upd: poke=0x4F00038C:{0|0x41200000} poke=0x4F000394:{0x42C80000|0} poke=0x4F000340:{0|0x42B40000}
+// PON_FIXTURE upd: poke=0x4F0003C8:{0|0x40500000} poke=0x4F00040C:{0|0x40600000|0x40600000}
+// PON_FIXTURE upd: poke=0x4F000414:{0x0101|0x0102|0x0002|0x0200|0x0402|0x0A0A|0x0303|0x0904|0x0505|0x0101|0x0001|0x0A0A|0x020A|0x0202|0x0302}
+// PON_FIXTURE upd: poke=0x4F000418:{0|0x42C80000|0x42480000} poke=0x4F00041C:{0|0x42A00000|0x43480000} poke=0x4F000424:{0|2}
+// PON_FIXTURE upd: poke=0x4F00042C:{0|0|0|0|0|2|1} poke=0x4F000430:{0|1} poke=0x4F0001B4:{0|0|1} poke=0x4F0001B8:{0|0x80}
+// PON_FIXTURE upd: poke=0x4F0002E4:{0|1} poke=0x4F0002D4:{0|1} poke=0x4F000338:{0x42C80000|0x43960000}
+// PON_FIXTURE upd: poke=0x40000004:{1|999} poke=0x40000008:{0x10|0x10|0x10|0x10|0x10|0x10|0x16|0x12|0|0x20|0x2000|0x80000000|0x30|0x200000|0x100|0x100010|0x1}
+// PON_FIXTURE upd: poke=0x40000084:{0|0|0|0|0|0|0|0|0x2000|0x400|1|0x8000000|0x4000000|0x10000000|0x20000000|0x22|0x900|0x1000000|0x4000000}
+// PON_FIXTURE upd: poke=0x4000008C:{0|0|0|0|0|0|0|0|0x100|0x800|0x4000|8|0x200}
+// PON_FIXTURE upd: poke=0x40000088:{0|2|8|0x20|0x40|0x100000|0x6A} poke=0x40000094:{0|5|17|8|0|8}
+// PON_FIXTURE upd: poke=0x40000098:{0|1} poke=0x4000009C:0x40700000 poke=0x40000230:{0|1} poke=0x40000238:{0|2|5}
+// PON_FIXTURE upd: poke=0x40000244:{0|0x40800000|0x40800000} poke=0x40000258:{0|0x100} poke=0x4000025C:{0|5}
+// PON_FIXTURE upd: poke=0x40000270:{0|0x01000000|0x04000000} poke=0x40000278:{0|0|1} poke=0x4000027C:{0|0x40900000}
+// PON_FIXTURE upd: poke=0x40000280:0x4F000100 poke=0x40000288:{0|500} poke=0x40000290:{1000|5}
+// PON_FIXTURE upd: poke=0x400002A8:{0|0|0|1|3|4|2|1} poke=0x400002AC:{0|1} poke=0x400002B0:{0|2}
+// PON_FIXTURE upd: poke=0x400002B8:{0|1} poke=0x400002BC:{0|0|5} poke=0x400002C0:{0|0x3F800001|0x00000001}
+// PON_FIXTURE upd: poke=0x400002D4:{0|300} poke=0x400002D8:5 poke=0x400002E4:{0|0x3F800000} poke=0x400002EC:0x3F800000
+// PON_FIXTURE upd: poke=0x40000320:{0|0x60|0x1010|0x200|0x800000|0x40|0x20|0x1070}
+// PON_FIXTURE upd: poke=0x40000328:{0|0x33|0x0B|0x80}
+// PON_FIXTURE upd: poke=0x40000330:{0|0x20|0x200000|0xA00000|0x400000|0x8000|0x18|0x20000000|0x10080|0xA00020|0x200080}
+// PON_FIXTURE upd: poke=0x40000338:{0|0x80} poke=0x4000033C:{0|0|0|0x0001|0x0001|0x0100|0x01000001|0x0101}
+// PON_FIXTURE upd: poke=0x40000490:{0|0|0|0|0|1} poke=0x40000494:0 poke=0x400006CC:3 poke=0x400006D0:0x40200000
+// PON_FIXTURE upd: poke=0x400006D8:{0|0x10064|0x20000|0x10000}
+// PON_FIXTURE upd: poke=0x40100060:{0|0x3F800000} poke=0x40100068:{0x3F800000|0} poke=0x40100040:0x3F800000
+// PON_FIXTURE upd: poke=0x40100088:{0|0|0|0|0|0|0|4|0x10} poke=0x401000A0:{0|0x80000|0x40000|0x20|0x40|0x80|0x10|0x41|0x100000|1|0x50|0x140011|0x140000|0}
+// PON_FIXTURE upd: poke=0x401000CC:{0|0x41200000} poke=0x401000D4:{0x42C80000|0} poke=0x4010014C:7
+// PON_FIXTURE upd: poke=0x4010016C:0x4F000100 poke=0x40100178:0x40A00000 poke=0x401003C0:{0x42C80000|0x41200000}
+// PON_FIXTURE upd: poke=0x4010041C:{0|0x40B10000} poke=0x40100420:{0|0x40B00000} poke=0x401004B0:{0|1|0|2} poke=0x401004B4:{0x22|5}
+// PON_FIXTURE upd: poke=0x40B00088:{0|0x2000000} poke=0x40B10088:{0|0x2000000}
+// PON_FIXTURE upd: poke=0x40A005D4:{0|0|0|0|0|0|0x200|0x10000|0x400|0x800|4|0x80|0x400000|0x1000000|0x80004|0xE00|0x10004}
+// PON_FIXTURE upd: poke=0x40A005D8:{0|0x8000} poke=0x40A00660:{0|0x40A10000} poke=0x40A00680:{0|1} poke=0x40A00684:{0|0|1}
+// PON_FIXTURE upd: poke=0x40A00864:0x40C00000 poke=0x40C00028:{100|1000} poke=0x40A105D4:{0|0x800} poke=0x40A10260:{0|0x3F800000}
+// PON_FIXTURE upd: poke=0x4020016C:0x40D00000 poke=0x40200498:{1|0} poke=0x40200088:{0|0|4|0x10}
+// PON_FIXTURE upd: poke=0x402000CC:{0x43480000|0} poke=0x402000D4:0x41200000 poke=0x40200178:{0x40E00000|0x40E00000|0}
+// PON_FIXTURE upd: poke=0x402003C0:{0x41A00000|0x42C80000}
+// PON_FIXTURE upd: poke=0x4030016C:0x40D00000 poke=0x40300498:1 poke=0x40300178:0x40E00000 poke=0x403003C0:0x41200000
+// PON_FIXTURE upd: poke=0x40D0005C:0x40F00000 poke=0x40D00060:{0x40200000|0x40200000|0x40300000}
+// PON_FIXTURE upd: poke=0x40D001B4:{0|0x40100000} poke=0x40D001BC:{0|0|0x40100000} poke=0x40D001FC:{0|1000}
+// PON_FIXTURE upd: poke=0x40E005D4:{0|0x800|0x800|0x200|0} poke=0x40E00864:0x40C00000
+// PON_FIXTURE upd: poke=0x40F00244:{0|0x40800000|0x40800000} poke=0x40F00330:{0|0x80} poke=0x40F0025C:3
+// PON_FIXTURE upd: poke=0x40500000:{0|0x100} poke=0x40500010:0x42C80000 poke=0x40400048:0x3F800000
+// PON_FIXTURE upd: poke=0x406003F4:{0|0|1} poke=0x406000D0:{0|0x447A0000} poke=0x4060043C:0x40610000
+// PON_FIXTURE upd: poke=0x4080007C:0x40810000 poke=0x40800080:{0|1}
+// PON_FIXTURE upd: stub=0x0009C7CC:{0|0x41200000} stub=0x0009C71A:{0|0x41200000} poke=0x41200280:0x41300000
+// PON_FIXTURE upd: poke=0x41300060:{0x40200000|0x40300000|0}
+// PON_FIXTURE upd: stub=0x000AF083:{0|0|0|1} stub=0x00099754:{1|1|1|0} stub=0x0008DB0C:{0|1|1}
+// PON_FIXTURE upd: stub=0x00088140:{0|1} stub=0x0009E0A4:{0|1} stub=0x00098C1E:{0|1} stub=0x0009C34F:{0|1|1}
+// PON_FIXTURE upd: stub=0x00087C31:{0|1} stub=0x00087AD6:{0|0x40500000} stub=0x00099096:{-1|2}
+// PON_FIXTURE upd: stub=0x00098C7F:{0|1|1} stub=0x00087547:{0|0x40600000} stub=0x00099AEB:{0|1}
+// PON_FIXTURE upd: stub=0x0008729A:{0|1} stub=0x000878DA:{0|0|0|1} stub=0x00083540:{0|1}
+// PON_FIXTURE upd: stub=0x00085E40:f{0.1|0.5|0.2} stub=0x00084630:f{0|10|-1} stub=0x00087F09:f{100|20|1000}
+// PON_FIXTURE upd: stub=0x00113376:f{100|1e4|1e6|400|1e6} stub=0x00017DC0:f{100|1e4|44100|90000|1e6|3240000|1960000|50|200|1000}
+// PON_FIXTURE upd: stub=0x00019E36:f{0|10|200|1|0} stub=0x001F91A8:f{10|100}
+// PON_FIXTURE upd: stub=0x000C2BC0:f{30|100|500} stub=0x00114096:{0|1} stub=0x000A0921:{0|1|-1} stub=0x000A071B:{0|1}
+// PON_FIXTURE upd: stub=0x00056CF8:f{0|0.5|0.1} stub=0x000995FD:f{10|-170|0.5} stub=0x00112CEF:f{5|100}
+// PON_FIXTURE upd: stub=0x00017DEF:f{1|30|-2|50|2.1} stub=0x00112D8F:f{10|-50|60|-20|0.5|45}
+// PON_FIXTURE upd: stub=0x0004BE19:f{0.1|0.5|0.39|0.41|0.4} stub=0x0004BDF5:{0|17|399}
+// PON_FIXTURE upd: stub=0x00087A58:{0|1} stub=0x00083602:{0|1|1} stub=0x0008364C:{0|1} stub=0x000996C9:{0|1|0}
+// PON_FIXTURE upd: stub=0x0008982F:{-1|-1|3} stub=0x0008E153:{0|1} stub=0x00083AF4:{0|1} stub=0x0006E40F:0x41400000
+// PON_FIXTURE upd: poke=0x41400000:{0|0x3F800000} poke=0x41400008:{0xBF800000|0}
+// PON_FIXTURE upd: stub=0x00049DAC:{1|1|1|0} stub=0x00049E0D:{0|1} stub=0x00049E2C:{0|1|1} stub=0x00087857:{0|1}
+// PON_FIXTURE upd: stub=0x00086E1F:{0|1|1} stub=0x0008309E:{0|1} stub=0x00098431:{0|1} stub=0x00097F0C:{0|1|2}
+// PON_FIXTURE upd: stub=0x000A1DDB:{0|1} stub=0x0008359F:{0|1} stub=0x00083F5D:{3|0} stub=0x00084020:{2|5}
+// PON_FIXTURE upd: stub=0x00059611:{0|1} stub=0x0008337E:0x41500000 poke=0x41500000:0x3F800000 poke=0x41500004:0x3F000000
+// PON_FIXTURE upd: stub=0x00098F1A:0x41600000 stub=0x00098029:0x41600010 stub=0x0009870A:0x41600020
+// PON_FIXTURE upd: stub=0x0009B9CF:0x41600030 poke=0x41600000:0x41200000 poke=0x41600010:0x3F800000 poke=0x41600024:0x3F800000
+// PON_FIXTURE upd: poke=0x41600038:0xBF800000
+// PON_FIXTURE upd: stub=0x0008444F:0x41700000 poke=0x41700000:0x41200000 poke=0x41700008:0x42C80000
+// PON_FIXTURE upd: out=0x0008444F:0@0:{0x41200000|0x43480000} out=0x0008444F:0@4:0 out=0x0008444F:0@8:0x42C80000
+// PON_FIXTURE upd: stub=0x00092262:0x41800000 poke=0x41800000:0x43480000 poke=0x41800008:0x41200000
+// PON_FIXTURE upd: out=0x0008DE6F:0@0:{0|0x41200000|0|0x3F800000|0|0} out=0x0008DE6F:0@4:{0|0|0x41200000|0|0|0}
+// PON_FIXTURE upd: out=0x0008DE6F:0@8:{0|0x42C80000|0|0|0|0} out=0x00087D92:ecx@0x1B4:{0x40300000|0x40200000|0}
+// PON_FIXTURE upd: out=0x00049E0D:*0x4F00041C:{0|0x42A00000} out=0x00049E0D:*0x4F000418:{0|0x42C80000}
+// PON_TEST: conv=thiscall this=0x4F000100 ret=void seeds=8192 use=upd
+PON_FUNC(0x000925B2) void SX2AIHeader::Update() {
+    g_aiCurrentId_002FBE34 = brain->id;
+    Vec3 pos;                                   // [ebp-0x68]
+    GetPosition(&pos);
+    SX2AIActor* a = actor;
+    Vec3 back;                                  // [ebp-0x84]
+    back.x = 0.0f - a->matrix[2][0];
+    back.y = 0.0f - a->matrix[2][1];
+    back.z = 0.0f - a->matrix[2][2];
+    s32 now = SX2AI_LevelTime();                // [ebp-0x54]
+    a->m_A4 = a->m_A0;
+    actor->m_A0 &= 0x8000000;
+    m_298 = 0.0f;
+    m_B6 = 0;
+    if (!actor->IsPlayer_000AF083())
+        Actor_EquipFromInventory_00049CFC(actor, 0);
+    if (SX2AI_DebugKillAll() != 0 && actor != SX2AI_PlayerActor() && !(actor->header->m_B8 & 0x4000080)) {
+        actor->m_3C0 = 0.0f;
+        if (actor->ai != NULL)
+            actor->ai->m_5D4 |= 0x400000;
+        m_208 = 2;
+        OnDeath(actor, 2);
+    }
+    if (actor->barkWaiting == 1) {
+        actor->barkTime++;
+        AI_Bark_0008309E(actor, actor->barkEvent, actor->barkTarget, 0, 0);
+    }
+    if (m_1F8 + 60 < now && (actor->ai->m_5D4 & 0x10000))
+        actor->ai->m_5D4 &= ~0x10000u;
+    if (g_aiFrozenAll_002FBE48)
+        goto stopped;
+    if (brain->m_004 == g_aiFrozenKind_002D08AC ? g_aiFrozenKind_002FBE47 : g_aiFrozenOthers_002FBE46)
+        goto stopped;
+    if ((actor->ai->m_5D4 & 0x200) || (s32)brain->flags < 0)
+        goto dead;
+    if (actor->m_88 & 4)
+        goto stopped;
+    if (brain->flags & 0x20) {
+        if (!(actor->ai->m_5D4 & 0x80)) {
+            g_aiDebugMarks_002D094C.Mark_0009C255(0x14, this, 0xFF, 0x3C, 0x3C);
+            ReleasePath_000897FC();
+        } else {
+            g_aiDebugMarks_002D094C.Mark_0009C255(0x14, this, 0, 0, 0x10);
+        }
+    }
+    f32 yaw = 0.0f;                             // [ebp-8]
+    ((SX2AIHeadTrack*)((u8*)this + 0x64))->Update_00088A2F(this, pos, back);
+    actor->turn = 0.0f;
+    u8 moving = brain->Fn_00099754();           // [ebp-9]
+    if (m_315 == 9 && m_30C != NULL) {
+        brain->Fn_000979FC(m_30C);
+        brain->GoTo_00099E77(&m_30C->pos, (s8)m_315);
+    }
+    if (!AI_Blocked(brain, 1) || !AI_Blocked(brain, 5))
+        AlertOthers_000881F0();
+    u8 engage = 0;                              // [ebp-0x5c]
+    u8 close = 0;                               // [ebp-0x10]
+    SX2AIActor* t = m_1B4;
+    if (t != NULL && t->m_498 && (t->header->actor->ai->m_5D4 & 0x200)) {
+        brain->flags &= ~0x2000u;
+        SetTarget(NULL, false);
+    }
+    t = m_1B4;
+    if (t != NULL && (t->m_88 & 4)) {
+        brain->opinions.Remove_0009C11E(t->header);
+        SetTarget(NULL, true);
+    }
+    if (m_1B4 == NULL) {
+        brain->flags &= ~6u;
+        if ((brain->flags & 0x10) && brain->opinions.m_190 == 0)
+            brain->flags &= ~0x10u;
+    }
+    u8 seen = 0;                                // [ebp-1]
+    t = m_1B4;
+    if (t != NULL && ((t->header->actor->m_88 >> 4) & 1))
+        SetTarget(NULL, true);
+    t = m_1B4;
+    if (t != NULL) {
+        if (CanEngage(t)) {
+            seen = 1;
+            brain->SetFlags_000629AD(6);
+        }
+        SX3AIBrain* b = brain;
+        if (b->flags & 6)
+            engage = 1;
+        SX2AIActor* tt = m_1B4;
+        close = IsClose_00088140(tt) != 0;
+        if (b->state == 1 && b->m_288 + 0xD2 < now)
+            AI_Bark_0008309E(actor, 3, tt, 0, 0);
+    }
+    {
+        SX3AIBrain* b = brain;
+        if ((b->flags & 0x10) && m_1B4 != NULL) {
+            if (!seen && !b->m_33C) {
+                b->flags &= ~4u;
+                if (!close)
+                    brain->flags &= ~2u;
+                SX3AISquad* sq = brain->squad;
+                u8 known = 0;
+                if (sq != NULL && !AI_Blocked(brain, 3))
+                    known = sq->Fn_0009E0A4(brain, m_1B4->header);
+                Vec3 v;                         // [ebp-0x1c]
+                brain->TargetVector_00098C1E(m_1B4->header, &v);
+                if (!known) {
+                    if (!engage && !close && brain->state != 1 &&
+                        !brain->Knows_0009C34F(m_1B4->header, 6, 0x3C))
+                        OnHit_000882A3(m_1B4->header, &v);
+                } else if (!AI_Blocked(brain, 13)) {
+                    brain->EnqueueAt_00099AEB(v, 2, NULL);
+                }
+            }
+        } else if (!(((u8)b->m_8C | (u8)b->m_84) & 1) && m_1B4 != NULL && seen) {
+            engage = 1;
+            b->SetFlags_000629AD(6);
+        } else {
+            b->flags &= ~4u;
+            if (!close)
+                brain->flags &= ~2u;
+        }
+    }
+    {
+        SX3AIBrain* b = brain;
+        if (!(((u8)b->m_8C | (u8)b->m_84) & 1) && m_1B4 == NULL) {
+            SX3AIBrain* other = SX2AI_FactionGroup(b->faction)->PickTarget_0009C7CC(b, 0, 0.0f, NULL);
+            SX2AIActor* oa;
+            if (other != NULL && (oa = other->owner->actor) != NULL && CanEngage(oa)) {
+                if (!AI_Blocked(brain, 10)) {
+                    SetTarget(oa, false);
+                    engage = 1;
+                }
+                if (!(brain->flags & 0x10)) {
+                    AI_Bark_0008309E(actor, 0x2E, oa, 0, 0);
+                } else if (!AI_Blocked(brain, 10)) {
+                    SetTarget(oa, false);
+                    brain->SetFlags_000629AD(2);
+                }
+            }
+        }
+    }
+    if (m_1B4 != NULL && engage) {
+        Vec3 tmp;
+        Vec3* p = m_1B4->header->GetPosition(&tmp);
+        lookPoint = *p;
+        brain->opinions.Add_0009C457(m_1B4->header, lookPoint, 10, 0);
+        if (brain->m_88 & 2)
+            brain->ClearFlags_0009BF82(2);
+        brain->SetFlags_000629AD(0x10);
+        brain->flags &= ~8u;
+    }
+    if (m_1B4 != NULL) {
+        SX3AIBrain* lb = brain->group->Fn_0009C71A(brain, 0);
+        SX2AIActor* la = lb != NULL ? lb->owner->actor : NULL;
+        if (la != NULL && la != m_1B4 && CanEngage(la)) {
+            brain->opinions.Add_0009C457(la->header, la->pos, 10, 0);
+            if (!AI_Blocked(brain, 10) && !brain->Knows_0009C34F(m_1B4->header, -1, 0x28)) {
+                SetTarget(la, false);
+                if (m_1B4 == la) {
+                    Vec3 tmp;
+                    Vec3* p = m_1B4->header->GetPosition(&tmp);
+                    lookPoint = *p;
+                    brain->opinions.Add_0009C457(m_1B4->header, lookPoint, 10, 0);
+                    if (brain->m_88 & 2)
+                        brain->ClearFlags_0009BF82(2);
+                    brain->SetFlags_000629AD(0x10);
+                    brain->flags &= ~8u;
+                    engage = 1;
+                    brain->SetFlags_000629AD(4);
+                    brain->SetFlags_000629AD(2);
+                }
+            }
+        }
+    }
+    s32 engaged = engage;                       // [ebp-0x58]
+    FindNearestAttacker();
+    UpdateEngaged();
+    if (IsRecent(1) && (!(brain->flags & 0xF00) || brain->m_33C == 0))
+        brain->Fn_00097B2A(1, 1);
+    else
+        brain->Fn_00097B2A(0, 1);
+    if (m_1B4 == NULL) {
+        close = 0;
+        engage = 0;
+    }
+    if (!moving)
+        goto finish;
+    {
+        SX2AIActorAI* ai = actor->ai;
+        u32 f = ai->m_5D4;
+        if (f & 0x400E00) {
+            if (!(f & 0x400200) && IsRecent(0) && !(m_B4 & 1) && ((f & 4) || ai->m_684 != NULL || ai->m_680 != NULL))
+                UpdateMelee();
+            m_32C = 3;
+        }
+    }
+    if (m_32C > 1) {
+        if (m_330 != 0)
+            actor->m_A0 |= actor->m_A4;
+        goto finish;
+    }
+    if (m_330 != 0)
+        m_330 = 0;
+    {
+        SX3AIBrain* b = brain;
+        if (!(b->flags & 0x100) && b->m_490 != b->m_494) {
+            m_280.x = 0.0f;
+            m_280.y = 0.0f;
+            m_280.z = 0.0f;
+            goto idle;
+        }
+        if (b->noiseRange > 0 && !((b->id ^ g_gamePointers->m_004) & 0x1F)) {
+            SX3AIBrain* nb = brain;
+            AI_AlertEnemies(this, (f32)nb->noiseRange, nb->noiseLevel, actor->IsPlayer_000AF083());
+        }
+    }
+    s32 route = -1;                             // [ebp-0x38]
+    u32 clearPad = 0;                           // [ebp-0x78]
+    Vec3 dest = m_214;                          // [ebp-0x50]
+    u8 busy = 0;                                // [ebp-1]
+    if (brain->flags & 0x200000) {
+        brain->Fn_0009A16D();
+        route = -2;
+    } else if (m_315 == 4 && brain->m_33C) {
+        ShiftCorridorSlot();
+    }
+    {
+        SX3AIBrain* b = brain;
+        u32 f = b->flags;
+        if ((f & 0x2000) || (b->m_330 & 0x10000) || (f & 0x21) || AI_Blocked(b, 14) || (f & 0x100) || b->m_33D ||
+            IsRecent(0x2D) || !Actor_WeaponCheck_00049DAC(actor))
+            busy = 1;
+        b = brain;
+        if (b->m_33D || AI_Blocked(b, 13) || b->state == 4)
+            route = -2;
+        if (route == -1 && !b->m_33C && (b->flags & 0x10) && b->state != 3 && ShouldFlee_00087C31(0)) {
+            SX2AIActor* from = m_1BC != NULL ? m_1BC : m_1B4;
+            AI_Bark_0008309E(actor, 0x1D, from, 0, 0);
+            brain->Fn_000978C6(3, -1);
+            actor->Action_000AF4C3(9, 75.0f);
+            SX2AIPath* hide = FindHideNode_00087AD6(0);
+            if (hide != NULL) {
+                m_2AC = hide;
+                brain->EnqueueAt_00099AEB(hide->pos, 0xC, NULL);
+            }
+        }
+    }
+    {
+        Vec3 tv;                                // [ebp-0x74]
+        SX3AIBrain* b = brain;
+        if (b->state == 3) {
+            route = -2;
+            SX2AIActor* t3;
+            if (!b->m_33C && (t3 = m_1B4) != NULL && !AI_Blocked(b, 13)) {
+                if (brain->TargetVector_00098C1E(t3->header, &tv) &&
+                    (x87)90000.0f > Vec3_DistanceSq_00017DC0(&tv, &pos)) {
+                    SX2AIPath* hide = FindHideNode_00087AD6(0);
+                    if (hide != NULL) {
+                        m_2AC = hide;
+                        brain->EnqueueAt_00099AEB(hide->pos, 0xC, NULL);
+                    }
+                }
+            } else if (m_1B4 == NULL && b->opinions.m_190 == 0) {
+                brain->Fn_000978C6(0, -1);
+            }
+        } else if (route == -1 && !(((g_gamePointers->m_004 - 15) ^ b->id) & 0x1F) && b->m_6DA != 0 &&
+                   !AI_Blocked(b, 13) && (!b->m_33C || m_315 == 5) && !brain->Accepts_00098C7F(&pos, 0, 0.0f)) {
+            f32 limit = 60.0f;                  // [ebp-0x20]
+            if (IsRecent(0))
+                limit = 410.0f;
+            SX3AIBrain* nb = brain;
+            u8 kind = nb->m_6DA;
+            if (kind == 2) {
+                if (!(AI_Distance_000C2BC0(&pos, nb->m_6CC) > (x87)limit))
+                    goto routed;
+            } else if (kind == 1) {
+                s32 r = nb->m_6D8;
+                if (Vec3_WithinDistance_00114096(pos, nb->m_6D0->pos, (f32)((x87)r + (x87)limit)))
+                    goto routed;
+            } else {
+                goto routed;
+            }
+            Vec3 v;                             // [ebp-0x1c]
+            if (brain->Fn_00099096(&pos, 0xB, &v) != -1) {
+                if (IsRecent(3))
+                    MeleeOff(0);
+                brain->EnqueueAt_00099AEB(v, 0xB, NULL);
+                route = 0xB;
+            }
+        }
+    }
+routed:
+    if (brain->state == 1)
+        OnTargetLost_000884C3(engage, close);
+    Vec3 goal;                                  // [ebp-0x28]
+    {
+        SX3AIBrain* b = brain;
+        u32 f = b->flags;
+        if (!((f & 0x10) && m_1B4 != NULL && !AI_Blocked(b, 8) && !AI_Blocked(b, 9) && !(f & 0x20) && route == -1 &&
+              !AI_Blocked(b, 13) && !(f & 0x100) && m_314 != 3 && m_32C < 1 && m_314 != 4 && !(f & 1)))
+            goto moved;
+        if (!((b->id ^ g_gamePointers->m_004) & 0x1F) && actor->weapon == NULL) {
+            SX2AIActor* w = FindWeapon_00087547(0);
+            if (w != NULL) {
+                goal = w->pos;
+                route = 10;
+                if (brain->EnqueueAt_00099AEB(goal, 10, w))
+                    goto finish;
+                goto chosen;
+            }
+        }
+        if (m_1B4 == NULL || !brain->Knows_0009C34F(m_1B4->header, -1, 0x5A))
+            goto chosen;
+        if (!busy && (x87)0.2f > AI_ClipFill_00085E40(actor)) {
+            Vec3 cp;                            // [ebp-0x1c]
+            FindCoverPoint(&cp, 4, NULL, 900.0f, NULL);
+            if (cp.x * cp.x + cp.z * cp.z + cp.y * cp.y == 0.0f)
+                goto backOff;
+            goal.x = cp.x;
+            goal.y = cp.y;
+            goal.z = cp.z;
+            route = 4;
+        }
+        if (EngageRange_00084630() > (x87)0.0f && !((g_gamePointers->m_004 ^ brain->id) & 0x15)) {
+        backOff:
+            if (FindBackOffPoint_0008729A(&goal)) {
+                if (IsRecent(0))
+                    MeleeOff(0);
+                route = 0;
+                if (WeaponIsReady())
+                    goto chosen;
+                actor->m_A0 |= 0x1000000;
+            }
+        }
+        if (route == -1) {
+            if (IsEngagedNow_000878DA()) {
+                route = -2;
+                goto chosen;
+            }
+            SX2AIActor* t = m_1B4;
+            goal = t->pos;
+            u8 ok = 1;
+            if (t != NULL && t->ai != NULL && (t->ai->m_5D4 & 0x800)) {
+                if ((g_gamePointers->m_004 ^ brain->id) & 7)
+                    ok = 0;
+                SX3AIBrain* tb = t->header->brain;
+                SX2AINavMesh* mesh = tb->navMesh;
+                if (!ok)
+                    goto chosen;
+                if (mesh != NULL) {
+                    s32 poly = mesh->FindPoly_000A0921(goal, tb->navPoly, 0);
+                    if (!mesh->IsPolyOpenFor_000A071B(poly, brain->navRoute.mask))
+                        ok = 0;
+                }
+                if (!ok)
+                    goto chosen;
+            }
+            if ((s8)brain->courageFlag < 2)
+                ok = 0;
+            if (ok && brain->Accepts_00098C7F(&goal, 2, 0.0f))
+                route = 2;
+        }
+    chosen:
+        if (!busy && route != 4) {
+            Vec3 cp;
+            FindCoverPoint(&cp, -1, NULL, 0.0f, NULL);
+            if (cp.x * cp.x + cp.z * cp.z + cp.y * cp.y != 0.0f) {
+                route = 4;
+                goal.x = cp.x;
+                goal.y = cp.y;
+                goal.z = cp.z;
+            }
+        }
+        if (route == -1 || route == 1 || route == -2)
+            goto moved;
+        f32 keep = KeepDistance_00087F09(route);    // [ebp-0x10]
+        if (!brain->Accepts_00098C7F(&goal, route, 0.0f)) {
+            Vec3 tmp;
+            Vec3* p = brain->Fn_00098F1A(&tmp, &goal);
+            goal.x = p->x;
+            goal.y = p->y;
+            goal.z = p->z;
+            keep = keep + 40.0f;
+        }
+        keep = keep * keep;
+        Vec3 tmp;
+        f32 d = (f32)Vec3_DistanceSqXZ(&goal, GetPosition(&tmp));
+        if (d > keep) {
+            if (brain->m_33C && route == 2) {
+                brain->Fn_000979FC(m_1B4);
+                if (m_314 == 2)
+                    brain->GoTo_00099E77(&goal, route);
+                else
+                    brain->EnqueueAt_00099AEB(goal, 2, m_1B4);
+            } else {
+                brain->EnqueueAt_00099AEB(goal, route, NULL);
+                if (route != 2)
+                    goto refresh;
+            }
+            if (m_314 != 2)
+                brain->m_284 = (f32)AI_RandomRange_0004BDF5(0, 400);
+        } else if (route == 4) {
+            brain->EnqueueAt_00099AEB(goal, 4, NULL);
+        }
+    refresh:
+        dest = m_214;
+    }
+moved:
+    if (IsRecent(0) && !(m_B4 & 1) &&
+        ((actor->ai->m_5D4 & 4) || actor->ai->m_684 != NULL || actor->ai->m_680 != NULL))
+        UpdateMelee();
+    else
+        actor->ai->fightAI->m_440 = 0;
+    {
+        SX3AIBrain* b = brain;
+        if (!b->m_33C) {
+            Vec3* drift = &b->m_2E4;
+            if (Vec3_LengthSq_00056CF8(drift) > (x87)0.1f && !(b->flags & 0x20) && !b->m_33D) {
+                f32 dz = drift->z * 50.0f;
+                f32 dy = drift->y * 50.0f;
+                f32 dx = drift->x * 50.0f;
+                Vec3 tmp;
+                Vec3* p = GetPosition(&tmp);
+                dest.x = p->x + dx;
+                dest.y = p->y + dy;
+                dest.z = p->z + dz;
+                if ((b->navMesh == NULL ||
+                     (b->navMesh->m_80 != 0 && brain->navMesh->FindPoly_000A0921(dest, b->navPoly, 1) > 0)) &&
+                    brain->Accepts_00098C7F(&dest, 0, 0.0f) && !(brain->flags & 1))
+                    brain->EnqueueAt_00099AEB(dest, 0, NULL);
+            }
+        }
+    }
+    if (m_315 == 4 && path != NULL) {
+        SX2AIPath* p = path;
+        Vec3 v;
+        v.x = p->pos.x + p->radius;
+        v.y = p->pos.y + 10.0f;
+        v.z = p->pos.z;
+        g_aiDebugMarks_002D094C.Line_0009C252(0, v, 0x30, 0, 0x5C);
+        v.x = p->pos.x + (0.0f - path->radius);
+        v.y = p->pos.y + 10.0f;
+        v.z = p->pos.z;
+        g_aiDebugMarks_002D094C.Line_0009C252(0, v, 0x30, 0, 0x5C);
+        v.x = p->pos.x;
+        v.y = p->pos.y + 10.0f;
+        v.z = p->pos.z + path->radius;
+        g_aiDebugMarks_002D094C.Line_0009C252(0, v, 0x30, 0, 0x5C);
+        v.x = p->pos.x;
+        v.y = p->pos.y + 10.0f;
+        v.z = p->pos.z + (0.0f - path->radius);
+        g_aiDebugMarks_002D094C.Line_0009C252(0, v, 0x30, 0, 0x5C);
+        if (path->flags & 0x100) {
+            RimTrace("My hidenode just became disabled! Cancelling moving\n");
+            brain->SetMove_00097945(0, 0, 0);
+        }
+    }
+    {
+        Vec3 v = dest;
+        g_aiDebugMarks_002D094C.Line_0009C252(0, v, 0x80, 0, 0xFF);
+        v.x = dest.x;
+        v.y = dest.y + 15.0f;
+        v.z = dest.z;
+        g_aiDebugMarks_002D094C.Line_0009C252(0, v, 0x80, 0, 0xFF);
+        v.x = dest.x;
+        v.y = dest.y + 30.0f;
+        v.z = dest.z;
+        g_aiDebugMarks_002D094C.Line_0009C252(0, v, 0x80, 0, 0xFF);
+    }
+    if (SX2AI_DebugDraw() != 0) {
+        SX2AI_DebugSphere_00023ECD(4, 0, &dest, 16.0f, 0.0f, 0.0f, 0, 0, 5.0f);
+        SX2AI_DebugSphere_00023ECD(4, 0, &m_28C, 7.0f, 0.0f, 0.0f, 0, 0, 5.0f);
+    }
+    if (brain->flags & 0x20)
+        brain->UpdateCover();
+    {
+        SX3AIBrain* b = brain;
+        moving = 0;                             // now: the actor turns this update
+        if (!(b->flags & 0x20)) {
+            if (b->m_33D) {
+                moving = 1;
+                f32 target = (f32)b->Fn_000995FD();
+                Vec2 xz = back.XZ();
+                x87 h = xz.HeadingDegreesUnit();
+                x87 w = AI_WrapDegrees_00017DEF((f32)((x87)target - h));
+                yaw = (f32)w;
+                if ((x87)2.1f > fabs((f64)w)) {
+                    brain->m_33D = 0;
+                    brain->flags &= ~0xF00u;
+                }
+            } else if (!AI_Blocked(b, 9) && !b->m_33C) {
+                if (m_1B4 != NULL && !AI_Blocked(b, 10)) {
+                    yaw = m_244;
+                } else {
+                    yaw = 0.0f;
+                    m_244 = 0.0f;
+                }
+                if (fabs((f64)yaw) > 22.0 || ((actor->m_A4 & 0x10) && fabs((f64)yaw) > 2.0))
+                    moving = 1;
+            }
+        }
+    }
+    if (m_1B4 != NULL && !(brain->flags & 0xA20)) {
+        u8 shortWeapon = 1;                     // [ebp-0x20]
+        if (HasLongWeapon())
+            shortWeapon = 0;
+        SX3AIBrain* b = brain;
+        if (!AI_Blocked(b, 11) && !AI_Blocked(b, 0) && Actor_CanReach_00083602(actor, m_1B4, 0xC, shortWeapon)) {
+            b = brain;
+            if (!b->m_33C) {
+                b->pad |= 0x40;
+                brain->pad |= 0x20;
+            } else if (!WantsMelee_00087A58()) {
+                b->pad |= 0x20;
+                brain->pad |= 0x40;
+                SX2AIActor* ac = actor;
+                Vec3 f1;
+                f1.y = 0.0f - ac->matrix[2][1];
+                f1.z = 0.0f - ac->matrix[2][2];
+                f1.x = 0.0f - ac->matrix[2][0];
+                Vec3 f2;
+                f2.z = 0.0f - ac->matrix[2][2];
+                f2.y = 0.0f - ac->matrix[2][1];
+                f2.x = 0.0f - ac->matrix[2][0];
+                if (!((x87)30.0f > fabs((f64)((x87)m_244 - Vec3_SignedAngleDegrees(&f2, &f1)))))
+                    brain->pad |= 0x20;
+                else
+                    brain->pad |= 0x40;
+            }
+        }
+        if (((brain->m_330 >> 5) & 1) && engaged != 0)
+            brain->pad |= 0x20;
+    }
+    if (!(brain->flags & 0x20) && (actor->ai->m_5D4 & 0x80) && !actor->IsPlayer_000AF083()) {
+        g_aiDebugMarks_002D094C.Mark_0009C255(0x14, this, 0, 0, 0x10);
+        RimTrace("ERROR!! (Entity %d) Hide flag set in anim when character was not in hide node (possibly character "
+                 "was forced out via animation. Please show to Soren and/or Frenkel\n",
+                 actor->m_14C);
+        brain->pad |= 0x200;
+        actor->m_A0 |= 0x1000;
+    }
+    if (!AI_Blocked(brain, 24) || brain->CanChangeAim_000996C9())
+        UpdateLook(m_1B4);
+    if (engaged != 0 || brain->CanChangeAim_000996C9())
+        brain->pad |= 0x20;
+    {
+        Vec3 aim = m_214;                       // [ebp-0x34]
+        SX3AIBrain* b = brain;
+        if (!b->m_33C || (b->flags & 0x20))
+            goto traversed;
+        if (nextNode != NULL) {
+            RimTrace("Warning! No Animation priority flag set on AI %i, but AI did not complete Special traversal. "
+                     "Aborting Traversal\n",
+                     b->id);
+            nextNode = NULL;
+            node = NULL;
+        }
+        g_aiDebugMarks_002D094C.Mark_0009C258(0, -0xA5, this, 0, 0xC0, 0);
+        busy = 1;                               // now: keeps the side of the corridor
+        Vec3 p;                                 // [ebp-0x1c]
+        if (brain->m_278 == 0) {
+            if (brain->m_2BC > 0)
+                brain->m_2BC--;
+            if (AI_Blocked(brain, 13) || actor->IsPlayer_000AF083()) {
+                m_280.x = 0.0f;
+                m_280.y = 0.0f;
+                m_280.z = 0.0f;
+            }
+            if (AI_Vec3Length_00019E36(&m_280) > (x87)0.0f)
+                aim = m_280;
+            Vec3 tmp;
+            Vec3* s = Steer(&tmp, &aim);
+            dest.x = s->x;
+            dest.y = s->y;
+            dest.z = s->z;
+            Vec3* last = SX2AI_BrainLastStep(brain);
+            if (AI_Vec3Length_00019E36(last) == (x87)0.0f) {
+                Vec3* l = SX2AI_BrainLastStep(brain);
+                l->x = dest.x;
+                l->y = dest.y;
+                l->z = dest.z;
+            }
+            GetPosition(&p);
+            SX2AIActor* ac = actor;
+            Vec3 left;
+            left.z = 0.0f - ac->matrix[0][2];
+            left.y = 0.0f - ac->matrix[0][1];
+            left.x = 0.0f - ac->matrix[0][0];
+            aim.x = dest.x - p.x;
+            aim.y = dest.y - p.y;
+            aim.z = dest.z - p.z;
+            aim.Normalize_00023E46();
+            f32 s1 = aim.z * left.z + aim.y * left.y + aim.x * left.x;
+            Vec3* l = SX2AI_BrainLastStep(brain);
+            aim.x = l->x - p.x;
+            aim.y = l->y - p.y;
+            aim.z = l->z - p.z;
+            aim.Normalize_00023E46();
+            f32 s2 = aim.z * left.z + aim.y * left.y + aim.x * left.x;
+            if (s1 > 0.0f && 0.0f > s2)
+                busy = 0;
+            if (0.0f > s1 && s2 > 0.0f)
+                busy = 0;
+            l = SX2AI_BrainLastStep(brain);
+            l->x = dest.x;
+            l->y = dest.y;
+            l->z = dest.z;
+        } else {
+            m_280.x = 0.0f;
+            m_280.y = 0.0f;
+            m_280.z = 0.0f;
+        }
+        m_28C.y = dest.y;
+        m_28C.x = dest.x;
+        m_28C.z = dest.z;
+        Vec3 dir;                               // [ebp-0x44]
+        {
+            Vec3 tmp;
+            Vec3* q = GetPosition(&tmp);
+            dir.x = dest.x - q->x;
+            dir.z = dest.z - q->z;
+            dir.y = 0.0f;
+        }
+        dir.Normalize_00023E46();
+        SX2AIActor* ac = actor;
+        Vec3 fwd;                               // [ebp-0x34]
+        fwd.x = 0.0f - ac->matrix[2][0];
+        fwd.y = 0.0f - ac->matrix[2][1];
+        fwd.z = 0.0f - ac->matrix[2][2];
+        if (((brain->m_330 >> 3) & 1) || g_aiAvoidAll_002FBE45) {
+            Vec3 tmp;
+            Vec3* q = brain->Fn_00098029(&tmp, dir);
+            dir.x = q->x;
+            dir.y = q->y;
+            dir.z = q->z;
+        }
+        if ((brain->m_330 >> 4) & 1) {
+            Vec3 tmp;
+            Vec3* q = brain->Fn_0009870A(&tmp, dir);
+            dir.x = q->x;
+            dir.y = q->y;
+            dir.z = q->z;
+        }
+        {
+            Vec3 tmp;
+            Vec3* q = brain->Fn_0009B9CF(&tmp, dir);
+            dir.x = q->x;
+            dir.y = q->y;
+            dir.z = q->z;
+        }
+        Vec3* head = &dir;
+        Vec3 blend;                             // [ebp-0x28]
+        if (SX2AI_DebugNoBlend() == 0) {
+            u32 f = actor->m_A4;
+            if (f & 0x40)
+                yaw = 0.3f;
+            else if ((s8)f < 0)
+                yaw = 0.2f;
+            else
+                yaw = 0.1f;
+            if ((!busy || IsRecent(0x2D) || brain->Fn_00098431()) && brain->m_2BC == 0)
+                goto steered;
+            if (AI_Blocked(brain, 13) || !(actor->m_A4 & 1) ||
+                (m_1B4 != NULL && !AI_CanReachActor_0008364C(actor, m_1B4)) ||
+                ((actor->ai->m_5D8 & 0x8000) &&
+                 (!actor->IsPlayer_000AF083() || (SX2AI_PlayerActor()->header->m_B1 & 0x80))) ||
+                (brain->m_328 & 0xB))
+                yaw = 0.0f;
+            if (m_314 == 4 || m_314 == 0)
+                yaw = 0.0f;
+            SX2AIActor* t = m_1B4;
+            if (t != NULL) {
+                f32 ty = t->pos.y;
+                f32 tz = t->pos.z;
+                f32 tx = t->pos.x;
+                GetPosition(&p);
+                p.z = tz - p.z;
+                p.y = ty - p.y;
+                p.x = tx - p.x;
+                if ((x87)100.0f > AI_Vec3Length_00019E36(&p))
+                    yaw = 0.0f;
+            }
+            if (g_gamePointers->level == 4 && AI_Blocked(brain, 13))
+                yaw = 0.075f;
+            f32 k = yaw;
+            if (k == 0.0f)
+                brain->m_2BC = 60;
+            blend.x = fwd.x * k + dir.x;
+            blend.y = fwd.y * k + dir.y;
+            blend.z = dir.z + fwd.z * k;
+            if (fabs((f64)Vec3_SignedAngleDegrees(&fwd, &blend)) > 45.0) {
+                brain->m_2BC = 60;
+                blend.x = dir.x;
+                blend.y = dir.y;
+                blend.z = dir.z;
+            }
+            head = &blend;
+        }
+    steered:
+        yaw = (f32)Vec3_SignedAngleDegrees(&fwd, head);
+        if (AI_Blocked(brain, 13) || actor->IsPlayer_000AF083()) {
+            m_280.x = 0.0f;
+            m_280.y = 0.0f;
+            m_280.z = 0.0f;
+        }
+        m_298 = yaw;
+        s32 entrance = HideEntrance_0008982F();   // [ebp-0x20]
+        f32 dsq;                                // [ebp-0x10]
+        {
+            SX3AIBrain* nb = brain;
+            Vec3 tmp;
+            if (nb->m_273 == 1 || nb->m_273 == 4 || nb->navPoly == 0 || nb->m_278 != 0) {
+                if (AI_Vec3Length_00019E36(&m_280) > (x87)0.0f)
+                    dsq = (f32)Vec3_DistanceSqXZ(&m_280, GetPosition(&tmp));
+                else
+                    dsq = (f32)Vec3_DistanceSqXZ(&m_214, GetPosition(&tmp));
+            } else {
+                dsq = (f32)Vec3_DistanceSq_00017DC0(&m_214, GetPosition(&tmp));
+            }
+        }
+        m_224 = (f32)sqrt((f64)dsq);
+        f32 keep = KeepDistance_00087F09((s8)m_314);   // [ebp-0x3c]
+        keep = keep * keep;
+        u8 arrived = 1;
+        if (keep > dsq && AI_Vec3Length_00019E36(&m_280) > (x87)0.0f) {
+            m_280.x = 0.0f;
+            m_280.y = 0.0f;
+            m_280.z = 0.0f;
+            Vec3 tmp;
+            dsq = (f32)Vec3_DistanceSqXZ(&m_214, GetPosition(&tmp));
+        }
+        if (m_314 == 10) {
+            if (actor->weapon == NULL) {
+                SX2AIActor* w = m_30C;
+                if (w == NULL || w->owner != NULL) {
+                    brain->Event_00097D02(8);
+                } else {
+                    if (!(m_214.y - 200.0f > w->pos.y))
+                        goto stopChecked;
+                    w->weaponState->m_9E = 0;
+                    m_30C->weaponState->m_9C = 0;
+                }
+            }
+            brain->SetMove_00097945(0, 0, 0);
+            arrived = 0;
+        }
+    stopChecked:
+        if (brain->m_33D)
+            arrived = 0;
+        if (arrived && (keep > dsq || entrance != -1)) {
+            brain->m_2C0 = 1;
+            if (m_314 == 3) {
+                brain->flags &= ~0xF00u;
+                goto idle;
+            }
+            if (m_314 == 4 && !TakeCover(entrance)) {
+                brain->SetMove_00097945(0, 0, 0);
+            } else {
+                SX3AIBrain* ab = brain;
+                ab->pad &= ~0x8000u;
+                ab->m_33C = 0;
+                brain->m_240 |= 1;
+                brain->m_33E = 1;
+                brain->flags &= ~0xF00u;
+                brain->flags &= ~1u;
+                if (brain->m_88 & 0x100000)
+                    brain->ClearFlags_0009BF82(0x100000);
+                if (m_314 == 2 && m_1B4 != NULL && engaged == 0)
+                    brain->SetFlags_000629AD(Actor_CanReach_00083602(actor, m_1B4, 3, 0) ? 2 : 8);
+                m_315 = 1;
+                m_314 = 1;
+                m_30C = NULL;
+                if (brain->state == 1 && brain->search == 1) {
+                    actor->Action_000AF4C3(10, 6.0f);
+                    yaw = 0.0f;
+                    brain->SetSlot_00097888(2, -1);
+                }
+                if (brain->state == 4 && brain->m_2B0 != 2)
+                    OnPathEvent_00085570();
+            }
+        }
+        b = brain;
+        if (b->m_33C) {
+            SX2AIActorAI* ai = actor->ai;
+            if ((ai->m_5D8 & 0x8000) && CanThrow_00083AF4()) {
+                busy = 1;
+                if (b->m_328 & 0x33) {
+                    SX2AIWall* wall = m_27C;
+                    if (wall == NULL) {
+                        busy = 0;
+                    } else {
+                        Vec3 n = wall->normal;
+                        Vec3 d;
+                        d.y = m_28C.y - pos.y;
+                        d.z = m_28C.z - pos.z;
+                        d.x = m_28C.x - pos.x;
+                        d.Normalize_00023E46();
+                        if (0.173f > d.z * n.z + d.y * n.y + d.x * n.x)
+                            busy = 0;
+                    }
+                    if (busy) {
+                        brain->pad &= ~0x20u;
+                        actor->m_A0 |= 0x1000;
+                        clearPad = 0x20;
+                    }
+                } else if (ai != NULL) {
+                    Vec3 d;
+                    d.z = m_28C.z - pos.z;
+                    d.x = m_28C.x - pos.x;
+                    d.y = 0.0f;
+                    d.Normalize_00023E46();
+                    Vec3* wn = actor->ai->ProbeWall_0006E40F();
+                    if (-0.5f > wn->y * d.y + wn->z * d.z + d.x * wn->x)
+                        actor->m_A0 |= 0x400;
+                }
+            }
+        }
+    }
+traversed:
+    {
+        SX3AIBrain* b = brain;
+        busy = 0;                               // now: shoot
+        if ((b->pad & 0x40) && (b->pad & 0x20) && !AI_Blocked(b, 27))
+            busy = 1;
+        if (brain->CanChangeAim_000996C9() && (brain->pad & 0x40)) {
+            actor->m_A0 |= 0x1040000;
+            busy = 1;
+        }
+        b = brain;
+        if (!(b->m_330 & 0x200000) && (m_318 != 0.0f || m_31C != 0.0f)) {
+            if (!IsRecent(0)) {
+                SX2AIActor* m = m_1B4;
+                if (m == NULL || !AI_Blocked(b, 10)) {
+                    SX3AIBrain* lb = b->group->Fn_0009C71A(b, 0);
+                    m = lb != NULL ? lb->owner->actor : NULL;
+                }
+                b = brain;
+                if (!AI_Blocked(b, 27) && (!(b->m_330 & 0x8000) || m_315 != 4) && m != NULL) {
+                    f32 r = m_318;
+                    if ((x87)r * (x87)r > Vec3_DistanceSq_00017DC0(&actor->pos, &m->pos) &&
+                        b->Knows_0009C34F(m->header, -1, 10) && !(brain->flags & 0xF00) &&
+                        Actor_CanReach_00083602(actor, m, 5, 0)) {
+                        u8 melee;
+                        if (!(brain->m_330 & 0x400000) && !Actor_HasCategory13Weapon_00049E0D(actor) &&
+                            Actor_WeaponCheck_00049DAC(actor) && !AI_Blocked(brain, 11))
+                            melee = 0;
+                        else
+                            melee = 1;
+                        if (m_31C == 0.0f && m_318 == 0.0f)
+                            melee = 0;
+                        if (melee) {
+                            TryMelee(m);
+                        } else {
+                            if (m_1B4 != m)
+                                SetTarget(m, false);
+                            if (Actor_WeaponCheck_00049DAC(actor) && !Actor_HasCategory13Weapon_00049E0D(actor))
+                                busy = 1;
+                        }
+                    }
+                }
+            }
+        } else {
+            SX2AIActor* m = m_1B4 != NULL ? m_1B4 : m_1BC;
+            if (m != NULL) {
+                SX2AIActor* a = actor;
+                if ((x87)44100.0f > Vec3_DistanceSq_00017DC0(&a->pos, &m->pos)) {
+                    if (!AI_Blocked(b, 27) && m_20C <= now) {
+                        SX2AIActorAI* ai = a->ai;
+                        SX2AIActorAI* adopted;
+                        if (ai == NULL || (adopted = ai->m_660) == NULL || !(adopted->m_5D4 & 0x800) ||
+                            adopted->m_260 != 0.0f)
+                            a->m_A0 |= 0x10000;
+                    }
+                } else if (Actor_WeaponCheck_00049DAC(a) && !AI_Blocked(brain, 11) &&
+                           Actor_CanReach_00083602(actor, m, 5, 0)) {
+                    busy = 1;
+                }
+            }
+        }
+    }
+    if (IsRecent(1)) {
+        busy = 0;
+        SX2AIActor* t = m_1B4;
+        if (t != NULL) {
+            f32 r = m_31C;
+            if (!(r > m_318))
+                r = m_318;
+            r = (f32)((x87)r + (x87)30.0f);
+            if (!(Vec3_DistanceSq_00017DC0(&pos, &t->pos) > (x87)r * (x87)r))
+                goto meleeKept;
+        }
+        if (actor->ai->m_684 == NULL)
+            MeleeOff(0);
+    meleeKept:
+        t = m_1B4;
+        if (t != NULL && t == SX2AI_PlayerActor() &&
+            (x87)t->ai->fightAI->m_28 * (x87)0.2 >= (x87)t->m_3C0 && AI_Bark_0008309E(actor, 0x15, t, 0, 0))
+            brain->Event_00097D02(0x2D);
+    } else if (!WeaponIsReady() && Actor_WeaponCheck_00049DAC(actor) && !AI_Blocked(brain, 11) && !WantsMelee_00087A58()) {
+        actor->m_A0 |= 0x1000000;
+    }
+    {
+        SX3AIBrain* b = brain;
+        u32 o = b->m_330;
+        if ((o & 0x200000) && (o & 0x800000) && (b->pad & 0x40) && (b->flags & 2) && 190.0f > lookDistance &&
+            !AI_Blocked(b, 27) && (x87)0.4f > AI_RandomFloat_0004BE19(1.0f, 1)) {
+            actor->m_A0 |= 0x800;
+            busy = 0;
+        }
+    }
+    if (!busy || !Actor_WeaponCheck_00049E2C(actor))
+        goto shot;
+    if (!WeaponIsReady()) {
+        actor->m_A0 |= 0x1000000;
+        busy = 0;
+    }
+    if (!busy || m_1B4 == NULL)
+        goto shot;
+    {
+        SX2AIActor* t = m_1B4;
+        if (t->header->IsRecent(0x2D)) {
+            if (m_32C == 0 && IsRecent(0x2D) && 0.21f > t->m_3C0 / (f32)t->ai->fightAI->m_28 &&
+                AI_Bark_0008309E(actor, 0x16, t, 0, 0)) {
+                brain->Event_00097D02(0x1E);
+                goto finish;
+            }
+            u32 o = brain->m_330;
+            if ((o & 0x200000) && IsRecent(0x2D)) {
+                if ((o & 0x800000) && (x87)0.4f > AI_RandomFloat_0004BE19(1.0f, 1))
+                    actor->m_A0 |= 0x800;
+                else
+                    actor->m_A0 |= 0x40000;
+            }
+            SX2AIHeader* th = m_1B4->header;
+            SX2AIActor* tt = th->m_1BC != NULL ? th->m_1BC : th->m_1B4;
+            if (tt != actor && !(brain->m_330 & 0x80)) {
+                busy = 0;
+                if (Actor_WeaponCheck_00049E2C(actor) && actor->weapon != NULL)
+                    AI_Bark_0008309E(actor, 6, m_1B4, 0, 0);
+                SX3AIBrain* b = brain;
+                if (!AI_Blocked(b, 27)) {
+                    f32 v = m_31C;
+                    if ((x87)v * (x87)v > Vec3_DistanceSq_00017DC0(&actor->pos, &m_1B4->pos)) {
+                        TryMelee(NULL);
+                        goto shot;
+                    }
+                }
+                if (!WeaponIsReady() && !AI_Blocked(b, 11))
+                    actor->m_A0 |= 0x1000000;
+            }
+        }
+    }
+    if (busy) {
+        if (!(((g_gamePointers->m_004 + 7) ^ brain->id) & 0x10) && grenades > 0 && TryThrowGrenade())
+            busy = 0;
+        if (busy) {
+            SX2AIActor* t = m_1B4;
+            SX2AIActor* a = actor;
+            if (!AI_ThrowTimingOk_00087261(a, t) || !AI_GrenadeAllowed_00086E1F(a, t, -1))
+                busy = 0;
+        }
+        SX2AIActor* a = actor;
+        if ((a->weapon != NULL && (a->weapon->m_88 & 0x2000000)) ||
+            (a->weapon2 != NULL && (a->weapon2->m_88 & 0x2000000)))
+            busy = 0;
+        if (busy) {
+            if (HasLongWeapon() && !brain->CanChangeAim_000996C9() && !Actor_CanReach_00083602(actor, m_1B4, 0, 0))
+                busy = 0;
+            if (busy)
+                actor->m_A0 |= 0x40000;
+        }
+    }
+shot:
+    brain->pad &= ~clearPad;
+    {
+        SX3AIBrain* b = brain;
+        if (!b->m_33D && ((b->pad & 0x20) || m_1E4 != 0) && (IsRecent(0x2D) || actor->weapon != NULL)) {
+            if (m_1D4 == NULL)
+                StartAim_00083BF2(NULL);
+        } else {
+            if (m_1D4 == NULL)
+                goto aimed;
+            StopAim_00083C57();
+        }
+        if (m_1D4 != NULL) {
+            SX2AIActorAI* ai = actor->ai;
+            if (ai != NULL && !(ai->m_5D4 & 0x80000))
+                ai->m_5D4 |= 0x80000;
+        }
+    }
+aimed:
+    {
+        SX3AIBrain* b = brain;
+        SX2AIActor* a;
+        if (AI_Blocked(b, 26) && !(b->flags & 0x20)) {
+            a = actor;
+            goto crouch;
+        }
+        if (!b->m_33C && !IsRecent(10)) {
+            a = actor;
+            u32 c = a->m_A0 & 0x40000;
+            if (c == 0 || (a->m_A4 & 0x40000)) {
+                if (c != 0)
+                    goto crouch;
+            } else {
+                if (b->m_338 & 0x80)
+                    m_1F4 = SX2AI_LevelTime();
+                if (m_1F4 + 12 > SX2AI_LevelTime()) {
+                    SX2AIActor* t = m_1BC != NULL ? m_1BC : m_1B4;
+                    if (t != NULL) {
+                        t = m_1BC != NULL ? m_1BC : m_1B4;
+                        f32 r = m_318;
+                        if ((x87)r * (x87)r > Vec3_DistanceSq_00017DC0(&t->pos, &pos)) {
+                            t = m_1BC != NULL ? m_1BC : m_1B4;
+                            if (b->Knows_0009C34F(t->header, -1, 0x3C))
+                                goto covered;
+                        }
+                    }
+                    actor->m_A0 |= 0x100000;
+                }
+            }
+        }
+        goto covered;
+    crouch:
+        if (a->m_A4 & 0x100000)
+            a->m_A0 |= 0x100000;
+    }
+covered:
+    {
+        SX3AIBrain* b = brain;
+        if (b->pad & 0x800000) {
+            SX2AIPath* p = path;
+            if (p == NULL || !(b->flags & 0x20)) {
+                Vec3 cp;
+                FindCoverPoint(&cp, 0, p, 0.0f, NULL);
+                if (!Vec3_IsZero_00059611(&cp))
+                    brain->EnqueueAt_00099AEB(cp, 4, NULL);
+            }
+        }
+    }
+    if ((brain->pad & 0x200) && !(brain->m_330 & 0x20000000))
+        actor->m_A0 |= 0x20;
+    if (((brain->flags & 0x100000) || (actor->ai->m_5D4 & 0x10000)) && !(brain->m_330 & 0x20000000))
+        actor->m_A0 |= 0x20;
+    if (brain->state == 3) {
+        if (!(brain->m_330 & 0x20000000))
+            actor->m_A0 |= 0x20;
+        if (!brain->m_33C)
+            actor->m_A0 |= 0x100000;
+    }
+    {
+        SX3AIBrain* b = brain;
+        if (!b->m_33C && m_278 > 0.0f)
+            m_278 = m_278 - g_aiFatigueStep;
+        if (b->flags & 0x20) {
+            ApplyPad_000840EB(0);
+        } else if ((b->m_33C || moving) && !g_aiNoSteer) {
+            if (!b->m_33C) {
+                m_274 = 0;
+            } else {
+                s32 s = m_270;
+                if (s == 0)
+                    s = ChooseSpeed_00083F5D();
+                m_274 = s;
+            }
+            if (AI_Blocked(brain, 28))
+                m_274 = 0;
+            if (nextNode == NULL)
+                SetTurn_00083CCB(AI_Blocked(brain, 29) ? 0.0f : yaw, m_274);
+            m_274 = DampSpeed_00084020(m_274);
+            SetSpeed_00083E9F(m_274);
+            if (AI_Blocked(brain, 28) || !brain->m_33C)
+                actor->m_A0 &= 0xFFFFFF30u;
+        }
+    }
+    if (m_1D4 != NULL && actor->weapon2 != NULL)
+        actor->m_A0 |= 0x400000;
+    {
+        SX3AIBrain* b = brain;
+        if ((b->pad & 0x1010) == 0x1010) {
+            if (b->m_278 == 0 && b->navMesh != NULL && b->m_33C) {
+                SX2AIActorAI* ai = actor->ai;
+                if (ai != NULL && (ai->m_5D4 & 0x1000000))
+                    goto blocked;
+                Vec2 dir;
+                HeadingToDir2_0008337E(&dir, m_240);
+                SX2AIActor* a = actor;
+                Vec3 probe;
+                probe.x = dir.x * 230.0f + a->pos.x;
+                probe.y = a->pos.y;
+                probe.z = a->pos.z + dir.y * 230.0f;
+                u8 v = brain->Fn_00097F0C(&probe);
+                if (v != 0 && brain->navMesh->Walk_000A1DDB(&actor->pos, &probe, brain->navPoly, v) == 0)
+                    goto stuck;
+            blocked:
+                m_B6 |= 1;
+            } else {
+            stuck:
+                actor->m_A0 |= 0x84000;
+            }
+        }
+    }
+    if (brain->pad & 0x200)
+        actor->m_A0 |= 0x1000;
+    {
+        SX3AIBrain* b = brain;
+        if (b->m_2B8 && b->m_290 != SX2AI_LevelTime())
+            b->m_2B8 = 0;
+    }
+    goto finish;
+idle:
+    brain->Fn_0009BCEF();
+finish:
+    BeginUpdate_000847AB();
+    return;
+dead:
+    m_7C.x = back.x;
+    m_7C.y = back.y;
+    m_7C.z = back.z;
+    m_7C.x = m_7C.x * 1000.0f;
+    m_7C.y = m_7C.y * 1000.0f;
+    m_7C.z = m_7C.z * 1000.0f;
+    m_7C.x = m_7C.x + pos.x;
+    m_7C.y = pos.y + m_7C.y;
+    m_7C.z = pos.z + m_7C.z;
+stopped:
+    g_aiCurrentId_002FBE34 = 0;
 }

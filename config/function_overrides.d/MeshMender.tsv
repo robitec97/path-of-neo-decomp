@@ -1,0 +1,8 @@
+# Corrections to Ghidra's function boundaries for src/unknown/MeshMender.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00152155	0x00152155-0x00152260,0x00152273-0x0015231C	vector<MMTriangle>::_Insert_n: 0x001521AB jae 0x00152273; 0x00152261-0x00152272 is its catch block (delete new array, rethrow), which Ghidra took as the start of a function "0x00152261" holding the rest of the body
+0x0015238B	0x0015238B-0x001524AC,0x001524BF-0x0015256C	vector<Vec3>::_Insert_n: 0x001523F4 jae 0x001524BF; 0x001524AD-0x001524BE is its catch block (Ghidra "0x001524AD" holds the rest of the body)
+0x001525C0	0x001525C0-0x001526CB,0x001526DE-0x00152787	vector<MMVertex>::_Insert_n: 0x00152616 jae 0x001526DE; 0x001526CC-0x001526DD is its catch block (Ghidra "0x001526CC" holds the rest of the body)
+0x00152F0D	0x00152F0D-0x00152F44,0x00152F62-0x00152F73	_Uninit_copy for vectors: the loop exits at 0x00152F2F je 0x00152F62; 0x00152F45-0x00152F61 is its catch block (destroys the copies, rethrows)
+0x00153179	0x00153179-0x001531B0,0x001531CE-0x001531DC	_Uninit_fill_n for vectors: the loop exits at 0x00153199 jbe 0x001531CE; 0x001531B1-0x001531CD is its catch block (destroys the copies, rethrows)
+0x0015389D	0x0015389D-0x001539B8,0x001539D7-0x00153A3A,0x00153A62-0x00153AA9	vector<vector<u32>>::_Insert_n: 0x001539EA jae 0x00153A62; 0x001539B9-0x001539D6 and 0x00153A3B-0x00153A61 are its catch blocks (the second shares the rethrow at 0x00153A59)

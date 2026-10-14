@@ -7502,8 +7502,8 @@ copy:
 // Fixture "startanim": the recycle list (0x002FBD9C), this AI's instance list,
 // the action 0x42800000 and other instances 0x41100000/0x41200000.
 // PON_FIXTURE startanim: poke=0x002FBD9C:{0|0x41000000} poke=0x002FBDA0:{0x41000000|0x41300000} poke=0x002FBDA4:{1|3}
-// PON_FIXTURE startanim: poke=0x41000208:{0|0x41300000} poke=0x4100020C:0 poke=0x4130020C:0x41000000
-// PON_FIXTURE startanim: poke=0x4F0007D4:{0|0x41100000|0x41100000} poke=0x4F0007D8:{0x41200000|0x41100000}
+// PON_FIXTURE startanim: poke=0x41000208:{0|0x41300000} poke=0x4100020C:{0|0|0x41500000} poke=0x4130020C:0x41000000
+// PON_FIXTURE startanim: poke=0x4F0007D4:{0x41100000|0x41100000|0} poke=0x4F0007D8:{0x41200000|0x41100000|0} poke=0x00000208:0
 // PON_FIXTURE startanim: poke=0x41100038:{0|0x42000000|0x42000000} poke=0x41100208:{0|0x41200000|0x41200000}
 // PON_FIXTURE startanim: poke=0x4110020C:0 poke=0x41200038:{0x42100000|0|0x42100000} poke=0x41200208:0
 // PON_FIXTURE startanim: poke=0x4120020C:0x41100000 poke=0x42800024:{1|4|1|0} poke=0x4280002A:{0|1|0x04|0x0100}
@@ -7651,4 +7651,343 @@ PON_FUNC(0x00076DD4) SkAnimInst* __thiscall SkAI_StartAnim(SkAI* self, u8* actio
         first = 0;
     }
     return inst;
+}
+
+// PON_TEST: conv=thiscall args={0|1} ret=void seeds=128 stub=0x00070A4C:{0} stub=0x00071332:{0}
+// PON_TEST: poke=0x4F0007D4:{0|0x41000000|0x41000000} poke=0x41000208:{0|0x41100000} poke=0x41100208:{0|0x41200000}
+// PON_TEST: poke=0x41200208:0 poke=0x41000064:{0|8} poke=0x41100064:{8|0} poke=0x41200064:{0|8}
+PON_FUNC(0x00077168) void __thiscall SkAI_ResetState(SkAI* self, u8 keep) {
+    SK_FIELD(s32, self, 0x5D0) = -1;
+    SK_FIELD(SkAI*, self, 0x670) = NULL;
+    SK_FIELD(s32, self, 0x1C8) = 0;
+    SK_FIELD(f32, self, 0x1CC) = 0.0f;
+    SK_FIELD(f32, self, 0x698) = -1.0f;
+    SK_FIELD(f32, self, 0x1D4) = 0.0f;
+    SK_FIELD(f32, self, 0x1D8) = 0.0f;
+    SK_FIELD(f32, self, 0x1DC) = 0.0f;
+    SK_FIELD(u8, self, 0x5F9) |= 0x40;
+    for (s32 k = 0; k < 2; k++) {
+        f32* leg = &SK_FIELD(f32, self, 0x38C + k * 0x30);
+        for (s32 j = 0; j < 12; j++)
+            leg[j] = 0.0f;
+    }
+    self->flags5D4 &= 0xFE540201;
+    SK_FIELD(u8, self, 0x5D9) &= 0xF8;
+    SK_FIELD(f32, self, 0x65C) = 0.0f;
+    self->m_694 = 0;
+    SK_FIELD(f32, self, 0x1E0) = 1000.0f;
+    SK_FIELD(f32, self, 0x1E4) = 1000.0f;
+    SkAI_ApplyRootMotion(self);
+    Vec3 p;
+    ((u32*)&p)[0] = ((u32*)&self->pos)[0];
+    ((u32*)&p)[1] = ((u32*)&self->pos)[1];
+    ((u32*)&p)[2] = ((u32*)&self->pos)[2];
+    SkAnimInst* a = (SkAnimInst*)self->anim;
+    SkAnimInst* next = a != NULL ? SK_FIELD(SkAnimInst*, a, 0x208) : NULL;
+    while (a != NULL) {
+        if (!keep || !(SK_FIELD(u8, a, 0x64) & 8))
+            SkAI_StopAnim(self, a);
+        a = next;
+        next = next != NULL ? SK_FIELD(SkAnimInst*, next, 0x208) : NULL;
+    }
+    self->target.x = p.x;
+    self->target.y = p.y;
+    self->target.z = p.z;
+    self->pos.x = p.x;
+    self->pos.y = p.y;
+    self->pos.z = p.z;
+}
+
+// PON_TEST: conv=thiscall args={0|1} ret=void seeds=32 poke=0x4F000780:{0|0x4C000000} poke=0x4F000784:{0|0x4C100000}
+// PON_TEST: stub=0x0006D51F:{0} stub=0x00077168:{0}
+PON_FUNC(0x000772C9) void __thiscall SkAI_ResetUnchained(SkAI* self, u8 keep) {
+    if (self->chainNext != NULL)
+        SkAI_Unchain(self);
+    if (self->chainParent != NULL)
+        SkAI_Unchain(self->chainParent);
+    SkAI_ResetState(self, keep);
+}
+
+// The NP3 sound engine (0x002EA6D8, MoviePlayer.cpp's view): stop a sound and
+// release it; created on first use by 0x00022E10.
+struct SkNP3 {
+    s32 Fn_000CB2B9(s32 id, s32 sub, s32 a3, s32 a4, s32 a5);
+    s32 Fn_000CABF9(s32 id, s32 sub);
+};
+PON_REF(0x000CB2B9, &SkNP3::Fn_000CB2B9);
+PON_REF(0x000CABF9, &SkNP3::Fn_000CABF9);
+extern SkNP3* g_skNP3_002EA6D8;
+PON_REF(0x002EA6D8, &g_skNP3_002EA6D8);
+bool SkNP3_Ensure_00022E10();
+PON_REF(0x00022E10, &SkNP3_Ensure_00022E10);
+
+// PON_TEST: conv=thiscall args={0|1|3|6|7} ret=void seeds=128 poke=0x002EA6D8:0x4A800000
+// PON_TEST: poke=0x4F0004EC:{0x0001FFFF|0x00020005} poke=0x4F0004F0:{0x00010003|0xFFFF} poke=0x4F0004F4:{0x00020004|0xFFFF}
+// PON_TEST: poke=0x4F0004F8:{0x0001FFFF|0x00010006} poke=0x4F0004FC:{0x00030007|0xFFFF} poke=0x4F000500:{0xFFFF|0x00010008}
+// PON_TEST: poke=0x4F000504:{0x00020009|0xFFFF} poke=0x4F000508:{0x0003000A|0xFFFF}
+PON_FUNC(0x000772F8) void __thiscall SkAI_StopSound(SkAI* self, u32 index) {
+    u16* e = &SK_FIELD(u16, self, 0x3EC + index * 4);
+    if (e[0] != 0xFFFF) {
+        u32 id = e[0];
+        if (id != 0xFFFFFFFF) {
+            u32 sub = e[1];
+            SkNP3_Ensure_00022E10();
+            g_skNP3_002EA6D8->Fn_000CB2B9(id, sub, 0, 0, 0);
+        }
+    }
+    for (; index < 7; index++, e += 2) {
+        u32 v = *(u32*)(e + 2);
+        *(u32*)e = v;
+        if ((u16)v == 0xFFFF)
+            break;
+    }
+    if (index == 7)
+        SK_FIELD(u32, self, 0x408) = 0xFFFF;
+}
+
+// PON_TEST: conv=thiscall ret=void seeds=128 poke=0x002EA6D8:0x4A800000
+// PON_TEST: poke=0x4F0004EC:{0x0001FFFF|0x00020005} poke=0x4F0004F0:{0x00010003|0xFFFF} poke=0x4F0004F4:{0x00020004|0xFFFF}
+// PON_TEST: poke=0x4F0004F8:{0x0001FFFF|0x00010006} poke=0x4F0004FC:{0x00030007|0xFFFF} poke=0x4F000500:{0xFFFF|0x00010008}
+// PON_TEST: poke=0x4F000504:{0x00020009|0xFFFF} poke=0x4F000508:{0x0003000A|0xFFFF}
+PON_FUNC(0x0007736C) void __thiscall SkAI_StopAllSounds(SkAI* self) {
+    SkNP3_Ensure_00022E10();
+    SkNP3* np3 = g_skNP3_002EA6D8;
+    u16* e = &SK_FIELD(u16, self, 0x3EC);
+    for (s32 k = 8; k != 0; k--, e += 2) {
+        if (e[0] == 0xFFFF)
+            continue;
+        u32 id = e[0];
+        if (id == 0xFFFFFFFF)
+            continue;
+        u32 sub = e[1];
+        np3->Fn_000CB2B9(id, sub, 0, 0, 0);
+        np3->Fn_000CABF9(id, sub);
+        *(u32*)e = 0xFFFF;
+    }
+}
+
+// FightAI.h's FightActorAI::CreateFightAI ("NEWFightAI") on this AI.
+struct SkFightActorAI {
+    void CreateFightAI_00062925();
+};
+PON_REF(0x00062925, &SkFightActorAI::CreateFightAI_00062925);
+// The MSVC array constructor helper and the element constructor it is given.
+void __stdcall VectorConstructorIterator_00011087(void* array, u32 size, s32 count, void* ctor);
+PON_REF(0x00011087, &VectorConstructorIterator_00011087);
+void SkHkVector4_Construct_000FA33B();
+PON_REF(0x000FA33B, &SkHkVector4_Construct_000FA33B);
+
+// PON_TEST: conv=thiscall ret=void seeds=256 poke=0x4F0006B8:{0|0x4B400000|0x4B400000} poke=0x4B40001C:0x4B500000
+// PON_TEST: poke=0x4B40003C:{0|0x4B800000|0x4B800000} poke=0x4B800000:{2|5} poke=0x4B800014:0x4B810000 poke=0x4B810008:{1|3}
+// PON_TEST: poke=0x4F000700:{0|0x41700000} poke=0x4F000704:{0|0x41710000} poke=0x4F0007EC:{0|0x43000000}
+// PON_TEST: poke=0x4300004C:0x3F800000 poke=0x4F000520:0x4BB00000 poke=0x4BB00070:{0|1} poke=0x4BB00074:{2|0}
+// PON_TEST: poke=0x4BB00078:1 poke=0x4BB0007C:0 poke=0x4BB00080:{3|1} poke=0x4BB00084:0 poke=0x4BB00088:2 poke=0x4BB0008C:1
+// PON_TEST: poke=0x4BB00090:0 poke=0x4BB00094:{1|2} poke=0x4BB00098:0 poke=0x4BB0009C:1 poke=0x4BB000A0:2 poke=0x4BB000A4:0
+// PON_TEST: poke=0x4B400020:0x4B900000 poke=0x4F0007D4:{0|0x41000000} poke=0x41000208:0 poke=0x4100020C:0
+// PON_TEST: poke=0x4F0007D8:{0|0x41000000} poke=0x002FBDA4:{3|30} poke=0x002FBD9C:0
+// PON_TEST: execute=0x00071332 stub=0x00070E37:{0} stub=0x0006B85C:{0} stub=0x00046D5B:{0x41800000|0}
+PON_FUNC(0x000773CD) void __thiscall SkAI_Reinit(SkAI* self) {
+    SK_FIELD(f32, self, 0x85C) = 0.0f;
+    SK_FIELD(f32, self, 0x858) = 0.0f;
+    SK_FIELD(f32, self, 0x860) = 0.0f;
+    SK_FIELD(f32, self, 0x368) = 0.0f;
+    SK_FIELD(f32, self, 0x36C) = 0.0f;
+    SK_FIELD(f32, self, 0x370) = 0.0f;
+    SK_FIELD(u32, self, 0x5F8) = (SK_FIELD(u32, self, 0x5F8) & 0xFFFF7FFF) | 0x404;
+    static const u16 kLimits[14] = {0x294, 0x290, 0x264, 0x260, 0x268, 0x26C, 0x270,
+                                    0x274, 0x27C, 0x278, 0x280, 0x284, 0x288, 0x28C};
+    for (s32 k = 0; k < 14; k++)
+        SK_FIELD(f32, self, kLimits[k]) = 1000.0f;
+    SK_FIELD(s32, self, 0x6E0) = 0;
+    SK_FIELD(s32, self, 0x6E4) = 0;
+    SK_FIELD(s32, self, 0x414) = 0;
+    SK_FIELD(f32, self, 0x418) = 0.0f;
+    SK_FIELD(f32, self, 0x1D0) = 0.0f;
+    SK_FIELD(s32, self, 0x250) = -1;
+    SK_FIELD(f32, self, 0x298) = 0.0f;
+    SK_FIELD(s32, self, 0x1F4) = 0;
+    SK_FIELD(f32, self, 0x100) = 0.0f;
+    SK_FIELD(f32, self, 0x104) = 0.0f;
+    SK_FIELD(f32, self, 0x108) = 0.0f;
+    SK_FIELD(f32, self, 0x10C) = 1.0f;
+    SK_FIELD(f32, self, 0x854) = 1.0f;
+    SK_FIELD(s32, self, 0x194) = -1;
+    SK_FIELD(s32, self, 0x190) = -1;
+    SK_FIELD(void*, self, 0x19C) = NULL;
+    SK_FIELD(void*, self, 0x198) = NULL;
+    SK_FIELD(f32, self, 0x1A0) = 1.0f;
+    SK_FIELD(f32, self, 0x1A4) = 0.0f;
+    Mat4_SetIdentity_00068257((Mat4*)((u8*)self + 0x110));
+    SK_FIELD(u8, self, 0x5F9) |= 1;
+    SK_FIELD(f32, self, 0x1B8) = 1.0f;
+    SK_FIELD(s32, self, 0x1AC) = -1;
+    SK_FIELD(s32, self, 0x1A8) = -1;
+    SK_FIELD(void*, self, 0x1B4) = NULL;
+    SK_FIELD(void*, self, 0x1B0) = NULL;
+    SK_FIELD(f32, self, 0x1BC) = 0.0f;
+    Mat4_SetIdentity_00068257((Mat4*)((u8*)self + 0x150));
+    SK_FIELD(f32, self, 0x24C) = 1000.0f;
+    SK_FIELD(f32, self, 0x244) = 1.0f;
+    SK_FIELD(f32, self, 0x248) = 0.1f;
+    SK_FIELD(f32, self, 0x1E4) = 0.0f;
+    SK_FIELD(f32, self, 0x1E0) = 0.0f;
+    SK_FIELD(f32, self, 0x1E8) = 0.0f;
+    SK_FIELD(f32, self, 0x1EC) = 0.0f;
+    SK_FIELD(f32, self, 0x1F0) = 0.0f;
+    SK_FIELD(f32, self, 0x65C) = 0.0f;
+    SK_FIELD(s32, self, 0x64C) = 1;
+    u32 flags = SK_FIELD(u32, self, 0x5F8);
+    SK_FIELD(s32, self, 0x1F8) = 0;
+    SK_FIELD(f32, self, 0x230) = 0.7f;
+    SK_FIELD(u32, self, 0x5F8) = (flags & 0xFFFDFFFF) | 0x200;
+    for (s32 k = 0; k < 3; k++) {
+        SK_FIELD(f32, self, 0x1FC + k * 4) = 0.0f;
+        SK_FIELD(f32, self, 0x220 + k * 4) = 0.0f;
+        SK_FIELD(f32, self, 0x208 + k * 4) = 0.0f;
+    }
+    SK_FIELD(u8, self, 0x5FA) &= 0xFE;
+    SK_FIELD(f32, self, 0x2C0) = 0.0f;
+    SK_FIELD(f32, self, 0x364) = 0.0f;
+    SK_FIELD(s32, self, 0x824) = 0;
+    SK_FIELD(f32, self, 0x360) = 0.0f;
+    SK_FIELD(s32, self, 0x410) = 0;
+    SK_FIELD(f32, self, 0x2BC) = 0.0f;
+    SK_FIELD(s32, self, 0x22C) = 0;
+    SK_FIELD(f32, self, 0x2B4) = 0.0f;
+    SK_FIELD(f32, self, 0x2B8) = 0.0f;
+    ((SkFightActorAI*)self)->CreateFightAI_00062925();
+    SK_FIELD(s32, self, 0x6E8) = 0;
+    SK_FIELD(f32, self, 0x654) = 0.0f;
+    SK_FIELD(s32, self, 0x658) = 0;
+    SK_FIELD(s32, self, 0x650) = 0;
+    SK_FIELD(s32, self, 0x2A4) = 0;
+    SK_FIELD(s32, self, 0x29C) = 0;
+    SK_FIELD(s32, self, 0x2A0) = 0;
+    SK_FIELD(f32, self, 0x2A8) = 10000.0f;
+    SK_FIELD(f32, self, 0x2AC) = 10000.0f;
+    SK_FIELD(f32, self, 0x2B0) = 10000.0f;
+    while (self->anim != NULL)
+        SkAI_StopAnim(self, (SkAnimInst*)self->anim);
+    self->target.x = 0.0f;
+    self->target.y = 0.0f;
+    self->target.z = 0.0f;
+    Mat4_SetIdentity_00068257((Mat4*)self->matrix);
+    SK_FIELD(u32, self, 0x5F8) &= 0xFFFBFFF7;
+    SK_FIELD(f32, self, 0x5C4) = 0.0f;
+    SK_FIELD(f32, self, 0x69C) = 0.0f;
+    SK_FIELD(f32, self, 0x6A8) = 0.0f;
+    SK_FIELD(f32, self, 0x6A0) = 0.0f;
+    SK_FIELD(f32, self, 0x6A4) = 0.0f;
+    self->m_694 = 0;
+    SK_FIELD(s32, self, 0x690) = 0;
+    SK_FIELD(f32, self, 0x6AC) = -1.0f;
+    static const u16 kLinks[9] = {0x660, 0x664, 0x668, 0x66C, 0x68C, 0x674, 0x680, 0x684, 0x688};
+    for (s32 k = 0; k < 9; k++)
+        SK_FIELD(s32, self, kLinks[k]) = 0;
+    self->flags5D8 = 0;
+    SK_FIELD(u32, self, 0x5DC) = 0;
+    self->flags5D4 = 0;
+    Mat4_SetIdentity_00068257((Mat4*)self->matrix);
+    self->target.x = 0.0f;
+    self->target.y = 0.0f;
+    self->target.z = 0.0f;
+    SK_FIELD(f32, self, 0x234) = 0.0f;
+    if (self->model != NULL)
+        SK_FIELD(u32, self, 0x234) = SK_FIELD(u32, self->model->m_1C, 4);
+    else if (self->m_6EC != NULL)
+        SK_FIELD(u32, self, 0x234) = SK_FIELD(u32, self->m_6EC, 0x4C);
+    SK_FIELD(u32, self, 0x748) = ((u32*)&self->target)[0];
+    SK_FIELD(u32, self, 0x74C) = ((u32*)&self->target)[1];
+    SK_FIELD(u32, self, 0x750) = ((u32*)&self->target)[2];
+    Mat4_Assign_00056CDB((Mat4*)self, (const Mat4*)self->matrix);
+    SK_FIELD(f32, self, 0x82C) = -10000.0f;
+    Mat4_SetIdentity_00068257((Mat4*)((u8*)self + 0x80));
+    Mat4_SetIdentity_00068257((Mat4*)((u8*)self + 0xC0));
+    SK_FIELD(f32, self, 0x1C0) = 0.0f;
+    SK_FIELD(f32, self, 0x1C4) = 0.0f;
+    for (s32 i = 0; i < 14; i++) {
+        Vec3* p = &SK_FIELD(Vec3, self, 0x754 + i * 12);
+        ((u32*)p)[0] = ((u32*)&self->pos)[0];
+        ((u32*)p)[1] = ((u32*)&self->pos)[1];
+        ((u32*)p)[2] = ((u32*)&self->pos)[2];
+        u8* records = self->m_6EC;
+        if (records == NULL)
+            continue;
+        s32 id = SK_FIELD(s32, self->actionTable, 0x70 + i * 4);
+        f32 h;
+        if (self->model == NULL)
+            h = SK_FIELD(f32, records, id * 0x7C + 0x1C);
+        else
+            h = SK_FIELD(f32, SK_FIELD(u8*, self->model, 0x20), id * 12 + 4);
+        p->y = h + p->y;
+    }
+    SkMat3_SetIdentity((SkMat3*)((u8*)self + 0x800));
+    SK_FIELD(s32, self, 0x738) = -1;
+    SK_FIELD(u8, self, 0x5F8) |= 0x80;
+    SK_FIELD(u32, self, 0x5E0) = 0;
+    SK_FIELD(f32, self, 0x5E4) = 0.0f;
+    SK_FIELD(f32, self, 0x6C4) = 0.0f;
+    SK_FIELD(f32, self, 0x6C8) = 0.0f;
+    SK_FIELD(f32, self, 0x6CC) = 0.0f;
+    SK_FIELD(f32, self, 0x6D0) = 0.0f;
+    SkAI_Reset(self);
+    SK_FIELD(f32, self, 0x2E8) = 42.5f;
+    for (s32 k = 0; k < 3; k++) {
+        Vec3* v = &SK_FIELD(Vec3, self, 0x2C4 + k * 12);
+        v->x = 0.0f;
+        v->y = SK_FIELD(f32, self, 0x2E8);
+        v->z = 0.0f;
+    }
+    SK_FIELD(s32, self, 0x380) = 1;
+    SK_FIELD(s32, self, 0x868) = -1;
+    SK_FIELD(f32, self, 0x86C) = 0.0f;
+    SK_FIELD(f32, self, 0x870) = 0.0f;
+    SK_FIELD(s32, self, 0x874) = -1;
+    SK_FIELD(f32, self, 0x324) = 0.0f;
+    SK_FIELD(f32, self, 0x304) = 0.0f;
+    for (s32 k = 0; k < 3; k++) {
+        SK_FIELD(f32, self, 0x2EC + k * 4) = 0.0f;
+        SK_FIELD(f32, self, 0x2F8 + k * 4) = 0.0f;
+    }
+    SK_FIELD(f32, self, 0x320) = 0.0f;
+    for (s32 k = 0; k < 3; k++) {
+        SK_FIELD(f32, self, 0x308 + k * 4) = 0.0f;
+        SK_FIELD(f32, self, 0x314 + k * 4) = 0.0f;
+    }
+    SK_FIELD(f32, self, 0x238) = 1.0f;
+    SK_FIELD(f32, self, 0x23C) = 1.0f;
+    SK_FIELD(f32, self, 0x240) = 0.0f;
+    SK_FIELD(f32, self, 0x328) = 0.0f;
+    SK_FIELD(f32, self, 0x32C) = 0.0f;
+    SK_FIELD(f32, self, 0x330) = 0.0f;
+    SK_FIELD(f32, self, 0x35C) = -100000000.0f;
+    if (SK_FIELD(void*, self, 0x600) != NULL) {
+        operator delete(SK_FIELD(void*, self, 0x600));
+        SK_FIELD(void*, self, 0x600) = NULL;
+    }
+    if (SK_FIELD(void*, self, 0x604) != NULL) {
+        operator delete(SK_FIELD(void*, self, 0x604));
+        SK_FIELD(void*, self, 0x604) = NULL;
+    }
+    if (self->model != NULL && self->model->skeleton != NULL) {
+        SkSkeletonData* skel = self->model->skeleton;
+        self->skeleton = skel;
+        s32 n = SK_FIELD(s32, skel, 0);
+        void* points = operator new(n * 0x30, SKELETON_CPP, 0xDC8);
+        if (points != NULL) {
+            VectorConstructorIterator_00011087(points, 0x30, n, (void*)SkHkVector4_Construct_000FA33B);
+        }
+        SK_FIELD(void*, self, 0x600) = points;
+        s32 m = SK_FIELD(s32, SK_FIELD(u8*, self->skeleton, 0x14), 8) * 2;
+        void* caps = operator new(m * 0x18, SKELETON_CPP, 0xDCA);
+        if (caps != NULL) {
+            VectorConstructorIterator_00011087(caps, 0x18, m, (void*)SkHkVector4_Construct_000FA33B);
+        }
+        SK_FIELD(void*, self, 0x604) = caps;
+        self->m_608 = 6;
+    } else {
+        self->skeleton = NULL;
+    }
+    Mat4_SetIdentity_00068257((Mat4*)((u8*)self + 0x60C));
+    SkAI_ResetUnchained(self, 0);
 }

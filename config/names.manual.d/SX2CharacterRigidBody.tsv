@@ -1,0 +1,62 @@
+address	name	kind
+# evidence: |r| >= 1 gives 0 / pi (pi from this file's constant triple 0x0029F94C), else acos (0x00023E24); Havok 2 hkMath::acos (inline header code)
+0x0010A8DB	hkMath_acos	function
+# evidence: Havok 2 quaternion header code on the ragdoll's rotation difference (0x0010B6AB): normalize4 (rsqrtss + Newton step), q0 * q1^-1 (cross / scale / dot lanes), 2 acos |w|, xyz normalized and negated for w < 0
+0x0010A923	hkQuaternion::normalize	function
+0x0010A9A1	hkQuaternion::setMulInverse	function
+0x0010AA8F	hkQuaternion::getAngle	function
+0x0010AAA7	hkQuaternion::getAxis	function
+# evidence: activateIfInIsland, then motion slot 17 with the quaternion (as 0x00102E41 does with slot 19 / setTransform)
+0x0010AB4B	hkRigidBodyPhysicsView::SetRotation	function
+# evidence: GameToHavokMatrix (0x0010A81F) then hkTransform::set4x4ColumnMajor (0x001B6780) (descriptive)
+0x0010AB77	GameMatrixToTransform	function
+# evidence: Havok 2 hkBallAndSocketConstraintCinfo::setInWorldSpace: bodies at +0 / +4, the pivot through each body's inverse transform into +0x10 / +0x20
+0x0010AB99	hkBallAndSocketConstraintCinfo::setInWorldSpace	function
+# evidence: seven float stores (cone +-10, twist -5 / -5, plane +-20 degrees in radians, 7.5) read back as the joint limits of SX2CharacterRigidBody (+0xD4..+0xEC) by 0x0010B3D2 (descriptive)
+0x0010ABDA	SX2JointLimits::SX2JointLimits	function
+# evidence: hkBallAndSocketConstraintCinfo constructor (0x001AF840) then 0x0010AB99; the local of SX2BlendAnimationJoint's constructor (RTTI)
+0x0010AC2F	SX2BlendAnimationJointCinfo::SX2BlendAnimationJointCinfo	function
+# evidence: depth-first walks (32-entry stack) of the node tree at ragdoll +0x18 (nodes: index, bone, child, parent, next, body) calling hkWorld remove/add entity / constraint (descriptive)
+0x0010AC51	SX2RagdollNode::RemoveFromWorld	function
+0x0010AF13	SX2RagdollNode::AddToWorld	function
+# evidence: _stricmp over the skeleton's 0x7C-byte bone records (name first) of actor +0x178 -> +0x6EC (descriptive)
+0x0010ACF5	SX2CharacterRagdoll::FindBone	function
+# evidence: Mat4 from the bone record's 3x3 (+0x10) and the pose position (model +0x48 -> +0x40 -> +0x20) of the bone's index (descriptive)
+0x0010AD39	SX2CharacterRagdoll::GetBoneMatrix	function
+0x0010AE26	SX2CharacterRagdoll::GetMidMatrix	function
+0x0010AEA1	SX2CharacterRagdoll::GetBoneLength	function
+# evidence: SX2CharacterController.cpp deletes the ragdoll (0xFCBA5); the body types are restored (+0xA0 = +0xF0) and joints and bodies released (descriptive)
+0x0010B077	SX2CharacterRagdoll::~SX2CharacterRagdoll	function
+# evidence: stores vftable 0x0029F97C (RTTI SX2CharacterRigidBody) after SX2RigidBody's constructor (0x0010CE79, type argument 2 from 0x0010BE64)
+0x0010B148	SX2CharacterRigidBody::SX2CharacterRigidBody	function
+0x0010B27A	SX2CharacterRigidBody::~SX2CharacterRigidBody	function
+# evidence: SX2CharacterRigidBody vftable slots 7, 9, 19, 20 (0x0029F97C + 0x1C / 0x24 / 0x4C / 0x50)
+0x0010B1CC	SX2CharacterRigidBody::vf07	function
+0x0010B285	SX2CharacterRigidBody::vf09	function
+0x0010B1BE	SX2CharacterRigidBody::vf13	function
+0x0010B1C5	SX2CharacterRigidBody::vf14	function
+# evidence: SX2BlendAnimationJoint / SX2RagDollJoint vftables (RTTI, 0x0029F9EC / 0x0029FA30 and their +8 copies) stored after the library constructors 0x001AF9F0 / 0x001AD8F0
+0x0010B337	SX2BlendAnimationJoint::SX2BlendAnimationJoint	function
+0x0010B3C0	SX2BlendAnimationJoint::~SX2BlendAnimationJoint	function
+0x0010B5F7	SX2RagDollJoint::SX2RagDollJoint	function
+0x0010B686	SX2RagDollJoint::~SX2RagDollJoint	function
+# evidence: hkRagdollConstraintCinfo constructor (0x001ADEF0) then setInWorldSpace / the angular limit setters of SX2Physics.cpp with body A's limits; the local of SX2RagDollJoint's constructor
+0x0010B3D2	SX2RagDollJointCinfo::SX2RagDollJointCinfo	function
+# evidence: SX2CharacterController.cpp's names (Deactivate / Remove / Update of the controller's ragdoll +0x40) kept
+0x0010B698	SX2CharacterRagdoll::Deactivate_0010B698	function
+0x0010BDDF	SX2CharacterRagdoll::Remove_0010BDDF	function
+0x0010BE05	SX2CharacterRagdoll::Update_0010BE05	function
+# evidence: velocities to reach a position and rotation in one step through motion slots 20 / 21, kept in the body (+0x100 / +0x110) (descriptive)
+0x0010B6AB	SX2RagdollNode::DriveBody	function
+0x0010B843	SX2RagdollNode::Drive	function
+0x0010B9DD	SX2RagdollNode::ReadBack	function
+0x0010BBAE	SX2RagdollNode::Reset	function
+# evidence: thiscall on the SX2Physics manager (GetBoxOrCapsuleShape on this, this +0x20 the contact handler): a box body of a bone, body type 2 (descriptive)
+0x0010BE64	SX2Physics::CreateRagdollBody	function
+0x0010C035	SX2Physics::AddRagdollBody	function
+# evidence: SX2CharacterController.cpp: new (0x318 bytes) SX2CharacterRagdoll(actor, physics) (0xFC8A2)
+0x0010C084	SX2CharacterRagdoll::SX2CharacterRagdoll	function
+# evidence: 16 entries {type, bone name, end bone name} read by the ragdoll constructor 0x0010C084 (strcmp with the bone names)
+0x002D6D50	g_ragdollBones	data
+# evidence: 1e6, scales the actor's pending hit (+0x114) in 0x0010B9DD (descriptive)
+0x002D6EA4	g_ragdollImpulseScale	data

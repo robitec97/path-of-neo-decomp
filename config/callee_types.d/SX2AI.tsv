@@ -12,3 +12,10 @@ address	ret	args	evidence
 0x000853AD		bool	AIHeader::NextCorridorSlot(bool back): 0x0008E8C0 pushes sete al / eax (upper bits stale)
 0x00089E20	double		AI_AngleToActor (SX2AI.cpp): returns Vec2_SignedAngleDegrees unrounded in ST0
 0x00085EAE		int,int,int,bool	AI_UpdateHitChance(aim, weapon, shooter, moving): 0x0009042C pushes (flags >> 4) & 0xFFFFFF01, a bool whose upper bits are stale
+0x000C2BC0	double		returns an x87 distance in ST0; SX2AIHeader::Update (0x000925B2) compares it unrounded with fcompi
+0x000995FD	double		SX3AIBrain: returns an x87 heading in ST0; SX2AIHeader::Update stores it with fstp dword
+0x00084630	double		AIHeader::EngageRange: x87 range in ST0; SX2AIHeader::Update compares it with 0 by fcompi
+0x00087F09	float		AIHeader::KeepDistance: float in ST0; SX2AIHeader::Update stores it with fstp dword
+0x000884C3		bool,bool	AIHeader::OnTargetLost(bool, bool): SX2AIHeader::Update pushes two byte locals as dwords (upper bytes stale)
+0x00083602		int,int,int,bool	Actor_CanReach(a, b, range, bool fallback): SX2AIHeader::Update pushes a byte local as a dword (upper bytes stale)
+0x0008A297		int,float,int,bool	AI_AlertEnemies(h, range, level, bool nearest): SX2AIHeader::Update pushes IsPlayer's whole EAX

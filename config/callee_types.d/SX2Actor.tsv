@@ -6,3 +6,5 @@ address	ret	args	evidence
 0x000ACA6C		ptr,float,u8,u8	Actor_SetHeading: tests byte ptr [ebp+0x10] and [ebp+0x14]
 0x000ACD0E		ptr,ptr,int,u8	SX2SortList_Insert: tests byte ptr [esp+0x1c]; 0x000ACD85 pushes a byte local with stale upper bytes
 0x000AD412		ptr,ptr,float,ptr,int,int,ptr,u8,u8,u8	SX2Light_Gather: tests byte ptr [ebp+0x74], [ebp+0x78], [ebp+0x7c]
+0x000760AD		u8,int	SkAI_UpdateSkeleton(u8 smooth, s32 lod): reads byte ptr [ebp+8] only; 0x000AF5B3 pushes (drawFlags >> 2) & 0xFFFFFF01
+0x000AFC62		ptr,int,int,u8,ptr	Actor_StartEffect: tests byte ptr [ebp+0x14] (follow) only

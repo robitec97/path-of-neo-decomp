@@ -1,0 +1,8 @@
+# symbol	address	note: symbols of src/Matrix/Shared/havok/SX2CharacterRigidBody.cpp that PON_REF cannot name
+symbol	address	note
+??0hkBallAndSocketConstraintCinfo@@QAE@XZ	0x001AF840	Havok ball-and-socket construction info constructor (library): the local of 0x0010B337 (through 0x0010AC2F)
+??0hkBallAndSocketConstraint@@QAE@ABUhkBallAndSocketConstraintCinfo@@@Z	0x001AF9F0	Havok hkBallAndSocketConstraint constructor (library, ret 4): SX2BlendAnimationJoint passes its construction info
+??_7SX2BlendAnimationJoint@@6BhkSerializable@@@	0x0029F9EC	SX2BlendAnimationJoint primary vftable (RTTI, this offset 0); clang names it after the base
+??_7SX2BlendAnimationJoint@@6BhkEntityListener@@@	0x0029F9D8	SX2BlendAnimationJoint hkEntityListener vftable (RTTI, this offset 8)
+??_7SX2RagDollJoint@@6BhkSerializable@@@	0x0029FA30	SX2RagDollJoint primary vftable (RTTI, this offset 0)
+??_7SX2RagDollJoint@@6BhkEntityListener@@@	0x0029FA1C	SX2RagDollJoint hkEntityListener vftable (RTTI, this offset 8)

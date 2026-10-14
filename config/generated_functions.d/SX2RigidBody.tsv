@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/Matrix/Shared/havok/SX2RigidBody.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0010D02E	??_GSX2WorldBackground@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xC0|0x80C0}	slot 0 of the SX2RigidBody and SX2WorldBackground vftables (0x0029FA9C, 0x0029FAFC; one folded copy): ~SX2RigidBody (0x0010CEB7), then the class operator delete (memory class 0x28, size from +4) when flag & 1. Validated as SX2WorldBackground's: clang emits a trap for the abstract SX2RigidBody's

@@ -268,6 +268,15 @@ public:
                         struct SX2GrenadeStats* stats);                // 0x001075F7
     void AddThrownObjectBody(struct SX2GrenadeActor* actor, struct SX2ProjectileModel* model,
                              struct SX2GrenadeStats* stats);           // 0x00108143
+    // Ragdoll bodies (SX2CharacterRigidBody.cpp): a box (or capsule) body of a
+    // bone, placed at the game matrix; the second also clears two motion
+    // factors and adds the contact handler.
+    class SX2CharacterRigidBody* CreateRagdollBody(f32 mass, const struct Vec3* size, const struct Mat4* matrix,
+                                                   const struct SX2JointLimits* limits, s32 bodyType, u32 owner,
+                                                   s32 part, u8 box);   // 0x0010BE64
+    class SX2CharacterRigidBody* AddRagdollBody(f32 mass, const struct Vec3* size, const struct Mat4* matrix,
+                                                const struct SX2JointLimits* limits, s32 bodyType, u32 owner,
+                                                s32 part, u8 box);      // 0x0010C035
     class SX2ObjHeaderBody* CreateObjectBody(SX2PhysicsObject* object, u8 active);   // 0x00108F0E
     void EnableObject(SX2PhysicsObject* object, u8 enable, u8 force);   // 0x00109657
     void CreateLevelObjects(void* level);                         // 0x00109ED5

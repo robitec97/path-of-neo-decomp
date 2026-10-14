@@ -20,6 +20,7 @@
 
 #include "unknown/RimTrace.h"
 #include "unknown/SXAlloc.h"
+#include "unknown/RenderPlatform.h"
 #include "unknown/VectorMath.h"
 
 extern "C" {
@@ -162,11 +163,11 @@ PON_FUNC(0x000A5501) void DCPatchModel_Free(DCPatchModel* model, u8 keep) {
 // PON_TEST: deref=0x00157291:0:18 deref=0x001576CD:0:18 deref=0x000A96BA:0:18
 // PON_TEST: poke=0x4010011C:{0|8} poke=0x4010013C:{0|1} poke=0x40100140:{0|2} poke=0x40100148:2
 // PON_TEST: poke=0x4010014C:{11|11|11|10} poke=0x4010017C:1 poke=0x40100184:5 poke=0x40100188:{1|4} poke=0x4010018C:8
-// PON_TEST: poke=0x40100190:4 poke=0x401001D8:{0|1} poke=0x401001E0:{5|6} poke=0x401001E4:0 poke=0x401001E8:4
-// PON_TEST: poke=0x401001EC:0 poke=0x401001FC:1 poke=0x40100208:1 poke=0x40100214:1 poke=0x4010021C:1
+// PON_TEST: poke=0x40100190:4 poke=0x401001D8:{0|1} poke=0x401001E0:{5|6} poke=0x401001E4:0 poke=0x401001E8:0
+// PON_TEST: poke=0x401001EC:4 poke=0x401001FC:1 poke=0x40100208:1 poke=0x40100214:1 poke=0x4010021C:1
 // PON_TEST: poke=0x40100224:1 poke=0x4010022C:1 poke=0x4010035C:1 poke=0x40100364:5 poke=0x40100368:{1|4}
 // PON_TEST: poke=0x4010036C:8 poke=0x40100370:4 poke=0x401003B8:{0|1} poke=0x401003C0:{5|6} poke=0x401003C4:0
-// PON_TEST: poke=0x401003C8:4 poke=0x401003CC:0 poke=0x401003DC:1 poke=0x401003E8:1 poke=0x401003F4:1
+// PON_TEST: poke=0x401003C8:0 poke=0x401003CC:4 poke=0x401003DC:1 poke=0x401003E8:1 poke=0x401003F4:1
 // PON_TEST: poke=0x401003FC:1 poke=0x40100404:1 poke=0x4010040C:1
 PON_FUNC(0x000A5532) DCPatchModel* DCPatchModel_Load(char* path, u8* file, s32* jointCount, s32 a4, s32 a5) {
     char name[0x400];
@@ -330,63 +331,6 @@ PON_FUNC(0x000A5532) DCPatchModel* DCPatchModel_Load(char* path, u8* file, s32* 
 }
 
 // ---- real-time lights ------------------------------------------------------------------------------
-// "rtlight" (0x1DC bytes).
-struct RtLight {
-    u32 flags;              // 0x000: 0x161 at creation, 4 spot / 8 omni, 0x200 subtractive colour
-    s32 id;                 // 0x004: matched by the light modifiers (never set here)
-    Vec3 position;          // 0x008
-    Vec3 target;            // 0x014
-    f32 m_20;               // 0x020: 1.0
-    f32 range;              // 0x024: intensity x 100
-    u8 r, g, b;             // 0x028
-    u8 m_2B;
-    u8 m_2C[0x30 - 0x2C];
-    f32 m_30;               // 0x030: 1.0 for a spot, 0.9 otherwise
-    f32 cosCone;            // 0x034: cos(cone), 0.9 for an omni light
-    u8 m_38[0xF8 - 0x38];
-    Vec3 direction;         // 0x0F8: unit (target - position)
-    u8 m_104[0x108 - 0x104];
-    f32 m_108;              // 0x108
-    s32 modCount;           // 0x10C: light modifiers on this light (at most 5)
-    u8 m_110[0x1BC - 0x110];
-    s32 frame;              // 0x1BC: platform frame of the last change
-    s32 life;               // 0x1C0: frames to live + 1 (<= 0: forever; 0 removes it)
-    s32 zone;               // 0x1C4
-    RtLight* next;          // 0x1C8
-    u8 m_1CC[0x1DC - 0x1CC];
-};
-PON_SIZE(RtLight, 0x1DC);
-PON_OFFSET(RtLight, direction, 0xF8);
-PON_OFFSET(RtLight, frame, 0x1BC);
-
-// "lightmod" (0x1C bytes): fades a light's colour (mode 0) over `frames` frames.
-struct RtLightMod {
-    s32 lightId;            // 0x00: the light's id
-    u8 r, g, b;             // 0x04: target colour (mode 0)
-    u8 m_07;
-    f32 m_08;               // 0x08: target value of mode 1 (not used by the update)
-    s32 frames;             // 0x0C
-    s32 elapsed;            // 0x10
-    s32 mode;               // 0x14
-    RtLightMod* next;       // 0x18
-};
-PON_SIZE(RtLightMod, 0x1C);
-
-struct ShadowHeader;
-
-// The light lists live in the game pointers block (GamePointers.h, 0x1A8-0x1B8).
-struct RenderLightOwner {
-    u32 flags;              // 0x000: bit 0: the lights changed
-    u8 m_004[0x1A8 - 0x004];
-    s32 lightCount;         // 0x1A8
-    RtLight* lights;        // 0x1AC
-    s32 m_1B0;              // 0x1B0: set to 1 when a light is added
-    RtLightMod* mods;       // 0x1B4
-    ShadowHeader* shadows;  // 0x1B8: "shadowheaderptr"
-};
-PON_OFFSET(RenderLightOwner, lights, 0x1AC);
-PON_OFFSET(RenderLightOwner, shadows, 0x1B8);
-
 extern RenderLightOwner* g_renderGamePointers_002EEC54;
 PON_REF(0x002EEC54, &g_renderGamePointers_002EEC54);
 // The platform frame counter (first word of the platform interface).
@@ -427,8 +371,8 @@ PON_FUNC(0x000A5B28) RtLight* RtLight_Create(RenderLightOwner* owner, s32 zone, 
         light->cosCone = (f32)cos((double)cone * (double)0.017453292f);
         m30 = 1.0f;
     }
-    light->m_30 = m30;
-    light->m_20 = 1.0f;
+    light->cosInner = m30;
+    light->innerRange = 1.0f;
     light->range = intensity * 100.0f;
     if (r < 0 || g < 0 || b < 0) {
         ((u8*)&light->flags)[1] |= 2;
@@ -451,8 +395,8 @@ PON_FUNC(0x000A5B28) RtLight* RtLight_Create(RenderLightOwner* owner, s32 zone, 
 }
 
 // Frees every light and light modifier.
-// PON_TEST: args=ptr ret=void poke=0x002EFB0C:0x0004696D poke=0x400001AC:{0|0x40100100} poke=0x401002C8:{0|0x40200100}
-// PON_TEST: poke=0x402002C8:0 poke=0x400001B4:{0|0x40300100} poke=0x40300118:{0|0x40400100} poke=0x40400118:0
+// PON_TEST: args=ptr ret=void poke=0x002EFB0C:0x0004696D poke=0x400002AC:{0|0x40100100} poke=0x401002C8:{0|0x40200100}
+// PON_TEST: poke=0x402002C8:0 poke=0x400002B4:{0|0x40300100} poke=0x40300118:{0|0x40400100} poke=0x40400118:0
 PON_FUNC(0x000A5C9D) void RtLights_Clear(RenderLightOwner* owner) {
     SX2Game_ClearEffectLinks_0004134C();
     for (RtLight* light = owner->lights; light != NULL;) {
@@ -482,7 +426,7 @@ PON_FUNC(0x000A5CFC) void RtLight_SetColour(RenderLightOwner* owner, RtLight* li
 
 // Expires `light` and removes every expired light (life 0) from the list.
 // PON_TEST: args=ptr,{0|0x40100100|0x40200100} ret=void poke=0x002EFB0C:0x0004696D
-// PON_TEST: poke=0x400001AC:{0|0x40100100} poke=0x401002C8:{0|0x40200100} poke=0x402002C8:{0|0x40300100}
+// PON_TEST: poke=0x400002AC:{0|0x40100100} poke=0x401002C8:{0|0x40200100} poke=0x402002C8:{0|0x40300100}
 // PON_TEST: poke=0x403002C8:0 poke=0x401002C0:{0|1|-1} poke=0x402002C0:{0|5} poke=0x403002C0:{0|-1}
 PON_FUNC(0x000A5D28) void RtLights_Remove(RenderLightOwner* owner, RtLight* expire) {
     RtLight* prev = NULL;
@@ -523,7 +467,7 @@ PON_FUNC(0x000A5D88) RtLightMod* RtLightMod_New(RenderLightOwner* owner, RtLight
 }
 
 // PON_TEST: args=ptr,{0|0x40100100|0x40200100|0x40300100} ret=void poke=0x002EFB0C:0x0004696D
-// PON_TEST: poke=0x400001B4:{0|0x40100100} poke=0x40100118:{0|0x40200100} poke=0x40200118:{0|0x40300100}
+// PON_TEST: poke=0x400002B4:{0|0x40100100} poke=0x40100118:{0|0x40200100} poke=0x40200118:{0|0x40300100}
 // PON_TEST: poke=0x40300118:0
 PON_FUNC(0x000A5DDB) void RtLightMod_Delete(RenderLightOwner* owner, RtLightMod* remove) {
     RtLightMod* prev = NULL;
@@ -546,9 +490,9 @@ PON_FUNC(0x000A5DDB) void RtLightMod_Delete(RenderLightOwner* owner, RtLightMod*
 // Advances the owner's modifiers of `light` by one frame: mode 0 blends the
 // colour towards the target; a finished modifier is deleted.
 // SetColour keeps EDX (the modifier) for the caller (/GL), so it is executed.
-// PON_TEST: args=ptr,ptr ret=void poke=0x002EFB0C:0x0004696D execute=0x000A5CFC,0x000A5DDB
+// PON_TEST: args=ptr,ptr ret=void poke=0x002EFB0C:0x0004696D execute=0x000A5CFC shallow=0x000A5DDB
 // PON_TEST: poke=0x40100104:{0|9} poke=0x40100128:{0x00FF8040|0x00102030} poke=0x4010012A:{0|0xFF|0x80}
-// PON_TEST: poke=0x400001B4:{0|0x40300100} poke=0x40300100:{0|9} poke=0x40300104:{0x00FF0010|0x00001020}
+// PON_TEST: poke=0x400002B4:{0|0x40300100} poke=0x40300100:{0|9} poke=0x40300104:{0x00FF0010|0x00001020}
 // PON_TEST: poke=0x4030010C:{1|4|30} poke=0x40300110:{0|3|29|-1} poke=0x40300114:{0|0|1} poke=0x40300118:{0|0x40400100}
 // PON_TEST: poke=0x40400100:{0|9} poke=0x40400104:{0x00808080|0x00FFFFFF} poke=0x4040010C:{2|7}
 // PON_TEST: poke=0x40400110:{0|1|2|6} poke=0x40400114:{0|1} poke=0x40400118:0
@@ -574,7 +518,7 @@ PON_FUNC(0x000A5E1C) void RtLightMods_Update(RenderLightOwner* owner, RtLight* l
 }
 
 // A colour fade of `frames` frames for `light` (RIM light command).
-// PON_TEST: args=ptr,int,int ret=void execute=0x000A5D88 poke=0x002EFB00:0x00046B8A stub=0x00046B8A:{0x4C000100}
+// PON_TEST: args=ptr,int,int ret=void shallow=0x000A5D88 poke=0x002EFB00:0x00046B8A stub=0x00046B8A:{0x4C000100}
 // PON_TEST: poke=0x002EEC54:0x40500100 poke=0x4000020C:{0|5|9}
 PON_FUNC(0x000A5EFB) void RtLight_FadeColour(RtLight* light, u32 colour, s32 frames) {
     RtLightMod* mod = RtLightMod_New(g_renderGamePointers_002EEC54, light);
@@ -586,7 +530,7 @@ PON_FUNC(0x000A5EFB) void RtLight_FadeColour(RtLight* light, u32 colour, s32 fra
 }
 
 // Mode 1 modifier (RIM light command); its value is not used by the update.
-// PON_TEST: args=ptr,float,int ret=void execute=0x000A5D88 poke=0x002EFB00:0x00046B8A stub=0x00046B8A:{0x4C000100}
+// PON_TEST: args=ptr,float,int ret=void shallow=0x000A5D88 poke=0x002EFB00:0x00046B8A stub=0x00046B8A:{0x4C000100}
 // PON_TEST: poke=0x002EEC54:0x40500100 poke=0x4000020C:{0|5|9}
 PON_FUNC(0x000A5F23) void RtLight_FadeValue(RtLight* light, f32 value, s32 frames) {
     RtLightMod* mod = RtLightMod_New(g_renderGamePointers_002EEC54, light);
@@ -595,4 +539,780 @@ PON_FUNC(0x000A5F23) void RtLight_FadeValue(RtLight* light, f32 value, s32 frame
         mod->frames = frames;
         mod->mode = 1;
     }
+}
+
+// ---- shadow pools -----------------------------------------------------------------------------------
+// Shadow list nodes freed and never counted up in this build.
+PON_DATA(0x00303DF8) s32 g_shadowListCount_00303DF8;
+
+// The first viewport of the platform's list (0x002EF590), linked through +0x480.
+extern RenderViewport* g_renderViewportList_002EF590;
+PON_REF(0x002EF590, &g_renderViewportList_002EF590);
+PON_REF(0x00303E28, &g_renderViewports);
+
+// Frees the shadow lists of every viewport in the list, then (eight times) the
+// list of the ninth RenderFrame viewport (original behaviour: one viewport).
+// PON_TEST: ret=void poke=0x002EFB0C:0x0004696D poke=0x00303DF8:{0|5}
+// PON_TEST: poke=0x002EF590:{0|0x40000100} poke=0x40000580:{0|0x40100100} poke=0x40100580:0
+// PON_TEST: poke=0x40000598:{0|0x40200100} poke=0x40200148:{0|0x40300100} poke=0x40300148:0
+// PON_TEST: poke=0x40100598:{0|0x40400100} poke=0x40400148:0 poke=0x00306920:{0|0x40500100|0x40500100}
+// PON_TEST: poke=0x40500148:{0|0x40600100} poke=0x40600148:0
+PON_FUNC(0x000A5F52) void Shadow_FreeViewportLists() {
+    for (RenderViewport* vp = g_renderViewportList_002EF590; vp != NULL; vp = vp->next) {
+        for (ShadowListNode* node = vp->shadowList; node != NULL;) {
+            ShadowListNode* next = node->next;
+            g_pfnFree(node);
+            g_shadowListCount_00303DF8--;
+            node = next;
+        }
+        vp->shadowList = NULL;
+    }
+    for (s32 i = 8; i != 0; i--) {
+        for (ShadowListNode* node = g_renderViewports[8].shadowList; node != NULL;) {
+            ShadowListNode* next = node->next;
+            g_pfnFree(node);
+            g_shadowListCount_00303DF8--;
+            node = next;
+        }
+        g_renderViewports[8].shadowList = NULL;
+    }
+}
+
+// "shadowheaderptr" and its pool of 0x400 nodes, all on the free list.
+// PON_TEST: args=ptr ret=void poke=0x002EFB00:0x00046B8A stub=0x00046B8A:ptr
+PON_FUNC(0x000A5FB9) void Shadow_CreateHeader(RenderLightOwner* owner) {
+    owner->shadows = (ShadowHeader*)g_pfnAlloc(0xA44, "shadowheaderptr");
+    memset(owner->shadows, 0, 0xA44);
+    owner->shadows->maxLights = 4;
+    owner->shadows->poolSize = 0x400;
+    owner->shadows->pool = (ShadowNode*)g_pfnAlloc(owner->shadows->poolSize << 4, "ShadowObjectPoolPtr");
+    owner->shadows->freeList = owner->shadows->pool;
+    ShadowHeader* header = owner->shadows;
+    ShadowNode* node = header->freeList;
+    for (s32 n = header->poolSize; n > 0; n--) {
+        node->next = node + 1;
+        node++;
+    }
+    node[-1].next = NULL;
+}
+
+// Returns a record's casters to the free list.
+// PON_TEST: args=ptr,ptr ret=void poke=0x40100310:{0|0x40200100} poke=0x4020010C:{0|0x40300100}
+// PON_TEST: poke=0x4030010C:0
+PON_FUNC(0x000A6060) void Shadow_ReleaseCasters(ShadowHeader* header, ShadowRecord* record) {
+    ShadowNode* last = record->casters;
+    if (last != NULL) {
+        while (last->next != NULL)
+            last = last->next;
+        if (last != NULL)
+            last->next = header->freeList;
+    }
+    if (record->casters != NULL)
+        header->freeList = record->casters;
+    record->casters = NULL;
+    record->casterCount = 0;
+}
+
+// Takes a node from the free list and inserts it after the casters nearer
+// than `depth` (a NaN depth goes first).
+// PON_TEST: args=ptr,ptr,{0x3F800000|0x40400000|0x41200000|0x7FC00000},int,ptr ret=void
+// PON_TEST: poke=0x40000B40:0x40500100 poke=0x4050010C:{0|0x40600100}
+// PON_TEST: poke=0x40100310:{0|0x40200100} poke=0x40200100:{0x40000000|0x41200000} poke=0x4020010C:{0|0x40300100}
+// PON_TEST: poke=0x40300100:{0x40800000|0x41A00000} poke=0x4030010C:0
+PON_FUNC(0x000A60A9) void Shadow_AddCaster(ShadowHeader* header, ShadowRecord* record, f32 depth, s32 kind, void* object) {
+    ShadowNode* node = header->freeList;
+    header->freeList = node->next;
+    node->kind = kind;
+    node->depth = depth;
+    node->object = object;
+    ShadowNode* prev = NULL;
+    for (ShadowNode* cur = record->casters; cur != NULL; cur = cur->next) {
+        if (!(depth > cur->depth))
+            break;
+        prev = cur;
+    }
+    if (prev == NULL) {
+        node->next = record->casters;
+        record->casters = node;
+    } else {
+        node->next = prev->next;
+        prev->next = node;
+    }
+    record->casterCount++;
+}
+
+// ---- shadow casters and lights ----------------------------------------------------------------------
+bool Planes_ContainSphere(const Plane* planes, const Vec4* sphere, s32 count, bool inside);    // SXCamera.cpp
+PON_REF(0x0004C4B8, &Planes_ContainSphere);
+void Viewport_BuildProjection(Mat4* out, f32 width, f32 height, f32 focal, f32 farZ, f32 aspect);
+PON_REF(0x0004BBE2, &Viewport_BuildProjection);
+void __thiscall Plane_Clear(Plane* plane);
+PON_REF(0x0004C4A1, &Plane_Clear);
+void __stdcall VectorConstructorIterator_00011087(void* array, u32 size, s32 count, void* ctor);
+PON_REF(0x00011087, &VectorConstructorIterator_00011087);
+// Signed distance of a sphere's centre to the first of the planes (x87, unrounded).
+x87 Render_PlaneDistance_00023EAD(const Vec4* sphere, const Plane* plane);
+PON_REF(0x00023EAD, &Render_PlaneDistance_00023EAD);
+void __thiscall Colour_Clamp(Vec4* colour, f32 max);                                            // SX2Game.cpp
+PON_REF(0x0003F9F6, &Colour_Clamp);
+
+struct DebugSettingsRender {
+    u8 m_000[0x154];
+    s32 shadows;            // 0x154: dynamic shadows on
+    u8 m_158[0x2A0 - 0x158];
+    s32 m_2A0;              // 0x2A0: other actors than the player cast shadows
+};
+extern DebugSettingsRender* g_renderDebug_002EF594;
+PON_REF(0x002EF594, &g_renderDebug_002EF594);
+// Platform flag word; bit 0 freezes the game (pause).
+extern u32 g_renderPlatformFlags_002EED30;
+PON_REF(0x002EED30, &g_renderPlatformFlags_002EED30);
+
+// An actor as far as the shadow code uses it (SX2Actor.cpp).
+class RenderActor {
+public:
+    u8 IsPlayer_000AF083();
+    u8 m_000[0x80];
+    RenderActor* next;      // 0x080
+    u8 m_084[0x89 - 0x84];
+    u8 m_089;               // 0x089: 0x10 casts a shadow
+    u8 m_08A;               // 0x08A: 4 visible
+    u8 m_08B;
+    u32 m_08C;              // 0x08C: 8 set when it casts a shadow; 0x40 no sector ambient
+    u8 m_090[4];
+    s32 m_094;              // 0x094: -1 not placed
+    u8 m_098[0xCC - 0x98];
+    Vec3 position;          // 0x0CC
+    u8 m_0D8[0x120 - 0xD8];
+    Vec4 bounds;            // 0x120: bounding sphere
+    u8 m_130[0x144 - 0x130];
+    u8* m_144;              // 0x144: bit 0 of its first byte: drawn
+    u8 m_148[0x1A0 - 0x148];
+    struct RenderSector* zone;  // 0x1A0
+    u8 m_1A4[0x3BC - 0x1A4];
+    u16 shadowMask;         // 0x3BC: bits of the shadow lights that see it
+    u8 m_3BE[0x4C9 - 0x3BE];
+    u8 m_4C9;               // 0x4C9: 0x40 hidden
+};
+PON_REF(0x000AF083, &RenderActor::IsPlayer_000AF083);
+PON_OFFSET(RenderActor, bounds, 0x120);
+PON_OFFSET(RenderActor, shadowMask, 0x3BC);
+
+// A background object as far as the shadow code uses it.
+struct RenderBgObject {
+    u8 m_00[0x40];
+    Vec4 bounds;            // 0x40
+    u32 flags;              // 0x50: 0x1000000 casts a shadow, 0x80 not, 0x800000 grows the bounds
+    u8 m_54[0x74 - 0x54];
+    u8 shadowMask;          // 0x74
+};
+PON_OFFSET(RenderBgObject, flags, 0x50);
+
+// A sector (zone) as far as the lighting code uses it.
+struct RenderSector {
+    u8 m_00;
+    u8 flags1;              // 0x01: 0x40 has an ambient colour
+    u8 m_02[0xD0 - 0x02];
+    u32 ambient;            // 0x0D0
+    u8 m_D4[0xE0 - 0xD4];
+    u32 actorAmbient;       // 0x0E0
+};
+
+// Adds the shadow-casting actors of `zone` inside the light's frustum to the
+// record and grows the casters' bounding sphere. Returns the number added.
+// PON_FIXTURE actor: poke=0x4000024C:{0|0x40500100} poke=0x40500180:{0|0x40600100} poke=0x40600180:0
+// PON_FIXTURE actor: poke=0x405005C9:{0|0|0x40} poke=0x40500194:{0|-1|0|0} poke=0x405002A0:{7|7|7|3}
+// PON_FIXTURE actor: poke=0x40500189:{0|0x10} poke=0x4050018A:{4|4|4|0} poke=0x40500244:0x40700100 poke=0x40700100:{1|1|1|0}
+// PON_FIXTURE actor: poke=0x40500220:float poke=0x40500224:float poke=0x40500228:float poke=0x4050022C:{0x40000000|0x40000000|0x41200000}
+// PON_FIXTURE actor: poke=0x406005C9:0 poke=0x40600194:0 poke=0x406002A0:7 poke=0x40600189:{0|0x10}
+// PON_FIXTURE actor: poke=0x4060018A:4 poke=0x40600244:0x40700100 poke=0x40600220:float poke=0x40600224:float
+// PON_FIXTURE actor: poke=0x40600228:float poke=0x4060022C:{0x3F800000|0x42C80000}
+// PON_FIXTURE actor: poke=0x002EF594:0x40800000 poke=0x408002A0:{0|1} poke=0x40400204:{0|1}
+// PON_FIXTURE actor: stub=0x000AF083:{0|1|0x100} stub=0x0004C4B8:{0|1|1} stub=0x00023EAD:f{2.5|-1|0.1}
+// PON_FIXTURE actor: stub=0x00113E41:f{3.3|100|0.5|3.0000001|3.0000001} poke=0x40A0010C:{0|0x40A00000|0x40A00000|0x40A00000}
+// PON_TEST: args=ptr,{0|7|7|7},ptr,ptr,ptr,{1|2|0x10008},0x40A00100 ret=int use=actor shallow=0x000A60A9 seeds=256
+// PON_TEST: poke=0x40200B40:0x40900100 poke=0x4090010C:0x40900200 poke=0x4090020C:0x40900300 poke=0x40300310:0
+PON_FUNC(0x000A6118) s32 Shadow_AddActors(RenderLightOwner* owner, s32 zone, ShadowHeader* header, ShadowRecord* record,
+                                          RtLight* light, u16 mask, Vec4* bounds) {
+    s32 count = 0;
+    if (zone != 0) {
+        for (RenderActor* actor = owner->actors; actor != NULL; actor = actor->next) {
+            if (actor->m_4C9 & 0x40)
+                continue;
+            if (actor->m_094 == -1)
+                continue;
+            if ((s32)(u32)actor->zone != zone)
+                continue;
+            if (!(actor->m_08A & 4))
+                continue;
+            if (!(*actor->m_144 & 1))
+                continue;
+            if (!actor->IsPlayer_000AF083()) {
+                if (g_renderDebug_002EF594->m_2A0 == 0)
+                    continue;
+                if (!(actor->m_089 & 0x10) && light->alwaysShadow == 0)
+                    continue;
+            }
+            Vec4* sphere = &actor->bounds;
+            if (!Planes_ContainSphere(light->planes, sphere, 6, false))
+                continue;
+            x87 depth = Render_PlaneDistance_00023EAD(sphere, light->planes) + (x87)actor->bounds.w;
+            actor->m_08C |= 8;
+            actor->shadowMask |= mask;
+            Shadow_AddCaster(header, record, (f32)depth, 1, actor);
+            if (bounds->w == 0.0f) {
+                bounds->Copy_00038C0C(sphere);
+            } else {
+                Vec3 dir;
+                x87 len = Vec3_DirLength((const Vec3*)bounds, (const Vec3*)sphere, &dir);
+                f32 lenf = (f32)len;
+                if (len + (x87)actor->bounds.w > (x87)bounds->w) {
+                    Vec3_MulAdd((Vec3*)bounds, (const Vec3*)bounds, &dir,
+                                (actor->bounds.w + bounds->w + lenf) * 0.5f - bounds->w);
+                    bounds->w = (actor->bounds.w + bounds->w + lenf) * 0.5f;
+                }
+            }
+            count++;
+        }
+    }
+    return count;
+}
+
+// Hands the (up to four) chosen lights to the records in order and clears the
+// rest; the chosen slots are cleared.
+// PON_TEST: args=ptr,ptr ret=void poke=0x40100100:{0|0x4C000000} poke=0x40100104:{0|0x4C100000}
+// PON_TEST: poke=0x40100108:{0|0x4C200000} poke=0x4010010C:{0|0x4C300000}
+PON_FUNC(0x000A62C9) void Shadow_AssignLights(ShadowHeader* header, RtLight** lights) {
+    s32 used = 0;
+    ShadowRecord* record = header->records;
+    for (s32 i = 0; i < 4; i++) {
+        if (lights[i] != NULL) {
+            record->frames = 0;
+            record->light = lights[i];
+            lights[i] = NULL;
+            used++;
+            record++;
+        }
+    }
+    for (s32 i = used; i < 4; i++)
+        header->records[i].light = NULL;
+}
+
+// The light's shadow view: projection, inverse look-at from its position to
+// its target (up = y) and their product.
+// PON_TEST: args=ptr,{0x100|64},{0x100|0},float ret=void
+PON_FUNC(0x000A6320) void Shadow_SetupLightView(RtLight* light, s32 width, s32 height, f32 focal) {
+    Viewport_BuildProjection(&light->proj, (f32)width, (f32)height, focal, light->range, 1.0f);
+    Vec3 up;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    light->view.LookAt(&light->position, &light->target, &up);
+    light->view.Invert();
+    Mat4_Multiply(&light->view, &light->proj, &light->viewProj);
+}
+
+// The compiler-generated copy: plain members word by word, the matrices with
+// Mat4::operator=.
+// PON_TEST: conv=thiscall args=ptr ret=ptr
+PON_FUNC(0x000A63B1) RtLight& RtLight::operator=(const RtLight& other) {
+    memcpy(this, &other, 0x38);
+    proj = other.proj;
+    view = other.view;
+    viewProj = other.viewProj;
+    memcpy(&direction, &other.direction, 0x1DC - 0xF8);
+    return *this;
+}
+
+// Ages the lights (unless paused) and runs their modifiers; an expired light
+// is freed unless it has flag 0x8000 (it gets 0x10000 and stays; the next
+// removal then unlinks it with its successor, original behaviour).
+// PON_TEST: args=ptr ret=void poke=0x002EFB0C:0x0004696D poke=0x002EED30:{0|1|0|0} shallow=0x000A5E1C
+// PON_TEST: poke=0x400002AC:{0|0x40100100} poke=0x401002C8:{0|0x40200100} poke=0x402002C8:{0|0x40300100}
+// PON_TEST: poke=0x403002C8:0 poke=0x401002C0:{0|1|2|-1} poke=0x402002C0:{0|1|5} poke=0x403002C0:{0|1|-1}
+// PON_TEST: poke=0x40100100:{0|0x8000} poke=0x40200100:{0|0x8000} poke=0x4010020C:{0|1} poke=0x4020020C:{0|2}
+// PON_TEST: poke=0x400002B4:0
+PON_FUNC(0x000A656A) void RtLights_Update(RenderLightOwner* owner) {
+    RtLight* prev = NULL;
+    RtLight* light = owner->lights;
+    while (light != NULL) {
+        RtLight* next = light->next;
+        if (light->life > 0 && !(g_renderPlatformFlags_002EED30 & 1)) {
+            light->life--;
+            if (light->modCount > 0)
+                RtLightMods_Update(owner, light);
+        }
+        if (light->life == 0) {
+            if (light->flags & 0x8000) {
+                light->flags |= 0x10000;
+            } else {
+                if (prev != NULL)
+                    prev->next = next;
+                else
+                    owner->lights = next;
+                owner->lightCount--;
+                owner->flags |= 1;
+                g_pfnFree(light);
+            }
+        } else {
+            prev = light;
+        }
+        light = next;
+    }
+}
+
+// A light slot of SX2Light_Gather (SX2Actor.cpp, 0x40 bytes).
+struct RenderLightSlot {
+    u32 type;
+    u8 m_04[0x10 - 0x04];
+    Vec3 pos;               // 0x10
+    Vec3 dir;               // 0x1C
+    Vec4 colour;            // 0x28
+    RtLight* light;         // 0x38
+    u32 m_3C;
+};
+PON_SIZE(RenderLightSlot, 0x40);
+s32 Render_LightGather_000AD412(RenderSector* sector, const Vec3* pos, f32 radius, RenderLightSlot* slots, s32 maxLights,
+                                u32 mask, const u8* ambient, u8 noColour, u8 noDirectional, u8 allSectors);
+PON_REF(0x000AD412, &Render_LightGather_000AD412);
+
+// The lit colour of a point with normal `normal`: the sector's (or the actor's
+// sector's) ambient plus up to three lights by their angle, clamped to 255.
+// The dynamic lights are hidden from the gather (light count 0) meanwhile.
+// PON_TEST: args={0|0x40000100|0x40000100},ptr,ptr,float,ptr,{0|0x40500100} ret=void poke=0x40000101:{0|0x40}
+// PON_TEST: poke=0x400001D0:0x10203040 poke=0x4050018C:{0|0x40} poke=0x405002A0:0x40600100 poke=0x406001E0:0x50607080
+// PON_TEST: poke=0x002EEC54:0x40700100 poke=0x407002A8:{0|3} stub=0x000AD412:{0|1|2|3|4} execute=0x00113E24
+// PON_TEST: out=0x000AD412:3@0x28:float out=0x000AD412:3@0x2C:float out=0x000AD412:3@0x30:float
+// PON_TEST: out=0x000AD412:3@0x34:float out=0x000AD412:3@0x5C:float out=0x000AD412:3@0x60:float
+// PON_TEST: out=0x000AD412:3@0x64:float out=0x000AD412:3@0x68:float out=0x000AD412:3@0x6C:float
+// PON_TEST: out=0x000AD412:3@0x70:float out=0x000AD412:3@0x9C:float out=0x000AD412:3@0xA0:float
+// PON_TEST: out=0x000AD412:3@0xA4:float out=0x000AD412:3@0xA8:float out=0x000AD412:3@0xAC:float
+// PON_TEST: out=0x000AD412:3@0xB0:float out=0x000AD412:3@0xDC:float out=0x000AD412:3@0xE8:float
+// PON_TEST: deref=0x000AD412:6:4 deref=0x0003F9F6:ecx:16
+PON_FUNC(0x000A6601) void Light_ColourAt(RenderSector* sector, const Vec3* pos, const Vec3* normal, f32 radius, u8* out,
+                                         RenderActor* actor) {
+    RenderLightSlot slots[8];
+    u8 ambient[4];
+    ambient[0] = 8;
+    ambient[1] = 8;
+    ambient[2] = 8;
+    ambient[3] = 0xFF;
+    for (s32 i = 0; i < 8; i++) {
+        slots[i].colour.x = 0.0f;
+        slots[i].colour.y = 0.0f;
+        slots[i].colour.z = 0.0f;
+        slots[i].colour.w = 0.0f;
+    }
+    if (sector != NULL && (sector->flags1 & 0x40)) {
+        *(u32*)ambient = sector->ambient;
+        if (actor != NULL && !(actor->m_08C & 0x40))
+            *(u32*)ambient = actor->zone->actorAmbient;
+    }
+    s32 saved = g_renderGamePointers_002EEC54->lightCount;
+    g_renderGamePointers_002EEC54->lightCount = 0;
+    s32 n = Render_LightGather_000AD412(sector, pos, radius, slots, 4, 0x20, ambient, 0, 0, 0);
+    g_renderGamePointers_002EEC54->lightCount = saved;
+    Vec4 sum = slots[0].colour;
+    for (s32 i = 1; i < n; i++) {
+        x87 nd = -Vec3_Dot(normal, &slots[i].dir);
+        f32 w = 0.0f;
+        if (!((x87)0.0f > nd))
+            w = (f32)nd;
+        if (w > 1.0f)
+            w = 1.0f;
+        sum.x = w * slots[i].colour.x + sum.x;
+        sum.y = slots[i].colour.y * w + sum.y;
+        sum.z = slots[i].colour.z * w + sum.z;
+    }
+    Colour_Clamp(&sum, 255.0f);
+    out[0] = (u8)(s32)sum.x;
+    out[1] = (u8)(s32)sum.y;
+    out[2] = (u8)(s32)sum.z;
+    out[3] = 0xFF;
+}
+
+// Adds the shadow-casting background objects inside the light's frustum; those
+// with flag 0x800000 grow the bounding sphere (radius x 0.75 for the first,
+// then by 0.375 instead of 0.5). `zone` is not used. Returns 0.
+// PON_FIXTURE bg: poke=0x400007BC:{0|1|2|3} poke=0x400007C0:0x40500100 poke=0x400007C4:0x40600100 poke=0x400007C8:0x40500100
+// PON_FIXTURE bg: poke=0x40500150:{0x01800000|0x01000000|0x01800080|0x00800000} poke=0x40600150:{0x01800000|0x01000000}
+// PON_FIXTURE bg: poke=0x40500140:float poke=0x40500144:float poke=0x40500148:float poke=0x4050014C:{0x40000000|0x41200000}
+// PON_FIXTURE bg: poke=0x40600140:float poke=0x40600144:float poke=0x40600148:float poke=0x4060014C:{0x3F800000|0x42C80000}
+// PON_FIXTURE bg: stub=0x0004C4B8:{0|1|1} stub=0x00023EAD:f{2.5|-1|0.1} stub=0x00113E41:f{1|3.3|100|0.5|3.0000001}
+// PON_FIXTURE bg: poke=0x4070010C:{0|0|0x40A00000}
+// PON_TEST: args=ptr,int,ptr,ptr,ptr,{1|2|0x108},{0|0x80000000|0x200},0x40700100 ret=int use=bg shallow=0x000A60A9
+// PON_TEST: poke=0x40200B40:0x40900100 poke=0x4090010C:0x40900200 poke=0x4090020C:0x40900300 poke=0x40300310:0
+PON_FUNC(0x000A677C) s32 Shadow_AddBgObjects(RenderLightOwner* owner, s32 zone, ShadowHeader* header, ShadowRecord* record,
+                                             RtLight* light, u8 mask, u32 flags, Vec4* bounds) {
+    for (u32 i = 0; i < owner->bgObjectCount; i++) {
+        RenderBgObject* obj = owner->bgObjects[i];
+        if (!(obj->flags & 0x1000000))
+            continue;
+        if ((s8)obj->flags < 0)
+            continue;
+        Vec4* sphere = &obj->bounds;
+        const Plane* planes = light->planes;
+        if (!Planes_ContainSphere(planes, sphere, 6, false))
+            continue;
+        x87 depth = Render_PlaneDistance_00023EAD(sphere, planes) + (x87)obj->bounds.w;
+        obj->flags |= flags;
+        obj->shadowMask |= mask;
+        Shadow_AddCaster(header, record, (f32)depth, 2, obj);
+        if (!(((u8*)&obj->flags)[2] & 0x80))
+            continue;
+        f32 w;
+        if (bounds->w == 0.0f) {
+            bounds->Copy_00038C0C(sphere);
+            w = bounds->w * 0.75f;
+        } else {
+            Vec3 dir;
+            x87 len = Vec3_DirLength((const Vec3*)bounds, (const Vec3*)sphere, &dir);
+            f32 lenf = (f32)len;
+            if (!(len + (x87)obj->bounds.w > (x87)bounds->w))
+                continue;
+            Vec3_MulAdd((Vec3*)bounds, (const Vec3*)bounds, &dir, (obj->bounds.w + bounds->w + lenf) * 0.5f - bounds->w);
+            w = (obj->bounds.w + bounds->w + lenf) * 0.375f;
+        }
+        bounds->w = w;
+    }
+    return 0;
+}
+
+// The viewport constructor: the world and camera-space planes are cleared
+// inline, the screen-safe planes through the vector constructor.
+// PON_TEST: conv=thiscall args= ret=ptr
+PON_FUNC(0x000A68D0) RenderViewport::RenderViewport() {
+    for (s32 i = 0; i < 6; i++) {
+        worldPlanes[i].n.x = 0.0f;
+        worldPlanes[i].n.y = 0.0f;
+        worldPlanes[i].n.z = 0.0f;
+        worldPlanes[i].d = 0.0f;
+    }
+    for (s32 i = 0; i < 6; i++) {
+        localPlanes[i].n.x = 0.0f;
+        localPlanes[i].n.y = 0.0f;
+        localPlanes[i].n.z = 0.0f;
+        localPlanes[i].d = 0.0f;
+    }
+    VectorConstructorIterator_00011087(safePlanes, 0x10, 6, (void*)&Plane_Clear);
+}
+
+void Render_DebugPrintf_00156F2E(const char* format, ...);
+PON_REF(0x00156F2E, &Render_DebugPrintf_00156F2E);
+// The CRT atan through its one-jump thunk (0x001FA81C -> 0x001FA836); result in ST0.
+x87 Render_atan_001FA81C(double x);
+PON_REF(0x001FA81C, &Render_atan_001FA81C);
+extern RenderViewport* g_renderViewport_002EEC5C;
+PON_REF(0x002EEC5C, &g_renderViewport_002EEC5C);
+
+// Picks this frame's shadow lights: the four nearest shadow lights around a
+// point 300 units behind the camera (spot lights with flag 0x10, without
+// 0x1000), at most the header's maximum. Each record copies its light, fades
+// its strength by the player's position in the cone and range, collects the
+// casters (background objects, then actors) and, when there are actors, aims
+// the light at their bounding sphere and narrows its cone to fit.
+// PON_FIXTURE sel: poke=0x002EF594:0x40800000 poke=0x40800254:{0|1|1|1|1} poke=0x40000244:{0x42000000|0x42000000|0x42000000|0}
+// PON_FIXTURE sel: poke=0x400002B8:0x41000000 poke=0x41000004:{4|4|1|0} poke=0x41000008:{0|2}
+// PON_FIXTURE sel: poke=0x002EEC5C:0x43000000 poke=0x43000240:float poke=0x43000250:float poke=0x43000260:float
+// PON_FIXTURE sel: poke=0x4300027C:float poke=0x43000280:float poke=0x43000284:float poke=0x430002E8:0x43100000
+// PON_FIXTURE sel: poke=0x420000CC:float poke=0x420000D0:float poke=0x420000D4:float poke=0x420001A0:{7|0}
+// PON_FIXTURE sel: out=0x000AD412:3@0x138:{0|0x44000000|0x44000000} out=0x000AD412:3@0x178:{0|0x44100000}
+// PON_FIXTURE sel: out=0x000AD412:3@0x1B8:{0|0x44000000|0x44200000} out=0x000AD412:3@0x1F8:{0|0x44300000}
+// PON_FIXTURE sel: poke=0x44000000:{0x14|0x15|0x1014|0x10} poke=0x44100000:{0x14|0x34} poke=0x44200000:{0x14|4}
+// PON_FIXTURE sel: poke=0x44300000:{0x14|0x114}
+// PON_FIXTURE lt0: poke=0x44000008:float poke=0x4400000C:float poke=0x44000010:float poke=0x44000020:{0x3F800000|0x42C80000}
+// PON_FIXTURE lt0: poke=0x44000024:{0x447A0000|0x43480000} poke=0x44000030:{0x3F800000|0x3F666666} poke=0x44000034:{0x3F000000|0x3F666666}
+// PON_FIXTURE lt0: poke=0x440000F8:float poke=0x440000FC:float poke=0x44000100:float poke=0x44000104:{0|0|1}
+// PON_FIXTURE lt1: poke=0x44100008:float poke=0x4410000C:float poke=0x44100010:float poke=0x44100020:0x3F800000
+// PON_FIXTURE lt1: poke=0x44100024:{0x447A0000|0x41200000} poke=0x44100030:0x3F800000 poke=0x44100034:{0x3F000000|0x3F7FFFFF}
+// PON_FIXTURE lt1: poke=0x441000F8:0x3F800000 poke=0x441000FC:0 poke=0x44100100:0 poke=0x44100104:0
+// PON_FIXTURE lt2: poke=0x44200008:0 poke=0x4420000C:0 poke=0x44200010:0 poke=0x44200020:0x3F800000
+// PON_FIXTURE lt2: poke=0x44200024:0x447A0000 poke=0x44200030:0x3F800000 poke=0x44200034:0x3F000000
+// PON_FIXTURE lt2: poke=0x442000F8:0 poke=0x442000FC:0 poke=0x44200100:0x3F800000 poke=0x44200104:{0|1}
+// PON_FIXTURE lt3: poke=0x44300008:float poke=0x4430000C:float poke=0x44300010:float poke=0x44300020:0x3F800000
+// PON_FIXTURE lt3: poke=0x44300024:0x447A0000 poke=0x44300030:0x3F800000 poke=0x44300034:0x3F000000
+// PON_FIXTURE lt3: poke=0x443000F8:0 poke=0x443000FC:0x3F800000 poke=0x44300100:0 poke=0x44300104:0
+// PON_FIXTURE rec: poke=0x410001E8:float poke=0x410003FC:float poke=0x41000610:float poke=0x41000824:float
+// PON_TEST: args=ptr ret=void seeds=512 use=sel,lt0,lt1,lt2,lt3,rec
+// PON_TEST: shallow=0x000A62C9,0x000A63B1 stub=0x000A6118:{0|1|2} execute=0x001137F5,0x00113E24,0x00113E41
+// PON_TEST: execute=0x001F9FF4,0x001FA81C,0x001FA836,0x001FD319 out=0x000A677C:7@0xC:float out=0x000A677C:7@0:float
+// PON_TEST: out=0x000A677C:7@4:float out=0x000A677C:7@8:float
+PON_FUNC(0x000A6A1B) void Shadow_SelectLights(RenderLightOwner* owner) {
+    RenderLightSlot slots[8];
+    Vec3 eye;
+    RtLight* chosen[4];
+    ShadowHeader* header = owner->shadows;
+    if (g_renderDebug_002EF594->shadows == 0 || owner->playerActor == NULL)
+        return;
+    for (s32 i = 0; i < 8; i++) {
+        slots[i].colour.x = 0.0f;
+        slots[i].colour.y = 0.0f;
+        slots[i].colour.z = 0.0f;
+        slots[i].colour.w = 0.0f;
+    }
+    RenderViewport* vp = g_renderViewport_002EEC5C;
+    eye.x = vp->cameraPos.x - vp->cameraMatrix.m[2] * 300.0f;
+    eye.y = vp->cameraPos.y - vp->cameraMatrix.m[6] * 300.0f;
+    eye.z = vp->cameraPos.z - vp->cameraMatrix.m[10] * 300.0f;
+    Render_LightGather_000AD412((RenderSector*)vp->startSector, &eye, 1000.0f, slots, 4, 0x10, NULL, 0, 1, 1);
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        RtLight* light = slots[4 + i].light;
+        chosen[i] = NULL;
+        if (light != NULL && (light->flags & 0x10) && (light->flags & 4) && !(light->flags & 0x1000)) {
+            chosen[count] = light;
+            count++;
+        }
+    }
+    Render_DebugPrintf_00156F2E("NrShadowLights: %d\n", count);
+    if (count > header->maxLights)
+        count = header->maxLights;
+    if (count == 0 && header->activeLights == 0) {
+        header->activeLights = 0;
+        for (s32 i = 0; i < 4; i++)
+            header->records[i].frames++;
+        return;
+    }
+    Shadow_AssignLights(header, chosen);
+    header->activeLights = 0;
+    for (s32 i = 0; i < 4; i++) {
+        ShadowRecord* r = &header->records[i];
+        if (r->light == NULL)
+            continue;
+        r->lightCopy = *r->light;
+        r->frames++;
+        header->activeLights++;
+        RenderActor* player = owner->playerActor;
+        Vec3 toPlayer;
+        toPlayer.x = player->position.x - r->lightCopy.position.x;
+        toPlayer.y = player->position.y - r->lightCopy.position.y;
+        toPlayer.z = player->position.z - r->lightCopy.position.z;
+        f32 dist = Vec3_Normalize(&toPlayer);
+        f32 dot = (f32)Vec3_Dot(&toPlayer, &r->lightCopy.direction);
+        f32 t = (r->lightCopy.cosInner - dot) / (r->lightCopy.cosInner - r->lightCopy.cosCone);
+        if (0.0f > t)
+            t = 0.0f;
+        else if (t > 1.0f)
+            t = 1.0f;
+        f32 fade = 1.0f - t;
+        if (dist > r->lightCopy.innerRange) {
+            if (dist > r->lightCopy.range)
+                fade = 0.0f;
+            else
+                fade = (1.0f - (dist - r->lightCopy.innerRange) / (r->lightCopy.range - r->lightCopy.innerRange)) * fade;
+        }
+        r->fade = (fade - r->fade) * 0.536f + r->fade * 0.67f;
+        if (r->light->alwaysShadow != 0)
+            r->fade = 1.0f;
+        Shadow_ReleaseCasters(header, r);
+        u32 bit = 1 << i;
+        r->bounds.w = 0.0f;
+        Shadow_AddBgObjects(owner, (s32)(u32)owner->playerActor->zone, header, r, r->light, (u8)bit, 0x80000000,
+                            &r->bounds);
+        if (Shadow_AddActors(owner, (s32)(u32)owner->playerActor->zone, header, r, r->light, (u16)bit, &r->bounds) == 0)
+            continue;
+        r->width = 0x100;
+        r->height = 0x100;
+        f32 len = (f32)Vec3_DirLength(&r->lightCopy.position, (const Vec3*)&r->bounds, &r->lightCopy.direction);
+        f32 ratio = len / r->bounds.w;
+        r->lightCopy.target.x = r->bounds.x;
+        r->lightCopy.target.y = r->bounds.y;
+        r->lightCopy.target.z = r->bounds.z;
+        f32 focal = (f32)r->height * ratio * 0.5f;
+        if (r->lightCopy.alwaysShadow == 0)
+            Shadow_SetupLightView(&r->lightCopy, r->width, r->height, focal);
+        r->lightCopy.cosCone = (f32)cos((double)Render_atan_001FA81C((double)(1.0 / (double)ratio)));
+    }
+}
+
+// ---- render callbacks of the platform interface ----------------------------------------------------
+#include "Matrix/Shared/General/SXCamera.h"
+
+PON_REF(0x002EF240, &g_renderCallbacks);
+PON_REF(0x002EF3E8, &g_renderCallbacksBase);
+
+// Rejects a screen triangle wholly off one side of the viewport, in front of
+// z = 1 or degenerate (all on one pixel column or row), else clips it against
+// the frustum. Returns the triangles of the clipped fan (vertices - 2).
+// PON_FIXTURE tri: poke=0x002EEC5C:0x43000000 poke=0x43000048:{640|0} poke=0x4300004C:{480|0}
+// PON_FIXTURE tri: poke=0x4000012C:{0xC0000000|0x41200000|0x44800000|0x7FC00000|0x41200000} poke=0x40000130:{0xC0000000|0x41A00000|0x44800000|0x41A00000}
+// PON_FIXTURE tri: poke=0x4010012C:{0xC0000000|0x41200000|0x44800000|0x41300000} poke=0x40100130:{0xC0000000|0x41A00000|0x44800000|0x41B00000}
+// PON_FIXTURE tri: poke=0x4020012C:{0xC0000000|0x41200000|0x44800000|0x41400000} poke=0x40200130:{0xC0000000|0x41A00000|0x44800000|0x41C00000}
+// PON_FIXTURE tri: poke=0x40000108:{0|0x40000000|0x40000000} poke=0x40100108:{0|0x40000000} poke=0x40200108:{0|0x40000000}
+// PON_FIXTURE tri: stub=0x0004B73E:{0|0x4C000000|0x4C000000} poke=0x4C00005C:{0|0x4C100000} poke=0x4C10005C:{0|0x4C200000}
+// PON_FIXTURE tri: poke=0x4C20005C:{0|0x4C300000} poke=0x4C30005C:0
+// PON_TEST: args=ptr,ptr,ptr ret=int seeds=256 use=tri
+PON_FUNC(0x000A6DC8) s32 Render_ClipTriangle(ScreenVertex* a, ScreenVertex* b, ScreenVertex* c) {
+    if (0.0f > a->sx && 0.0f > b->sx && 0.0f > c->sx)
+        return 0;
+    if (0.0f > a->sy && 0.0f > b->sy && 0.0f > c->sy)
+        return 0;
+    RenderViewport* vp = g_renderViewport_002EEC5C;
+    f32 w = (f32)vp->width;
+    if (a->sx >= w && b->sx >= w && c->sx >= w)
+        return 0;
+    f32 h = (f32)vp->height;
+    if (a->sy >= h && b->sy >= h && c->sy >= h)
+        return 0;
+    if (1.0f > a->pos.z && 1.0f > b->pos.z && 1.0f > c->pos.z)
+        return 0;
+    if ((s32)a->sx == (s32)b->sx && (s32)a->sx == (s32)c->sx)
+        return 0;
+    if ((s32)a->sy == (s32)b->sy && (s32)a->sy == (s32)c->sy)
+        return 0;
+    ClipVertex* poly = Clip_Triangle((SXViewport*)vp, a, b, c);
+    if (poly == NULL)
+        return 0;
+    s32 count = 0;
+    ClipVertex* prev = NULL;
+    for (ClipVertex* v = poly->next; v != NULL; v = v->next) {
+        if (prev != NULL)
+            count++;
+        prev = v;
+    }
+    return count;
+}
+
+// Slot 0x8C: forwards to slot 0x80 (tail jump).
+// PON_TEST: args=int ret=int poke=0x002EF2C0:{0x000187A3}
+PON_FUNC(0x000A6EC7) s32 Render_Forward080(s32 a) {
+    return g_renderCallbacks.fn080(a);
+}
+
+// Slot 0x90: forwards to slot 0x7C (tail jump).
+// PON_TEST: args=int ret=int poke=0x002EF2BC:{0x000187A3}
+PON_FUNC(0x000A6ECD) s32 Render_Forward07C(s32 a) {
+    return g_renderCallbacks.fn07C(a);
+}
+
+// A quad as the triangles (a, b, c) and (a, c, d) through the clip slot.
+// PON_TEST: args=ptr,ptr,ptr,ptr ret=int poke=0x002EF2B8:0x000A6DC8 stub=0x000A6DC8:{0|1|2|5}
+PON_FUNC(0x000A6ED3) s32 Render_ClipQuad(void* a, void* b, void* c, void* d) {
+    s32 n = g_renderCallbacks.clipTriangle(a, b, c);
+    return g_renderCallbacks.clipTriangle(a, c, d) + n;
+}
+
+// Files an object into the current viewport's depth buckets: depth -1 is a
+// shadow receiver (bucket 0), -2 drawn first (bucket 1); otherwise bucket
+// depth x 0.1 clamped to 2..1999, or 1990 + the object's fixed sort order.
+// PON_TEST: args=ptr,{0xBF800000|0xC0000000|0x41200000|0x3F800000|0x47000000|0x7FC00000|0x45000000} ret=void seeds=128
+// PON_TEST: poke=0x002EEC5C:0x43000000 poke=0x430002D8:0x44000000 poke=0x430002DC:{0x44000000|0x4400BB74|0x4400BB80|0x4400BB8C}
+// PON_TEST: poke=0x430002E0:0x45000000 poke=0x4000016C:0x40100100 poke=0x40100138:{0|0|5|0xFFFFF000|0x7FFFFFF0}
+PON_FUNC(0x000A6EFF) void Render_AddSorted(void* object, f32 depth) {
+    RenderViewport* vp = g_renderViewport_002EEC5C;
+    RenderSortNode* node = vp->sortCursor;
+    RenderSortNode** buckets = vp->sortBuckets;
+    if ((u8*)node >= (u8*)vp->sortPool + 0xBB80)
+        return;
+    f32 key;
+    if (depth == -1.0f) {
+        key = 0.0f;
+        node->type = 2;
+    } else if (depth == -2.0f) {
+        key = 1.0f;
+        node->type = 3;
+    } else {
+        node->type = 1;
+        s32 order = *(s32*)(*(u8**)((u8*)object + 0x6C) + 0x38);
+        if (order != 0) {
+            key = (f32)(u32)(order + 0x7C6);
+        } else {
+            key = depth * 0.1f;
+            if (2.0f > key)
+                key = 2.0f;
+            if (key > 1999.0f)
+                key = 1999.0f;
+        }
+    }
+    RenderSortNode** bucket = &buckets[(s32)key];
+    node->next = *bucket;
+    *bucket = node;
+    node->object = object;
+    g_renderViewport_002EEC5C->sortCursor = node + 1;
+}
+
+// Draws the filed objects: bucket 1 (type 3), buckets 1999..1 (type 1, back
+// to front) between the shadow-state and pass callbacks, then the shadow
+// receivers of bucket 0 (their shadow marks cleared). The begin/end callbacks
+// bracket the first drawn object.
+// PON_FIXTURE flush: poke=0x002EEC54:0x40500100 poke=0x4050023C:{0x40600100|0x40600100|0} poke=0x40000100:0x41000000
+// PON_FIXTURE flush: poke=0x400003E0:0x41000000 poke=0x41000000:{0|0x42000000} poke=0x42000000:{2|2|1} poke=0x42000004:0x43000000
+// PON_FIXTURE flush: poke=0x42000008:{0|0x42000010} poke=0x42000010:2 poke=0x42000014:0x43100000 poke=0x42000018:0
+// PON_FIXTURE flush: poke=0x41000004:{0|0x42000020} poke=0x42000020:{3|3|1} poke=0x42000024:0x43200000 poke=0x42000028:{0|0x42000030}
+// PON_FIXTURE flush: poke=0x42000030:{1|3} poke=0x42000034:0x43300000 poke=0x42000038:0
+// PON_FIXTURE flush: poke=0x41001F3C:{0|0x42000040} poke=0x42000040:{1|1|2} poke=0x42000044:0x43400000 poke=0x42000048:0
+// PON_FIXTURE flush: poke=0x41000010:{0|0x42000050} poke=0x42000050:1 poke=0x42000054:0x43500000 poke=0x42000058:0
+// PON_FIXTURE flush: poke=0x43000050:{0x80000000|0x81000000} poke=0x43000074:{0|0xFF} poke=0x43100050:0x80000000
+// PON_FIXTURE flush: poke=0x002EF35C:{0|0x000187A3} poke=0x002EF2E8:{0|0x000187A3|0x000187A3} poke=0x002EF2EC:{0|0x000187A3|0x000187A3}
+// PON_FIXTURE flush: poke=0x002EF2F0:{0|0x000187A3|0x000187A3} poke=0x002EF2F4:{0|0x000187A3} poke=0x002EF2F8:{0|0x000187A3}
+// PON_TEST: args=0x40000100 ret=void seeds=128 use=flush
+PON_FUNC(0x000A6FDE) void Render_FlushSorted(RenderViewport* vp) {
+    void* lib = *(void**)((u8*)g_renderGamePointers_002EEC54 + 0x13C);
+    u8 first = 1;
+    if (lib == NULL)
+        return;
+    if (g_renderCallbacks.shadowState != NULL)
+        g_renderCallbacks.shadowState(1, 1);
+    RenderSortNode** bucket = &vp->sortBuckets[1];
+    if (*bucket != NULL) {
+        RenderSortNode* node = *bucket;
+        do {
+            if (node->type == 3 && g_renderCallbacks.sortDraw != NULL) {
+                void* object = node->object;
+                if (first) {
+                    first = 0;
+                    if (g_renderCallbacks.sortBegin != NULL)
+                        g_renderCallbacks.sortBegin(lib, 0);
+                }
+                g_renderCallbacks.sortDraw(lib, object);
+            }
+            node = node->next;
+        } while (node != NULL);
+        *bucket = NULL;
+    }
+    if (g_renderCallbacks.shadowState != NULL)
+        g_renderCallbacks.shadowState(1, 0);
+    if (g_renderCallbacks.sortPass != NULL)
+        g_renderCallbacks.sortPass(0);
+    bucket = &vp->sortBuckets[1999];
+    for (s32 n = 1999; n != 0; n--, bucket--) {
+        RenderSortNode* node = *bucket;
+        if (node == NULL)
+            continue;
+        do {
+            if (node->type == 1 && g_renderCallbacks.sortDraw != NULL) {
+                void* object = node->object;
+                if (first) {
+                    first = 0;
+                    if (g_renderCallbacks.sortBegin != NULL)
+                        g_renderCallbacks.sortBegin(lib, 0);
+                }
+                g_renderCallbacks.sortDraw(lib, object);
+            }
+            node = node->next;
+        } while (node != NULL);
+        *bucket = NULL;
+    }
+    if (g_renderCallbacks.sortPass != NULL)
+        g_renderCallbacks.sortPass(1);
+    RenderSortNode** receivers = vp->sortBuckets;
+    s32 count = 0;
+    if (*receivers != NULL) {
+        RenderSortNode* node = *receivers;
+        do {
+            if (node->type == 2) {
+                RenderBgObject* object = (RenderBgObject*)node->object;
+                if (g_renderCallbacks.drawReceiver != NULL)
+                    g_renderCallbacks.drawReceiver(lib, object);
+                ((u8*)&object->flags)[3] &= 0x7F;
+                count++;
+                object->shadowMask = 0;
+            }
+            node = node->next;
+        } while (node != NULL);
+        *receivers = NULL;
+    }
+    Render_DebugPrintf_00156F2E("NrShadowReceivers: %d\n", count);
+    if (!first && g_renderCallbacks.sortEnd != NULL)
+        g_renderCallbacks.sortEnd(lib, 0);
 }

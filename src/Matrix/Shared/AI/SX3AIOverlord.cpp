@@ -44,6 +44,11 @@ PON_REF(0x00049A37, &Grenade_GetStat14_00049A37);
 // SX3Scheduler.cpp
 bool Scheduler_HasEvent(u32 kind, SchedActor* actor);
 void Scheduler_AddEvent(SchedActor* actor, u32 kind, s32 delay, s32 m_04, s32 m_08, const Vec3* pos, u32 flags);
+void Scheduler_CancelAll(SchedActor* actor);
+
+// AIHeader.cpp: the player's target actor / the player's header.
+OvlActor* AI_PlayerTarget_00085845();
+OvlHeader* AI_PlayerHeader_00085862();
 
 // SXCamera.cpp
 s32 Random_Range_0004BDF5(s32 lo, s32 hi);
@@ -306,8 +311,8 @@ PON_FUNC(0x00097D26) void SX3AIBrain::RecordHistory(SX3AIAction* action, u8 sour
 // PON_FIXTURE gren: stub=0x00017DC0:f{1e4|1e9|0|nan|176400} stub=0x0008309E:{1|0|1}
 // PON_FIXTURE gren: stub=0x0009D177:{0x4F000100|0x40500000|0x40600000|0|0x40700000|0} stub=0x0009C2D5:{0|1|0}
 // PON_FIXTURE gren: stub=0x000A51E5:{0|1|0|0} stub=0x00097BA6:{0|0|1} poke=0x4F000430:{0|0x20000000}
-// PON_FIXTURE gren: poke=0x40500084:{0|2|0} poke=0x4050008C:{0|0|2} poke=0x40500108:{0|0x200000}
-// PON_FIXTURE gren: poke=0x40500380:0x40800000 poke=0x40600380:0x40800000 poke=0x40700380:0x40800000
+// PON_FIXTURE gren: poke=0x40500084:{0|2|0} poke=0x4050008C:{0|0|2} poke=0x40500008:{0|0x200000}
+// PON_FIXTURE gren: poke=0x40500280:0x40800000 poke=0x40600280:0x40800000 poke=0x40700280:0x40800000
 // PON_TEST: conv=thiscall args={0x40000000|0x40000000|0} ret=bool seeds=256 use=gren
 PON_FUNC(0x00097D67) bool SX3AIBrain::OnGrenade(OvlActor* grenade) {
     if (grenade == NULL)
@@ -385,7 +390,7 @@ PON_FUNC(0x00097FDF) void SX3AIBrain::Init() {
     opinions.owner = this;
     m_2E0 = 30.0f;
     guard1 = 0x37373737;
-    m_2BC = 60;
+    giveWay = 60;
 }
 
 // ==== SX3AIBrain (2/4): steering ================================================================
@@ -433,12 +438,13 @@ PON_REF(0x000AF083, &OvlActor::IsPlayer_000AF083);
 // PON_FIXTURE hdr: poke=0x4F000380:0x40100000 poke=0x40100060:0x40110000
 // PON_FIXTURE hdr: poke=0x401100CC:{0|0x42C80000|0xC2480000} poke=0x401100D0:{0|0x41200000} poke=0x401100D4:{0|0x43480000|0xC3960000}
 // PON_FIXTURE others: stub=0x0009D177:{0x40500000|0x4F000100|0x40600000|0|0x40500000|0}
-// PON_FIXTURE others: poke=0x40500380:0x40510000 poke=0x40510060:0x40520000 poke=0x405200CC:{0x42480000|0|0x43960000|0xC2C80000}
+// PON_FIXTURE others: poke=0x40500280:0x40510000 poke=0x40510060:0x40520000 poke=0x405200CC:{0x42480000|0|0x43960000|0xC2C80000}
 // PON_FIXTURE others: poke=0x405200D0:{0|0x40A00000} poke=0x405200D4:{0x42C80000|0|0xC3480000|0x42480000}
-// PON_FIXTURE others: poke=0x40600380:0x40610000 poke=0x40610060:0x40620000 poke=0x406200CC:{0x41200000|0xC3480000|0x447A0000}
+// PON_FIXTURE others: poke=0x40600280:0x40610000 poke=0x40610060:0x40620000 poke=0x406200CC:{0x41200000|0xC3480000|0x447A0000}
 // PON_FIXTURE others: poke=0x406200D0:{0x40400000|0} poke=0x406200D4:{0xC1A00000|0x41F00000|0}
 // PON_TEST: conv=thiscall args=ptr,float,float,float ret=ptr seeds=256 use=hdr use=others execute=0x0008444F
-// PON_TEST: stub=0x0002E030:f{0|10|-39|50|-100|nan} execute=0x00017DC0
+// fabs is executed (transparent CRT): no NaN yaw (its error path cannot run in the harness).
+// PON_TEST: stub=0x0002E030:f{0|10|-39|50|-100|-40} execute=0x00017DC0
 PON_FUNC(0x00098029) Vec3* SX3AIBrain::Separate(Vec3* out, Vec3 dir) {
     Vec3 myPos;
     owner->GetPosition(&myPos);
@@ -510,7 +516,7 @@ PON_FUNC(0x00098029) Vec3* SX3AIBrain::Separate(Vec3* out, Vec3 dir) {
 
 // A point 160 behind and 320 to the side of brain `b` (`right` != 1 and
 // `ahead` != 1 each flip the side).
-// PON_TEST: conv=thiscall args=ptr,0x40000000,{0|1|2},{0|1|0x101} ret=ptr seeds=96 poke=0x40000380:0x40100000
+// PON_TEST: conv=thiscall args=ptr,0x40000000,{0|1|2},{0|1|0x101} ret=ptr seeds=96 poke=0x40000280:0x40100000
 // PON_TEST: poke=0x40100060:0x40110000 execute=0x0008444F,0x00083A70,0x00083AA0
 PON_FUNC(0x000982F6) Vec3* SX3AIBrain::FlankPoint(Vec3* out, SX3AIBrain* b, u8 right, u8 ahead) {
     Vec3 left, back, pos;
@@ -545,8 +551,8 @@ PON_FUNC(0x000982F6) Vec3* SX3AIBrain::FlankPoint(Vec3* out, SX3AIBrain* b, u8 r
 // tested).
 // PON_FIXTURE crowd: poke=0x4F000380:0x40100000 poke=0x40100060:0x40110000
 // PON_FIXTURE crowd: stub=0x0009D177:{0x40500000|0x4F000100|0x40600000|0|0x40500000|0} stub=0x00083AD0:{0|0|1|0}
-// PON_FIXTURE crowd: poke=0x40500380:0x40510000 poke=0x40510060:0x40520000 poke=0x405200CC:{0x42480000|0|0x43960000|0xC2C80000}
-// PON_FIXTURE crowd: poke=0x405200D4:{0x42C80000|0|0xC1A00000|0x42480000} poke=0x40600380:0x40610000 poke=0x40610060:0x40620000
+// PON_FIXTURE crowd: poke=0x40500280:0x40510000 poke=0x40510060:0x40520000 poke=0x405200CC:{0x42480000|0|0x43960000|0xC2C80000}
+// PON_FIXTURE crowd: poke=0x405200D4:{0x42C80000|0|0xC1A00000|0x42480000} poke=0x40600280:0x40610000 poke=0x40610060:0x40620000
 // PON_FIXTURE crowd: poke=0x406200CC:{0x41200000|0xC1A00000|0x447A0000} poke=0x406200D4:{0xC1A00000|0x41F00000|0}
 // PON_FIXTURE crowd: poke=0x405200D0:0 poke=0x406200D0:0 poke=0x401100D0:0 poke=0x401100D4:{0|0x42200000}
 // PON_FIXTURE crowd: execute=0x0008444F,0x00083A70,0x00083AA0
@@ -953,7 +959,7 @@ PON_FUNC(0x00098F1A) Vec3* SX3AIBrain::ClampToTether(Vec3* out, Vec3* p) {
 
 // Dot product of brain b's backward direction with the unit direction from
 // it to `p` (x87, unrounded).
-// PON_TEST: conv=thiscall args=0x40000000,float,float,float ret=double seeds=128 poke=0x40000380:0x40100000
+// PON_TEST: conv=thiscall args=0x40000000,float,float,float ret=double seeds=128 poke=0x40000280:0x40100000
 // PON_TEST: poke=0x40100060:0x40110000 execute=0x0008444F,0x00083A70 stub=0x00023E46:f{1}
 PON_FUNC(0x00098FCA) x87 SX3AIBrain::DotBack(SX3AIBrain* b, Vec3 p) {
     Vec3 pos, back, d;
@@ -967,7 +973,7 @@ PON_FUNC(0x00098FCA) x87 SX3AIBrain::DotBack(SX3AIBrain* b, Vec3 p) {
 }
 
 // The same with brain b's left direction.
-// PON_TEST: conv=thiscall args=0x40000000,float,float,float ret=double seeds=128 poke=0x40000380:0x40100000
+// PON_TEST: conv=thiscall args=0x40000000,float,float,float ret=double seeds=128 poke=0x40000280:0x40100000
 // PON_TEST: poke=0x40100060:0x40110000 execute=0x0008444F,0x00083AA0 stub=0x00023E46:f{1}
 PON_FUNC(0x00099030) x87 SX3AIBrain::DotLeft(SX3AIBrain* b, Vec3 p) {
     Vec3 pos, left, d;
@@ -990,7 +996,7 @@ PON_FUNC(0x00099030) x87 SX3AIBrain::DotLeft(SX3AIBrain* b, Vec3 p) {
 // PON_FIXTURE goal: poke=0x40600028:{0|0x43000000|0xC3000000} poke=0x4060004C:{0x43000000|0xC3480000}
 // PON_FIXTURE goal: poke=0x40600070:0x41200000 stub=0x000A0921:{0|1}
 // PON_FIXTURE goal: stub=0x000A3839:{-1|0|1|-1|-2} stub=0x000A0A75:{0|2|3} stub=0x000A03B0:{0|1}
-// PON_FIXTURE goal: stub=0x00098C7F:{0|0|1|0} stub=0x000A06E9:{1|0|1} stub=0x00017DC0:f{100|1e9|50|nan|3e37}
+// PON_FIXTURE goal: stub=0x00098C7F:{0|0|1|0} stub=0x000A06E9:{1|0|1} stub=0x00017DC0:f{100|1e9|50|nan|3e37|100|50}
 // PON_FIXTURE goal: stub=0x00098F1A:{0x40700000} stub=0x000A07FF:{0x40700000} stub=0x000A08D7:{0x40700000}
 // PON_FIXTURE goal: poke=0x40700004:{0x43000000|0x43C80000|0}
 // PON_TEST: conv=thiscall args=ptr,{0|2|1|5},ptr ret=int seeds=256 use=goal
@@ -1317,12 +1323,12 @@ PON_REF(0x00097839, &OvlHeader::Fn_00097839);
 // come within `dist` of b (not the player) from behind it, the point beside b
 // (FlankPoint) on the side the actor and the header's point +0x28C are on;
 // else zero.
-// PON_FIXTURE flank: poke=0x4F000380:0x40100000 poke=0x40100060:0x40110000 poke=0x40000380:0x40200000
+// PON_FIXTURE flank: poke=0x4F000380:0x40100000 poke=0x40100060:0x40110000 poke=0x40000280:0x40200000
 // PON_FIXTURE flank: poke=0x40200060:0x40210000 poke=0x4011016C:0x40100000 execute=0x0008444F
 // PON_FIXTURE flank: poke=0x002EEC54:0x40700000 poke=0x40700144:{0|0x40210000|0}
 // PON_FIXTURE flank: stub=0x00019E36:f{1|100|0.5|nan} stub=0x00098FCA:f{-1|0.5|0|-0.25|nan}
-// PON_FIXTURE flank: stub=0x00099030:f{1|-1|0|0.5|-0.5|nan} stub=0x000982F6:{0x40600000}
-// PON_TEST: conv=thiscall args=ptr,0x40000000,float,float,float,{0x40000000|0x42480000|0} ret=ptr seeds=256 use=flank
+// PON_FIXTURE flank: stub=0x00099030:f{1|-1|0|0.5|-0.5|nan|0.25|2} stub=0x000982F6:{0x40600000}
+// PON_TEST: conv=thiscall args=ptr,0x40000000,float,float,float,{0x40000000|0x42480000|0} ret=ptr seeds=512 use=flank
 PON_FUNC(0x000998CC) Vec3* SX3AIBrain::FlankTowards(Vec3* out, SX3AIBrain* b, Vec3 dir, f32 dist) {
     Vec3 tmp;
     Vec3* p = owner->GetPosition(&tmp);
@@ -1745,10 +1751,10 @@ PON_REF(0x0008D745, &OvlHeader::OnSeenAttack);
 // targets the attacker (or the one the attacker targets) and moves to `pos`.
 // PON_FIXTURE ev: poke=0x4F000198:{5|0|5} poke=0x4F000184:{0|0x4000|0x2000} poke=0x4F00018C:{0|0|0x2000}
 // PON_FIXTURE ev: stub=0x00097BA6:{0|1} poke=0x4000016C:{0x40100000|0|0x40100000} poke=0x4010005C:{0x40200000|0x40200000|0}
-// PON_FIXTURE ev: poke=0x4F000108:{0|0x10|0x100|0} poke=0x4F000380:0x40300000 poke=0x40300090:{0|1}
-// PON_FIXTURE ev: poke=0x40300314:{1|1|2} stub=0x0009C2D5:{0|1|1|0} poke=0x401001B4:{0x40400000|0}
+// PON_FIXTURE ev: poke=0x4F000108:{0|0x10|0x100|0|0} poke=0x4F000380:0x40300000 poke=0x40300090:{0|1}
+// PON_FIXTURE ev: poke=0x40300314:{1|1|2} stub=0x0009C2D5:{0|1|1|0|0} poke=0x401001B4:{0x40400000|0x40400000|0}
 // PON_FIXTURE ev: poke=0x4040016C:{0x40500000|0} poke=0x4050005C:{0x40600000|0}
-// PON_TEST: conv=thiscall args={10|1|1|3|40},int,{0x40700000|0x40700000|0},{0x40000000|0x40000000|0} ret=void seeds=256 use=ev
+// PON_TEST: conv=thiscall args={10|1|1|3|1|40},int,{0x40700000|0x40700000|0},{0x40000000|0x40000000|0} ret=void seeds=1024 use=ev
 PON_FUNC(0x0009AA64) void SX3AIBrain::Event(s32 id, s32 a2, Vec3* pos, OvlActor* from) {
     events |= 1u << id;
     if (id == 10 && faction == 5 && !(((u8)(blocks >> 14) | (u8)(lockBits >> 14)) & 1) && !HasQueued(0xD))
@@ -1827,7 +1833,7 @@ PON_REF(0x0005FE0C, &OvlFightAIMoods::RemoveMoodLayer);
 // PON_FIXTURE act: poke=0x4F000108:{0|0|0|0x20|0x10} poke=0x40000101:{0|1|3|0x10|0x12|2}
 // PON_FIXTURE act: poke=0x4F000184:{0|0|0x8000000|0x800|0x40000000} poke=0x4F00018C:{0|0|0x800}
 // PON_FIXTURE act: poke=0x4F000380:0x40100000 poke=0x40100060:0x40110000 poke=0x002EEC54:0x40700000 poke=0x407006B0:{100|0}
-// PON_FIXTURE act: poke=0x40000104:{-1|5|0|200|0x2E} poke=0x40000108:{0|7|1}
+// PON_FIXTURE act: poke=0x40000104:{-1|5|0|200|0x2E|10|-200} poke=0x40000108:{0|7|1}
 // PON_FIXTURE act: stub=0x000ABBBE:{0x40200000|0} poke=0x4020016C:{0x40300000|0} stub=0x0009C201:{0|1}
 // PON_FIXTURE act: poke=0x401001B4:{0x40400000|0} poke=0x4F0007DA:{0|1|2|0} stub=0x00098C7F:{0|1}
 // PON_FIXTURE act: stub=0x00098F1A:{0x40800000} out=0x00098C1E:1@0:0x41200000 out=0x00098C1E:1@4:0 out=0x00098C1E:1@8:0x41A00000
@@ -2157,6 +2163,157 @@ PON_FUNC(0x0009AC0D) s32 SX3AIBrain::StartAction(SX3AIAction* a) {
     return 0;
 }
 
+// Tunables of Steer (.data).
+PON_DATA(0x002D0944) f32 g_aiGiveWayRange = 40.0f;
+PON_DATA(0x002D0948) f32 g_aiSteerAhead = 25.0f;
+
+x87 Vec3_DistanceSqXZ_00113376(const Vec3* a, const Vec3* b);     // VectorMath.cpp
+PON_REF(0x00113376, &Vec3_DistanceSqXZ_00113376);
+struct OvlFightAIBusy {         // AnimEd\FightAI.cpp
+    bool IsBusy(u32 checks);    // 0x0005DF94
+};
+PON_REF(0x0005DF94, &OvlFightAIBusy::IsBusy);
+
+// When brain `from`, `dist` along `dir`, would come within 80 of brain b
+// (whose give-way timer has run out), b steps 180 to the side away from
+// `from` (if it can reach the point and it is free; not while blocked, bit
+// 13) and is told (event 0xB).
+// PON_FIXTURE gw: poke=0x40000280:0x40100000 poke=0x40100060:0x40110000 poke=0x400002BC:{0|0|60|-1}
+// PON_FIXTURE gw: poke=0x4F000380:0x40200000 poke=0x40200060:0x40210000 execute=0x0008444F,0x00083AA0
+// PON_FIXTURE gw: poke=0x401100CC:{0|0x42480000|0xC1F00000} poke=0x401100D4:{0|0x41A00000} poke=0x402100CC:{0x41200000|0xC2200000} poke=0x402100D4:{0|0x41F00000}
+// PON_FIXTURE gw: stub=0x00019E36:f{10|100|79.5|nan} stub=0x00099030:f{1|-1|0|nan} stub=0x00099360:{1|0|1}
+// PON_FIXTURE gw: stub=0x000985AB:{0|1|0} poke=0x40000084:{0|0x2000|0} poke=0x4000008C:{0|0|0x2000}
+// PON_TEST: conv=thiscall args=0x4F000100,0x40000000,float,float,float,{0x40000000|0x42200000} ret=bool seeds=256 use=gw
+PON_FUNC(0x0009B6ED) bool SX3AIBrain::GiveWay(SX3AIBrain* from, SX3AIBrain* b, Vec3 dir, f32 dist) {
+    if (b->giveWay > 0)
+        return false;
+    f32 sz = dir.z * dist;
+    f32 sy = dir.y * dist;
+    f32 sx = dir.x * dist;
+    Vec3 tmp;
+    Vec3* p = from->owner->GetPosition(&tmp);
+    f32 pz = p->z + sz;
+    f32 py = p->y + sy;
+    f32 px = p->x + sx;
+    Vec3* q = b->owner->GetPosition(&tmp);
+    Vec3 d;
+    d.z = pz - q->z;
+    d.y = py - q->y;
+    d.x = px - q->x;
+    if (!(80.0f > Vec3_Length_00019E36(&d)))
+        return false;
+    Vec3 mp, bp, l;
+    owner->GetPosition(&mp);
+    b->owner->GetPosition(&bp);
+    owner->Left(&l);
+    Vec3 c;
+    if (DotLeft(this, mp) > 0.0f) {
+        c.x = l.x * 180.0f + bp.x;
+        c.z = bp.z + l.z * 180.0f;
+        c.y = bp.y + l.y * 180.0f;
+    } else {
+        l.x = 0.0f - l.x;
+        l.z = 0.0f - l.z;
+        l.y = 0.0f - l.y;
+        c.x = l.x * 180.0f + bp.x;
+        c.y = bp.y + l.y * 180.0f;
+        c.z = bp.z + l.z * 180.0f;
+    }
+    if (!CanReach(c))
+        return false;
+    if (CrowdedAt(c))
+        return false;
+    if (((u8)(b->blocks >> 13) | (u8)(b->lockBits >> 13)) & 1)
+        return false;
+    b->giveWay = 60;
+    b->owner->giveWayPoint = c;
+    b->MoveTo(c, 5, NULL);
+    b->Event(0xB, 1, &c, owner->actor);
+    return true;
+}
+
+// Steering among the other brains: when the actor's fight AI is busy, or a
+// flanking point exists, the others give way or the actor steps aside
+// (debug +0x2C0 turns this off); every brain within g_aiGiveWayRange of the
+// point g_aiSteerAhead along `dir` (in XZ) is pushed along `dir`. Returns
+// out = dir.
+// PON_FIXTURE steer: poke=0x4F000380:0x40100000 poke=0x40100060:0x40110000 poke=0x40110178:0x40120000
+// PON_FIXTURE steer: poke=0x40120864:0x40130000 stub=0x0005DF94:{0|1|0} poke=0x002EF594:0x40300000 poke=0x403002C0:{0|0|1}
+// PON_FIXTURE steer: stub=0x0009D177:{0x40500000|0x4F000100|0x40600000|0|0x40500000|0} stub=0x00083AD0:{0|0|1|0}
+// PON_FIXTURE steer: poke=0x4F000184:{0|0x2000|0} poke=0x4F0003BC:{0|0|60} poke=0x405002BC:{0|60}
+// PON_FIXTURE steer: stub=0x000998CC:{0x40700000} poke=0x40700000:{0|0x41200000} stub=0x00019E36:f{0|5|nan}
+// PON_FIXTURE steer: stub=0x00099360:{1|0|1} stub=0x000985AB:{0|1} stub=0x0009B6ED:{0|1}
+// PON_FIXTURE steer: out=0x0008444F:0@0:{0x41200000|0x42C80000} out=0x0008444F:0@4:0 out=0x0008444F:0@8:{0|0x41F00000}
+// PON_FIXTURE steer: stub=0x00113376:f{100|1599.5|1600|5000|nan}
+// PON_TEST: conv=thiscall args=ptr,float,float,float ret=ptr seeds=256 use=steer
+PON_FUNC(0x0009B9CF) Vec3* SX3AIBrain::Steer(Vec3* out, Vec3 dir) {
+    f32 sz = dir.z * g_aiSteerAhead;
+    f32 sy = dir.y * g_aiSteerAhead;
+    f32 sx = g_aiSteerAhead * dir.x;
+    Vec3 tmp;
+    Vec3* p = owner->GetPosition(&tmp);
+    Vec3 ahead;
+    ahead.x = p->x + sx;
+    ahead.y = p->y + sy;
+    ahead.z = p->z + sz;
+    for (SX3AIBrain* b = g_aiOverlord.NextBrain(NULL); b != NULL; b = g_aiOverlord.NextBrain(b)) {
+        if (b->owner->IsDead() || b == this)
+            continue;
+        if (Ovl_Debug(0x2C0) == 0) {
+            if (((OvlFightAIBusy*)owner->actor->ai->fightAI)->IsBusy(0xFFFFFFFF)) {
+                giveWay = 60;
+                GiveWay(this, b, dir, g_aiGiveWayRange);
+            }
+            if (!(((u8)(blocks >> 13) | (u8)(lockBits >> 13)) & 1) && giveWay == 0) {
+                Vec3* f = FlankTowards(&tmp, b, dir, g_aiGiveWayRange);
+                Vec3 fp;
+                fp.x = f->x;
+                fp.y = f->y;
+                fp.z = f->z;
+                if (Vec3_Length_00019E36(&fp) > 0.0f) {
+                    giveWay = 60;
+                    if (CanReach(fp) && !CrowdedAt(fp))
+                        owner->giveWayPoint = fp;
+                    else if (b->giveWay == 0)
+                        GiveWay(this, b, dir, g_aiGiveWayRange);
+                }
+            }
+        }
+        Vec3* q = b->owner->GetPosition(&tmp);
+        Vec3 bp;
+        bp.x = q->x;
+        bp.y = q->y;
+        bp.z = q->z;
+        if ((x87)g_aiGiveWayRange * g_aiGiveWayRange > Vec3_DistanceSqXZ_00113376(&bp, &ahead))
+            b->AddPush(dir, 1, (s32)this);
+    }
+    out->x = dir.x;
+    out->y = dir.y;
+    out->z = dir.z;
+    return out;
+}
+
+// Starts queued actions until one runs (1) or replaces itself (4); 0 when
+// the queue is empty (then the 0x800000 locks are released).
+// PON_TEST: conv=thiscall ret=int seeds=128 use=queue stub=0x0009AC0D:{0|1|4|-1|2|0} poke=0x4F000188:{0|0x800000}
+PON_FUNC(0x0009BCEF) s32 SX3AIBrain::RunQueue() {
+    if (queueHead == queueTail) {
+        if (lockRelease & 0x800000)
+            ReleaseLocks(0x800000);
+        return 0;
+    }
+    s32 r = StartAction(&queue[queueHead]);
+    if (r == 4)
+        return 4;
+    if (r == -1)
+        RimTrace("AI %i was not able to execute command #%i\n", id, queue[queueHead].kind);
+    if (++queueHead == 14)
+        queueHead = 0;
+    if (r == 0)
+        RunQueue();
+    return 1;
+}
+
 // ==== SX3AIEntity (2/2): locks ==================================================================
 
 // Clears every lock record (unless `noRemove`, their tasks leave the task list).
@@ -2175,6 +2332,270 @@ PON_FUNC(0x0009BD86) void SX3AIEntity::ResetLocks(bool noRemove) {
     m_90 = 0;
     blocks = 0;
     releasing = 0;
+}
+
+// A task as the lock code copies it (14 bytes: SX3Scheduler.h has the id and
+// function only).
+struct SX3AITaskCopy {
+    s32 id;
+    void* fn;
+    s32 m_08;
+    u16 m_0C;
+};
+
+// PON_FIXTURE locks: poke=0x4F00010C:{0|1|0x400|0x80000000} poke=0x4F000110:{0x400|0|2} poke=0x4F000134:{0|0x100000|1}
+// PON_FIXTURE locks: poke=0x4F000138:{0x800000|0|0x200000} poke=0x4F00015C:{0x40500000|0|0x4F000100} poke=0x4F000160:{0|0x40600000}
+// PON_FIXTURE locks: poke=0x4F000114:{0|5} poke=0x4F00013C:{0x200000|0} poke=0x4F000164:{0x40500000|0}
+// PON_FIXTURE locks: poke=0x4F000100:0x00287C00 stub=0x000A50E0:{0|1|1}
+// PON_TEST: conv=thiscall args={0x400|1|0|5},{0x400|0x100000|2|0},{0x40500000|0|0x4F000100} ret=bool seeds=128 use=locks
+PON_FUNC(0x0009BDE0) bool SX3AIEntity::HasLock(u32 bits, u32 release, SX3Task* owner) {
+    for (s32 i = 0; i < 10; i++) {
+        if (lockBitsOf[i] == bits && lockReleaseOf[i] == release && lockOwnerOf[i] == owner)
+            return true;
+    }
+    return false;
+}
+
+// PON_TEST: conv=thiscall args={0x400|0|0x10},int,ptr ret=void seeds=128 use=locks poke=0x4F000118:1
+// PON_TEST: poke=0x4F00011C:1 poke=0x4F000120:1 poke=0x4F000124:1 poke=0x4F000128:1 poke=0x4F00012C:1
+// PON_TEST: poke=0x4F000130:{0|1}
+PON_FUNC(0x0009BE11) void SX3AIEntity::AddLock(u32 bits, u32 release, SX3Task* owner) {
+    if (bits == 0)
+        bits = 0x80000000;
+    for (s32 i = 0; i < 10; i++) {
+        if (lockBitsOf[i] == 0) {
+            lockBitsOf[i] = bits;
+            lockBits |= bits;
+            lockOwnerOf[i] = owner;
+            lockReleaseOf[i] = release;
+            lockRelease |= release;
+            UpdateBlocks();
+            return;
+        }
+    }
+    AI_ReportCurrent_0009D13E(id);
+}
+
+// Removes the locks with `bits` set by `owner`; their task is run (`run`) or
+// dropped. Unknown locks are reported (unless `quiet` or debug +0xB4).
+// PON_TEST: conv=thiscall args={0x400|1|0|5|0x80000000|0x400},{0x40500000|0|0x4F000100|0x40600000|0x40500000},{0|1|1},{0|1} ret=void seeds=1024
+// PON_TEST: use=locks poke=0x002EF594:0x40300000 poke=0x403000B4:{0|1}
+PON_FUNC(0x0009BE69) void SX3AIEntity::RemoveLock(u32 bits, SX3Task* owner, bool run, bool quiet) {
+    u8 found = 0;
+    u32 release = 0;
+    u32 all = 0;
+    if (bits == 0)
+        bits = 0x80000000;
+    for (s32 i = 0; i < 10; i++) {
+        if (lockBitsOf[i] == bits && lockOwnerOf[i] == owner) {
+            lockBitsOf[i] = 0;
+            found = 1;
+            if (owner != NULL && g_aiTaskList_00303BA8.Contains(owner)) {
+                if (run) {
+                    SX3AITaskCopy* t = (SX3AITaskCopy*)lockOwnerOf[i];
+                    SX3AITaskCopy copy;
+                    copy.id = t->id;
+                    copy.fn = t->fn;
+                    copy.m_08 = t->m_08;
+                    copy.m_0C = t->m_0C;
+                    g_aiTaskList_00303BA8.RemoveId(t->id);
+                    ((SX3Task*)&copy)->Run(id);
+                } else {
+                    g_aiTaskList_00303BA8.Remove(lockOwnerOf[i]);
+                }
+            }
+            lockOwnerOf[i] = NULL;
+            lockReleaseOf[i] = 0;
+        }
+        release |= lockReleaseOf[i];
+        all |= lockBitsOf[i];
+    }
+    lockBits = all & 0x7FFFFFFF;
+    lockRelease = release;
+    if (found) {
+        UpdateBlocks();
+        return;
+    }
+    AI_ReportCurrent_0009D13E(id);
+    if (!quiet && Ovl_Debug(0xB4) == 0)
+        RimTrace(" tried to remove RIMLock: %x. With Originator address %i\n", bits, owner);
+}
+
+// Releases (runs the tasks of) the locks whose release conditions match
+// `mask`; a pending 0x200000 skip count swallows that bit once. Not re-entered.
+// PON_TEST: conv=thiscall args={0x100000|0x200000|0x800000|0x200001|0|1} ret=void seeds=256 use=locks
+// PON_TEST: poke=0x4F000190:{0|0x10000|2|0x10001} poke=0x4F000194:int
+PON_FUNC(0x0009BF82) void SX3AIEntity::ReleaseLocks(u32 mask) {
+    if (releasing != 0)
+        return;
+    u32 all = 0;
+    releasing = 1;
+    u8 found = 0;
+    u32 release = 0;
+    if (mask & 0x200000) {
+        u16 n = m_90;
+        if (n != 0) {
+            mask &= 0xFFDFFFFF;
+            m_90 = n - 1;
+            if (mask == 0) {
+                releasing = 0;
+                return;
+            }
+        }
+    }
+    for (s32 i = 0; i < 10; i++) {
+        if (lockReleaseOf[i] & mask) {
+            found = 1;
+            SX3Task* t = lockOwnerOf[i];
+            if (t != NULL && g_aiTaskList_00303BA8.Contains(t)) {
+                SX3AITaskCopy* o = (SX3AITaskCopy*)lockOwnerOf[i];
+                SX3AITaskCopy copy;
+                copy.id = o->id;
+                copy.fn = o->fn;
+                copy.m_08 = o->m_08;
+                copy.m_0C = o->m_0C;
+                g_aiTaskList_00303BA8.RemoveId(o->id);
+                ((SX3Task*)&copy)->Run(id);
+            }
+            lockBitsOf[i] = 0;
+            lockOwnerOf[i] = NULL;
+            lockReleaseOf[i] = 0;
+        }
+        release |= lockReleaseOf[i];
+        all |= lockBitsOf[i];
+    }
+    if (found) {
+        all = 0;
+        release = 0;
+        for (s32 i = 0; i < 10; i++) {
+            release |= lockReleaseOf[i];
+            all |= lockBitsOf[i];
+        }
+    }
+    all &= 0x7FFFFFFF;
+    if (!found && mask != 0)
+        AI_ReportCurrent_0009D13E(id);
+    lockRelease = release;
+    lockBits = all;
+    UpdateBlocks();
+    releasing = 0;
+}
+
+// ==== SX3AIOpinions =============================================================================
+
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0009C0B8) void SX3AIOpinions::Clear() {
+    count = 0;
+    SX3AIOpinion* o = items;
+    for (s32 i = 10; i != 0; i--, o++)
+        memset(o, 0, sizeof(SX3AIOpinion));
+}
+
+// PON_FIXTURE op: poke=0x4F000100:{0x40000000|0|5} poke=0x4F000128:{0x40000000|5|0} poke=0x4F000150:{0|0x40000000}
+// PON_FIXTURE op: poke=0x4F000178:{0x40000000|7} poke=0x4F0001F0:{0x40000000|0} poke=0x4F000268:{0x40000000|9}
+// PON_FIXTURE op: poke=0x4F000290:{0|1|10|11} poke=0x4F000294:{0x40100000|0}
+// PON_TEST: conv=thiscall args={0x40000000|0|5} ret=ptr seeds=96 use=op
+PON_FUNC(0x0009C0DC) SX3AIOpinion* SX3AIOpinions::Find(OvlHeader* h) {
+    for (s32 i = 0; i < 10; i++) {
+        if (items[i].header == h)
+            return &items[i];
+    }
+    return NULL;
+}
+
+// PON_TEST: conv=thiscall args={0x40000000|0|5} ret=bool seeds=96 use=op
+PON_FUNC(0x0009C100) bool SX3AIOpinions::Has(OvlHeader* h) {
+    for (s32 i = 0; i < 10; i++) {
+        if (items[i].header == h)
+            return true;
+    }
+    return false;
+}
+
+// PON_TEST: conv=thiscall args={0x40000000|0|5} ret=void seeds=96 use=op
+PON_FUNC(0x0009C11E) void SX3AIOpinions::Remove(OvlHeader* h) {
+    for (s32 i = 0; i < 10; i++) {
+        if (items[i].header == h) {
+            items[i].header = NULL;
+            count--;
+            return;
+        }
+    }
+}
+
+// Forgets the opinion updated longest ago (with none, index -1: the word
+// before the array; never happens as callers test the count).
+// PON_TEST: conv=thiscall ret=void seeds=96 use=op poke=0x4F000110:int poke=0x4F000138:int poke=0x4F000160:int
+// PON_TEST: poke=0x4F000188:int poke=0x4F000200:{5|0x7FFFFFFF} stub=0x0009C11E:{0}
+PON_FUNC(0x0009C147) void SX3AIOpinions::RemoveOldest() {
+    s32 best = -1;
+    s32 oldest = 0x7FFFFFFF;
+    for (s32 i = 0; i < 10; i++) {
+        if (items[i].header != NULL && items[i].time < oldest) {
+            best = i;
+            oldest = items[i].time;
+        }
+    }
+    Remove(items[best].header);
+}
+
+// The relation to `h`'s actor: the opinion's weight + relation, else the
+// faction relation (overlord table).
+// PON_TEST: conv=thiscall args={0x40000000|0x40100000} ret=int seeds=96 use=op execute=0x0009C0DC
+// PON_TEST: poke=0x4F000294:0x40300000 poke=0x40300098:{0|3|9} poke=0x4010005C:0x40400000 poke=0x40400098:{0|2|9}
+// PON_TEST: poke=0x4F000124:{0x41200000|0xC2C80000|0x7FC00000} poke=0x4F000120:int
+PON_FUNC(0x0009C17F) s32 SX3AIOpinions::RelationTo(OvlHeader* h) {
+    SX3AIOpinion* o = Find(h);
+    if (o == NULL)
+        return g_aiOverlord.relations[owner->faction][((SX3AICombatantBase*)h->brain)->faction];
+    return (s32)o->m_24 + o->m_20;
+}
+
+// Weights decay by 0.91 per call; below 2 they become 0.
+// PON_TEST: conv=thiscall ret=void seeds=96 use=op poke=0x4F000124:{0x41200000|0x40000000|0x40100000|0x7FC00000|0}
+// PON_TEST: poke=0x4F00014C:{0xC2C80000|0x4000A3D7} poke=0x4F000174:float poke=0x4F00019C:{0x80000000|0x3F800000}
+PON_FUNC(0x0009C1C1) void SX3AIOpinions::Decay() {
+    SX3AIOpinion* o = items;
+    for (s32 i = 10; i != 0; i--, o++) {
+        if (o->header != NULL && o->m_24 != 0.0f) {
+            o->m_24 = o->m_24 * 0.91f;
+            if (2.0f > o->m_24)
+                o->m_24 = 0.0f;
+        }
+    }
+}
+
+// PON_TEST: conv=thiscall args={0x40000000|0|5} ret=bool seeds=96 use=op execute=0x0009C0DC,0x0009C100
+// PON_TEST: poke=0x4F000115:{0|2|3|0xFF}
+PON_FUNC(0x0009C201) bool SX3AIOpinions::IsFamiliar(OvlHeader* h) {
+    if (!Has(h))
+        return false;
+    return Find(h)->maxLevel > 2;
+}
+
+// PON_TEST: conv=thiscall args={0x40000000|0|5} ret=bool seeds=96 use=op execute=0x0009C100 stub=0x0009C0DC:{0x40500000|0}
+PON_FUNC(0x0009C227) u8 SX3AIOpinions::LevelOf(OvlHeader* h) {
+    if (Has(h)) {
+        SX3AIOpinion* o = Find(h);
+        if (o != NULL)
+            return o->level;
+    }
+    return 0;
+}
+
+// ==== empty debug hooks ==========================================================================
+
+// PON_TEST: conv=thiscall args=int,float,float,float,int,int,int ret=void
+PON_FUNC(0x0009C252) void SX3AIDebugDraw::Mark(s32 a1, Vec3 pos, s32 a5, s32 a6, s32 a7) {
+}
+
+// Also slot code of other files' vftables (identical code folding).
+// PON_TEST: conv=thiscall args=int,ptr,int,int,int ret=void
+PON_FUNC(0x0009C255) void SX3AIDebugDraw::Line(s32 a1, void* a2, s32 a3, s32 a4, s32 a5) {
+}
+
+// PON_TEST: conv=thiscall args=int,ptr,int,int,int,int ret=void
+PON_FUNC(0x0009C258) void SX3AIDebugDraw::Text(s32 a1, void* a2, s32 a3, s32 a4, s32 a5, s32 a6) {
 }
 
 // ==== constructors ==============================================================================
@@ -2199,16 +2620,2122 @@ PON_FUNC(0x0009C5A1) SX3AICombatantBase::SX3AICombatantBase() {
     courage = 60;
 }
 
-// ==== not reconstructed yet (temporary references) ===========================================
-PON_REF(0x0009BF82, &SX3AIEntity::ReleaseLocks);
-PON_REF(0x0009DF3A, &SX3AISquad::RemoveBrain);
-PON_REF(0x0009C699, &SX3AIFactionController::RemoveBrain);
-PON_REF(0x0009C34F, &SX3AIBrain::Knows);
-PON_REF(0x0009C2D5, &SX3AIBrain::Hates);
-PON_REF(0x0009D177, &SX3AIOverlord::NextBrain);
-PON_REF(0x0009C298, &SX3AIBrain::IsAlly);
-PON_REF(0x0009C0DC, &SX3AIOpinions::Find);
-PON_REF(0x0009C201, &SX3AIOpinions::IsFamiliar);
-PON_REF(0x0009C457, &SX3AIOpinions::Add);
-PON_REF(0x0009BE11, &SX3AIEntity::AddLock);
-PON_REF(0x0009BE69, &SX3AIEntity::RemoveLock);
+// ==== relations ====================================================================================
+
+// The relation to brain `other` (0 without a header); negative is friendly.
+// PON_TEST: conv=thiscall args={0x40000000|0} ret=int seeds=64 poke=0x40000280:{0x40100000|0} stub=0x0009C17F:{5|-400}
+PON_FUNC(0x0009C273) s32 SX3AIBrain::RelationTo(SX3AIBrain* other) {
+    if (other == NULL || other->owner == NULL)
+        return 0;
+    return opinions.RelationTo(other->owner);
+}
+
+// PON_FIXTURE rel: poke=0x4F000198:{0|1|2} poke=0x40000098:{0|1|2} poke=0x002FD2EC:{0xFC18FED4|0x012C0000|0xFED50258}
+// PON_FIXTURE rel: poke=0x002FD300:{0xFC7C012C|0x0000FED4} poke=0x002FD314:{0x00000258|0xFC7DFED3}
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool seeds=128 use=rel stub=0x0009C273:{-300|-299|300|299|-900|-901|0}
+PON_FUNC(0x0009C298) u8 SX3AIBrain::IsAlly(SX3AIBrain* other) {
+    if (g_aiOverlord.relations[faction][other->faction] <= -300)
+        return 1;
+    return RelationTo(other) <= -300;
+}
+
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool seeds=128 use=rel stub=0x0009C273:{-300|-299|300|299|-900|-901|0}
+PON_FUNC(0x0009C2D5) u8 SX3AIBrain::Hates(SX3AIBrain* other) {
+    if (g_aiOverlord.relations[faction][other->faction] >= 300)
+        return 1;
+    return RelationTo(other) >= 300;
+}
+
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool seeds=128 use=rel stub=0x0009C273:{-300|-299|300|299|-900|-901|0}
+PON_FUNC(0x0009C312) u8 SX3AIBrain::IsCloseAlly(SX3AIBrain* other) {
+    if (g_aiOverlord.relations[faction][other->faction] <= -900)
+        return 1;
+    return RelationTo(other) <= -900;
+}
+
+// Whether the brain knows where `h`'s actor is: allies always; others when
+// the opinion is at most `maxAge` updates old and at least `minLevel`
+// (-1: any).
+// PON_TEST: conv=thiscall args=0x40000000,{-1|9|3|0},{20|0|100} ret=bool seeds=128 use=gp
+// PON_TEST: stub=0x0009C298:{0|1|0} stub=0x0009C0DC:{0x40500000|0} poke=0x40500010:{100|50|80|0}
+// PON_TEST: poke=0x407006B0:{100|120} poke=0x40500014:{0|3|9|10|0xFF}
+PON_FUNC(0x0009C34F) bool SX3AIBrain::Knows(OvlHeader* h, s32 minLevel, s32 maxAge) {
+    if (IsAlly(h->brain))
+        return true;
+    SX3AIOpinion* o = opinions.Find(h);
+    if (o == NULL || o->time + maxAge < Ovl_LevelTime())
+        return false;
+    if (minLevel == -1)
+        return true;
+    return (s32)o->level >= minLevel;
+}
+
+// ==== SX3AIOpinions (2/2): adding ====================================================================
+
+// A free record for `h` (the oldest is forgotten when all ten are used),
+// starting at the faction relation.
+// PON_FIXTURE add: use=op poke=0x4F000294:0x40300000 poke=0x40300098:{0|3} poke=0x40300094:int
+// PON_FIXTURE add: poke=0x4010005C:0x40400000 poke=0x40400098:{0|2|9} poke=0x40000000:0x40400000
+// PON_TEST: conv=thiscall args={0x40000000|0x40100000} ret=ptr seeds=512 use=add stub=0x0009C147:{0}
+// PON_TEST: poke=0x4F0001C8:{0|0x40000000|8} poke=0x4F000218:{0|5|6} poke=0x4F000240:{0|5|7} poke=0x4F0001A0:{4|0}
+// PON_TEST: poke=0x4F000100:{0x40000000|0|5|6} poke=0x4F000150:{0|0x40000000|3} poke=0x4F0001F0:{0x40000000|0|9}
+PON_FUNC(0x0009C3CD) SX3AIOpinion* SX3AIOpinions::Create(OvlHeader* h) {
+    if (count >= 10)
+        RemoveOldest();
+    count++;
+    for (s32 i = 0; i < 10; i++) {
+        if (items[i].header == NULL) {
+            SX3AIOpinion* o = &items[i];
+            memset(o, 0, sizeof(SX3AIOpinion));
+            o->header = h;
+            o->m_20 = g_aiOverlord.relations[owner->faction][((SX3AICombatantBase*)h->brain)->faction];
+            return o;
+        }
+    }
+    AI_ReportCurrent_0009D13E(owner->id);
+    items[0].header = h;
+    return &items[0];
+}
+
+// Records seeing `h`'s actor at `pos` with `level` at `time` (0: now). A
+// lower level does not replace a higher one within 10 updates (levels 9 and
+// 10 within 20).
+// PON_TEST: conv=thiscall args={0x40000000|0x40100000},float,float,float,{0|3|9|10|11},{0|100|95|0} ret=void seeds=1024
+// PON_TEST: use=add use=gp execute=0x0009C0DC stub=0x0009C3CD:{0x4F000150} poke=0x4F000114:{0|3|9|10|11}
+// PON_TEST: poke=0x4F000110:{100|85|91|0} poke=0x407006B0:{100|110} poke=0x4F000115:{0|9|11}
+PON_FUNC(0x0009C457) void SX3AIOpinions::Add(OvlHeader* h, Vec3 pos, s32 level, s32 time) {
+    SX3AIOpinion* o = Find(h);
+    if (o == NULL)
+        o = Create(h);
+    s32 t = time;
+    if (t == 0)
+        t = Ovl_LevelTime();
+    u8 cur = o->level;
+    if ((s32)cur > level && t - o->time < 10)
+        return;
+    if ((cur == 10 || cur == 9) && level < (s32)cur && t - o->time < 20)
+        return;
+    o->time = t;
+    if ((s32)cur != level)
+        o->level = (u8)level;
+    if (level > (s32)o->maxLevel)
+        o->maxLevel = (u8)level;
+    o->pos = pos;
+}
+
+// PON_TEST: conv=thiscall args=0x40000000,{0|5} ret=void seeds=64 poke=0x40000010:int
+PON_FUNC(0x0009C4ED) void SX3AIOpinions::AddCopy(SX3AIOpinion* from, s32 time) {
+    if (time == 0)
+        time = from->time;
+    Add(from->header, from->pos, from->level, time);
+}
+
+// PON_TEST: conv=thiscall args={0x40000000|0x40100000},int ret=void seeds=64 use=add execute=0x0009C0DC
+// PON_TEST: stub=0x0009C3CD:{0x4F000150}
+PON_FUNC(0x0009C524) void SX3AIOpinions::AddCount(OvlHeader* h, s32 n) {
+    SX3AIOpinion* o = Find(h);
+    if (o == NULL)
+        o = Create(h);
+    o->m_1C += n;
+    o->m_20 += n;
+}
+
+// PON_TEST: conv=thiscall args={0x40000000|0x40100000},int ret=void seeds=64 use=add execute=0x0009C0DC
+// PON_TEST: stub=0x0009C3CD:{0x4F000150}
+PON_FUNC(0x0009C547) void SX3AIOpinions::AddWeight(OvlHeader* h, s32 n) {
+    SX3AIOpinion* o = Find(h);
+    if (o == NULL)
+        o = Create(h);
+    o->m_24 = (f32)n + o->m_24;
+}
+
+// PON_TEST: conv=thiscall args={0x40000000|0x40100000} ret=void seeds=64 use=add execute=0x0009C0DC
+// PON_TEST: stub=0x0009C3CD:{0x4F000150} poke=0x4F000120:{0|409|410|1000} poke=0x4F000170:{0|409|410|-5}
+PON_FUNC(0x0009C570) void SX3AIOpinions::RaiseTo410(OvlHeader* h) {
+    SX3AIOpinion* o = Find(h);
+    if (o == NULL)
+        o = Create(h);
+    s32 v = o->m_20;
+    if (v < 410) {
+        o->m_1C += 410 - v;
+        o->m_20 = 410;
+    }
+}
+
+// ==== SX3AIFactionController ==========================================================================
+
+// PON_FIXTURE fc: poke=0x4F0001A0:{0|0x40500000|0} poke=0x4F0001A4:{0x40500000|0} poke=0x4F0001CC:{0|7}
+// PON_FIXTURE fc: poke=0x4F0001C8:{0|9} poke=0x4F000184:int poke=0x4F00018C:int poke=0x4F000198:int poke=0x4F00019C:int
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool seeds=64 use=fc
+// PON_TEST: poke=0x4F00019C:{0|5} poke=0x4F000194:{0|1}
+PON_FUNC(0x0009C5F7) bool SX3AIFactionController::AddBrain(SX3AIBrain* brain) {
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] == NULL) {
+            brains[i] = brain;
+            brain->group = this;
+            brain->faction = faction;
+            brain->blocks = blocks | lockBits;
+            count++;
+            return true;
+        }
+    }
+    return false;
+}
+
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool seeds=64 use=fc
+// PON_TEST: poke=0x4F0002A0:{0|5} poke=0x4F0002A4:{0|5} poke=0x4F0002A8:{0|1} poke=0x4F0002AC:{0|1}
+PON_FUNC(0x0009C64B) bool SX3AIFactionController::AddSquad(SX3AISquad* squad) {
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] == NULL) {
+            squads[i] = squad;
+            squad->faction = faction;
+            squad->group = this;
+            squad->blocks = blocks | lockBits;
+            return true;
+        }
+    }
+    return false;
+}
+
+// PON_TEST: conv=thiscall args={0x40500000|0x40600000|0} ret=bool seeds=64 use=fc
+PON_FUNC(0x0009C699) bool SX3AIFactionController::RemoveBrain(SX3AIBrain* brain) {
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] == brain) {
+            brains[i] = NULL;
+            brain->group = NULL;
+            brain->blocks = 0;
+            count--;
+            return true;
+        }
+    }
+    return false;
+}
+
+// PON_TEST: conv=thiscall args={0x40500000|0x40600000|0} ret=bool seeds=64 use=fc poke=0x4F0002A0:{0x40500000|0}
+// PON_TEST: poke=0x4F0002CC:{0x40600000|0}
+PON_FUNC(0x0009C6D9) bool SX3AIFactionController::RemoveSquad(SX3AISquad* squad) {
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] == squad) {
+            squads[i] = NULL;
+            squad->faction = 0;
+            squad->group = NULL;
+            squad->blocks = 0;
+            return true;
+        }
+    }
+    return false;
+}
+
+// A random brain `brain` hates among the visible (actor flag 0x20000000, not
+// 4) ones; with more than 16 a random slot is replaced. The position and the
+// `exclude` test are computed and not used (original).
+// PON_FIXTURE many: poke=0x002FD3C0:{19|19|12|-1} poke=0x002FD1EC:0x40500000 poke=0x405006DC:0 poke=0x40500280:0x40501000 poke=0x40501060:0x40502000 poke=0x40502088:0x20000000
+// PON_FIXTURE many: poke=0x405020CC:{0x44610000|0x44E10000} poke=0x405020D0:0 poke=0x405020D4:0x41F00000 poke=0x40501204:{0|1|5} poke=0x002FD1F0:0x40510000 poke=0x405106DC:1 poke=0x40510280:0x40511000 poke=0x40511060:0x40512000
+// PON_FIXTURE many: poke=0x40512088:0x20000000 poke=0x405120CC:{0xC3160000|0xC3960000} poke=0x405120D0:0 poke=0x405120D4:0x00000000 poke=0x40511204:{0|1|5} poke=0x002FD1F4:0x40520000 poke=0x405206DC:2 poke=0x40520280:0x40521000
+// PON_FIXTURE many: poke=0x40521060:0x40522000 poke=0x40522088:0x20000000 poke=0x405220CC:{0x42C80000|0x43480000} poke=0x405220D0:0 poke=0x405220D4:0x00000000 poke=0x40521204:{0|1|5} poke=0x002FD1F8:0x40530000 poke=0x405306DC:3
+// PON_FIXTURE many: poke=0x40530280:0x40531000 poke=0x40531060:0x40532000 poke=0x40532088:{0x20000000|0x20000000|0x20000004} poke=0x405320CC:{0x44610000|0x44E10000} poke=0x405320D0:0 poke=0x405320D4:0x00000000 poke=0x40531204:{0|1|5} poke=0x002FD1FC:0x40540000
+// PON_FIXTURE many: poke=0x405406DC:4 poke=0x40540280:0x40541000 poke=0x40541060:0x40542000 poke=0x40542088:0x20000000 poke=0x405420CC:{0x43960000|0x44160000} poke=0x405420D0:0 poke=0x405420D4:0x00000000 poke=0x40541204:{0|1|5}
+// PON_FIXTURE many: poke=0x002FD200:0x40550000 poke=0x405506DC:5 poke=0x40550280:0x40551000 poke=0x40551060:0x40552000 poke=0x40552088:0x20000000 poke=0x405520CC:{0x42C80000|0x43480000} poke=0x405520D0:0 poke=0x405520D4:0x437A0000
+// PON_FIXTURE many: poke=0x40551204:{0|1|5} poke=0x002FD204:0x40560000 poke=0x405606DC:6 poke=0x40560280:0x40561000 poke=0x40561060:0x40562000 poke=0x40562088:0x20000000
+// PON_FIXTURE many: poke=0x405620CC:{0xC3160000|0xC3960000} poke=0x405620D0:0 poke=0x405620D4:0x00000000 poke=0x40561204:{0|1|5} poke=0x002FD208:0x40570000 poke=0x405706DC:7 poke=0x40570280:0x40571000 poke=0x40571060:0x40572000
+// PON_FIXTURE many: poke=0x40572088:0x20000000 poke=0x405720CC:{0x43960000|0x44160000} poke=0x405720D0:0 poke=0x405720D4:0x00000000 poke=0x40571204:{0|1|5} poke=0x002FD20C:0x40580000 poke=0x405806DC:8 poke=0x40580280:0x40581000
+// PON_FIXTURE many: poke=0x40581060:0x40582000 poke=0x40582088:{0x20000000|0x20000000|0x20000004} poke=0x405820CC:{0xC3160000|0xC3960000} poke=0x405820D0:0 poke=0x405820D4:0x00000000 poke=0x40581204:{0|1|5} poke=0x002FD210:0x40590000 poke=0x405906DC:9
+// PON_FIXTURE many: poke=0x40590280:0x40591000 poke=0x40591060:0x40592000 poke=0x40592088:0x20000000 poke=0x405920CC:{0x42C80000|0x43480000} poke=0x405920D0:0 poke=0x405920D4:0x41F00000 poke=0x40591204:{0|1|5} poke=0x002FD214:0x405A0000
+// PON_FIXTURE many: poke=0x405A06DC:10 poke=0x405A0280:0x405A1000 poke=0x405A1060:0x405A2000 poke=0x405A2088:0x20000000 poke=0x405A20CC:{0x42480000|0x42C80000} poke=0x405A20D0:0 poke=0x405A20D4:0x437A0000 poke=0x405A1204:{0|1|5}
+// PON_FIXTURE many: poke=0x002FD218:0x405B0000 poke=0x405B06DC:11 poke=0x405B0280:0x405B1000 poke=0x405B1060:0x405B2000 poke=0x405B2088:0x20000000 poke=0x405B20CC:{0x42480000|0x42C80000} poke=0x405B20D0:0 poke=0x405B20D4:0x41F00000
+// PON_FIXTURE many: poke=0x405B1204:{0|1|5} poke=0x002FD21C:0x405C0000 poke=0x405C06DC:12 poke=0x405C0280:0x405C1000 poke=0x405C1060:0x405C2000 poke=0x405C2088:0x20000000
+// PON_FIXTURE many: poke=0x405C20CC:{0x42480000|0x42C80000} poke=0x405C20D0:0 poke=0x405C20D4:0x41F00000 poke=0x405C1204:{0|1|5} poke=0x002FD220:0x405D0000 poke=0x405D06DC:13 poke=0x405D0280:0x405D1000 poke=0x405D1060:0x405D2000
+// PON_FIXTURE many: poke=0x405D2088:{0x20000000|0x20000000|0x20000004} poke=0x405D20CC:{0x44160000|0x44960000} poke=0x405D20D0:0 poke=0x405D20D4:0x437A0000 poke=0x405D1204:{0|1|5} poke=0x002FD224:0x405E0000 poke=0x405E06DC:14 poke=0x405E0280:0x405E1000
+// PON_FIXTURE many: poke=0x405E1060:0x405E2000 poke=0x405E2088:0x20000000 poke=0x405E20CC:{0x43480000|0x43C80000} poke=0x405E20D0:0 poke=0x405E20D4:0x00000000 poke=0x405E1204:{0|1|5} poke=0x002FD228:0x405F0000 poke=0x405F06DC:15
+// PON_FIXTURE many: poke=0x405F0280:0x405F1000 poke=0x405F1060:0x405F2000 poke=0x405F2088:0x20000000 poke=0x405F20CC:{0x44160000|0x44960000} poke=0x405F20D0:0 poke=0x405F20D4:0x41F00000 poke=0x405F1204:{0|1|5} poke=0x002FD22C:0x40600000
+// PON_FIXTURE many: poke=0x406006DC:16 poke=0x40600280:0x40601000 poke=0x40601060:0x40602000 poke=0x40602088:0x20000000 poke=0x406020CC:{0x42C80000|0x43480000} poke=0x406020D0:0 poke=0x406020D4:0x41F00000 poke=0x40601204:{0|1|5}
+// PON_FIXTURE many: poke=0x002FD230:0x40610000 poke=0x406106DC:17 poke=0x40610280:0x40611000 poke=0x40611060:0x40612000 poke=0x40612088:0x20000000 poke=0x406120CC:{0x44610000|0x44E10000} poke=0x406120D0:0 poke=0x406120D4:0x00000000
+// PON_FIXTURE many: poke=0x40611204:{0|1|5} poke=0x002FD234:0x40620000 poke=0x406206DC:18 poke=0x40620280:0x40621000 poke=0x40621060:0x40622000 poke=0x40622088:{0x20000000|0x20000000|0x20000004}
+// PON_FIXTURE many: poke=0x406220CC:{0x42C80000|0x43480000} poke=0x406220D0:0 poke=0x406220D4:0x00000000 poke=0x40621204:{0|1|5} poke=0x002FD238:0x40630000 poke=0x406306DC:19 poke=0x40630280:0x40631000 poke=0x40631060:0x40632000
+// PON_FIXTURE many: poke=0x40632088:0x20000000 poke=0x406320CC:{0x43960000|0x44160000} poke=0x406320D0:0 poke=0x406320D4:0x437A0000 poke=0x40631204:{0|1|5}
+// PON_FIXTURE pick: poke=0x40000280:0x40100000 poke=0x40100060:0x40110000 execute=0x0009D177,0x0004BDF5
+// PON_FIXTURE pick: stub=0x0009C2D5:{1|1|1|0}
+// PON_TEST: conv=thiscall args=0x40000000,ptr ret=ptr seeds=256 use=many use=pick stub=0x0009D1CF:{0|1}
+PON_FUNC(0x0009C71A) SX3AIBrain* SX3AIFactionController::PickEnemy(SX3AIBrain* brain, SX3AIBrain* exclude) {
+    Vec3 pos;
+    brain->owner->GetPosition(&pos);
+    if (!g_aiOverlord.HasBrain(exclude))
+        g_aiOverlord.NextBrain(NULL);
+    SX3AIBrain* cand[16];
+    s32 n = 0;
+    for (SX3AIBrain* b = g_aiOverlord.NextBrain(NULL); b != NULL; b = g_aiOverlord.NextBrain(b)) {
+        u32 f = b->owner->actor->m_88;
+        if ((f & 0x20000000) && !(f & 4) && brain->Hates(b)) {
+            if (n == 16)
+                cand[Random_Range_0004BDF5(0, 16)] = b;
+            else
+                cand[n++] = b;
+        }
+    }
+    if (n == 0)
+        return NULL;
+    return cand[Random_Range_0004BDF5(0, n)];
+}
+
+PON_REF(0x00085845, &AI_PlayerTarget_00085845);
+PON_REF(0x00085862, &AI_PlayerHeader_00085862);
+
+// Picks a target for `brain` among the visible brains it hates (up to 16,
+// nearest kept): candidates within 1.4 x the nearest distance + 150 (or the
+// preferred one's distance + 20) are weighted by relation + 20 x limit /
+// distance (at least 1; +1400 for `prefer`; 1 for the player's target) and
+// drawn at random. Without a preference, while fewer than half of the faction
+// target the player, the player's brain is taken when it is a candidate.
+// PON_FIXTURE tgt: use=many use=pick execute=0x0008444F,0x00017DC0 poke=0x401100CC:{0|0x42C80000} poke=0x401100D4:{0|0x42480000}
+// PON_FIXTURE tgt: stub=0x0009C273:{0|50|-400|1000} stub=0x00085845:{0x40502000|0|0x40532000}
+// PON_FIXTURE tgt: stub=0x00085862:{0x40511000|0|0x40521000} poke=0x4F00019C:{1|4|10}
+// PON_TEST: conv=thiscall args=0x40000000,int,float,{0|0|0x40551000|0x40521000} ret=ptr seeds=512 use=tgt
+PON_FUNC(0x0009C7CC) SX3AIBrain* SX3AIFactionController::PickTarget(SX3AIBrain* brain, s32 a2, f32 a3, OvlHeader* prefer) {
+    Vec3 myPos;
+    brain->owner->GetPosition(&myPos);
+    SX3AIBrain* cand[16];
+    f32 dist[16];
+    s32 weight[16];
+    s32 n = 0;
+    f32 best = 2.73e37f;
+    s32 bestIdx = 0;
+    u8 full = 0;
+    for (SX3AIBrain* b = g_aiOverlord.NextBrain(NULL); b != NULL; b = g_aiOverlord.NextBrain(b)) {
+        u32 f = b->owner->actor->m_88;
+        if (!(f & 0x20000000) || (f & 4))
+            continue;
+        if (brain->Hates(b)) {
+            if (full) {
+                // Draws until it hits the nearest one, which is replaced
+                // (original; probably meant to spare it).
+                do {
+                    n = Random_Range_0004BDF5(0, 16);
+                } while (n != bestIdx);
+            }
+            cand[n] = b;
+            Vec3 t;
+            x87 d = Vec3_DistanceSq_00017DC0(&myPos, b->owner->GetPosition(&t));
+            f32 df = (f32)d;
+            dist[n] = (f32)d;
+            if ((x87)best > d) {
+                best = df;
+                bestIdx = n;
+            }
+            n++;
+        }
+        if (n == 16)
+            full = 1;
+    }
+    if (full)
+        n = 16;
+    if (n == 0)
+        return NULL;
+    x87 r = (x87)sqrt((double)best) * (x87)1.4f + (x87)150.0f;
+    f32 limit = (f32)(r * r);
+    s32 total = 0;
+    if (prefer != NULL) {
+        Vec3 t;
+        if (Vec3_DistanceSq_00017DC0(&myPos, prefer->GetPosition(&t)) > (x87)limit)
+            limit = (f32)(Vec3_DistanceSq_00017DC0(&myPos, prefer->GetPosition(&t)) + (x87)20.0f);
+    }
+    s32 m = 0;
+    for (s32 i = 0; i < n; i++) {
+        if (!(limit > dist[i]))
+            continue;
+        SX3AIBrain* c = cand[i];
+        cand[m] = c;
+        s32 rel = brain->RelationTo(c);
+        f32 w = limit * 20.0f / dist[i];
+        s32 wi = (s32)((f32)rel + w);
+        weight[m] = wi;
+        if (wi <= 0)
+            weight[m] = 1;
+        if (prefer != NULL && c->owner == prefer)
+            weight[m] += 0x578;
+        if (AI_PlayerTarget_00085845() == c->owner->actor)
+            weight[m] = 1;
+        total += weight[m];
+        m++;
+    }
+    if (m == 0)
+        return NULL;
+    s32 roll = Random_Range_0004BDF5(0, total);
+    s32 k;
+    for (k = 0; k < m; k++) {
+        roll -= weight[k];
+        if (roll <= 0)
+            break;
+    }
+    OvlHeader* ph = AI_PlayerHeader_00085862();
+    if (prefer != NULL || ph == NULL)
+        return cand[k];
+    SX3AIBrain* pick = cand[k];
+    if (pick->owner == AI_PlayerHeader_00085862())
+        return cand[k];
+    if (0.5f > (f32)ph->m_204 / (f32)count) {
+        for (s32 j = 0; j < m; j++) {
+            if (cand[j]->owner == ph)
+                return cand[j];
+        }
+    }
+    return pick;
+}
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x0009CA9B) SX3AIFactionController::SX3AIFactionController() {
+    faction = 0;
+    count = 0;
+    for (s32 i = 0; i < 64; i++)
+        brains[i] = NULL;
+    for (s32 i = 0; i < 12; i++)
+        squads[i] = NULL;
+}
+
+// Slot 1: passes the faction's lock bits to its squads, and with each
+// brain's squad's to the brains.
+// PON_FIXTURE fcall: poke=0x4F0001A0:{0x40500000|0} poke=0x4F0001A4:0 poke=0x4F0001A8:0 poke=0x4F0001AC:0 poke=0x4F0001B0:0 poke=0x4F0001B4:{0x40700000|0x40500000} poke=0x4F0001B8:0 poke=0x4F0001BC:0
+// PON_FIXTURE fcall: poke=0x4F0001C0:0 poke=0x4F0001C4:0 poke=0x4F0001C8:0 poke=0x4F0001CC:0 poke=0x4F0001D0:0 poke=0x4F0001D4:0 poke=0x4F0001D8:0 poke=0x4F0001DC:0
+// PON_FIXTURE fcall: poke=0x4F0001E0:0 poke=0x4F0001E4:0 poke=0x4F0001E8:0 poke=0x4F0001EC:0 poke=0x4F0001F0:0 poke=0x4F0001F4:0 poke=0x4F0001F8:0 poke=0x4F0001FC:0
+// PON_FIXTURE fcall: poke=0x4F000200:0 poke=0x4F000204:0 poke=0x4F000208:0 poke=0x4F00020C:0 poke=0x4F000210:0 poke=0x4F000214:0 poke=0x4F000218:0 poke=0x4F00021C:0
+// PON_FIXTURE fcall: poke=0x4F000220:0 poke=0x4F000224:0 poke=0x4F000228:0 poke=0x4F00022C:0 poke=0x4F000230:0 poke=0x4F000234:0 poke=0x4F000238:0 poke=0x4F00023C:0
+// PON_FIXTURE fcall: poke=0x4F000240:0 poke=0x4F000244:0 poke=0x4F000248:0 poke=0x4F00024C:0 poke=0x4F000250:0 poke=0x4F000254:0 poke=0x4F000258:0 poke=0x4F00025C:0
+// PON_FIXTURE fcall: poke=0x4F000260:0 poke=0x4F000264:0 poke=0x4F000268:0 poke=0x4F00026C:0 poke=0x4F000270:0 poke=0x4F000274:0 poke=0x4F000278:0 poke=0x4F00027C:0
+// PON_FIXTURE fcall: poke=0x4F000280:0 poke=0x4F000284:0 poke=0x4F000288:0 poke=0x4F00028C:0 poke=0x4F000290:0 poke=0x4F000294:0 poke=0x4F000298:0 poke=0x4F00029C:{0x40900000|0}
+// PON_FIXTURE fcall: poke=0x4F0002A0:{0x40600000|0} poke=0x4F0002A4:0 poke=0x4F0002A8:0 poke=0x4F0002AC:0 poke=0x4F0002B0:0 poke=0x4F0002B4:0 poke=0x4F0002B8:0 poke=0x4F0002BC:0
+// PON_FIXTURE fcall: poke=0x4F0002C0:0 poke=0x4F0002C4:0 poke=0x4F0002C8:0 poke=0x4F0002CC:{0x40700000|0}
+// PON_TEST: conv=thiscall ret=void seeds=96 use=fc use=fcall poke=0x4F000184:int poke=0x4F00018C:int
+// PON_TEST: poke=0x4050027C:{0x40800000|0} poke=0x4070027C:{0|0x40800000} poke=0x40800084:int poke=0x4080008C:int
+PON_FUNC(0x0009CAD5) void SX3AIFactionController::UpdateBlocks() {
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] != NULL)
+            squads[i]->blocks = blocks | lockBits;
+    }
+    for (s32 i = 0; i < 64; i++) {
+        SX3AIBrain* b = brains[i];
+        if (b != NULL) {
+            SX3AISquad* q = b->squad;
+            u32 qb = q != NULL ? (q->blocks | q->lockBits) : 0;
+            b->blocks = blocks | lockBits | qb;
+        }
+    }
+}
+
+// ==== SX3AIOverlord: the brain table =================================================================
+
+// The brains in turn (NULL: the first), up to index `lastBrain`.
+// PON_TEST: conv=thiscall args={0|0x40000000} ret=ptr seeds=96 poke=0x4F001618:{-1|0|3|63} poke=0x400006DC:{-1|0|2|63}
+// PON_TEST: poke=0x4F001444:{0|0x40500000} poke=0x4F001448:{0x40600000|0} poke=0x4F001450:{0|0x40700000}
+// PON_TEST: poke=0x4F001440:0x40800000
+PON_FUNC(0x0009D177) SX3AIBrain* SX3AIOverlord::NextBrain(SX3AIBrain* after) {
+    s32 last = lastBrain;
+    s32 i;
+    if (after == NULL) {
+        if (last < 0)
+            return NULL;
+        i = 0;
+    } else {
+        i = after->slot + 1;
+        if (i > last)
+            return NULL;
+    }
+    do {
+        if (brains[i] != NULL)
+            return brains[i];
+        i++;
+    } while (i <= last);
+    return NULL;
+}
+
+// PON_TEST: conv=thiscall args={0|0x40500000|0x40600000} ret=bool seeds=64 poke=0x4F001444:{0|0x40500000}
+// PON_TEST: poke=0x4F001540:{0x40600000|0}
+PON_FUNC(0x0009D1CF) bool SX3AIOverlord::HasBrain(SX3AIBrain* brain) {
+    if (brain == NULL)
+        return false;
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] == brain)
+            return true;
+    }
+    return false;
+}
+
+// ==== SX3AIOverlord (1/3) ===========================================================================
+
+extern SX3NavMesh g_defaultNavMesh_00303B08;     // built by the dynamic initializers
+PON_REF(0x00303B08, &g_defaultNavMesh_00303B08);
+extern s32 g_aiUpdatingId_002FBE34;             // the AI being updated (SX2AI.cpp's .bss)
+PON_REF(0x002FBE34, &g_aiUpdatingId_002FBE34);
+
+void __stdcall eh_vector_constructor_iterator_001F93BA(void* p, u32 size, s32 count, void* ctor, void* dtor);
+PON_REF(0x001F93BA, &eh_vector_constructor_iterator_001F93BA);
+void __stdcall eh_vector_destructor_iterator_001F92F8(void* p, u32 size, s32 count, void* dtor);
+PON_REF(0x001F92F8, &eh_vector_destructor_iterator_001F92F8);
+extern const void* const SX3AIOverlord_vftable_00287DE0[];
+PON_REF(0x00287DE0, &SX3AIOverlord_vftable_00287DE0);
+void __thiscall SX3AIEntity_Dtor_00097864(SX3AIEntity* self);      // ~SX3AIEntity by address (the element destructor)
+PON_REF(0x00097864, &SX3AIEntity_Dtor_00097864);
+void __thiscall SX3AIFactionController_Ctor_0009CA9B(SX3AIFactionController* self);
+PON_REF(0x0009CA9B, &SX3AIFactionController_Ctor_0009CA9B);
+
+// ~SX3AIOverlord: the faction controllers are destroyed through the
+// destructor iterator (their destructor is ~SX3AIEntity), then the base part
+// (inlined: its vptr).
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0009CB46) void __thiscall SX3AIOverlord_Dtor_0009CB46(SX3AIOverlord* self) {
+    *(const void* const**)self = SX3AIOverlord_vftable_00287DE0;
+    eh_vector_destructor_iterator_001F92F8(self->factionStore, 0x1D0, 10, (void*)&SX3AIEntity_Dtor_00097864);
+    *(const void* const**)self = SX3AIEntity_vftable_002879BC;
+}
+
+// Slot 0 of the SX3AIOverlord vftable (compiler-generated; written out).
+// PON_TEST: conv=thiscall args={0|1|2|3} ret=ptr
+PON_FUNC(0x0009CB8C) void* __thiscall SX3AIOverlord_ScalarDeletingDtor_0009CB8C(SX3AIOverlord* self, u32 flags) {
+    SX3AIOverlord_Dtor_0009CB46(self);
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+
+// PON_TEST: conv=thiscall args={3|0|7} ret=ptr seeds=64 poke=0x4F001414:{0x40500000|0} poke=0x405002D8:{3|7}
+// PON_TEST: poke=0x4F001418:{0x40600000|0} poke=0x406002D8:{7|0} poke=0x4F001440:{0|0x40700000} poke=0x407002D8:{0|3}
+PON_FUNC(0x0009CBA8) SX3AISquad* SX3AIOverlord::FindSquad(s32 number) {
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] != NULL && squads[i]->number == number)
+            return squads[i];
+    }
+    return NULL;
+}
+
+PON_REF(0x00097AA5, &SX3AIBrain::UpdateNavMask);
+void Cs_AddFlags30000000_0001F0AE(OvlActor* actor);     // CharacterScripts.cpp
+PON_REF(0x0001F0AE, &Cs_AddFlags30000000_0001F0AE);
+void __thiscall Actor_ApplyMood_000AF54C(OvlActor* actor);   // SX2Actor.cpp
+PON_REF(0x000AF54C, &Actor_ApplyMood_000AF54C);
+
+// Registers a brain: its number (the actor's handle, given one from nextId
+// if it has none), its nav mesh and route, faction, optional squad, the
+// player's flags (faction 6), mood, and a slot. The no-mesh warning prints
+// the overlord's number (original).
+// PON_FIXTURE add2: poke=0x40000280:{0x40100000|0x40100000|0} poke=0x40100060:0x40110000 poke=0x4011014C:{-1|5|-1}
+// PON_FIXTURE add2: poke=0x401101A0:0x40120000 poke=0x4F001610:{2000|7} stub=0x000A29C1:{0x40200000|0}
+// PON_FIXTURE add2: poke=0x4020007C:{3|0} execute=0x0008444F poke=0x40000244:{0|0x40200000}
+// PON_FIXTURE add2: poke=0x4F001444:{0|0x40500000} poke=0x4F001448:{0|0x40500000} poke=0x4F001618:{0|1|5}
+// PON_TEST: conv=thiscall args=0x40000000,{0|6|3},{0|0x40800000} ret=void seeds=128 use=add2
+// PON_TEST: stub=0x0009C5F7:{0|1} stub=0x0009E9E9:{0}
+PON_FUNC(0x0009CBDB) void SX3AIOverlord::AddBrain(SX3AIBrain* brain, s32 faction, SX3AISquad* squad) {
+    OvlHeader* h = brain->owner;
+    if (h != NULL) {
+        OvlActor* a = h->actor;
+        if (a->m_14C == -1) {
+            a->m_14C = nextId;
+            brain->id = brain->owner->actor->m_14C;
+            nextId++;
+        }
+        brain->id = brain->owner->actor->m_14C;
+    } else {
+        brain->id = nextId;
+        nextId++;
+    }
+    OvlHeader* o = brain->owner;
+    OVL_OPAQUE(o);
+    brain->navMesh = g_navMeshes.FindMesh(o->actor->team->id, o->GetPositionV(), false, true);
+    if (brain->navMesh != NULL) {
+        brain->route.Reset(brain->navMesh->slot);
+    } else {
+        RimTrace("Warning, AI character %i was spawned in a place without a NavMesh.  I hope your not going to have "
+                 "him move around.\n",
+                 id);
+        brain->route.Reset(-1);
+    }
+    brain->UpdateNavMask();
+    if (brain->navMesh == NULL)
+        RimTrace("Error! No mesh found for section AI spawned in!\n");
+    Faction(faction)->AddBrain(brain);
+    if (squad != NULL)
+        squad->Add(brain);
+    if (faction == 6)
+        Cs_AddFlags30000000_0001F0AE(brain->owner->actor);
+    OvlHeader* h2 = brain->owner;
+    OVL_OPAQUE(h2);
+    if (h2 != NULL && h2->actor != NULL)
+        Actor_ApplyMood_000AF54C(h2->actor);
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] == NULL) {
+            brain->slot = i;
+            brains[i] = brain;
+            if (i > lastBrain)
+                lastBrain = i;
+            return;
+        }
+    }
+}
+
+// Removes a squad from the overlord and its faction, and deletes it.
+// PON_TEST: conv=thiscall args=0x40000000 ret=void seeds=64 poke=0x40000000:0x00288028 poke=0x40000098:{0|3|9}
+// PON_TEST: poke=0x4F001414:{0x40000000|0} poke=0x4F001418:{0|0x40000000} stub=0x0009C6D9:{0|1}
+PON_FUNC(0x0009CD44) void SX3AIOverlord::DeleteSquad(SX3AISquad* squad) {
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] == squad) {
+            squads[i] = NULL;
+            break;
+        }
+    }
+    SX3AIFactionController* f = Faction(squad->faction);
+    OVL_OPAQUE(f);
+    if (f != NULL)
+        f->RemoveSquad(squad);
+    delete squad;
+}
+
+OvlActor* Actor_NextActive_000ABA35(OvlActor* actor);       // SX2Actor.cpp
+PON_REF(0x000ABA35, &Actor_NextActive_000ABA35);
+PON_REF(0x0008D4EE, &OvlHeader::Forget);
+
+// Every actor's header forgets `actor`; the squads too (the loop runs over 20
+// entries, so it also calls the squad method on the first 8 brains:
+// original); scheduled events for it are cancelled; it stops being watched.
+// PON_FIXTURE fa: stub=0x000ABA35:{0x40500000|0x40600000|0} poke=0x4050016C:{0x40510000|0} poke=0x4060016C:{0|0x40610000}
+// PON_FIXTURE fa: poke=0x4F001414:{0x40700000|0} poke=0x4F001440:{0|0x40800000} poke=0x4F001444:{0x40900000|0}
+// PON_FIXTURE fa: poke=0x4F001460:{0x40A00000|0} poke=0x4F001464:0
+// PON_TEST: conv=thiscall args=0x40000000 ret=void seeds=64 use=fa poke=0x4F000198:{0x40000000|0} poke=0x4F0001AC:{0x40000000|5}
+PON_FUNC(0x0009CD91) void SX3AIOverlord::ForgetActor(OvlActor* actor) {
+    for (OvlActor* a = Actor_NextActive_000ABA35(NULL); a != NULL; a = Actor_NextActive_000ABA35(a)) {
+        if (a->header != NULL)
+            a->header->Forget(actor);
+    }
+    SX3AISquad** q = squads;
+    OVL_OPAQUE(q);
+    for (s32 i = 20; i != 0; i--, q++) {
+        if (*q != NULL)
+            (*q)->Forget(actor);
+    }
+    Scheduler_CancelAll((SchedActor*)actor);
+    for (s32 i = 0; i < 6; i++) {
+        if (watchers[i] == actor)
+            watchers[i] = NULL;
+    }
+}
+
+// PON_TEST: conv=thiscall args={0x40500000|0|0x40600000} ret=int seeds=64 poke=0x4F001444:{0|0x40500000}
+// PON_TEST: poke=0x4F001540:{0x40600000|0}
+PON_FUNC(0x0009CDFF) s32 SX3AIOverlord::IndexOf(SX3AIBrain* brain) {
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] == brain)
+            return i;
+    }
+    return -1;
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=void seeds=64 poke=0x4F000198:{0|5|5} poke=0x4F00019C:{0|5|5} poke=0x4F0001A0:{0|5|5}
+// PON_TEST: poke=0x4F0001A4:{0|5|5} poke=0x4F0001A8:{0|5|5} poke=0x4F0001AC:{0|5|5|5}
+PON_FUNC(0x0009CE1E) void SX3AIOverlord::AddWatcher(OvlActor* actor) {
+    for (s32 i = 0; i < 6; i++) {
+        if (watchers[i] == NULL) {
+            watchers[i] = actor;
+            return;
+        }
+    }
+}
+
+// PON_TEST: conv=thiscall args=0x40000000,{0|3|9} ret=void seeds=64 stub=0x0009C64B:{0|1} poke=0x4F001610:int
+// PON_TEST: poke=0x4F001414:{0|5} poke=0x4F001418:{0|5} poke=0x4F00141C:5 poke=0x4F001420:5 poke=0x4F001424:5
+// PON_TEST: poke=0x4F001428:5 poke=0x4F00142C:5 poke=0x4F001430:5 poke=0x4F001434:5 poke=0x4F001438:5
+// PON_TEST: poke=0x4F00143C:5 poke=0x4F001440:{0|5}
+PON_FUNC(0x0009CE44) void SX3AIOverlord::AddSquad(SX3AISquad* squad, s32 faction) {
+    squad->id = nextId;
+    nextId++;
+    Faction(faction)->AddSquad(squad);
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] == NULL) {
+            squads[i] = squad;
+            return;
+        }
+    }
+    squad->faction = faction;
+}
+
+// PON_TEST: conv=thiscall ret=void seeds=64 poke=0x4F001414:{0x40500000|0} poke=0x4F001440:{0|0x40600000}
+// PON_TEST: poke=0x4F001444:{0x40700000|0} poke=0x4F001540:{0|0x40800000}
+PON_FUNC(0x0009CEA1) void SX3AIOverlord::ResetAllLocks() {
+    ResetLocks(false);
+    for (s32 i = 0; i < 10; i++)
+        Faction(i)->ResetLocks(false);
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] != NULL)
+            squads[i]->ResetLocks(false);
+    }
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] != NULL)
+            brains[i]->ResetLocks(false);
+    }
+}
+
+// Back to the start of a level: counters, numbers, empty squad and brain
+// tables, cleared locks, and the faction relations (-1000 friends, positive
+// hostile; faction 8 friends with all, faction 9 hostile to all but 8).
+// PON_TEST: conv=thiscall args=int ret=void
+PON_FUNC(0x0009CF04) void SX3AIOverlord::Reset(s32 unused) {
+    memset((u8*)this + 0xC0, 0, 0x20);
+    losTests = 0;
+    losTestsSum = 0;
+    losTestsAvg = 0.0f;
+    updates = 0.0f;
+    resetStats = 0;
+    nextId = 2000;
+    id = 999999;
+    for (s32 i = 0; i < 12; i++)
+        squads[i] = NULL;
+    for (s32 i = 0; i < 10; i++) {
+        Faction(i)->id = i + 999000;
+        Faction(i)->faction = i;
+    }
+    for (s32 i = 0; i < 64; i++)
+        brains[i] = NULL;
+    defaultMesh = (SX3NavMesh*)&g_defaultNavMesh_00303B08;
+    ResetAllLocks();
+    for (s32 i = 0; i < 10; i++) {
+        for (s32 j = 0; j < 10; j++)
+            relations[i][j] = i == j ? -1000 : 0;
+    }
+    relations[5][6] = -1000;
+    relations[5][7] = -800;
+    relations[5][2] = 600;
+    relations[5][4] = 600;
+    relations[5][3] = 800;
+    relations[6][2] = 600;
+    relations[6][3] = 950;
+    relations[6][5] = -1000;
+    relations[6][7] = -1000;
+    relations[6][4] = 400;
+    relations[2][3] = -950;
+    relations[2][1] = -1000;
+    relations[2][4] = 200;
+    relations[2][6] = 700;
+    relations[2][7] = 700;
+    relations[2][5] = 650;
+    relations[3][6] = 900;
+    relations[3][7] = 600;
+    relations[3][5] = 700;
+    relations[3][4] = 500;
+    relations[3][2] = -350;
+    relations[3][1] = -350;
+    relations[4][2] = 300;
+    relations[4][3] = 500;
+    relations[4][5] = 300;
+    relations[4][6] = 400;
+    relations[4][7] = 900;
+    relations[1][3] = -400;
+    relations[1][2] = -1000;
+    relations[1][4] = 250;
+    relations[1][6] = 200;
+    relations[1][7] = 200;
+    relations[1][5] = 200;
+    for (s32 i = 0; i < 10; i++) {
+        relations[8][i] = -1000;
+        relations[i][8] = -1000;
+        if (i != 9 && i != 8) {
+            relations[9][i] = 1000;
+            relations[i][9] = -1000;
+        }
+    }
+    lastBrain = 0;
+    m_1514 = 0;
+    m_B4 = 0;
+    m_F0 = 0;
+    m_B8 = 0;
+}
+
+// The AI being updated (0x002FBE34 when `id` is -1) is reported when it is
+// not an actor any more, or that the caller is outside the AI update.
+// PON_TEST: args={-1|0|5|-7} ret=void seeds=64 poke=0x002FBE34:{0|9|-2} stub=0x000AF37C:{0|0x40000000}
+PON_FUNC(0x0009D13E) void AI_ReportCurrent_0009D13E(s32 id) {
+    if (id == -1)
+        id = g_aiUpdatingId_002FBE34;
+    if (id <= 0) {
+        RimTrace("\nOutside of AI update function. Can not determine what intiated call\n");
+        return;
+    }
+    if (Actor_FromHandle_000AF37C(id) == NULL)
+        RimTrace("\nCurrently updating AI could not be found in actor list! (possibly dead) ID: %i \n", id);
+}
+
+// Slot 1: the overlord's lock bits go to each faction controller, which
+// passes them on.
+// PON_FIXTURE fvt: poke=0x4F0001F4:0x00287DD4 poke=0x4F0003C4:0x00287DD4 poke=0x4F000594:0x00287DD4 poke=0x4F000764:0x00287DD4
+// PON_FIXTURE fvt: poke=0x4F000934:0x00287DD4 poke=0x4F000B04:0x00287DD4 poke=0x4F000CD4:0x00287DD4 poke=0x4F000EA4:0x00287DD4
+// PON_FIXTURE fvt: poke=0x4F001074:0x00287DD4 poke=0x4F001244:0x00287DD4
+// PON_TEST: conv=thiscall ret=void seeds=64 use=fvt poke=0x4F000184:int poke=0x4F00018C:int
+PON_FUNC(0x0009D1F7) void SX3AIOverlord::UpdateBlocks() {
+    for (s32 i = 0; i < 10; i++) {
+        SX3AIFactionController* f = Faction(i);
+        f->blocks = blocks | lockBits;
+        f->UpdateBlocks();
+    }
+}
+
+// ==== line-of-sight cache (1/2) =======================================================================
+
+// PON_TEST: conv=thiscall args={0|5|127} ret=void seeds=64 poke=0x4F003500:0x40500000
+PON_FUNC(0x0009D22B) void LOSCache::Free(s32 i) {
+    recs[i].b = 0;
+    recs[i].a = 0;
+}
+
+// PON_TEST: conv=thiscall ret=int seeds=64 poke=0x4F003500:0x40500000 poke=0x40500002:{0|1} poke=0x4050002A:{0|1}
+// PON_TEST: poke=0x40500052:{0|7}
+PON_FUNC(0x0009D24D) s32 LOSCache::FindFree() {
+    s16* p = &recs[0].b;
+    for (s32 i = 0; i < 128; i++, p += sizeof(LOSRecord) / 2) {
+        if (*p == 0)
+            return i;
+    }
+    return -1;
+}
+
+// Frees the records of every pair with brain slot `slot`.
+// PON_TEST: conv=thiscall args={-1|0|5|63|64} ret=void seeds=64 stub=0x0009D22B:{0}
+// PON_TEST: poke=0x4F000100:{-1|0x00030002} poke=0x4F00010A:{0xFFFFFFFF|0x00050004} poke=0x4F000280:{-1|7}
+PON_FUNC(0x0009D26C) void LOSCache::ForgetBrain(s32 slot) {
+    if (slot == -1 || slot >= 64)
+        return;
+    s16* col = &table[0][slot];
+    s16* row = table[slot];
+    for (s32 k = 64; k != 0; k--) {
+        if (*col != -1) {
+            Free(*col);
+            *col = -1;
+        }
+        if (*row != -1) {
+            Free(*row);
+            *row = -1;
+        }
+        row++;
+        col += 64;
+    }
+}
+
+BOOL Actor_LOSBlocked_00085879(OvlActor* a, OvlActor* b, bool atFeet);     // AIHeader.cpp
+PON_REF(0x00085879, &Actor_LOSBlocked_00085879);
+
+// Tests the line of sight from `from` to `to` (counted in the overlord):
+// clear sets all three times; blocked records where, on from's side when
+// from is `a`.
+// PON_TEST: conv=thiscall args=0x40000000,0x40100000 ret=void seeds=64 use=gp stub=0x00085879:{0|1|1}
+// PON_TEST: poke=0x4000014C:{3|4} poke=0x4F000100:{3|0x00040003} poke=0x4000016C:0x40200000 poke=0x40200348:0x40300000
+PON_FUNC(0x0009D2D4) void LOSRecord::Update(OvlActor* from, OvlActor* to) {
+    g_aiOverlord.losTests++;
+    g_aiOverlord.losTestsTotal++;
+    s32 now = Ovl_LevelTime();
+    if (!Actor_LOSBlocked_00085879(from, to, false)) {
+        clearTime = now;
+        timeB = now;
+        timeA = now;
+        return;
+    }
+    if (from->m_14C == a) {
+        timeA = now;
+        blockA = *(Vec3*)((u8*)from->header->m_348 + 0x64);
+    } else {
+        timeB = now;
+        blockB = *(Vec3*)((u8*)from->header->m_348 + 0x64);
+    }
+}
+
+// PON_TEST: args=0x40000000 ret=void seeds=64 poke=0x4000016C:0x40100000 poke=0x4010005C:0x40200000
+// PON_TEST: poke=0x402006DC:{-1|0|5} stub=0x0009D26C:{0}
+PON_FUNC(0x0009D36F) void LOS_ForgetActor_0009D36F(OvlActor* actor) {
+    s32 slot = actor->header->brain->slot;
+    if (slot != -1)
+        g_losCache.ForgetBrain(slot);
+}
+
+// ==== SX3AIOverlord (2/3) ===========================================================================
+
+void* operator new(unsigned int size, const char* file, int line) throw();     // SXAlloc.cpp (0x00046D5B)
+void SX3AI_DebugName_00023ECD(void* object, const char* name);    // empty in this build
+PON_REF(0x00023ECD, &SX3AI_DebugName_00023ECD);
+
+// The squad with `number`, created ("AI_Squad") when there is none.
+// PON_TEST: conv=thiscall args={3|7},{0|5} ret=ptr seeds=64 poke=0x4F001414:{0x40500000|0} poke=0x405002D8:{3|7}
+// PON_TEST: stub=0x00046D5B:{0x40600000|0} stub=0x0009CE44:{0}
+PON_FUNC(0x0009D393) SX3AISquad* SX3AIOverlord::GetSquad(s32 number, s32 faction) {
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] != NULL && squads[i]->number == number)
+            return squads[i];
+    }
+    SX3AISquad* q = new (SX3AIOVERLORD_FILE, 0x37) SX3AISquad();
+    SX3AI_DebugName_00023ECD(q, "AI_Squad");
+    q->number = number;
+    AddSquad(q, faction);
+    return q;
+}
+
+// Marks the brain dying (0x80000000), makes every brain and squad forget its
+// actor, and (unless it was already dying and is not registered) takes it out
+// of its groups, the line-of-sight cache and the brain table.
+// PON_FIXTURE rb: poke=0x40000008:{0|0x80000000} poke=0x40000280:0x40100000 poke=0x40100060:0x40110000
+// PON_FIXTURE rb: poke=0x4F001444:{0x40500000|0|0x40000000} poke=0x40500280:0x40510000 poke=0x4F001448:{0x40000000|0}
+// PON_FIXTURE rb: poke=0x4F00144C:{0x40000000|0x40600000} poke=0x40600280:0x40610000 poke=0x4F001414:{0x40700000|0}
+// PON_FIXTURE rb: poke=0x4F001618:{0|1|2|5} stub=0x0009CDFF:{-1|3}
+// PON_TEST: conv=thiscall args=0x40000000 ret=void seeds=128 use=rb
+PON_FUNC(0x0009D42B) void SX3AIOverlord::RemoveBrain(SX3AIBrain* brain) {
+    u8 wasDying = 0;
+    if (brain->flags & 0x80000000)
+        wasDying = 1;
+    brain->SetFlags_000629AD(0x80000000);
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] != NULL)
+            brains[i]->owner->Forget(brain->owner->actor);
+    }
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] != NULL)
+            squads[i]->opinions.Remove(brain->owner);
+    }
+    if (wasDying && IndexOf(brain) == -1)
+        return;
+    brain->LeaveGroups();
+    LOS_ForgetActor_0009D36F(brain->owner->actor);
+    for (s32 i = 0; i < 64; i++) {
+        if (brains[i] == brain) {
+            brain->slot = -1;
+            brains[i] = NULL;
+            if (i == lastBrain) {
+                lastBrain = 0;
+                for (s32 j = i; j >= 0; j--) {
+                    if (brains[j] != NULL) {
+                        lastBrain = j;
+                        break;
+                    }
+                }
+            }
+            return;
+        }
+    }
+}
+
+// PON_TEST: conv=thiscall args=0x40000000 ret=void stub=0x0009CD91:{0}
+PON_FUNC(0x0009D52B) void SX3AIOverlord::ForgetHeader(OvlHeader* h) {
+    ForgetActor(h->actor);
+}
+
+// The overlord (0x002FBEA8), run by the dynamic initializers (0x00218FBC).
+// PON_TEST: conv=thiscall ret=ptr stub=0x0009CF04:{0}
+PON_FUNC(0x0009D53A) SX3AIOverlord::SX3AIOverlord() {
+    eh_vector_constructor_iterator_001F93BA(factionStore, 0x1D0, 10, (void*)&SX3AIFactionController_Ctor_0009CA9B,
+                                            (void*)&SX3AIEntity_Dtor_00097864);
+    Reset(1);
+}
+
+// ==== line-of-sight cache (2/2) =======================================================================
+
+// Updates since the line was last tested (the later of the two blocked times).
+// PON_TEST: conv=thiscall ret=int use=gp poke=0x4F000108:int poke=0x4F00010C:int
+PON_FUNC(0x0009DB86) s32 LOSRecord::Age() {
+    s32 t = timeA;
+    if (t <= timeB)
+        t = timeB;
+    return Ovl_LevelTime() - t;
+}
+
+// Whether the last test found the line clear.
+// PON_TEST: conv=thiscall ret=bool seeds=64 use=gp poke=0x4F000104:{5|9} poke=0x4F000108:{5|7} poke=0x4F00010C:{3|9}
+PON_FUNC(0x0009DB9F) bool LOSRecord::IsClear() {
+    s32 age = Age();
+    return age == Ovl_LevelTime() - clearTime;
+}
+
+// PON_TEST: conv=thiscall args=int,int ret=void
+PON_FUNC(0x0009DBBF) void LOSRecord::Init(s16 a_, s16 b_) {
+    a = a_;
+    b = b_;
+    timeB = -1000;
+    timeA = -1000;
+    clearTime = -1000;
+}
+
+// The cache at 0x002FD3C8 (dynamic initializer 0x00218FD2): free records,
+// every pair unknown.
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x0009DBE1) LOSCache::LOSCache() {
+    VectorConstructorIterator_00011087(records, sizeof(LOSRecord), 128, (void*)&EmptyCtor_000FA33B);
+    recs = records;
+    memset(table, 0xFF, sizeof(table));
+}
+
+// A record for brain slots i and j (NULL when out of range or full).
+// /GL: callers keep EDX and ECX across FindFree and Init, which run.
+// PON_TEST: conv=thiscall args={-1|0|5|63|64},{-1|0|7|63|64} ret=ptr seeds=128 execute=0x0009D24D,0x0009DBBF
+// PON_TEST: poke=0x4F003500:0x40500000 poke=0x40500002:{0|1} poke=0x4050002A:{0|1} poke=0x40500052:{0|7}
+PON_FUNC(0x0009DC14) LOSRecord* LOSCache::Create(s32 i, s32 j) {
+    if (i == -1 || j == -1 || i >= 64 || j >= 64)
+        return NULL;
+    s32 k = FindFree();
+    if (k == -1)
+        return NULL;
+    LOSRecord* r = &recs[k];
+    r->Init((s16)i, (s16)j);
+    table[i][j] = (s16)k;
+    return r;
+}
+
+// Moves a brain to another faction (a dead one keeps its dying flag).
+// PON_TEST: conv=thiscall args=0x40000000,{0|3|6} ret=void seeds=64 poke=0x40000008:{0|0x80000000|0x80000010}
+// PON_TEST: stub=0x0009D42B:{0} stub=0x0009CBDB:{0}
+PON_FUNC(0x0009DC69) void SX3AIOverlord::ChangeFaction(SX3AIBrain* brain, s32 faction) {
+    u8 dead = 0;
+    if (brain->flags & 0x80000000) {
+        dead++;
+        RimTrace("ChangeAIFaction: WARNING!!! Faction changed for dead character");
+    }
+    RemoveBrain(brain);
+    if (!dead)
+        brain->flags &= 0x7FFFFFFF;
+    AddBrain(brain, faction, NULL);
+}
+
+// The record of two actors' brains (created when missing).
+// PON_FIXTURE losget: poke=0x4000016C:0x40100000 poke=0x4010005C:0x40200000 poke=0x402006DC:{-1|0|5|63|64|9}
+// PON_FIXTURE losget: poke=0x4030016C:0x40400000 poke=0x4040005C:0x40500000 poke=0x405006DC:{-1|0|9|63|64|5}
+// PON_FIXTURE losget: poke=0x4F003500:0x40600000 stub=0x0009DC14:{0}
+// PON_TEST: conv=thiscall args=0x40000000,0x40300000 ret=ptr seeds=128 use=losget
+// PON_TEST: poke=0x4F000110:{0xFFFFFFFF|0x00030003} poke=0x4F000390:{0xFFFFFFFF|0x00040004} poke=0x4F000108:{0xFFFFFFFF|0x00020002}
+PON_FUNC(0x0009DCAB) LOSRecord* LOSCache::Get(OvlActor* a, OvlActor* b) {
+    s32 i = a->header->brain->slot;
+    s32 j = b->header->brain->slot;
+    if (i == -1 || j == -1)
+        return NULL;
+    if (i > j) {
+        s32 t = i;
+        i = j;
+        j = t;
+    }
+    if (i >= 64 || j >= 64)
+        return NULL;
+    s16* e = &table[i][j];
+    if (*e == -1) {
+        Create(i, j);
+        if (*e == -1)
+            return NULL;
+    }
+    return &recs[*e];
+}
+
+// ==== SX3AISquad (1/2) ===============================================================================
+
+// Forgets `actor` as the squad's leader brain (+0x234) or followed header.
+// PON_TEST: conv=thiscall args=0x40000000 ret=void seeds=64 poke=0x4000016C:0x40100000 poke=0x4010005C:0x40200000
+// PON_TEST: poke=0x4F000334:{0x40200000|0} poke=0x4F000390:{0x40100000|5}
+PON_FUNC(0x0009DF09) void SX3AISquad::Forget(OvlActor* actor) {
+    if ((void*)opinions.owner == actor->header->brain)
+        opinions.owner = NULL;
+    if (m_290 == actor->header)
+        m_290 = NULL;
+}
+
+PON_REF(0x000978C6, &SX3AIBrain::SetState);
+
+// Takes a brain out of the squad (it gets its group's lock bits back; a
+// brain in state 4 is set to 0); the last one deletes the squad.
+// PON_TEST: conv=thiscall args={0x40000000|0x40500000} ret=bool seeds=64 poke=0x4F000340:{0x40000000|0}
+// PON_TEST: poke=0x4F000344:{0|0x40000000} poke=0x4F000394:{0x40000000|0} poke=0x400002A8:{4|1} poke=0x4000009C:0x40100000
+// PON_TEST: poke=0x40100084:int poke=0x4010008C:int poke=0x4F00039C:{1|2} stub=0x0009CD44:{0}
+PON_FUNC(0x0009DF3A) bool SX3AISquad::RemoveBrain(SX3AIBrain* brain) {
+    for (s32 i = 0; i < 20; i++) {
+        if (members[i] == brain) {
+            members[i] = NULL;
+            if (brain == captain)
+                captain = NULL;
+            brain->squad = NULL;
+            if (brain->state == 4)
+                brain->SetState(0, -1);
+            SX3AIFactionController* g = brain->group;
+            brain->blocks = g->blocks | g->lockBits;
+            if (--count != 0)
+                return true;
+            g_aiOverlord.DeleteSquad(this);
+            return false;
+        }
+    }
+    return false;
+}
+
+// PON_TEST: conv=thiscall ret=ptr use=gp
+PON_FUNC(0x0009E2BC) SX3AISquad::SX3AISquad() {
+    for (s32 i = 0; i < 20; i++)
+        members[i] = NULL;
+    m_290 = NULL;
+    captain = NULL;
+    faction = 0;
+    number = 0;
+    count = 0;
+    size = 0;
+    state = 0;
+    phase = 0;
+    phaseTime = 0;
+    m_2B0 = 0;
+    prevTarget = 0;
+    target = 0;
+    created = Ovl_LevelTime();
+    m_2B4 = 75.0f;
+}
+
+// Slot 1: the members get their faction's and the squad's lock bits.
+// PON_TEST: conv=thiscall ret=void seeds=64 poke=0x4F000184:int poke=0x4F00018C:int
+// PON_TEST: poke=0x4F000340:{0x40500000|0} poke=0x4050009C:0x40600000 poke=0x40600084:int poke=0x4060008C:int
+// PON_TEST: poke=0x4F000344:0 poke=0x4F000348:0 poke=0x4F00034C:0 poke=0x4F000350:0 poke=0x4F000354:0 poke=0x4F000358:0
+// PON_TEST: poke=0x4F00035C:0 poke=0x4F000360:0 poke=0x4F000364:0 poke=0x4F000368:0 poke=0x4F00036C:0 poke=0x4F000370:0
+// PON_TEST: poke=0x4F000374:0 poke=0x4F000378:0 poke=0x4F00037C:0 poke=0x4F000380:0 poke=0x4F000384:0
+// PON_TEST: poke=0x4F000388:{0|0x40500000} poke=0x4F00038C:0
+PON_FUNC(0x0009E347) void SX3AISquad::UpdateBlocks() {
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = members[i];
+        if (m != NULL) {
+            SX3AIFactionController* g = m->group;
+            m->blocks = g->blocks | g->lockBits | blocks | lockBits;
+        }
+    }
+}
+
+// ==== line-of-sight queries ===========================================================================
+
+// Whether `a` can see `b`: the cached test is repeated when older than
+// `maxAge`, or (unless -1) older than `maxAge2` and not clear.
+// PON_FIXTURE losq: stub=0x0009DCAB:{0x40500000|0x40500000|0} use=gp poke=0x407006B0:{100|200}
+// PON_FIXTURE losq: poke=0x40500004:{100|50|90} poke=0x40500008:{100|50|190} poke=0x4050000C:{40|100|150}
+// PON_FIXTURE losq: execute=0x0009DB86,0x0009DB9F stub=0x0009D2D4:{0}
+// PON_TEST: args=0x40000000,0x40100000,{0|20|200},{-1|5|60} ret=bool seeds=128 use=losq
+PON_FUNC(0x0009DD30) bool LOS_CanSee_0009DD30(OvlActor* a, OvlActor* b, s32 maxAge, s32 maxAge2) {
+    LOSRecord* r = g_losCache.Get(a, b);
+    if (r == NULL)
+        return false;
+    u8 test = 0;
+    if (r->Age() > maxAge)
+        test++;
+    if (maxAge2 != -1 && !r->IsClear() && r->Age() > maxAge2)
+        test = 1;
+    if (test)
+        r->Update(a, b);
+    return r->IsClear();
+}
+
+PON_REF(0x0008448E, &OvlHeader::GetHeadPosition);
+x87 Vec3_PitchDegrees_001134BE(const Vec3* v);      // VectorMath.cpp
+PON_REF(0x001134BE, &Vec3_PitchDegrees_001134BE);
+
+// Whether `a` sees `b`, also counting a blocked line as seen when it is
+// steep (within 70 degrees of level) and the point that blocked it lies more
+// than 0.8 x the distance from `a`'s head. When the blocked test is older
+// than `maxAge` it is repeated only if the block lies within 160 of `b`'s
+// head and not within 160 of `a`'s.
+// PON_FIXTURE losf: use=losq poke=0x4000016C:0x40200000 poke=0x40200060:0x40000000 poke=0x4010016C:0x40300000
+// PON_FIXTURE losf: poke=0x40300060:0x40100000 poke=0x400000CC:{0|0x42C80000} poke=0x400000D0:{0|0x42480000} poke=0x400000D4:0
+// PON_FIXTURE losf: poke=0x401000CC:{0x43C80000|0x41200000|0} poke=0x401000D0:{0|0x447A0000} poke=0x401000D4:{0x43960000|0}
+// PON_FIXTURE losf: poke=0x40500010:{0|0x43960000|0x42480000} poke=0x40500014:0 poke=0x40500018:{0|0x43480000}
+// PON_FIXTURE losf: execute=0x0008448E,0x00017DC0,0x001134BE,0x00023E46 stub=0x000AF095:{0|1}
+// PON_TEST: args=0x40000000,0x40100000,{0|20|200} ret=bool seeds=256 use=losf
+PON_FUNC(0x0009DD9A) bool LOS_CanSeeFar_0009DD9A(OvlActor* a, OvlActor* b, s32 maxAge) {
+    LOSRecord* r = g_losCache.Get(a, b);
+    if (r == NULL)
+        return false;
+    if (r->Age() > maxAge)
+        r->Update(a, b);
+    if (r->IsClear())
+        return true;
+    Vec3 d;
+    d.x = b->pos.x - a->pos.x;
+    d.y = b->pos.y - a->pos.y;
+    d.z = b->pos.z - a->pos.z;
+    f32 len = (f32)d.Normalize_00023E46();
+    if (fabs((double)Vec3_PitchDegrees_001134BE(&d)) > (double)70.0f)
+        return false;
+    Vec3 head;
+    if (Ovl_LevelTime() - r->timeA > maxAge) {
+        b->header->GetHeadPosition(&head);
+        if (Vec3_DistanceSq_00017DC0(&head, &r->blockA) > (x87)25600.0f)
+            return false;
+        a->header->GetHeadPosition(&head);
+        if ((x87)25600.0f > Vec3_DistanceSq_00017DC0(&head, &r->blockA))
+            return false;
+        r->Update(a, b);
+    }
+    f32 lim = (f32)((x87)len * (x87)0.8f);
+    a->header->GetHeadPosition(&head);
+    lim = (f32)((x87)lim * (x87)lim);
+    if (Vec3_DistanceSq_00017DC0(&head, &r->blockA) > (x87)lim)
+        return true;
+    return false;
+}
+
+// ==== SX3AISquad (2/2) ===============================================================================
+
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool poke=0x4000027C:{0x4F000100|0}
+PON_FUNC(0x0009DFBD) bool SX3AISquad::Has(SX3AIBrain* brain) {
+    return brain->squad == this;
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=void
+PON_FUNC(0x0009DFCF) void SX3AISquad::SetCaptain(SX3AIBrain* brain) {
+    captain = brain;
+}
+
+// PON_FIXTURE mem: poke=0x4F000340:{0|0x40500000} poke=0x4F000344:{0|0x40600000} poke=0x4F000348:0 poke=0x4F00034C:0
+// PON_FIXTURE mem: poke=0x4F000350:0 poke=0x4F000354:0 poke=0x4F000358:0 poke=0x4F00035C:0 poke=0x4F000360:0
+// PON_FIXTURE mem: poke=0x4F000364:0 poke=0x4F000368:0 poke=0x4F00036C:0 poke=0x4F000370:0 poke=0x4F000374:0
+// PON_FIXTURE mem: poke=0x4F000378:0 poke=0x4F00037C:0 poke=0x4F000380:0 poke=0x4F000384:0
+// PON_FIXTURE mem: poke=0x4F000388:{0|0x40700000} poke=0x4F00038C:{0|0x40800000}
+// PON_TEST: conv=thiscall ret=ptr seeds=64 use=mem
+PON_FUNC(0x0009DFDC) SX3AIBrain* SX3AISquad::FirstMember() {
+    for (s32 i = 0; i < 20; i++) {
+        if (members[i] != NULL)
+            return members[i];
+    }
+    return NULL;
+}
+
+// The last living member becomes the captain.
+// PON_TEST: conv=thiscall ret=void seeds=64 use=mem stub=0x00083AD0:{0|1|0}
+PON_FUNC(0x0009DFFD) void SX3AISquad::ChooseCaptain() {
+    SX3AIBrain* c = NULL;
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = members[i];
+        if (m != NULL && !m->owner->IsDead())
+            c = members[i];
+    }
+    if (c != NULL) {
+        captain = c;
+        RimTrace("New Captain Chosen for Squad\n");
+    } else {
+        RimTrace("No acceptable Captain found for squad!\n");
+    }
+}
+
+// PON_TEST: conv=thiscall args={0|0x40500000|0x40600000|0x40700000|0x40800000|5} ret=ptr seeds=96 use=mem
+PON_FUNC(0x0009E04C) SX3AIBrain* SX3AISquad::NextMember(SX3AIBrain* after) {
+    s32 i = 0;
+    if (after == NULL) {
+        for (; i < 20; i++) {
+            if (members[i] != NULL)
+                return members[i];
+        }
+        return NULL;
+    }
+    for (; i < 20; i++) {
+        if (members[i] == after)
+            break;
+    }
+    for (i++; i < 20; i++) {
+        if (members[i] != NULL)
+            return members[i];
+    }
+    return NULL;
+}
+
+// Shares the freshest opinion of `h` among the squad (taken over by the
+// squad, reporter `brain`, else the first member); a member's newer one
+// (level above 4) wins. The reporter learns it when it is 10 updates newer
+// than its own.
+// PON_FIXTURE share: use=mem execute=0x0009C0DC stub=0x0009C4ED:{0} stub=0x0009C457:{0} stub=0x0009E04C:{0x40500000|0}
+// PON_FIXTURE share: poke=0x405000A0:{0x40100000|0} poke=0x405000B0:{10|50} poke=0x405000B4:{3|5}
+// PON_FIXTURE share: poke=0x406000A0:{0x40100000|7} poke=0x406000B0:{30|9} poke=0x406000B4:{5|9}
+// PON_FIXTURE share: poke=0x407000A0:{0|0x40100000} poke=0x407000B0:{60|1} poke=0x407000B4:{9|1}
+// PON_FIXTURE share: poke=0x408000A0:{0x40100000|0} poke=0x408000B0:{20|70} poke=0x408000B4:{1|6}
+// PON_FIXTURE share: poke=0x4F0001A0:{0x40100000|0} poke=0x4F0001B0:{0|40} poke=0x4F0001B4:{2|8}
+// PON_TEST: conv=thiscall args={0|0x40500000|0x40600000},0x40100000 ret=bool seeds=256 use=share
+PON_FUNC(0x0009E0A4) bool SX3AISquad::ShareOpinion(SX3AIBrain* brain, OvlHeader* h) {
+    SX3AIOpinion* own = NULL;
+    SX3AIOpinion* best = NULL;
+    SX3AIBrain* b = brain;
+    if (b == NULL)
+        b = NextMember(NULL);
+    else
+        own = b->opinions.Find(h);
+    if (b == NULL)
+        return false;
+    opinions.owner = b;
+    SX3AIOpinion* s = opinions.Find(h);
+    if (s != NULL)
+        best = s;
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = members[i];
+        if (m != NULL) {
+            SX3AIOpinion* o = m->opinions.Find(h);
+            if (o != NULL && (best == NULL || (o->time > best->time && o->level > 4)))
+                best = o;
+        }
+    }
+    if (best == NULL)
+        return false;
+    opinions.AddCopy(best, 0);
+    if (brain == NULL)
+        return true;
+    if (best == own)
+        return false;
+    if (own != NULL && best->time <= own->time + 10)
+        return false;
+    b->opinions.Add(h, best->pos, 4, best->time);
+    return true;
+}
+
+// `brain` reports `h`'s actor at `pos`: the squad and every other member
+// learn it (level 4); members searching (state 1) for that actor stop and
+// wait 30-60 seconds.
+// PON_FIXTURE rep: use=mem use=gp stub=0x0009C457:{0} poke=0x405002A8:{1|0} poke=0x40500280:0x40510000
+// PON_FIXTURE rep: poke=0x405101B4:{0x40200000|0} poke=0x40100060:0x40200000 poke=0x406002A8:1 poke=0x40600280:0x40610000
+// PON_FIXTURE rep: poke=0x406101B4:{0x40200000|5} poke=0x407002A8:1 poke=0x40700280:0x40710000 poke=0x407101B4:0x40200000
+// PON_TEST: conv=thiscall args={0|0x40500000|0x40800000},0x40100000,float,float,float,{4|9} ret=bool seeds=128
+// PON_TEST: use=rep execute=0x0004BDF5
+PON_FUNC(0x0009E19E) bool SX3AISquad::Report(SX3AIBrain* brain, OvlHeader* h, Vec3 pos, s32 level) {
+    if (brain == NULL)
+        return false;
+    opinions.owner = brain;
+    opinions.Add(h, pos, level, 0);
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = members[i];
+        if (m != NULL && m != brain) {
+            if (m->state == 1 && m->owner->target == h->actor) {
+                m->SetState(0, -1);
+                m->Wait(Random_Range_0004BDF5(0x1E, 0x3C));
+            }
+            members[i]->opinions.Add(h, pos, 4, 0);
+        }
+    }
+    return true;
+}
+
+void __thiscall AIBrain_ClearFlags_00083406(SX3AIEntity* e, u32 mask);   // header helper (AIHeader.cpp's range)
+PON_REF(0x00083406, &AIBrain_ClearFlags_00083406);
+
+// PON_TEST: conv=thiscall args=int ret=void seeds=64 use=mem
+PON_FUNC(0x0009E28C) void SX3AISquad::ClearFlags(u32 mask) {
+    AIBrain_ClearFlags_00083406(this, mask);
+    for (s32 i = 0; i < 20; i++) {
+        if (members[i] != NULL)
+            AIBrain_ClearFlags_00083406(members[i], mask);
+    }
+}
+
+// Ends an attack: no target, the members' headers drop +0x2AC, and the
+// squad's attack lock (0x2000, release 0x800) goes.
+// PON_TEST: conv=thiscall ret=void seeds=64 use=mem stub=0x0009BDE0:{0|1} stub=0x0009BE69:{0}
+// PON_TEST: poke=0x40500280:0x40510000 poke=0x405102AC:{0|5} poke=0x40800280:0x40810000 poke=0x408102AC:{5|0}
+PON_FUNC(0x0009E388) void SX3AISquad::EndAttack() {
+    target = 0;
+    prevTarget = 0;
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = members[i];
+        if (m != NULL) {
+            u8** p = &m->owner->m_2AC;
+            if (*p != NULL)
+                *p = NULL;
+        }
+    }
+    if (HasLock(0x2000, 0x800, (SX3Task*)this))
+        RemoveLock(0x2000, (SX3Task*)this, false, false);
+}
+
+// PON_TEST: conv=thiscall ret=ptr seeds=64 poke=0x4F000394:{0|0x40500000} stub=0x0009DFFD:{0}
+PON_FUNC(0x0009E3E7) SX3AIBrain* SX3AISquad::Captain() {
+    if (captain == NULL)
+        ChooseCaptain();
+    return captain;
+}
+
+// Stops what the squad does (an attack ends; moves 6-8 drop their locks and
+// the members stop moving); the members go idle.
+// PON_TEST: conv=thiscall ret=void seeds=96 use=mem use=gp poke=0x4F00033C:{0|5|6|8|9}
+// PON_TEST: stub=0x0009E388:{0} stub=0x0009BE69:{0} poke=0x40500280:0x40510000 poke=0x40800280:0x40810000
+PON_FUNC(0x0009E3FC) void SX3AISquad::Stop() {
+    s32 st = state;
+    if (st == 5)
+        EndAttack();
+    if (st >= 6 && st <= 8) {
+        RemoveLock(0x400, (SX3Task*)this, false, false);
+        RemoveLock(0x2000, (SX3Task*)this, false, false);
+    }
+    phase = 0;
+    phaseTime = Ovl_LevelTime();
+    state = 0;
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = members[i];
+        if (m != NULL) {
+            m->flags &= 0xFFFE7FFF;
+            members[i]->SetState(0, -1);
+            members[i]->SetMode(0, -1);
+            if (st >= 6 && st <= 8) {
+                members[i]->owner->m_270 = 0;
+                members[i]->StopMove(false, false, false);
+            }
+        }
+    }
+}
+
+// Attacks `target` (0: the current one): the squad takes its attack lock,
+// state 5, and the members state 4.
+// PON_TEST: conv=thiscall args={0|7} ret=bool seeds=96 use=mem use=gp poke=0x4F00033C:{0|5} poke=0x4F0003A8:{0|3}
+// PON_TEST: stub=0x0009E3FC:{0} stub=0x0009BDE0:{0|1} stub=0x0009BE69:{0} stub=0x0009BE11:{0}
+PON_FUNC(0x0009E4B0) bool SX3AISquad::Attack(s32 t) {
+    if (state == 5)
+        Stop();
+    if (HasLock(0x2000, 0x800, (SX3Task*)this))
+        RemoveLock(0x2000, (SX3Task*)this, false, false);
+    AddLock(0x2000, 0x800, (SX3Task*)this);
+    if (t != 0) {
+        prevTarget = target;
+        target = t;
+    }
+    if (target == 0)
+        return false;
+    phase = 0;
+    state = 5;
+    phaseTime = Ovl_LevelTime();
+    for (s32 i = 0; i < 20; i++) {
+        if (members[i] != NULL) {
+            members[i]->SetState(4, -1);
+            members[i]->SetMode(0, -1);
+        }
+    }
+    return true;
+}
+
+// SX2AI.cpp's range: the next cover node of a zone (AIHeader.h: AI_FindCover).
+u32* AI_FindCover_000962E8(u32* from, u32 flags, s32 team, s32 zone, bool a5);
+PON_REF(0x000962E8, &AI_FindCover_000962E8);
+PON_REF(0x00086DED, &OvlHeader::WantsReload);
+
+// The squad takes positions round its target: the captain goes to the
+// target's 0x1000 node (barks 0x3F, fires two volleys, waits 30); the others
+// to the next nodes (the first one preferring 0x2000 / 0x8000 nodes), each
+// after a further 16-28 updates, holding there longer behind cover. False
+// when the nodes run out.
+// PON_FIXTURE take: use=mem use=gp poke=0x4F0003A8:0x40900000 execute=0x0004BDF5
+// PON_FIXTURE take: stub=0x000962E8:{0x40A00000|0x40B00000|0|0x40C00000|0x40A00000|0x40B00000|0x40C00000}
+// PON_FIXTURE take: poke=0x40A00000:{0x1000|0x2000|0x8000} poke=0x40A00038:{0|1} poke=0x40B00000:{0|0x8000|0x1000}
+// PON_FIXTURE take: poke=0x40B00038:{1|0} poke=0x40C00000:{0x2000|0x80000|0} poke=0x40C00038:0
+// PON_FIXTURE take: stub=0x0009E3E7:{0x40500000|0|0x40600000} poke=0x405002B0:{0|1} poke=0x406002B0:{1|0}
+// PON_FIXTURE take: poke=0x407002B0:{0|1} poke=0x408002B0:{0|2} poke=0x40500280:0x40510000 poke=0x40600280:0x40610000
+// PON_FIXTURE take: poke=0x40700280:0x40710000 poke=0x40800280:0x40810000
+// PON_TEST: conv=thiscall ret=bool seeds=256 use=take
+PON_FUNC(0x0009E569) bool SX3AISquad::TakePositions() {
+    phase = 1;
+    phaseTime = Ovl_LevelTime();
+    u32* node0 = AI_FindCover_000962E8(NULL, 0x1000, -1, target, false);
+    s32 k = -1;
+    SX3AIBrain* cap = NULL;
+    s32 delay = 0x10;
+    if (node0 != NULL && (cap = Captain()) != NULL) {
+        cap->owner->m_2AC = (u8*)node0;
+        delay = Random_Range_0004BDF5(0x10, 0x1C) + 0x10;
+        cap->SetMode(1, -1);
+        OvlActor* a = cap->owner->actor;
+        AI_Bark_0008309E(a, 0x3F, a, 0, 0);
+        cap->EnqueueArg(0x31, 3, 0x14, 2);
+        cap->EnqueueArg(0x31, 4, 0x14, 2);
+        cap->EnqueueArg(0x1B, 0x1E, 0, 2);
+        if (node0[0xE] != 0)
+            cap->EnqueueAt(0x10, 0, *(Vec3*)(node0 + 1), node0[8], 2);
+        else
+            cap->EnqueueAt(4, 0, *(Vec3*)(node0 + 1), 0, 2);
+        SkBrain_ExtendTime_000691DA(cap->owner, 0x5A);
+    }
+    AI_FindCover_000962E8(NULL, 0x7F000, -1, target, false);
+    u32* node = NULL;
+    u32* first = NULL;
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = members[i];
+        if (m == NULL)
+            continue;
+        k++;
+        if (cap == m || m->mode == 1)
+            continue;
+        if (k == 0) {
+            u32* n = AI_FindCover_000962E8(node, 0x2000, -1, target, false);
+            if (n == NULL) {
+                n = AI_FindCover_000962E8(node, 0x8000, -1, target, false);
+                if (n == NULL) {
+                    node = AI_FindCover_000962E8(node, 0x7F000, -1, target, false);
+                    goto place;
+                }
+            }
+            first = n;
+            node = n;
+        } else {
+            node = AI_FindCover_000962E8(node, 0x7F000, -1, target, false);
+            if (node == first)
+                node = AI_FindCover_000962E8(node, 0x7F000, -1, target, false);
+            if (node == NULL)
+                return false;
+            if (((u8*)node)[1] & 0x10)
+                node = AI_FindCover_000962E8(node, 0x7F000, -1, target, false);
+            if (node == first)
+                node = AI_FindCover_000962E8(node, 0x7F000, -1, target, false);
+            delay += Random_Range_0004BDF5(0x10, 0x1C);
+            m->EnqueueArg(0x1B, delay, 0, 2);
+        }
+    place: {
+        u32 f = *node;
+        if (!(f & 0x2000)) {
+            s32 t = (s8)(f >> 8) < 0 ? delay + 0x14 : delay - 0xC;
+            if (t >= 0x96)
+                t = 0x96;
+            SkBrain_ExtendTime_000691DA(m->owner, t);
+        }
+    }
+        m->owner->m_2AC = (u8*)node;
+        if (node[0xE] != 0)
+            m->EnqueueAt(0x10, 0, *(Vec3*)(node + 1), node[8], 2);
+        else
+            m->EnqueueAt(4, 0, *(Vec3*)(node + 1), 0, 2);
+        m->SetMode(1, -1);
+    }
+    return true;
+}
+
+// The squad's attack: the player inside the target volume is reported (level
+// 9) and the attack stops; after 30 idle updates positions are taken; when
+// all members are in place (mode 2, or after 900 updates) the squad moves on
+// to the next linked trigger and attacks it.
+// PON_FIXTURE upa: use=mem use=gp stub=0x00085862:{0|0x40C00000} poke=0x40C00060:0x40C10000 stub=0x000C2918:{0|1|0}
+// PON_FIXTURE upa: poke=0x4F0003BC:{0|1|2|1} poke=0x4F0003C0:{0|90|-900} poke=0x407006B0:{100|10}
+// PON_FIXTURE upa: poke=0x405002B0:{2|1} poke=0x406002B0:2 poke=0x407002B0:2 poke=0x408002B0:{2|0}
+// PON_FIXTURE upa: stub=0x000A2980:{0|0x40D00000} stub=0x0009E3E7:{0x40500000} poke=0x40500280:0x40510000
+// PON_FIXTURE upa: stub=0x0009E569:{0|1} stub=0x0009E3FC:{0} stub=0x0009E4B0:{0|1} stub=0x0009E19E:{0|1}
+// PON_TEST: conv=thiscall ret=void seeds=256 use=upa
+PON_FUNC(0x0009E86D) void SX3AISquad::UpdateAttack() {
+    OvlHeader* ph = AI_PlayerHeader_00085862();
+    if (ph != NULL && Volume_Contains_000C2918(&ph->actor->pos, (void*)target, 0.0f)) {
+        Vec3 pos = ph->actor->pos;
+        Report(Captain(), ph, pos, 9);
+        Stop();
+        return;
+    }
+    s32 g = phase;
+    if (g == 0) {
+        if (phaseTime + 0x1E >= Ovl_LevelTime())
+            return;
+    } else {
+        if (g != 1)
+            return;
+        u8 ready = 1;
+        for (s32 i = 0; i < 20; i++) {
+            SX3AIBrain* m = members[i];
+            if (m != NULL && m->mode != 2) {
+                ready = 0;
+                break;
+            }
+        }
+        if (phaseTime + 0x384 < Ovl_LevelTime())
+            ready = 1;
+        if (!ready)
+            return;
+        phase = 2;
+        s32 next = (s32)NavTrigger_Other((NavTrigger*)target, (NavTrigger*)prevTarget);
+        s32 t = target;
+        Stop();
+        if (next == 0)
+            return;
+        target = t;
+        AI_Bark_0008309E(Captain()->owner->actor, 0x42, NULL, 0, 0);
+        for (s32 i = 0; i < 20; i++) {
+            if (members[i] != NULL)
+                members[i]->Wait(0x5A);
+        }
+        Attack(next);
+    }
+    if (!TakePositions())
+        Stop();
+}
+
+s32 AI_TargetAt_000963B8(Vec3 pos);     // SX2AI.cpp's range: what is at a position (hypothesis)
+PON_REF(0x000963B8, &AI_TargetAt_000963B8);
+
+// Adds a brain (lock bits of its faction and the squad). While the squad is
+// young (15 updates) a member near a target starts the attack; members of an
+// attacking squad attack too (mode 2 once positioned).
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool seeds=128 use=mem use=gp poke=0x4000009C:0x40100000
+// PON_TEST: poke=0x4F00033C:{0|5|0} poke=0x4F0003A4:{90|100|80} poke=0x407006B0:100 poke=0x40000280:{0x40200000|0}
+// PON_TEST: poke=0x40200060:{0x40300000|0} stub=0x000963B8:{0|0x40D00000} stub=0x0009E4B0:{0|1}
+// PON_TEST: poke=0x4F0003BC:{0|1} poke=0x4F00039C:{0|3} poke=0x4F0003A0:{2|5} poke=0x4F000340:{0|0x40C00000}
+// PON_TEST: poke=0x4F000344:0x40d00000 poke=0x4F000348:0x40d10000 poke=0x4F00034C:0x40d20000 poke=0x4F000350:0x40d30000 poke=0x4F000354:0x40d40000 poke=0x4F000358:0x40d50000
+// PON_TEST: poke=0x4F00035C:0x40d60000 poke=0x4F000360:0x40d70000 poke=0x4F000364:0x40d80000 poke=0x4F000368:0x40d90000 poke=0x4F00036C:0x40da0000 poke=0x4F000370:0x40db0000
+// PON_TEST: poke=0x4F000374:0x40dc0000 poke=0x4F000378:0x40dd0000 poke=0x4F00037C:0x40de0000 poke=0x4F000380:0x40df0000 poke=0x4F000384:0x40e00000 poke=0x4F000388:0x40e10000
+// PON_TEST: poke=0x4F00038C:0x40e20000
+PON_FUNC(0x0009E9E9) bool SX3AISquad::Add(SX3AIBrain* brain) {
+    for (s32 i = 0; i < 20; i++) {
+        if (members[i] == NULL) {
+            members[i] = brain;
+            SX3AIFactionController* g = brain->group;
+            brain->squad = this;
+            brain->blocks = g->blocks | g->lockBits | blocks | lockBits;
+            if (++count > size)
+                size = count;
+            if (state != 5) {
+                if (Ovl_LevelTime() < created + 0xF) {
+                    OvlHeader* h = brain->owner;
+                    if (h != NULL && h->actor != NULL) {
+                        s32 t = AI_TargetAt_000963B8(h->actor->pos);
+                        if (t != 0) {
+                            prevTarget = 0;
+                            Attack(t);
+                        }
+                    }
+                }
+                if (state != 5)
+                    return true;
+            }
+            brain->SetState(4, -1);
+            brain->SetMode(0, -1);
+            if (phase != 0)
+                brain->SetMode(2, -1);
+            return true;
+        }
+    }
+    return false;
+}
+
+// Takes over the other squad's members (false when they would be more than 20).
+// PON_TEST: conv=thiscall args=0x40000000 ret=bool seeds=64 use=mem poke=0x4000029C:{3|19} poke=0x4F00039C:{2|3}
+// PON_TEST: poke=0x40000240:{0x40500000|0} poke=0x40000244:{0|0x40600000} poke=0x40000248:{0x40700000|0}
+// PON_TEST: stub=0x0009DF3A:{1|1|0} stub=0x0009E9E9:{1}
+PON_FUNC(0x0009EAF5) bool SX3AISquad::Merge(SX3AISquad* other) {
+    if (other->count + count > 20)
+        return false;
+    for (s32 i = 0; i < 20; i++) {
+        SX3AIBrain* m = other->members[i];
+        if (m != NULL) {
+            u8 more = other->RemoveBrain(m);
+            Add(m);
+            if (!more)
+                break;
+        }
+    }
+    return true;
+}
+
+// Orders: 2 a volley (the captain calls, each member waits 10, reloads or
+// pauses, then fires for b (90-240) updates); 3 an assault on `pos` (the
+// captain calls twice, members alternate covering and advancing); 6 and 7
+// all chase the player; anything else stops the squad (false).
+// PON_FIXTURE ord: use=mem use=gp stub=0x0009E3E7:{0x40500000} execute=0x0004BDF5,0x0009E04C stub=0x00086DED:{0|1}
+// PON_FIXTURE ord: poke=0x40500280:0x40510000 poke=0x40600280:0x40610000 poke=0x40700280:0x40710000
+// PON_FIXTURE ord: poke=0x40800280:0x40810000 poke=0x40500008:{0|0x20} poke=0x40600008:{0x20|0}
+// PON_FIXTURE ord: poke=0x40700008:{0|0x20} poke=0x40800008:{0x20|0} poke=0x002EEC54:0x40700000
+// PON_FIXTURE ord: poke=0x40700144:0x40E00000 stub=0x0009BE11:{0} stub=0x0009E3FC:{0}
+// PON_FIXTURE ord: stub=0x00099AEB:{0|1} stub=0x00087D92:{0}
+// PON_TEST: conv=thiscall args={2|3|6|7|5|1|8|-1},float,float,float,int,{0|50} ret=bool seeds=256 use=ord
+// PON_TEST: poke=0x4F000348:0x40A00000 poke=0x4F000350:0x40A10000 poke=0x4F000358:0x40A20000 poke=0x4F000360:0x40A30000
+PON_FUNC(0x0009EB59) bool SX3AISquad::Order(s32 kind, Vec3 pos, s32 a, s32 b) {
+    u32 n = 0;
+    state = kind;
+    phaseTime = Ovl_LevelTime();
+    for (s32 i = 0; i < 20; i++) {
+        if (members[i] != NULL) {
+            members[i]->SetState(4, -1);
+            members[i]->SetMode(0, -1);
+        }
+    }
+    if (kind == 2) {
+        Captain()->EnqueueArg(0x16, 0x3F, 1, 2);
+        for (SX3AIBrain* m = NextMember(NULL); m != NULL; m = NextMember(m)) {
+            m->SetFlags_000629AD(0x8000);
+            s32 d = b;
+            if (d == 0)
+                d = Random_Range_0004BDF5(0x5A, 0xF0);
+            m->EnqueueArg(0x1A, Ovl_LevelTime() + 10, 1, 2);
+            if (m->owner->WantsReload(0x1E, 0))
+                m->EnqueueArg(0x17, 0, 1, 2);
+            else
+                m->EnqueueArg(0x1B, Random_Range_0004BDF5(5, 0x26), 1, 2);
+            m->EnqueueArg(3, d, 1, 2);
+        }
+        return true;
+    }
+    if (kind == 3) {
+        SX3AIBrain* c = Captain();
+        c->EnqueueArg(0x16, 0x3F, 1, 2);
+        Scheduler_AddEvent((SchedActor*)c->owner->actor, 0x16, Random_Range_0004BDF5(5, 0x28), 0x3F, 1, NULL, 2);
+        c->EnqueueArg(0x16, 0x3D, 1, 2);
+        for (SX3AIBrain* m = NextMember(NULL); m != NULL; m = NextMember(m)) {
+            m->SetFlags_000629AD(0x8000);
+            if (!(n & 1)) {
+                m->EnqueueArg(0x1B, Random_Range_0004BDF5(0xC, 0x1A), 1, 2);
+                m->EnqueueAt(0xE, a, pos, 1, 2);
+            } else {
+                s32 lo, hi;
+                if ((s32)n % 3 == 2) {
+                    if (m->flags & 0x20) {
+                        m->EnqueueArg(0x17, 0, 1, 2);
+                        m->EnqueueArg(0x1B, Random_Range_0004BDF5(5, 0x28), 1, 2);
+                        hi = 0x6E;
+                    } else {
+                        m->EnqueueAt(0xE, a, pos, 1, 2);
+                        hi = 0x64;
+                    }
+                    lo = 0x37;
+                } else if (m->flags & 0x20) {
+                    lo = 0x64;
+                    hi = 0xA0;
+                } else {
+                    m->EnqueueAt(0xD, a, pos, 1, 2);
+                    lo = 0x50;
+                    hi = 0x78;
+                }
+                m->EnqueueArg(0x2F, Random_Range_0004BDF5(lo, hi), 1, 2);
+            }
+            n++;
+        }
+        return true;
+    }
+    if ((u32)kind == 5 || (u32)kind <= 5 || (u32)kind > 7) {
+        Stop();
+        return false;
+    }
+    OvlActor* p = (OvlActor*)g_gamePointers->playerActor;
+    AddLock(0x400, 0x200, (SX3Task*)this);
+    AddLock(0x2000, 0, (SX3Task*)this);
+    for (SX3AIBrain* m = NextMember(NULL); m != NULL; m = NextMember(m)) {
+        m->owner->m_270 = 2;
+        m->owner->SetTarget(p, true);
+        m->MoveTo(p->pos, 9, p);
+    }
+    return true;
+}
+
+// Order 6 after stopping (other kinds: false).
+// PON_TEST: conv=thiscall args={5|6|1},float,float,float,int,int ret=bool seeds=64 stub=0x0009E3FC:{0} stub=0x0009EB59:{0|1}
+PON_FUNC(0x0009F399) bool SX3AISquad::OrderChase(s32 kind, Vec3 pos, s32 a, s32 b) {
+    if (kind == 5)
+        return false;
+    if (kind != 6)
+        return false;
+    Stop();
+    return Order(6, pos, a, b);
+}
+
+// Every 64th update an idle squad of at least three, 60 updates after its
+// last order, considers an assault (order 3) on the player (when its first
+// member does not hate the player and it knows where he is) or on its first
+// member's target. Original bug: the share of members ready to fire is
+// compared with 49.0 (not 0.49), so `ok` is always cleared and no assault is
+// ever ordered.
+// dead: 0x0009F1AB-0x0009F216 and 0x0009F222-0x0009F24C need `ok` set after
+// `if (49.0f > ready / count) ok = 0`: count is at least 3 (tested at entry,
+// nothing in between writes it) and ready counts members (at most 20), so the
+// ratio is below 6.7 and `ok` is always 0 there.
+// PON_FIXTURE asl: use=mem use=gp poke=0x4F00033C:{0|0|0|3} poke=0x002FBF60:{0|0|0|1} poke=0x4F0003C0:{0|90}
+// PON_FIXTURE asl: poke=0x407006B0:100 poke=0x4F00039C:{3|5|2} poke=0x40700144:{0x40C00000|0}
+// PON_FIXTURE asl: poke=0x40C0016C:0x40C10000 poke=0x40C1005C:0x40C20000 stub=0x0009DFDC:{0x40500000}
+// PON_FIXTURE asl: stub=0x0009C2D5:{0|1} stub=0x0009C34F:{1|0} poke=0x40500280:0x40510000 poke=0x405101B4:{0x40C00000|0}
+// PON_FIXTURE asl: poke=0x40500008:{0x10|0} stub=0x00083751:{0|0|0|1} stub=0x00083595:{1|1|0}
+// PON_FIXTURE asl: poke=0x40500084:{0|0|0x100|0x2000} poke=0x4050008C:0 poke=0x40500332:{0|0|1} poke=0x40500490:0
+// PON_FIXTURE asl: poke=0x40500494:{0|0|1} poke=0x40600084:{0|0x4000|0x8000000|0} poke=0x4060008C:0 poke=0x40600332:0
+// PON_FIXTURE asl: poke=0x40700084:{0|0x800} poke=0x4070008C:0 poke=0x40700332:{0|1} poke=0x40800084:0 poke=0x4080008C:0
+// PON_FIXTURE asl: poke=0x40800332:0 poke=0x40600490:0 poke=0x40600494:0 poke=0x40700490:0 poke=0x40700494:0
+// PON_FIXTURE asl: poke=0x40800490:0 poke=0x40800494:0
+// PON_FIXTURE asl: poke=0x40600490:0 poke=0x40600494:0 poke=0x40700490:0 poke=0x40700494:0 poke=0x40800490:0
+// PON_FIXTURE asl: poke=0x40800494:0 poke=0x40600280:0x40610000 poke=0x40700280:0x40710000 poke=0x40800280:0x40810000
+// PON_FIXTURE asl: stub=0x00017DC0:f{100|1e6|50000}
+// PON_TEST: conv=thiscall ret=int seeds=256 use=asl dead=0x0009F1AB-0x0009F216 dead=0x0009F222-0x0009F24C
+PON_FUNC(0x0009EED1) s32 SX3AISquad::ConsiderAssault() {
+    s32 now = Ovl_LevelTime();
+    if (state != 0)
+        return 0;
+    if (g_aiOverlord.m_B8 != 0)
+        return 0;
+    if (now < phaseTime + 0x3C)
+        return 0;
+    if (count < 3)
+        return 0;
+    OvlActor* t = (OvlActor*)g_gamePointers->playerActor;
+    Vec3 sum;
+    sum.x = 0.0f;
+    sum.y = 0.0f;
+    sum.z = 0.0f;
+    s32 recent = 0;
+    u8 ok = 1;
+    f32 nearest = 2.73e37f;
+    if (t != NULL) {
+        if (FirstMember()->Hates(t->header->brain))
+            t = NULL;
+        if (t != NULL) {
+            if (!((SX3AIBrain*)this)->Knows(t->header, -1, 10000))
+                t = NULL;
+            if (t != NULL)
+                goto have;
+        }
+    }
+    t = FirstMember()->owner->target;
+    if (t == NULL)
+        return 0;
+have:
+    if (!(FirstMember()->flags & 0x10))
+        return 0;
+    {
+        s32 armed = 0;
+        s32 ready = 0;
+        for (s32 i = 0; i < 20; i++) {
+            SX3AIBrain* m = members[i];
+            if (m == NULL)
+                continue;
+            u32 lb = m->lockBits;
+            u32 bl = m->blocks;
+            if ((((u8)(lb >> 8) | (u8)(bl >> 8)) & 1) || (((u8)(lb >> 13) | (u8)(bl >> 13)) & 1) ||
+                (((u8*)&m->options)[2] & 1) || (((u8)(lb >> 14) | (u8)(bl >> 14)) & 1)) {
+                ok = 0;
+                break;
+            }
+            if (m->owner->IsRecent(0x14)) {
+                recent = 1;
+                ok = 0;
+                break;
+            }
+            if (m->queueTail != m->queueHead) {
+                ok = 0;
+                break;
+            }
+            if (m->owner->WeaponCheck() && !(((u8*)&m->options)[2] & 1) &&
+                !(((u8)(m->blocks >> 14) | (u8)(m->lockBits >> 14)) & 1))
+                armed++;
+            if (m->owner->WeaponCheck() && !(((u8)(m->lockBits >> 27) | (u8)(m->blocks >> 27)) & 1) &&
+                !(((u8)(m->lockBits >> 11) | (u8)(m->blocks >> 11)) & 1))
+                ready++;
+            Vec3 mp = members[i]->owner->actor->pos;
+            x87 d = Vec3_DistanceSq_00017DC0(&mp, &t->pos);
+            f32 df = (f32)d;
+            if ((x87)nearest > d)
+                nearest = df;
+            sum.x = mp.x + sum.x;
+            sum.y = mp.y + sum.y;
+            sum.z = mp.z + sum.z;
+        }
+        if (armed < 3)
+            ok = 0;
+        f32 n = (f32)count;
+        if (49.0f > (f32)ready / n)
+            ok = 0;
+        if (recent == 0) {
+            if (!ok)
+                return 0;
+            f32 inv = 1.0f / n;
+            sum.x = inv * sum.x;
+            sum.y = sum.y * inv;
+            sum.z = sum.z * inv;
+            if ((x87)640000.0f > Vec3_DistanceSq_00017DC0(&sum, &t->pos))
+                ok = 0;
+            if (90000.0f > nearest)
+                ok = 0;
+        }
+    }
+    if (!ok)
+        return 0;
+    return Order(3, t->pos, 0, 0) ? 3 : 0;
+}
+
+// The squad's update: chasing squads (6-8) hold their lock and stop when a
+// member is hurt or within 400 of its target; attacking squads run their
+// attack; volleys end after 110 updates; every 64th update an assault is
+// considered. False without members.
+// PON_FIXTURE sup: use=mem use=gp stub=0x0009DFDC:{0x40500000|0x40500000|0} poke=0x4F000334:{0|0x40500000}
+// PON_FIXTURE sup: poke=0x4F00033C:{6|5|3|8|0} poke=0x4F0003C0:{0|-200} poke=0x407006B0:100 poke=0x40700004:{3|67|4}
+// PON_FIXTURE sup: stub=0x0009BDE0:{0|1|0} stub=0x0009BE11:{0} stub=0x00083751:{0|0|1}
+// PON_FIXTURE sup: poke=0x40500280:0x40510000 poke=0x405101B4:{0|0x40C00000} poke=0x40510060:0x40C10000
+// PON_FIXTURE sup: poke=0x40600280:0x40610000 poke=0x406101B4:{0x40C00000|0} poke=0x40610060:0x40C10000
+// PON_FIXTURE sup: poke=0x40700280:0x40710000 poke=0x40800280:0x40810000 stub=0x00017DC0:f{100|1e6|160000}
+// PON_FIXTURE sup: stub=0x0009E3FC:{0} stub=0x0009E86D:{0} stub=0x0009EED1:{0|3}
+// PON_TEST: conv=thiscall ret=bool seeds=256 use=sup poke=0x4F000194:{0|1}
+PON_FUNC(0x0009F254) bool SX3AISquad::Update() {
+    if (FirstMember() == NULL)
+        return false;
+    s32 now = Ovl_LevelTime();
+    if (opinions.owner == NULL)
+        opinions.owner = FirstMember();
+    if (state >= 6 && state <= 8) {
+        if (!HasLock(0x400, 0x200, (SX3Task*)this) && !HasLock(0x400, 0, (SX3Task*)this))
+            AddLock(0x400, 0, (SX3Task*)this);
+        for (s32 i = 0; i < 20; i++) {
+            SX3AIBrain* m = members[i];
+            if (m == NULL)
+                continue;
+            if (m->owner->IsRecent(0x14)) {
+                Stop();
+                return true;
+            }
+            OvlHeader* h = m->owner;
+            if (h->target != NULL && 160000.0f > Vec3_DistanceSq_00017DC0(&h->target->pos, &h->actor->pos)) {
+                Stop();
+                return true;
+            }
+        }
+    }
+    if (state == 5)
+        UpdateAttack();
+    else if (state == 3 && now > phaseTime + 0x6E)
+        Stop();
+    if ((((Ovl_Clock() - 3) ^ id) & 0x3F) == 0)
+        ConsiderAssault();
+    return true;
+}
+
+// ==== SX3AIOverlord (3/3): the update =================================================================
+
+extern SX3AIDifficulty g_aiDifficulty;           // 0x002D09B8 (defined below)
+
+// Locks the scripts ask for (taken by the next update, owner the overlord).
+PON_DATA(0x002FBE98) u32 g_aiLockToAdd = 0;
+PON_DATA(0x002FBE9C) u32 g_aiLockToRemove = 0;
+// The debug settings +0xB4 / +0xB8 last seen (the "freeze all" / "no attack" locks follow them).
+PON_DATA(0x002FBEA0) s32 g_aiDebugB4 = 0;
+PON_DATA(0x002FBEA4) s32 g_aiDebugB8 = 0;
+// The owner of those debug locks: the address of the debug settings pointer.
+PON_DATA(0x002D0998) SX3Task* g_aiDebugLockOwner = (SX3Task*)&g_debugSettings;
+// Set while the debug "freeze" lock is on (SX2AI.cpp's .bss).
+extern u8 g_aiFrozen_002FBE38;
+PON_REF(0x002FBE38, &g_aiFrozen_002FBE38);
+extern s32 g_difficultyLevel_002EF598;           // the game's difficulty level (hypothesis)
+PON_REF(0x002EF598, &g_difficultyLevel_002EF598);
+extern u8 g_navRebuild_003007D4;                 // SX3NavMesh.cpp's statics: rebuild the path tables,
+PON_REF(0x003007D4, &g_navRebuild_003007D4);
+extern s32 g_navBlock_003007D0;                  // block / unblock these variation bits
+PON_REF(0x003007D0, &g_navBlock_003007D0);
+extern s32 g_navUnblock_003007CC;
+PON_REF(0x003007CC, &g_navUnblock_003007CC);
+void AI_UpdateHeader_0009006B(OvlHeader* h);     // SX2AI.cpp: the player's header
+PON_REF(0x0009006B, &AI_UpdateHeader_0009006B);
+x87 Cs_Stat_00021E6B(OvlHeader* h, s32 index);   // CharacterScripts.cpp's range: a stat of the actor
+PON_REF(0x00021E6B, &Cs_Stat_00021E6B);
+s32 AI_LevelStart_00096297();                    // SX2AI.cpp's range (hypothesis)
+PON_REF(0x00096297, &AI_LevelStart_00096297);
+void Scheduler_Update();                         // SX3Scheduler.cpp
+PON_REF(0x00088911, &OvlHeader::AngleTo);
+
+// One AI update: difficulty level, script locks, debug locks, nav mesh
+// rebuilds and debug drawing, the player's header, line-of-sight statistics,
+// opinions decaying (a tenth of the brains each update), the squads, brains
+// noticing watched grenades (event 0x30 after a reaction delay), the
+// scheduler, and the first-update report.
+// PON_FIXTURE ou: use=gp poke=0x002EF594:0x40300000 poke=0x403000B4:{0|1|0} poke=0x403000B8:{0|0|1}
+// PON_FIXTURE ou: poke=0x002FBEA0:{0|1} poke=0x002FBEA4:{1|0} poke=0x002FBE98:{0|0x40} poke=0x002FBE9C:{0x80|0}
+// PON_FIXTURE ou: poke=0x002EF598:{1|2} poke=0x003007D4:{0|0|1} poke=0x003007D0:{0|4} poke=0x003007CC:{8|0}
+// PON_FIXTURE ou: poke=0x00300830:{0|0x40400000} poke=0x003008EC:{0x40400000|0} poke=0x00303AF0:{0|1|2}
+// PON_FIXTURE ou: poke=0x00300834:{0x40400000|0} poke=0x40300220:{0|1} poke=0x403001FC:{1|0} poke=0x40300200:{0|1}
+// PON_FIXTURE ou: poke=0x40300204:{1|0} poke=0x40300218:{0|1} poke=0x40300224:{1|0} poke=0x407006B0:{8|13|-3|64}
+// PON_FIXTURE ou: poke=0x40700144:{0x40500000|0} poke=0x4050016C:0x40510000 poke=0x4051005C:0x40520000
+// PON_FIXTURE ou: poke=0x40520244:{0|0x40400000} poke=0x4F0001EC:{0|1} poke=0x4F0001BC:int
+// PON_FIXTURE ou: poke=0x4F001444:{0x40600000|0} poke=0x4F00144C:{0x40600000|0} poke=0x4F001460:{0|0x40600000}
+// PON_FIXTURE ou: poke=0x4F001314:{0|0x40800000} poke=0x4F001340:{0x40800000|0}
+// PON_FIXTURE ou: poke=0x4070013C:{0|5} poke=0x4F001614:{0|1}
+// PON_FIXTURE ou: stub=0x0009D177:{0x40900000|0x40A00000|0|0x40900000|0} poke=0x4F000198:{0x40B00000|0}
+// PON_FIXTURE ou: poke=0x4F00019C:0 poke=0x4F0001A0:0 poke=0x4F0001A4:0 poke=0x4F0001A8:0 poke=0x4F0001AC:{0|0x40B00000}
+// PON_FIXTURE ou: poke=0x40B00144:0x40B10000 poke=0x40B10028:{0|0xB1|0} poke=0x40B00094:{3|40|8|10|9}
+// PON_FIXTURE ou: poke=0x40B003F8:{0x40C00000|0} poke=0x40C0016C:0x40C10000
+// PON_FIXTURE ou: poke=0x40900008:{0|0x200000|0x10} poke=0x40900094:{0|1} poke=0x40A00008:{0x10|0}
+// PON_FIXTURE ou: poke=0x40A00094:{0|4} poke=0x40900280:0x40910000 poke=0x40A00280:0x40A10000
+// PON_FIXTURE ou: poke=0x409100C8:0x42C80000 poke=0x40A100C8:0x42C80000 poke=0x409002E0:0x3F000000
+// PON_FIXTURE ou: stub=0x000A51E5:{0|0|1} stub=0x00097BA6:{0|0|1} stub=0x00088911:f{10|-150|90|0}
+// PON_FIXTURE ou: stub=0x0009C34F:{0|1|0} stub=0x00085879:{0|1} stub=0x00021E6B:f{0.5|2|0}
+// PON_TEST: conv=thiscall ret=void seeds=512 use=ou execute=0x0004BDF5
+PON_FUNC(0x0009D593) void SX3AIOverlord::Update() {
+    now = Ovl_LevelTime();
+    if (g_aiDifficulty.level != g_difficultyLevel_002EF598)
+        g_aiDifficulty.level = g_difficultyLevel_002EF598;
+    if (g_aiLockToAdd != 0) {
+        AddLock(g_aiLockToAdd, 0, (SX3Task*)this);
+        g_aiLockToAdd = 0;
+    }
+    if (g_aiLockToRemove != 0) {
+        RemoveLock(g_aiLockToRemove, (SX3Task*)this, false, false);
+        g_aiLockToRemove = 0;
+    }
+    s32 v = Ovl_Debug(0xB4);
+    if (v != g_aiDebugB4) {
+        g_aiDebugB4 = v;
+        if (v == 0) {
+            RemoveLock(0xFFFFFFFF, g_aiDebugLockOwner, false, false);
+            g_aiFrozen_002FBE38 = 0;
+        } else {
+            AddLock(0xFFFFFFFF, 0, g_aiDebugLockOwner);
+            g_aiFrozen_002FBE38 = 1;
+        }
+    }
+    v = Ovl_Debug(0xB8);
+    if (v != g_aiDebugB8) {
+        g_aiDebugB8 = v;
+        if (v == 0)
+            RemoveLock(1, g_aiDebugLockOwner, false, false);
+        else
+            AddLock(1, 0, g_aiDebugLockOwner);
+    }
+    if (g_navRebuild_003007D4) {
+        for (SX3NavMesh** p = g_navMeshes.meshes; p < g_navMeshes.meshes + 0x30; p++) {
+            if (*p != NULL) {
+                (*p)->FreeTables();
+                (*p)->numTables = 0;
+                (*p)->CreatePaths();
+            }
+        }
+        g_navMeshes.ConnectPortals();
+        g_navRebuild_003007D4 = 0;
+    }
+    if (g_navBlock_003007D0 != 0) {
+        g_navMeshes.BlockMesh(0, g_navBlock_003007D0);
+        g_navBlock_003007D0 = 0;
+    }
+    if (g_navUnblock_003007CC != 0) {
+        g_navMeshes.UnblockMesh(0, g_navUnblock_003007CC);
+        g_navUnblock_003007CC = 0;
+    }
+    if (Ovl_Debug(0x220) != 0 && Ovl_LevelTime() % 8 == 0) {
+        for (s32 i = 0; i < g_navMeshes.numMeshes; i++) {
+            if (g_navMeshes.meshes[i] != NULL)
+                g_navMeshes.meshes[i]->DrawVariations(8);
+        }
+    }
+    if (Ovl_Debug(0x1FC) != 0 && g_gamePointers != NULL) {
+        OvlActor* pl = (OvlActor*)g_gamePointers->playerActor;
+        if (pl != NULL && pl->header->brain->navMesh != NULL)
+            pl->header->brain->navMesh->DrawEdges(1);
+    }
+    if (Ovl_Debug(0x200) != 0 && Ovl_LevelTime() % 8 == 0) {
+        for (s32 i = 0; i < g_navMeshes.numMeshes; i++) {
+            if (g_navMeshes.meshes[i] != NULL)
+                g_navMeshes.meshes[i]->DrawFlipped(4, true);
+        }
+    }
+    if (Ovl_Debug(0x204) != 0 && g_gamePointers != NULL) {
+        OvlActor* pl = (OvlActor*)g_gamePointers->playerActor;
+        if (pl != NULL && pl->header->brain->navMesh != NULL)
+            pl->header->brain->navMesh->DrawOpenEdges(0);
+    }
+    if (Ovl_Debug(0x218) != 0)
+        g_navMeshes.DrawPortals(1);
+    if (Ovl_Debug(0x224) != 0)
+        g_navMeshes.DrawLinks(1, Ovl_Debug(0x218) != 0);
+    if (g_gamePointers != NULL && g_gamePointers->playerActor != NULL)
+        AI_UpdateHeader_0009006B(((OvlActor*)g_gamePointers->playerActor)->header);
+    if (resetStats) {
+        memset((u8*)this + 0xC0, 0, 0x20);
+        losTests = 0;
+        losTestsSum = 0;
+        losTestsAvg = 0.0f;
+        updates = 0.0f;
+        resetStats = 0;
+    }
+    losTestsSum += losTests;
+    updates = updates + 1.0f;
+    losTestsAvg = (f32)losTestsSum / updates;
+    s32 r = now % 10;
+    losTests = 0;
+    if (r < 64) {
+        SX3AIBrain** b = &brains[0] + r;
+        OVL_OPAQUE(b);
+        for (u32 n = (u32)(0x3F - r) / 10 + 1; n != 0; n--, b += 10) {
+            if (*b != NULL)
+                (*b)->opinions.Decay();
+        }
+    }
+    for (s32 i = 0; i < 12; i++) {
+        if (squads[i] != NULL)
+            squads[i]->Update();
+    }
+    for (s32 w = 0; w < 6; w++) {
+        OvlActor* g = watchers[w];
+        if (g == NULL || g->type->m_28 == 0xB1)
+            continue;
+        for (SX3AIBrain* b = NextBrain(NULL); b != NULL; b = NextBrain(b)) {
+            if (b->flags & 0x200000)
+                continue;
+            if ((Ovl_Clock() ^ b->id) & 3)
+                continue;
+            if (Scheduler_HasEvent(0x30, (SchedActor*)b->owner->actor))
+                continue;
+            if (b->HasQueued(0x30))
+                continue;
+            f32 ang = (f32)b->owner->AngleTo(watchers[w]->pos);
+            f32 fov = b->owner->fov;
+            if (b->flags & 0x10)
+                fov = fov + 17.0f;
+            OvlActor* thrower = watchers[w]->thrower;
+            u8 aware = 0;
+            if (watchers[w]->m_94 < 30 && thrower != NULL && b->Knows(thrower->header, 10, 0x20))
+                aware = 1;
+            else if (fabs((double)ang) > (double)fov)
+                continue;
+            if (thrower != NULL && b->Knows(thrower->header, 9, 0x3C))
+                aware = 1;
+            if (!aware && Actor_LOSBlocked_00085879(b->owner->actor, watchers[w], true))
+                continue;
+            f32 rf = (f32)(x87)Random_Range_0004BDF5(0x1E, 0x2A);
+            OvlHeader* h = b->owner;
+            f32 delay = (f32)(((x87)1.05f - Cs_Stat_00021E6B(h, 0xD) * (x87)b->m_2E0) * (x87)rf);
+            s32 age = g->m_94;
+            if (age < 10)
+                delay = (f32)(10 - age) + delay;
+            Scheduler_AddEvent((SchedActor*)h->actor, 0x30, (s32)delay, g->m_14C, 0, &g->pos, 0);
+        }
+    }
+    Scheduler_Update();
+    if (*(void**)((u8*)g_gamePointers + 0x13C) != NULL) {
+        if (!m_1514) {
+            RimTrace("AIOverlord has begun running\n");
+            m_B4 = AI_LevelStart_00096297();
+        }
+        m_1514 = 1;
+    }
+}
+
+// ==== difficulty table ===============================================================================
+
+PON_DATA(0x002D09B8) SX3AIDifficulty g_aiDifficulty = {{}, 1, 0, 0, {}};
+void LoadDifficultySettings_0003FCBF();          // SX2Game.cpp: loads the file into 0x002F3A10
+PON_REF(0x0003FCBF, &LoadDifficultySettings_0003FCBF);
+extern f32* g_difficultyData_002F3A10;
+PON_REF(0x002F3A10, &g_difficultyData_002F3A10);
+void SXAlloc_Free_000468FE(void* p, int a2);
+PON_REF(0x000468FE, &SXAlloc_Free_000468FE);
+
+// PON_TEST: conv=thiscall ret=bool seeds=64 stub=0x0003FCBF:{0} poke=0x002F3A10:{0|0x40500000}
+PON_FUNC(0x0009F3EA) bool SX3AIDifficulty::Load() {
+    LoadDifficultySettings_0003FCBF();
+    bool ok;
+    if (g_difficultyData_002F3A10 == NULL) {
+        f32* v = &values[0][0];
+        for (s32 i = 0; i < 0xEA; i++)
+            v[i] = 1.0f;
+        ok = false;
+    } else {
+        for (s32 i = 0; i < 26; i++) {
+            f32* r = g_difficultyData_002F3A10 + i * 9;
+            values[0][i] = r[0] * 0.01f;
+            values[1][i] = r[1] * 0.01f;
+            values[2][i] = r[2] * 0.01f;
+            values[3][i] = r[3] * 0.01f;
+            values[4][i] = r[4] * 0.01f;
+            values[5][i] = r[5] * 0.01f;
+            values[6][i] = r[6] * 0.01f;
+            values[7][i] = r[7] * 0.01f;
+            values[8][i] = r[8] * 0.01f;
+        }
+        SXAlloc_Free_000468FE(g_difficultyData_002F3A10, 0);
+        ok = true;
+    }
+    loaded = 1;
+    dirty = 0;
+    return ok;
+}
+
+// PON_TEST: conv=thiscall ret=void seeds=64 poke=0x4F0004AC:{0|1|0x101} stub=0x0009F3EA:{0|1}
+PON_FUNC(0x0009F4EB) void SX3AIDifficulty::Reload() {
+    if (dirty) {
+        loaded = 0;
+        Load();
+    }
+}
+
+// PON_TEST: ret=void seeds=64 poke=0x002D0D64:{0|1|0x100|0x101} stub=0x0009F4EB:{0}
+PON_FUNC(0x0009F501) void AI_UpdateDifficulty_0009F501() {
+    if (!g_aiDifficulty.loaded || g_aiDifficulty.dirty)
+        g_aiDifficulty.Reload();
+}
+
+// PON_TEST: ret=void stub=0x000A5002:{0}
+PON_FUNC(0x0009F519) void AI_ResetNavMeshes_0009F519() {
+    g_navMeshes.Reset();
+}

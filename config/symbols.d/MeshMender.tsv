@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/unknown/MeshMender.cpp that PON_REF cannot name (a second name of one address)
+symbol	address	note
+??4MMVertex@@QAEAAU0@ABU0@@Z	0x001504E3	MMVertex::operator= (implicit): identical code to the implicit copy constructor 0x001504E3 (PON_FUNC), kept once
+?_Tidy@?$MMVector@UMMTriangle@@@@QAEXXZ	0x0011608C	vector<MMTriangle>::_Tidy: the pointer-vector _Tidy of SU_DataSet.cpp (trivial element destructor: no destroy loop), identical code
+?_Tidy@?$MMVector@UVec3@@@@QAEXXZ	0x0011608C	vector<Vec3>::_Tidy (trivial elements): the pointer-vector _Tidy of SU_DataSet.cpp, identical code

@@ -3,8 +3,8 @@
 // vftable 0x0029EA34).
 //
 // SX2RigidBody's own code (constructor 0x0010CE79, destructor 0x0010CEB7,
-// deleting destructor 0x0010D02E) lies in another translation unit; only what
-// the havok files here need is declared. Its virtual slots 5-21 are Shiny's
+// deleting destructor 0x0010D02E, the buoyancy helpers) is SX2RigidBody.cpp
+// (0x0010CE79-0x0010D05F). Its virtual slots 5-21 are Shiny's
 // (slots 0-4 are Havok's). Slot names are the generated vfNN names unless the
 // use is clear; the inline ones whose out-of-line copies lie in SX2ActorBody.cpp
 // are marked.
@@ -72,10 +72,16 @@ public:
     s32 m_A8;              // 0xA8: -1
     u8 m_AC;               // 0xAC: 0
     u8 m_AD[3];
-    u32 m_B0;              // 0xB0: 0
+    class SX2BuoyancyAction* m_buoyancy;   // 0xB0: while in water (SX2SimpleSpaceWarp)
+
+    // SX2RigidBody.cpp (non-virtual; descriptive names).
+    void StartBuoyancy();                        // 0x0010CEE3: a buoyancy action for the body
+    void StopBuoyancy();                         // 0x0010CF36: the action leaves the world
+    void SetWaterPlane(const hkVector4& plane);  // 0x0010CF51
+    Vec3 GetPosition();                          // 0x0010CFE7: game space (callers read the returned EAX)
 };
 PON_OFFSET(SX2RigidBody, m_type, 0xA0);
-PON_OFFSET(SX2RigidBody, m_B0, 0xB0);
+PON_OFFSET(SX2RigidBody, m_buoyancy, 0xB0);
 
 class SX2ActorBody : public SX2RigidBody {
 public:

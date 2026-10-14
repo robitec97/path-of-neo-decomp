@@ -48,6 +48,7 @@ public:
 // "Load Font" (id 0): FontID (Execute is the shared empty-return 0x0009C255).
 class LouieKeyframeCommandLoadFont : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandLoadFont() { m_type = 0; }
     virtual void Execute(LouieKeyframe*, LouieFile*, LouieLayerGroup*, LouieCommandList*, s32);
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F79F
     s32 m_fontId;                 // 0x08
@@ -55,6 +56,7 @@ public:
 // "Load Text" (id 1): TextID.
 class LouieKeyframeCommandLoadText : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandLoadText() { m_type = 1; }
     virtual void Execute(LouieKeyframe*, LouieFile*, LouieLayerGroup*, LouieCommandList*, s32);
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F80F
     s32 m_textId;                 // 0x08
@@ -62,6 +64,7 @@ public:
 // "Load Material" (id 2): MaterialID.
 class LouieKeyframeCommandLoadMaterial : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandLoadMaterial() { m_type = 2; }
     virtual void Execute(LouieKeyframe*, LouieFile*, LouieLayerGroup*, LouieCommandList*, s32);
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F7D7
     s32 m_materialId;             // 0x08
@@ -69,6 +72,7 @@ public:
 // Stop (id 3): stops the timeline (no data; Serialise is the shared `return TRUE` 0x00146173).
 class LouieKeyframeCommandStop : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandStop() { m_type = 3; }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x0013FA95
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);
@@ -118,6 +122,7 @@ PON_SIZE(LouieKeyframeCommandIntConditional, 0x5C);
 // "Call Hook" (id 6): HookID (an index into the hook list 0x0030F8F4).
 class LouieKeyframeCommandCallHook : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandCallHook() { m_type = 6; }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x00141FD1
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F1AE
@@ -127,6 +132,7 @@ public:
 // "Set Variable Object Int" (id 7): DestinationID, NewValue.
 class LouieKeyframeCommandSetVariableObjectInt : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandSetVariableObjectInt() { m_type = 7; }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x0014130B
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013FA4D
@@ -136,6 +142,10 @@ public:
 // "Continue" (id 8): LayerGroupID (Execute restarts a stopped timeline).
 class LouieKeyframeCommandContinue : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandContinue() {
+        m_groupId = 0;
+        m_type = 8;
+    }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x0013F33D
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F305
@@ -144,6 +154,7 @@ public:
 // Quit (id 9): stops the file (no data).
 class LouieKeyframeCommandQuit : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandQuit() { m_type = 9; }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x0013F847
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);
@@ -151,6 +162,7 @@ public:
 // "Remove Object" (id 10): ObjectID.
 class LouieKeyframeCommandRemoveObject : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandRemoveObject() { m_type = 0xA; }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x001420C8
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F88B
@@ -163,6 +175,7 @@ public:
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x001420DA
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F8FB
+    LouieKeyframeCommandSetText& operator=(const LouieKeyframeCommandSetText& other);   // 0x00140377 (folded)
     s32 m_objectId;               // 0x08 (-1)
     s32 m_varId;                  // 0x0C (-1)
     s32 m_varType;                // 0x10 (0)
@@ -230,6 +243,7 @@ public:
 // "Call Message" (id 17): MsgID (sent to the keyframe's group).
 class LouieKeyframeCommandCallMessage : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandCallMessage() { m_type = 0x11; }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x0014252D
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013FCBD
@@ -239,6 +253,7 @@ public:
 // "Random Number" (id 18): VarID, StartRange, EndRange.
 class LouieKeyframeCommandRandomNumber : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandRandomNumber() { m_type = 0x12; }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x00141540
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013FCF5
@@ -265,6 +280,10 @@ public:
 // "Play Sound" (id 20): SoundID (-1).
 class LouieKeyframeCommandPlaySound : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandPlaySound() {
+        m_type = 0x14;
+        m_soundId = -1;
+    }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x00142906
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F076
@@ -287,6 +306,7 @@ public:
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x0014215C
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F979
+    LouieKeyframeCommandSetObjectSize& operator=(const LouieKeyframeCommandSetObjectSize& other);   // 0x00140377 (folded)
     s32 m_heightVarId;            // 0x08 (-1)
     s32 m_widthVarId;             // 0x0C (-1)
     s32 m_objectId;               // 0x10 (-1)
@@ -305,6 +325,10 @@ public:
 // "LinkFile" (id 24): FileID (-1: stop at the end of the frame).
 class LouieKeyframeCommandLinkFile : public LouieKeyframeCommand {
 public:
+    LouieKeyframeCommandLinkFile() {
+        m_type = 0x18;
+        m_fileId = -1;
+    }
     virtual void Execute(LouieKeyframe* keyframe, LouieFile* file, LouieLayerGroup* group,
                          LouieCommandList* list, s32 flag);                     // 0x0013F2DD
     virtual BOOL Serialise(sfSerialiser* s, sfFileHeader* header);              // 0x0013F2A5
@@ -339,7 +363,7 @@ PON_SIZE(LouieKeyframeObject, 0x4C);
 // ---- message handlers ------------------------------------------------------------------------
 // "Message Handler": the commands run when a message is sent to the group.
 struct LouieMessageHandler {
-    s32 m_messageId;              // 0x00: "MessageID"
+    s32 m_messageId;              // 0x00: "MessageID" (not initialised)
     LouieCommandList m_commands;  // 0x04
     ~LouieMessageHandler();       // 0x001415BF
     BOOL Serialise(sfSerialiser* s, sfFileHeader* header);   // 0x00143E5D

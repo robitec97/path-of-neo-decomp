@@ -1,0 +1,3 @@
+address	ret	args	evidence
+0x000A5501		ptr,u8	DCPatchModel_Free(model, keep): tests byte ptr [esp+8]
+0x000A5CFC		ptr,ptr,u8,u8,u8	RtLight_SetColour(owner, light, r, g, b): reads byte ptr [ebp+0x10/0x14/0x18]; RtLightMods_Update pushes cvttss2si words

@@ -1,0 +1,279 @@
+# Names of src/unknown/MeshMender.cpp (address<TAB>name<TAB>kind). MeshMender and the CanSmooth*Checker classes are RTTI names;
+# method names follow NVIDIA's public MeshMender (hypothesis); MM-prefixed names mirror VC7.1 Dinkumware STL instances.
+address	name	kind
+# evidence: The map's key order: by x, then y, then z (an equal coordinate passes on to the next one; a NaN coordinate counts as different and then not less).
+0x00150486	MMVec3Less	function
+# evidence: The implicit copy constructor (also the assignment, identical code).
+0x001504E3	MMVertex::MMVertex	function
+# evidence: Two triangles' vectors may be averaged when their directions are within the crease angle (cosine), or when both are zero. The vectors are normalized first, and a zero vec
+0x0015053E	CanSmoothTangentsChecker::CanSmooth	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001505F7	CanSmoothBinormalsChecker::CanSmooth	function
+# evidence: Whether the edge (p0, p1) is an edge of the triangle (triA, triB, triC), in either direction (vertex indices).
+0x001506B0	MeshMender::TriHasEdge_001506B0	function
+# evidence: The same with positions compared within 0.0001 per axis.
+0x0015070E	MeshMender::TriHasEdge_0015070E	function
+# evidence: Whether two triangles share an edge by vertex index (the existing splits are respected). The indices are copied to locals first; `verts` is unused.
+0x001507CC	MeshMender::SharesEdgeRespectSplits	function
+# evidence: The texture-space gradients of a triangle: tangent = d(pos)/ds and binormal = d(pos)/dt, scaled by 1 / det of the texture edges (1 when |det| <= 0.0001; a NaN det divides
+0x00150864	MeshMender::GetGradients	function
+# evidence: ---- vector sizes --------------------------------------------------------------------------------------------- size(): the element count of [first, last) (0 without a bu
+0x00150A10	MMVector<MMTriangle>::size	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150A26	MMVector<MMVector<u32>>::size	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150A39	MMVector<MMVertex>::size	function
+# evidence: capacity(): the element count of [first, end).
+0x00150A4F	MMVector<MMTriangle>::capacity	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150A65	MMVector<MMVector<u32>>::capacity	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150A78	MMVector<Vec3>::capacity	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150A8E	MMVector<Vec3>::size	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150AA4	MMVector<MMVertex>::capacity	function
+# evidence: The implicit copy constructor: the index array is copied as a block, the flag as a byte (its padding is not copied).
+0x00150ABA	MMTriangle::MMTriangle	function
+# evidence: ---- map<Vec3, vector<u32>> / set<u32> members (1) --------------------------------------------------------------
+0x00150B16	MMTree<MMVertexChildren>::_Rrotate	function
+# evidence: The set's node constructor.
+0x00150B5A	MMTreeNode<u32>::MMTreeNode	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150B86	MMTreeIter<MMVertexChildren>::_Dec	function
+# evidence: ---- algorithms (1) ---------------------------------------------------------------------------------------------- std::fill for positions (the assignment inline).
+0x00150BC5	MM_fill<Vec3>	function
+# evidence: std::fill for vertices (the assignment out of line).
+0x00150BED	MM_fill<MMVertex>	function
+# evidence: The implicit assignment: the index array element by element.
+0x00150C0A	MMTriangle::operator=	function
+# evidence: std::_Copy_backward_opt (element-wise: the tag is never read).
+0x00150C75	MM_Copy_backward_opt<MMTriangle>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150C9C	MM_Copy_backward_opt<Vec3>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150CC7	MM_Copy_backward_opt<MMVertex>	function
+# evidence: The scalar version: one memmove.
+0x00150CEE	MM_Copy_backward_opt<u32>	function
+# evidence: std::fill_n for 4-byte values (the value is read again for every element).
+0x00150D11	MM_fill_n	function
+# evidence: The allocator's construct for positions (placement new: null-checked).
+0x00150D2C	MM_Construct<Vec3>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150D49	CanSmoothNormalsChecker::CanSmooth	function
+# evidence: ---- map / set members (2) ---------------------------------------------------------------------------------------- _Lbound(key): the first node whose key is not less tha
+0x00150E02	MMTree<MMVertexChildren>::_Lbound	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150E37	MMTree<u32>::_Lbound	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150E60	MMTree<u32>::_Lrotate	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150EA2	MMTree<u32>::_Rrotate	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150EE6	MMTreeIter<u32>::_Inc	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150F1C	MMTreeIter<MMVertexChildren>::_Inc	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150F52	MMTree<MMVertexChildren>::_Lrotate	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00150F94	MMTreeIter<u32>::_Dec	function
+# evidence: ---- algorithms (2) ------------------------------------------------------------------------------------------- std::copy for 4-byte values: dispatches to the memmove ver
+0x00150FD3	MM_copy<u32>	function
+# evidence: std::fill for triangles (the assignment out of line).
+0x00150FED	MM_fill<MMTriangle>	function
+# evidence: std::copy_backward: dispatches on the (uninitialised) iterator tag.
+0x0015100A	MM_copy_backward<MMTriangle>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151024	MM_copy_backward<Vec3>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x0015103E	MM_copy_backward<MMVertex>	function
+# evidence: std::_Uninit_copy: constructs copies in place (the allocator's construct is a null-checked placement new).
+0x00151058	MM_Uninit_copy<MMTriangle>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151082	MM_Uninit_copy<Vec3>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001510A8	MM_Uninit_copy<MMVertex>	function
+# evidence: ---- set / map members (3) ------------------------------------------------------------------------------------ The set's _Buynode(left, parent, right, value, colour): al
+0x001510D2	MMTree<u32>::_Buynode_001510D2	function
+# evidence: The head nodes.
+0x00151101	MMTree<MMVertexChildren>::_Buynode_00151101	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x0015112B	MMTree<u32>::_Buynode_0015112B	function
+# evidence: Frees a subtree (recursively on the right, iteratively on the left).
+0x00151155	MMTree<u32>::_Erase	function
+# evidence: ---- algorithms (3) ------------------------------------------------------------------------------------------- std::_Uninit_fill_n: constructs count copies in place.
+0x00151187	MM_Uninit_fill_n<MMTriangle>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001511AD	MM_Uninit_fill_n<Vec3>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001511CF	MM_Uninit_fill_n<MMVertex>	function
+# evidence: std::_Uninitialized_copy: dispatches on the (uninitialised) iterator tag.
+0x001511F5	MM_Uninitialized_copy<MMTriangle>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151212	MM_Uninitialized_copy<Vec3>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x0015122F	MM_Uninitialized_copy<MMVertex>	function
+# evidence: std::_Uninit_copy from a vector<u32>'s const_iterators (a class, so the element loop rather than memmove).
+0x0015124C	MM_Uninit_copy	function
+# evidence: Whether two triangles share an edge: by vertex index when the existing splits are respected, else by position (the positions are copied to locals first).
+0x00151272	MeshMender::SharesEdge	function
+# evidence: A triangle's face normal (when computing normals: the cross product of its edges, blended with its normalized direction unless weighted by area) and its tangent / binorma
+0x001513E3	MeshMender::ComputeFaceVectors	function
+# evidence: Makes every vertex's tangent and binormal orthogonal to its normal and to each other (Gram-Schmidt), normalized. A degenerate pair is rebuilt: a binormal almost parallel 
+0x00151557	MeshMender::OrthogonalizeTangentBasis	function
+# evidence: ---- set / map members (4) ------------------------------------------------------------------------------------ find(key): end() unless the key is there.
+0x001519AF	MMTree<MMVertexChildren>::find	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001519F1	MMTree<u32>::find	function
+# evidence: The out-of-line destructor of pair<const Vec3, vector<u32>> (compiler- generated; only the unwind tables refer to it).
+0x00151A2B	MMVertexChildren_Destroy	function
+# evidence: _Init: a fresh head node linked to itself, no elements.
+0x00151A33	MMTree<MMVertexChildren>::_Init	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151A58	MMTree<u32>::_Init	function
+# evidence: clear(): frees every node.
+0x00151A7D	MMTree<u32>::clear	function
+# evidence: ---- algorithms (4) ------------------------------------------------------------------------------------------- std::_Uninitialized_fill_n: dispatches on the (uninitialis
+0x00151AA3	MM_Uninitialized_fill_n<MMTriangle>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151AC0	MM_Uninitialized_fill_n<Vec3>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151ADD	MM_Uninitialized_fill_n<MMVertex>	function
+# evidence: The allocator's destroy for a map node's value (the vector's _Tidy).
+0x00151AFA	MMTreeNode<MMVertexChildren>::DestroyValue	function
+# evidence: Replaces a vertex index in the listed triangles.
+0x00151B02	MeshMender::UpdateIndices	function
+# evidence: Writes every triangle's vertex indices into the index list.
+0x00151B5A	MeshMender::WriteIndices	function
+# evidence: ---- vector members (1) --------------------------------------------------------------------------------------- _Ufill(ptr, count, value): constructs count copies at ptr;
+0x00151BCB	MMVector<MMTriangle>::_Ufill	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151BED	MMVector<Vec3>::_Ufill	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00151C11	MMVector<MMVertex>::_Ufill	function
+# evidence: The out-of-line ~vector<u32> (only the unwind tables refer to it).
+0x00151C33	MMVectorU32_Destroy	function
+# evidence: _Insert(addLeft, where, value): links a new red node below `where` and rebalances. The new node (0x4A000D00, stubbed _Buynode) hangs below one of the tree's leaves.
+0x00151C38	MMTree<u32>::_Insert	function
+# evidence: ---- vector<T>::_Xlen, set members (5) ------------------------------------------------------------------------- vector<T>::_Xlen() (one body for every vector instance of
+0x00151D9F	MMVectorBase::_Xlen	function
+# evidence: erase(where); the iterator steps and rotations run for real.
+0x00151DDF	MMTree<u32>::erase_00151DDF	function
+# evidence: std::_Destroy for a range of vectors (each one's ~vector, inline).
+0x00152064	MM_Destroy<MMVector<u32>>_00152064	function
+# evidence: insert(value): pair<iterator, bool>.
+0x0015207D	MMTree<u32>::insert	function
+# evidence: _Buy(count): allocates room for count elements (none for 0).
+0x0015210E	MMVector<u32>::_Buy	function
+# evidence: ---- vector<T>::_Insert_n (element-wise instances) -------------------------------------------------------------- The size and capacity instances and the algorithms run f
+0x00152155	MMVector<MMTriangle>::_Insert_n	function
+# evidence: vector<u32>'s copy constructor (const_iterators: the element loop).
+0x0015231D	MMVector<u32>::MMVector	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x0015238B	MMVector<Vec3>::_Insert_n	function
+# evidence: erase(first, last).
+0x0015256D	MMTree<u32>::erase_0015256D	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001525C0	MMVector<MMVertex>::_Insert_n	function
+# evidence: vector<u32>::_Insert_n: the copies are memmoves, std::fill is inline.
+0x00152788	MMVector<u32>::_Insert_n	function
+# evidence: ---- map members (6) ------------------------------------------------------------------------------------------ erase(where): the value's vector is freed inline.
+0x00152902	MMTree<MMVertexChildren>::erase_00152902	function
+# evidence: Frees a subtree (recursively on the right, iteratively on the left).
+0x00152B8F	MMTree<MMVertexChildren>::_Erase	function
+# evidence: pair<const Vec3, vector<u32>>'s copy constructor.
+0x00152BC8	MMVertexChildren::MMVertexChildren_00152BC8	function
+# evidence: std::_Destroy for a range of vectors: dispatches on the iterator tag.
+0x00152BF1	MM_Destroy<MMVector<u32>>_00152BF1	function
+# evidence: The allocator's construct for a vector (null-checked placement new).
+0x00152C0B	MM_Construct<MMVector<u32>>	function
+# evidence: vector<u32>::operator=.
+0x00152C38	MMVector<u32>::operator=	function
+# evidence: ---- vector members (2) --------------------------------------------------------------------------------------- insert(where, value): returns an iterator to the new eleme
+0x00152D16	MMVector<MMTriangle>::insert	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00152D58	MMVector<u32>::insert	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00152D95	MMVector<Vec3>::insert	function
+# evidence: ---- set _Tidy ------------------------------------------------------------------------------------------------ _Tidy (the destructor's body): erases everything and frees
+0x00152DDA	MMTree<u32>::_Tidy	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00152E05	MMVector<MMVertex>::insert	function
+# evidence: pair<const Vec3, vector<u32>>(key, value).
+0x00152E47	MMVertexChildren::MMVertexChildren_00152E47	function
+# evidence: clear(): frees every node.
+0x00152E70	MMTree<MMVertexChildren>::clear	function
+# evidence: The map's node constructor (the value copied by its pair constructor).
+0x00152E96	MMTreeNode<MMVertexChildren>::MMTreeNode	function
+# evidence: ---- algorithms on vectors of indices ---------------------------------------------------------------------------- std::fill (vector assignment out of line).
+0x00152EC9	MM_fill<MMVector<u32>>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00152EE6	MM_Copy_backward_opt<MMVector<u32>>	function
+# evidence: std::_Uninit_copy for vectors (the construct out of line; its catch block destroys the copies made and rethrows).
+0x00152F0D	MM_Uninit_copy<MMVector<u32>>	function
+# evidence: ---- push_back ------------------------------------------------------------------------------------------------- push_back(value): constructs in place when there is room,
+0x00152F74	MMVector<MMTriangle>::push_back	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00152FB4	MMVector<u32>::push_back	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00152FF4	MMVector<Vec3>::push_back	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00153034	MMVector<MMVertex>::push_back	function
+# evidence: vector<vector<u32>>::_Tidy: destroys the elements and frees the buffer.
+0x00153074	MMVector<MMVector<u32>>::_Tidy	function
+# evidence: ---- map members (7) ------------------------------------------------------------------------------------------ erase(first, last).
+0x001530A1	MMTree<MMVertexChildren>::erase_001530A1	function
+# evidence: _Buynode(left, parent, right, value, colour): allocates and constructs a node (null-checked; its catch block frees the node and rethrows).
+0x001530F4	MMTree<MMVertexChildren>::_Buynode_001530F4	function
+# evidence: ---- algorithms on vectors of indices (2) ------------------------------------------------------------------------
+0x0015315F	MM_copy_backward<MMVector<u32>>	function
+# evidence: std::_Uninit_fill_n for vectors (its catch block destroys the copies made).
+0x00153179	MM_Uninit_fill_n<MMVector<u32>>	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001531DD	MM_Uninitialized_copy<MMVector<u32>>	function
+# evidence: The out-of-line ~set<u32> (only the unwind tables refer to it).
+0x001531FA	MMIndexSet_Destroy	function
+# evidence: The (up to two) triangles among `candidates` that share an edge with `t`. The list holds triangle pointers in a vector<u32> instance (the original's vector of pointers sh
+0x001531FF	MeshMender::FindNeighbors	function
+# evidence: Appends the original vertex of a vertex to the new-to-old mapping: an added vertex (index >= the original count) maps through the mapping itself.
+0x001532B5	MeshMender::AppendToMapping	function
+# evidence: ---- library instances (3) ------------------------------------------------------------------------------------- The out-of-line ~vector<vector<u32>> (only the unwind tab
+0x001532DB	MMVectorVectorU32_Destroy	function
+# evidence: _Tidy (the destructor's body): erases everything and frees the head.
+0x001532E0	MMTree<MMVertexChildren>::_Tidy	function
+# evidence: _Insert(addLeft, where, value): links a new red node below `where` and rebalances. The new node (0x4B000D00, stubbed _Buynode) hangs below one of the tree's leaves.
+0x0015330B	MMTree<MMVertexChildren>::_Insert	function
+# evidence: std::_Uninitialized_fill_n for vectors: dispatches on the iterator tag.
+0x00153472	MM_Uninitialized_fill_n<MMVector<u32>>	function
+# evidence: The texture seam of a cylindrical mapping: when an edge's two s (or t) coordinates both lie in [0, 1] and differ by more than 0.5, the triangle wraps around; its vertex w
+0x0015348F	MeshMender::FixCylindricalWrapping	function
+# evidence: ---- library instances (4) ------------------------------------------------------------------------------------- vector<vector<u32>>::_Ufill.
+0x001537DA	MMVector<MMVector<u32>>::_Ufill	function
+# evidence: insert(value): pair<iterator, bool>; the key comparisons run for real.
+0x001537FC	MMTree<MMVertexChildren>::insert_001537FC	function
+# evidence: vector<vector<u32>>::_Insert_n (the element copies and destructions out of line).
+0x0015389D	MMVector<MMVector<u32>>::_Insert_n	function
+# evidence: ==== MeshMender (5) =========================================================================================
+0x00153AAA	MeshMender::~MeshMender	function
+# evidence: ---- library instances (5) ------------------------------------------------------------------------------------- insert(hint, value): uses the hint when the value belongs
+0x00153ADC	MMTree<MMVertexChildren>::insert_00153ADC	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00153C09	MMVector<MMVector<u32>>::insert	function
+# evidence: ==== MeshMender (6) ========================================================================================= The defaults: normals smoothed within acos(0.3), tangents an
+0x00153C46	MeshMender::MeshMender	function
+# evidence: ---- library instances (6) ------------------------------------------------------------------------------------- operator[](key): inserts {key, empty list} when the key i
+0x00153C9F	MMTree<MMVertexChildren>::operator[]	function
+# evidence: push_back(value).
+0x00153D24	MMVector<MMVector<u32>>::push_back	function
+# evidence: Puts `t` and, recursively, its edge neighbours among `candidates` into smoothing groups: a triangle joins the group of a neighbour whose vector it can be averaged with (t
+0x00153D64	MeshMender::BuildGroups	function
+# evidence: Builds the triangle list (with face vectors) from the index list, the identity new-to-old mapping, and the map from each position to the triangles that use it.
+0x00153EA7	MeshMender::SetUpData	function
+# evidence: The per-position passes (normals only when Mend computes them). The test: three triangles (ids 0-2 at 0x4C000000) at the position; the grouping is stubbed and its groups 
+0x0015403F	MeshMender::ProcessNormals	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x00154420	MeshMender::ProcessTangents	function
+# evidence: library instance (VC7.1 Dinkumware) of this file
+0x001547F4	MeshMender::ProcessBinormals	function
+# evidence: Mend: stores the options, optionally fixes cylindrical texture wrapping, sets up the triangles, runs the per-position passes for every position, then writes the final ind
+0x00154BC8	MeshMender::Mend	function

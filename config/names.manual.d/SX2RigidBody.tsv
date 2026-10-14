@@ -1,0 +1,18 @@
+address	name	kind
+# evidence: hkRigidBody constructor (0x001AEFC0) then the SX2RigidBody vftable 0x0029FA9C (RTTI); called by every body class's constructor with its body type
+0x0010CE79	SX2RigidBody::SX2RigidBody	function
+0x0010CEB7	SX2RigidBody::~SX2RigidBody	function
+# evidence: SX2RigidBody vftable slot 16 (0x0029FA9C + 0x40) (descriptive)
+0x0010CEC2	SX2RigidBody::vf10	function
+# evidence: new SX2BuoyancyAction(this) (0x000FB71C, RTTI) kept at +0xB0; removed with hkWorld::removeAction; called by SX2SimpleSpaceWarp slots 7 / 8 and 0x0010F4B1 (descriptive)
+0x0010CEE3	SX2RigidBody::StartBuoyancy	function
+0x0010CF36	SX2RigidBody::StopBuoyancy	function
+0x0010CF51	SX2RigidBody::SetWaterPlane	function
+# evidence: HavokToGamePoint (0x000FCA6A) of the motion's transform translation (+0xB0) into a Vec3 (descriptive)
+0x0010CFE7	SX2RigidBody::GetPosition	function
+# evidence: SX2RigidBody constructor with type 1, vftable 0x0029FAFC (RTTI SX2WorldBackground); SX2Physics::CreateLevelMesh creates it
+0x0010CF6E	SX2WorldBackground::SX2WorldBackground	function
+# evidence: SX2WorldBackground vftable slots 12 / 13 / 14; slot 13 decodes the triangle's material word (mesh +0x28) with 0x000AB993
+0x0010CFA0	SX2WorldBackground::GetLoadedObject	function
+0x0010CFAE	SX2WorldBackground::vf0D	function
+0x0010CFA7	SX2WorldBackground::vf0E	function

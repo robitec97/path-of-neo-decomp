@@ -79,7 +79,8 @@ struct hkRigidBodyCinfo {
     hkShape* m_shape;       // 0x04
     u8 m_08[0x20 - 0x08];
     hkVector4 m_position;   // 0x20
-    u8 m_30[0x60 - 0x30];
+    hkVector4 m_rotation;   // 0x30: quaternion (x, y, z, w)
+    u8 m_40[0x60 - 0x40];
     hkVector4 m_inertia[3]; // 0x60
     u8 m_90[0xA0 - 0x90];
     f32 m_mass;             // 0xA0
@@ -132,7 +133,10 @@ PON_REF(0x0010A81F, &GameToHavokMatrix_0010A81F);
 // The motion fields used here: +0x30 the orientation (a quaternion), +0x80 the
 // transform.
 struct hkMotionPhysicsView {
-    u8 m_00[0x30];
+    u8 m_00[0x14];
+    f32 m_14;                     // 0x14: cleared for ragdoll bodies (hypothesis: linear damping)
+    f32 m_18;                     // 0x18: cleared for ragdoll bodies (hypothesis: angular damping)
+    u8 m_1C[0x30 - 0x1C];
     hkVector4 m_rotation;         // 0x30: quaternion (x, y, z, w)
     u8 m_40[0x70 - 0x40];
     hkVector4 m_position;         // 0x70
@@ -148,6 +152,7 @@ class hkRigidBodyPhysicsView : public hkRigidBody {
 public:
     hkBool* IsNotSimulated(hkBool* result) const;           // 0x00102E25 (name hypothesis)
     void SetTransform(const hkTransform& transform);        // 0x00102E41 (motion slot 19)
+    void SetRotation(const hkVector4& q);                   // 0x0010AB4B (motion slot 17; SX2CharacterRigidBody.cpp)
 };
 struct hkEntityByte40View {
     u8 m_00[0x40];

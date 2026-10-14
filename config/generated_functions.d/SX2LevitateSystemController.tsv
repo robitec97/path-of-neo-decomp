@@ -1,0 +1,6 @@
+# Compiler-generated functions of src/Matrix/Shared/havok/SX2LevitateSystemController.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00101858	??_GSX2LevitateShellRigidBody@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xB4|0x80B4}	slot 0 of the SX2LevitateShellRigidBody vftable (0x0029F34C): ~SX2LevitateShellRigidBody (0x00101880), then SX2RigidBody's operator delete (memory class 0x28, size from +4) when flag & 1
+0x00102102	??_GSX2LevitateContinuousAddRegion@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xE0|0x80E0}	slot 0 of the SX2LevitateContinuousAddRegion vftable (0x0029F3A8): ~SX2LevitateContinuousAddRegion (0x0010192D), then the phantom operator delete (memory class 0x2C) when flag & 1
+0x001029B4	??_GSX2LevitateSystemController@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the SX2LevitateSystemController vftable (0x0029F400): ~SX2LevitateSystemController (0x001024CC), then the global operator delete when flag & 1
+0x001029D0	??_GSX2LevitateLaunchController@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the SX2LevitateLaunchController vftable (0x0029F414): ~SX2LevitateLaunchController (0x001025AB), then the global operator delete when flag & 1

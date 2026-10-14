@@ -9,6 +9,8 @@
 
 #include <pon/crt.h>
 
+#include "unknown/SXAlloc.h"
+
 #define SKELETON_CPP "Z:\\M3\\Code\\AnimEd\\Skeleton.cpp"
 
 // ---- externals -------------------------------------------------------------------------
@@ -1296,6 +1298,7 @@ PON_FUNC(0x00069B6A) void Sk_RelocateScript(u32 dataBase, u32* p, u32 scriptBase
 // ==== animation files =============================================================================
 extern "C" {
 char* strcpy(char* dst, const char* src);                     // 0x001FA1D0
+char* strcat(char* dst, const char* src);                     // 0x001FA1E0
 int sprintf(char* buffer, const char* format, ...);           // 0x001FA2C8
 }
 
@@ -3744,7 +3747,7 @@ PON_FUNC(0x0006E8F0) void __thiscall SkAI_BlendFocus(SkAI* self, Vec3* out, s32 
         f32 bx = m[0] * dx + dz * m[2] + dy * m[1];
         f32 by = m[4] * dx + m[6] * dz + m[5] * dy + ay;
         f32 bz = m[10] * dz + m[9] * dy + dx * m[8];
-        if (bz >= az)
+        if (bz > az)
             az = bz;
         f32 x = (bx + ax) * 0.5f;
         f32 y = by * 0.5f;
@@ -3770,4 +3773,201 @@ PON_FUNC(0x0006E8F0) void __thiscall SkAI_BlendFocus(SkAI* self, Vec3* out, s32 
     default:
         return;
     }
+}
+
+// ==== the animation library ========================================================================
+// Returns its argument (a folded identity function, another file).
+const char* Sk_Identity_00040344(const char* s);
+PON_REF(0x00040344, &Sk_Identity_00040344);
+
+// Unlinks `node` (links at +0x28 next / +0x2C prev) from a list (first, last).
+static inline void Sk_Unlink28(u8* node, u8** first, u8** last) {
+    if (SK_FIELD(u8*, node, 0x28) != NULL)
+        SK_FIELD(u8*, SK_FIELD(u8*, node, 0x28), 0x2C) = SK_FIELD(u8*, node, 0x2C);
+    else
+        *last = SK_FIELD(u8*, node, 0x2C);
+    if (SK_FIELD(u8*, node, 0x2C) != NULL)
+        SK_FIELD(u8*, SK_FIELD(u8*, node, 0x2C), 0x28) = SK_FIELD(u8*, node, 0x28);
+    else
+        *first = SK_FIELD(u8*, node, 0x28);
+}
+
+// Puts `node` first in a list (first, last).
+static inline void Sk_PushFront28(u8* node, u8** first, u8** last) {
+    SK_FIELD(u8*, node, 0x2C) = NULL;
+    SK_FIELD(u8*, node, 0x28) = *first;
+    if (*first != NULL)
+        SK_FIELD(u8*, *first, 0x2C) = node;
+    else
+        *last = node;
+    *first = node;
+}
+
+// Fixture "lib": the library 0x4F000100 with skeletons 0x40100000 ("neo")
+// and 0x40200000 ("smith"); names at +8.
+// PON_FIXTURE lib: poke=0x4F000100:{0x40100000|0x40100000|0} poke=0x4F000104:0x40200000 poke=0x40100028:{0x40200000|0}
+// PON_FIXTURE lib: poke=0x40200028:0 poke=0x4010002C:0 poke=0x4020002C:0x40100000
+// PON_FIXTURE lib: poke=0x40100008:0x006F656E poke=0x40200008:0x74696D73 poke=0x4020000C:0x68
+// PON_TEST: conv=thiscall args=str:smith|NEO|x ret=ptr use=lib seeds=96
+PON_FUNC(0x0006EE26) void* __thiscall SkLib_FindSkeleton(void* self, const char* name) {
+    for (u8* s = SK_FIELD(u8*, self, 0); s != NULL; s = SK_FIELD(u8*, s, 0x28)) {
+        if (_stricmp(name, (const char*)(s + 8)) == 0)
+            return s;
+    }
+    return NULL;
+}
+
+// PON_TEST: conv=thiscall args=str:neo|smith|neo_x,{0|0x40300000} ret=ptr use=lib seeds=128
+// PON_TEST: poke=0x4F00010C:0x40400000 poke=0x40400000:0x006F656E stub=0x00069ED5:{0x40500000} stub=0x0006A188:{0x40600000}
+// PON_TEST: execute=0x001FA1D0,0x001FA1E0 deref=0x0006A188:0:22
+PON_FUNC(0x0006EE4F) void* __thiscall SkLib_AddSkeleton(void* self, const char* name, void* file) {
+    u8** first = &SK_FIELD(u8*, self, 0);
+    u8** last = &SK_FIELD(u8*, self, 4);
+    if (file != NULL) {
+        u8* s = (u8*)Sk_FixupSkeleton(file, name);
+        Sk_PushFront28(s, first, last);
+        return s;
+    }
+    if (_stricmp(name, SK_FIELD(const char*, self, 0xC)) == 0)
+        name = Sk_Identity_00040344(name);
+    char path[512];
+    strcpy(path, "common\\animation\\");
+    strcat(path, name);
+    strcat(path, ".asb");
+    u8* s = (u8*)Sk_LoadSkeleton(path);
+    Sk_PushFront28(s, first, last);
+    strcpy((char*)(s + 8), name);
+    return s;
+}
+
+// Fixture "sets": the set 0x40100000 (+0x38 references) with files
+// 0x40200000 / 0x40300000 ("run" / "walk"), listed in the library.
+// PON_FIXTURE sets: poke=0x40100038:{1|1|2} poke=0x40100030:{0x40200000|0x40200000|0} poke=0x40100034:0x40300000
+// PON_FIXTURE sets: poke=0x40200028:{0x40300000|0} poke=0x4020002C:0 poke=0x40300028:0 poke=0x4030002C:0x40200000
+// PON_FIXTURE sets: poke=0x40200008:0x006E7572 poke=0x40300008:0x6B6C6177 poke=0x4030000C:0 poke=0x40200030:{1|2} poke=0x40300030:{1|3}
+// PON_FIXTURE sets: poke=0x4F000100:{0x40100000|0x40400000} poke=0x4F000104:{0x40100000|0x40400000} poke=0x40100028:{0|0x40400000}
+// PON_FIXTURE sets: poke=0x4010002C:{0|0x40400000} poke=0x40400028:0x40100000 poke=0x4040002C:0x40100000 poke=0x002EFB0C:0x7C100000
+// PON_TEST: conv=thiscall args=0x40100000 ret=void use=sets seeds=128 stub=0x0006A11B:{0}
+// PON_TEST: poke=0x4020002C:{0|0|0x40100008}
+PON_FUNC(0x0006EF17) void __thiscall SkLib_ReleaseSet(void* self, u8* set) {
+    if (--SK_FIELD(s32, set, 0x38) != 0)
+        return;
+    while (SK_FIELD(u8*, set, 0x30) != NULL) {
+        u8* file = SK_FIELD(u8*, set, 0x30);
+        Sk_UnregisterActions(file, set);
+        Sk_Unlink28(file, &SK_FIELD(u8*, set, 0x30), &SK_FIELD(u8*, set, 0x34));
+        g_pfnFree(file);
+    }
+    Sk_Unlink28(set, &SK_FIELD(u8*, self, 0), &SK_FIELD(u8*, self, 4));
+    g_pfnFree(set);
+}
+
+// PON_TEST: conv=thiscall args=0x40100000,str:walk|RUN|jump ret=ptr use=sets seeds=96
+PON_FUNC(0x0006EFA6) u8* __thiscall SkLib_FindActionFile(void* self, u8* set, const char* name) {
+    u8* f;
+    for (f = SK_FIELD(u8*, set, 0x30); f != NULL; f = SK_FIELD(u8*, f, 0x28)) {
+        if (_stricmp(name, (const char*)(f + 8)) == 0)
+            break;
+    }
+    return f;
+}
+
+// PON_TEST: conv=thiscall args=0x40100000,str:walk|RUN|jump,{0|0x40500000} ret=void use=sets seeds=128
+// PON_TEST: poke=0x40100008:0x006F656E stub=0x00069F93:{0x40600000} stub=0x0006A1E3:{0x40700000} stub=0x0006A0B6:{0}
+// PON_TEST: execute=0x001FA1D0,0x001FA1E0 deref=0x0006A1E3:0:30
+PON_FUNC(0x0006EFD0) void __thiscall SkLib_AddActionFile(void* self, u8* set, const char* name, void* file) {
+    u8* f;
+    for (f = SK_FIELD(u8*, set, 0x30); f != NULL; f = SK_FIELD(u8*, f, 0x28)) {
+        if (_stricmp(name, (const char*)(f + 8)) == 0)
+            break;
+    }
+    if (f == NULL) {
+        if (file == NULL) {
+            char path[512];
+            strcpy(path, "common\\animation\\");
+            strcat(path, (const char*)(set + 8));
+            strcat(path, "_");
+            strcat(path, name);
+            strcat(path, ".ach");
+            f = (u8*)Sk_LoadActions(path, (u32)set);
+        } else {
+            f = (u8*)Sk_FixupActions(file, name, (u32)set);
+        }
+        Sk_PushFront28(f, &SK_FIELD(u8*, set, 0x30), &SK_FIELD(u8*, set, 0x34));
+        Sk_RegisterActions(f, set);
+    }
+    SK_FIELD(s32, f, 0x30)++;
+}
+
+// PON_TEST: conv=thiscall args=0x40100000,str:walk|RUN|jump ret=void use=sets seeds=128 stub=0x0006A11B:{0}
+PON_FUNC(0x0006F0AF) void __thiscall SkLib_ReleaseActionFile(void* self, u8* set, const char* name) {
+    u8* f;
+    for (f = SK_FIELD(u8*, set, 0x30); f != NULL; f = SK_FIELD(u8*, f, 0x28)) {
+        if (_stricmp(name, (const char*)(f + 8)) == 0)
+            break;
+    }
+    if (f == NULL || --SK_FIELD(s32, f, 0x30) != 0)
+        return;
+    Sk_UnregisterActions(f, set);
+    Sk_Unlink28(f, &SK_FIELD(u8*, set, 0x30), &SK_FIELD(u8*, set, 0x34));
+    g_pfnFree(f);
+}
+
+// ==== frames =======================================================================================
+// PON_TEST: args=0x40400000,0x4F000100,0x40000100,0x40100100 ret=void use=mats seeds=96
+// PON_TEST: poke=0x40100100:{0|0x3DCCCCCD} poke=0x40100104:0x3F800000 poke=0x40100108:{0|0x3E99999A}
+// PON_TEST: execute=0x00068257,0x00056D17,0x00019E36,0x001F91A8
+PON_FUNC(0x0006F11F) void Mat4_FromYAxis(Mat4* out, const Vec3* from, const Vec3* to, const Vec3* up) {
+    Mat4_SetIdentity_00068257(out);
+    f32* m = out->m;
+    ((u32*)m)[12] = ((const u32*)from)[0];
+    ((u32*)m)[13] = ((const u32*)from)[1];
+    ((u32*)m)[14] = ((const u32*)from)[2];
+    Vec3* y = (Vec3*)&m[4];
+    f32 dx = from->x - to->x;
+    f32 dy = from->y - to->y;
+    f32 dz = from->z - to->z;
+    y->x = dx;
+    y->y = dy;
+    y->z = dz;
+    Vec3_Normalize_00056D17(y);
+    f32 x0 = y->y * up->z - up->y * y->z;
+    f32 x1 = y->z * up->x - y->x * up->z;
+    f32 x2 = up->y * y->x - y->y * up->x;
+    m[0] = x0;
+    m[1] = x1;
+    m[2] = x2;
+    Vec3_Normalize_00056D17((Vec3*)&m[0]);
+    f32 z0 = y->z * m[1] - m[2] * y->y;
+    f32 z1 = m[2] * y->x - m[0] * y->z;
+    f32 z2 = y->y * m[0] - m[1] * y->x;
+    m[8] = z0;
+    m[9] = z1;
+    m[10] = z2;
+}
+
+// PON_TEST: args=0x40400000,0x40000100,0x40100100 ret=void use=mats seeds=96
+// PON_TEST: poke=0x40100100:{0|0x3DCCCCCD} poke=0x40100104:0x3F800000 poke=0x40100108:{0|0x3E99999A}
+// PON_TEST: execute=0x00068257,0x00056D17,0x00019E36,0x001F91A8
+PON_FUNC(0x0006F22C) void Mat4_FromZAxis(Mat4* out, const Vec3* dir, const Vec3* up) {
+    Mat4_SetIdentity_00068257(out);
+    f32* m = out->m;
+    Vec3* z = (Vec3*)&m[8];
+    ((u32*)z)[0] = ((const u32*)dir)[0];
+    ((u32*)z)[1] = ((const u32*)dir)[1];
+    ((u32*)z)[2] = ((const u32*)dir)[2];
+    Vec3_Normalize_00056D17(z);
+    f32 x0 = up->y * z->z - up->z * z->y;
+    f32 x1 = up->z * z->x - z->z * up->x;
+    f32 x2 = z->y * up->x - up->y * z->x;
+    m[0] = x0;
+    m[1] = x1;
+    m[2] = x2;
+    Vec3_Normalize_00056D17((Vec3*)&m[0]);
+    f32 y0 = m[2] * z->y - z->z * m[1];
+    f32 y1 = m[0] * z->z - z->x * m[2];
+    f32 y2 = z->x * m[1] - m[0] * z->y;
+    m[4] = y0;
+    m[5] = y1;
+    m[6] = y2;
 }

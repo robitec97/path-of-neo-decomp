@@ -1,0 +1,8 @@
+symbol	address	note
+??0hkRigidBodyCinfo@@QAE@XZ	0x001A6110	Havok rigid body construction info constructor (library): CreateShellBody's local (also used by SX2Physics.cpp code)
+??1hkRigidBodyCinfo@@QAE@XZ	0x000FB18E	the world-object construction info's destructor (SX2BroadPhaseBorder.cpp, frees the properties array at +0x0C): CreateShellBody's body info
+??0hkShellShapeCinfo@@QAE@XZ	0x0019A7E0	Havok shape construction info constructor (library; 0x30 bytes): CreateShellBody's local
+??0hkShellShape@@QAE@PBUhkShellShapeCinfo@@@Z	0x001861E0	Havok shape constructor (library, ret 4; 0x30 bytes, memory class 0x22): the levitation shell's shape
+?vf05@SX2LevitateShellRigidBody@@UAEXXZ	0x00023ECD	SX2LevitateShellRigidBody vftable slot 5: the folded empty `ret`
+?GetActor@SX2LevitateShellRigidBody@@UAEPAUSX2ActorPhysicsView@@XZ	0x000187A3	SX2LevitateShellRigidBody vftable slot 11: the folded `xor eax, eax; ret`
+?GetLoadedObject@SX2LevitateShellRigidBody@@UAEPAXXZ	0x000187A3	SX2LevitateShellRigidBody vftable slot 12: the folded `xor eax, eax; ret`

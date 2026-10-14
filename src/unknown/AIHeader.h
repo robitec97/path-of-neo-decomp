@@ -67,7 +67,11 @@ struct AIBrain {
     u8 m_231[0x238 - 0x231];
     s8 courageFlag;             // 0x238: 0: flee when courage runs out
     s8 courage;                 // 0x239
-    u8 m_23A[0x27C - 0x23A];
+    u8 m_23A[0x244 - 0x23A];
+    struct AINavPoly* m_244;    // 0x244: the navigation polygon the actor is on (may be NULL)
+    u8 m_248[0x25C - 0x248];
+    s16 m_25C;                  // 0x25C: its layer
+    u8 m_25E[0x27C - 0x25E];
     AISquad* squad;             // 0x27C
     AIHeader* owner;            // 0x280: the header holding this brain
     f32 m_284;                  // 0x284: added to the weapon range (KeepDistance)
@@ -219,7 +223,8 @@ struct AIHeader {
     u8 m_1E4;                   // 0x1E4: aiming
     u8 m_1E5[0x1F0 - 0x1E5];
     AIActor* m_1F0;             // 0x1F0: who aims at the actor
-    u8 m_1F4[0x1FC - 0x1F4];
+    u8 m_1F4[0x1F8 - 0x1F4];
+    s32 m_1F8;                  // 0x1F8: a level time (the hide node entrance tests it)
     s32 m_1FC;                  // 0x1FC: level time the actor was last engaged (-10000 at creation)
     s32 m_200;                  // 0x200: animation id the engagement waits for (-1: none)
     s32 m_204;                  // 0x204: actors targeting this one
@@ -251,7 +256,8 @@ struct AIHeader {
     struct AIPathEvent* m_2AC;  // 0x2AC
     Vec3 m_2B0;                 // 0x2B0: the path event's position
     struct AIPathEvent* m_2BC;  // 0x2BC
-    u8 m_2C0[0x2C8 - 0x2C0];
+    u8 m_2C0[0x2C4 - 0x2C0];
+    struct AIPathRef* m_2C4;    // 0x2C4: the path object left by ReleasePath
     struct AIPathRef* m_2C8;    // 0x2C8: path object whose corridor the actor uses
     u8 m_2CC[0x300 - 0x2CC];
     s32 m_300;                  // 0x300: corridor slot (-1: look it up)
@@ -335,6 +341,9 @@ struct AIHeader {
     bool CorridorOnRight();                     // 0x00085351
     s32 NextCorridorSlot(bool back);            // 0x000853AD
     BOOL StrafeInCorridor(s32 side);            // 0x0008926E
+    bool EngageOnPath(AIPathRef* path, AIHeader* other);    // 0x00089515
+    bool ReleasePath();                         // 0x000897FC
+    s32 HideEntrance();                         // 0x0008982F
     void OnPathEvent();                         // 0x00085570
     void ExtendTime_000691DA(s32 frames);       // AnimEd (Skeleton.cpp range)
 };
@@ -355,6 +364,8 @@ PON_OFFSET(AIHeader, m_270, 0x270);
 PON_OFFSET(AIHeader, m_27C, 0x27C);
 PON_OFFSET(AIHeader, m_2AC, 0x2AC);
 PON_OFFSET(AIHeader, m_2C8, 0x2C8);
+PON_OFFSET(AIHeader, m_2C4, 0x2C4);
+PON_OFFSET(AIHeader, m_1F8, 0x1F8);
 PON_OFFSET(AIHeader, m_300, 0x300);
 PON_OFFSET(AIHeader, m_31C, 0x31C);
 PON_OFFSET(AIHeader, m_C8, 0xC8);
@@ -400,7 +411,11 @@ PON_OFFSET(AIPathInfo, widths, 0x70);
 PON_OFFSET(AIPathInfo, points, 0x80);
 PON_OFFSET(AIPathInfo, links, 0xC8);
 struct AIPathRef {
-    u8 m_00[0x38];
+    u8 m_00[4];
+    Vec3 pos;                   // 0x04
+    u8 m_10[0x19 - 0x10];
+    u8 m_19;                    // 0x19: below 2, actors on it that are not hostile are also alerted (0x00089515)
+    u8 m_1A[0x38 - 0x1A];
     AIPathInfo* m_38;           // 0x38
 
     bool SlotUsable(s32 i);                     // 0x000852C0
@@ -747,6 +762,12 @@ struct AINodeSet {
     void* NodeObject(s32 i);                    // 0x00083459
 };
 PON_OFFSET(AINodeSet, m_objects, 0x94);
+
+// A navigation polygon (FightTriangle.h's NavPoly).
+struct AINavPoly {
+    void* Find_000A0921(Vec3 point, s32 layer, s32 a3);
+    s32 TestPath_000A1DDB(const Vec3* from, const Vec3* to, s32 layer, void* target);
+};
 
 // The AI group of all actors (0x002FBEA8; gameRimExeAI.cpp's g_nimLocks).
 struct AIGroupAll {

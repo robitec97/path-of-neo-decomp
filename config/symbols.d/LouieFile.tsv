@@ -2,3 +2,15 @@
 symbol	address	note
 _strchr	0x001FB120	CRT strchr (LIBCMT asm: byte loop to a dword boundary, then dword scanning for the character or 0); Louie_StripToFirstBackslash 0x001385D4
 __purecall	0x001FA474	CRT _purecall: slot 0 of CLouieResourceElement (0x002A7C14), whose Serialise is pure
+??0LouieFileString@@QAE@XZ	0x00117671	SUString::SUString() (SU/SUString.h) through LouieFile.h's LouieFileString view (variable / message node constructors, the hooks path, the file's name)
+??1LouieFileString@@QAE@XZ	0x00117479	out-of-line ~SUString (SUString.h defines it inline; this file calls the out-of-line copy) through the LouieFileString view
+??0LouieLayerGroup@@QAE@XZ	0x001434F6	LouieLayerGroup constructor (Louie\LouieKeyframe.cpp): the base of LouieFile at +4, scene and symbol payloads
+??1LouieLayerGroup@@QAE@XZ	0x001435C9	LouieLayerGroup destructor (Louie\LouieKeyframe.cpp)
+??1LouieFont@@QAE@XZ	0x0013C9E3	LouieFont destructor (Louie\LouieFont.cpp): payload of the shared font tree 0x0030F93C (node destructor 0x00138C0E)
+??0LouieViewport@@QAE@HH@Z	0x0014845D	the UI viewport's constructor (LouieViewport.cpp; the loader creates it with (500, 1000))
+??1LouieViewport@@QAE@XZ	0x00148523	the UI viewport's destructor (LouieViewport.cpp; ~LouieFile deletes 0x0030F8F0)
+??1sfFile_SXSystem@@UAE@XZ	0x00154E9C	sfFile_SXSystem destructor (SF_File_SXSystem.cpp; the deleting one 0x00154ED8 calls it): the loader's unused local file object
+?OnStart@LouieFile@@UAEXXZ	0x00023ECD	LouieFile vftable slot 2 (0x002A8070 + 8): the shared empty function
+?OnStop@LouieFile@@UAEHXZ	0x000D4240	LouieFile vftable slot 3: shared code (another file)
+?vf06@LouieFile@@UAEXXZ	0x00023ECD	LouieFile vftable slot 6: the shared empty function
+?vf07@LouieFile@@UAEXXZ	0x00023ECD	LouieFile vftable slot 7: the shared empty function

@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x0013C296	??_GLouieFile@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the LouieFile vftable (0x002A8070): ~LouieFile (0x0013C168), then operator delete (0x0004697B) when flags & 1

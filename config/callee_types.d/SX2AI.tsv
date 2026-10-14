@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x001132E8	double		Vec3_DistanceSq (VectorMath.cpp): x87 result left in ST0, AI_NearestListed 0x00089D66 compares it unrounded

@@ -3796,6 +3796,12 @@ PON_FUNC(0x00088A2F) void AIHeadTrack::Update(AIHeader* h, Vec3 eye, Vec3 dir) {
 
 void AI_Fn_00095EE1(AIHeader* h);       // SX2AI.cpp
 PON_REF(0x00095EE1, &AI_Fn_00095EE1);
+AIHeader* AI_NextOnPath_000961EC(GamePointers* gp, AIPathRef* path, AIHeader* prev);   // SX2AI.cpp
+PON_REF(0x000961EC, &AI_NextOnPath_000961EC);
+void AI_Event_000A54C7(AIActor* actor, s32 id, s32 delay, u32 flags, s32 a5, s32 a6, s32 a7);
+PON_REF(0x000A54C7, &AI_Event_000A54C7);
+PON_REF(0x000A0921, &AINavPoly::Find_000A0921);
+PON_REF(0x000A1DDB, &AINavPoly::TestPath_000A1DDB);
 
 // Deletes the actor's AI: leaves its path, leaves the AI group and, for an
 // actor whose +0x498 is set, also deletes the brain (scalar deleting
@@ -3857,8 +3863,8 @@ PON_FUNC(0x00089227) Vec3* AI_NextTeamPosition(Vec3* out, AIHeader* h, AITeamEnt
 // PON_FIXTURE strafe: poke=0x41100090:float poke=0x41100094:float poke=0x41100098:float poke=0x4110009C:{0xBF000000|0x3F000000|0}
 // PON_FIXTURE strafe: poke=0x411000A0:float poke=0x411000A4:float poke=0x411000A8:float poke=0x411000AC:{0xBF000000|0x3F800000}
 // PON_FIXTURE strafe: poke=0x411000B0:float poke=0x411000B4:float poke=0x411000B8:float poke=0x411000BC:{0xBF000000|0x3F000000}
-// PON_FIXTURE strafe: poke=0x40500324:{0|4|8|0xC|0x10}
-// PON_TEST: conv=thiscall this=0x4F000100 args={0|1|-1|0x100} ret=int seeds=1024 use=header use=strafe
+// PON_FIXTURE strafe: poke=0x40500324:{0|0|4|8|0xC|0x10}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|1|-1|0x100} ret=int seeds=2048 use=header use=strafe
 // PON_TEST: stub=0x00085351:{0|1} stub=0x00085205:{0|1|2|3|-1} execute=0x000853AD,0x000853D7,0x0008542C,0x00023E46
 // PON_TEST: argmask=0x000853AD:0:0xFF
 PON_FUNC(0x0008926E) BOOL AIHeader::StrafeInCorridor(s32 side) {
@@ -3918,7 +3924,7 @@ PON_FUNC(0x0008926E) BOOL AIHeader::StrafeInCorridor(s32 side) {
     b = brain;
     {
         u32 strafing = b->prevPad & 0xC;
-        if (strafing != 0 && dist > -24.0f)
+        if (strafing != 0 && dist > -25.0f)
             goto inside;
         if (!(-62.0f > dist)) {
             if (strafing == 0)
@@ -3938,4 +3944,218 @@ inside:
     else
         brain->pad |= 4;
     return 1;
+}
+
+// The actors on `path` (or just `other`) that are hostile to this one engage
+// it: they remember this actor (300) and, unless they are busy (+0x400), target
+// it and get event 0x2A; this actor remembers them (100) and targets them unless
+// busy, and they bark 0x38 when it was not their target. For the player, only
+// path actors with option 0x20000 react: the player targets them and they may
+// start action 0xD (option 0x8000, a usable weapon); then the scan goes on to
+// the next actor on the path even when `other` was given. Actors with brain
+// flag 0x20 get slot 7 cleared (also the friendly ones when path +0x19 < 2).
+// Returns whether any actor engaged.
+// PON_FIXTURE onpath: poke=0x4F00045C:0x41500000 poke=0x4F000460:0x41600000 poke=0x4F00085C:0x41700000
+// PON_FIXTURE onpath: poke=0x4F000860:0x41800000 poke=0x4F000715:{4|0} poke=0x4F000B15:{4|0}
+// PON_FIXTURE onpath: poke=0x4F0005B4:{0x40000000|0} poke=0x4F0009B4:{0x40000000|0}
+// PON_FIXTURE onpath: poke=0x41500008:{0x20|0} poke=0x41700008:{0x20|0} poke=0x40500084:{0|0x400}
+// PON_FIXTURE onpath: poke=0x4050008C:{0|0|0x400} poke=0x41500084:{0|0x400|0x2000|0x4000}
+// PON_FIXTURE onpath: poke=0x4150008C:{0|0|0x400|0x2000|0x4000} poke=0x41700084:{0|0x400|0x2000|0x4000}
+// PON_FIXTURE onpath: poke=0x41500330:{0|0x20000|0x28000|0x400000|0x428000|0x8000}
+// PON_FIXTURE onpath: poke=0x41700330:{0|0x20000|0x28000|0x400000|0x428000|0x8000} poke=0x41000019:{0|1|2|5}
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x41000000,{0|0|0x4F000400|0x4F000100} ret=bool seeds=1024
+// PON_TEST: use=header use=onpath poke=0x4F000160:{0x40000000|0x40000000|0}
+// PON_TEST: stub=0x000961EC:{0x4F000400|0x4F000800|0x4F000100|0x4F000400|0} stub=0x0009C2D5:{0|1|1}
+// PON_TEST: stub=0x000AF083:{0|1} stub=0x00049E2C:{0|1} stub=0x00097BA6:{0|1}
+PON_FUNC(0x00089515) bool AIHeader::EngageOnPath(AIPathRef* path, AIHeader* other) {
+    if (actor == NULL || this == other)
+        return false;
+    bool engaged = false;
+    AIHeader* h = other;
+    if (h == NULL) {
+        h = AI_NextOnPath_000961EC(g_gamePointers, path, NULL);
+        if (h == NULL)
+            return engaged;
+    }
+    for (;;) {
+        if (h != this) {
+            if (!brain->IsHostile_0009C2D5(h->brain) && path->m_19 < 2 && (h->brain->flags & 0x20))
+                h->brain->SetSlot_00097888(7, -1);
+            if (brain->IsHostile_0009C2D5(h->brain)) {
+                if (actor->IsPlayer_000AF083() && (h->brain->m_330 & 0x20000)) {
+                    if (!((brain->m_8C | brain->m_84) & 0x400))
+                        SetTarget(h->actor, false);
+                    if (h->brain->flags & 0x20)
+                        h->brain->SetSlot_00097888(7, -1);
+                    if (h->m_315 == 4 && !((h->brain->m_8C | h->brain->m_84) & 0x2000))
+                        h->brain->SetMove_00097945(0, 0, 0);
+                    h->brain->list.Add_0009C524(this, 300);
+                    engaged = true;
+                    AIBrain* b = h->brain;
+                    if ((b->m_330 & 0x8000) && !((b->m_8C | b->m_84) & 0x4000) && !((b->m_8C | b->m_84) & 0x2000) &&
+                        Actor_WeaponCheck_00049E2C(h->actor) && !h->brain->HasAction_00097BA6(0xD))
+                        h->brain->StartAction_0009A013(0xD, 0, 0, 0);
+                    goto next;
+                }
+                if (!((brain->m_8C | brain->m_84) & 0x400)) {
+                    SetTarget(h->actor, false);
+                    brain->SetFlags_000629AD(0x2000);
+                    AI_Event_000A54C7(actor, 0x2A, 300, 0x2000, 0, 0, 0);
+                }
+                if (h->brain->flags & 0x20)
+                    h->brain->SetSlot_00097888(7, -1);
+                h->brain->list.Add_0009C524(this, 300);
+                brain->list.Add_0009C524(h, 100);
+                if (h->m_1B4 != actor)
+                    AI_Bark(h->actor, 0x38, actor, 0, 0);
+                AIBrain* b = h->brain;
+                if (!((b->m_8C | b->m_84) & 0x400) &&
+                    ((b->m_330 & 0x400000) || !Actor_WeaponCheck_00049E2C(h->actor))) {
+                    h->SetTarget(actor, false);
+                    h->brain->SetFlags_000629AD(0x2000);
+                    AI_Event_000A54C7(h->actor, 0x2A, 300, 0x2000, 0, 0, 0);
+                }
+                engaged = true;
+            }
+        }
+        if (other != NULL)
+            break;
+    next:
+        h = AI_NextOnPath_000961EC(g_gamePointers, path, h);
+        if (h == NULL)
+            break;
+    }
+    return engaged;
+}
+
+// Lets go of the path object (brain flag 0x20, which goes with flag 1): keeps
+// it in +0x2C4 and leaves it. Returns whether the actor was on one.
+// PON_TEST: conv=thiscall this=0x4F000100 ret=bool use=header poke=0x40500008:{0x21|0x20|0|0xFFFFFFFF}
+// PON_TEST: poke=0x4F0003C8:0x41000000 poke=0x41000038:{0x41100000|0}
+PON_FUNC(0x000897FC) bool AIHeader::ReleasePath() {
+    if (!(brain->flags & 0x20))
+        return false;
+    brain->flags &= ~0x20;
+    brain->flags &= ~1;
+    m_2C4 = m_2C8;
+    AI_LeavePath(m_2C8->m_38, actor);
+    return true;
+}
+
+// The special entrance animation for the hide node (+0x214) the actor is
+// heading to (header state 0x314 == 4), or -1: tested every fourth update (by
+// the AI's number) or within 5 updates of +0x1F8, never when the first actor on
+// its path is hostile; the node must be 250-500 away and reachable (the
+// navigation polygon's path test, else a clear line 20 above the ground).
+// Closer than 310: 0x291A, closer than 400: 0x291B, else 0x291C; the last two
+// become 0x2907 within 60 updates of +0x1F8; on the ceiling each is + 0x627 to
+// 0x63A (0x2F41-0x2F45).
+// PON_FIXTURE entrance: poke=0x4F000414:{4|4|4|0} poke=0x002EEC54:0x40900000 poke=0x40900004:{0|1|2|3}
+// PON_FIXTURE entrance: poke=0x40500094:{0|1|4} poke=0x409006B0:{100|160|200} poke=0x4F0002F8:{40|41|95|96|99|101|140|150|155|200}
+// PON_FIXTURE entrance: poke=0x4F0003C8:0x41000000 stub=0x000961EC:{0|0|0x4F000400} poke=0x4F00045C:0x41500000
+// PON_FIXTURE entrance: stub=0x0009C2D5:{0|0|1} poke=0x40500244:{0|0x41800000|0x41800000}
+// PON_FIXTURE entrance: stub=0x000A0921:{0|0x41900000|0x41900000} stub=0x000A1DDB:{0|0|1} stub=0x00085A70:{0|0|1}
+// PON_FIXTURE entrance: poke=0x4050025C:{0|3|0xFFFF8001} poke=0x40000178:0x40600000 poke=0x406005F0:{0|0x000B65AB}
+// PON_FIXTURE entrance: stub=0x00017DC0:f{0|62499|62500|96099|96100|159999|160000|249999|250000|250001|300000}
+// PON_TEST: conv=thiscall this=0x4F000100 ret=int seeds=2048 use=header use=entrance execute=0x00083571
+// PON_TEST: poke=0x40000594:{0|1} poke=0x40000590:{0|1}
+PON_FUNC(0x0008982F) s32 AIHeader::HideEntrance() {
+    if (m_314 != 4)
+        return -1;
+    GamePointers* gp = g_gamePointers;
+    if (((gp->m_004 ^ brain->m_94) & 3) != 0 && m_1F8 + 5 < AI_LevelTime())
+        return -1;
+    AIHeader* first = AI_NextOnPath_000961EC(gp, m_2C8, NULL);
+    if (first != NULL && brain->IsHostile_0009C2D5(first->brain))
+        return -1;
+    Vec3* pos = &actor->pos;
+    Vec3* node = &m_214;
+    f32 d = (f32)Vec3_DistanceSq_00017DC0(pos, node);
+    if (d > 250000.0f)
+        return -1;
+    Vec3 from = *pos;
+    from.y += 20.0f;
+    Vec3 to = *node;
+    to.y += 20.0f;
+    bool late = false;
+    if (brain->m_244 != NULL) {
+        void* target = brain->m_244->Find_000A0921(*node, -1, 0);
+        if (target != NULL) {
+            if (brain->m_244->TestPath_000A1DDB(&actor->pos, node, brain->m_25C, target) != 0)
+                return -1;
+            goto reachable;
+        }
+    }
+    if (!(AI_LineBlocked(&from, &to, actor->team) == 0))
+        return -1;
+reachable:
+    s32 now = AI_LevelTime();
+    if (m_1F8 + 60 > now)
+        late = true;
+    if (62500.0f > d)
+        return -1;
+    s32 anim;
+    if (96100.0f > d) {
+        anim = IsOnCeiling() ? 0x2F45 : 0x291A;
+    } else if (160000.0f > d) {
+        bool ceiling = IsOnCeiling();
+        if (late)
+            anim = ceiling ? 0x2F41 : 0x2907;
+        else
+            anim = ceiling ? 0x2F44 : 0x291B;
+    } else {
+        if (!(250000.0f > d))
+            return -1;
+        bool ceiling = IsOnCeiling();
+        if (late)
+            anim = ceiling ? 0x2F41 : 0x2907;
+        else
+            anim = ceiling ? 0x2F43 : 0x291C;
+    }
+    RimTrace("Actor %d Hide node special entrance %d at time %d\n", actor->id, anim, now);
+    return anim;
+}
+
+// The usable corridor slot of `path` (not in `exclude`, a bit per slot) whose
+// direction points most against the direction from the path object to
+// `point`; -1 when `point` is (almost) zero or no slot points against it.
+// PON_TEST: args=0x4F000100,0x41000000,float,float,float,{0|0|1|2|4|8|5|0xF} ret=int seeds=1024
+// PON_TEST: poke=0x41000038:0x41100000 poke=0x41000004:float poke=0x41000008:float poke=0x4100000C:float
+// PON_TEST: poke=0x41100080:float poke=0x41100084:float poke=0x41100088:float poke=0x4110008C:{0|0|0x4CBEBC20}
+// PON_TEST: poke=0x41100090:float poke=0x41100094:float poke=0x41100098:float poke=0x4110009C:{0|0|0x4CBEBC20}
+// PON_TEST: poke=0x411000A0:float poke=0x411000A4:float poke=0x411000A8:float poke=0x411000AC:{0|0|0x4CBEBC20}
+// PON_TEST: poke=0x411000B0:float poke=0x411000B4:float poke=0x411000B8:float poke=0x411000BC:{0|0|0x4CBEBC20}
+// PON_TEST: poke=0x41100070:{0x42C80000|0x42C80000|0x42480000} poke=0x41100074:{0x42C80000|0x42C80000|0x42480000}
+// PON_TEST: poke=0x41100078:{0x42C80000|0x42C80000|0x42480000} poke=0x4110007C:{0x42C80000|0x42C80000|0x42480000}
+// PON_TEST: execute=0x000852C0,0x00023E46
+PON_FUNC(0x00089A78) s32 AI_SlotToward(AIHeader* unused, AIPathRef* path, Vec3 point, u32 exclude) {
+    f32 lenSq = point.z * point.z + point.y * point.y + point.x * point.x;
+    f32 neg = 0.0f - lenSq;
+    f32 mag;
+    if (neg >= 0.0f)
+        mag = neg;
+    else
+        mag = 0.0f - neg;
+    if (1e-6f > mag)
+        return -1;
+    Vec3 dir;
+    dir.x = point.x - path->pos.x;
+    dir.y = point.y - path->pos.y;
+    dir.z = point.z - path->pos.z;
+    dir.Normalize_00023E46();
+    AIPoint* p = path->m_38->points;
+    f32 best = 1.0f;
+    s32 slot = -1;
+    for (s32 i = 0; i < 4; i++, p++) {
+        if (!(exclude & (1 << i)) && path->SlotUsable(i)) {
+            f32 dot = p->z * dir.z + p->y * dir.y + p->x * dir.x;
+            if (best > dot) {
+                slot = i;
+                best = dot;
+            }
+        }
+    }
+    if (best == 1.0f || best > 0.0f)
+        return -1;
+    return slot;
 }

@@ -1,0 +1,3 @@
+symbol	address	note
+??0DialogAudioVector@@QAE@XZ	0x000E3B24	CAudioManVector constructor (vftable 0x0028A95C, zero position) through DialogMan.cpp's DialogAudioVector view (SoundCallback's local)
+??1DialogAudioVector@@QAE@XZ	0x000E3B6B	CAudioManVector destructor (vptr store) through the DialogAudioVector view

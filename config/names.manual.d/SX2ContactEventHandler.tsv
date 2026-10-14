@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: stores the hkWorldPostSimulationListener vftable (RTTI 0x0029F254); called by its deleting destructor 0x00100DB4
+0x00100DAD	hkWorldPostSimulationListener::~hkWorldPostSimulationListener	function
+# evidence: slot 1 of SX2ContactEventHandler's +4 vftable (0x0029F270): calls slot 9 of each collected body (+0x10, count +0x0C) with +0x08, clears the count
+0x00100DD1	SX2ContactEventHandler::postSimulationCallback	function
+# evidence: appends a body to the list +0x10 unless present (count +0x0C); called by the contact callback for type 8 bodies
+0x00100DFD	SX2ContactEventHandler::AddTouchedBody	function
+# evidence: stores the SX2ContactEventHandler vftables (RTTI), +0x08 = argument, count 0; called by the SX2Physics constructor 0x0010A453 (0x110 bytes)
+0x00100E28	SX2ContactEventHandler::SX2ContactEventHandler	function
+# evidence: slot 0 of the +4 vftable: sub ecx, 4, then the deleting destructor (0x00100E70, global operator delete)
+0x00100E4C	SX2ContactEventHandler_ListenerDeletingDtor	function
+# evidence: restores the +4 hkWorldPostSimulationListener vftable; called by 0x00100E54
+0x00100E70	SX2ContactEventHandler::~SX2ContactEventHandler	function
+# evidence: cross product of a mesh triangle's edges (+0x24 indices, +0x20 vertices) stored to the out vector, dot with contact +0x10 returned in ST0
+0x00100E82	SX2ContactEventHandler::TriangleNormalDot	function
+# evidence: slot 0 of the primary vftable (hkCollisionListener's contact-point-added slot): background-triangle checks, type 8 impacts, impact sound 0x0010EE32
+0x00100FA4	SX2ContactEventHandler::contactPointAddedCallback	function

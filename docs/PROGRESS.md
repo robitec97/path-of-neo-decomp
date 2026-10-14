@@ -6,17 +6,17 @@ Scope: 8425 game functions, 1,470,807 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 3868 |
+| VALIDATED | 3996 |
 | PARTIAL | 2 |
-| RECONSTRUCTED | 32 |
-| NAMED | 895 |
-| UNKNOWN | 3628 |
+| RECONSTRUCTED | 235 |
+| NAMED | 864 |
+| UNKNOWN | 3328 |
 
-Validated code: 624,122 of 1,470,807 bytes (42.43%).
+Validated code: 655,315 of 1,470,807 bytes (44.55%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 121/122 validated
+### `(compiler-generated)` — 126/129 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -118,7 +118,11 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00100D85` | 40 | VALIDATED | `SX2BreakableHinge::`scalar_deleting_destructor'` |
 | `0x00100DAD` | 7 | VALIDATED | `hkWorldPostSimulationListener::~hkWorldPostSimulationListener` |
 | `0x00100DB4` | 29 | VALIDATED | `hkWorldPostSimulationListener::`scalar_deleting_destructor'` |
-| `0x001017B1` | 40 | RECONSTRUCTED | `SX2LevitateLaunchAction::vf00` |
+| `0x001017B1` | 40 | VALIDATED | `SX2LevitateLaunchAction::`scalar_deleting_destructor'` |
+| `0x00101858` | 40 | VALIDATED | `SX2LevitateShellRigidBody::`scalar_deleting_destructor'` |
+| `0x00102102` | 40 | VALIDATED | `SX2LevitateContinuousAddRegion::`scalar_deleting_destructor'` |
+| `0x001029B4` | 28 | VALIDATED | `SX2LevitateSystemController::`scalar_deleting_destructor'` |
+| `0x001029D0` | 28 | VALIDATED | `SX2LevitateLaunchController::`scalar_deleting_destructor'` |
 | `0x00114872` | 29 | VALIDATED | `suDataSet::`scalar_deleting_destructor'` |
 | `0x00115719` | 28 | VALIDATED | `sgShader::`scalar_deleting_destructor'` |
 | `0x00115B17` | 29 | VALIDATED | `suDataSetRecord::`scalar_deleting_destructor'` |
@@ -135,6 +139,9 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00118906` | 28 | VALIDATED | `sfSerialiser::`scalar_deleting_destructor'` |
 | `0x0012C73F` | 5 | VALIDATED | `SU_LinkList<RimLoadData>::~SU_LinkList` |
 | `0x0012CD1F` | 5 | VALIDATED | `SU_LinkList<RimActorRim>::~SU_LinkList` |
+| `0x0013C296` | 28 | RECONSTRUCTED | `LouieFile::vf00` |
+| `0x001488A9` | 29 | RECONSTRUCTED | `CDialogTracker::vf00` |
+| `0x001498A4` | 28 | RECONSTRUCTED | `CDialogMan::vf00` |
 | `0x00171A88` | 28 | VALIDATED | `sgPixelShaderOverride::`scalar_deleting_destructor'` |
 | `0x00172987` | 28 | VALIDATED | `sgShaderManager::`scalar_deleting_destructor'` |
 | `0x00172C63` | 28 | VALIDATED | `sgShaderManager_Xbox::`scalar_deleting_destructor'` |
@@ -377,7 +384,7 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 72/92 validated
+### `src/AnimEd/Skeleton.cpp` — 72/100 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -473,8 +480,16 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x0006E059` | 950 | RECONSTRUCTED | `FUN_0006e059` |
 | `0x0006E40F` | 1249 | RECONSTRUCTED | `FUN_0006e40f` |
 | `0x0006E8F0` | 1334 | RECONSTRUCTED | `FUN_0006e8f0` |
+| `0x0006EE26` | 41 | RECONSTRUCTED | `FUN_0006ee26` |
+| `0x0006EE4F` | 200 | RECONSTRUCTED | `FUN_0006ee4f` |
+| `0x0006EF17` | 143 | RECONSTRUCTED | `FUN_0006ef17` |
+| `0x0006EFA6` | 42 | RECONSTRUCTED | `FUN_0006efa6` |
+| `0x0006EFD0` | 223 | RECONSTRUCTED | `FUN_0006efd0` |
+| `0x0006F0AF` | 112 | RECONSTRUCTED | `FUN_0006f0af` |
+| `0x0006F11F` | 269 | RECONSTRUCTED | `FUN_0006f11f` |
+| `0x0006F22C` | 222 | RECONSTRUCTED | `FUN_0006f22c` |
 
-### `src/Louie/LouieFile.cpp` — 25/25 validated
+### `src/Louie/LouieFile.cpp` — 25/176 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -503,6 +518,157 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00138A7F` | 50 | VALIDATED | `LouieMaterialListElement::Serialise` |
 | `0x00138AB1` | 10 | VALIDATED | `LouiePair::LouiePair` |
 | `0x00138ABB` | 101 | VALIDATED | `LouiePairArray::LouiePairArray` |
+| `0x00138B20` | 22 | RECONSTRUCTED | `FUN_00138b20` |
+| `0x00138B36` | 5 | RECONSTRUCTED | `sub_00138B36` |
+| `0x00138B3B` | 5 | RECONSTRUCTED | `sub_00138B3B` |
+| `0x00138B45` | 33 | RECONSTRUCTED | `FUN_00138b45` |
+| `0x00138B66` | 22 | RECONSTRUCTED | `FUN_00138b66` |
+| `0x00138B7C` | 22 | RECONSTRUCTED | `FUN_00138b7c` |
+| `0x00138B97` | 119 | RECONSTRUCTED | `FUN_00138b97` |
+| `0x00138C0E` | 8 | RECONSTRUCTED | `FUN_00138c0e` |
+| `0x00138C16` | 53 | RECONSTRUCTED | `FUN_00138c16` |
+| `0x00138C4B` | 15 | RECONSTRUCTED | `FUN_00138c4b` |
+| `0x00138C5A` | 8 | RECONSTRUCTED | `FUN_00138c5a` |
+| `0x00138C62` | 67 | RECONSTRUCTED | `FUN_00138c62` |
+| `0x00138CA5` | 16 | RECONSTRUCTED | `FUN_00138ca5` |
+| `0x00138CB5` | 53 | RECONSTRUCTED | `FUN_00138cb5` |
+| `0x00138CEA` | 29 | RECONSTRUCTED | `FUN_00138cea` |
+| `0x00138D07` | 144 | RECONSTRUCTED | `FUN_00138d07` |
+| `0x00138D97` | 43 | RECONSTRUCTED | `FUN_00138d97` |
+| `0x00138DC2` | 8 | RECONSTRUCTED | `FUN_00138dc2` |
+| `0x00138DCA` | 240 | RECONSTRUCTED | `FUN_00138dca` |
+| `0x00138EBA` | 592 | RECONSTRUCTED | `FUN_00138eba` |
+| `0x0013910A` | 113 | RECONSTRUCTED | `FUN_0013910a` |
+| `0x0013917B` | 50 | RECONSTRUCTED | `FUN_0013917b` |
+| `0x001391AD` | 26 | RECONSTRUCTED | `FUN_001391ad` |
+| `0x001391C7` | 56 | RECONSTRUCTED | `FUN_001391c7` |
+| `0x001391FF` | 18 | RECONSTRUCTED | `FUN_001391ff` |
+| `0x00139211` | 39 | RECONSTRUCTED | `FUN_00139211` |
+| `0x00139238` | 110 | RECONSTRUCTED | `FUN_00139238` |
+| `0x001392A6` | 78 | RECONSTRUCTED | `FUN_001392a6` |
+| `0x001392F4` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x0013933F` | 5 | RECONSTRUCTED | `thunk_FUN_00138c16` |
+| `0x00139344` | 5 | RECONSTRUCTED | `FUN_00139344` |
+| `0x00139349` | 177 | RECONSTRUCTED | `FUN_00139349` |
+| `0x001393FA` | 112 | RECONSTRUCTED | `FUN_001393fa` |
+| `0x0013946A` | 15 | RECONSTRUCTED | `FUN_0013946a` |
+| `0x00139479` | 8 | RECONSTRUCTED | `FUN_00139479` |
+| `0x00139481` | 15 | RECONSTRUCTED | `FUN_00139481` |
+| `0x00139490` | 15 | RECONSTRUCTED | `FUN_00139490` |
+| `0x0013949F` | 12 | RECONSTRUCTED | `FUN_0013949f` |
+| `0x001394AB` | 78 | RECONSTRUCTED | `FUN_001394ab` |
+| `0x001394F9` | 8 | RECONSTRUCTED | `FUN_001394f9` |
+| `0x00139501` | 160 | RECONSTRUCTED | `FUN_00139501` |
+| `0x001395A1` | 162 | RECONSTRUCTED | `FUN_001395a1` |
+| `0x00139643` | 12 | RECONSTRUCTED | `FUN_00139643` |
+| `0x0013964F` | 46 | RECONSTRUCTED | `FUN_0013964f` |
+| `0x0013967D` | 92 | RECONSTRUCTED | `FUN_0013967d` |
+| `0x001396D9` | 21 | RECONSTRUCTED | `FUN_001396d9` |
+| `0x001396EE` | 21 | RECONSTRUCTED | `FUN_001396ee` |
+| `0x00139703` | 162 | RECONSTRUCTED | `FUN_00139703` |
+| `0x001397A5` | 55 | RECONSTRUCTED | `FUN_001397a5` |
+| `0x001397DC` | 16 | RECONSTRUCTED | `FUN_001397dc` |
+| `0x001397EC` | 143 | RECONSTRUCTED | `FUN_001397ec` |
+| `0x0013987B` | 113 | RECONSTRUCTED | `FUN_0013987b` |
+| `0x001398EC` | 116 | RECONSTRUCTED | `FUN_001398ec` |
+| `0x00139960` | 66 | RECONSTRUCTED | `FUN_00139960` |
+| `0x001399A2` | 109 | RECONSTRUCTED | `FUN_001399a2` |
+| `0x00139A0F` | 139 | RECONSTRUCTED | `FUN_00139a0f` |
+| `0x00139A9A` | 14 | RECONSTRUCTED | `FUN_00139a9a` |
+| `0x00139AA8` | 203 | RECONSTRUCTED | `FUN_00139aa8` |
+| `0x00139B73` | 69 | RECONSTRUCTED | `FUN_00139b73` |
+| `0x00139BB8` | 52 | RECONSTRUCTED | `FUN_00139bb8` |
+| `0x00139BEC` | 34 | RECONSTRUCTED | `FUN_00139bec` |
+| `0x00139C0E` | 39 | RECONSTRUCTED | `FUN_00139c0e` |
+| `0x00139C35` | 33 | RECONSTRUCTED | `FUN_00139c35` |
+| `0x00139C56` | 75 | RECONSTRUCTED | `CODBCFieldInfo::`vector_deleting_destructor'` |
+| `0x00139CA1` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x00139CEC` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x00139D37` | 164 | RECONSTRUCTED | `FUN_00139d37` |
+| `0x00139DDB` | 164 | RECONSTRUCTED | `FUN_00139ddb` |
+| `0x00139E7F` | 163 | RECONSTRUCTED | `FUN_00139e7f` |
+| `0x00139F22` | 160 | RECONSTRUCTED | `FUN_00139f22` |
+| `0x00139FC2` | 72 | RECONSTRUCTED | `FUN_00139fc2` |
+| `0x0013A00A` | 69 | RECONSTRUCTED | `FUN_0013a00a` |
+| `0x0013A04F` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x0013A09A` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x0013A0E5` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x0013A130` | 162 | RECONSTRUCTED | `FUN_0013a130` |
+| `0x0013A1D2` | 40 | RECONSTRUCTED | `FUN_0013a1d2` |
+| `0x0013A1FA` | 48 | RECONSTRUCTED | `FUN_0013a1fa` |
+| `0x0013A22A` | 335 | RECONSTRUCTED | `FUN_0013a22a` |
+| `0x0013A379` | 147 | RECONSTRUCTED | `FUN_0013a379` |
+| `0x0013A40C` | 89 | RECONSTRUCTED | `FUN_0013a40c` |
+| `0x0013A465` | 41 | RECONSTRUCTED | `FUN_0013a465` |
+| `0x0013A48E` | 39 | RECONSTRUCTED | `FUN_0013a48e` |
+| `0x0013A4B5` | 19 | RECONSTRUCTED | `FUN_0013a4b5` |
+| `0x0013A4C8` | 167 | RECONSTRUCTED | `FUN_0013a4c8` |
+| `0x0013A56F` | 91 | RECONSTRUCTED | `FUN_0013a56f` |
+| `0x0013A5CA` | 39 | RECONSTRUCTED | `FUN_0013a5ca` |
+| `0x0013A5F1` | 33 | RECONSTRUCTED | `FUN_0013a5f1` |
+| `0x0013A612` | 33 | RECONSTRUCTED | `FUN_0013a612` |
+| `0x0013A633` | 33 | RECONSTRUCTED | `FUN_0013a633` |
+| `0x0013A654` | 39 | RECONSTRUCTED | `FUN_0013a654` |
+| `0x0013A67B` | 39 | RECONSTRUCTED | `FUN_0013a67b` |
+| `0x0013A6A2` | 39 | RECONSTRUCTED | `FUN_0013a6a2` |
+| `0x0013A6C9` | 72 | RECONSTRUCTED | `FUN_0013a6c9` |
+| `0x0013A711` | 69 | RECONSTRUCTED | `FUN_0013a711` |
+| `0x0013A756` | 69 | RECONSTRUCTED | `FUN_0013a756` |
+| `0x0013A79B` | 69 | RECONSTRUCTED | `FUN_0013a79b` |
+| `0x0013A7E0` | 72 | RECONSTRUCTED | `FUN_0013a7e0` |
+| `0x0013A828` | 72 | RECONSTRUCTED | `FUN_0013a828` |
+| `0x0013A870` | 72 | RECONSTRUCTED | `FUN_0013a870` |
+| `0x0013A8B8` | 69 | RECONSTRUCTED | `FUN_0013a8b8` |
+| `0x0013A8FD` | 148 | RECONSTRUCTED | `FUN_0013a8fd` |
+| `0x0013A991` | 155 | RECONSTRUCTED | `FUN_0013a991` |
+| `0x0013AA2C` | 5 | RECONSTRUCTED | `sub_0013AA2C` |
+| `0x0013AA31` | 5 | RECONSTRUCTED | `sub_0013AA31` |
+| `0x0013AA36` | 48 | RECONSTRUCTED | `FUN_0013aa36` |
+| `0x0013AA66` | 142 | RECONSTRUCTED | `FUN_0013aa66` |
+| `0x0013AAF4` | 16 | RECONSTRUCTED | `FUN_0013aaf4` |
+| `0x0013AB04` | 316 | RECONSTRUCTED | `FUN_0013ab04` |
+| `0x0013AC40` | 70 | RECONSTRUCTED | `FUN_0013ac40` |
+| `0x0013AC86` | 148 | RECONSTRUCTED | `FUN_0013ac86` |
+| `0x0013AD1A` | 148 | RECONSTRUCTED | `FUN_0013ad1a` |
+| `0x0013ADAE` | 148 | RECONSTRUCTED | `FUN_0013adae` |
+| `0x0013AE42` | 67 | RECONSTRUCTED | `FUN_0013ae42` |
+| `0x0013AE85` | 155 | RECONSTRUCTED | `FUN_0013ae85` |
+| `0x0013AF20` | 186 | RECONSTRUCTED | `FUN_0013af20` |
+| `0x0013AFDA` | 155 | RECONSTRUCTED | `FUN_0013afda` |
+| `0x0013B075` | 155 | RECONSTRUCTED | `FUN_0013b075` |
+| `0x0013B110` | 325 | RECONSTRUCTED | `FUN_0013b110` |
+| `0x0013B255` | 17 | RECONSTRUCTED | `LouieFile::vf01` |
+| `0x0013B266` | 122 | RECONSTRUCTED | `FUN_0013b266` |
+| `0x0013B2E0` | 68 | RECONSTRUCTED | `FUN_0013b2e0` |
+| `0x0013B324` | 70 | RECONSTRUCTED | `FUN_0013b324` |
+| `0x0013B36A` | 70 | RECONSTRUCTED | `FUN_0013b36a` |
+| `0x0013B3B0` | 70 | RECONSTRUCTED | `FUN_0013b3b0` |
+| `0x0013B3F6` | 112 | RECONSTRUCTED | `FUN_0013b3f6` |
+| `0x0013B466` | 67 | RECONSTRUCTED | `FUN_0013b466` |
+| `0x0013B4A9` | 67 | RECONSTRUCTED | `FUN_0013b4a9` |
+| `0x0013B4EC` | 67 | RECONSTRUCTED | `FUN_0013b4ec` |
+| `0x0013B52F` | 300 | RECONSTRUCTED | `FUN_0013b52f` |
+| `0x0013B65B` | 34 | RECONSTRUCTED | `FUN_0013b65b` |
+| `0x0013B67D` | 8 | RECONSTRUCTED | `FUN_0013b67d` |
+| `0x0013B685` | 112 | RECONSTRUCTED | `FUN_0013b685` |
+| `0x0013B6F5` | 112 | RECONSTRUCTED | `FUN_0013b6f5` |
+| `0x0013B765` | 112 | RECONSTRUCTED | `FUN_0013b765` |
+| `0x0013B7D5` | 62 | RECONSTRUCTED | `FUN_0013b7d5` |
+| `0x0013B813` | 196 | RECONSTRUCTED | `FUN_0013b813` |
+| `0x0013B8D7` | 196 | RECONSTRUCTED | `FUN_0013b8d7` |
+| `0x0013B99B` | 196 | RECONSTRUCTED | `FUN_0013b99b` |
+| `0x0013BA5F` | 34 | RECONSTRUCTED | `FUN_0013ba5f` |
+| `0x0013BA81` | 34 | RECONSTRUCTED | `FUN_0013ba81` |
+| `0x0013BAA3` | 34 | RECONSTRUCTED | `FUN_0013baa3` |
+| `0x0013BAC5` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x0013BB10` | 62 | RECONSTRUCTED | `FUN_0013bb10` |
+| `0x0013BB4E` | 62 | RECONSTRUCTED | `FUN_0013bb4e` |
+| `0x0013BB8C` | 62 | RECONSTRUCTED | `FUN_0013bb8c` |
+| `0x0013BBCA` | 1344 | RECONSTRUCTED | `FUN_0013bbca` |
+| `0x0013C10A` | 69 | RECONSTRUCTED | `FUN_0013c10a` |
+| `0x0013C14F` | 5 | RECONSTRUCTED | `sub_0013C14F` |
+| `0x0013C154` | 20 | RECONSTRUCTED | `FUN_0013c154` |
+| `0x0013C168` | 302 | RECONSTRUCTED | `FUN_0013c168` |
 
 ### `src/Louie/LouieManager.cpp` — 69/70 validated
 
@@ -771,7 +937,7 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00039EBB` | 1214 | VALIDATED | `CRimCamera::Update` |
 | `0x0003A379` | 104 | VALIDATED | `CTrackTriggerCamera::SetActor` |
 
-### `src/Matrix/Scripts/WeaponScript.cpp` — 147/147 validated
+### `src/Matrix/Scripts/WeaponScript.cpp` — 149/149 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -815,6 +981,7 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00030487` | 663 | VALIDATED | `WS_BulletImpact` |
 | `0x0003144D` | 572 | VALIDATED | `WS_ShotEffects` |
 | `0x00031689` | 209 | VALIDATED | `WS_WeaponSoundPos` |
+| `0x0003175A` | 2995 | VALIDATED | `WS_GunScript` |
 | `0x0003230D` | 1482 | VALIDATED | `WS_MeleeScript` |
 | `0x000328D7` | 117 | VALIDATED | `WsLocalVars::RunMelee_000328D7` |
 | `0x0003294C` | 117 | VALIDATED | `WsLocalVars::RunMelee_0003294C` |
@@ -865,6 +1032,7 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00036127` | 407 | VALIDATED | `WsLocalVars::RunGun_00036127` |
 | `0x000362BE` | 381 | VALIDATED | `WsLocalVars::RunGun_000362BE` |
 | `0x0003643B` | 399 | VALIDATED | `WsLocalVars::RunGun_0003643B` |
+| `0x000365CA` | 1644 | VALIDATED | `WsLocalVars::RunCharge_000365CA` |
 | `0x00036C36` | 353 | VALIDATED | `WsLocalVars::RunGun_00036C36` |
 | `0x00036D97` | 351 | VALIDATED | `WsLocalVars::RunGun_00036D97` |
 | `0x00036EF6` | 1118 | VALIDATED | `WsLocalVars::RunTurret_00036EF6` |
@@ -922,6 +1090,76 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00038A36` | 64 | VALIDATED | `WS_Script_00038A36` |
 | `0x00038A76` | 64 | VALIDATED | `WS_Script_00038A76` |
 | `0x00038AB6` | 64 | VALIDATED | `WS_Script_00038AB6` |
+
+### `src/Matrix/Shared/AI/SX2AI.cpp` — 8/8 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00089B8B` | 475 | VALIDATED | `AI_CreateHeader` |
+| `0x00089D66` | 186 | VALIDATED | `AI_NearestListed` |
+| `0x00089E20` | 123 | VALIDATED | `AI_AngleToActor` |
+| `0x00089E9B` | 446 | VALIDATED | `AI_EnterCorridor` |
+| `0x0008A059` | 574 | VALIDATED | `AI_TargetScore` |
+| `0x0008A297` | 825 | VALIDATED | `AI_AlertEnemies` |
+| `0x0008A5D0` | 629 | VALIDATED | `AI_SideScore` |
+| `0x0008A845` | 674 | VALIDATED | `AI_LockWeapons` |
+
+### `src/Matrix/Shared/Dialog/DialogMan.cpp` — 0/52 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00148636` | 45 | RECONSTRUCTED | `FUN_00148636` |
+| `0x00148663` | 67 | RECONSTRUCTED | `FUN_00148663` |
+| `0x001486A6` | 37 | RECONSTRUCTED | `FUN_001486a6` |
+| `0x001486CB` | 97 | RECONSTRUCTED | `FUN_001486cb` |
+| `0x0014872C` | 39 | RECONSTRUCTED | `FUN_0014872c` |
+| `0x00148753` | 7 | RECONSTRUCTED | `FUN_00148753` |
+| `0x0014875A` | 67 | RECONSTRUCTED | `FUN_0014875a` |
+| `0x0014879D` | 22 | RECONSTRUCTED | `FUN_0014879d` |
+| `0x001487B3` | 22 | RECONSTRUCTED | `FUN_001487b3` |
+| `0x001487C9` | 22 | RECONSTRUCTED | `FUN_001487c9` |
+| `0x001487DF` | 12 | RECONSTRUCTED | `FUN_001487df` |
+| `0x001487EB` | 96 | RECONSTRUCTED | `FUN_001487eb` |
+| `0x0014884B` | 94 | RECONSTRUCTED | `FUN_0014884b` |
+| `0x001488C6` | 125 | RECONSTRUCTED | `FUN_001488c6` |
+| `0x00148943` | 42 | RECONSTRUCTED | `FUN_00148943` |
+| `0x0014896D` | 72 | RECONSTRUCTED | `FUN_0014896d` |
+| `0x001489B5` | 112 | RECONSTRUCTED | `FUN_001489b5` |
+| `0x00148A25` | 75 | RECONSTRUCTED | `FID_conflict:`vector_deleting_destructor'` |
+| `0x00148A70` | 161 | RECONSTRUCTED | `FUN_00148a70` |
+| `0x00148B11` | 26 | RECONSTRUCTED | `FUN_00148b11` |
+| `0x00148B2B` | 39 | RECONSTRUCTED | `FUN_00148b2b` |
+| `0x00148B52` | 19 | RECONSTRUCTED | `FUN_00148b52` |
+| `0x00148B65` | 186 | RECONSTRUCTED | `FUN_00148b65` |
+| `0x00148C1F` | 320 | RECONSTRUCTED | `FUN_00148c1f` |
+| `0x00148D5F` | 72 | RECONSTRUCTED | `FUN_00148d5f` |
+| `0x00148DA7` | 47 | RECONSTRUCTED | `FUN_00148da7` |
+| `0x00148DD6` | 168 | RECONSTRUCTED | `FUN_00148dd6` |
+| `0x00148E7E` | 78 | RECONSTRUCTED | `FUN_00148e7e` |
+| `0x00148ECC` | 72 | RECONSTRUCTED | `FUN_00148ecc` |
+| `0x00148F14` | 33 | RECONSTRUCTED | `FUN_00148f14` |
+| `0x00148F35` | 67 | RECONSTRUCTED | `FUN_00148f35` |
+| `0x00148F78` | 102 | RECONSTRUCTED | `FUN_00148f78` |
+| `0x00148FDE` | 132 | RECONSTRUCTED | `FUN_00148fde` |
+| `0x00149062` | 118 | RECONSTRUCTED | `FUN_00149062` |
+| `0x001490D8` | 170 | RECONSTRUCTED | `FUN_001490d8` |
+| `0x00149182` | 126 | RECONSTRUCTED | `FUN_00149182` |
+| `0x00149200` | 112 | RECONSTRUCTED | `FUN_00149200` |
+| `0x00149270` | 186 | RECONSTRUCTED | `FUN_00149270` |
+| `0x0014932A` | 300 | RECONSTRUCTED | `FUN_0014932a` |
+| `0x00149456` | 74 | RECONSTRUCTED | `FUN_00149456` |
+| `0x001494A0` | 162 | RECONSTRUCTED | `FUN_001494a0` |
+| `0x00149542` | 115 | RECONSTRUCTED | `FUN_00149542` |
+| `0x001495B5` | 109 | RECONSTRUCTED | `FUN_001495b5` |
+| `0x00149622` | 236 | RECONSTRUCTED | `FUN_00149622` |
+| `0x0014970E` | 57 | RECONSTRUCTED | `FUN_0014970e` |
+| `0x00149747` | 11 | RECONSTRUCTED | `FUN_00149747` |
+| `0x00149752` | 338 | RECONSTRUCTED | `FUN_00149752` |
+| `0x001498C0` | 666 | RECONSTRUCTED | `FUN_001498c0` |
+| `0x00149B5A` | 377 | RECONSTRUCTED | `FUN_00149b5a` |
+| `0x00149CD3` | 806 | RECONSTRUCTED | `FUN_00149cd3` |
+| `0x00149FF9` | 185 | RECONSTRUCTED | `FUN_00149ff9` |
+| `0x0014A0B2` | 134 | RECONSTRUCTED | `FUN_0014a0b2` |
 
 ### `src/Matrix/Shared/General/MoviePlayer.cpp` — 26/26 validated
 
@@ -1429,41 +1667,75 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x00100CF7` | 51 | VALIDATED | `SX2BreakableBallSocket::SX2BreakableBallSocket` |
 | `0x00100D52` | 51 | VALIDATED | `SX2BreakableHinge::SX2BreakableHinge` |
 
-### `src/Matrix/Shared/havok/SX2ContactEventHandler.cpp` — 5/7 validated
+### `src/Matrix/Shared/havok/SX2ContactEventHandler.cpp` — 6/7 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x00100DD1` | 44 | VALIDATED | `SX2ContactEventHandler::postSimulationCallback` |
 | `0x00100DFD` | 43 | VALIDATED | `SX2ContactEventHandler::AddTouchedBody` |
-| `0x00100E28` | 36 | RECONSTRUCTED | `FUN_00100e28` |
+| `0x00100E28` | 36 | RECONSTRUCTED | `SX2ContactEventHandler::SX2ContactEventHandler` |
 | `0x00100E4C` | 36 | VALIDATED | `SX2ContactEventHandler_ListenerDeletingDtor` |
 | `0x00100E70` | 18 | VALIDATED | `SX2ContactEventHandler::~SX2ContactEventHandler` |
 | `0x00100E82` | 290 | VALIDATED | `SX2ContactEventHandler::TriangleNormalDot` |
-| `0x00100FA4` | 658 | RECONSTRUCTED | `SX2ContactEventHandler::contactPointAddedCallback` |
+| `0x00100FA4` | 658 | VALIDATED | `SX2ContactEventHandler::contactPointAddedCallback` |
 
-### `src/Matrix/Shared/havok/SX2FlagMovedAction.cpp` — 0/2 validated
-
-| Address | Size | Status | Name |
-|---|---|---|---|
-| `0x00101236` | 100 | RECONSTRUCTED | `FUN_00101236` |
-| `0x0010129A` | 149 | RECONSTRUCTED | `SX2FlagMovedAction::vf05` |
-
-### `src/Matrix/Shared/havok/SX2KeyframeBodyAction.cpp` — 0/2 validated
+### `src/Matrix/Shared/havok/SX2FlagMovedAction.cpp` — 2/2 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x0010132F` | 31 | RECONSTRUCTED | `FUN_0010132f` |
-| `0x0010134E` | 281 | RECONSTRUCTED | `SX2KeyframeBodyAction::vf05` |
+| `0x00101236` | 100 | VALIDATED | `SX2FlagMovedAction::SX2FlagMovedAction` |
+| `0x0010129A` | 149 | VALIDATED | `SX2FlagMovedAction::applyAction` |
 
-### `src/Matrix/Shared/havok/SX2LevitateLaunchAction.cpp` — 0/5 validated
+### `src/Matrix/Shared/havok/SX2KeyframeBodyAction.cpp` — 2/2 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x00101467` | 116 | RECONSTRUCTED | `FUN_00101467` |
-| `0x001014DB` | 68 | RECONSTRUCTED | `FUN_001014db` |
-| `0x0010151F` | 614 | RECONSTRUCTED | `SX2LevitateLaunchAction::vf05` |
-| `0x00101785` | 36 | RECONSTRUCTED | `FUN_00101785` |
-| `0x001017A9` | 8 | RECONSTRUCTED | `sub_001017A9` |
+| `0x0010132F` | 31 | VALIDATED | `SX2KeyframeBodyAction::SX2KeyframeBodyAction` |
+| `0x0010134E` | 281 | VALIDATED | `SX2KeyframeBodyAction::applyAction` |
+
+### `src/Matrix/Shared/havok/SX2LevitateLaunchAction.cpp` — 5/5 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00101467` | 116 | VALIDATED | `SX2LevitateLaunchAction::SX2LevitateLaunchAction` |
+| `0x001014DB` | 68 | VALIDATED | `SX2LevitateLaunchAction::~SX2LevitateLaunchAction` |
+| `0x0010151F` | 614 | VALIDATED | `SX2LevitateLaunchAction::applyAction` |
+| `0x00101785` | 36 | VALIDATED | `SX2LevitateLaunchAction::listener_vf02` |
+| `0x001017A9` | 8 | VALIDATED | `SX2LevitateLaunchAction_ListenerDeletingDtor` |
+
+### `src/Matrix/Shared/havok/SX2LevitateSystemController.cpp` — 28/29 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x001017D9` | 31 | VALIDATED | `hkRotation::Assign` |
+| `0x001017F8` | 26 | VALIDATED | `SX2RigidBody_OperatorDelete` |
+| `0x00101812` | 70 | VALIDATED | `SX2LevitateShellRigidBody::SX2LevitateShellRigidBody` |
+| `0x00101880` | 11 | VALIDATED | `SX2LevitateShellRigidBody::~SX2LevitateShellRigidBody` |
+| `0x0010188B` | 29 | VALIDATED | `hkTransformCopy::Assign` |
+| `0x001018A8` | 70 | VALIDATED | `SX2LevitateLaunchController::RemoveShellBody` |
+| `0x001018EE` | 63 | VALIDATED | `SX2LevitateLaunchController::RemoveRegion` |
+| `0x0010192D` | 18 | VALIDATED | `SX2LevitateContinuousAddRegion::~SX2LevitateContinuousAddRegion` |
+| `0x0010193F` | 91 | VALIDATED | `SX2LevitateLaunchController::SetPoint0` |
+| `0x0010199A` | 91 | VALIDATED | `SX2LevitateLaunchController::SetPoint1` |
+| `0x001019F5` | 94 | VALIDATED | `SX2LevitateLaunchController::SetPoint2` |
+| `0x00101A53` | 77 | VALIDATED | `SX2LevitateSystemController::ActionRemoved` |
+| `0x00101AA0` | 71 | VALIDATED | `SX2LevitateLaunchController::Start` |
+| `0x00101AE7` | 348 | VALIDATED | `SX2LevitateLaunchController::Launch` |
+| `0x00101C43` | 891 | VALIDATED | `SX2LevitateLaunchController::postSimulationCallback` |
+| `0x00101FBE` | 324 | VALIDATED | `SX2LevitateContinuousAddRegion::SX2LevitateContinuousAddRegion` |
+| `0x0010212A` | 135 | VALIDATED | `SX2LevitateSystemController::AddBody` |
+| `0x001021B1` | 68 | VALIDATED | `SX2LevitateLaunchController::AddBody` |
+| `0x001021F5` | 131 | VALIDATED | `SX2LevitateLaunchController::AddBodyContinuous` |
+| `0x00102278` | 423 | VALIDATED | `SX2LevitateContinuousAddRegion::addOverlappingCollidable` |
+| `0x0010241F` | 36 | VALIDATED | `hkArray_Destructor4` |
+| `0x00102443` | 36 | VALIDATED | `hkArray_Destructor8` |
+| `0x00102467` | 101 | VALIDATED | `SX2LevitateSystemController::SX2LevitateSystemController` |
+| `0x001024CC` | 223 | VALIDATED | `SX2LevitateSystemController::~SX2LevitateSystemController` |
+| `0x001025AB` | 211 | VALIDATED | `SX2LevitateLaunchController::~SX2LevitateLaunchController` |
+| `0x0010267E` | 822 | VALIDATED | `SX2LevitateSystemController::AddBodiesInSphere` |
+| `0x001029EC` | 407 | VALIDATED | `SX2LevitateLaunchController::CreateRegion` |
+| `0x00102B83` | 505 | PARTIAL | `SX2LevitateLaunchController::CreateShellBody` |
+| `0x00102D7C` | 169 | VALIDATED | `SX2LevitateLaunchController::SX2LevitateLaunchController` |
 
 ### `src/Matrix/xbox/Code/Graphics/XBRender.cpp` — 12/12 validated
 
@@ -2690,7 +2962,7 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x001382BE` | 78 | VALIDATED | `particleEngineRemoveSpaceWarps` |
 | `0x0013830C` | 167 | VALIDATED | `particleEnginePurge` |
 
-### `src/unknown/AIHeader.cpp` — 130/130 validated
+### `src/unknown/AIHeader.cpp` — 134/134 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -2824,6 +3096,10 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x000891C3` | 100 | VALIDATED | `AI_DeleteHeader` |
 | `0x00089227` | 71 | VALIDATED | `AI_NextTeamPosition` |
 | `0x0008926E` | 679 | VALIDATED | `AIHeader::StrafeInCorridor` |
+| `0x00089515` | 743 | VALIDATED | `AIHeader::EngageOnPath` |
+| `0x000897FC` | 51 | VALIDATED | `AIHeader::ReleasePath` |
+| `0x0008982F` | 585 | VALIDATED | `AIHeader::HideEntrance` |
+| `0x00089A78` | 275 | VALIDATED | `AI_SlotToward` |
 
 ### `src/unknown/AITutorialScript.cpp` — 10/10 validated
 
@@ -2840,14 +3116,84 @@ Validated code: 624,122 of 1,470,807 bytes (42.43%).
 | `0x000113EE` | 730 | VALIDATED | `AITutorial_UpdateTutor` |
 | `0x00011729` | 43 | VALIDATED | `AITutorial_Update` |
 
-### `src/unknown/CharacterScripts.cpp` — 3/4 validated
+### `src/unknown/CharacterScripts.cpp` — 74/74 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x0001F0AE` | 24 | VALIDATED | `Cs_AddFlags30000000` |
 | `0x0001F0C6` | 103 | VALIDATED | `Cs_LockAndAddFlags` |
 | `0x0001F12D` | 24 | VALIDATED | `Cs_AddFlags2004` |
-| `0x0001F145` | 558 | PARTIAL | `Cs_FightAIBase` |
+| `0x0001F145` | 558 | VALIDATED | `Cs_FightAIBase` |
+| `0x0001F373` | 297 | VALIDATED | `LsActorLocalVar::Script_0001F373` |
+| `0x0001F49C` | 383 | VALIDATED | `LsActorLocalVar::Script_0001F49C` |
+| `0x0001F61B` | 319 | VALIDATED | `LsActorLocalVar::Script_0001F61B` |
+| `0x0001F75A` | 287 | VALIDATED | `LsActorLocalVar::Script_0001F75A` |
+| `0x0001F879` | 287 | VALIDATED | `LsActorLocalVar::Script_0001F879` |
+| `0x0001F998` | 287 | VALIDATED | `LsActorLocalVar::Script_0001F998` |
+| `0x0001FAB7` | 314 | VALIDATED | `CsClockVars::Script_0001FAB7` |
+| `0x0001FBF1` | 287 | VALIDATED | `LsActorLocalVar::Script_0001FBF1` |
+| `0x0001FD10` | 287 | VALIDATED | `LsActorLocalVar::Script_0001FD10` |
+| `0x0001FE2F` | 306 | VALIDATED | `LsActorLocalVar::Script_0001FE2F` |
+| `0x0001FF61` | 345 | VALIDATED | `LsActorLocalVar::Script_0001FF61` |
+| `0x000200BA` | 299 | VALIDATED | `LsActorLocalVar::Script_000200BA` |
+| `0x000201E5` | 348 | VALIDATED | `LsActorLocalVar::Script_000201E5` |
+| `0x00020341` | 297 | VALIDATED | `LsActorLocalVar::Script_00020341` |
+| `0x0002046A` | 393 | VALIDATED | `LsActorLocalVar::Script_0002046A` |
+| `0x000205F3` | 297 | VALIDATED | `LsActorLocalVar::Script_000205F3` |
+| `0x0002071C` | 297 | VALIDATED | `LsActorLocalVar::Script_0002071C` |
+| `0x00020845` | 302 | VALIDATED | `LsActorLocalVar::Script_00020845` |
+| `0x00020973` | 297 | VALIDATED | `LsActorLocalVar::Script_00020973` |
+| `0x00020A9C` | 253 | VALIDATED | `LsActorLocalVar::Script_00020A9C` |
+| `0x00020B99` | 287 | VALIDATED | `LsActorLocalVar::Script_00020B99` |
+| `0x00020CB8` | 323 | VALIDATED | `CsClockVars::Script_00020CB8` |
+| `0x00020DFB` | 297 | VALIDATED | `LsActorLocalVar::Script_00020DFB` |
+| `0x00020F24` | 376 | VALIDATED | `CsVars2C::Script_00020F24` |
+| `0x0002109C` | 164 | VALIDATED | `LsActorLocalVar::Script_0002109C` |
+| `0x00021140` | 227 | VALIDATED | `LsActorLocalVar::Script_00021140` |
+| `0x00021223` | 287 | VALIDATED | `LsActorLocalVar::Script_00021223` |
+| `0x00021342` | 75 | VALIDATED | `LsActorLocalVar::Script_00021342` |
+| `0x0002138D` | 238 | VALIDATED | `LsActorLocalVar::Script_0002138D` |
+| `0x0002147B` | 287 | VALIDATED | `LsActorLocalVar::Script_0002147B` |
+| `0x0002159A` | 238 | VALIDATED | `LsActorLocalVar::Script_0002159A` |
+| `0x00021688` | 64 | VALIDATED | `Cs_Create_00021688` |
+| `0x000216C8` | 64 | VALIDATED | `Cs_Create_000216C8` |
+| `0x00021708` | 64 | VALIDATED | `Cs_Create_00021708` |
+| `0x00021748` | 64 | VALIDATED | `Cs_Create_00021748` |
+| `0x00021788` | 64 | VALIDATED | `Cs_Create_00021788` |
+| `0x000217C8` | 64 | VALIDATED | `Cs_Create_000217C8` |
+| `0x00021808` | 64 | VALIDATED | `Cs_Create_00021808` |
+| `0x00021848` | 64 | VALIDATED | `Cs_Create_00021848` |
+| `0x00021888` | 64 | VALIDATED | `Cs_Create_00021888` |
+| `0x000218C8` | 64 | VALIDATED | `Cs_Create_000218C8` |
+| `0x00021908` | 64 | VALIDATED | `Cs_Create_00021908` |
+| `0x00021948` | 64 | VALIDATED | `Cs_Create_00021948` |
+| `0x00021988` | 64 | VALIDATED | `Cs_Create_00021988` |
+| `0x000219C8` | 64 | VALIDATED | `Cs_Create_000219C8` |
+| `0x00021A08` | 64 | VALIDATED | `Cs_Create_00021A08` |
+| `0x00021A48` | 64 | VALIDATED | `Cs_Create_00021A48` |
+| `0x00021A88` | 64 | VALIDATED | `Cs_Create_00021A88` |
+| `0x00021AC8` | 64 | VALIDATED | `Cs_Create_00021AC8` |
+| `0x00021B08` | 64 | VALIDATED | `Cs_Create_00021B08` |
+| `0x00021B48` | 64 | VALIDATED | `Cs_Create_00021B48` |
+| `0x00021B88` | 64 | VALIDATED | `Cs_Create_00021B88` |
+| `0x00021BC8` | 64 | VALIDATED | `Cs_Create_00021BC8` |
+| `0x00021C08` | 64 | VALIDATED | `Cs_Create_00021C08` |
+| `0x00021C48` | 64 | VALIDATED | `Cs_Create_00021C48` |
+| `0x00021C88` | 64 | VALIDATED | `Cs_Create_00021C88` |
+| `0x00021CC8` | 64 | VALIDATED | `Cs_Create_00021CC8` |
+| `0x00021D08` | 64 | VALIDATED | `Cs_Create_00021D08` |
+| `0x00021D48` | 64 | VALIDATED | `Cs_Create_00021D48` |
+| `0x00021D88` | 64 | VALIDATED | `Cs_Create_00021D88` |
+| `0x00021DC8` | 64 | VALIDATED | `Cs_Create_00021DC8` |
+| `0x00021E08` | 64 | VALIDATED | `Cs_Create_00021E08` |
+| `0x00021E48` | 35 | VALIDATED | `Cs_DifficultyClass` |
+| `0x00021E6B` | 46 | VALIDATED | `Cs_Stat` |
+| `0x00021E99` | 224 | VALIDATED | `Cs_WeaponBurst` |
+| `0x00021F79` | 360 | VALIDATED | `Cs_UpdateEffects` |
+| `0x000220E1` | 474 | VALIDATED | `Cs_Update_000220E1` |
+| `0x000222BB` | 317 | VALIDATED | `Cs_Fn_000222BB` |
+| `0x000223F8` | 47 | VALIDATED | `Cs_Clamp` |
+| `0x00022427` | 638 | VALIDATED | `Cs_Fn_00022427` |
 
 ### `src/unknown/ControllerSettings.cpp` — 7/7 validated
 

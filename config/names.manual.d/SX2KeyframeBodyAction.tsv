@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: hkUnaryAction constructor and the SX2KeyframeBodyAction vftables (RTTI 0x0029F2E4 / 0x0029F2D0)
+0x0010132F	SX2KeyframeBodyAction::SX2KeyframeBodyAction	function
+# evidence: slot 5 (applyAction): zero velocities in state 2, else the object's matrix (+0xC4) moved by the rotated offset (+0xB8) as a hard keyframe (0x001BD840), then SX2ObjHeaderBody slot 5
+0x0010134E	SX2KeyframeBodyAction::applyAction	function

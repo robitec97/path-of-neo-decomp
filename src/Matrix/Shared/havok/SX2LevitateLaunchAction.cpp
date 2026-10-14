@@ -6,60 +6,13 @@
 // 0x0029F308, up to the next file's FLT_EPSILON / FLT_MAX / pi triple
 // 0x0029F338 (the levitate controllers, code from 0x001017D9);
 // SX2KeyframeBodyAction.cpp ends at 0x00101466.
-#include "Matrix/Shared/havok/HavokLib.h"
-#include "Matrix/Shared/havok/SX2RigidBody.h"
-
-// Havok's zero vector (library global).
-extern hkVector4 g_hkZero_0037B7C0;
-PON_REF(0x0037B7C0, &g_hkZero_0037B7C0);
-
-// hkRigidBody method (library): switches the body's motion (1 while levitated,
-// 2 afterwards; meaning hypothesis).
-void __thiscall hkRigidBody_SetMotionMode_001AEAA0(hkEntity* body, s32 mode);
-PON_REF(0x001AEAA0, &hkRigidBody_SetMotionMode_001AEAA0);
-
-// The motion's +0x70: the body's position (centre of mass, hypothesis).
-struct hkMotionPositionView {
-    u8 m_00[0x70];
-    hkVector4 m_position;   // 0x70
-};
-// The step information: +0 is the step time.
-struct hkStepInfoTimeView {
-    f32 m_deltaTime;
-};
-
-// The controller that launched the body (SX2LevitateLaunchController, the
-// levitate controller file): slot 2 is told when the action's body goes.
-class SX2LevitateControllerView {
-public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void ActionRemoved(class SX2LevitateLaunchAction* action);   // slot 2 (+8)
-};
-
-class SX2LevitateLaunchAction : public hkUnaryAction {
-public:
-    HK_DECLARE_ALLOCATOR(HK_MEMCLASS_ACTION)
-    SX2LevitateLaunchAction(hkRigidBody* body, SX2LevitateControllerView* controller, const hkVector4* target,
-                            f32 strength, s32 mode);   // 0x00101467
-    ~SX2LevitateLaunchAction();                        // 0x001014DB
-    void applyAction(const void* stepInfo) override;   // 0x0010151F
-    void listener_vf02(hkEntity* entity) override;     // 0x00101785
-
-    hkVector4 m_target;          // 0x20
-    f32 m_strength;              // 0x30
-    s32 m_mode;                  // 0x34: 0 spring, 1 attraction
-    hkVector4 m_dampAxis;        // 0x40: zero; damping along it while m_damp
-    u8 m_damp;                   // 0x50
-    SX2LevitateControllerView* m_controller;   // 0x54
-};
-PON_OFFSET(SX2LevitateLaunchAction, m_target, 0x20);
-PON_OFFSET(SX2LevitateLaunchAction, m_controller, 0x54);
+#include "Matrix/Shared/havok/SX2LevitateLaunchAction.h"
+#include "Matrix/Shared/havok/SX2LevitateSystemController.h"
 
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,float,int ret=ptr poke=0x40200100:{0x3F800000|0} poke=0x40200104:0x40000000
 // PON_TEST: poke=0x40200108:0xC0400000 poke=0x4020010C:0x3F800000
 PON_FUNC(0x00101467) SX2LevitateLaunchAction::SX2LevitateLaunchAction(hkRigidBody* body,
-                                                                     SX2LevitateControllerView* controller,
+                                                                     SX2LevitateSystemController* controller,
                                                                      const hkVector4* target, f32 strength, s32 mode)
     : hkUnaryAction(body) {
     m_target = *target;
@@ -82,13 +35,13 @@ PON_FUNC(0x001014DB) SX2LevitateLaunchAction::~SX2LevitateLaunchAction() {
 // * mass * 10 / f^2 (f = the distance, or 16 / f^3 below 2, 1e6 below 0.01)
 // and, while damping, an impulse -0.2 strength dt (velocity . axis) mass
 // along the axis.
-// PON_FIXTURE launch: conv=thiscall args=ptr ret=void seeds=300 poke=0x4F00010C:{0x40100100|0x40100100|0x40100100|0}
+// PON_FIXTURE launch: conv=thiscall args=ptr ret=void seeds=600 poke=0x4F00010C:{0x40100100|0x40100100|0x40100100|0}
 // PON_FIXTURE launch: poke=0x401001E0:{0|0x3F800000} poke=0x401001E4:{0xC11CF5C3|0xC0000000} poke=0x401001E8:{0|0x3F000000}
 // PON_FIXTURE launch: poke=0x4F000118:0x40200100 poke=0x4020013C:0x40300100 poke=0x40300100:0x4E300000
 // PON_FIXTURE launch: stub=0x000FA33E:f{2|0.5|0|1000.5} poke=0x4E30005C:0x0016F10B poke=0x4E30006C:0x0016F10B
 // PON_FIXTURE launch: stub=0x000FA370:0 deref=0x0016F10B:0:16
 // PON_FIXTURE launch: poke=0x40300140:{0x3F800000|0xC0000000} poke=0x40300144:{0|0x40400000} poke=0x40300148:{0x3E800000|0}
-// PON_FIXTURE launch: poke=0x40300170:{0|0x40000000|0x3F800000} poke=0x40300174:{0x3F800000|0x41200000} poke=0x40300178:{0|0x3C23D70A}
+// PON_FIXTURE launch: poke=0x40300170:{0|0x40000000|0x3F800000|0x3F9E0419} poke=0x40300174:{0x3F800000|0x41200000|0x3DFCD6E9} poke=0x40300178:{0|0x3C23D70A|0x3E8F5C29}
 // PON_FIXTURE launch: poke=0x4F000120:{0|0x40000000|0x3F800000} poke=0x4F000124:{0x3F800000|0x41200000|0x3F800000|0x3F80A3D7} poke=0x4F000128:{0|0x3C000000}
 // PON_FIXTURE launch: poke=0x4F000130:{0x3F800000|0x40A00000|0x3DCCCCCD} poke=0x4F000134:{0|1|1|2}
 // PON_FIXTURE launch: poke=0x4F000140:{0|0x3F800000} poke=0x4F000144:{0x3F800000|0} poke=0x4F000150:{0|1|1}

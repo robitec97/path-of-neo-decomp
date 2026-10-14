@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: hkUnaryAction constructor, SX2FlagMovedAction vftables (RTTI 0x0029F2AC / 0x0029F298), motion +0xB0/+0x30 copied, cos(angle), distance^2
+0x00101236	SX2FlagMovedAction::SX2FlagMovedAction	function
+# evidence: slot 5 of the SX2FlagMovedAction vftable (hkAction applyAction): distance / quaternion tests, body +0xD4 = 1, SX2Physics 0x0010439E
+0x0010129A	SX2FlagMovedAction::applyAction	function

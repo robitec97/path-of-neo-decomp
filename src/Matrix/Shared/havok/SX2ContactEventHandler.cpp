@@ -96,8 +96,8 @@ PON_FUNC(0x00100E70) SX2ContactEventHandler::~SX2ContactEventHandler() {}
 // PON_FIXTURE tri: poke=0x4E900018:{0|0x3F000000} poke=0x4E90001C:{0x3F800000|0x40800000} poke=0x4E900020:{0x3F800000|0}
 // PON_FIXTURE tri: poke=0x4E900024:{0x40000000|0xC0400000} poke=0x4E900028:{0x3F800000|0x3DCCCCCD} poke=0x4E90002C:{0|0x7FC00000}
 // PON_TEST: conv=thiscall args=ptr,{0|1},ptr,ptr ret=float use=tri seeds=200
-// PON_TEST: poke=0x40000110:{0x3F800000|0|0xBF800000} poke=0x40000114:{0|0x3F800000|0x3F000000}
-// PON_TEST: poke=0x40000118:{0x3F800000|0xBF800000|0x4CBEBC20}
+// PON_TEST: poke=0x40000110:{0x3F800000|0|0xBF800000} poke=0x40000114:{0|0x3F800000|0x3F000000|0x4CBEBC20}
+// PON_TEST: poke=0x40000118:{0x3F800000|0xBF800000|0x4CBEBC20|0xCCBEBC20}
 PON_FUNC(0x00100E82) f32 SX2ContactEventHandler::TriangleNormalDot(const hkContactPoint* contact, u32 triangle,
                                                                    const SX2CollisionMesh* mesh, hkVector4* normal) {
     const u32* t = &mesh->m_indices[triangle * 3];
@@ -124,11 +124,11 @@ PON_FUNC(0x00100E82) f32 SX2ContactEventHandler::TriangleNormalDot(const hkConta
 // with speed = |projected velocity|: type 8 bodies that accept the impact
 // (slot 8) are remembered for the post-step notification; above 0.1 both
 // bodies hear about it (slot 13) and an impact sound plays (speed * 100).
-// PON_FIXTURE ev: conv=thiscall args=ptr ret=void seeds=400
+// PON_FIXTURE ev: conv=thiscall args=ptr ret=void seeds=800
 // PON_FIXTURE ev: poke=0x40000108:{0x40100100|0x40180100} poke=0x4000010C:{0x40200100|0x40200100|0x40280100}
 // PON_FIXTURE ev: poke=0x40180100:0x40900100 poke=0x4018010C:0x40100100 poke=0x40180104:{6|9}
 // PON_FIXTURE ev: poke=0x40900100:0x4E100000
-// PON_FIXTURE ev: poke=0x40000114:0x40300100 poke=0x4000011C:{0x3F800000|0xBDCCCCCD|0x3DCCCCCC|0x7FC00000|0xC1200000}
+// PON_FIXTURE ev: poke=0x40000114:0x40300100 poke=0x4000011C:{0x3F800000|0xBDCCCCCD|0x3DCCCCCC|0x3DCCCCCD|0xC1200000}
 // PON_FIXTURE ev: poke=0x4010010C:0 poke=0x40100104:{3|5} poke=0x40100100:0x40900100
 // PON_FIXTURE ev: poke=0x40100120:0x40400100 poke=0x4020010C:0 poke=0x4028010C:0x40200100
 // PON_FIXTURE ev: poke=0x40200104:{1|7} poke=0x40200120:0x40500100 poke=0x4E100014:0x001ACCA0
@@ -138,8 +138,9 @@ PON_FUNC(0x00100E82) f32 SX2ContactEventHandler::TriangleNormalDot(const hkConta
 // PON_FIXTURE ev: poke=0x4E500038:0x000187A3 stub=0x000187A3:0x40600100 argmask=0x000187A3:0:0
 // PON_FIXTURE ev: poke=0x40600124:0x4EA00000 poke=0x40600120:0x4E900000
 // PON_FIXTURE ev: stub=0x00100E82:f{-1|0.5|0|nan|-0.25}
-// PON_FIXTURE ev: out=0x00100E82:3@0:{0x3F800000|0|0x40000000} out=0x00100E82:3@4:{0|0x3F800000|0x3F000000}
-// PON_FIXTURE ev: out=0x00100E82:3@8:{0x3F800000|0xBF800000|0} out=0x00100E82:3@0xC:{0}
+// PON_FIXTURE ev: out=0x00100E82:3@0:{0x3F800000|0|0x40000000|0x3E99999A|0x3F9E0419|0x40490FDB}
+// PON_FIXTURE ev: out=0x00100E82:3@4:{0|0x3F800000|0x3F000000|0x3FD9999A|0x3DFCD6E9|0x402DF854}
+// PON_FIXTURE ev: out=0x00100E82:3@8:{0x3F800000|0xBF800000|0|0x40F33333|0x3F13CD3A|0xC0C90FDB} out=0x00100E82:3@0xC:{0}
 // PON_FIXTURE ev: poke=0x40300110:{0|0x3F800000|0xBF800000} poke=0x40300114:{0x3F800000|0} poke=0x40300118:{0|0x3F000000}
 // PON_FIXTURE ev: poke=0x4040013C:0x40700100 poke=0x40700140:{0x40C00000|0x40800000|0xC0000000|0x41200000}
 // PON_FIXTURE ev: poke=0x40700144:{0|0x3F800000|0x40E00000} poke=0x40700148:{0x40400000|0|0xC1000000}
@@ -147,7 +148,7 @@ PON_FUNC(0x00100E82) f32 SX2ContactEventHandler::TriangleNormalDot(const hkConta
 // PON_FIXTURE ev: stub=0x000FA370:0 deref=0x0016F10B:0:16
 // PON_FIXTURE ev: poke=0x4E400020:0x000FA16F stub=0x000FA16F:{0|1|1} poke=0x4E500020:0x000FA16F
 // PON_FIXTURE ev: poke=0x4E400034:0x0016F10B poke=0x4E500034:0x0016F10B
-// PON_FIXTURE ev: stub=0x001F9F1B:f{1|0.05|0.1|0.2|-3|nan|10}
+// (fabs runs for real: no NaN, the CRT would enter its error handling.)
 // PON_TEST: use=ev
 PON_FUNC(0x00100FA4) void SX2ContactEventHandler::contactPointAddedCallback(hkContactPointAddedEvent& event) {
     SX2RigidBody* bodyA = (SX2RigidBody*)RootCollidable(event.m_bodyA)->m_owner;

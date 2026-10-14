@@ -1,0 +1,279 @@
+address	name	kind
+# evidence: Which column of the bark table the actor uses: 3 when its group (or squad) has more than one member, else 2. /GL: callers keep EDX across the call. (descriptive)
+0x00082F37	AI_BarkColumn	function
+# evidence: The dialog line for `event`: the actor's own voice set first (only sets 4, 5, 9, 10, 12 and 15 have their own lines), else the lines of every set. (descriptive)
+0x00082F8D	AI_BarkLine	function
+# evidence: Whether the actor must still wait before barking `event` again: the wait is drawn from ReactDelayTimes.bin (SX2Game.cpp loads it; record `event`, lo/hi by column) and compared with the actor's bark timer; the player never waits. (descriptive)
+0x0008302D	AI_BarkWaiting	function
+# evidence: Plays the actor's line for `event` (picking its voice first); `noWait` skips the bark timer. The volume falls with the distance of `target` to the player (0.01 per unit). (descriptive)
+0x0008309E	AI_Bark	function
+# evidence: The voice set of an actor type, -1 when it has none. (descriptive)
+0x000831BF	AI_VoiceSetOfType	function
+# evidence: number of voices of a voice set (the per-type table at 0x00286F20); helper of AI_PickVoice (descriptive)
+0x000831E2	AI_VoiceCount	function
+# evidence: Draws one of the voices of the actor's type and remembers the voice set. (descriptive)
+0x00083201	AI_PickVoice	function
+# evidence: The eight voice slots of an actor type (-1 where none) and how many are used. (descriptive)
+0x00083242	AI_GetVoicesOfType	function
+# evidence: Whether two points are within 0.0001 of each other in every coordinate. (descriptive)
+0x0008328E	Vec3_IsNear	function
+# evidence: The side of b relative to a in the XZ plane: 1 or -1 (also -1 when parallel). (descriptive)
+0x000832F9	Vec3_CrossSignXZ	function
+# evidence: The unit vector of a heading in degrees in the XZ plane: (cos, 0, -sin); returns `out`. MSVC passes the unrounded angle to cos and its float copy to sin. (descriptive)
+0x0008333B	HeadingToDirXZ	function
+# evidence: The same in two dimensions: (cos, -sin). (descriptive)
+0x0008337E	HeadingToDir2	function
+# evidence: Heights of the actor, crouched or standing (hypothesis: head and chest). (descriptive)
+0x000833B8	AIActor::HeadHeight	function
+# evidence: actor height times a factor like HeadHeight: the chest point used for lines of sight (descriptive)
+0x000833DF	AIActor::ChestHeight	function
+# evidence: Clears the brain's flags of `mask` (through 0x0009BF82) when any is set. (descriptive)
+0x00083406	AIBrain::ClearFlags	function
+# evidence: A 4-bit cell of a square grid (two cells per byte, high nibble first); 7 outside the grid. (descriptive)
+0x0008341B	AIGrid::Get	function
+# evidence: The object of node `i` (0x24-byte nodes at +4; flag 0x20 of byte +0xE: it has one, index +0x1F into the table at +0x94). (descriptive)
+0x00083459	AINodeSet::NodeObject	function
+# evidence: A stat of the actor (0x00021E6B, row 6) scaled by its FightAI percentage at +0x6B; the x87 value is returned unrounded. (descriptive)
+0x00083485	AI_ScaledStat	function
+# evidence: Restores the melee vortex default (RIM GLOBAL command 0x44 changes it). (descriptive)
+0x000834BA	AI_ResetMeleeVortex	function
+# evidence: Puts the clip of the actor's weapon (+0x420, else +0x41C) back into its reserve, optionally raising brain event 0xC, and sends the actor message 0x12. (descriptive)
+0x000834CB	AIHeader::UnloadWeapon	function
+# evidence: Whether the held weapon (+0x420) is of class 0x13 or lacks flag 4. (descriptive)
+0x00083540	AIHeader::WeaponIsReady	function
+# evidence: Whether the actor's AI is upside down (+0x230 below -0.01; gameRimExeAI.cpp's name). (descriptive)
+0x00083571	AIHeader::IsOnCeiling	function
+# evidence: calls WeaponStats.cpp 0x00049DAC with the header's actor (descriptive)
+0x00083595	AIHeader::WeaponCheck	function
+# evidence: Whether the held weapon has a weapon state and is of category 13 or its stats' +0xBC exceed 5. (descriptive)
+0x0008359F	AIHeader::HasLongWeapon	function
+# evidence: actor +0x420 (weapon in hand) is set (descriptive)
+0x000835F1	AIHeader::IsHoldingWeapon	function
+# evidence: Whether `a` can reach `b` (0x0009DD30, with half of `range` above 4) or, when `fallback` is set, 0x0009DD9A says so. (descriptive)
+0x00083602	Actor_CanReach	function
+# evidence: Whether `actor` (flag 0x20000000) can be reached; never the player while debugsettings +0xF4 is set. (descriptive)
+0x0008364C	AI_CanReachActor	function
+# evidence: A grenade throw of the actor: the next throw waits 210-300 updates, one grenade fewer, and the grenade joins the AI group 0x002FBEA8. (descriptive)
+0x0008368A	AIHeader::OnGrenadeSpawned	function
+# evidence: Whether the actor may act on its own now: not while the brain holds it (flags 0x2000 of +0x84/+0x8C, 0xF00 / 0x200000 of +0x08, state 3 or 4), and with brain +0x33C set only in header states 1, 2, 5, or 4 without a weapon. (descriptive)
+0x000836DE	AIHeader::CanActAlone	function
+# evidence: Whether the level clock (gamepointers+0x6B0) is at most `frames` updates past the time at +0x1FC (FightAI.cpp calls it TimeReached). (descriptive)
+0x00083751	AIHeader::IsRecent	function
+# evidence: Whether the actor is engaged this update (then +0x1FC becomes the level time): it adopts the target's AI as its +0x660 (telling its brain when both are of one class), and is engaged while its animation (+0x200) plays on, or when a target (+0x1BC / +0x1B4) ... (descriptive)
+0x0008376D	AIHeader::UpdateEngaged	function
+# evidence: The actor's backward and left directions (negated rows of its matrix). (descriptive)
+0x00083A70	AIHeader::Backward	function
+# evidence: returns the negated first matrix row of the actor (the companion of Backward) (descriptive)
+0x00083AA0	AIHeader::Left	function
+# evidence: Flag 0x200 of the actor's AI (gameRimExeAI.cpp's IsDead). (descriptive)
+0x00083AD0	AIHeader::IsDead	function
+# evidence: tests bit 0x10 of an actor flag word (descriptive)
+0x00083AE5	AIHeader::ActorFlag10	function
+# evidence: Whether the actor may throw a grenade: always, except the player without +0xB1 bit 7 (WeaponStats.cpp's CanThrow). (descriptive)
+0x00083AF4	AIHeader::CanThrow	function
+# evidence: Puts the brain into flag 0x10 once: an unarmed, unsure (+0x2E0 below 0.6) non-player actor plays action 0xB; brain event after (1 - sureness) * 13 + 0..4 + 2 updates; with a header and an id the brain's list at +0xA0 gets that header's actor position. (descriptive)
+0x00083B15	AIHeader::Flinch	function
+# evidence: Starts aiming at `target` (else +0x1B4) once 40 updates after the last change, or when the brain allows it (0x000996C9): AI flag 0x80000 and +0x1D4. (descriptive)
+0x00083BF2	AIHeader::StartAim	function
+# evidence: clears the aiming state set by StartAim (+0x1E4, +0x1D4) (descriptive)
+0x00083C57	AIHeader::StopAim	function
+# evidence: zeroes the aim offsets of the header (descriptive)
+0x00083C9B	AIHeader::ClearAimOffsets	function
+# evidence: Sets the turn of this update: the actor's turn rate (+0xA8, per scheme 0x002FBE3C) and its movement bits at +0xA0: 0x10 slow (turning less than 22 / 8 degrees, or forced), 2 turning on the spot (over 135), 1 cleared and 8 / 4 turn right / left (over 46 ... (descriptive)
+0x00083CCB	AIHeader::SetTurn	function
+# evidence: Sets the speed bits: 1 walking (no turn bit set), 0x80 for speed 2, 0x40 for 3. Speed 3 drops to 2 when the target is nearer than 170 or the turn is over 65 degrees; while flinching without an aim, speed 2 becomes 3 unless m_270 is 1 or 2. (descriptive)
+0x00083E9F	AIHeader::SetSpeed	function
+# evidence: The speed to move at (1-3) by the brain's state and the target distance +0x224. (descriptive)
+0x00083F5D	AIHeader::ChooseSpeed	function
+# evidence: Damps speed changes with a fatigue value (+0x278, 0..100 before adding the speed times 0x002D0874): below 60 speed 3 becomes 2, below 10 speed 2 becomes 1. (descriptive)
+0x00084020	AIHeader::DampSpeed	function
+# evidence: Turns the brain's virtual pad bits (+0x320) into the actor's control bits (+0xA0); without a path object (+0x2C8) the actor only stands (0x1000). The argument is not used. (descriptive)
+0x000840EB	AIHeader::ApplyPad	function
+# evidence: The actor's position: this one returns a Vec3 (through the caller's pointer, which MSVC returns in EAX); the next two fill an out parameter. (descriptive)
+0x0008444F	AIHeader::GetPosition	function
+# evidence: void variant of GetPosition: copies the actor position into the out argument (descriptive)
+0x0008446F	AIHeader::GetPosition2	function
+# evidence: The actor's head position (HeadHeight above its position). (descriptive)
+0x0008448E	AIHeader::GetHeadPosition	function
+# evidence: The same with the heights 100 (crouched) and 175. (descriptive)
+0x000844BD	AIHeader::GetEyePosition	function
+# evidence: What the brain reports for the target (+0x1B8, else +0x1B4); zero without one. (descriptive)
+0x00084528	AIHeader::GetTargetVector	function
+# evidence: The id (+0x64) of the current path node, 0 without one. (descriptive)
+0x0008458A	AIHeader::PathNodeId	function
+# evidence: Steps to the next path node (0x000A2980 from the current and the previous one) and takes its position (+0x38) as the goal +0x25C. (descriptive)
+0x0008459A	AIHeader::NextPathNode	function
+# evidence: The range of the weapon in hand (stats +0xE0), else 0x002D082C (800). (descriptive)
+0x000845F1	AIHeader::WeaponRange	function
+# evidence: The engagement range: header +0x320 when set (0 unless 0x00049E2C allows it), else the weapon's +0xDC (800 without stats, 0 without a weapon). (descriptive)
+0x00084630	AIHeader::EngageRange	function
+# evidence: Stops what the actor does: action 0xC (unless brain flag 0x20), clears brain flag 0x4000, resets the brain's two slots and its move (unless blocked, flag 0x400 or `keepMove`), and tells the squad the target's position (`pos`, else the target's own) with ... (descriptive)
+0x00084696	AIHeader::StopActing	function
+# evidence: Start of the actor's AI update: refreshes the position copy every 16th update, clears the strafe bit, moves the brain's pad and event words to their "previous" slots, decays the brain's push vector (+0x2E4) by 0.95 and marks a change of the control bits.
+0x000847AB	AIHeader::BeginUpdate	function
+# evidence: The reaction time: header +0xAC when set, else 0.15 / 0.33 for the player (0.33 while recently engaged, locked on or with brain +0x230 above 0) and 0.33 / 0.11 for others (flinching or not). (descriptive)
+0x0008491A	AIHeader::ReactionTime	function
+# evidence: Saves the head-tracking state (the RIM code pushes it around scripted looks). (descriptive)
+0x000849BF	AIHeadTrack::Push	function
+# evidence: pops the head-track stack pushed by AIHeadTrack::Push (descriptive)
+0x000849DF	AIHeadTrack::Pop	function
+# evidence: Sets the head-tracking mode: 0 stops (unless a mode above 6 is active), above 6 is kept on top of the current one; 2 looks at `point` (with `a4`), 3 follows `target`, 4 looks at `target`'s position (not at its own actor), 5 only sets the mode; `duration` > ... (descriptive)
+0x00084A03	AIHeadTrack::Set	function
+# evidence: The direction the head tracking wants: the looked-at point for modes 1-6 (+0x0C), the backward direction for modes 5 and 8 and unknown modes, and the backward direction turned by +-20..80 degrees for modes 9-16. (descriptive)
+0x00084AD5	AIHeader::HeadTrackDirection	function
+# evidence: Chooses what the head looks at (base mode, target and time; header `h` of the actor, its eye position and view direction) and returns the unit direction: the player keeps looking at its lock-on target; a flinching AI looks at its target (or along `dir` ... (descriptive)
+0x00084C9A	AIHeadTrack::ChooseLook	function
+# evidence: The next usable entry of the actor's team (+0x1A0) after `start`: records of 0x18 bytes (+0x50 count, +0x80) with flag 2 and without 0x100 own +0x0E entries of 0x3C bytes from index +0x12 (+0x84). NULL when `start` is the last one; when `start` is not ... (descriptive)
+0x0008518D	AI_NextTeamEntry	function
+# evidence: The corridor slot (0-3) of the actor on its path object (header+0x2C8), -1 without one: the header's +0x300 when set, else the path's link list. (descriptive)
+0x00085205	AI_CorridorSlot	function
+# evidence: The corridor point of the actor's slot (zero without one); returns `out`. (descriptive)
+0x00085242	AI_CorridorPoint	function
+# evidence: Whether corridor slot `i` is in use (+0x8C not 1e8) and at least 50.001 wide. (descriptive)
+0x000852C0	AIPathRef::SlotUsable	function
+# evidence: whether corridor slot i has a point (+0x8C w not 1e8) (descriptive)
+0x00085302	AIPathRef::SlotUsed	function
+# evidence: path info +0xC0 below 151 (descriptive)
+0x00085333	AIPathRef::IsNarrow	function
+# evidence: Whether the actor's corridor point lies to the right of its backward direction. (descriptive)
+0x00085351	AIHeader::CorridorOnRight	function
+# evidence: The neighbouring corridor slot (wrapping 0-3). (descriptive)
+0x000853AD	AIHeader::NextCorridorSlot	function
+# evidence: returns corridor point i of the path info (+0x80, 0x10 stride), zero without info (descriptive)
+0x000853D7	AIPathRef::SlotPoint	function
+# evidence: returns the w of corridor point i (descriptive)
+0x0008542C	AIPathRef::SlotW	function
+# evidence: Whether a usable, wide enough corridor slot points against `dir`. (descriptive)
+0x0008544C	AIPathRef::AnySlotFacing	function
+# evidence: The actor's corridor: its slot's point, the slot's corner and the next slot's corner (wrapping), and both half-widths (12). The player test result is not used. (descriptive)
+0x000854C2	AI_GetCorridor	function
+# evidence: A path event of the actor (+0x2AC flags): 0x1000 barks 0x3D and queues two brain actions; 0x4000 gives a grenade; 0x40000 / 0x8000 queue others; then brain event 5. (descriptive)
+0x00085570	AIHeader::OnPathEvent	function
+# evidence: Whether the brain's owner is past `target` along its corridor by more than `margin` (or within the owner's engagement range of it); true without a slot. (descriptive)
+0x00085637	AIBrain::IsPastTarget	function
+# evidence: Puts the header's actor into corridor slot `slot` (the path's slot mask +0xC4 and its link; +0x300 keeps it without a link). (descriptive)
+0x0008574C	AI_SetCorridorSlot	function
+# evidence: forwards to the AI group object 0x002FBEA8 method 0x0009CBDB (descriptive)
+0x000857BB	AI_GroupCall	function
+# evidence: Default brain values of a header (also called by SX2AI.cpp's creator). (descriptive)
+0x000857D2	AI_ResetHeader	function
+# evidence: the player actor's current target (descriptive)
+0x00085845	AI_PlayerTarget	function
+# evidence: the player actor's aiheader (actor+0x16C) (descriptive)
+0x00085862	AI_PlayerHeader	function
+# evidence: Whether the line from `a` to `b` is blocked: from their AI's eye points (+0x760), else their positions raised by 1.7 times a's height (+0x12C; the original uses a's height for b too) unless `atFeet`, else (when zero) their +0x120 points. The hit collider ... (descriptive)
+0x00085879	Actor_LOSBlocked	function
+# evidence: Whether the line between two points is blocked (`team` is passed by address). (descriptive)
+0x00085A70	AI_LineBlocked	function
+# evidence: clears the header's target fields (descriptive)
+0x00085B47	AI_ClearTarget	function
+# evidence: Plans the actor's route: to `goal` (keeping its flags in +0x18C), or along the current path event (+0x2AC), or by the team `team` (-1: its own). (descriptive)
+0x00085B6C	AI_PlanRoute	function
+# evidence: Takes the actor off the path object `info`: stops its move (header states 4), frees its link and clears its slot bit, and clears the header's path. (descriptive)
+0x00085D77	AI_LeavePath	function
+# evidence: The fill of the weapon in hand's clip (clip / clip size; 1 without one or for class 0x13), unrounded. (descriptive)
+0x00085E40	AI_ClipFill	function
+# evidence: Allocates the actor's 0x78-byte "aimdata" (+0x3E8).
+0x00085E89	AI_CreateAimData	function
+# evidence: The hit chance of `shooter` with `weapon` (+0x64 of its aim data): 1 within the weapon's minimum range, falling off over its range span, plus terms of the aim's +0x60 / +0x68 (and for the player a drift +0x74 grown by `moving`). The player without a ... (descriptive)
+0x00085EAE	AI_UpdateHitChance	function
+# evidence: Scatters the aim point `target` of `weapon`'s owner by the weapon's spread (owner stat 0 times +0x0C and the header's +0x210) times the miss chance, plus a second spread (+0x14) when the aim's +0x5C exceeds the weapon's +0x10; each axis is limited to the ... (descriptive)
+0x0008613D	AI_ScatterAim	function
+# evidence: Aims `weapon` (held by `shooter`) at `target` / `targetPos`: works out the muzzle point (the owner's chest-height point 50 units back, or `offset` through the weapon's matrix), the hit chance, the aim matrix (+0x18-0x57: side, up, back, muzzle), the aim ... (descriptive)
+0x000862E3	AI_AimWeapon	function
+# evidence: The point to aim at on `actor`: (1 - t) of the way from its AI's eye point (+0x760) to its second one (+0x754), else (one is zero, or class 0xB7) its +0x120 point. (descriptive)
+0x000866BC	AI_AimPoint	function
+# evidence: The nearest actor whose target (+0x1B4) is this header's actor; kept in +0x1BC. (descriptive)
+0x00086776	AIHeader::FindNearestAttacker	function
+# evidence: Marks which actors the camera sees (+0x4C8 bit 1): flag 0x40 always, actors of the player's team or flag 0x40000 when flag 0x80 is clear or nothing blocks the line from the camera (blender +0xA8) to their +0xFC point; +0x4D0 counts the updates since. (descriptive)
+0x00086840	AI_UpdateVisibility	function
+# evidence: Clears the player's hidden bit (+0x4C8 bit 2) unless it is in a hiding move, and leaves player state 3. (descriptive)
+0x0008695F	AI_UpdatePlayerHidden	function
+# evidence: Drops the player's lock-on when the locked actor is no longer hostile and visible, is flagged 0x10, or is more than 0x002D0810 (55) degrees above the player (class 0xB7 excepted); a locked object goes with its flag 0x80. (descriptive)
+0x000869BA	AI_CheckPlayerLock	function
+# evidence: Clears the player's mark `id` (15 records of 8 bytes at +0x124). (descriptive)
+0x00086B0C	AI_ClearPlayerMark	function
+# evidence: Sets the low (or, for a value without low bits, the high) half of the route flags (+0x18C), keeping the old ones in +0x190; 0x1000000 replaces all. (descriptive)
+0x00086B4E	AI_SetRouteFlags	function
+# evidence: The compiler-generated copy assignment of a 0x3C-byte route record (its bit fields are copied one member at a time, so some words are copied repeatedly). (descriptive)
+0x00086BC6	AIRouteRecord::operator=	function
+# evidence: Fires pad combo `combo` (0-63) of the actor when it is available (or `force`): its bits go to +0xB8/+0xBC and +0xC0/+0xC4; the available masks are cleared either way. (descriptive)
+0x00086C6A	AI_FireCombo	function
+# evidence: Starts the actor's flag-1 state (+0x90) when its AI is idle (no 0xC0 / 0x400E00 flags and no link); false when it is busy or already in it. (descriptive)
+0x00086CE0	AI_EnterState1	function
+# evidence: Has every AI targeting the player raise event 0x18 (0x000A548B, delay 0-29); returns how many did. (descriptive)
+0x00086D2E	AI_AlertPlayerAttackers	function
+# evidence: Whether the header's brain is a squad member (m_98 3) of a fighting class (not 0x5F, 0x7B, 0x100, 0x119, 0x129). (descriptive)
+0x00086D8F	AI_IsSquadFighter	function
+# evidence: The larger of two floats (the second when they compare unordered). (descriptive)
+0x00086DCC	AI_MaxF	function
+# evidence: Whether the actor reloads now: more likely the emptier its clip, by `percent` (a random 0-99 below percent - fill% + 100). The second argument is unused. (descriptive)
+0x00086DED	AIHeader::WantsReload	function
+# evidence: Whether `thrower` may throw a grenade (type `type`, -1: the one in hand) at `target`: not when it would land within the blast radius of the thrower, or (with 0x002FBE3E) of a target engaged within 52 updates; other AIs near the impact or the throw line are ... (descriptive)
+0x00086E1F	AI_GrenadeAllowed	function
+# evidence: Whether `thrower` may throw at `target` now: the target was not engaged within 0x002D087C (52) updates, or the thrower's brain option 0x80 allows it. (descriptive)
+0x00087261	AI_ThrowTimingOk	function
+# evidence: Looks for a point to back off to from the target: up to six candidates at the missing distance (+130) straight back, half of it, and 70 degrees to either side (full and half), the first one the brain accepts (0x00098C7F and 0x00097F0C) goes to `out`. False ... (descriptive)
+0x0008729A	AIHeader::FindBackOffPoint	function
+# evidence: The best weapon pickup for the actor within `range` (else brain +0x2DC): unowned weapons with ammo (guns only with brain option 0x2000000) the brain can reach, not far below, scored by distance (closer to the target when it has one), skipping ones an ally ... (descriptive)
+0x00087547	AIHeader::FindWeapon	function
+# evidence: Throws a grenade at the target when the actor has one, the throw timer is up, the brain is free and both throw checks pass (event 2, action 0x2D). (descriptive)
+0x00087857	AIHeader::TryThrowGrenade	function
+# evidence: Whether the actor was engaged in the last update with a target and its brain's +0x490 equals +0x494. (descriptive)
+0x000878DA	AIHeader::IsEngagedNow	function
+# evidence: Ends melee (gameRimExeAI.cpp's MeleeOff): drops the engagement time, tells the FightAI (message 1), arms the actor or sends an unarmed one to the best weapon pickup, and with brain option 0x8000 starts action 0xD. (descriptive)
+0x0008790F	AIHeader::MeleeOff	function
+# evidence: Whether to hit the target in melee: no ready weapon, a target, brain option 0x100, not blocked, engaged within 90 updates, and the melee vortex (+0x31C) plus 120 exceeds the squared distance (the original compares a length with a squared length). (descriptive)
+0x00087A58	AIHeader::WantsMelee	function
+# evidence: The best hide node: of the team entries flagged 0x200 (not 0x100), the one nearest the actor among those at least 900 units from the target (or the actor), else the first one between 400 and 900 units. (descriptive)
+0x00087AD6	AIHeader::FindHideNode	function
+# evidence: Whether the actor should flee (brain flag 0x10 required): always with no courage (+0x238 = 0; only with 0x002FBF5C set when positive), else when the courage (+0x239) less its own losses and the squad's, plus the target's, drops to 0x002D0880 (-100). (descriptive)
+0x00087C31	AIHeader::ShouldFlee	function
+# evidence: Sets the actor's target: keeps the old one while the brain holds it (flag 0x2000) unless `force`; a new target clears the brain's flags 0x2000 / 0xE, stops its move in header state 2, warns about friendly or dying targets, and counts the attackers of each ... (descriptive)
+0x00087D92	AIHeader::SetTarget	function
+# evidence: The distance the actor wants to keep for move mode `mode`: mode 2 (attack) uses the weapon range plus the brain's +0x284 (+270 with pad bit 0x40 of the last update) when it can reach the target and may shoot, else 150 (+35 while engaged); 2.73e37 means ... (descriptive)
+0x00087F09	AIHeader::KeepDistance	function
+# evidence: 10 when `other` (reachable, with an AI) is within the larger of its AI's +0x6C4 * 100 * header +0xC4 and the mean of both actors' +0x1AC (and 4000 units at most), else 0. (descriptive)
+0x00088140	AIHeader::IsClose	function
+# evidence: Tells the brain about every other AI (not an ally) close to the actor: event 1 and a list entry 2 with its position (not while blocked, bits 1 and 5). (descriptive)
+0x000881F0	AIHeader::AlertOthers	function
+# evidence: Reacts to being hit by `src`: takes it as the target (unless one is set and changes are blocked), then either records it (brain option 0x1000000) and moves to it, or stops (slots, flag 0x4000, event after 0-5 updates), barks event 1 and, when free, runs to ... (descriptive)
+0x000882A3	AIHeader::OnHit	function
+# evidence: Handles the target going out of sight (`lost`: dropped; `search`: look for it). A lost target ends the action, with bark 0x17 when no other hostile is known; a search barks 3, stops and moves to the last seen position; else the brain follows a remembered ... (descriptive)
+0x000884C3	AIHeader::OnTargetLost	function
+# evidence: The signed angle between the head-tracking direction and the direction from the head to `point`, unrounded. (descriptive)
+0x00088911	AIHeader::AngleTo	function
+# evidence: The same in the XZ plane, from the actor's flat facing (0x00022DA9) to `point`. (descriptive)
+0x00088979	AIHeader::AngleTo2D	function
+# evidence: Head-tracking shortcuts: look at a point, at an actor, or a plain mode. (descriptive)
+0x000889DD	AIHeader::LookAtPoint	function
+# evidence: SetHeadMode-style wrapper storing an actor to track (descriptive)
+0x000889F9	AIHeader::HeadTrack	function
+# evidence: stores the head-track mode, argument and duration (descriptive)
+0x00088A14	AIHeader::SetHeadMode	function
+# evidence: One update of head tracking for header `h` (eye position and view direction): applies a requested mode (+0x44) and the mode's end time, works out the wanted look direction for the mode (0 automatic through ChooseLook, 1 the point, 2 the view turned by ... (descriptive)
+0x00088A2F	AIHeadTrack::Update	function
+# evidence: Deletes the actor's AI: leaves its path, leaves the AI group and, for an actor whose +0x498 is set, also deletes the brain (scalar deleting destructor, vtable slot 0) after taking it out of the group; then frees the header through the allocator's free hook. (descriptive)
+0x000891C3	AI_DeleteHeader	function
+# evidence: The position of the next usable team entry after `*cursor` (AI_NextTeamEntry), which it stores back in `*cursor`; zero when there is none. Returns `out`. (descriptive)
+0x00089227	AI_NextTeamPosition	function
+# evidence: Keeps the actor inside its corridor while it faces its target: picks the corridor side (`side` -1: the side its corridor point is on), takes the neighbouring slot on that side (else the other side) whose direction is within the slot's limit of the target, ... (descriptive)
+0x0008926E	AIHeader::StrafeInCorridor	function
+# evidence: The actors on `path` (or just `other`) that are hostile to this one engage it: they remember this actor (300) and, unless they are busy (+0x400), target it and get event 0x2A; this actor remembers them (100) and targets them unless busy, and they bark 0x38 ... (descriptive)
+0x00089515	AIHeader::EngageOnPath	function
+# evidence: Lets go of the path object (brain flag 0x20, which goes with flag 1): keeps it in +0x2C4 and leaves it. Returns whether the actor was on one. (descriptive)
+0x000897FC	AIHeader::ReleasePath	function
+# evidence: The special entrance animation for the hide node (+0x214) the actor is heading to (header state 0x314 == 4), or -1: tested every fourth update (by the AI's number) or within 5 updates of +0x1F8, never when the first actor on its path is hostile; the node ... (descriptive)
+0x0008982F	AIHeader::HideEntrance	function
+# evidence: The usable corridor slot of `path` (not in `exclude`, a bit per slot) whose direction points most against the direction from the path object to `point`; -1 when `point` is (almost) zero or no slot points against it. (descriptive)
+0x00089A78	AI_SlotToward	function
+# evidence: record count of common\misc\ReactDelayTimes.bin (SX2Game.cpp loads it); range check of AI_BarkWaiting
+0x002FBE28	g_reactDelayTimesCount	data
+# evidence: records of ReactDelayTimes.bin read by AI_BarkWaiting (descriptive)
+0x002FBE2C	g_reactDelayTimes	data
+# evidence: 490.0 copied to the melee vortex by AI_ResetMeleeVortex (descriptive)
+0x002D0858	g_aiMeleeVortexInit	data
+# evidence: 490.0; header +0x31C melee vortex; set by RIM GLOBAL command 0x44 (descriptive)
+0x002D085C	g_aiMeleeVortex	data
+# evidence: 240.0 header+0x318 default (FightAI.cpp brain318Default) (descriptive)
+0x002D0814	g_aiHeader318Default	data

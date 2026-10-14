@@ -518,3 +518,24 @@ Vec3* __thiscall SkAI_ProbeWall(SkAI* self);                             // 0x00
 // local frame at +0; 3/4 the offsets +0x2F8/+0x314) by `blend`, keeping
 // out.y >= minY (not for 3/4).
 void __thiscall SkAI_BlendFocus(SkAI* self, Vec3* out, s32 kind, f32 minY, f32 blend);   // 0x0006E8F0
+
+// ---- the animation library ------------------------------------------------------------------
+// Loaded skeleton files (list: first +0, last +4; links +0x28/+0x2C, name +8)
+// and action sets (an action table with its name at +8, files listed at
+// +0x30/+0x34, a reference count at +0x38); action files keep their own
+// reference count at +0x30. Names are case-insensitive.
+void* __thiscall SkLib_FindSkeleton(void* self, const char* name);      // 0x0006EE26
+// Adds a skeleton from `file` (relocated) or loads common\animation\<name>.asb
+// (the library's default name +0xC through Identity_00040344).
+void* __thiscall SkLib_AddSkeleton(void* self, const char* name, void* file);   // 0x0006EE4F
+// Drops a reference to an action set; frees it and its files at 0.
+void __thiscall SkLib_ReleaseSet(void* self, u8* set);                   // 0x0006EF17
+u8* __thiscall SkLib_FindActionFile(void* self, u8* set, const char* name);    // 0x0006EFA6
+// Adds a reference to the action file `name` of `set`, loading
+// common\animation\<set>_<name>.ach (or relocating `file`) the first time.
+void __thiscall SkLib_AddActionFile(void* self, u8* set, const char* name, void* file);   // 0x0006EFD0
+void __thiscall SkLib_ReleaseActionFile(void* self, u8* set, const char* name);   // 0x0006F0AF
+// Frames: translation `from`, y axis normalize(from - to), x = y x up, z = x x y.
+void Mat4_FromYAxis(Mat4* out, const Vec3* from, const Vec3* to, const Vec3* up);   // 0x0006F11F
+// z axis normalize(dir), x = up x z, y = z x x (identity translation).
+void Mat4_FromZAxis(Mat4* out, const Vec3* dir, const Vec3* up);         // 0x0006F22C

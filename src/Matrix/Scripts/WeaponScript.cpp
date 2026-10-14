@@ -42,7 +42,9 @@ struct WsAI {                    // actor +0x178 (RimActorAI)
     u8 m_5F4[0x680 - 0x5F4];
     WsAI* master;                // 0x680
     WsAI* slave;                 // 0x684
-    u8 m_688[0x6D4 - 0x688];
+    u8 m_688[0x6C4 - 0x688];
+    f32 m_6C4;                   // 0x6C4: set to 30 by a gun's shot (0x0003175A)
+    u8 m_6C8[0x6D4 - 0x6C8];
     struct WsAnimState* animState;   // 0x6D4
     u8 m_6D8[0x760 - 0x6D8];
     Vec3 m_760;                  // 0x760: the muzzle / hand position (hypothesis)
@@ -89,10 +91,18 @@ struct WsBrain {                 // actor +0x16C
     u32 m_0B0;                   // 0x0B0: bit 14 read by 0x0002E0D8
     u8 m_0B4[0xB8 - 0xB4];
     s32 m_0B8;                   // 0x0B8: 8 for a weapon lying on the ground (0x0002F30D)
-    u8 m_0BC[0x2D4 - 0xBC];
+    u8 m_0BC[0x180 - 0xBC];
+    f32 m_180;                   // 0x180: 0 on a gun's first frame (0x0003175A)
+    f32 m_184;                   // 0x184: the gun's stats +0x40 on its first frame
+    u8 m_188;                    // 0x188: non-zero: reloads take the ammo from the reserve (0x0003175A)
+    u8 m_189[0x1B4 - 0x189];
+    struct WsActor* target;      // 0x1B4: the brain's target (WsTurretBrain::target)
+    u8 m_1B8[0x2D4 - 0x1B8];
     u16 m_2D4;                   // 0x2D4: the dword 0x2D4-0x2D7 is cleared by the glow script
     u8 m_2D6;                    // 0x2D6
     u8 m_2D7;                    // 0x2D7: bit 1: a holder whose dropped weapons are emptied
+
+    void Fn_0008D61F(WsActor* shooter, s32 shotType);
 };
 PON_OFFSET(WsBrain, m_0B8, 0xB8);
 PON_OFFSET(WsBrain, m_2D4, 0x2D4);
@@ -115,7 +125,8 @@ PON_OFFSET(WsBody, m_2D6, 0x2D6);
 PON_OFFSET(WsBrain, m_0B0, 0xB0);
 
 struct WsClass {                 // actor +0x144: the class description
-    u8 m_00[4];
+    u8 flags;                    // 0x00: bit 2 keeps a gun's firing state as it is (0x0003175A)
+    u8 m_01[3];
     char name[0x28 - 4];         // 0x04: printed with "%s"
     s32 category;                // 0x28: 1 and 0x11 tested (WeaponStats.h's m_category)
     s32 type;                    // 0x2C: weapon / projectile type (WeaponStats.h)
@@ -130,7 +141,9 @@ struct WsClass {                 // actor +0x144: the class description
 struct WsWeaponStats {
     u8 m_00[0x2C];
     s32 m_2C;                    // 0x2C: the reserve's limit (0x0002B7FC)
-    u8 m_30[0x3C - 0x30];
+    s32 m_30;                    // 0x30: a full clip (reloads fill the ammo up to it)
+    s32 m_34;                    // 0x34: the player's lock-out after a shot (times brain stat 15)
+    s32 m_38;                    // 0x38: the others' lock-out
     f32 m_3C;                    // 0x3C: a bullet's range (hypothesis); a quarter of it is random
     s32 m_40;                    // 0x40: copied to the bullet info's +0x18
     u8 m_44[0x48 - 0x44];
@@ -199,7 +212,8 @@ struct WsWeaponFX {
     Vec3 muzzle;                 // 0x00: the muzzle offset in the weapon's frame (hypothesis)
     s16 m_0C;                    // 0x0C, 0x0E: copied into a bullet's info (+0x30 / +0x32)
     s16 m_0E;
-    u8 m_10[0x18 - 0x10];
+    f32 m_10;                    // 0x10: a reload's countdown (frames; -100 while a burst reload waits)
+    f32 m_14;                    // 0x14: the lock-out until the next shot (frames)
     s16 fireEffects[24];         // 0x18: particle effects of a shot, -1 terminated (0x0003144D)
     s16 shotType;                // 0x48: passed to the shoot function (0x18 and 0xBD fire without a flag)
     s16 m_4A;                    // 0x4A: -1 for the guns set up here
@@ -228,7 +242,9 @@ struct WsWeaponFX {
     u8 m_122[0x128 - 0x122];
     WsWeaponStats* stats;        // 0x128
     struct WsGrenadeStats* grenadeStats;   // 0x12C
-    u8 m_130[0x17C - 0x130];
+    u8 m_130[0x174 - 0x130];     // 0x134: a matrix (the charge gun's resting frame)
+    struct WsEmitter* m_174;     // 0x174, 0x178: stopped when the weapon is dropped (0x0003175A)
+    struct WsEmitter* m_178;
 };
 PON_SIZE(WsWeaponFX, 0x17C);
 PON_OFFSET(WsWeaponFX, shotType, 0x48);
@@ -251,7 +267,9 @@ struct WsActor {
     s32 m_090;                   // 0x090: a grenade's fuse (it explodes when +0x94 reaches it)
     s32 m_094;                   // 0x094: -1 for a removed (dropped and faded) weapon
     f32 m_098;                   // 0x098: a dropped weapon's age in frames (-1 when removed)
-    u8 m_09C[0xCC - 0x9C];
+    u8 m_09C[0xA0 - 0x9C];
+    u32 m_0A0;                   // 0x0A0: bit 31 ignores the weapon's aim (+0x3E8) for a holder (0x0003175A)
+    u8 m_0A4[0xCC - 0xA4];
     Vec3 pos;                    // 0x0CC
     Vec3 m_0D8;                  // 0x0D8: set to the position when dropped
     Vec3 m_0E4;                  // 0x0E4: moved along the forward axis by 0x0002E0F1
@@ -274,7 +292,11 @@ struct WsActor {
     u8 m_3CA;
     u8 m_3CB_;
     s32 m_3CC;                   // 0x3CC: the damage of the last melee hit taken (0x0003230D)                    // 0x3CA: selects the effect pair of a body hit (0x0002E2A1)
-    u8 m_3D0[0x3F4 - 0x3D0];
+    u8 m_3D0[0x3E0 - 0x3D0];
+    struct WsAim* aim;           // 0x3E0: the player's aim (the charge gun moves its +0x0C to the target)
+    u8 m_3E4[0x3E8 - 0x3E4];
+    struct WsAim* m_3E8;         // 0x3E8: a weapon's aim (hypothesis)
+    u8 m_3EC[0x3F4 - 0x3EC];
     WsActor* m_3F4;              // 0x3F4: a weapon's holder (0x0002E40B)
     WsActor* shooter;            // 0x3F8: a projectile's shooter (WeaponStats.h's m_owner)
     WsActor* m_3FC;              // 0x3FC: owner whose weapon state is used (0x0002E0BA)
@@ -286,14 +308,18 @@ struct WsActor {
     struct WsBulletInfo* bulletInfo;   // 0x438: "SX2BulletInfo" (WeaponStats.h's BulletFX)
     WsWeaponFX* weaponFX;        // 0x43C
     struct WsInventory* inventory;   // 0x440
-    u8 m_444[0x460 - 0x444];
+    u8 m_444[0x45C - 0x444];
+    f32 m_45C;                   // 0x45C: a holder's +0x98 copied when its gun fires
     s32 kills;                   // 0x460: incremented for a grenade's shooter when it explodes (hypothesis)
-    u8 m_464[0x4C8 - 0x464];
+    u8 m_464[0x498 - 0x464];
+    u8 m_498;                    // 0x498: non-zero: a brain's target is told who shoots (0x0008D61F)
+    u8 m_499[0x4C8 - 0x499];
     u32 miscFlags;               // 0x4C8: 0x100 = the holder's weapons do not decay (gameRimExeAI.h)
     u8 m_4CC[0x4E4 - 0x4CC];
     f32 soundDistanceScale;      // 0x4E4: RimSetSoundMinMaxDistanceMultiplier (gameRimExeAI.h)
 
     u8 IsPlayer_000AF083();
+    x87 EyeHeight_0002276B();
     struct WsZone* GetZone_000110A9();
     WsWeaponFX* GetWeaponFX();
     s16* Reserve_0002B7FC();
@@ -664,7 +690,7 @@ PON_REF(0x000AC5A0, &WS_PlayAction_000AC5A0);
 // PON_FIXTURE shot: poke=0x40C0038C:float poke=0x40C00390:float poke=0x40C00394:float poke=0x40C003BC:float poke=0x40C003C0:float
 // PON_FIXTURE shot: poke=0x40C003C4:float deref=0x0002AE3B:2:12
 // PON_TEST: args=ptr,ptr,ptr,ptr ret=int seeds=256 use=shot
-PON_FUNC(0x0002E5DA) s32 WS_WeaponShot(void*, WsActor* weapon, void*, WsWeaponFX* fx) {
+PON_FUNC(0x0002E5DA) s32 WS_WeaponShot(void*, WsActor* weapon, void*, WsWeaponFX* fx, u8, u8, u8) {
     u32 flags = weapon->flags88;
     if (!(flags & 0x1000000)) {
         if (flags & 0x8000000) {
@@ -768,7 +794,7 @@ PON_FUNC(0x0002E7FE) s32 WS_MuzzleEffects(void*, WsActor* weapon, void*, WsWeapo
 // PON_FIXTURE reload: poke=0x4080041C:{0x40C00000|0|0x40C00000} poke=0x40C0043C:0x40D00000 poke=0x40D00128:0x40E00000
 // PON_FIXTURE reload: poke=0x40E000D4:{1|1|0}
 // PON_TEST: args=ptr,ptr ret=int seeds=256 use=reload
-PON_FUNC(0x0002E957) s32 WS_WeaponReload(void*, WsActor* weapon) {
+PON_FUNC(0x0002E957) s32 WS_WeaponReload(void*, WsActor* weapon, void*) {
     WsAI* ai = weapon->m_3F4->ai;
     if (ai->flags5D4 & 0x400400)
         return 0;
@@ -2301,7 +2327,7 @@ PON_FUNC(0x00038AB6) void WS_Script_00038AB6(GamePointers* gp, WsActor* actor) {
 // PON_TEST: poke=0x40300100:float poke=0x40300104:float poke=0x40300108:float poke=0x40100170:float poke=0x40100174:float
 // PON_TEST: poke=0x40100178:float execute=0x0011012B poke=0x002EA6D8:0x40800000 poke=0x401004F4:{0x40900000|0}
 // PON_TEST: poke=0x409004E4:float
-PON_FUNC(0x00031689) s32 WS_WeaponSoundPos(void*, WsActor* weapon, void*, WsWeaponFX* fx) {
+PON_FUNC(0x00031689) s32 WS_WeaponSoundPos(void*, WsActor* weapon, void*, WsWeaponFX* fx, s32) {
     Vec3 at;
     at.x = fx->muzzle.x;
     at.y = fx->muzzle.y;
@@ -2326,8 +2352,10 @@ void WS_ShotSoundDone_000AED03(s32 handle);
 PON_REF(0x000AED03, &WS_ShotSoundDone_000AED03);
 struct WsSoundEngine2 {
     s32 Fn_000CB2B9(s32 handle, s32 kind, s32 a3, s32 a4, s32 a5);
+    s32 Fn_000CABF9(s32 handle, s32 kind);   // ParticleEffect.cpp: stops a sound for good (hypothesis)
 };
 PON_REF(0x000CB2B9, &WsSoundEngine2::Fn_000CB2B9);
+PON_REF(0x000CABF9, &WsSoundEngine2::Fn_000CABF9);
 
 // A shot's effects: restarts the fx's particle list at the muzzle (weapon class
 // 0xBB keeps running emitters) and, every soundDelay shots, stops the looping
@@ -2415,9 +2443,314 @@ PON_SIZE(WsSoundRecord, 0x7C);
 extern WsSoundRecord* g_wsSoundIds_003069D0;
 PON_REF(0x003069D0, &g_wsSoundIds_003069D0);
 
-// The gun script (defined further down; not reconstructed yet).
-s32 WS_GunScript(GamePointers* gp, WsActor* actor, WsScriptState* state, WsWeaponFX* fx);
-PON_REF(0x0003175A, &WS_GunScript);
+// An aim record (actor +0x3E0 of the player, +0x3E8 of a weapon; names descriptive).
+struct WsAim {
+    u8 m_00[8];
+    s32 m_08;                    // 0x08: non-zero makes a gun's shot an aimed one (0x0003175A)
+};
+
+// SX2Game.cpp's g_lastStep_002EECC0: set during the frame's last step.
+extern s32 g_wsLastStep_002EECC0;
+PON_REF(0x002EECC0, &g_wsLastStep_002EECC0);
+// AIHeader.h's AI_EyeHeight_0002276B (105 / 130, in ST0).
+PON_REF(0x0002276B, &WsActor::EyeHeight_0002276B);
+// Whether an AI holder's gun has something to shoot at (cdecl; 2.2 KB, not
+// reconstructed; hypothesis from its use as the shot's "aimed" flag).
+u8 WS_Fn_0008BABB(WsActor* weapon, WsWeaponFX* fx);
+PON_REF(0x0008BABB, &WS_Fn_0008BABB);
+// Tells a target's brain who shoots at it (thiscall on the target's brain).
+PON_REF(0x0008D61F, &WsBrain::Fn_0008D61F);
+
+// The loop sound of a gun (fx +0x60) is stopped and released when fx +0x94 has
+// bits 0 and 3 (kind 2 with bit 2, else 1).
+static inline void WS_StopLoopSound(WsWeaponFX* fx) {
+    u16 f = fx->m_94;
+    if (fx->sound != -1 && (f & 1) && (f & 8)) {
+        s32 kind = (f & 4) ? 2 : 1;
+        WS_SoundEnsure_00022E10();
+        ((WsSoundEngine2*)g_wsSound_002EA6D8)->Fn_000CB2B9(fx->sound, kind, 0, 0, 0);
+        WS_SoundEnsure_00022E10();
+        ((WsSoundEngine2*)g_wsSound_002EA6D8)->Fn_000CABF9(fx->sound, kind);
+        fx->sound = -1;
+    }
+}
+
+// The gun script (every gun runner and the charge gun end with it). A held gun
+// follows its holder (unless the holder's flags88 bit 18 is set and the gun's
+// bit 2 is not): the holder's matrix, 50 behind it at eye height. First frame:
+// the brain's +0xB8 = 8, +0x184 = stats +0x40. A dropped or empty gun ages
+// (0x0002E512). The lock-out (fx +0x14) runs down by the frame time (times the
+// holder's AI 0x0002E04A). A held, active gun (not flags88 bit 2): reloads when
+// empty and firing (from the reserve when the holder's brain +0x188 is set),
+// counts a reload down (fx +0x10), plays the reload (0x0002E957, bit 16 with no
+// lock-out), fires a pending shot (bit 27: 0x0002E5DA, 0x0002E7FE, ammo, the
+// holder's +0x460, lock-out = brain stat 15 times stats +0x34 / +0x38), starts
+// a shot on a firing gun (bit 15: animation 0x650-0x652, 0x0003144D) or stops
+// the loop sound when idle; the player's reserve is kept full with the
+// cheats (debug +0xB0 / +0x31C, gamepointers +0x1D0 bit 0). A gun lying on the
+// ground (no holder) glows (six effects) while it has ammo; an inactive gun
+// (bit 2) stops the glow and the loop sound and the player's gun is refilled.
+// Finally the player's gun counts fx +0xA4 up (fx +0x96 cleared from 15 on).
+// PON_FIXTURE gunscript: args=ptr,0x40100100,0x40200100,{0x40300100|0x40300100|0x40300100|0x40300100|0} ret=int seeds=800
+// PON_FIXTURE gunscript: poke=0x401004F4:{0x40800000|0x40800000|0x40800000|0} poke=0x40100194:{0|5|5|5|-1}
+// PON_FIXTURE gunscript: poke=0x40100188:{0|4|0x8000|0x18000|0x88000|0x8000000|0x18008000|0x40000000|0x2008000|0x1808000|0x8810000|0x10000|0x8002000|0x9008000|0x808000|0x808000|0x8000}
+// PON_FIXTURE gunscript: poke=0x40100244:0x40900000 poke=0x40900000:{0|4|0} poke=0x40900028:{0x11|1|0x11|0}
+// PON_FIXTURE gunscript: poke=0x401001CC:float poke=0x401001D0:float poke=0x401001D4:float poke=0x401004E8:{0x40A00000|0|0xFFFFFFE8}
+// PON_FIXTURE gunscript: poke=0x40A00008:{0|1} poke=0x4010053C:{0x40300100|0x40300100|0x40300100|0x40300100}
+// PON_FIXTURE gunscript: poke=0x40800088:{0|0x20000|0x40000|0x60000|0x20000} poke=0x40800060:float poke=0x40800068:float
+// PON_FIXTURE gunscript: poke=0x40800070:float poke=0x40800074:{0xBF800000|0x42C80000|0} poke=0x40800078:float poke=0x408000A0:{0|0x80000000|0}
+// PON_FIXTURE gunscript: poke=0x4080016C:{0x40C00000|0x40C00000|0} poke=0x40C00188:{0|1} poke=0x40C001B4:{0x40D00000|0}
+// PON_FIXTURE gunscript: poke=0x40D00498:{0|1} poke=0x40D0016C:0x40E00000 poke=0x40800178:{0x40F00000|0x40F00000|0}
+// PON_FIXTURE gunscript: poke=0x408003E0:{0x41000000|0} poke=0x41000008:{0|1} poke=0x4080041C:{0x41100000|0}
+// PON_FIXTURE gunscript: poke=0x4110043C:0x41200000 poke=0x41200128:0x41300000 poke=0x413000D4:{0|1} poke=0x40800098:float
+// PON_FIXTURE gunscript: poke=0x002EEC54:0x41400000 poke=0x41400144:{0x40800000|0} poke=0x414001D0:{0|1|0}
+// PON_FIXTURE gunscript: poke=0x002EF594:0x41500000 poke=0x415000B0:{0|1|0} poke=0x41500314:{0|0|1} poke=0x4150031C:{0|1|0}
+// PON_FIXTURE gunscript: poke=0x002EECC0:{0|1|1} poke=0x002EEC5C:0x41600000 poke=0x416002B0:{0x3C888889|0x3F800000|0x40000000|0x3DCCCCCD}
+// PON_FIXTURE gunscript: poke=0x002EECA4:{0x3C888889|0x3F800000}
+// PON_FIXTURE gunscript: poke=0x40300110:{0|0xC2C80000|0x40000000|0x3F000000|0xBF800000|0x7FC00000|0x3C000000}
+// PON_FIXTURE gunscript: poke=0x40300114:{0|0x40000000|0xBF800000|0x7FC00000|0|0x3C000000|0x3DCCCCCD|0x41200000} poke=0x40300160:{-1|7}
+// PON_FIXTURE gunscript: poke=0x40300164:{0|0x12345} poke=0x40300194:{0x0001000F|0x0000000D|0x00010002|0x8|0x9|0x0001000B|0x0001800F}
+// PON_FIXTURE gunscript: poke=0x40300198:float poke=0x4030019C:{0x00050000|0x00000005|0xFFFF0000|0x0003FFFF|0|0x00280002}
+// PON_FIXTURE gunscript: poke=0x403001A4:{0|0x41700000|0x41800000|0x41600000|0x7FC00000} poke=0x40300228:0x41700000
+// PON_FIXTURE gunscript: poke=0x4170002C:{30|7} poke=0x41700030:{30|5|0} poke=0x41700034:{3|10} poke=0x41700038:{4|12} poke=0x41700040:int
+// PON_FIXTURE gunscript: poke=0x40300274:{0|0x41800000} poke=0x40300278:{0x41810000|0} poke=0x40200110:0x41900000
+// PON_FIXTURE gunscript: stub=0x0002B7FC:0x41A00000 poke=0x41A00000:{0|5|0xFFFD|100|0x7FFF|2} stub=0x0008BABB:{0|1}
+// PON_FIXTURE gunscript: stub=0x000AF083:{0|1} stub=0x0002E40B:{0|1|0} stub=0x0002E04A:f{1|0.5|2.5|1.1|0.3333333333333333}
+// PON_FIXTURE gunscript: stub=0x0002276B:f{105|130|0.3|1.00000006|100.000003}
+// PON_FIXTURE gunscript: stub=0x00021E6B:f{1|0.75|1.3333333333} stub=0x0002E0BA:0x40300100 deref=0x0002B6B9:6:4
+// PON_TEST: use=gunscript
+PON_FUNC(0x0003175A) s32 WS_GunScript(GamePointers* gp, WsActor* w, WsScriptState* state, WsWeaponFX* fx) {
+    WsActor* h = NULL;
+    WsActor* holder = w->m_3F4;
+    if (holder != NULL) {
+        h = holder;
+        if (!(holder->flags88 & 0x40000) || (w->flags88 & 4)) {
+            w->matrix = holder->matrix;
+            *(u32*)&w->pos.x = *(u32*)&holder->matrix.m[12];
+            *(u32*)&w->pos.y = *(u32*)&holder->matrix.m[13];
+            *(u32*)&w->pos.z = *(u32*)&holder->matrix.m[14];
+            w->pos.x = w->pos.x - holder->matrix.m[8] * 50.0f;
+            w->pos.z = w->pos.z - holder->matrix.m[10] * 50.0f;
+            x87 y = holder->EyeHeight_0002276B() + (x87)w->pos.y;
+            *(u32*)&w->matrix.m[12] = *(u32*)&w->pos.x;
+            w->pos.y = (f32)y;
+            w->matrix.m[13] = (f32)y;
+            *(u32*)&w->matrix.m[14] = *(u32*)&w->pos.z;
+        }
+    }
+    if (fx == NULL)
+        w->m_094 = -1;
+    if (w->m_094 == -1)
+        return 0;
+    if (w->m_094 == 0) {
+        state->brain->m_0B8 = 8;
+        state->brain->m_180 = 0.0f;
+        state->brain->m_184 = (f32)fx->stats->m_40;
+    }
+    WS_WeaponSoundPos(gp, w, state, fx, 0);
+    if (g_wsLastStep_002EECC0 != 0 && w->m_3F4 != NULL && (w->m_3F4->flags88 & 0x20000) && !(w->m_class->flags & 4)) {
+        if (w->flags88 & 0x8000) {
+            if (w->flags88 & 0x80000)
+                w->flags88 &= ~0x8000u;
+            w->flags88 |= 0x80000;
+        } else {
+            w->flags88 &= ~0x80000u;
+        }
+    }
+    if (w->m_3F4 != NULL && (w->flags88 & 0x40000000)) {
+        WS_HandleWeaponDrop(gp, w, state, fx);
+        if (w->weaponFX->m_174 != NULL) {
+            w->weaponFX->m_174->Stop_0013054B(1);
+            w->weaponFX->m_174 = NULL;
+        }
+        if (w->weaponFX->m_178 != NULL) {
+            w->weaponFX->m_178->Stop_0013054B(1);
+            w->weaponFX->m_178 = NULL;
+        }
+    }
+    if (w->m_3F4 == NULL && *w->Reserve_0002B7FC() <= 0 && w->weaponFX->ammo <= 0)
+        WS_DroppedWeaponAge(gp, w, state, fx);
+    else
+        fx->m_98 = 0.0f;
+    if (fx->m_14 > 0.0f) {
+        if (w->m_3F4 != NULL) {
+            x87 k = w->m_3F4->ai->ChainMax238();
+            fx->m_14 = (f32)((x87)fx->m_14 - (x87)g_wsViewport_002EEC5C->frameTime / (x87)g_wsFrameTime_002EECA4 * k);
+        } else {
+            fx->m_14 = fx->m_14 - g_wsViewport_002EEC5C->frameTime / g_wsFrameTime_002EECA4;
+        }
+    }
+    if (!(w->flags88 & 4)) {
+        if (w->m_3F4 != NULL) {
+            u8 aimed = 0;
+            if (w->m_3F4 != (WsActor*)g_gamePointers->playerActor)
+                aimed = WS_Fn_0008BABB(w, fx);
+            holder = w->m_3F4;
+            if ((!(holder->m_0A0 & 0x80000000) && w->m_3E8 != NULL && (u32)w->m_3E8 + 0x18 != 0 &&
+                 w->m_3E8->m_08 != 0) ||
+                (holder != NULL && holder == (WsActor*)g_gamePointers->playerActor && holder->aim != NULL &&
+                 holder->aim->m_08 != 0))
+                aimed = 1;
+            w->flags88 &= ~0x2000u;
+            if (w->weaponFX->ammo <= 0)
+                w->flags88 |= 0x2000;
+            void** glow = fx->glow;
+            s32 i = 12;
+            do {
+                WS_StopEffect_0002B709(*glow, 1);
+                *glow = NULL;
+                glow++;
+            } while (--i != 0);
+            s16 ammo;
+            if (w->m_3F4 != NULL && !(w->m_3F4->flags88 & 0x20000) && (ammo = w->weaponFX->ammo) <= 0 &&
+                (w->flags88 & 0x8000)) {
+                s32 n = fx->stats->m_30 - ammo;
+                if (h != NULL && h->brain != NULL && h->brain->m_188 != 0) {
+                    if (*w->Reserve_0002B7FC() < n)
+                        n = *w->Reserve_0002B7FC();
+                    *w->Reserve_0002B7FC() -= (s16)n;
+                }
+                w->weaponFX->ammo += (s16)n;
+            }
+            if (w->weaponFX->ammo > 0 && (w->flags88 & 0x8000) && (w->flags88 & 0x10000)) {
+                fx->m_14 = 0.0f;
+                w->weaponFX->m_10 = -100.0f;
+                w->flags88 &= ~0x10000u;
+            }
+            if (w->flags88 & 0x8000000)
+                w->flags88 &= 0xFFFF7FFF;
+            if (0.0f > w->weaponFX->m_10)
+                w->weaponFX->m_10 = g_wsViewport_002EEC5C->frameTime / g_wsFrameTime_002EECA4 + w->weaponFX->m_10;
+            if (w->weaponFX->m_10 > 0.0f) {
+                w->flags88 &= 0xF7FE7FFF;
+                WsWeaponFX* wfx = w->weaponFX;
+                x87 k = w->m_3F4->ai->ChainMax238();
+                wfx->m_10 = (f32)((x87)wfx->m_10 - (x87)g_wsViewport_002EEC5C->frameTime / (x87)g_wsFrameTime_002EECA4 * k);
+                if (w->weaponFX->m_10 <= 0.0f) {
+                    w->weaponFX->m_10 = 0.0f;
+                    s32 n = fx->stats->m_30 - w->weaponFX->ammo;
+                    if (h != NULL && h->brain != NULL && h->brain->m_188 != 0) {
+                        if (*w->Reserve_0002B7FC() < n)
+                            n = *w->Reserve_0002B7FC();
+                        *w->Reserve_0002B7FC() -= (s16)n;
+                    }
+                    w->weaponFX->ammo += (s16)n;
+                }
+            } else {
+                u32 flags = w->flags88;
+                if ((flags & 0x10000) && fx->m_14 <= 0.0f) {
+                    if (h != NULL && h->brain != NULL && h->brain->m_188 == 0)
+                        *w->Reserve_0002B7FC() = (s16)fx->stats->m_2C;
+                    WS_WeaponReload(gp, w, state);
+                    w->flags88 &= ~0x10000u;
+                } else if (flags & 0x8000000) {
+                    if (WS_WeaponStuckInGeometry(w, &fx->muzzle))
+                        w->flags88 &= 0xF7FFFFFF;
+                    if (!(w->flags88 & 0x10000000)) {
+                        if (g_wsLastStep_002EECC0 != 0) {
+                            WsActor* target;
+                            if (h != NULL && h->brain != NULL && (target = h->brain->target) != NULL &&
+                                target->m_498 != 0)
+                                target->brain->Fn_0008D61F(h, (s16)fx->m_94);
+                            WS_WeaponShot(gp, w, state, fx, (u8)((w->m_3F4->flags88 >> 17) & 1), aimed,
+                                          w->m_class->category == 0x11);
+                            WS_MuzzleEffects(gp, w, state, fx, (u8)((w->m_3F4->flags88 >> 17) & 1), NULL);
+                            if (h != NULL && h->ai != NULL)
+                                h->ai->m_6C4 = 30.0f;
+                            if (!(w->m_3F4->flags88 & 0x20000) ||
+                                (g_debugSettings->m_0B0 == 0 && !(g_gamePointers->m_1D0 & 1)))
+                                w->weaponFX->ammo--;
+                            s16* ammoPtr = &w->weaponFX->ammo;
+                            if (*ammoPtr < 0)
+                                *ammoPtr = 0;
+                            w->m_3F4->m_45C = w->m_3F4->m_098;
+                            w->m_3F4->kills++;
+                            w->flags88 &= 0xF7FFFFFF;
+                            *(u8*)&fx->m_94 |= 2;
+                        }
+                        if (w->m_3F4->flags88 & 0x20000)
+                            fx->m_14 = (f32)(WS_BrainStat_00021E6B(h->brain, 15) * (x87)fx->stats->m_34);
+                        else
+                            fx->m_14 = (f32)(WS_BrainStat_00021E6B(h->brain, 15) * (x87)fx->stats->m_38);
+                    }
+                } else if ((flags & 0x8000) && fx->m_14 <= 0.0f) {
+                    if (g_wsLastStep_002EECC0 != 0) {
+                        w->flags88 &= 0xFFFF7FFF;
+                        if (!(flags & 0x2000000)) {
+                            w->flags88 |= 0x8000000;
+                            w->m_3F4->m_45C = w->m_3F4->m_098;
+                            u32 f2 = w->flags88;
+                            if (!(f2 & 0x1000000)) {
+                                if (w->m_class->category == 0x11) {
+                                    WsActor* hd = w->m_3F4;
+                                    s32 action;
+                                    if (hd->leftWeapon != NULL && hd->leftWeapon->weaponFX->stats->m_D4 != 0)
+                                        action = (f2 & 0x800000) ? 0x650 : 0x651;
+                                    else
+                                        action = 0x652;
+                                    WS_PlayAction_000AC5A0(hd, action, 1);
+                                } else {
+                                    WS_PlayAction_000AC5A0(w->m_3F4, (f2 & 0x800000) ? 0x650 : 0x651, 1);
+                                }
+                            }
+                            WS_ShotEffects(gp, w, state, fx);
+                        }
+                    }
+                } else if (!(flags & 0x8008000)) {
+                    u16 f = fx->m_94;
+                    if (f & 2) {
+                        fx->m_94 = f & 0xFFFD;
+                    } else {
+                        fx->soundDelay = 0;
+                        WS_StopLoopSound(fx);
+                    }
+                }
+            }
+            if (h != NULL && h->IsPlayer_000AF083() &&
+                (g_debugSettings->m_0B0 != 0 || (g_gamePointers->m_1D0 & 1) || g_debugSettings->m_31C != 0)) {
+                WsWeaponStats* stats = fx->stats;
+                if (*w->Reserve_0002B7FC() < stats->m_30)
+                    *w->Reserve_0002B7FC() = (s16)stats->m_30;
+            }
+        } else {
+            if (w->m_094 != -1 && w->GetWeaponFX()->glow[0] == NULL &&
+                (*w->Reserve_0002B7FC() > 0 || w->weaponFX->ammo > 0)) {
+                WS_StartParticle_0002B6B9(0x1589, &w->pos, 0, NULL, 0x40800000, w->GetZone_000110A9(), (s32*)&fx->glow[0]);
+                WS_StartParticle_0002B6B9(0x158A, &w->pos, 0, NULL, 0x40800000, w->GetZone_000110A9(), (s32*)&fx->glow[1]);
+                WS_StartParticle_0002B6B9(0x158B, &w->pos, 0, NULL, 0x40800000, w->GetZone_000110A9(), (s32*)&fx->glow[2]);
+                WS_StartParticle_0002B6B9(0x158C, &w->pos, 0, NULL, 0x40800000, w->GetZone_000110A9(), (s32*)&fx->glow[3]);
+                WS_StartParticle_0002B6B9(0x158D, &w->pos, 0, NULL, 0x40800000, w->GetZone_000110A9(), (s32*)&fx->glow[4]);
+                WS_StartParticle_0002B6B9(0x159E, &w->pos, 0, NULL, 0x40800000, w->GetZone_000110A9(), (s32*)&fx->glow[5]);
+                fx->m_96 = 0;
+            }
+            WS_StopLoopSound(fx);
+        }
+    } else {
+        void** glow = fx->glow;
+        s32 i = 12;
+        do {
+            WS_StopEffect_0002B709(*glow, 1);
+            *glow = NULL;
+            glow++;
+        } while (--i != 0);
+        WS_StopLoopSound(fx);
+        if (w->m_3F4 != NULL && (w->m_3F4->flags88 & 0x20000)) {
+            if (w->weaponFX->ammo <= 0)
+                w->flags88 |= 0x2000;
+            s32 n = fx->stats->m_30 - w->weaponFX->ammo;
+            if (*w->Reserve_0002B7FC() < n)
+                n = *w->Reserve_0002B7FC();
+            *w->Reserve_0002B7FC() -= (s16)n;
+            w->weaponFX->ammo += (s16)n;
+        }
+    }
+    if (g_debugSettings->m_314 == 0 && (holder = w->m_3F4) != NULL && (holder->flags88 & 0x20000)) {
+        if (fx->m_A4 >= 15.0f && fx->m_96 == 1)
+            fx->m_96 = 0;
+        fx->m_A4 = g_wsViewport_002EEC5C->frameTime / g_wsFrameTime_002EECA4 + fx->m_A4;
+    }
+    return 0;
+}
 
 static inline void WS_SetShotSounds(WsWeaponFX* fx, s32 rec) {
     fx->shotSounds[0] = g_wsSoundIds_003069D0[rec].shotSounds[0];
@@ -3185,7 +3518,7 @@ PON_FUNC(0x00036EF6) void WsLocalVars::RunTurret_00036EF6(GamePointers* gp, WsAc
             flash.z = 0.0f;
             WS_MuzzleEffects(gp, t, &state, fx, 1, &flash);
         }
-        WS_WeaponSoundPos(gp, t, &state, fx);
+        WS_WeaponSoundPos(gp, t, &state, fx, 1);
     }
 done:
     if (t->m_094 > 2) {
@@ -3534,11 +3867,6 @@ static inline void WS_StopBeams(WsWeaponFX* fx) {
     }
 }
 
-// NOT VALIDATED (draft): the harness runs of this function time out in both
-// builds, even with a minimal fixture (cause not found: the original stops at
-// about 22% coverage). Kept for the next attempt; the thunk calls the original.
-PON_REF(0x000365CA, &WsLocalVars::RunCharge_000365CA);
-#if 0
 // The charge gun (record 9 of the sound table): 120 charge (fx +0xA0) on the
 // first frame, ammo 120; the charge counts down while fired (flags88 bit 15), a
 // 150-frame cool-down (fx +0x14) and the stats' +0x34 (player) / +0x38 (others)
@@ -3549,21 +3877,25 @@ PON_REF(0x000365CA, &WsLocalVars::RunCharge_000365CA);
 // charge 1 the trigger is released. Emitters stop when the gun is idle or
 // dropped; the gun script runs last.
 // PON_FIXTURE charge: conv=thiscall args=ptr,0x40100100 ret=void seeds=400
-// PON_FIXTURE charge: poke=0x40100194:{0|5|5|5|-1|0x80000000} poke=0x40000104:{0|1} poke=0x4F000100:int poke=0x4F000104:int
+// PON_FIXTURE charge: poke=0x40100194:{0|5|5|5|5|5|-1|0x80000000} poke=0x40000104:{0|1} poke=0x4F000100:int poke=0x4F000104:int
 // PON_FIXTURE charge: poke=0x4010026C:0x40800000 stub=0x0002E0BA:0x40900000 poke=0x003069D0:0x40A00000 poke=0x40900128:0x40B00000
-// PON_FIXTURE charge: poke=0x4010053C:0x40900000 poke=0x401004F4:{0x40C00000|0x40C00000|0} stub=0x000AF083:{1|0|1}
-// PON_FIXTURE charge: poke=0x40100188:{0x8000|0|0x8004|4|0xFFFF7FFB} poke=0x409001A0:{0x42F00000|0|0xBF800000|0x3F800000|0x7FC00000}
-// PON_FIXTURE charge: poke=0x40900114:{0|0x40000000|0xC0000000} poke=0x40B00034:{0|1} poke=0x40B00038:{0|1}
-// PON_FIXTURE charge: poke=0x40900118:{0x00110022|0xFFFF0033|0xFFFFFFFF} poke=0x4090011C:{0xFFFF0044|0xFFFF} poke=0x409001A8:{0|0x41000000}
-// PON_FIXTURE charge: poke=0x409001AC:{0x41010000|0} poke=0x40900208:{0|0x41100000} poke=0x4090020C:{0x41110000|0} poke=0x40900210:{0x41120000|0}
-// PON_FIXTURE charge: poke=0x002EEC54:0x40D00000 poke=0x40D00000:{0|0x10|0} poke=0x40C001A0:{0x40E00000|0x40E00000|0}
-// PON_FIXTURE charge: poke=0x40E0006C:{0x40F00000|0} poke=0x40E00034:{2|1|0|3} poke=0x002EB730:{0|0|0x40F00088|0}
-// PON_FIXTURE charge: poke=0x40F00030:{0x2000|0x2200|0} poke=0x40F000B8:{0x2000|0} poke=0x40B00040:{100|3|0}
+// PON_FIXTURE charge: poke=0x4010053C:0x40900000 poke=0x401004F4:{0x40C00000|0x40C00000|0x40C00000|0} stub=0x000AF083:{1|0|1}
+// PON_FIXTURE charge: poke=0x40100188:{0x8000|0x8000|0|0x8004|4|0xFFFF7FFB}
+// PON_FIXTURE charge: poke=0x409000A0:{0x42F00000|0|0xBF800000|0x3F800000|0x7FC00000|0x40000000|0x40000000|0x41200000}
+// PON_FIXTURE charge: poke=0x40900014:{0|0|0x40000000|0xC0000000|0x7FC00000} poke=0x40B00034:{0|1} poke=0x40B00038:{0|1}
+// PON_FIXTURE charge: poke=0x40900018:{0x00110022|0xFFFF0033|0xFFFFFFFF} poke=0x4090001C:{0xFFFF0044|0xFFFF} poke=0x409000A8:{0|0x41000000}
+// PON_FIXTURE charge: poke=0x409000AC:{0x41010000|0} poke=0x40900108:{0|0x41100000} poke=0x4090010C:{0x41110000|0} poke=0x40900110:{0x41120000|0}
+// PON_FIXTURE charge: poke=0x002EEC54:0x40D00000 poke=0x40D00000:{0|0x10|0|0} poke=0x40C001A0:{0x40E00000|0x40E00000|0x40E00000|0}
+// PON_FIXTURE charge: poke=0x40E0006C:{0x40F00000|0x40F00000|0} poke=0x40E00034:{2|1|0|3|2} poke=0x002EB730:{0|0|0x40F00088|0}
+// PON_FIXTURE charge: poke=0x40F00030:{0x2000|0x2200|0|0x2000} poke=0x40F000B8:{0x2000|0x2000|0} poke=0x40F00140:{0x2000|0x200}
+// PON_FIXTURE charge: poke=0x40B00040:{100|3|0|100}
 // PON_FIXTURE charge: poke=0x40F00038:float poke=0x40F0003C:float poke=0x40F00040:float poke=0x40F000C0:float
-// PON_FIXTURE charge: poke=0x40C000CC:float poke=0x40C000D0:float poke=0x40C000D4:float stub=0x00017DC0:f{0|0.5|100|1e9|nan}
-// PON_FIXTURE charge: stub=0x0002E030:f{0|-100|80|nan} stub=0x001F9F1B:f{0|100|80|nan} poke=0x40C003E0:{0x41300000|0}
+// PON_FIXTURE charge: poke=0x40F000C4:float poke=0x40F000C8:float
+// PON_FIXTURE charge: poke=0x40C000CC:float poke=0x40C000D0:float poke=0x40C000D4:float stub=0x00017DC0:f{0|0.5|100|1e9|nan|50}
+// PON_FIXTURE charge: stub=0x0002E030:f{0|-100|80|-89.5|90|200} poke=0x40C003E0:{0x41300000|0}
 // PON_FIXTURE charge: poke=0x40C0016C:0x41400000 poke=0x414001B4:{0x41500000|0} deref=0x0003175A:2@0x10:4 deref=0x0003175A:2@0x1C:8
-void WsLocalVars::RunCharge_000365CA(GamePointers* gp, WsActor* w) {
+// PON_TEST: use=charge
+PON_FUNC(0x000365CA) void WsLocalVars::RunCharge_000365CA(GamePointers* gp, WsActor* w) {
     WsScriptState state;
     state.brain = w->brain;
     state.var0 = var0;
@@ -3646,7 +3978,7 @@ void WsLocalVars::RunCharge_000365CA(GamePointers* gp, WsActor* w) {
             *(Mat4*)((u8*)w->weaponFX + 0x134) = w->matrix;
         if (w->m_3F4 != NULL && w->m_3F4->IsPlayer_000AF083()) {
             Mat4 copy(w->matrix);
-            if (!(0.0f < *cool) && !(w->flags88 & 4))
+            if (*cool <= 0.0f && !(w->flags88 & 4))
                 WS_StopBeams(fx);
         }
         WsHolderZone* zone;
@@ -3713,4 +4045,3 @@ done:
     var0 = state.var0;
     var1 = state.var1;
 }
-#endif

@@ -1,0 +1,11 @@
+address	name	kind
+# evidence: hkUnaryAction constructor, SX2LevitateLaunchAction vftables (RTTI 0x0029F31C / 0x0029F308), fields from five arguments, body 0x001AEAA0(1)
+0x00101467	SX2LevitateLaunchAction::SX2LevitateLaunchAction	function
+# evidence: body 0x001AEAA0(2), then ~hkUnaryAction 0x001ABA50
+0x001014DB	SX2LevitateLaunchAction::~SX2LevitateLaunchAction	function
+# evidence: slot 5 (applyAction): gravity compensation and modes 0 (impulse) / 1 (force, damping impulse)
+0x0010151F	SX2LevitateLaunchAction::applyAction	function
+# evidence: slot 2 of the +8 vftable: the controller (+0x54) slot 2, then hkUnaryAction's 0x001ABA30
+0x00101785	SX2LevitateLaunchAction::listener_vf02	function
+# evidence: slot 0 of the +8 vftable: sub ecx, 8; jmp 0x001017B1
+0x001017A9	SX2LevitateLaunchAction_ListenerDeletingDtor	function

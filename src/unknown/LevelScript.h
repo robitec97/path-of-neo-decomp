@@ -114,7 +114,9 @@ PON_OFFSET(LsFightAI, maxHealth, 0x28);
 struct LsActorAI {               // actor+0x178 (gameRimExeAI.h's RimActorAI)
     u8 m_000[0x208];
     Vec3 m_208;                  // 0x208: cleared when the actor is teleported
-    u8 m_214[0x264 - 0x214];
+    u8 m_214[0x238 - 0x214];
+    f32 m_238;                   // 0x238: speed of a scripted slide (CharacterScripts.cpp 0x00022427)
+    u8 m_23C[0x264 - 0x23C];
     f32 m_264;                   // 0x264
     u8 m_268[0x294 - 0x268];
     f32 m_294;                   // 0x294
@@ -127,8 +129,9 @@ struct LsActorAI {               // actor+0x178 (gameRimExeAI.h's RimActorAI)
     f32 (*m_5F0)(s32 id, LsActorAI* ai, s32 a3);
     u8 m_5F4[0x660 - 0x5F4];
     LsActorAI* m_660;            // 0x660: the B13 Mega Smith points it at the player's AI
-    u8 m_664[0x684 - 0x664];
-    s32 m_684;                   // 0x684: no health steps while set (CharacterScripts.cpp)
+    u8 m_664[0x680 - 0x664];
+    LsActorAI* m_680;            // 0x680: (0x0006D51F releases it; CharacterScripts.cpp)
+    LsActorAI* m_684;            // 0x684: another AI (0x0006D51F is called on it); no health steps while set
     u8 m_688[0x864 - 0x688];
     LsFightAI* fightAI;          // 0x864
 
@@ -217,7 +220,8 @@ struct LsBrain {                 // actor+0x16C (gameRimExeAI.h's RimActorBrain,
     s32 m_0B8;                   // 0x0B8: behaviour, passed to the level's actor script getter as its id
     u8 m_0BC[0xC0 - 0xBC];
     f32 m_0C0;                   // 0x0C0 (AIHeader.h: 8000 by AI_ResetHeader)
-    u8 m_0C4[0x18E - 0xC4];
+    f32 m_0C4;                   // 0x0C4 (AIHeader.h: 1)
+    u8 m_0C8[0x18E - 0xC8];
     u16 m_18E;                   // 0x18E: high half of AIHeader.h's route flags +0x18C
     u8 m_190[0x1B4 - 0x190];
     LsActor* m_1B4;              // 0x1B4: the B13 Mega Smith points it at the player
@@ -229,6 +233,8 @@ struct LsBrain {                 // actor+0x16C (gameRimExeAI.h's RimActorBrain,
     u32 m_2D4;                   // 0x2D4: flags (CharacterScripts.cpp ORs 0x5680F and others)
     u8 m_2D8[0x315 - 0x2D8];
     u8 m_315;                    // 0x315: a state (AIHeader.h; CharacterScripts.cpp tests 9)
+    u8 m_316[0x328 - 0x316];
+    s32 m_328;                   // 0x328: the grenade index (AIHeader.h / WeaponStats.h)
 
     void Fn_00092583(s32 a1);
     void Fn_000925B2();          // CharacterScripts.cpp, every update (other module)
@@ -272,7 +278,9 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     struct LsActorClass* cls;    // 0x144: the actor's class description
     s32 type;                    // 0x148: character type
     s32 m_14C;                   // 0x14C
-    u8 m_150[0x164 - 0x150];
+    f32 m_150;                   // 0x150: CharacterScripts.cpp sets 800 every frame (one character)
+    f32 m_154;                   // 0x154: CharacterScripts.cpp sets 5000 every frame (one character)
+    u8 m_158[0x164 - 0x158];
     struct LsActorLocalVar* localVar;   // 0x164: the character script's 8-byte "ActorLocalVar"
     u8 m_168[0x16C - 0x168];
     LsBrain* brain;              // 0x16C
@@ -285,7 +293,9 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     f32 m_1A8;                   // 0x1A8: time since the last health step (CharacterScripts.cpp)
     u8 m_1AC[0x3C0 - 0x1AC];
     f32 health;                  // 0x3C0
-    u8 m_3C4[0x41C - 0x3C4];
+    u8 m_3C4[0x3C8 - 0x3C4];
+    s16 m_3C8;                   // 0x3C8: passed (as a float) with the animation +0x454 to the AI's 0x00080328
+    u8 m_3CA[0x41C - 0x3CA];
     LsActor* leftWeapon;         // 0x41C (WeaponStats.h: hypothesis left hand)
     LsActor* rightWeapon;        // 0x420 (WeaponStats.h: hypothesis right hand)
     u8 m_424[0x43C - 0x424];
@@ -293,9 +303,12 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     // 0x440: set from the player object's +0xD8 when it becomes the player; the
     // actor's inventory (WeaponStats.h's m_inventory).
     s32 m_440;
-    u8 m_444[0x458 - 0x444];
+    u8 m_444[0x454 - 0x444];
+    s32 m_454;                   // 0x454: an animation id (CharacterScripts.cpp 0x00021F79)
     f32 m_458;                   // 0x458: set by the character scripts at start (0x0027ECD0)
-    u8 m_45C[0x498 - 0x45C];
+    u8 m_45C[0x464 - 0x45C];
+    f32 m_464;                   // 0x464: a countdown (frame time / GamePointers... per frame, CharacterScripts.cpp)
+    u8 m_468[0x498 - 0x468];
     u8 m_498;                    // 0x498
     u8 m_499[0x4A0 - 0x499];
 

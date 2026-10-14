@@ -558,6 +558,21 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   decal pool (`src/unknown/Goo.cpp`, 7 functions, 64 slots at GamePointers
   `+0x174`), `SUString::CompareNoCase`. [leftovers](findings/Leftovers-2026-10-14.md),
   [disk](findings/DiskManRequestFront.md), [goo](findings/Goo.md)
+- **ControllerSettings + AI header** (`0x00082091`–`0x00089B8A`, 7 + 134
+  functions, `src/unknown/{ControllerSettings,AIHeader}.cpp`, `AIHeader.h`):
+  Skeleton.cpp ends at `0x00082090`. ControllerSettings
+  ("common\misc\ControllerSettingsV2.bin"); the AI header code (head
+  tracking, team positions, hide nodes and entrances, paths, strafe/engage
+  helpers). Its `.data`/`.bss` run straight into SX2AI.cpp's statics and the
+  tunables `0x002D0840`–`0x002D0854` are read only by SX2AI's `0x0008E8C0`:
+  **hypothesis** this is the first part of SX2AI.cpp. Original quirks:
+  `WantsMelee` compares a length with a squared distance; `Actor_LOSBlocked`
+  uses the first actor's height for both; `ControllerSettings_Set` can read 3
+  records past the file; `EngageOnPath` scans on with a single actor;
+  `ReleasePath` has no NULL check. Harness notes: /GL callees that keep EDX
+  must run with `execute=`; an unknown indirect callee's stub pops nothing
+  (point the slot at a known `ret 4` function); fixture names are file-wide.
+  [settings](findings/ControllerSettings.md), [AI header](findings/AIHeader.md)
 
 ## Harness (`tools/emu/`)
 

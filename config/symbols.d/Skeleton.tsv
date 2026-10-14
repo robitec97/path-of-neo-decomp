@@ -3,3 +3,5 @@ _sin	0x001FA0A4	CRT sin (also VectorMath.tsv)
 _cos	0x001F9FF4	CRT cos (also VectorMath.tsv)
 _sqrt	0x001F91A8	CRT sqrt (also VectorMath.tsv)
 _fmod	0x001FACD4	CRT fmod: mov edx, 0x002E816C ("fmod" error record); jmp to the two-argument math dispatcher 0x001FEEDB
+_strcpy	0x001FA1D0	CRT strcpy (also SUString.tsv and others)
+_strcat	0x001FA1E0	CRT strcat (also SX2Game.tsv)

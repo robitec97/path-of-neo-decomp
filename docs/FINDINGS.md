@@ -638,6 +638,16 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   at call time), and `shallow=callee` (the callee's own body runs, its
   callees are stubbed and recorded). Existing specs are unaffected: all
   validated functions re-validate identically.
+- **fixed** (2026-10-14) `Image.push_counts`: a thiscall/fastcall callee that
+  returns with a plain `ret` and reads no stack arguments (MSVC pops a
+  thiscall's stack arguments with `ret N`) took the words pushed before it,
+  e.g. `push handle; call GetZone; push eax; ...; call StartParticle; add
+  esp, 0x1C` gave StartParticle 6 of its 7 words, and 1 when a second such
+  call (GetWeaponFX) intervened. Such callees now own no pushes (cdecl callees
+  keep words they never read: `push 1; call Stub_000187A3` with a deferred
+  cleanup). 161 functions changed counts (165 call sites up); the 79
+  validated ones re-validate (WeaponScript's gun script `0x0003175A` was
+  being rewritten at the time).
 
 ## Coordinator open items (2026-10-13)
 
@@ -664,11 +674,11 @@ DONE (2026-10-14): `out=` writes through `ecx`/`edx`, a pointer stored at a
 fixed address (`**0xADDR@off`) or at a fixed address (`*0xADDR`); the
 briefing gives a `perl alarm` substitute for `timeout`.
 
-Harness requests, not done yet: a seed that
-reaches the lazy-page limit passes (both builds trap alike) but takes ~3
-minutes; the push count of a call misses an argument pushed before an
-intervening call (StartParticle `0x0002B6B9` from WeaponScript: 6 of 7
-words).
+DONE (2026-10-14): argument counts across an intervening thiscall (see the
+harness section).
+
+Harness requests, not done yet: a seed that reaches the lazy-page limit
+passes (both builds trap alike) but takes ~3 minutes.
 
 Next ranges after the 2026-10-14 batch (approximate splits at file anchors;
 launch one agent each as slots free up):

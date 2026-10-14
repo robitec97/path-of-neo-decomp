@@ -415,3 +415,14 @@ def test_out_targets_registers_and_fixed_addresses():
     store_ptr = b"\xC7\x05" + struct.pack("<II", 0x002F3500, 0x4F000200)
     assert run(store_ptr, ("ptr", 0x002F3500), 4, 0x4F000204) == 0x12345678
     assert run(b"", ("abs", 0x002F3504), 0, 0x002F3504) == 0x12345678
+
+
+def test_thiscall_without_stack_arguments_owns_no_pushes():
+    """`push handle; call GetZone (thiscall, plain ret); push eax; ... call StartParticle;
+    add esp, 0x1C`: all seven words are StartParticle's. A cdecl callee keeps words it
+    never reads (`push 1; call Stub_000187A3` with a deferred cleanup)."""
+    counts = IMAGE.push_counts(0x00034B9A)
+    assert counts[0x00034CF2] == 7          # StartParticle after GetZone + GetWeaponFX
+    assert counts[0x00034CD6] == 0          # GetZone
+    counts = IMAGE.push_counts(0x00046AC8)
+    assert counts[0x00046B2B] == 1          # Stub_000187A3(1)

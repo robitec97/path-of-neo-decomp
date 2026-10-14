@@ -463,6 +463,16 @@ class Image:
                     if words == 0 and 0 in esp_slots:
                         while words in esp_slots:
                             words += 1
+                    if not imm and ops.startswith("0x") and \
+                            self.signatures.get(int(ops, 16), {}).get("conv") in ("thiscall", "fastcall") and \
+                            self.callee_arg_reads(int(ops, 16)) == 0:
+                        # MSVC thiscall/fastcall callees pop their own stack arguments
+                        # (`ret N`): one that returns with a plain `ret` and reads none
+                        # takes none, so pushes before it belong to a later call
+                        # (`push x; call GetZone; push eax; ...; call f; add esp, N`).
+                        # A cdecl callee may be passed words it never reads (an
+                        # empty `Stub(1)` with a deferred cleanup), so it keeps them.
+                        words = 0
                     out[ret] = words
                     for k in range(max(0, len(stack) - words), len(stack)):
                         stack[k] = ret

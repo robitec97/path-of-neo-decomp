@@ -5,3 +5,8 @@ address	ret	args	evidence
 0x000833DF	double		AIActor::ChestHeight (AIHeader.cpp): ST0 result, used unrounded by fadd in 0x0008D896
 0x00112CEF	double		Vec2::HeadingDegreesUnit (VectorMath.cpp): x87 result, used unrounded by fadd in 0x0008D7D5
 0x00088911	double		AIHeader::AngleTo (AIHeader.cpp): x87 angle in ST0, passed to fabs as a double by 0x0008DB0C
+0x000832F9	float		Vec3_CrossSignXZ (AIHeader.cpp): returns +-1.0 in ST0; 0x0008E153 compares it with 0
+0x00085E40	double		AI_ClipFill (AIHeader.cpp): x87 fraction in ST0, compared unrounded by 0x0008E48E
+0x00113376	double		Vec3_DistanceSqXZ (VectorMath.cpp): x87 result in ST0
+0x0008542C	double		AIPathRef::SlotW (AIHeader.cpp): slot width in ST0, subtracted on the x87 stack by 0x0008E8C0
+0x000853AD		bool	AIHeader::NextCorridorSlot(bool back): 0x0008E8C0 pushes sete al / eax (upper bits stale)

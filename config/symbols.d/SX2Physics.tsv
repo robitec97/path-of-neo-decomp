@@ -8,3 +8,6 @@ symbol	address	note
 ?vf05@SX2KeyFrameObjHeaderBody@@UAEXXZ	0x00023ECD	SX2KeyFrameObjHeaderBody vftable slot 5 (0x0029F454 + 0x14): the folded empty `ret`
 ?vf0A@SX2KeyFrameObjHeaderBody@@UAE_NXZ	0x000A8D8C	SX2KeyFrameObjHeaderBody vftable slot 10: the folded `mov al, 1; ret`
 ?GetActor@SX2ObjHeaderBody@@UAEPAUSX2ActorPhysicsView@@XZ	0x001B60E0	SX2ObjHeaderBody vftable slot 11 (0x0029FB64 + 0x2C): library code the linker folded with it
+??0hkSphereShape@@QAE@M@Z	0x0019ACA0	Havok sphere shape constructor (library, radius; 0x10 bytes, memory class 0x22), ret 4: SX2Physics's sphere shapes
+??0hkBoxShape@@QAE@ABUhkVector4@@M@Z	0x0019B0D0	Havok box shape constructor (library, half extents and convex radius; 0x20 bytes), ret 8
+??0hkConvexVerticesShape@@QAE@UhkStridedVertices@@ABU?$hkArray@UhkVector4@@@@@Z	0x0019BD90	Havok convex vertices shape constructor (library; strided vertices by value, plane equations; 0xE0 bytes), ret 0x10

@@ -1531,7 +1531,7 @@ struct MsLevelSave {
     s16 ammoB[4];                // 0x60
     s16 reserveA[4];             // 0x68
     s16 reserveB[4];             // 0x70
-    s32 m_78;                    // 0x78 -> player actor +0x3D0
+    f32 m_78;                    // 0x78 -> player actor +0x3D0
     f32 health;                  // 0x7C -> player actor +0x3C0 / +0x3C4
     u16 hasItems;                // 0x80
     u16 hasHealth;               // 0x82
@@ -1649,7 +1649,7 @@ PON_FUNC(0x00026AC2) void Script_RestorePlayer() {
             s32 slot = -1;
             if (a != 0 && Ms_RecordAvailable(a)) {
                 LsActor* w = Ms_SpawnItem_000B1110(a, player->zone != NULL ? player->zone->number : 0,
-                                                   &player->m_000[0x40], 0, 0, 0, 0, 0);
+                                                   player->matrix, 0, 0, 0, 0, 0);
                 if (w->cls->item->m_40 != 0) {
                     slot = Ms_Inventory_SetAtNextEmptySlot_0003B1C0(inv, player, w, 0);
                 } else {
@@ -1670,7 +1670,7 @@ PON_FUNC(0x00026AC2) void Script_RestorePlayer() {
             slot = -1;
             if (b != 0 && Ms_RecordAvailable(b)) {
                 LsActor* w = Ms_SpawnItem_000B1110(b, player->zone != NULL ? player->zone->number : 0,
-                                                   &player->m_000[0x40], 0, 0, 0, 0, 0);
+                                                   player->matrix, 0, 0, 0, 0, 0);
                 if (w->cls->item->m_40 != 0 && b == a) {
                     slot = Ms_Inventory_SetAtNextEmptySlot_0003B1C0(inv, player, w, 0);
                 } else {

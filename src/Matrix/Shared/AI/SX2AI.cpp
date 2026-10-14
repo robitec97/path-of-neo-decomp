@@ -2052,7 +2052,7 @@ PON_FUNC(0x0008D61F) void SX2AIHeader::OnAttacked(SX2AIActor* attacker, s32 unus
     actor->ai->m_5D4 |= 0x10000;
     b = brain;
     if (b->m_330 & 0x4000)
-        b->m_320 |= 0x1010;
+        b->pad |= 0x1010;
 }
 
 // `other` was seen attacking (hypothesis): the brain remembers it (opinion
@@ -2175,7 +2175,7 @@ struct SX2AIPathNode* PathNext_000A2980(struct SX2AIPathNode* node, struct SX2AI
 PON_REF(0x000A2980, &PathNext_000A2980);
 x87 AI_WrapDegrees_00017DEF(f32 degrees);       // into -180..180, in ST0
 PON_REF(0x00017DEF, &AI_WrapDegrees_00017DEF);
-void AI_ActorAnim_000AC5A0(SX2AIActor* actor, s32 id, s32 a3);
+bool AI_ActorAnim_000AC5A0(SX2AIActor* actor, s32 id, s32 a3);    // plays animation `id` (hypothesis); false when not
 PON_REF(0x000AC5A0, &AI_ActorAnim_000AC5A0);
 void AI_SetCorridorSlot_0008574C(SX2AIHeader* h, s32 slot);    // AIHeader.cpp
 PON_REF(0x0008574C, &AI_SetCorridorSlot_0008574C);
@@ -2408,4 +2408,786 @@ have:
     out->y = 0.0f;
     out->z = 0.0f;
     return out;
+}
+
+PON_REF(0x00089515, &SX2AIHeader::EngageOnPath);
+PON_REF(0x00083571, &SX2AIHeader::IsOnCeiling);
+PON_REF(0x000691DA, &SX2AIHeader::ExtendTime_000691DA);
+PON_REF(0x00086DED, &SX2AIHeader::WantsReload);
+PON_REF(0x000853D7, &SX2AIPath::SlotPoint);
+PON_REF(0x00099AEB, &SX3AIBrain::EnqueueAt_00099AEB);
+PON_REF(0x00097BA6, &SX3AIBrain::HasAction_00097BA6);
+PON_REF(0x0009A12C, &SX3AIBrain::Action_0009A12C);
+PON_REF(0x00097888, &SX3AIBrain::SetSlot_00097888);
+f32 Vec3_CrossSignXZ_000832F9(const Vec3* a, const Vec3* b);    // AIHeader.cpp: +1 / -1
+PON_REF(0x000832F9, &Vec3_CrossSignXZ_000832F9);
+
+// Takes cover in the current corridor: engages from it when it can; without
+// a slot the brain is sent to the slot towards the target (no cover yet);
+// otherwise the cover animation `anim` is played (by default, or for
+// 0x2907 / 0x2F41, the one for the side the target is on and whether the
+// actor hangs from the ceiling), and the brain is set up for the cover
+// (flag 0x20, a random exposure time, a reload if wanted, timers, event 3).
+// PON_FIXTURE takecover: poke=0x4F0003C8:{0x40000000|0x40000000|0} stub=0x00089515:{0|0|1}
+// PON_FIXTURE takecover: poke=0x4F000160:0x40100000 stub=0x00085205:{-1|2|0} stub=0x00084528:0x40200000
+// PON_FIXTURE takecover: out=0x00084528:0@0:0x41200000 out=0x00084528:0@4:0x40000000 out=0x00084528:0@8:0x42C80000
+// PON_FIXTURE takecover: stub=0x00089A78:{1|-1|3} poke=0x40000038:0x40300000 poke=0x4F000414:{0x0105|0xFF02}
+// PON_FIXTURE takecover: poke=0x40300000:0x3F800000 poke=0x4030000C:0x40000000 poke=0x40300018:0x40400000
+// PON_FIXTURE takecover: poke=0x40300024:0x40800000 poke=0x40300004:0x41200000 poke=0x40300010:0xC1200000
+// PON_FIXTURE takecover: poke=0x4030001C:0x3F000000 poke=0x40300028:0x41A00000 poke=0x40300008:0x42C80000
+// PON_FIXTURE takecover: poke=0x40300014:0x42480000 poke=0x40300020:0x3E800000 poke=0x4030002C:0xC2C80000
+// PON_FIXTURE takecover: poke=0x40300090:0x3F800000 poke=0x403000A0:0xBF800000 poke=0x403000B0:0x3F000000
+// PON_FIXTURE takecover: poke=0x40300094:0x40000000 poke=0x403000A4:0x3DCCCCCD poke=0x403000B4:0
+// PON_FIXTURE takecover: poke=0x40300098:0x40400000 poke=0x403000A8:0x3F800000 poke=0x403000B8:0x41200000
+// PON_FIXTURE takecover: poke=0x40000004:0x40A00000 poke=0x40000008:0x40C00000 poke=0x4000000C:0x40E00000
+// PON_FIXTURE takecover: stub=0x000853D7:0x40400000 stub=0x000832F9:f{1|-1} stub=0x00083571:{0|1|1|0}
+// PON_FIXTURE takecover: poke=0x4F00015C:0x40500000 stub=0x000AC5A0:{1|0|1} poke=0x4F000408:{-1|900|-1}
+// PON_FIXTURE takecover: poke=0x4F000404:{-1|300} stub=0x0004BDF5:{700|50|99} poke=0x40500330:{0|0x40|0}
+// PON_FIXTURE takecover: stub=0x00086DED:{0|1|1} stub=0x00097BA6:{0|1|0} poke=0x002EEC54:0x40600000 poke=0x406006B0:{123|7}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|0x2907|0x2F41|0x1234|-5} ret=bool seeds=256 use=takecover
+PON_FUNC(0x0008E153) bool SX2AIHeader::TakeCover(s32 anim) {
+    if (path == NULL)
+        return false;
+    if (EngageOnPath(path, NULL))
+        return true;
+    s32 slot = AI_CorridorSlot_00085205(actor);
+    Vec3 tv;
+    GetTargetVector(&tv);
+    if (slot == -1) {
+        s32 s = AI_CorridorSlotFor_00089A78(this, path, tv, 0);
+        if (s == -1)
+            return false;
+        AI_SetCorridorSlot_0008574C(this, s);
+        SX2AIPathInfo* info = path->info;
+        s32 next = (s + 1) % 4;
+        f32 mz = info->corners[next].z + info->corners[s].z;
+        f32 my = info->corners[next].y + info->corners[s].y;
+        f32 mx = info->corners[next].x + info->corners[s].x;
+        SX2AIPathPoint* pt = &path->info->points[s];
+        Vec3 dest;
+        dest.x = mx * 0.5f + pt->x * 30.0f;
+        dest.y = my * 0.5f + pt->y * 30.0f;
+        dest.z = mz * 0.5f + pt->z * 30.0f;
+        brain->EnqueueAt_00099AEB(dest, (s8)m_314, NULL);
+        return false;
+    }
+    s32 id = anim;
+    if (anim <= 0 || anim == 0x2907 || anim == 0x2F41) {
+        Vec3 d;
+        d.x = tv.x - path->pos.x;
+        d.y = tv.y - path->pos.y;
+        d.z = tv.z - path->pos.z;
+        d.Normalize_00023E46();
+        if (Vec3_CrossSignXZ_000832F9(path->SlotPoint(&tv, slot), &d) > 0.0f) {
+            u8 on = IsOnCeiling();
+            if (anim <= 0)
+                id = on ? 0x2F40 : 0x1724;
+            else
+                id = on ? 0x2F3F : 0x2908;
+        } else {
+            u8 on = IsOnCeiling();
+            if (anim <= 0)
+                id = on ? 0x2F42 : 0x1725;
+            else
+                id = on ? 0x2F41 : 0x2907;
+        }
+    }
+    brain->pad |= 0x800000;
+    if (!AI_ActorAnim_000AC5A0(actor, id, 0))
+        return false;
+    brain->SetFlags_000629AD(0x20);
+    s32 hi = m_308 == -1 ? 0x4E2 : m_308;
+    s32 lo = m_304 == -1 ? 0x276 : m_304;
+    brain->m_284 = (f32)AI_RandomRange_0004BDF5(lo, hi);
+    ExtendTime_000691DA(2);
+    if ((brain->m_330 & 0x40) || WantsReload(0x19, 1)) {
+        if (!brain->HasAction_00097BA6(0x17))
+            brain->Action_0009A12C(0x17, 0, 1, 0);
+    }
+    brain->m_288 = SX2AI_LevelTime();
+    brain->m_290 = SX2AI_LevelTime();
+    brain->SetSlot_00097888(0, -1);
+    brain->m_29C = AI_RandomRange_0004BDF5(0x28, 0x78);
+    brain->search = 0;
+    brain->Event_00097D02(3);
+    return true;
+}
+
+PON_REF(0x00085637, &SX3AIBrain::IsPastTarget);
+PON_REF(0x0009C71A, &SX3AIGroup::Fn_0009C71A);
+PON_REF(0x000834CB, &SX2AIHeader::UnloadWeapon);
+x87 AI_ClipFill_00085E40(SX2AIActor* actor);           // AIHeader.cpp: clip fill fraction, in ST0
+PON_REF(0x00085E40, &AI_ClipFill_00085E40);
+Vec3* AI_CorridorPoint_00085242(Vec3* out, SX2AIActor* actor);    // AIHeader.cpp (Vec3 result)
+PON_REF(0x00085242, &AI_CorridorPoint_00085242);
+
+static inline SX2AIActor* SX2AI_TargetOf(SX2AIHeader* h) {
+    return h->m_1B8 != NULL ? h->m_1B8 : h->m_1B4;
+}
+
+// One step of a brain in cover: a recently hurt, timid actor (search step 1,
+// 2 or above 3, courage below 80, not blocked by bit 9) ducks (pad 0x801) for
+// 120 - 100 * courage updates (at least 30) and returns 1; half-empty clips
+// may be unloaded. Then the actor's position along its corridor direction is
+// compared with the enemy the group picks (else its target): when that one is
+// past the corridor the actor turns to it, targets it (opinion +100, bark
+// 0x38) and returns -2 unless blocked by bit 14 (0 then); otherwise a
+// preferred target behind the corridor is dropped for the target. Returns -1
+// when there is nobody to face, 0 otherwise.
+// PON_FIXTURE coverstep: poke=0x4F000380:0x40000000 poke=0x40000060:0x40100000 poke=0x401000CC:0x41200000
+// PON_FIXTURE coverstep: poke=0x401000D0:0x40000000 poke=0x401000D4:0xC1200000 poke=0x4F0003AC:{0|1|3|2}
+// PON_FIXTURE coverstep: poke=0x002EEC54:0x40200000 poke=0x402006B0:{100|1000} poke=0x400001F8:{80|990}
+// PON_FIXTURE coverstep: poke=0x4F000338:{0x14|0x5A|0x0114|0x0100} poke=0x4F000184:{0|0x200|0} poke=0x4F00018C:0
+// AI_ClipFill runs for real: callers keep EDX across it (/GL).
+// PON_FIXTURE coverstep: execute=0x00085E40 poke=0x40100420:{0x40900000|0} poke=0x4090043C:0x40A00000
+// PON_FIXTURE coverstep: poke=0x40900144:0x40B00000 poke=0x40B00028:0 poke=0x40A0009C:{2|6|10|11|12}
+// PON_FIXTURE coverstep: poke=0x40A00128:0x40C00000 poke=0x40C00030:12 stub=0x0004BDF5:{90|-10|50}
+// PON_FIXTURE coverstep: out=0x00085242:0@0:{0x3F800000|0} out=0x00085242:0@4:0 out=0x00085242:0@8:{0|0x3F800000}
+// PON_FIXTURE coverstep: poke=0x4F00019C:0x40300000 stub=0x0009C71A:{0x40400000|0|0} poke=0x40400280:0x40500000
+// PON_FIXTURE coverstep: poke=0x400001B8:{0|0x40600000|0} poke=0x400001B4:{0x40700000|0|0|0x40600000}
+// PON_FIXTURE coverstep: poke=0x4060016C:0x40500000 poke=0x4070016C:0x40800000 poke=0x40500060:{0x40600000|0x40700000}
+// PON_FIXTURE coverstep: poke=0x405001B4:{0x40100000|0} poke=0x4F000184:{0|0x4000|0x400|0}
+// PON_FIXTURE coverstep: out=0x00098C1E:1@0:{0x3F800000|0x41A00000} out=0x00098C1E:1@4:0 out=0x00098C1E:1@8:{0x40000000|0}
+// PON_FIXTURE coverstep: stub=0x00085637:{1|0|1|0} stub=0x00113376:f{100|1e6|89999} stub=0x0009C34F:{1|1|0}
+// A callee may drop the preferred target meanwhile (the original reads it again):
+// PON_FIXTURE coverstep: out=0x0009C34F:*0x400001B8:{0x40600000|0x40600000|0}
+// PON_TEST: conv=thiscall this=0x4F000100 ret=int seeds=768 use=coverstep
+PON_FUNC(0x0008E48E) s32 SX3AIBrain::CoverStep() {
+    SX2AIHeader* h = owner;
+    Vec3 me = h->actor->pos;
+    s32 st = search;
+    if (st != 0 && st != 3 && SX2AI_LevelTime() - h->m_1F8 < 50) {
+        s8 c = (s8)courageFlag;
+        if (c < 80 && !AI_Blocked(this, 9)) {
+            pad |= 0x801;
+            s32 t = 120 - c * 100;
+            if (t < 30)
+                t = 30;
+            SetSlot_00097888(0, t);
+            return 1;
+        }
+    }
+    if (m_2B8 != 0 && st == 0) {
+        x87 fill = AI_ClipFill_00085E40(h->actor);
+        f32 f = (f32)fill;
+        if ((x87)0.5f > fill) {
+            h->UnloadWeapon(true);
+        } else if (0.92000002f > f) {
+            if (AI_RandomRange_0004BDF5(-0x40, 0x64) > (s32)(f * 100.0f))
+                owner->UnloadWeapon(true);
+        }
+    }
+    Vec3 cp;
+    AI_CorridorPoint_00085242(&cp, owner->actor);
+    SX2AIHeader* other = NULL;
+    SX3AIBrain* r = group->Fn_0009C71A(this, 0);
+    if (r != NULL) {
+        other = r->owner;
+    } else {
+        h = owner;
+        if (h->m_1B8 == NULL && h->m_1B4 == NULL) {
+            if (!AI_Blocked(this, 14))
+                return -1;
+        } else {
+            other = SX2AI_TargetOf(h)->header;
+        }
+    }
+    SX2AIActor* a = owner->actor;
+    f32 mine = a->pos.y * cp.y + a->pos.z * cp.z + a->pos.x * cp.x;
+    Vec3 tv;
+    TargetVector_00098C1E(other, &tv);
+    if (IsPastTarget(other, 0.0f)) {
+        if (other == NULL)
+            return -2;
+        owner->OnSeenAttack(other);
+        TargetVector_00098C1E(other, &tv);
+        if (other->actor != SX2AI_TargetOf(owner) && !((x87)90000.0f > Vec3_DistanceSqXZ(&me, &tv))) {
+            h = owner;
+            if (other->actor == SX2AI_TargetOf(h))
+                return 0;
+            if (other->m_1B4 != h->actor)
+                return 0;
+            return -2;
+        }
+        if (other->actor != owner->m_1B4) {
+            if (!AI_Blocked(this, 10))
+                owner->SetTarget(other->actor, false);
+            opinions.Add_0009C524(other, 100);
+            AI_Bark_0008309E(owner->actor, 0x38, NULL, 0, 0);
+        }
+        if (AI_Blocked(this, 14))
+            return 0;
+        return -2;
+    }
+    if (AI_Blocked(this, 10))
+        return 0;
+    h = owner;
+    SX2AIActor* t = h->m_1B4;
+    if (SX2AI_TargetOf(h) == t || t == NULL)
+        return 0;
+    SX2AIHeader* o = t->header;
+    TargetVector_00098C1E(o, &tv);
+    f32 d = tv.y * cp.y + tv.z * cp.z + tv.x * cp.x;
+    if (!Knows_0009C34F(o, -1, 0x2D))
+        o = NULL;
+    if (o == NULL || !(mine > d))
+        return 0;
+    o = SX2AI_TargetOf(owner)->header;
+    TargetVector_00098C1E(o, &tv);
+    d = tv.y * cp.y + tv.z * cp.z + tv.x * cp.x;
+    if (!Knows_0009C34F(o, -1, 0x2D))
+        o = NULL;
+    if (o == NULL || !(mine > d))
+        return 0;
+    owner->m_1B8 = owner->m_1B4;
+    return 0;
+}
+
+// ---- the cover state machine -------------------------------------------------------------------
+
+PON_REF(0x00083540, &SX2AIHeader::WeaponIsReady);
+PON_REF(0x0008359F, &SX2AIHeader::HasLongWeapon);
+PON_REF(0x0008446F, &SX2AIHeader::GetPosition2);
+PON_REF(0x000853AD, &SX2AIHeader::NextCorridorSlot);
+PON_REF(0x00087857, &SX2AIHeader::TryThrowGrenade);
+PON_REF(0x0008926E, &SX2AIHeader::StrafeInCorridor);
+PON_REF(0x000852C0, &SX2AIPath::SlotUsable);
+PON_REF(0x00085302, &SX2AIPath::SlotUsed);
+PON_REF(0x00085333, &SX2AIPath::IsNarrow);
+PON_REF(0x0008542C, &SX2AIPath::SlotW);
+PON_REF(0x00098BC5, &SX3AIBrain::Sees_00098BC5);
+PON_REF(0x000996C9, &SX3AIBrain::CanChangeAim_000996C9);
+x87 Grenade_GetStat14_00049A37(s32 type);               // WeaponStats.cpp: blast radius, in ST0
+PON_REF(0x00049A37, &Grenade_GetStat14_00049A37);
+bool AI_ThrowTimingOk_00087261(SX2AIActor* thrower, SX2AIActor* target);             // AIHeader.cpp
+PON_REF(0x00087261, &AI_ThrowTimingOk_00087261);
+bool AI_GrenadeAllowed_00086E1F(SX2AIActor* thrower, SX2AIActor* target, s32 a3);    // AIHeader.cpp
+PON_REF(0x00086E1F, &AI_GrenadeAllowed_00086E1F);
+SX2AIActor* AI_NextActor_000ABA35(SX2AIActor* after);  // the actors in turn (NULL: first; hypothesis)
+PON_REF(0x000ABA35, &AI_NextActor_000ABA35);
+
+// .data 0x002D0840-0x002D0854: inside AIHeader.cpp's .data, but read only here.
+PON_DATA(0x002D0840) s32 g_aiCoverRetreatMax = 60;      // UpdateCover: retreat time (20..)
+PON_DATA(0x002D0844) s32 g_aiCoverExposeMax = 420;      // UpdateCover: exposure time (64.., 75.., 40..)
+PON_DATA(0x002D0848) s32 g_aiCoverWaitMax = 40;         // UpdateCover: wait time (20..)
+PON_DATA(0x002D084C) s32 g_ai_2D084C = 100;             // not referenced
+PON_DATA(0x002D0850) f32 g_aiCoverSlotMargin = 90.0f;   // UpdateCover: gain needed to change slots
+PON_DATA(0x002D0854) f32 g_aiCoverExposure = 80.0f;     // UpdateCover: how far past the side point counts as exposed
+
+// One update of a brain behind cover (states in +0x2AC: 0 hiding, 1/2/8
+// exposed, 3 shooting, 4-6 moving sideways, 7 leaving, 9 waiting). The
+// actor leaves the cover (state 7, then a strafe or a move ahead) when it
+// is out of the corridor, unarmed, in a grenade's blast, its path is
+// closed or it waited too long; otherwise each state decides when to
+// peek out, shoot, reload, change slots or throw grenades, signalling the
+// animation through the virtual pad bits (+0x320). Returns whether the
+// actor stays in cover.
+// AI_ClipFill, WeaponIsReady, AI_ThrowTimingOk and SlotW run for real:
+// callers keep EDX across them (/GL). The 65000-update wait 0x0008EA36 needs courage
+// below 10 after courage below 20 was handled, so it cannot run.
+// PON_FIXTURE ucover: execute=0x00085E40 execute=0x00083540 execute=0x00087261
+// PON_FIXTURE ucover: poke=0x4F000380:0x40000000 poke=0x400003C8:{0x40100000|0x40100000|0x40100000|0}
+// PON_FIXTURE ucover: out=0x0008446F:0@0:0x41200000 out=0x0008446F:0@4:0x3F800000 out=0x0008446F:0@8:{0x42C80000|0}
+// PON_FIXTURE ucover: poke=0x40000060:0x40200000 stub=0x00085205:{1|-1|2|0|3} poke=0x40200178:0x40300000
+// PON_FIXTURE ucover: poke=0x403005D4:{0x80|0x80|0x80|0} poke=0x4F000184:{0|0x4000|0x200|0x800|0xFFF00|0|0|0|0}
+// PON_FIXTURE ucover: poke=0x4F00018C:0 poke=0x002EEC54:0x40400000 poke=0x404006B0:{1000|500|2000}
+// PON_FIXTURE ucover: poke=0x400001B4:{0x40500000|0x40500000|0} poke=0x4050016C:0x40600000
+// PON_FIXTURE ucover: stub=0x00098BC5:{1|0} poke=0x405000CC:0x40A00000
+// PON_FIXTURE ucover: poke=0x4F000384:{0x43480000|0x44FA0000|0} poke=0x40000308:{-1|-1|300} poke=0x40000304:{-1|-1|100}
+// PON_FIXTURE ucover: poke=0x4F000338:{0x50|0x1E|0x0A|0x46|0x05} stub=0x0004BDF5:{10|90|40|0|99}
+// PON_FIXTURE ucover: poke=0x4F000108:{0|0x10|0x200000|8|0x200008|8} poke=0x40200420:{0x40700000|0x40700000|0x40700000|0}
+// PON_FIXTURE ucover: poke=0x4070043C:0x40800000 poke=0x40700144:0x40900000 poke=0x40900028:0 poke=0x40700088:{0|0|0|4}
+// PON_FIXTURE ucover: poke=0x4080009C:{10|2|12|0|1} poke=0x40800128:0x40B00000 poke=0x40B00030:12
+// PON_FIXTURE ucover: stub=0x00049DAC:{1|1|0|1} poke=0x40000310:{0|0x40C00000|0x40C00000} poke=0x40C00144:0x40D00000
+// PON_FIXTURE ucover: stub=0x00049A37:f{100|500|20} stub=0x00017DC0:f{100|1e6|40000|30000} poke=0x40C000CC:0
+// PON_FIXTURE ucover: poke=0x4F000420:{0|0x200|0} poke=0x40100000:{0|0x100|0} poke=0x4F000388:{5000|900|100|5000}
+// PON_FIXTURE ucover: poke=0x4F0003AC:{0|0|1|2|3|3|4|5|6|7|8|9|0|6} poke=0x401001A0:0 poke=0x400001F8:{900|100|1990|0}
+// PON_FIXTURE ucover: poke=0x40200060:{0x3F800000|0} poke=0x40200064:0 poke=0x40200068:{0|0xBF800000}
+// PON_FIXTURE ucover: out=0x00085242:0@0:{0x3F800000|0} out=0x00085242:0@4:0 out=0x00085242:0@8:{0|0x3F800000}
+// PON_FIXTURE ucover: stub=0x00085242:0x40E00000 poke=0x40E00000:0x3F000000 poke=0x40E00004:0 poke=0x40E00008:0x3F000000
+// PON_FIXTURE ucover: stub=0x000832F9:f{1|-1} stub=0x0008E48E:{0|0|1|-1|0|-2|0|0}
+// PON_FIXTURE ucover: poke=0x4F000390:{100|900} poke=0x4F00039C:{50|1500}
+// PON_FIXTURE ucover: stub=0x000853AD:{1|2|0} stub=0x00085302:{0|1|0} stub=0x00085333:{0|1} stub=0x000852C0:{0|1|0}
+// PON_FIXTURE ucover: out=0x00084528:0@0:{0x41200000|0xC2C80000} out=0x00084528:0@4:0 out=0x00084528:0@8:{0x42C80000|0}
+// PON_FIXTURE ucover: stub=0x00084528:0x40F00000 poke=0x40F00000:0x41A00000 poke=0x40F00004:0 poke=0x40F00008:0x41F00000
+// PON_FIXTURE ucover: stub=0x0008444F:0x41000000 poke=0x41000000:{0|0x42C80000} poke=0x41000004:0 poke=0x41000008:{0|0x43480000}
+// PON_FIXTURE ucover: stub=0x00089A78:{1|3|0|2} execute=0x0008542C poke=0x4120008C:{0x41200000|0x42480000}
+// PON_FIXTURE ucover: poke=0x4120009C:{0x43480000|0x41200000} poke=0x412000AC:0x42480000 poke=0x412000BC:{0|0x43480000}
+// PON_FIXTURE ucover: stub=0x000853D7:0x41100000 poke=0x41100000:{0x3F800000|0} poke=0x41100004:0
+// PON_FIXTURE ucover: poke=0x41100008:{0|0x3F800000} poke=0x40100038:0x41200000
+// PON_FIXTURE ucover: poke=0x41200000:{0x43FA0000|0} poke=0x4120000C:{0x43FA0000|0x41200000} poke=0x41200018:0x43FA0000
+// PON_FIXTURE ucover: poke=0x41200024:{0x43FA0000|0} poke=0x41200008:0x43FA0000 poke=0x41200014:{0x43FA0000|0}
+// PON_FIXTURE ucover: poke=0x41200020:0x43FA0000 poke=0x4120002C:0x43FA0000 poke=0x41200004:0 poke=0x41200010:0
+// PON_FIXTURE ucover: poke=0x4120001C:0 poke=0x41200028:0
+// PON_FIXTURE ucover: stub=0x000996C9:{0|1|0|0} stub=0x00083602:{0|1|0} stub=0x0009C34F:{1|0|0|1}
+// PON_FIXTURE ucover: out=0x00098C1E:1@0:{0x42C80000|0} out=0x00098C1E:1@4:0 out=0x00098C1E:1@8:{0|0x42C80000}
+// PON_FIXTURE ucover: stub=0x0008359F:{0|1} poke=0x40500178:0x40300000 poke=0x4050016C:0x40600000
+// PON_FIXTURE ucover: poke=0x40600000:0 poke=0x4F000194:{0|0x10} poke=0x40400004:{9|1|25} poke=0x40000324:{0|2}
+// PON_FIXTURE ucover: stub=0x00087857:{1|0} stub=0x00086E1F:{1|0|1} stub=0x000ABA35:{0x41300000|0|0x41300000|0}
+// PON_FIXTURE ucover: stub=0x001140BD:{0|1|0} poke=0x400001C0:0x41200000 poke=0x400001C4:0 poke=0x400001C8:0x42C80000
+// PON_FIXTURE ucover: poke=0x400001B8:{0|0x40500000}
+// PON_TEST: conv=thiscall this=0x4F000100 ret=bool seeds=10000 use=ucover dead=0x0008EA36-0x0008EA36
+PON_FUNC(0x0008E8C0) bool SX3AIBrain::UpdateCover() {
+    SX2AIHeader* h = owner;
+    u8 stop = 0;
+    u8 flag = 0;
+    Vec3 pos2;
+    h->GetPosition2(&pos2);
+    if (h->path == NULL) {
+        pad |= 0x200;
+        return false;
+    }
+    SX2AIActor* a = h->actor;
+    if (AI_CorridorSlot_00085205(a) == -1)
+        stop = 1;
+    if (!(a->ai->m_5D4 & 0x80))
+        return false;
+    if (((m_8C | m_84) & 0xFFF00) == 0xFFF00)
+        return true;
+    s32 now = SX2AI_LevelTime();
+    SX2AIActor* t = h->m_1B4;
+    if (t != NULL && !Knows_0009C34F(t->header, 10, 300) && !Sees_00098BC5(owner->m_1B4)) {
+        SX2AIActor* tt = owner->m_1B4;
+        opinions.Add_0009C457(owner->m_1B4->header, tt->pos, 9, 0);
+    }
+    s32 wait = (s32)m_284;
+    if (owner->m_308 == -1 && owner->m_304 == -1) {
+        s8 c = (s8)courageFlag;
+        if (c > 40) {
+            wait = ((140 - c) * wait) / 200;
+        } else if (c < 20) {
+            s32 base = wait >= 600 ? wait : 600;
+            wait = AI_RandomRange_0004BDF5(0, 180) + base;
+        } else if (c < 10) {
+            wait = 65000;
+        }
+    }
+    if (!(flags & 0x10)) {
+        SX2AIHeader* o = owner;
+        if ((x87)0.89999998f > AI_ClipFill_00085E40(o->actor))
+            o->UnloadWeapon(true);
+        SetSlot_00097888(9, -1);
+        pad |= 1;
+    }
+    if (!Actor_WeaponCheck_00049DAC(owner->actor) && !AI_Blocked(this, 14))
+        stop = 1;
+    if ((flags & 0x200000) && owner->m_310 != NULL && !AI_Blocked(this, 14)) {
+        f32 r = (f32)(Grenade_GetStat14_00049A37(owner->m_310->typeInfo->m_2C) + (x87)100.0f);
+        if ((x87)r * r > Vec3_DistanceSq_00017DC0(&owner->m_310->pos, &pos2)) {
+            pad |= 0x40000;
+            stop = 1;
+        }
+    }
+    if (pad & 0x200)
+        stop = 1;
+    SX2AIHeader* o = owner;
+    if (o->path->flags & 0x100) {
+        pad |= 0x40000;
+        stop = 1;
+    }
+    if (!AI_Blocked(this, 14) && now > m_288 + wait)
+        stop = 1;
+    if (!stop) {
+        if (!o->WeaponIsReady()) {
+            o->actor->m_A0 |= 0x1000000;
+            Event_00097D02(3);
+            return true;
+        }
+    } else {
+        search = 7;
+    }
+    Vec3 back;
+    back.x = 0.0f - o->actor->matrix[2][0];
+    back.y = 0.0f - o->actor->matrix[2][1];
+    back.z = 0.0f - o->actor->matrix[2][2];
+    Vec3 cp;
+    AI_CorridorPoint_00085242(&cp, o->actor);
+    u8 side = 1;
+    if (!(Vec3_CrossSignXZ_000832F9(&cp, &back) > 0.0f))
+        side = 0;
+    {
+        s32 st = search;
+        if (st == 0 || st == 8 || st == 2 || st == 3) {
+            s32 r = CoverStep();
+            if (r < 0) {
+                stop = 1;
+                search = 7;
+                goto dispatch;
+            }
+            if (r == 1)
+                return true;
+        }
+        if (stop)
+            search = 7;
+    }
+dispatch:
+    switch (search) {
+    case 0:
+        if (stop)
+            goto leave;
+        if (now > m_290 + g_aiCoverWaitMax && !AI_Blocked(this, 9)) {
+            s32 r = AI_RandomRange_0004BDF5(0, 100);
+            s8 c = (s8)courageFlag;
+            if ((c >> 2) + r < 50) {
+                u32 f8C = m_8C;
+                u32 f84 = m_84;
+                if (!((u8)((u8)(f84 >> 11) | (u8)(f8C >> 11)) & 1)) {
+                    SX2AIHeader* oh = owner;
+                    if (now - oh->m_1F8 > 50 || c >= 70) {
+                        if (AI_ClipFill_00085E40(oh->actor) > (x87)0.079999998f) {
+                            if ((u8)((u8)(f84 >> 9) | (u8)(f8C >> 9)) & 1)
+                                goto expose;
+                            SX2AIPath* p = oh->path;
+                            if (p->SlotUsed(oh->NextCorridorSlot(side)) || p->IsNarrow()) {
+                                SetSlot_00097888(8, AI_RandomRange_0004BDF5(0x4B, g_aiCoverExposeMax));
+                                pad |= 0x400000;
+                                return true;
+                            }
+                            goto expose;
+                        }
+                    }
+                }
+            }
+            SX2AIActor* tt = owner->m_1B4;
+            if (tt != NULL && !Knows_0009C34F(tt->header, 10, 50) && now - owner->m_1F8 > 15) {
+                m_290 = now;
+                s32 r2 = AI_RandomRange_0004BDF5(0x14, g_aiCoverRetreatMax);
+                m_29C = r2;
+                u8 x;
+                if (flags & 8)
+                    x = side != 0;
+                else
+                    x = side == 0;
+                SX2AIHeader* oh = owner;
+                SX2AIPath* p = oh->path;
+                u8 y = x == 0;
+                u8 sel;
+                if (p->SlotUsable(oh->NextCorridorSlot(y)))
+                    sel = x;
+                else if (p->SlotUsed(oh->NextCorridorSlot(x)))
+                    sel = y;
+                else
+                    goto expose;
+                search = sel ? 5 : 6;
+                if (sel ? side != 0 : side == 0) {
+                    pad |= 0x8000000;
+                    m_29C = r2 + 10;
+                    Event_00097D02(3);
+                }
+                if (sel)
+                    SetSlot_00097888(5, -1);
+                else
+                    SetSlot_00097888(6, -1);
+                return true;
+            }
+        }
+    expose: {
+        Vec3 tv;
+        owner->GetTargetVector(&tv);
+        f32 tdot = tv.x * cp.x + tv.y * cp.y + tv.z * cp.z;
+        SX2AIHeader* oh = owner;
+        Vec3 tmp;
+        Vec3* p = oh->GetPosition(&tmp);
+        f32 pz = p->z;
+        f32 px = p->x;
+        f32 py = p->y;
+        f32 nx = cp.y * 0.0f - cp.z;
+        f32 ny = cp.z * 0.0f - cp.x * 0.0f;
+        f32 nz = cp.x - cp.y * 0.0f;
+        if (!side) {
+            nx = nx * -1.0f;
+            ny = ny * -1.0f;
+            nz = nz * -1.0f;
+        }
+        if (nx * px + nz * pz + ny * py - 25.0f > nx * tv.x + nz * tv.z + ny * tv.y) {
+            if (oh->path->SlotUsed(oh->NextCorridorSlot(side == 0))) {
+                pad |= 0x8000000;
+                Event_00097D02(3);
+                if (side)
+                    pad |= 0x40000000;
+                else
+                    pad |= 0x80000000;
+                return true;
+            }
+        }
+        s32 slot = AI_CorridorSlot_00085205(oh->actor);
+        s32 opp = (slot + 2) % 4;
+        oh = owner;
+        Vec3 tv2;
+        oh->GetTargetVector(&tv2);
+        s32 s2 = AI_CorridorSlotFor_00089A78(oh, oh->path, tv2, 1 << opp);
+        if (s2 != slot) {
+            SX2AIHeader* hb = owner;
+            SX2AIPath* path = hb->path;
+            f32 a1 = (f32)((x87)tdot - path->SlotW(slot));
+            Vec3 b1;
+            Vec3* sp = path->SlotPoint(&b1, s2);
+            Vec3 b2;
+            Vec3* tq = hb->GetTargetVector(&b2);
+            f32 d2 = (f32)((x87)sp->z * tq->z + (x87)sp->y * tq->y + (x87)sp->x * tq->x);
+            hb = owner;
+            if ((x87)a1 - (x87)g_aiCoverSlotMargin > (x87)d2 - hb->path->SlotW(s2)) {
+                s32 n1 = (slot + 1) % 4;
+                s32 dst = s2;
+                u8 fl;
+                if (n1 == s2) {
+                    fl = 1;
+                } else if (opp == s2) {
+                    fl = 1;
+                    dst = n1;
+                } else {
+                    fl = 0;
+                }
+                if (fl ? side == 0 : side != 0)
+                    pad |= 0x10000000;
+                else
+                    pad |= 0x20000000;
+                s32 k = dst;
+                if (fl)
+                    k = (dst + 1) % 4;
+                Vec3 c = hb->path->info->corners[k];
+                Vec3 b3;
+                Vec3* q0 = hb->GetPosition(&b3);
+                f32 dx = q0->x - c.x;
+                f32 dy = q0->y - c.y;
+                f32 dz = q0->z - c.z;
+                Vec3 b4;
+                Vec3* q = hb->path->SlotPoint(&b4, dst);
+                f32 v = q->z * dz + q->y * dy + dx * q->x;
+                if (0.0f - v > g_aiCoverExposure) {
+                    pad |= 0x8000;
+                    return true;
+                }
+                Event_00097D02(3);
+                return true;
+            }
+        }
+        SX2AIHeader* hc = owner;
+        if (now - hc->m_1F8 > 50 && AI_ClipFill_00085E40(hc->actor) > (x87)0.01) {
+            if (search == 8 || AI_Blocked(this, 9))
+                return true;
+            SetSlot_00097888(8, -1);
+            pad |= 0x400000;
+            m_29C = AI_RandomRange_0004BDF5(0x40, g_aiCoverExposeMax);
+            return true;
+        }
+        hc->StrafeInCorridor(side);
+        return true;
+    }
+    case 1:
+    case 2:
+    case 8:
+        if (now - owner->m_1F8 < 50 && (s8)courageFlag < 70) {
+            pad |= 0x800;
+            flag = 1;
+        }
+        // fall through
+    case 3: {
+        s32 r = CoverStep();
+        if (r < 0)
+            goto leave;
+        if (r == 1)
+            goto done;
+        SX2AIHeader* oh = owner;
+        u8 reach = 0;
+        if ((x87)0.01 > AI_ClipFill_00085E40(oh->actor))
+            flag = 1;
+        if (oh->m_1B4 == NULL && !CanChangeAim_000996C9())
+            flag = 1;
+        if (!flag) {
+            SX2AIActor* tt = owner->m_1B4;
+            if (tt != NULL && now > m_29C + m_290) {
+                if ((x87)0.1 > AI_ClipFill_00085E40(owner->actor))
+                    flag = 1;
+                if (Knows_0009C34F(tt->header, 10, 12)) {
+                    reach = 1;
+                } else if (Actor_CanReach_00083602(owner->actor, owner->m_1B4, 8, false)) {
+                    reach = 1;
+                } else if ((x87)32400.0f > Vec3_DistanceSq_00017DC0(&pos2, &owner->m_34C)) {
+                    flag = 1;
+                }
+                if (flag)
+                    goto decide;
+            }
+            if (search == 3) {
+                Vec3 tv;
+                TargetVector_00098C1E(owner->m_1B4->header, &tv);
+                f32 ta = tv.x * cp.x + tv.y * cp.y + tv.z * cp.z;
+                f32 tb = pos2.x * cp.x + pos2.y * cp.y + pos2.z * cp.z;
+                if (tb > ta && Knows_0009C34F(owner->m_1B4->header, -1, 0x19))
+                    flag = 1;
+            }
+        }
+    decide:
+        if (CanChangeAim_000996C9())
+            flag = 0;
+        if (flag) {
+            if (reach)
+                goto exposeLong;
+            SetSlot_00097888(0, AI_RandomRange_0004BDF5(0x14, g_aiCoverWaitMax));
+            if (!AI_Blocked(this, 9))
+                pad |= 1;
+            f32 fill = (f32)AI_ClipFill_00085E40(owner->actor);
+            s32 rr = AI_RandomRange_0004BDF5(0, 0x64);
+            if (rr < 100 - (s32)(s64)((x87)fill * (x87)100.0f))
+                owner->UnloadWeapon(true);
+            goto done;
+        }
+        if (reach) {
+        exposeLong:
+            SetSlot_00097888(8, AI_RandomRange_0004BDF5(0x19, 0x32));
+            goto done;
+        }
+        if (AI_Blocked(this, 11))
+            goto done;
+        {
+            SX2AIActor* t2 = owner->m_1B4;
+            if (t2 == NULL || !Knows_0009C34F(t2->header, 9, 0x32)) {
+                reach = 0;
+            } else {
+                u8 x = 1;
+                if (owner->HasLongWeapon())
+                    x = 0;
+                reach = Actor_CanReach_00083602(owner->actor, owner->m_1B4, 7, x);
+                if (reach) {
+                    SX2AIActor* tgt = owner->m_1B4;
+                    SX2AIActor* me = owner->actor;
+                    if (AI_ThrowTimingOk_00087261(me, tgt) && AI_GrenadeAllowed_00086E1F(me, tgt, -1))
+                        reach = 1;
+                    else
+                        reach = 0;
+                }
+            }
+        }
+        if (!(((*(s32*)((u8*)g_gamePointers + 4) + 7) ^ id) & 0x10) && owner->grenades > 0) {
+            if (owner->TryThrowGrenade())
+                reach = 0;
+        }
+        if (reach)
+            pad |= 0x40;
+        goto done;
+    }
+    case 4:
+    case 5:
+    case 6: {
+        SX2AIHeader* oh = owner;
+        s32 hurt = oh->m_1F8;
+        flag = 0;
+        if (now < hurt + 8)
+            flag = 1;
+        if (now > m_29C + m_290) {
+            if (now <= hurt + 50) {
+                flag = 1;
+                goto waitMore;
+            }
+            Vec3 tv;
+            oh->GetTargetVector(&tv);
+            Vec3 tmp;
+            Vec3* p = owner->GetPosition(&tmp);
+            f32 pz = p->z;
+            f32 px = p->x;
+            f32 py = p->y;
+            f32 nx = cp.y * 0.0f - cp.z;
+            f32 nz = cp.x - cp.y * 0.0f;
+            f32 ny = cp.z * 0.0f - cp.x * 0.0f;
+            if (!side) {
+                nx = nx * -1.0f;
+                ny = ny * -1.0f;
+                nz = nz * -1.0f;
+            }
+            if (nz * tv.z + ny * tv.y + nx * tv.x > nz * pz + ny * py + nx * px - 75.0f) {
+                SetSlot_00097888(8, AI_RandomRange_0004BDF5(0x28, g_aiCoverExposeMax));
+                pad |= 0x400000;
+                goto done;
+            }
+            goto waitShort;
+        }
+    waitMore:
+        if (flag) {
+        waitShort:
+            SetSlot_00097888(0, AI_RandomRange_0004BDF5(0x14, g_aiCoverWaitMax));
+            goto done;
+        }
+        if (search == 5)
+            pad |= 0x2000000;
+        else
+            pad |= 0x4000000;
+        oh->m_330 = 1;
+        goto done;
+    }
+    case 7:
+        stop = 1;
+        goto done;
+    case 9:
+        if (owner->m_1B4 != NULL)
+            SetSlot_00097888(0, -1);
+        if (now > m_290 + 0x78 && !AI_Blocked(this, 14) && (s8)courageFlag > 9)
+            SetSlot_00097888(7, -1);
+        stop = 1;
+        goto done;
+    default:
+        goto done;
+    }
+done:
+    if (!stop)
+        return true;
+leave:
+    SetSlot_00097888(7, -1);
+    flag = 1;
+    if (AI_Blocked(this, 14))
+        return true;
+    pad |= 0x200;
+    Event_00097D02(3);
+    {
+        SX2AIHeader* hl = owner;
+        Vec3 tmp;
+        Vec3* p = hl->GetPosition(&tmp);
+        f32 lx = hl->lookPoint.x - p->x;
+        f32 ly = hl->lookPoint.y - p->y;
+        f32 lz = hl->lookPoint.z - p->z;
+        Vec3 cp2;
+        AI_CorridorPoint_00085242(&cp2, hl->actor);
+        f32 dot = cp2.z * lz + cp2.y * ly + cp2.x * lx;
+        if ((s8)courageFlag <= 70)
+            goto extend;
+        if (hl->m_1B8 == NULL && hl->m_1B4 == NULL && !(flags & 0x200000))
+            goto extend;
+        if (!(0.0f > dot))
+            goto extend;
+        if (now - hl->m_1F8 >= 120 && !(flags & 0x200000)) {
+            if (AI_RandomRange_0004BDF5(0, 0x64) >= 0x1E)
+                goto signal;
+        }
+        {
+            SX2AIHeader* hm = owner;
+            Vec3 from;
+            hm->GetPosition2(&from);
+            from.x = back.x * 70.0f + from.x;
+            from.y = from.y + back.y * 70.0f;
+            from.z = from.z + back.z * 70.0f;
+            Vec3 b5;
+            Vec3* q = AI_CorridorPoint_00085242(&b5, hm->actor);
+            Vec3 m;
+            m.x = ((0.0f - q->x) + back.x) * 0.5f;
+            m.y = ((0.0f - q->y) + back.y) * 0.5f;
+            m.z = (back.z + (0.0f - q->z)) * 0.5f;
+            for (SX2AIActor* x = AI_NextActor_000ABA35(NULL); x != NULL; x = AI_NextActor_000ABA35(x)) {
+                if (x != owner->actor && Vec3_InCone(&x->pos, &from, &m, 55.0f, 125.0f))
+                    goto signal;
+            }
+            pad |= 0x40000;
+            flag = 0;
+        }
+    signal:
+        if (side)
+            pad |= 0x80000000;
+        else
+            pad |= 0x40000000;
+        Event_00097D02(3);
+        if (!flag)
+            return false;
+    extend:
+        owner->ExtendTime_000691DA(4);
+        return false;
+    }
 }

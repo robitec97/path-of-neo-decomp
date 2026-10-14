@@ -79,6 +79,7 @@ struct SX2ShapeTree {
     }
     ~SX2ShapeTree() { Clear(); }
     void Clear();                                      // 0x00104199
+    SX2ShapeTreeNode* Find(u32 key);                   // 0x000A9043 (folded, SX3MaterialLibrary.cpp)
     void Insert(SX2ShapeTreeNode* node, u32 key);      // 0x001037D1
     void AddBlock(s32 count);                          // 0x00148366 (folded, LouieViewport.cpp)
     void Grow(s32 count);                              // 0x001044FB
@@ -138,11 +139,22 @@ struct SX2PhysicsRecord {
     f32 m_flags;                  // 0x20: bit flags kept in a float (2: ..., 8: added while loading)
 };
 s32 SX2PhysicsRecord_GetKind(const SX2PhysicsRecord* record);   // 0x0010330F
+// An object's definition (object +0x6C): +4 the name, +0x70 / +0x7C the
+// bounding box in game space.
+struct SX2ObjectDef {
+    u8 m_00[4];
+    char m_name[0x6C];            // 0x04
+    struct { f32 x, y, z; } m_min;   // 0x70
+    struct { f32 x, y, z; } m_max;   // 0x7C
+};
 // A level object (only the fields the manager uses).
 struct SX2PhysicsObject {
-    u8 m_00[0x80];
+    u8 m_00[0x6C];
+    SX2ObjectDef* m_def;          // 0x6C
+    u8 m_70[0x80 - 0x70];
     SX2PhysicsRecord* m_record;   // 0x80
 };
+typedef SX2PhysicsObject SX2PhysicsObjectDef;
 // The state object of a body (body +0x54; SX2KeyframeBodyAction tests state 2).
 class SX2BodyStateObject {
 public:
@@ -194,6 +206,15 @@ public:
     s32 CountObjectsInBox(const struct Vec3* a, const struct Vec3* b, u32 mask);   // 0x00104A1D
     s32 CountObjectsInSphere(struct Vec3 centre, f32 radius, u32 mask);           // 0x00104CD8
     void RemoveOldestProjectile();                     // 0x00104FDC
+    void AddPendingObjects();                          // 0x00105017
+    bool OnConstraintBroken(SX2BodyPair* entry);       // 0x001055D6
+    void Step(f32 deltaTime);                          // 0x0010592B
+    hkShape* GetObjectSphereShape(SX2PhysicsObject* object);      // 0x0010596F
+    hkShape* GetSphereShape(f32 diameter);                        // 0x00105B50
+    hkShape* GetBoxOrCapsuleShape(const hkVector4* extents, u8 box);   // 0x00105C18
+    hkShape* GetObjectBoxShape(SX2PhysicsObject* object);         // 0x00105E77
+    hkShape* GetObjectCylinderShape(SX2PhysicsObject* object);    // 0x00106087
+    hkShape* GetObjectCapsuleShape(SX2PhysicsObject* object);     // 0x001063D6
 
     SX2CollisionMesh* m_levelMesh;        // 0x04: the level's collision mesh (SX2CollisionMesh.cpp)
     f32 m_08;                             // 0x08
@@ -205,14 +226,14 @@ public:
     SX2ContactEventHandler* m_contacts;   // 0x20
     SX2ConstraintListener* m_constraintListener;   // 0x24
     u32 m_28;                             // 0x28
-    hkArrayMember<void*> m_2C;                  // 0x2C
-    hkArrayMember<void*> m_38;                  // 0x38
+    hkArrayMember<class SX2RigidBody*> m_2C;    // 0x2C: bodies to add
+    hkArrayMember<class SX2RigidBody*> m_38;    // 0x38: bodies to add (forced, see AddBody)
     hkArrayMember<hkRigidBody*> m_removeBodies; // 0x44: bodies to remove (0x00104304)
-    hkArrayMember<void*> m_50;                  // 0x50
+    hkArrayMember<hkConstraintPhysicsView*> m_50;   // 0x50: constraints to add
     hkArrayMember<hkConstraint*> m_removeConstraints;   // 0x5C: broken constraints to remove
-    hkArrayMember<void*> m_68;                  // 0x68
+    hkArrayMember<class hkAction*> m_68;        // 0x68: actions to add (their entities activated)
     hkArrayMember<class hkAction*> m_removeActions;     // 0x74: actions to remove
-    hkArrayMember<void*> m_80;                  // 0x80
+    hkArrayMember<class hkAction*> m_80;        // 0x80: actions to add
     // Constraints waiting for a body while the level loads (parallel arrays):
     hkArrayMember<hkRigidBody*> m_8C;                   // 0x8C: the body
     hkArrayMember<hkConstraintPhysicsView*> m_98;       // 0x98: the constraint (referenced)

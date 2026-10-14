@@ -1,2 +1,1 @@
 symbol	address	note
-??1SX3NavMesh@@QAE@XZ	0x000A4F47	SX3NavMesh destructor (frees its path tables through the manager, the polygons and vertices)

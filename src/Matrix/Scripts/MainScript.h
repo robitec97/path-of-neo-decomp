@@ -25,13 +25,26 @@ extern ScriptCamTrackList* g_scriptCamTracks_002EB6AC;
 PON_REF(0x002EB6AC, &g_scriptCamTracks_002EB6AC);
 
 // The level lists (GamePointers +0x18C; 12-byte records, ScriptSetup.cpp).
-struct LsLevelEntry {            // 0x34 bytes
-    u8 m_00[4];
+struct LsLevelEntry;
+typedef void (*LsLevelEntryFn)(LsLevelEntry* entry, s32 a2, s32 list, s32 index);
+struct LsLevelEntry {            // 0x34 bytes ("LoadPointList")
+    s32 m_00;                    // 0x00: 0 (4 for the flying levels, 0x00028BE7)
     s32 resource;                // 0x04: preloaded when >= 0
     s32 resource2;               // 0x08: preloaded when > 0
-    u8 m_0C[0x34 - 0x0C];
+    const char* name;            // 0x0C: "Scott B Test", ...
+    const char* file;            // 0x10: "levels\ScottB_Test.3d2", ...
+    const char* wad;             // 0x14: "TESTWAD", "B5_Lobby", ...
+    u8 m_18;                     // 0x18
+    u8 m_19[0x1C - 0x19];
+    const char* packs;           // 0x1C: "core,shooting,..." (animation / resource packs, hypothesis)
+    const char* m_20;            // 0x20: "" for every level
+    s32 m_24;                    // 0x24
+    LsLevelEntryFn fn;           // 0x28: called once with (entry, 0, list, index)
+    u16 m_2C;                    // 0x2C: bits 4-9 the index in the list, bits 10-15 the list
+    u8 m_2E[0x34 - 0x2E];
 };
-struct LsLevelList {             // 12 bytes
-    u8 m_00[8];
+struct LsLevelList {             // 12 bytes ("LevelList")
+    s32 count;                   // 0x00
+    const char* name;            // 0x04: "Matrix3 Test Levels", "AI Testing Grounds", ...
     LsLevelEntry* entries;       // 0x08
 };

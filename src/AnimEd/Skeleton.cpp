@@ -10,6 +10,8 @@
 #include <pon/crt.h>
 
 #include "unknown/SXAlloc.h"
+#include "unknown/RimTrace.h"
+#include "AnimEd/LTFFile.h"
 
 #define SKELETON_CPP "Z:\\M3\\Code\\AnimEd\\Skeleton.cpp"
 
@@ -5236,7 +5238,7 @@ static inline void Sk_FactionCheck(SkAI* a, SkAI* b) {
 // PON_TEST: out=0x000692AC:8@0:{0x4C000000|0x4C001000|0x4C002000} out=0x000692AC:8@4:{0x4C001000|0x4C002000}
 // PON_TEST: out=0x000692AC:8@8:{0x4C002000|0x4C000000} stub=0x000692AC:{0|1|2|3|1}
 // PON_TEST: stub=0x0006D63C:{0|0|0|1} stub=0x000694BB:{0|1} stub=0x00071193:{0|0x40E00000|0x40E00000}
-// PON_TEST: stub=0x000680A4:f{0|0|90|-179.5|300|33.25|0|-400} stub=0x000680C7:f{0|45|-200} stub=0x00027528:f{0|1|-3|2.5}
+// PON_TEST: stub=0x000680A4:f{0|0|90|-179.5|300|33.25|0|-400} stub=0x000680C7:f{0|45|-200|-400|600} stub=0x00027528:f{0|1|-3|2.5}
 // PON_TEST: stub=0x00019E36:f{10|1|0.5|300} stub=0x0006918E:f{0|20000|5} stub=0x0002E04A:f{1|0.5|2}
 // PON_TEST: stub=0x001F91A8:f{0|100|400|1000} stub=0x000696CB:f{5|10} stub=0x000697FE:f{3|7.5}
 // PON_TEST: argmask=0x001F91A8:2:0 argmask=0x001F91A8:3:0 argmask=0x001F91A8:4:0
@@ -5634,5 +5636,598 @@ hits:
                     return;
             }
         }
+    }
+}
+
+// The empty debug-draw stub (0x00023ECD, also SkLabel_00023ECD) with a sweep's arguments.
+void Sk_DebugDraw_00023ECD(s32 colour, const Vec3* a, const Vec3* b, s32 flag, f32 size);
+PON_REF(0x00023ECD, &Sk_DebugDraw_00023ECD);
+
+// Fixture "hide": the actor's brain (+0x2C8 hiding) and the corridor through out=.
+// PON_FIXTURE hide: poke=0x4F00051C:0x4B000000 poke=0x4B00016C:{0|0x4B900000|0x4B900000} poke=0x4B9002C8:{1|1|0}
+// PON_FIXTURE hide: poke=0x4B00014C:9 poke=0x4F000160:{0|0x3F3504F3} poke=0x4F000164:0 poke=0x4F000168:{0x3F800000|0x3F3504F3}
+// PON_FIXTURE hide: out=0x000854C2:1@0:{0x3F800000|0|0xBF3504F3|0x40000000} out=0x000854C2:1@4:{0|0} out=0x000854C2:1@8:{0|0x3F800000|0x3F3504F3}
+// PON_FIXTURE hide: out=0x000854C2:2@0:{0x42C80000|0x41200000} out=0x000854C2:2@4:{0|0x40000000} out=0x000854C2:2@8:{0x42C80000|0x42480000}
+// PON_FIXTURE hide: out=0x000854C2:3@0:{0x42C80000|0|0x41200000} out=0x000854C2:3@4:0 out=0x000854C2:3@8:{0|0x41200000}
+// PON_FIXTURE hide: out=0x000854C2:4:{0|0x41200000|0x42C80000} out=0x000854C2:5:{0|0x40A00000|0x42480000}
+// PON_FIXTURE hide: poke=0x4F000170:{0x42C80000|0x41200000|0x43480000} poke=0x4F000174:{0|0x40000000}
+// PON_FIXTURE hide: poke=0x4F000178:{0x42480000|0|0xC2C80000|0x43160000} poke=0x002EF594:0x4A400000 poke=0x4A40018C:{0|1}
+// PON_TEST: conv=thiscall args={0x41200000|0x3F800000},{0|0x42340000|0x7F800001},{0|0x40A00000|0xC2C80000},{0|0x40A00000},{0|1|2|3}
+// PON_TEST: ret=void use=hide seeds=768 stub=0x00019E36:f{100|50|0.5|1e-3} deref=0x00019E36:ecx:12 deref=0x000683C9:ecx:12
+// PON_TEST: stub=0x0004AE43:f{0|1|3.14159|2|0.3|-1|-4|5}
+PON_FUNC(0x000729EE) void __thiscall SkAI_StartHideInterpolate(SkAI* self, f32 frames, f32 turn, f32 offset,
+                                                               f32 margin, u32 mode) {
+    Vec3 fwd = *(Vec3*)&self->matrix[8];
+    x87 t87 = turn;
+    __asm__("" : "+t"(t87));        // through the x87 stack (fld/fstp)
+    Vec3_RotateYApprox(&fwd, (f32)t87);
+    SkActor* actor = self->actor;
+    if (actor->brain != NULL && SK_FIELD(s32, actor->brain, 0x2C8) == 0) {
+        RimTrace("WARNING: Animation tried to do a hide node interpolate on a character that was not hiding!(ID# %d)!!",
+                 SK_FIELD(s32, actor, 0x14C));
+        return;
+    }
+    Vec3 n, a, b;
+    n.x = 1.0f;
+    n.y = 0.0f;
+    n.z = 0.0f;
+    b.x = 100.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    a.x = 100.0f;
+    a.y = 0.0f;
+    a.z = 100.0f;
+    f32 startIn = 0.0f;
+    f32 endIn = 0.0f;
+    SkGetCorridor_000854C2(actor, &n, &a, &b, &startIn, &endIn);
+    startIn = startIn + margin;
+    endIn = endIn + margin;
+    f32 k = -1.0f;
+    __asm__("" : "+x"(k));          // real multiplies (x * -1 is not -x for NaN)
+    f32 ny = n.y * k;
+    f32 nz = n.z * k;
+    f32 nx = n.x * k;
+    f32 cross = fwd.z * nx - fwd.x * nz;
+    f32 dot = fwd.y * ny + nz * fwd.z + fwd.x * nx;
+    if (cross > 1.0f)
+        cross = 1.0f;
+    if (-1.0f > cross)
+        cross = -1.0f;
+    f32 ang = (f32)(Acos_0004AE43(0.0f - cross) * (x87)57.2957763671875f);
+    if (0.0f > dot)
+        ang = 180.0f - ang;
+    while (ang > 180.0f)
+        ang = ang - 360.0f;
+    while (-180.0f > ang)
+        ang = ang + 360.0f;
+    f32 d = (b.y - self->pos.y) * ny + (b.z - self->pos.z) * nz + (b.x - self->pos.x) * nx - offset;
+    if ((d > 80.0f || -80.0f > d) && SK_FIELD(s32, g_skDebugSettings_002EF594, 0x18C) != 0)
+        Sk_DebugDraw_00023ECD(0xC8, &b, &a, 0, 5.0f);
+    f32 rx = d * nx;
+    f32 rz = d * nz;
+    Vec3 e;
+    e.x = a.x - b.x;
+    e.y = a.y - b.y;
+    e.z = a.z - b.z;
+    Vec3 e2 = e;
+    f32 len = (f32)SkVec3_Length_00019E36(&e2);
+    f32 inv = 1.0f / len;
+    f32 ux = e.x * inv;
+    f32 uy = e.y * inv;
+    f32 uz = e.z * inv;
+    f32 t = (self->pos.z - b.z) * uz + (self->pos.y - b.y) * uy + (self->pos.x - b.x) * ux;
+    if (startIn > len - endIn) {
+        startIn = (len - endIn - startIn) * 0.5f + startIn;
+        endIn = len - startIn;
+    }
+    u32 low = mode & 1;
+    f32 ox = rx, oz = rz;
+    if (low == 0 && (startIn > t || (mode & 2))) {
+        f32 over = t - startIn;
+        ox = rx - ux * over;
+        oz = rz - uz * over;
+    }
+    if (!(mode & 2)) {
+        f32 hi = len - endIn;
+        if (t > hi || low != 0) {
+            f32 over = t - hi;
+            ox = ox - ux * over;
+            oz = oz - uz * over;
+        }
+    }
+    SK_FIELD(u32, self, 0x5F8) |= 8;
+    f32 r = 1.0f / frames;
+    SK_FIELD(f32, self, 0x6AC) = frames;
+    SK_FIELD(f32, self, 0x6B0) = ox * r;
+    SK_FIELD(f32, self, 0x6B4) = r * 0.0f;
+    SK_FIELD(f32, self, 0x6B8) = oz * r;
+    SK_FIELD(f32, self, 0x6BC) = ang / frames;
+    SK_FIELD(f32, self, 0x6C0) = 0.0f;
+}
+
+// .rdata 0x00285850: the eight directions of a 4-bit input direction (-1: none).
+PON_DATA(0x00285850) const s32 g_skInputDirIndex[16] = {-1, 0, 4, -1, 6, 7, 5, -1, 2, 1, 3, -1, -1, -1, -1, -1};
+// .rdata 0x00285890 / 0x002858B0: their local z and x components.
+PON_DATA(0x00285890) const f32 g_skInputDirZ[8] = {1.0f, 0.7071f, 0.0f, -0.7071f, -1.0f, -0.7071f, 0.0f, 0.707f};
+PON_DATA(0x002858B0) const f32 g_skInputDirX[8] = {0.0f, 0.7071f, 1.0f, 0.7071f, 0.0f, -0.7071f, -1.0f, -0.707f};
+
+// PON_TEST: conv=thiscall args={0|0x40A00000|0x3F800000|0x7FC00000},{1|2|4|5|8|9|0x21|0x42|0x81|0x61|0xA4|3|0x88|0x29}
+// PON_TEST: ret=void seeds=2048 poke=0x4F0007AC:{0xBF800000|0xBF800000|0|0x7FC00000} poke=0x4F00051C:0x4B000000
+// PON_TEST: poke=0x4B000094:{5|6} poke=0x4F00032C:{5|6|6} poke=0x002EEC54:0x4A000000 poke=0x4A000144:0x4B000000
+// PON_TEST: poke=0x4B000178:{0x4F000100|0x4F000100|0x4C000000} poke=0x4F0006D8:{0x8000|0x8000|0}
+// PON_TEST: poke=0x4F000140:{0x3F800000|0x3F3504F3} poke=0x4F000148:{0|0x3F3504F3} poke=0x4F000150:{0|0x3F000000}
+// PON_TEST: poke=0x4F000160:{0|0xBF3504F3} poke=0x4F000168:{0x3F800000|0x3F3504F3} poke=0x4F000158:{0|0x3F000000}
+// PON_TEST: stub=0x0006E40F:{0x40900000} poke=0x40900000:{0x3F800000|0xBF800000|0|0x3F3504F3|0x3E800000|0x40000000|0xC0000000|0xC0000000|0xBE8F5C29}
+// PON_TEST: poke=0x40900008:{0|0x3F800000|0xBF3504F3|0x3F7D70A4|0xBF000000} stub=0x0004AE43:f{0|1|3.14159|2|0.3}
+PON_FUNC(0x00072E21) void __thiscall SkAI_SteerFromWall(SkAI* self, f32 rate, u32 mode) {
+    if (SK_FIELD(f32, self, 0x6AC) >= 0.0f)
+        return;
+    u32 stamp = SK_FIELD(u32, self->actor, 0x94);
+    if (SK_FIELD(u32, self, 0x22C) == stamp)
+        return;
+    SK_FIELD(u32, self, 0x22C) = stamp;
+    if (g_skGamePointers_002EEC54->playerActor->ai != self)
+        return;
+    if (!(SK_FIELD(u8, self, 0x5D9) & 0x80))
+        return;
+    s32 dir = g_skInputDirIndex[mode & 0xF];
+    if (dir < 0)
+        return;
+    const f32* m = self->matrix;
+    f32 cz = g_skInputDirZ[dir];
+    f32 cx = g_skInputDirX[dir];
+    f32 fx = m[8] * cz + m[0] * cx + m[4] * 0.0f;
+    f32 fz = m[10] * cz + m[2] * cx + m[6] * 0.0f;
+    Vec3* w = SkAI_ProbeWall(self);
+    f32 dot = w->z * fz + w->x * fx;
+    f32 cross = w->x * fz - w->z * fx;
+    if (!(dot > 0.0f))
+        return;
+    if (!(mode & 0x80) && (0.866f > dot || (mode & 0x60))) {
+        f32 s = rate;
+        if (rate == 0.0f)
+            s = 1.0f;
+        f32 a;
+        if (0.0f > cross) {
+            if (!(mode & 0x20) && (mode & 0x40))
+                return;
+            a = dot * s * 2.0f;
+        } else {
+            if (!(mode & 0x40) && (mode & 0x20))
+                return;
+            a = dot * s * -2.0f;
+        }
+        SkAI_TurnDegrees(self, a);
+        return;
+    }
+    if (rate == 0.0f) {
+        if (cross > 1.0f)
+            cross = 1.0f;
+        if (-1.0f > cross)
+            cross = -1.0f;
+        x87 c87 = cross;
+        __asm__("" : "+t"(c87));
+        SkAI_TurnDegrees(self, (f32)(Acos_0004AE43((f32)c87) * (x87)-57.2957763671875f));
+    } else if (cross > rate * 0.06f) {
+        x87 r87 = rate;
+        __asm__("" : "+t"(r87));
+        SkAI_TurnDegrees(self, (f32)r87);
+    } else if (rate * -0.06f > cross) {
+        SkAI_TurnDegrees(self, 0.0f - rate);
+    } else {
+        SkAI_TurnDegrees(self, cross * 10.0f);
+    }
+}
+
+// Fixture "vel": flying-level gating, a chain (parent 0x4C000000 with +0x5DB
+// bit 0x40 or not), velocities and gravity.
+// PON_FIXTURE vel: poke=0x002EF594:0x4A400000 poke=0x4A400314:{0|4|4|4} poke=0x002EEC54:0x4A000000
+// PON_FIXTURE vel: poke=0x4A00044C:{0|0x10000|0x10000|0x800} poke=0x4A000000:{0|0x10} poke=0x4A00051C:{0x4B100000|0|0x4B100000}
+// PON_FIXTURE vel: poke=0x4A000570:{0x4B200000|0x4B200000|0} poke=0x4B100178:{0x4C100000|0x4F000100|0x4C100000}
+// PON_FIXTURE vel: poke=0x4B200178:{0x4C200000|0x4C200000|0x4F000100} poke=0x4F00051C:0x4B000000 poke=0x4B000144:0x4B600000
+// PON_FIXTURE vel: poke=0x4B60002C:{5|5|5|0xB7|0xB2} poke=0x4F000784:{0|0|0x4C000000} poke=0x4F0006DB:{0|0x40}
+// PON_FIXTURE vel: poke=0x4C000684:{0|0x4C010000} poke=0x4C0005D8:{0|0x40000000} poke=0x4C010684:0
+// PON_FIXTURE vel: poke=0x002EEC5C:0x4A500000 poke=0x4A5002B0:{0x3D088889|0x3F800000}
+// PON_FIXTURE vel: poke=0x4F000308:{0x41200000|0xC1200000|0} poke=0x4F00030C:{0|0x41A00000|0xC3480000} poke=0x4F000310:{0x40A00000|0}
+// PON_FIXTURE vel: poke=0x4C000208:{0x41200000|0} poke=0x4C00020C:{0xC1200000|0x43480000} poke=0x4C000210:{0|0x40A00000}
+// PON_FIXTURE vel: poke=0x4F0006D8:{0|0x8000|0x10000|0x40000000|0x8000} poke=0x4F000480:{0|1|2|5|8} poke=0x4F000330:{0|0x41200000|0xC1200000}
+// PON_FIXTURE vel: poke=0x4F0006F8:{0|2}
+// PON_TEST: conv=thiscall ret=void use=vel seeds=768 stub=0x0002E04A:f{1|2|0.5} stub=0x0006E40F:{0x40900000}
+// PON_TEST: poke=0x40900000:{0x3F800000|0|0xBF3504F3} poke=0x40900004:{0|0x3F800000} poke=0x40900008:{0|0x3F3504F3|0xBF800000}
+// PON_TEST: deref=0x0006AFF0:0:12
+PON_FUNC(0x0007304B) void __thiscall SkAI_ApplyVelocity(SkAI* self) {
+    if (g_skDebugSettings_002EF594->levelType == 4) {
+        SkGamePointers* gp = g_skGamePointers_002EEC54;
+        u32 rf = gp->rimFlags;
+        if (rf & 0x10000) {
+            SkActor* p1 = SK_FIELD(SkActor*, gp, 0x51C);
+            SkActor* p2 = SK_FIELD(SkActor*, gp, 0x570);
+            if (p1 == NULL || p2 == NULL)
+                return;
+            if (self == p1->ai || self == p2->ai)
+                return;
+        } else if (!(rf & 0x800) && !(SK_FIELD(u8, gp, 0) & 0x10)) {
+            return;
+        }
+    }
+    s32 type = self->actor->typeInfo->m_2C;
+    if (type == 0xB7 || type == 0xB2)
+        return;
+    SkAI* mover = self;
+    while (mover->chainParent != NULL && !(SK_FIELD(u8, mover, 0x5DB) & 0x40))
+        mover = mover->chainParent;
+    f32 c = (f32)((SkWsAI*)self)->ChainMax238_0002E04A();
+    f32 ft = SK_FIELD(f32, g_skViewport_002EEC5C, 0x2B0);
+    Vec3* mv = &SK_FIELD(Vec3, mover, 0x208);
+    Vec3 d;
+    d.x = mv->x * ft * c;
+    d.y = mv->y * ft * c;
+    d.z = mv->z * ft * c;
+    SkAI_MoveBy(self, &d);
+    Vec3* v = &SK_FIELD(Vec3, self, 0x208);
+    if (SK_FIELD(u8, self, 0x5D9) & 0x80) {
+        Vec3* w = SkAI_ProbeWall(self);
+        f32 dot = mv->y * w->y + mv->z * w->z + w->x * mv->x;
+        if (0.0f > dot) {
+            f32 nx = w->x * dot;
+            f32 ny = w->y * dot;
+            f32 nz = dot * w->z;
+            f32 x = mv->x - nx;
+            mv->y = mv->y - ny;
+            mv->z = mv->z - nz;
+            mv->x = x;
+        }
+        v->x = v->x * 0.99f;
+        v->y = v->y * 0.99f;
+        v->z = v->z * 0.99f;
+    }
+    f32 limit = 200.0f;
+    f32 minus1 = -1.0f, one = 1.0f;
+    __asm__("" : "+x"(minus1), "+x"(one));     // real multiplies (NaN signs)
+    if (g_skActionKinds_002858D0[SK_FIELD(u32, self, 0x380)].m_01[0] != 0 && SK_FIELD(f32, self, 0x230) != 0.0f) {
+        u32 f = self->flags5D8;
+        if ((f & 0x10000) || (self->chainParent != NULL && !(f & 0x40000000)) || (SK_FIELD(u8, self, 0x5F8) & 2)) {
+            v->x = v->x * 0.8f;
+            v->y = v->y * 0.8f;
+            v->z = v->z * 0.8f;
+            limit = 0.0f;
+        } else {
+            f32 g = (f32)(Sk_FrameStep(self) * (x87)SK_FIELD(f32, self, 0x230));
+            f32 g0 = g * 0.0f;
+            v->y = g * minus1 + v->y;
+            v->z = g0 + v->z;
+            v->x = g0 + v->x;
+        }
+    }
+    if (!(SK_FIELD(f32, self, 0x230) > 0.0f))
+        return;
+    f32 s = (v->z + v->x) * 0.0f - v->y * one;
+    if (s > limit) {
+        f32 over = s - limit;
+        f32 o0 = over * 0.0f;
+        f32 x = v->x - o0;
+        v->y = v->y - over * minus1;
+        v->z = v->z - o0;
+        v->x = x;
+    }
+}
+
+extern "C" int isalnum(int c);
+
+// PON_TEST: conv=thiscall args=str:hero:walk;run_2|str:a:b.c:d;e|str::x|str:solo|str:p:q;|str:z:,{0|0x40700000}
+// PON_TEST: ret=ptr seeds=128 execute=0x001FA9F6,0x001FA140,0x001FA1D0,0x001F9AB0 stub=0x00046D5B:{0x40400000|0x40500000}
+// PON_TEST: stub=0x0006EE26:{0|0x40200000} stub=0x0006EE4F:{0x40300000|0x40310000}
+PON_FUNC(0x000733C0) void* __thiscall SkLib_Construct(void* self, const char* spec, void* file) {
+    char* copy = (char*)operator new(strlen(spec) + 1, SKELETON_CPP, 0x478C);
+    SK_FIELD(char*, self, 8) = copy;
+    strcpy(copy, spec);
+    SK_FIELD(u8*, self, 0) = NULL;
+    SK_FIELD(u8*, self, 4) = NULL;
+    SK_FIELD(char*, self, 0xC) = NULL;
+    u8* set = NULL;
+    const char* p = spec;
+    for (;;) {
+        const char* start = p;
+        while (isalnum(*p) || *p == '_')
+            p++;
+        s32 n = (s32)(p - start);
+        char name[64];
+        memcpy(name, start, n);
+        name[n] = 0;
+        if (*p == ':') {
+            if (set == NULL) {
+                char* first = (char*)operator new(strlen(name) + 1, SKELETON_CPP, 0x47A4);
+                SK_FIELD(char*, self, 0xC) = first;
+                strcpy(first, name);
+            }
+            set = (u8*)SkLib_FindSkeleton(self, name);
+            if (set == NULL)
+                set = (u8*)SkLib_AddSkeleton(self, name, file);
+            SK_FIELD(s32, set, 0x38)++;
+        } else {
+            SK_FIELD(s32, set, 0x38)++;
+            SkLib_AddActionFile(self, set, name, NULL);
+        }
+        if (*p == 0)
+            break;
+        p++;
+        if (*p == 0)
+            break;
+    }
+    return self;
+}
+
+// PON_TEST: conv=thiscall ret=void seeds=128 execute=0x001FA9F6,0x001F9AB0 poke=0x4F000108:0x40600000
+// PON_TEST: poke=0x40600000:{0x6F726568|0x6F726568|0x6F6C6F73} poke=0x40600004:{0x6C61773A|0x6C61773A|0}
+// PON_TEST: poke=0x40600008:{0x75723B6B|0x003B6B} poke=0x4060000C:{0x0000006E|0x3A6E}
+// PON_TEST: poke=0x4F00010C:{0|0x40800000} stub=0x0006EE26:{0x40200000|0x40210000}
+// PON_TEST: poke=0x4F000100:{0x40900000|0} poke=0x4F000104:0x40910000 poke=0x40900028:0x40910000 poke=0x4090002C:0
+// PON_TEST: poke=0x40910028:0 poke=0x4091002C:0x40900000 poke=0x40900038:1 poke=0x40910038:1 poke=0x40900030:0
+// PON_TEST: poke=0x40910030:0 poke=0x40200038:5 poke=0x40210038:5 poke=0x002EFB0C:0x7C100000
+// PON_TEST: execute=0x0006EF17 stub=0x0006A11B:{0}
+PON_FUNC(0x000734B9) void __thiscall SkLib_Destruct(void* self) {
+    u8* set = NULL;
+    const char* start = SK_FIELD(const char*, self, 8);
+    for (;;) {
+        const char* p = start;
+        while (isalnum(*p) || *p == '_')
+            p++;
+        s32 n = (s32)(p - start);
+        char name[64];
+        memcpy(name, start, n);
+        name[n] = 0;
+        if (*p == ':') {
+            set = (u8*)SkLib_FindSkeleton(self, name);
+            SkLib_ReleaseSet(self, set);
+        } else {
+            SkLib_ReleaseActionFile(self, set, name);
+            SkLib_ReleaseSet(self, set);
+        }
+        if (*p == 0)
+            break;
+        p++;
+        if (*p == 0)
+            break;
+        start = p;
+    }
+    while (SK_FIELD(u8*, self, 0) != NULL)
+        SkLib_ReleaseSet(self, SK_FIELD(u8*, self, 0));
+    if (SK_FIELD(char*, self, 0xC) != NULL)
+        operator delete(SK_FIELD(char*, self, 0xC));
+    operator delete(SK_FIELD(char*, self, 8));
+}
+
+// Distance of two points (thiscall, AITutorialScript.cpp), unrounded.
+x87 __thiscall SkVec3_Distance_00011030(const Vec3* self, const Vec3* other);
+PON_REF(0x00011030, &SkVec3_Distance_00011030);
+
+// PON_TEST: conv=stdcall args=0x40100000,0x40200000,0x40300000,0x40400000 ret=void seeds=256
+// PON_TEST: poke=0x40400000:{0|0x40A00000|0xC0A00000} poke=0x40400004:{0|0x41200000} poke=0x40400008:{0|0x3F800000}
+// PON_TEST: stub=0x00011030:f{10|12|0.5|30} stub=0x0006918E:f{100|400|0|1000|2000} stub=0x00023F1D:f{0|1|2.5|3.14159}
+// PON_TEST: deref=0x00056D17:ecx:12 deref=0x00068CC1:0:12 deref=0x0006918E:ecx:12
+PON_FUNC(0x00073565) void __stdcall Sk_SolveTwoBoneIK(Mat4* hip, Mat4* knee, Mat4* foot, const Vec3* move) {
+    Vec3* footPos = (Vec3*)&foot->m[12];
+    Vec3 goal;
+    goal.x = footPos->x + move->x;
+    goal.y = footPos->y + move->y;
+    goal.z = footPos->z + move->z;
+    Vec3* hipPos = (Vec3*)&hip->m[12];
+    Vec3* kneePos = (Vec3*)&knee->m[12];
+    f32 upper = (f32)SkVec3_Distance_00011030(hipPos, kneePos);
+    x87 lower = SkVec3_Distance_00011030(kneePos, footPos);
+    f32 sumSq = (f32)(lower * lower + (x87)upper * (x87)upper);
+    f32 twice = (f32)(lower * (x87)upper + lower * (x87)upper);
+    f32 c = (f32)(((x87)sumSq - Vec3_DistanceSq_0006918E(&goal, hipPos)) / (x87)twice);
+    if ((x87)c > (x87)1.0f)
+        c = 1.0f;
+    if (-1.0f > c)
+        c = -1.0f;
+    f32 wanted = (f32)(Acos_00023F1D(c) * (x87)57.2957763671875f);
+    c = (f32)(((x87)sumSq - Vec3_DistanceSq_0006918E(footPos, hipPos)) / (x87)twice);
+    if ((x87)c > (x87)1.0f)
+        c = 1.0f;
+    f32 current = (f32)(Acos_00023F1D(c) * (x87)57.2957763671875f);
+    f32 ay = hipPos->y - footPos->y;
+    f32 az = hipPos->z - footPos->z;
+    f32 bz = kneePos->z - footPos->z;
+    f32 by = kneePos->y - footPos->y;
+    Vec3 axis;
+    axis.x = ay * bz - az * by;
+    f32 bx = kneePos->x - footPos->x;
+    f32 ax = hipPos->x - footPos->x;
+    axis.y = bx * az - ax * bz;
+    axis.z = ax * by - bx * ay;
+    Vec3_Normalize_00056D17(&axis);
+    const f32* k = knee->m;
+    Vec3 cp = *footPos;
+    f32 dz = cp.z - kneePos->z;
+    f32 dx = cp.x - kneePos->x;
+    f32 dy = cp.y - kneePos->y;
+    f32 lx = (k[0] * dx + dz * k[2]) + dy * k[1];
+    f32 ly = (k[4] * dx + k[6] * dz) + k[5] * dy;
+    f32 lz = (k[10] * dz + k[9] * dy) + dx * k[8];
+    Mat4_RotateAboutAxis(knee, &axis, 0.0f - (wanted - current));
+    Vec3 end;
+    end.x = ((k[0] * lx + k[4] * ly) + lz * k[8]) + kneePos->x;
+    end.y = ((k[5] * ly + k[9] * lz) + lx * k[1]) + kneePos->y;
+    end.z = ((k[6] * ly + k[10] * lz) + lx * k[2]) + kneePos->z;
+    Vec3 u, v;
+    u.x = end.x - hipPos->x;
+    v.x = goal.x - hipPos->x;
+    v.y = goal.y - hipPos->y;
+    v.z = goal.z - hipPos->z;
+    u.y = end.y - hipPos->y;
+    u.z = end.z - hipPos->z;
+    Vec3_Normalize_00056D17(&u);
+    Vec3_Normalize_00056D17(&v);
+    f32 c2 = v.z * u.z + v.y * u.y + v.x * u.x;
+    if (c2 > 1.0f)
+        c2 = 1.0f;
+    if (-1.0f > c2)
+        c2 = -1.0f;
+    f32 swing = (f32)(Acos_00023F1D(c2) * (x87)57.2957763671875f);
+    f32 gz = goal.z - hipPos->z;
+    f32 ey = end.y - hipPos->y;
+    f32 ez = end.z - hipPos->z;
+    f32 gy = goal.y - hipPos->y;
+    f32 gx = goal.x - hipPos->x;
+    f32 ex = end.x - hipPos->x;
+    axis.x = ey * gz - gy * ez;
+    axis.y = gx * ez - ex * gz;
+    axis.z = ex * gy - ey * gx;
+    Vec3_Normalize_00056D17(&axis);
+    f32 dy2 = end.y - kneePos->y;
+    f32 dx2 = end.x - kneePos->x;
+    f32 dz2 = end.z - kneePos->z;
+    f32 lx2 = (k[0] * dx2 + dz2 * k[2]) + dy2 * k[1];
+    f32 ly2 = (k[4] * dx2 + k[6] * dz2) + k[5] * dy2;
+    f32 lz2 = (k[10] * dz2 + k[9] * dy2) + dx2 * k[8];
+    Mat4_MulRigidInverseAssign(knee, hip);
+    Mat4_RotateAboutAxis(hip, &axis, swing);
+    Mat4_MulAffineAssign(knee, hip);
+    footPos->x = ((k[4] * ly2 + k[0] * lx2) + lz2 * k[8]) + kneePos->x;
+    footPos->y = ((k[5] * ly2 + k[9] * lz2) + lx2 * k[1]) + kneePos->y;
+    footPos->z = ((k[6] * ly2 + k[10] * lz2) + lx2 * k[2]) + kneePos->z;
+}
+
+// The actor's lip-sync clock (actor +0x4E0, SX3Ticker.cpp's CSX3Ticker).
+struct SkTicker {
+    u32 GetTrackedTime_00049647();
+};
+PON_REF(0x00049647, &SkTicker::GetTrackedTime_00049647);
+// .data 0x002D0780-0x002D0793: lip-sync tuning (a forced curve, -1: none; the
+// time offset; a forced time, < 0: none; frames per second; fade length in ms).
+PON_DATA(0x002D0780) s32 g_skLipForcedCurve = -1;
+PON_DATA(0x002D0784) f32 g_skLipTimeOffset = -3.0f;
+PON_DATA(0x002D0788) f32 g_skLipForcedTime = -1.0f;
+PON_DATA(0x002D078C) f32 g_skLipRate = 3.90625f;
+PON_DATA(0x002D0790) u32 g_skLipFadeMs = 250;
+// .bss 0x002FBDD4-0x002FBDDF: a second forced curve and the forced weights.
+PON_DATA(0x002FBDD4) f32 g_skLipForcedWeight2;
+PON_DATA(0x002FBDD8) s32 g_skLipForcedCurve2;
+PON_DATA(0x002FBDDC) f32 g_skLipForcedWeight;
+
+// Fixture "lips": actor 0x4B000000 with lip data 0x4B200000 (ticker
+// 0x4B300000), face action 0x40800000 (frames 0x40900000, tracks 0x40A00000).
+// PON_FIXTURE lips: poke=0x4F00051C:0x4B000000 poke=0x4B0004DC:{0x4B200000|0x4B200000|0x4B200000|0}
+// PON_FIXTURE lips: poke=0x4B0004E0:{0x4B300000|0x4B300000|0} poke=0x4B200018:{0x40000000|0x3F000000|0x40A00000}
+// PON_FIXTURE lips: poke=0x002D0790:{250|250|250|0xFFFFFFF0} poke=0x4B200008:{2|3|1} poke=0x002D0780:{-1|-1|0|1} poke=0x002D0788:{0xBF800000|0xBF800000|0x40000000}
+// PON_FIXTURE lips: poke=0x002FBDD8:{1|2} poke=0x002FBDD4:{0x3F000000|0} poke=0x002FBDDC:{0x3F800000|0x40000000}
+// PON_FIXTURE lips: poke=0x4B000144:0x4B600000 poke=0x4B600058:7 poke=0x40800034:{0x40900000|0x40900000|0}
+// PON_FIXTURE lips: poke=0x4090002C:{0x00040000|0x00030000|0x00050000} poke=0x40900030:{0x200|0x200|0}
+// PON_FIXTURE lips: poke=0x4090001C:0x40A00000 poke=0x40A00008:{0x00030000|0x00020000|0} poke=0x40900038:{0x60|0x48}
+// PON_FIXTURE lips: poke=0x40900034:0x40B00000 poke=0x40A00010:{0x00000000|0x00010001|0x00000002}
+// PON_FIXTURE lips: poke=0x40A00018:{0x00000001|0x00010003} poke=0x40A00020:{0x00010002|0x00000005}
+// PON_FIXTURE lips: poke=0x4F0007EC:0x4BA00000 poke=0x4BA00004:{3|2|10} poke=0x4F0007F0:{1|1|0}
+// PON_FIXTURE lips: poke=0x4F0007F4:{0|5} poke=0x4F0007F8:{4|8} poke=0x4F0007FC:{8|12} poke=0x4F000950:0x4BB00000
+// PON_FIXTURE lips: poke=0x4BB00000:{0x00020003|0x00050004} poke=0x4BB00004:{0x00040006|0x00100008} poke=0x4BB00008:0x00400040
+// PON_FIXTURE lips: poke=0x40C00000:{0|0x3F800000} poke=0x40C00004:{0|0x3F000000} poke=0x40C00010:{0|0x3F800000}
+// PON_FIXTURE lips: poke=0x40D00000:{0|0x3F800000} poke=0x40D00004:{0|0x3F000000} poke=0x40D00010:{0|0x3F800000}
+// PON_TEST: conv=thiscall args=0x40E00000,0x40F00000,0x40C00000,0x40D00000 ret=void use=lips seeds=512
+// PON_TEST: stub=0x00049647:{0|100|300|1000|0x80000010|1950} stub=0x00066BD0:{0x41000000|0x41000000|0}
+// PON_TEST: poke=0x41000000:{0x3F800000|0x3F000000|0|0xBF800000} poke=0x41000004:{0x3F000000|0x40000000}
+// PON_TEST: poke=0x41000008:{0x3E800000|0} stub=0x0006B2BF:{0x40800000|0x40800000|0}
+// PON_TEST: deref=0x00057DBB:0:16 deref=0x00057DBB:1:16 deref=0x00067FBE:1:16
+PON_FUNC(0x00073ACF) void __thiscall SkAI_ApplyLipSync(SkAI* self, Quat* rots, Vec3* trans, f32* rotWeights,
+                                                       f32* transWeights) {
+    f32 fade = 1.0f;
+    u8* def = NULL;
+    s32 count = 0;
+    SkActor* actor = self->actor;
+    LTFFile* lip = SK_FIELD(LTFFile*, actor, 0x4DC);
+    if (lip == NULL)
+        return;
+    SkTicker* ticker = SK_FIELD(SkTicker*, actor, 0x4E0);
+    u32 t = ticker != NULL ? ticker->GetTrackedTime_00049647() : 0;
+    u32 fadeLen = g_skLipFadeMs;
+    s32 end = (s32)(SK_FIELD(f32, SK_FIELD(u8*, self->actor, 0x4DC), 0x18) * g_skLipRate);
+    if (t < fadeLen)
+        fade = (f32)((x87)t / (x87)(s32)g_skLipFadeMs);
+    u32 left = (u32)end - t;
+    if (left < fadeLen)
+        fade = (f32)((x87)left / (x87)(s32)g_skLipFadeMs);
+    if (0.0f >= fade)
+        return;
+    f32 when = (f32)((x87)t * (x87)0.001f - (x87)g_skLipTimeOffset * (x87)0.033333335f);
+    if (g_skLipForcedTime >= 0.0f)
+        when = g_skLipForcedTime * 0.033333335f;
+    f32* weights = SK_FIELD(LTFFile*, self->actor, 0x4DC)->Evaluate(when);
+    u8* action = (u8*)SkAI_FindAction(self, SK_FIELD(s32, self->actor->typeInfo, 0x58));
+    if (action != NULL) {
+        def = SK_FIELD(u8*, action, 0x34);
+        count = SK_FIELD(s16, def, 0x2E) - 1;
+        if (count > SK_FIELD(s32, SK_FIELD(u8*, self->actor, 0x4DC), 8))
+            count = SK_FIELD(s32, SK_FIELD(u8*, self->actor, 0x4DC), 8);
+    }
+    if (weights == NULL || def == NULL || !(SK_FIELD(u8, def, 0x31) & 2))
+        return;
+    u8* tracks = SK_FIELD(u8*, def, 0x1C);
+    for (s32 i = 0; i < count; i++) {
+        f32 w = weights[i] * fade;
+        if (g_skLipForcedCurve >= 0) {
+            if (i == g_skLipForcedCurve)
+                w = g_skLipForcedWeight;
+            else if (i == g_skLipForcedCurve2)
+                w = g_skLipForcedWeight2;
+            else
+                w = 0.0f;
+        }
+        if (0.0f >= w)
+            continue;
+        if (w > 1.0f)
+            w = 1.0f;
+        s32 limit = SK_FIELD(s32, self->m_6EC, 4);
+        s32 frameSize = SK_FIELD(s32, def, 0x38) / SK_FIELD(s16, def, 0x2E);
+        s32 seg = -1;
+        s32 base = 0;
+        u8* keys = SK_FIELD(u8*, def, 0x34) + frameSize * (i + 1);
+        if (SK_FIELD(s16, tracks, 0xA) <= 0)
+            continue;
+        u8* tr = tracks + 0x10;
+        s32 k = 0;
+        do {
+            s32 bone = SK_FIELD(s16, tr, 0);
+            while (bone >= limit) {
+                if (SK_FIELD(s32, self, 0x6F0) == 0)
+                    return;
+                seg++;
+                base = SK_FIELD(s32, self, 0x6F4 + seg * 4);
+                s16* range = (s16*)(SK_FIELD(u8*, self, 0x850) + seg * 4);
+                limit = range[1] + range[0];
+            }
+            s32 slot = bone + base;
+            if (tr[2] == 0) {
+                f32* rw = &rotWeights[slot];
+                if (*rw == 0.0f)
+                    rots[slot] = *(Quat*)(self->m_6EC + bone * 0x7C + 0x78);
+                *rw = w * 100.0f + *rw;
+                Quat q = *(Quat*)keys;
+                Quat id;
+                id.x = 0.0f;
+                id.y = 0.0f;
+                id.z = 0.0f;
+                id.w = 1.0f;
+                Quat_Slerp_00057DBB(&q, &id, &q, w);
+                Quat r;
+                rots[slot] = *Quat_Mul(&q, &r, &rots[slot]);
+                keys += 0x10;
+            } else {
+                f32* tw = &transWeights[slot];
+                if (*tw == 0.0f) {
+                    trans[slot].x = 0.0f;
+                    trans[slot].y = 0.0f;
+                    trans[slot].z = 0.0f;
+                }
+                Vec3* v = &trans[slot];
+                const f32* kv = (const f32*)keys;
+                v->x = v->x + kv[0] * w;
+                v->y = v->y + kv[1] * w;
+                v->z = v->z + kv[2] * w;
+                *tw = w * 100.0f + *tw;
+                keys += 0xC;
+            }
+            k++;
+            tr += 8;
+        } while (k < SK_FIELD(s16, tracks, 0xA));
     }
 }

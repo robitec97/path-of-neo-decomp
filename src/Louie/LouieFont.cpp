@@ -46,13 +46,13 @@ PON_REF(0x00139703, &Louie_LoadMaterialsForPath);
 // The SUTree.h instances shared with other trees (folded) and the font tree's Clear
 // (LouieFile.cpp area).
 template <> void LouieFontTree::Clear();
-template <> void LouieTree<LouieGlyph>::ReleaseAll();
-template <> s32 LouieTree<LouieGlyph>::GetTotalCount();
-PON_REF(0x000A8DC3, &LouieTree<LouieGlyph>::GetTotalCount);
+template <> void LouieTree<LouieFontGlyph>::ReleaseAll();
+template <> s32 LouieTree<LouieFontGlyph>::GetTotalCount();
+PON_REF(0x000A8DC3, &LouieTree<LouieFontGlyph>::GetTotalCount);
 template <> LouieTextIter* LouieFontTree::Find(LouieTextIter* result, s32 key);
 template <> void LouieFontTree::Insert(Node* node, s32 key);
 PON_REF(0x00139B73, &LouieFontTree::Clear);
-PON_REF(0x001483A3, &LouieTree<LouieGlyph>::ReleaseAll);
+PON_REF(0x001483A3, &LouieTree<LouieFontGlyph>::ReleaseAll);
 PON_REF(0x000F7E2F, &LouieFontTree::Find);
 PON_REF(0x0014769E, &LouieFontTree::Insert);
 PON_REF(0x0011786C, &SUTreeBase::InsertFixup);
@@ -67,11 +67,11 @@ struct LouieFontTreeIter {
 PON_REF(0x0013FF94, &LouieFontTreeIter::Last);
 
 // ---- template instances: declarations ------------------------------------------------------------
-template <> void LouieTree<LouieGlyph>::Clear();
-template <> void LouieTree<LouieGlyph>::AllocNodes(Node** out, s32 count);
-template <> void LouieTree<LouieGlyph>::AddBlock(s32 count);
-template <> void LouieTree<LouieGlyph>::Grow(s32 count);
-template <> LouieTree<LouieGlyph>::Node* LouieTree<LouieGlyph>::GetFreeNode();
+template <> void LouieTree<LouieFontGlyph>::Clear();
+template <> void LouieTree<LouieFontGlyph>::AllocNodes(Node** out, s32 count);
+template <> void LouieTree<LouieFontGlyph>::AddBlock(s32 count);
+template <> void LouieTree<LouieFontGlyph>::Grow(s32 count);
+template <> LouieTree<LouieFontGlyph>::Node* LouieTree<LouieFontGlyph>::GetFreeNode();
 template <> SULinkNode<LouieFontPage>::~SULinkNode();
 template <> LouieFontPageList::Node* LouieFontPageList::NewNode(Node* prev, Node* next, const char* name);
 template <> LouieFontPage* LouieFontPageList::AddTail(const char* name);
@@ -169,7 +169,7 @@ PON_FUNC(0x0013C3A3) void LouieFont::ReleaseMaterials() {
 
 // ---- glyphs -------------------------------------------------------------------------------------
 // PON_TEST: conv=thiscall ret=ptr
-PON_FUNC(0x0013C3B1) LouieGlyph::LouieGlyph() {
+PON_FUNC(0x0013C3B1) LouieFontGlyph::LouieFontGlyph() {
     m_id = 0;
     m_preAdvance = 0;
     m_charWidth = 0;
@@ -183,7 +183,7 @@ PON_FUNC(0x0013C3B1) LouieGlyph::LouieGlyph() {
 }
 
 // PON_TEST: conv=thiscall args=ptr,ptr ret=void poke=0x40100134:{0x14|0x15|0x1C}
-PON_FUNC(0x0013C3E3) void LouieGlyph::Serialise(sfSerialiser* s, sfFileHeader* header) {
+PON_FUNC(0x0013C3E3) void LouieFontGlyph::Serialise(sfSerialiser* s, sfFileHeader* header) {
     s->Serialise(&m_id, "ID:\t");
     s->Serialise(&m_sizeX, "SizeX:\t");
     s->Serialise(&m_sizeY, "SizeY:\t");
@@ -271,7 +271,7 @@ PON_FUNC(0x0013C5D0) void LouieTextIter::Begin() {
 // The glyph node constructor.
 // PON_TEST: conv=thiscall ret=ptr
 PON_FUNC(0x0013C5E7) void* __thiscall LouieGlyphNode_Construct(void* node) {
-    new (&((LouieTreeNode<LouieGlyph>*)node)->m_data) LouieGlyph;
+    new (&((LouieTreeNode<LouieFontGlyph>*)node)->m_data) LouieFontGlyph;
     return node;
 }
 
@@ -339,13 +339,13 @@ PON_FUNC(0x0013C6BA) LouieGlyphTree::Node* LouieGlyphTree::FindNode(u16 key) {
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000114:{0|0x40400000}
 // PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400014:0
-template <> PON_FUNC(0x0013C6DA) void LouieTree<LouieGlyph>::Clear() {
+template <> PON_FUNC(0x0013C6DA) void LouieTree<LouieFontGlyph>::Clear() {
     ClearBody();
 }
 
 // Trivial nodes: plain `new[]` and the non-EH vector constructor iterator.
 // PON_TEST: conv=thiscall args=ptr,{1|2|3} ret=void stub=0x00046D5B:{0x4E000000|0x4E000000|0}
-template <> PON_FUNC(0x0013C71F) void LouieTree<LouieGlyph>::AllocNodes(Node** out, s32 count) {
+template <> PON_FUNC(0x0013C71F) void LouieTree<LouieFontGlyph>::AllocNodes(Node** out, s32 count) {
     Node* nodes = (Node*)operator new(count << 6, LOUIEFONT_SUTREE_FILE, 950);
     if (nodes != NULL)
         VectorConstructorIterator_00011087(nodes, sizeof(Node), count, (void*)LouieGlyphNode_Construct);
@@ -371,7 +371,7 @@ template <> PON_FUNC(0x0013C7B7) LouieFontPageList::Node* LouieFontPageList::New
 }
 
 // PON_TEST: conv=thiscall args={0|2} ret=void
-template <> PON_FUNC(0x0013C810) void LouieTree<LouieGlyph>::AddBlock(s32 count) {
+template <> PON_FUNC(0x0013C810) void LouieTree<LouieFontGlyph>::AddBlock(s32 count) {
     LouieTreeAddBlockBody(this, count);
 }
 
@@ -390,7 +390,7 @@ PON_FUNC(0x0013C831) LouieTextIter* LouieGlyphTree::Find(LouieTextIter* result, 
 
 // PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000114:{0|0x4E100000}
 // PON_TEST: poke=0x4E100000:{0|0x4E300000} poke=0x4E100014:0 stub=0x00046D5B:{0x4E200000|0}
-template <> PON_FUNC(0x0013C858) void LouieTree<LouieGlyph>::Grow(s32 count) {
+template <> PON_FUNC(0x0013C858) void LouieTree<LouieFontGlyph>::Grow(s32 count) {
     LouieTreeGrowBody(this, count);
 }
 
@@ -409,7 +409,7 @@ template <> PON_FUNC(0x0013C914) void LouieFontPageList::Clear() {
 // PON_TEST: out=0x000F7E2F:0@4:{0x4F000100} poke=0x4F000108:0x4E000000 poke=0x4E000000:0 poke=0x4E000010:3
 // PON_TEST: stub=0x0013C831:this out=0x0013C831:0:{0x4E100000|0} out=0x0013C831:0@4:{0x4E00001C}
 // PON_TEST: poke=0x4E000024:0x4E100000 poke=0x4E100000:0 execute=0x0013C5D0
-PON_FUNC(0x0013C944) LouieGlyph* LouieFontSource::GetGlyph(s32 font, u16 c) {
+PON_FUNC(0x0013C944) LouieFontGlyph* LouieFontSource::GetGlyph(s32 font, u16 c) {
     LouieTextIter it;
     m_fonts.Find(&it, font);
     if (it.m_node == NULL)
@@ -421,7 +421,7 @@ PON_FUNC(0x0013C944) LouieGlyph* LouieFontSource::GetGlyph(s32 font, u16 c) {
         it.m_tree = glyphs;
         it.Begin();
     }
-    return &((LouieTreeNode<LouieGlyph>*)it.m_node)->m_data;
+    return &((LouieTreeNode<LouieFontGlyph>*)it.m_node)->m_data;
 }
 
 // "treefree": the overflow chain this -> 0x4E100000 -> 0x4E200000 (Grow stubbed).
@@ -429,7 +429,7 @@ PON_FUNC(0x0013C944) LouieGlyph* LouieFontSource::GetGlyph(s32 font, u16 c) {
 // PON_FIXTURE treefree: poke=0x4E100010:{0|0x4E000040} poke=0x4E100014:{0|0x4E200000} poke=0x4E100018:{0|1}
 // PON_FIXTURE treefree: poke=0x4E200010:{0|0x4E000080} poke=0x4E200014:0 poke=0x4E200018:{0|1}
 // PON_TEST: conv=thiscall ret=ptr use=treefree out=0x0013C858:ecx@0x10:{0x4E0000C0}
-template <> PON_FUNC(0x0013C998) LouieTree<LouieGlyph>::Node* LouieTree<LouieGlyph>::GetFreeNode() {
+template <> PON_FUNC(0x0013C998) LouieTree<LouieFontGlyph>::Node* LouieTree<LouieFontGlyph>::GetFreeNode() {
     return LouieTreeGetFreeNodeBody(this);
 }
 
@@ -520,14 +520,14 @@ PON_FUNC(0x0013CAAA) s32 LouieFont::Serialise(sfSerialiser* s, sfFileHeader* hea
     it.m_tree = &m_glyphs;
     it.Begin();
     for (s32 i = 0; i < glyphCount; i++) {
-        LouieTreeNode<LouieGlyph>* node;
-        LouieGlyph* glyph;
+        LouieTreeNode<LouieFontGlyph>* node;
+        LouieFontGlyph* glyph;
         if (s->IsReading()) {
             node = m_glyphs.GetFreeNode();
             m_glyphs.m_count++;
             glyph = &node->m_data;
         } else {
-            glyph = &((LouieTreeNode<LouieGlyph>*)it.m_node)->m_data;
+            glyph = &((LouieTreeNode<LouieFontGlyph>*)it.m_node)->m_data;
         }
         glyph->Serialise(s, header);
         if (s->IsReading()) {

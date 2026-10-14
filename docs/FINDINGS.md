@@ -522,7 +522,8 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   Lobby Fight Demo fighter 0x10 reads fighter 0xE's step variable.
   [scripts](findings/LevelScripts.md), [objects](findings/ScriptObjects.md)
 - **SoGlo SpaceWarps.cpp, particleMain.cpp, Louie\LouieFile.cpp (start)**
-  (`0x00135784`–`0x00138B1F`, 13 + 11 + 25 functions,
+  (`0x00135784`–`0x00138B1F`, 13 + 11 + 25 functions; LouieFile.cpp is
+  finished in the next entry,
   `src/SoGlo/ParticleEngine/SpaceWarps.cpp`, `src/SoGlo/particleMain.cpp`,
   `src/Louie/LouieFile.cpp`): space warps (box / sphere / cylinder force
   fields from WAD definitions, `SpaceWarpEffect` `0x0030F88C`), the particle
@@ -619,6 +620,21 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   [manager](findings/LouieManager.md), [render](findings/LouieRenderObject.md),
   [text](findings/LouieTextSource.md), [viewport](findings/LouieViewport.md),
   [dialog](findings/DialogMan.md)
+- **Louie\LouieFile.cpp, LouieFont.cpp, LouieHooks.cpp** (`0x001383B3`–`0x0013EF93`,
+  176 + 42 + 57 functions, `src/Louie/`; Font and Hooks names from
+  alphabetical link order, Hooks also from "LouieHooksGetWeaponStatus"):
+  LouieFile.cpp ends at `0x0013C2B1` (the loader `0x0013BBCA` gives the full
+  LouieFile layout); font sources and glyph maps (`LouieFontGlyph`); the hook
+  table the UI calls into the game. The SUList "release all" `0x00138B45` is
+  also SX3Player's goal list. LouieKeyframe.cpp follows at `0x0013EF94`.
+  Original bugs: the actor/material map is reset before it is written; the
+  overlay and hook loaders loop forever when their second argument is
+  non-zero; Load leaks its serialiser on failure;
+  `LouieFontSource::Serialise` inserts the key as a tree node when reading
+  into an existing font; a sub id -1 file's texture library is never freed;
+  MapNewButtonIcon's messages name the wrong variables.
+  [file](findings/LouieFile.md), [font](findings/LouieFont.md),
+  [hooks](findings/LouieHooks.md)
 
 ## Harness (`tools/emu/`)
 

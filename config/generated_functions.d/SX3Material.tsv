@@ -1,0 +1,3 @@
+# address<TAB>symbol<TAB>spec<TAB>evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x000A92C5	??_GSX3MaterialLibrary@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the SX3MaterialLibrary vftable (0x00288DEC): calls ~SX3MaterialLibrary (0x000A916F), deletes when flag & 1

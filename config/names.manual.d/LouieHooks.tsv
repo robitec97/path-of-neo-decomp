@@ -1,0 +1,116 @@
+# Names of src/Louie/LouieHooks.cpp (0x0013D100-0x0013EF93; Louie\LouieHooks.cpp after the message "... LouieHooksGetWeaponStatus", a hypothesis). Hook functions take (hook, file) and are called by the "Call Hook" dispatcher 0x00140B07; names descriptive.
+address	name	kind
+# evidence: float from actor +0x3C4 for character types 0xD/0x11/0x14/0x17..0x19, else the AI +0x178 -> +0x864 -> +0x28 integer; Overlays.cpp calls it for the health bar
+0x0013D100	Actor_GetMaxHealth	function
+# evidence: Mat4_TransformVec4 with the viewport 0x002EEC5C, perspective divide, scaled by the screen size 0x002EF24C/0x002EF250
+0x0013D159	Louie_ProjectToScreen	function
+# evidence: LouieManager_GetWeaponSelector + CWeaponSelectorOverlay::UpdateInventory when debug setting +0x2E8 is set
+0x0013D21D	Louie_RefreshWeaponSelector	function
+# evidence: right-hand object of class 0xB0: pad bits 0x40000 / 0x01040000, Inventory::RemoveItem and drop 0x000ABDDA (ControllerSettings.cpp calls it)
+0x0013D23C	Louie_HeldObjectInput	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D36D	LouieHook_WeaponHint	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D41C	LouieHook_ClearValue	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D430	LouieHook_CurrentWeaponSlot	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D4D6	LouieHook_SetInventoryFlag31	function
+# evidence: Inventory::GetItem of a slot for both hands, Actor_QueueWeapon 0x000B4F02; inventory +0x2C / +0x30
+0x0013D4E6	Louie_EquipSlot	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D672	LouieHook_CountChapters	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D6A4	LouieHook_CountPlayedChapters	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D7EC	LouieHook_IsChapterPlayed	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D849	LouieHook_StartNewGame	function
+# evidence: LoadSave_LevelFromTextId for text ids -1 (0x1997), 0x1FB1, 0x20B8 into the level request 0x002EED60
+0x0013D86A	Louie_LoadLevelByTextId	function
+# evidence: LoadSave_ChapterOfTextId, SaveGame_RestoreLevel from the chapter record 0x002F04EC + 0x8C * n
+0x0013D917	LouieHook_LoadChapter	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013D9F8	LouieHook_ShowGoals	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DA09	LouieHook_ScrollGoals	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DA34	LouieHook_ReloadLevel	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DA61	LouieHook_LoadFrontEnd	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DA79	LouieHook_MoveChoice	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DAAA	LouieHook_Pause	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DABA	LouieHook_PauseFrame	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DAD3	LouieHook_SelectChoice	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DAE4	LouieHook_BackupOptions	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DAFD	LouieHook_RestoreOptions	function
+# evidence: text ids 0x1E39..0x1E2F by tens of the value
+0x0013DB16	Louie_LevelTextId	function
+# evidence: text ids 0x1E7C..0x1E83 of languages 0..8 (option 5 / 6 of 0x0013E0C1)
+0x0013DB8D	Louie_LanguageTextId	function
+# evidence: mapping of a value by the configuration type 0x002EEC58; used by 0x0013EC0E to step the language options down
+0x0013DBF0	Louie_ConfigMapA	function
+# evidence: mapping of a value by the configuration type 0x002EEC58; used by 0x0013E8C1 to step the language options up
+0x0013DCAF	Louie_ConfigMapB	function
+# evidence: 5 / 10 / 15 for difficulty 0 / 1 / 2 (option 12 without file 4)
+0x0013DD44	Louie_DifficultyValue	function
+# evidence: text ids 0x2440 / 0x2441 / 0x2442 for difficulty 0 / 1 / 2 (option 12 with file 4)
+0x0013DD6B	Louie_DifficultyTextId	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DD96	LouieHook_GetFlagCDC	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DDCA	LouieHook_TogglePlayerFlag	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DE0C	LouieHook_GetPlayerFlag	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DE44	LouieHook_GetFlag4D8To4	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DE78	LouieHook_GetFlag4D8To2	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DEAC	LouieHook_GetConfigType	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DEC5	LouieHook_GetTwo	function
+# evidence: language 0x002EF59C changes: Options_Set230, LouieManager::RefreshText(1)
+0x0013DEDC	Louie_SetLanguage	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DF0A	LouieHook_ResetMoviePlayer	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DF1E	LouieHook_MaterialsCommand	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DF5B	LouieHook_IsSpecialLevel	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DFB0	LouieHook_GetFlag4D8To0	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013DFE5	LouieHook_SetFlag942	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013E001	LouieHook_TakeFlag942	function
+# evidence: with no weapon in hand: Inventory::BestRankedSlot / Inventory::Find of the selected item, then 0x0013D4E6 (ControllerSettings.cpp calls it)
+0x0013E035	Louie_SelectWeapon	function
+# evidence: jump table of options 0..16 over the save manager settings (Louie manager +0x220..+0x278) to text ids
+0x0013E0C1	LouieHook_OptionText	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013E228	LouieHook_SetLanguage	function
+# evidence: CCamBlender::FindCamera 0xB / 1 / 0xC, SX3Collide_Sweep, 0x0013D159; float variables id..id+2
+0x0013E241	LouieHook_ReticlePosition	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013E4F3	LouieHook_GetFileCount	function
+# evidence: hook called by the dispatcher 0x00140B07 with (hook, file); reads / writes the file's int variables (0x001396D9)
+0x0013E516	LouieHook_WeaponStatus	function
+# evidence: message "Bad hook ID %d sent to LouieHooksGetWeaponStatus" (name from the message)
+0x0013E572	LouieHooksGetWeaponStatus	function
+# evidence: jump table over 17 settings: volumes (sound engine 0x002EA6D8 SetVolume), language, subtitles, rumble, camera reset, controller layout; LoadSaveManager.cpp calls it
+0x0013E5AD	Louie_ApplySetting	function
+# evidence: plays sound 0x3D03 and sets its volume
+0x0013E87C	Louie_PlayMenuSound	function
+# evidence: option setters Options_* with +10, toggles, difficulty +1 wrapping at 2
+0x0013E8C1	LouieHook_NextOption	function
+# evidence: the same as 0x0013E8C1 with -10, the other configuration mapping, difficulty -1 wrapping to 2
+0x0013EC0E	LouieHook_PrevOption	function
+# evidence: 999: CLoadSaveManager::SaveOptions, else 0x0013E5AD(value, NULL)
+0x0013EF59	LouieHook_SaveOptions	function

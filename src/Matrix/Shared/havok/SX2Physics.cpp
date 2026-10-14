@@ -68,6 +68,12 @@ void __thiscall hkWorld_addAction_001A8AE0(hkWorld* world, hkAction* action);
 PON_REF(0x001A8AE0, &hkWorld_addAction_001A8AE0);
 void __thiscall hkWorld_addConstraintListener_001A6440(hkWorld* world, hkConstraintListener* listener);
 PON_REF(0x001A6440, &hkWorld_addConstraintListener_001A6440);
+// Steps the world (library).
+void __thiscall hkWorld_stepDeltaTime_001AB700(hkWorld* world, f32 deltaTime);
+PON_REF(0x001AB700, &hkWorld_stepDeltaTime_001AB700);
+// Activates the island of an entity (hypothesis; the flag is an hkBool by value).
+void __thiscall hkWorld_activateEntityIsland_001A99E0(hkWorld* world, hkEntity* entity, hkBool flag);
+PON_REF(0x001A99E0, &hkWorld_activateEntityIsland_001A99E0);
 // hkEntity method run on bodies added while the level loads (meaning unknown).
 void __thiscall hkEntity_Fn_001A6240(hkEntity* entity);
 PON_REF(0x001A6240, &hkEntity_Fn_001A6240);
@@ -105,6 +111,21 @@ static inline s32 hkArrayIndexOf(const hkArray<T>& a, T v) {
             return i;
     }
     return -1;
+}
+// hkArray's copy constructor (inline): storage of exactly the source's size.
+template <class T>
+static inline void hkArrayCopy(hkArray<T>& dst, const hkArray<T>& src) {
+    dst.m_data = NULL;
+    dst.m_size = 0;
+    dst.m_capacityAndFlags = 0x80000000;
+    if (src.m_size > 0) {
+        dst.m_data = (T*)g_hkMemory_0037B1A0->allocateChunk(src.m_size * sizeof(T), 0x12);
+        dst.m_capacityAndFlags = src.m_size;
+    }
+    dst.m_size = src.m_size;
+    T* s = src.m_data;
+    for (s32 i = 0; i < dst.m_size; i++)
+        dst.m_data[i] = s[i];
 }
 template <class T>
 static inline void hkArrayFree(hkArray<T>& a) {
@@ -154,6 +175,70 @@ struct hkShapeArrayLocal {
     hkArrayMember<void*> m_10;          // 0x10
     ~hkShapeArrayLocal();               // 0x00104F72 (out of line)
 };
+
+// An action's slot 6: its entities.
+class hkActionEntities : public hkSerializable {
+public:
+    virtual void s05();
+    virtual void getEntities(hkArray<hkEntity*>& entities);   // slot 6 (+0x18)
+};
+
+// ---- Havok shapes created here (library constructors; layouts partial) ----------------------------
+class hkSphereShape : public hkShape {
+public:
+    HK_DECLARE_ALLOCATOR(0x22)
+    hkSphereShape(f32 radius);   // 0x0019ACA0
+    u32 m_08;
+    f32 m_radius;                // 0x0C
+};
+PON_SIZE(hkSphereShape, 0x10);
+class hkBoxShape : public hkShape {
+public:
+    HK_DECLARE_ALLOCATOR(0x22)
+    hkBoxShape(const hkVector4& halfExtents, f32 radius);   // 0x0019B0D0
+    u32 m_08;
+    f32 m_radius;                // 0x0C
+    hkVector4 m_halfExtents;     // 0x10
+};
+PON_SIZE(hkBoxShape, 0x20);
+class hkCapsuleShape : public hkShape {
+public:
+    HK_DECLARE_ALLOCATOR(0x22)
+    hkCapsuleShape(const hkVector4& a, const hkVector4& b, f32 radius);   // 0x00185B00
+    u32 m_08;
+    f32 m_radius;                // 0x0C
+    hkVector4 m_vertexA;         // 0x10
+    hkVector4 m_vertexB;         // 0x20
+};
+PON_SIZE(hkCapsuleShape, 0x30);
+// Vertices given by pointer, count and stride (passed by value).
+struct hkStridedVertices {
+    const f32* m_vertices;
+    s32 m_numVertices;
+    s32 m_striding;
+};
+class hkConvexVerticesShape : public hkShape {
+public:
+    HK_DECLARE_ALLOCATOR(0x22)
+    hkConvexVerticesShape(hkStridedVertices vertices, const hkArray<hkVector4>& planes);   // 0x0019BD90
+    u32 m_08;
+    f32 m_radius;                // 0x0C
+    u8 m_10[0xE0 - 0x10];
+};
+PON_SIZE(hkConvexVerticesShape, 0xE0);
+// The convex hull of the vertices (library, cdecl): geometry and plane equations.
+void hkGeometryUtility_createConvexGeometry_001B7290(const hkStridedVertices* vertices, hkGeometry* geometry,
+                                                     hkArray<hkVector4>* planes);
+PON_REF(0x001B7290, &hkGeometryUtility_createConvexGeometry_001B7290);
+u32 Hash_Bytes(const u8* data, s32 length);   // 0x0004C8BE (SXCamera.cpp)
+PON_REF(0x0004C8BE, &Hash_Bytes);
+// The folded tree lookup (SX3MaterialLibrary's Find).
+PON_REF(0x000A9043, &SX2ShapeTree::Find);
+
+typedef int hkQuadInt __attribute__((vector_size(16)));
+static inline hkQuadReal AbsQuad(hkQuadReal v) {
+    return (hkQuadReal)((hkQuadInt)v & (hkQuadInt){0x7FFFFFFF, 0x7FFFFFFF, 0x7FFFFFFF, 0x7FFFFFFF});
+}
 
 // The world's active simulation islands (+0x08) and an island's entities (+0x3C).
 struct hkIslandEntitiesView {
@@ -324,8 +409,9 @@ struct hkConstraintDataRef {
 };
 // The constraint fields used here (hkConstraint).
 struct hkConstraintPhysicsView {
-    u8 m_00[0x10];
-    hkRigidBody* m_entityA;       // 0x10
+    u8 m_00[0x0C];
+    hkRigidBody* m_entityA;       // 0x0C
+    hkRigidBody* m_entityB;       // 0x10
     hkWorld* m_world;             // 0x14
     hkConstraintDataRef* m_data;  // 0x18
 };
@@ -920,15 +1006,15 @@ PON_FUNC(0x00103E37) void SX2Physics::AddBody(SX2RigidBody* body, u8* reattached
                     hkWorld_removeConstraint_001A7010(m_world, &removed, *cons);
                 }
                 hkConstraintPhysicsView* c = *cons;
-                bool hadIsland = c->m_entityA->m_island != NULL;
+                bool hadIsland = c->m_entityB->m_island != NULL;
                 __asm__ volatile("" ::"r"(hadIsland));   // read on both paths, as the original
                 if (*flags == 0) {
-                    if (*b != c->m_entityA)
+                    if (*b != c->m_entityB)
                         AttachConstraintEnd(c, *b, 0);
                 } else {
                     AttachConstraintEnd(c, *b, *flags);
                     if (!hadIsland)
-                        ReleaseConstraintEnd(*cons, (*cons)->m_entityA, 0);
+                        ReleaseConstraintEnd(*cons, (*cons)->m_entityB, 0);
                 }
                 hkWorld_addConstraint_001A78D0(m_world, *cons);
             }
@@ -1273,7 +1359,7 @@ PON_FUNC(0x001045D8) SX2Physics::~SX2Physics() {
 // Types 3 / 4 never count.
 // PON_FIXTURE query: poke=0x4F000110:{0|0x40400100|0x40400100|0x40400100} poke=0x404001C4:0x40410100
 // PON_FIXTURE query: poke=0x40410100:0x40420100 poke=0x40420124:0x00182EE0
-// PON_FIXTURE query: out=0x00182EE0:1@0:0x40430100 out=0x00182EE0:1@4:{0|2|3}
+// PON_FIXTURE query: out=0x00182EE0:1@0:0x40430100 out=0x00182EE0:1@4:{0|2|3} out=0x00182EE0:1@8:{0x80000000|4|3}
 // PON_FIXTURE query: poke=0x40430104:{0|0x40000110|0x40010110} poke=0x4043010C:0x40010110 poke=0x40430114:0x40020110
 // PON_FIXTURE query: poke=0x40000118:{1|2} poke=0x40000120:0x40440100 poke=0x40010118:1 poke=0x40010120:0x40450100
 // PON_FIXTURE query: poke=0x40020118:1 poke=0x40020120:0x40460100 poke=0x404401A0:{0|3|4|7}
@@ -1284,7 +1370,7 @@ PON_FUNC(0x001045D8) SX2Physics::~SX2Physics() {
 // PON_FIXTURE query: poke=0x404B0104:{4|100|0} poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
 // PON_FIXTURE query: poke=0x4F000104:0x404C0100 poke=0x404C012C:0x404D0100 poke=0x404D010C:0x404E0100
 // PON_FIXTURE query: poke=0x404D0100:0x404F0100 poke=0x404F0130:0x00182EE0 poke=0x404E0128:0x40500100
-// PON_FIXTURE query: stub=0x000AB993:0x40510100 poke=0x40510150:{0|0x400000|0x400000}
+// PON_FIXTURE query: stub=0x000AB993:0x40510100 poke=0x40510150:{0|0x400000|0x400000} execute=0x000F584B
 // PON_TEST: conv=thiscall args=ptr,ptr,{0|1|2|4|8|0x10|0x1F} ret=int use=query seeds=128
 PON_FUNC(0x00104A1D) s32 SX2Physics::CountObjectsInBox(const Vec3* a, const Vec3* b, u32 mask) {
     hkVector4 in;
@@ -1442,4 +1528,462 @@ PON_FUNC(0x00104FDC) void SX2Physics::RemoveOldestProjectile() {
 PON_FUNC(0x00105000) void SX2Physics::RemoveActorBody_00105000(SX2ActorPhysicsView* actor) {
     if (actor->m_body != NULL)
         RemoveRigidBody_00104304(actor->m_body);
+}
+
+// ---- pending objects ---------------------------------------------------------------------------
+// The objects queued since the last step go into the world: bodies (m_2C, m_38
+// forced), constraints (m_50: an end whose body is not in the world yet waits in
+// m_8C / m_98 / m_A4, held by the world meanwhile; the constraint is added when
+// one end is a body of the world other than the background, and that body's
+// island is activated), actions (m_68: their entities are activated; m_80).
+// When a waiting constraint was re-attached, the waiting arrays are compacted.
+// PON_FIXTURE pend: poke=0x4F000234:{0|1} poke=0x4F00012C:0x40000100 poke=0x4F000130:{0|2|101}
+// PON_FIXTURE pend: poke=0x4F000138:0x40010100 poke=0x4F00013C:{0|1}
+// PON_FIXTURE pend: poke=0x4F000150:0x40020100 poke=0x4F000154:{0|1|2|3}
+// PON_FIXTURE pend: poke=0x40020100:0x40100100 poke=0x40020104:0x40110100 poke=0x40020108:0x40120100
+// PON_FIXTURE pend: poke=0x4010010C:0x40200100 poke=0x40100110:0x40210100 poke=0x40110110:0x40200100
+// PON_FIXTURE pend: poke=0x4011010C:0x40220100 poke=0x4012010C:0x40230100 poke=0x40120110:0x40230100
+// PON_FIXTURE pend: poke=0x40200144:{0|1|1|0} poke=0x40210144:{0|0|1|1} poke=0x40220144:1 poke=0x40230144:{1|0}
+// PON_FIXTURE pend: poke=0x4F000114:{0|0x40210100|0x40200100} stub=0x001A6860:{0x40220100|0}
+// PON_FIXTURE pend: poke=0x4F000168:0x40030100 poke=0x4F00016C:{0|1|2}
+// PON_FIXTURE pend: poke=0x40030100:0x40300100 poke=0x40030104:0x40310100 poke=0x40300106:{1|2}
+// PON_FIXTURE pend: poke=0x40310106:1 poke=0x40300100:0x40320100 poke=0x40310100:0x40320100
+// PON_FIXTURE pend: poke=0x40320100:0x0016F10B poke=0x40320118:0x00102E41
+// PON_FIXTURE pend: out=0x00102E41:0@0:0x40330100 out=0x00102E41:0@4:{0|2} out=0x00102E41:0@8:{-1|4}
+// PON_FIXTURE pend: poke=0x4F000180:0x40040100 poke=0x4F000184:{0|1|2}
+// PON_FIXTURE pend: poke=0x40040100:0x40300100 poke=0x40040104:0x40310100
+// PON_FIXTURE pend: poke=0x4F0001B0:{0|1|1} poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_FIXTURE pend: poke=0x4F00018C:0x40400100 poke=0x4F000190:{0|3|2} poke=0x4F000194:{0|0x80000004|3}
+// PON_FIXTURE pend: poke=0x4F000198:0x40410100 poke=0x4F00019C:{0|3|2} poke=0x4F0001A0:{0|0x80000004|3}
+// PON_FIXTURE pend: poke=0x4F0001A4:0x40420100 poke=0x4F0001A8:{0|3|2} poke=0x4F0001AC:{0|0x80000004|3}
+// PON_FIXTURE pend: poke=0x40410100:{0|0x40100100} poke=0x40410104:0x40110100 poke=0x40410108:{0x40120100|0}
+// PON_FIXTURE pend: stub=0x00182EE0:0x40500100 stub=0x00184D90:0
+// The out= write of AddBody's flag is a dword over the original's byte local
+// [ebp-0xE]; it overlaps the saved SEH head, so that head starts at 0.
+// PON_TEST: conv=thiscall ret=void use=pend seeds=128
+// PON_TEST: out=0x00103E37:1@0:{0|1|1} poke=0x7E000000:0
+PON_FUNC(0x00105017) void SX2Physics::AddPendingObjects() {
+    u8 reattached = 0;
+    if (m_loading && m_2C.m_size > 100)
+        RimTrace("This level has more than 100 rigid bodies on load, possibly this is expected but more than "
+                 "likely physics objects are incorrectly setup, get someone to VDB this level with you\n.");
+    for (SX2RigidBody** b = m_2C.m_data; b != m_2C.m_data + m_2C.m_size; b++)
+        AddBody(*b, &reattached, 0);
+    m_2C.m_size = 0;
+    for (SX2RigidBody** b = m_38.m_data; b != m_38.m_data + m_38.m_size; b++)
+        AddBody(*b, &reattached, 1);
+    m_38.m_size = 0;
+
+    for (hkConstraintPhysicsView** it = m_50.m_data; it != m_50.m_data + m_50.m_size; it++) {
+        hkRigidBody* a = (*it)->m_entityA;
+        bool hasA = a->m_island != NULL;
+        hkRigidBody* b = (*it)->m_entityB;
+        bool hasB = b->m_island != NULL;
+        if (!hasA) {
+            ((hkReferencedObject*)*it)->addReference();
+            hkArrayPushBack<hkRigidBody*>(m_8C, a);
+            hkArrayPushBack(m_98, *it);
+            hkArrayPushBack<u8>(m_A4, 1);
+            ReleaseConstraintEnd(*it, a, 1);
+        }
+        if (!hasB) {
+            ((hkReferencedObject*)*it)->addReference();
+            hkArrayPushBack<hkRigidBody*>(m_8C, b);
+            hkArrayPushBack(m_98, *it);
+            hkArrayPushBack<u8>(m_A4, 0);
+            if (!hasA)
+                continue;
+            ReleaseConstraintEnd(*it, b, 0);
+        }
+        if ((hasA && a != (hkRigidBody*)m_14) || (hasB && b != (hkRigidBody*)m_14)) {
+            hkConstraintPhysicsView* c = *it;
+            hkWorld_addConstraint_001A78D0(m_world, c);
+            hkRigidBody* e;
+            if (a == (hkRigidBody*)m_14 || a == hkWorld_getFixedRigidBody_001A6860(m_world))
+                e = c->m_entityB;
+            else
+                e = c->m_entityA;
+            hkWorld_activateEntityIsland_001A99E0(m_world, e, hkBool(true));
+        }
+    }
+    m_50.m_size = 0;
+
+    for (hkAction** a = m_68.m_data; a != m_68.m_data + m_68.m_size; a++) {
+        hkWorld_addAction_001A8AE0(m_world, *a);
+        hkArrayMember<hkEntity*> entities;
+        entities.m_data = NULL;
+        entities.m_size = 0;
+        entities.m_capacityAndFlags = 0x80000000;
+        ((hkActionEntities*)*a)->getEntities(entities);
+        for (hkEntity** e = entities.m_data; e != entities.m_data + entities.m_size; e++)
+            (*e)->activate_001A6210();
+        (*a)->removeReference();
+    }
+    m_68.m_size = 0;
+    for (hkAction** a = m_80.m_data; a != m_80.m_data + m_80.m_size; a++) {
+        hkWorld_addAction_001A8AE0(m_world, *a);
+        (*a)->removeReference();
+    }
+    m_80.m_size = 0;
+
+    if (m_B0 && reattached) {
+        hkArrayMember<hkConstraintPhysicsView*> cons;
+        hkArrayCopy(cons, m_98);
+        hkArrayMember<hkRigidBody*> bodies;
+        hkArrayCopy(bodies, m_8C);
+        hkArrayMember<u8> flags;
+        hkArrayCopy(flags, m_A4);
+        u8* flag = flags.m_data;
+        m_98.m_size = 0;
+        m_8C.m_size = 0;
+        m_A4.m_size = 0;
+        hkConstraintPhysicsView** end = cons.m_data + cons.m_size;
+        for (hkConstraintPhysicsView** c = cons.m_data; c != end; c++, flag++) {
+            if (*c == NULL)
+                continue;
+            hkArrayPushBack(m_98, *c);
+            hkArrayPushBack(m_8C, bodies.m_data[c - cons.m_data]);
+            hkArrayPushBack(m_A4, *flag);
+        }
+        m_B0 = 0;
+    }
+}
+
+// A constraint broke: its object entry (+0xE4) goes, the object's handle becomes
+// -1, the list's reference is released, and the constraint leaves the waiting
+// arrays (each waiting entry's reference released). False when the entry is
+// not in the list.
+// PON_FIXTURE broken: stub=0x0010420A:{0|0x40800100|0x40800100} poke=0x40000100:0x40700100
+// PON_FIXTURE broken: poke=0x40700118:0x40710100 poke=0x40700106:{1|2|3} poke=0x40700100:0x40720100
+// PON_FIXTURE broken: poke=0x40720100:0x0016F10B poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_FIXTURE broken: poke=0x4F00018C:0x40400100 poke=0x4F000190:{0|3|2} poke=0x4F000194:{0|0x80000004|3}
+// PON_FIXTURE broken: poke=0x4F000198:0x40410100 poke=0x4F00019C:{0|3|2} poke=0x4F0001A0:{0|0x80000004|3}
+// PON_FIXTURE broken: poke=0x4F0001A4:0x40420100 poke=0x4F0001A8:{0|3|2} poke=0x4F0001AC:{0|0x80000004|3}
+// PON_FIXTURE broken: poke=0x40410100:{0x40700100|0x40100100} poke=0x40410104:0x40700100 poke=0x40410108:0x40120100
+// PON_FIXTURE broken: stub=0x00182EE0:0x40500100 stub=0x00184D90:0
+// PON_TEST: conv=thiscall args=ptr ret=bool use=broken seeds=96
+PON_FUNC(0x001055D6) bool SX2Physics::OnConstraintBroken(SX2BodyPair* entry) {
+    SULinkNode<SX2BodyPair>* node = m_E4.Find(*entry, NULL);
+    if (node == NULL)
+        return false;
+    hkConstraintPhysicsView* c = (hkConstraintPhysicsView*)entry->m_a;
+    *(s32*)c->m_data = -1;
+    m_E4.Remove(node);
+    ((hkReferencedObject*)c)->removeReference();
+    hkArrayMember<hkConstraintPhysicsView*> cons;
+    hkArrayCopy(cons, m_98);
+    hkArrayMember<hkRigidBody*> bodies;
+    hkArrayCopy(bodies, m_8C);
+    hkArrayMember<u8> flags;
+    hkArrayCopy(flags, m_A4);
+    m_98.m_size = 0;
+    m_8C.m_size = 0;
+    m_A4.m_size = 0;
+    for (s32 i = 0; i < cons.m_size; i++) {
+        if (cons.m_data[i] == c) {
+            ((hkReferencedObject*)cons.m_data[i])->removeReference();
+        } else {
+            hkArrayPushBack(m_98, cons.m_data[i]);
+            hkArrayPushBack(m_8C, bodies.m_data[i]);
+            hkArrayPushBack(m_A4, flags.m_data[i]);
+        }
+    }
+    return true;
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=void poke=0x4F000104:0x40100100 poke=0x401001B0:{0|1|0|0}
+// PON_TEST: poke=0x40000118:{0x40200100|0x40200100|0|0x40200100} poke=0x40200100:{0x40300100|0x40300100|0x40300100|0}
+PON_FUNC(0x001058A3) void SX2ConstraintListener::constraintBrokenCallback(void* event) {
+    SX2Physics* physics = m_physics;
+    if (physics->m_B0)
+        return;
+    hkConstraintPhysicsView* c = (hkConstraintPhysicsView*)event;
+    if (c->m_data != NULL && c->m_data->m_data != NULL)
+        physics->OnConstraintBroken((SX2BodyPair*)c->m_data->m_data);
+}
+
+// PON_TEST: conv=thiscall ret=ptr out=0x001044FB:ecx@0x10:0x40300100
+// PON_TEST: poke=0x4F000110:{0|0x40000100|0|0} poke=0x4F000114:{0|0|0x40100100|0} poke=0x4F000118:{0|1|1|1}
+// PON_TEST: poke=0x40000104:0x40000200 poke=0x40100110:{0|0x40200100} poke=0x40100114:0 poke=0x40100118:0
+PON_FUNC(0x001058C9) SX2ShapeTreeNode* SX2ShapeTree::GetFreeNode() {
+    SX2ShapeTree* tree = this;
+    for (;;) {
+        if (tree->m_free != NULL) {
+            SX2ShapeTreeNode* node = tree->m_free;
+            tree->m_free = (SX2ShapeTreeNode*)node->m_link.right;
+            node->m_link.parent = NULL;
+            node->m_link.right = NULL;
+            node->m_link.left = NULL;
+            return node;
+        }
+        if (tree->m_next != NULL) {
+            tree = tree->m_next;
+        } else {
+            if (tree->m_canGrow == 0)
+                return NULL;
+            tree->Grow(tree->m_growBy);
+            tree->m_canGrow = 1;
+        }
+    }
+}
+
+// One frame: the step time, then pending objects, the world step, the active bodies.
+// PON_TEST: conv=thiscall args=float ret=void poke=0x4F000110:{0|0x40000100}
+PON_FUNC(0x0010592B) void SX2Physics::Step(f32 deltaTime) {
+    m_08 = deltaTime;
+    m_0C = 1.0f / deltaTime;
+    if (m_world != NULL) {
+        AddPendingObjects();
+        hkWorld_stepDeltaTime_001AB700(m_world, m_08);
+        UpdateActiveBodies();
+    }
+}
+
+// ---- shapes ----------------------------------------------------------------------------------------
+// Shapes are shared through the tree at +0xB4, keyed by a hash of their
+// parameters in millimetres (each kind adds its own constant to one word).
+// PON_FIXTURE shape: stub=0x000A9043:{0|0x40700100|0} poke=0x40700114:0x40710100
+// PON_FIXTURE shape: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E100000
+// PON_FIXTURE shape: stub=0x001058C9:0x40720100
+// PON_FIXTURE objdef: poke=0x4000016C:0x40100100 poke=0x40100170:{0x3F800000|0xC1200000|0x42C80000}
+// PON_FIXTURE objdef: poke=0x40100174:{0x40000000|0x3F000000|0} poke=0x40100178:{0x40400000|0x41200000|0x3DCCCCCD}
+// PON_FIXTURE objdef: poke=0x4010017C:{0x40800000|0x41200000|0x42C80001} poke=0x40100180:{0x40A00000|0x3F000001|0x40000000}
+// PON_FIXTURE objdef: poke=0x40100184:{0x40C00000|0x41A00000|0x3DCCCCCD}
+// PON_FIXTURE objdef: out=0x000FCABB:0@0:{0x3F800000|0xBF800000|0x3C23D70A} out=0x000FCABB:0@4:{0x3F000000|0x40000000|0}
+// PON_FIXTURE objdef: out=0x000FCABB:0@8:{0x3E800000|0x3E800001|0x7FC00000|0x40400000|0xC0A00000}
+
+// A sphere from an object's box: radius half the smallest extent.
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=shape,objdef seeds=96
+PON_FUNC(0x0010596F) hkShape* SX2Physics::GetObjectSphereShape(SX2PhysicsObjectDef* object) {
+    SX2ObjectDef* def = object->m_def;
+    hkVector4 in;
+    hkVector4 lo;
+    in.m_quad = (hkQuadReal){def->m_min.x, def->m_min.y, def->m_min.z, 0.0f};
+    GameToHavokPoint(&lo, &in);
+    hkVector4 hi;
+    in.m_quad = (hkQuadReal){def->m_max.x, def->m_max.y, def->m_max.z, 0.0f};
+    GameToHavokPoint(&hi, &in);
+    f32 a = (f32)fabs((double)((x87)hi.m_quad[0] - (x87)lo.m_quad[0]));
+    f32 b = (f32)fabs((double)((x87)hi.m_quad[1] - (x87)lo.m_quad[1]));
+    f32 c = (f32)fabs((double)((x87)hi.m_quad[2] - (x87)lo.m_quad[2]));
+    f32 m = b > a ? a : b;
+    f32 size;
+    if (c > m)
+        size = b > a ? a : b;
+    else
+        size = c;
+    s32 key = (s32)(size * 1000.0f + 1179.0f);
+    u32 hash = Hash_Bytes((const u8*)&key, 4);
+    SX2ShapeTreeNode* found = m_shapes.Find(hash);
+    if (found != NULL)
+        return (hkShape*)found->m_shape;
+    hkShape* shape = new hkSphereShape(size * 0.5f);
+    SX2ShapeTreeNode* node = m_shapes.GetFreeNode();
+    m_shapes.m_count++;
+    node->m_shape = shape;
+    m_shapes.Insert(node, hash);
+    return shape;
+}
+
+// A sphere of a diameter in game units.
+// PON_TEST: conv=thiscall args=float ret=ptr use=shape
+PON_FUNC(0x00105B50) hkShape* SX2Physics::GetSphereShape(f32 diameter) {
+    diameter = diameter * 0.01f;
+    s32 key = (s32)(diameter * 1000.0f + 1179.0f);
+    u32 hash = Hash_Bytes((const u8*)&key, 4);
+    SX2ShapeTreeNode* found = m_shapes.Find(hash);
+    if (found != NULL)
+        return (hkShape*)found->m_shape;
+    hkShape* shape = new hkSphereShape(diameter * 0.5f);
+    SX2ShapeTreeNode* node = m_shapes.GetFreeNode();
+    m_shapes.m_count++;
+    node->m_shape = shape;
+    m_shapes.Insert(node, hash);
+    return shape;
+}
+
+// A box (flag set; half extents scaled to leave a 0.05 convex radius, x and y
+// swapped: original quirk) or a capsule along x (length x, radius half the
+// larger of y and z) from three extents.
+// PON_TEST: conv=thiscall args=ptr,{0|1} ret=ptr use=shape seeds=96
+// PON_TEST: poke=0x40000100:{0x3F800000|0x40000000|0x3E99999A} poke=0x40000104:{0x3F000000|0x40400000|0}
+// PON_TEST: poke=0x40000108:{0x40000000|0x3F000000|0x7FC00000} poke=0x4000010C:{0|0x3F800000}
+PON_FUNC(0x00105C18) hkShape* SX2Physics::GetBoxOrCapsuleShape(const hkVector4* extents, u8 box) {
+    f32 x = extents->m_quad[0];
+    f32 y = extents->m_quad[1];
+    f32 z = extents->m_quad[2];
+    s32 key[3];
+    key[0] = (s32)(x * 1000.0f);
+    key[1] = (s32)(y * 1000.0f);
+    key[2] = (s32)(z * 1000.0f);
+    if (box)
+        key[0] += 0x243;
+    else
+        key[1] += 0x3D3;
+    u32 hash = Hash_Bytes((const u8*)key, 12);
+    SX2ShapeTreeNode* found = m_shapes.Find(hash);
+    hkShape* shape;
+    if (found != NULL)
+        return (hkShape*)found->m_shape;
+    if (box) {
+        hkQuadReal v = extents->m_quad;
+        hkQuadReal sq = v * v;
+        volatile f32 len = __builtin_ia32_sqrtss((hkQuadReal){sq[2] + (sq[1] + sq[0]), 0.0f, 0.0f, 0.0f})[0];
+        f32 f = (1.0f - 0.05f / len) * 0.5f;
+        hkVector4 halfExtents;
+        halfExtents.m_quad = (hkQuadReal){f, f, f, f} * (hkQuadReal){extents->m_quad[1], extents->m_quad[0],
+                                                                    extents->m_quad[2], 0.0f};
+        shape = new hkBoxShape(halfExtents, 0.05f);
+    } else {
+        f32 r = z > y ? z : y;
+        r = r * 0.5f;
+        hkVector4 a;
+        a.m_quad = (hkQuadReal){x - r, 0.0f, 0.0f, 0.0f};
+        hkVector4 b;
+        b.m_quad = (hkQuadReal){r - x, 0.0f, 0.0f, 0.0f};
+        shape = new hkCapsuleShape(a, b, r);
+    }
+    SX2ShapeTreeNode* node = m_shapes.GetFreeNode();
+    m_shapes.m_count++;
+    node->m_shape = shape;
+    m_shapes.Insert(node, hash);
+    return shape;
+}
+
+// A box from an object's box: half the extents, at least 0.07, less a 0.04
+// convex radius.
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=shape,objdef seeds=96
+PON_FUNC(0x00105E77) hkShape* SX2Physics::GetObjectBoxShape(SX2PhysicsObjectDef* object) {
+    SX2ObjectDef* def = object->m_def;
+    hkVector4 in;
+    hkVector4 lo;
+    in.m_quad = (hkQuadReal){def->m_min.x, def->m_min.y, def->m_min.z, 0.0f};
+    GameToHavokPoint(&lo, &in);
+    hkVector4 hi;
+    in.m_quad = (hkQuadReal){def->m_max.x, def->m_max.y, def->m_max.z, 0.0f};
+    GameToHavokPoint(&hi, &in);
+    hkQuadReal ext = AbsQuad(hi.m_quad - lo.m_quad);
+    s32 key[3];
+    key[0] = (s32)(ext[0] * 1000.0f) + 0x243;
+    key[1] = (s32)(ext[1] * 1000.0f);
+    key[2] = (s32)(ext[2] * 1000.0f);
+    u32 hash = Hash_Bytes((const u8*)key, 12);
+    hkQuadReal minHalf = (hkQuadReal){0.07f, 0.07f, 0.07f, 0.0f};
+    hkVector4 half;
+    half.m_quad = __builtin_ia32_maxps((hkQuadReal){0.5f, 0.5f, 0.5f, 0.5f} * ext, minHalf);
+    SX2ShapeTreeNode* found = m_shapes.Find(hash);
+    if (found != NULL)
+        return (hkShape*)found->m_shape;
+    half.m_quad = half.m_quad - (hkQuadReal){0.04f, 0.04f, 0.04f, 0.0f};
+    hkShape* shape = new hkBoxShape(half, 0.04f);
+    SX2ShapeTreeNode* node = m_shapes.GetFreeNode();
+    m_shapes.m_count++;
+    node->m_shape = shape;
+    m_shapes.Insert(node, hash);
+    return shape;
+}
+
+// A cylinder (along y) from an object's box as the convex hull of 20 points:
+// radius half the smaller of the x / z extents, height the y extent. The first
+// sine of each step takes the unrounded angle, the others the float one.
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=shape,objdef seeds=64
+// PON_TEST: stub=0x001FA0A4:f{0|0.5|-0.25} stub=0x001F9FF4:f{1|0.75|-0.5} deref=0x0019BD90:0:240
+// PON_TEST: out=0x001B7290:2@0:0x40600100 out=0x001B7290:2@8:{0x80000000|4}
+PON_FUNC(0x00106087) hkShape* SX2Physics::GetObjectCylinderShape(SX2PhysicsObjectDef* object) {
+    SX2ObjectDef* def = object->m_def;
+    hkVector4 in;
+    hkVector4 lo;
+    in.m_quad = (hkQuadReal){def->m_min.x, def->m_min.y, def->m_min.z, 0.0f};
+    GameToHavokPoint(&lo, &in);
+    hkVector4 hi;
+    in.m_quad = (hkQuadReal){def->m_max.x, def->m_max.y, def->m_max.z, 0.0f};
+    GameToHavokPoint(&hi, &in);
+    f32 a = (f32)fabs((double)((x87)hi.m_quad[0] - (x87)lo.m_quad[0]));
+    f32 b = (f32)fabs((double)((x87)hi.m_quad[1] - (x87)lo.m_quad[1]));
+    f32 c = (f32)fabs((double)((x87)hi.m_quad[2] - (x87)lo.m_quad[2]));
+    f32 r = (c > a ? a : c) * 0.5f;
+    f32 h = b * 0.5f;
+    s32 key[2];
+    key[0] = (s32)(a * 1000.0f) + 0x437;
+    key[1] = (s32)(b * 1000.0f);
+    u32 hash = Hash_Bytes((const u8*)key, 8);
+    SX2ShapeTree* tree = &m_shapes;
+    SX2ShapeTreeNode* found = tree->Find(hash);
+    if (found != NULL)
+        return (hkShape*)found->m_shape;
+    f32 nh = 0.0f - h;
+    f32 points[10][6];
+    for (s32 i = 0; i < 10; i++) {
+        x87 t = (x87)i * (x87)0x1.41B328p-1f;
+        f32 tf = (f32)t;
+        points[i][1] = nh;
+        points[i][0] = (f32)((x87)sin((double)t) * r);
+        points[i][4] = h;
+        points[i][2] = (f32)((x87)cos((double)tf) * r);
+        points[i][3] = (f32)((x87)sin((double)tf) * r);
+        points[i][5] = (f32)((x87)cos((double)tf) * r);
+    }
+    hkGeometry geometry;
+    geometry.m_vertices.m_data = NULL;
+    geometry.m_vertices.m_size = 0;
+    geometry.m_vertices.m_capacityAndFlags = 0x80000000;
+    geometry.m_triangles.m_data = NULL;
+    geometry.m_triangles.m_size = 0;
+    geometry.m_triangles.m_capacityAndFlags = 0x80000000;
+    hkArrayMember<hkVector4> planes;
+    planes.m_data = NULL;
+    planes.m_size = 0;
+    planes.m_capacityAndFlags = 0x80000000;
+    hkStridedVertices verts;
+    verts.m_vertices = &points[0][0];
+    verts.m_numVertices = 20;
+    verts.m_striding = 12;
+    hkGeometryUtility_createConvexGeometry_001B7290(&verts, &geometry, &planes);
+    hkConvexVerticesShape* shape = new hkConvexVerticesShape(verts, planes);
+    shape->m_radius = 0.02f;
+    SX2ShapeTreeNode* node = tree->GetFreeNode();
+    tree->m_count++;
+    node->m_shape = shape;
+    tree->Insert(node, hash);
+    return shape;
+}
+
+// A capsule (along y) from an object's box: radius half the smaller of the x /
+// z extents, half-length half the y extent less the radius (0.05 with a message
+// when that is not positive).
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=shape,objdef seeds=96
+PON_FUNC(0x001063D6) hkShape* SX2Physics::GetObjectCapsuleShape(SX2PhysicsObjectDef* object) {
+    SX2ObjectDef* def = object->m_def;
+    hkVector4 in;
+    hkVector4 lo;
+    in.m_quad = (hkQuadReal){def->m_min.x, def->m_min.y, def->m_min.z, 0.0f};
+    GameToHavokPoint(&lo, &in);
+    hkVector4 hi;
+    in.m_quad = (hkQuadReal){def->m_max.x, def->m_max.y, def->m_max.z, 0.0f};
+    GameToHavokPoint(&hi, &in);
+    hkQuadReal ext = AbsQuad(hi.m_quad - lo.m_quad);
+    f32 m = ext[2] > ext[0] ? ext[0] : ext[2];
+    f32 r = m * 0.5f;
+    f32 h = ext[1] * 0.5f - r;
+    if (h <= 0.0f) {
+        RimTrace("Height of capsule ends up invalid (<=0.0f) for %s, setting to 0.05f.\n", object->m_def->m_name);
+        h = 0.05f;
+    }
+    s32 key[2];
+    key[0] = (s32)(r * 100.0f) + 0x3D3;
+    key[1] = (s32)(h * 1000.0f);
+    u32 hash = Hash_Bytes((const u8*)key, 8);
+    SX2ShapeTreeNode* found = m_shapes.Find(hash);
+    if (found != NULL)
+        return (hkShape*)found->m_shape;
+    hkVector4 top;
+    top.m_quad = (hkQuadReal){0.0f, h, 0.0f, 0.0f};
+    hkVector4 bottom;
+    bottom.m_quad = (hkQuadReal){0.0f, 0.0f - h, 0.0f, 0.0f};
+    hkShape* shape = new hkCapsuleShape(top, bottom, r);
+    SX2ShapeTreeNode* node = m_shapes.GetFreeNode();
+    m_shapes.m_count++;
+    node->m_shape = shape;
+    m_shapes.Insert(node, hash);
+    return shape;
 }

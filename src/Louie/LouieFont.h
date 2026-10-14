@@ -35,8 +35,8 @@ public:
 PON_SIZE(LouieFileString, 4);
 
 // A glyph (payload of a glyph node; LouieRenderObject.h has its own view).
-struct LouieGlyph {
-    LouieGlyph();                                     // 0x0013C3B1
+struct LouieFontGlyph {
+    LouieFontGlyph();                                     // 0x0013C3B1
     void Serialise(sfSerialiser* s, sfFileHeader* header);   // 0x0013C3E3
 
     s32 m_id;                     // 0x00: "ID" (the character; the tree key is its low 16 bits)
@@ -51,15 +51,15 @@ struct LouieGlyph {
     s32 m_x;                      // 0x24: "XCoord"
     s32 m_y;                      // 0x28: "YCoord"
 };
-PON_SIZE(LouieGlyph, 0x2C);
+PON_SIZE(LouieFontGlyph, 0x2C);
 
 // The glyph tree: the SUTree.h template with a u16 key (trivial nodes, plain new[]).
-struct LouieGlyphTree : public LouieTree<LouieGlyph> {
+struct LouieGlyphTree : public LouieTree<LouieFontGlyph> {
     void Insert(Node* node, u16 key);                 // 0x0013C565
     Node* FindNode(u16 key);                          // 0x0013C6BA
     LouieTextIter* Find(LouieTextIter* result, u16 key);   // 0x0013C831
 };
-PON_SIZE(LouieTreeNode<LouieGlyph>, 0x40);
+PON_SIZE(LouieTreeNode<LouieFontGlyph>, 0x40);
 
 // A font page ("Font Path", one material).
 struct LouieFontPage {
@@ -116,7 +116,7 @@ public:
     s32 Serialise(sfSerialiser* s, s32 existing, s32 key, LouieFont** font);   // 0x0013CEF0
     s32 LoadFile(const char* name, s32 existing, s32 key, LouieFont** font);   // 0x0013CFE5
     s32 LoadFile(SUString* name, s32 existing, s32 key, LouieFont** font);     // 0x0013D0DA
-    LouieGlyph* GetGlyph(s32 font, u16 c);            // 0x0013C944: falls back to the first font / glyph
+    LouieFontGlyph* GetGlyph(s32 font, u16 c);            // 0x0013C944: falls back to the first font / glyph
 
     LouieFontTree m_fonts;        // 0x00
     s32 m_version;                // 0x20: of the last file read

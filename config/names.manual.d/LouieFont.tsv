@@ -14,10 +14,10 @@ address	name	kind
 0x0013C38E	LouieFont::GetPageMaterial	function
 # evidence: deletes the texture library at +0x4C through its virtual deleting destructor
 0x0013C3A3	LouieFont::ReleaseMaterials	function
-# evidence: zeroes the 0x2C-byte glyph (LouieRenderObject.h: LouieGlyph)
-0x0013C3B1	LouieGlyph::LouieGlyph	function
+# evidence: zeroes the 0x2C-byte glyph (LouieRenderObject.h: LouieFontGlyph)
+0x0013C3B1	LouieFontGlyph::LouieFontGlyph	function
 # evidence: "ID", "SizeX", "SizeY", "PreAdvance", "PostAdvance", "CharWidth", "FontPage", "XCoord", "YCoord"
-0x0013C3E3	LouieGlyph::Serialise	function
+0x0013C3E3	LouieFontGlyph::Serialise	function
 # evidence: four words -1, SUString, +0x14 = 0, +0x18 = -1; node payload of the page list
 0x0013C490	LouieFontPage::LouieFontPage	function
 # evidence: "Font Path Length", "Font Path", "Material Height", "Material Width", "Platform", "CRC"
@@ -28,7 +28,7 @@ address	name	kind
 0x0013C565	LouieGlyphTree::Insert	function
 # evidence: leftmost node of the iterator's tree (LouieTree.h / Overlays.h: Begin)
 0x0013C5D0	LouieTextIter::Begin	function
-# evidence: glyph tree node constructor (LouieGlyph at +0x14), passed to the vector constructor iterator
+# evidence: glyph tree node constructor (LouieFontGlyph at +0x14), passed to the vector constructor iterator
 0x0013C5E7	LouieGlyphNode_Construct	function
 # evidence: page list node destructor (SUString at +0x18)
 0x0013C5F6	SULinkNode<LouieFontPage>::~SULinkNode	function
@@ -39,17 +39,17 @@ address	name	kind
 # evidence: u16 key search in the glyph tree
 0x0013C6BA	LouieGlyphTree::FindNode	function
 # evidence: SUTree Clear instance with trivial nodes (operator delete of the pool)
-0x0013C6DA	LouieTree<LouieGlyph>::Clear	function
+0x0013C6DA	LouieTree<LouieFontGlyph>::Clear	function
 # evidence: new[] of 0x40-byte nodes ("SUTree.h" line 950), vector constructor iterator 0x00011087
-0x0013C71F	LouieTree<LouieGlyph>::AllocNodes	function
+0x0013C71F	LouieTree<LouieFontGlyph>::AllocNodes	function
 # evidence: new 0x24 ("su_linklist.h" line 0x14D), page constructor 0x0013C490
 0x0013C7B7	SU_LinkList<LouieFontPage>::NewNode	function
 # evidence: SUTree block initialisation instance
-0x0013C810	LouieTree<LouieGlyph>::AddBlock	function
+0x0013C810	LouieTree<LouieFontGlyph>::AddBlock	function
 # evidence: iterator {node, tree} or {0, 0} from FindNode 0x0013C6BA
 0x0013C831	LouieGlyphTree::Find	function
 # evidence: SUTree overflow instance (line 0x2A6)
-0x0013C858	LouieTree<LouieGlyph>::Grow	function
+0x0013C858	LouieTree<LouieFontGlyph>::Grow	function
 # evidence: SU_LinkList AddTail instance ("LouieFontPageList")
 0x0013C8EC	SU_LinkList<LouieFontPage>::AddTail	function
 # evidence: SU_LinkList Clear instance (node destructor 0x0013C5F6)
@@ -57,7 +57,7 @@ address	name	kind
 # evidence: font by id (else the first), glyph by character (else the first); LouieRenderObject.cpp: GetGlyph
 0x0013C944	LouieFontSource::GetGlyph	function
 # evidence: SUTree free-node instance
-0x0013C998	LouieTree<LouieGlyph>::GetFreeNode	function
+0x0013C998	LouieTree<LouieFontGlyph>::GetFreeNode	function
 # evidence: out-of-line page list destructor (jmp Clear)
 0x0013C9DE	LouieFontPageList_Destroy	function
 # evidence: frees FontMapArray, releases the materials, destroys pages, glyphs and name; the font tree node destructor 0x00138C0E calls it

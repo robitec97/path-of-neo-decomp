@@ -202,6 +202,8 @@ struct SX3NavMesh {
     void CheckObtuse();                                         // 0x000A30BE
     void CreatePaths();                                         // 0x000A49D9
     s32 AddTable(NavTable* table, bool count);                  // 0x000A058B
+    bool FreeTable(NavTable* table);                            // 0x000A3B99
+    void FreeTables();                                          // 0x000A4F24
     NavTable* GetDefaultTable();                                // 0x000A05BC
     NavTable* GetTable(u16 extra);                              // 0x000A0610
     bool IsPolyOpen(s32 poly);                                  // 0x000A06E9
@@ -248,32 +250,32 @@ struct NavTable {
 PON_SIZE(NavTable, 0x10);
 PON_REF(0x0008341B, &NavTable::Get);
 
-// A 0x30-byte record (hypothesis: an actor's route between meshes; +0x1E is
-// the manager's next-mesh entry for +0x11 -> +0x1C).
+// Where an actor is and where it goes on the meshes (0x30 bytes; an AI
+// brain holds one at +0x248).
 struct NavRoute {
     u8 m_00[0x0C];
-    NavTable* table;            // 0x0C: the path table
+    NavTable* table;            // 0x0C: the path table in use
     u8 m_10;
-    s8 mesh;                    // 0x11
+    s8 mesh;                    // 0x11: the mesh it is on
     u16 mask;                   // 0x12: variation bits the route may use
-    u16 m_14;                   // 0x14
+    u16 poly;                   // 0x14: the polygon it is on
     u16 m_16;                   // 0x16
     u16 m_18;                   // 0x18
     u16 m_1A;                   // 0x1A
-    s8 goal;                    // 0x1C
-    u8 m_1D;
-    u8 next;                    // 0x1E
+    s8 goalMesh;                // 0x1C
+    u8 goalPoly;                // 0x1D
+    u8 nextMesh;                // 0x1E: the manager's next[mesh][goalMesh]
     u8 m_1F[0x2B - 0x1F];
     u8 m_2B;                    // 0x2B: 0x25 after a reset
     u8 m_2C;                    // 0x2C
     u8 m_2D[3];
 
     void Reset(s32 mesh);                       // 0x0009FE6D
-    void Init(s32 mesh, u16 a2);                // 0x0009FE91
+    void Init(s32 mesh, u16 poly);              // 0x0009FE91
     void ClearState();                          // 0x0009FED7
 };
 PON_SIZE(NavRoute, 0x30);
-PON_OFFSET(NavRoute, goal, 0x1C);
+
 
 s32 Nav_Side(const Vec3* a, const Vec3* b, const Vec3* c, const Vec3* d, const Vec3* e);  // 0x000A00F8
 
@@ -283,10 +285,9 @@ s32 Nav_Side(const Vec3* a, const Vec3* b, const Vec3* c, const Vec3* d, const V
 struct NavBrain {
     u8 m_000[0x244];
     SX3NavMesh* mesh;           // 0x244: the mesh the actor is on
-    u8 m_248[0x254 - 0x248];
-    void* m_254;                // 0x254: cleared when the mesh's blocked bits change (hypothesis: its path)
+    NavRoute route;             // 0x248: its table (+0x254) is dropped when the mesh's blocked bits change
 };
-PON_OFFSET(NavBrain, m_254, 0x254);
+PON_OFFSET(NavBrain, route, 0x248);
 
 // The overlord (0x002FBEA8; AIHeader.h: the group at 0x002FBEA8).
 struct NavOverlord {
@@ -407,6 +408,10 @@ struct SX3NavMeshManager {
     SX3NavMesh* FindMesh(s32 zone, Vec3 pos, bool anyZone, bool quiet);  // 0x000A29C1
     SX3NavMesh* FindMeshAnyZone(Vec3 pos, s32 zone);            // 0x000A2EB7
     s32 FindRoute(s32 from, s32 to, s32 depth, u8* visited);    // 0x000A3799
+    s32 SetGoal(NavRoute* route, Vec3 pos);                     // 0x000A3839
+    SX3NavMesh* SetPosition(s32 zone, const Vec3* pos, NavRoute* route);  // 0x000A39D1
+    void Remove(SX3NavMesh* mesh);                              // 0x000A4F8E
+    void Reset();                                               // 0x000A5002
 };
 PON_OFFSET(SX3NavMeshManager, portals, 0x2DC0);
 PON_OFFSET(SX3NavMeshManager, links, 0x2FC0);

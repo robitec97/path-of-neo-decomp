@@ -206,6 +206,12 @@ struct SX2AIPath {
     Vec3 pos;                   // 0x04
     u8 m_10[0x38 - 0x10];
     SX2AIPathInfo* info;        // 0x38
+
+    Vec3* SlotPoint(Vec3* out, s32 slot);               // 0x000853D7 (AIHeader.cpp: Vec3 result)
+    bool SlotUsable(s32 i);                             // 0x000852C0
+    bool SlotUsed(s32 i);                               // 0x00085302
+    bool IsNarrow();                                    // 0x00085333
+    x87 SlotW(s32 i);                                   // 0x0008542C
 };
 PON_OFFSET(SX2AIPath, info, 0x38);
 
@@ -260,7 +266,7 @@ struct SX2AIHeader {
     u8 m_1E4[0x1F0 - 0x1E4];
     SX2AIActor* m_1F0;          // 0x1F0: who attacked the actor last (AIHeader.h: who aims at it)
     s32 m_1F4;                  // 0x1F4: level times, -10000 at creation
-    s32 m_1F8;
+    s32 m_1F8;                  // 0x1F8: level time the actor was last hurt by an enemy
     s32 m_1FC;
     u8 m_200[0x238 - 0x200];
     f32 lookDistance;           // 0x238: distance to the look point
@@ -290,15 +296,28 @@ struct SX2AIHeader {
     u8 m_316[0x318 - 0x316];
     f32 m_318;                  // 0x318: reach (AIHeader.h)
     f32 m_31C;                  // 0x31C: melee vortex (AIHeader.h)
-    u8 m_320[0x358 - 0x320];
+    f32 m_320;                  // 0x320: engagement range override (AIHeader.h)
+    s32 grenades;               // 0x324: grenades left (AIHeader.h)
+    u8 m_328[0x330 - 0x328];
+    u8 m_330;                   // 0x330: set when a cover side move ends
+    u8 m_331[0x34C - 0x331];
+    Vec3 m_34C;                 // 0x34C: a remembered point (cover)
     s32 m_358;                  // 0x358: -10000 at creation
     s32 m_35C;                  // 0x35C: -10000 at creation
 
     // AIHeader.cpp
+    bool IsOnCeiling();                                     // 0x00083571
     bool CanActAlone();                                     // 0x000836DE
     bool IsRecent(s32 frames);                              // 0x00083751
     void Flinch(SX2AIHeader* other, s32 id);                // 0x00083B15
     void MeleeOff(s32 unused);                              // 0x0008790F
+    void UnloadWeapon(bool notify);                         // 0x000834CB
+    bool WeaponIsReady();                                   // 0x00083540
+    bool HasLongWeapon();                                   // 0x0008359F
+    void GetPosition2(Vec3* out);                           // 0x0008446F
+    s32 NextCorridorSlot(bool back);                        // 0x000853AD
+    bool TryThrowGrenade();                                 // 0x00087857
+    BOOL StrafeInCorridor(s32 side);                        // 0x0008926E
     Vec3* GetPosition(Vec3* out);                           // 0x0008444F
     Vec3* GetTargetVector(Vec3* out);                       // 0x00084528
     void SetTarget(SX2AIActor* target, bool force);         // 0x00087D92
@@ -319,6 +338,10 @@ struct SX2AIHeader {
     void SetPathNode(struct SX2AIPathNode* node);           // 0x0008DC29
     bool ShiftCorridorSlot();                               // 0x0008DCEE
     Vec3* FindCoverPoint(Vec3* out, s32 mode, SX2AIPath* hint, f32 radius, Vec3* from);   // 0x0008DE6F
+    bool TakeCover(s32 anim);                               // 0x0008E153
+    bool EngageOnPath(SX2AIPath* path, SX2AIHeader* other); // 0x00089515
+    void ExtendTime_000691DA(s32 frames);                   // AnimEd (Skeleton.cpp range)
+    bool WantsReload(s32 percent, s32 unused);              // 0x00086DED
     void SetHeadMode(s32 mode, s32 a4, s32 duration);       // 0x00088A14
 };
 PON_SIZE(SX2AIHeader, 0x360);
@@ -355,6 +378,7 @@ inline bool AI_Blocked(SX3AIEntity* e, s32 bit) {
 // What a brain's group (+0x9C) answers (0x0009C7CC: picks a member's target).
 struct SX3AIGroup {
     SX3AIBrain* PickTarget_0009C7CC(SX3AIBrain* brain, s32 a2, f32 a3, SX2AIHeader* asker);
+    SX3AIBrain* Fn_0009C71A(SX3AIBrain* brain, s32 a2);
 };
 
 // A combatant's opinions of other actors (+0xA0): 10 records of 0x28 bytes
@@ -376,11 +400,20 @@ public:
     u8 courage;                 // 0x239
     u8 m_23A[0x280 - 0x23A];
     SX2AIHeader* owner;         // 0x280: the header holding this brain
-    u8 m_284[0x2A8 - 0x284];
+    f32 m_284;                  // 0x284: added to the weapon range (AIHeader.h)
+    s32 m_288;                  // 0x288: a level time
+    u8 m_28C[4];
+    s32 m_290;                  // 0x290: level time of the last search step (AIHeader.h)
+    u8 m_294[0x29C - 0x294];
+    s32 m_29C;                  // 0x29C: 40..120 updates (random) when taking cover
+    u8 m_2A0[0x2A8 - 0x2A0];
     s32 state;                  // 0x2A8: 3 and 4 keep the actor from acting alone (AIHeader.h)
-    u8 m_2AC[0x320 - 0x2AC];
-    u16 m_320;                  // 0x320: virtual pad bits (AIHeader.h: pad)
-    u8 m_322[0x330 - 0x322];
+    s32 search;                 // 0x2AC: search step (AIHeader.h)
+    u8 m_2B0[0x2B8 - 0x2B0];
+    u8 m_2B8;                   // 0x2B8: may unload a partly used clip while in cover
+    u8 m_2B9[0x320 - 0x2B9];
+    u32 pad;                    // 0x320: virtual pad bits the AI presses (AIHeader.h)
+    u8 m_324[0x330 - 0x324];
     u32 m_330;                  // 0x330: options (0x4000, 0x200000 no melee)
     u32 m_334;                  // 0x334: 0x400000 / 0x800000 ignore blasts of class 0xF / 0x10
     u8 m_338[0x33C - 0x338];
@@ -412,6 +445,15 @@ public:
     void Event_00097D02(s32 id);
     void GoTo_00099E77(Vec3* pos, s32 a2);
     bool Accepts_00098C7F(Vec3* pos, s32 a2, f32 a3);    // SX2AI.cpp (AIHeader.h's name)
+    void EnqueueAt_00099AEB(Vec3 pos, s32 a2, SX2AIActor* actor);   // (gameRimExeAI.cpp's name)
+    bool HasAction_00097BA6(s32 id);
+    void Action_0009A12C(s32 id, s32 a2, s32 a3, s32 a4);   // queues an action
+    void SetSlot_00097888(s32 a, s32 b);
+    bool IsPastTarget(SX2AIHeader* target, f32 margin);     // 0x00085637 (AIHeader.cpp)
+    s32 CoverStep();                                        // 0x0008E48E
+    bool UpdateCover();                                     // 0x0008E8C0
+    bool Sees_00098BC5(SX2AIActor* actor);
+    bool CanChangeAim_000996C9();
 };
 PON_OFFSET(SX3AIBrain, flags, 0x08);
 PON_OFFSET(SX3AIBrain, m_84, 0x84);

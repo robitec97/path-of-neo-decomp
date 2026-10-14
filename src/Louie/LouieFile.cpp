@@ -2086,21 +2086,25 @@ __forceinline void LouieSerialiseResources(LouieTree<E>* tree, sfSerialiser* s, 
     s->EndBlock(end);
 }
 
-// "resources": the stubbed count / free node; the free node's element has a vftable whose
-// slot 0 is the material element's Serialise (stubbed).
+// "resources": the stubbed count / free node; the elements (free nodes and the tree's nodes)
+// have a vftable whose slot 0 is the material element's Serialise (stubbed). The trees are
+// never empty here: writing more elements than a tree holds reads node 0 (as in the original,
+// but the stub of a call through address 0 cannot pop its arguments).
 // PON_FIXTURE resources: stub=0x0011818F:{1|0} out=0x001184D9:0:{2|1|0}
-// PON_FIXTURE resources: poke=0x40800014:0x002A7CD8 poke=0x40810014:0x002A7CD8
-// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources,fontlist stub=0x0013B3B0:{0x40800000|0x40810000}
+// PON_FIXTURE resources: poke=0x40800014:0x002A7CD8 poke=0x40810014:0x002A7CD8 poke=0x4E000014:0x002A7CD8
+// PON_FIXTURE resources: poke=0x4E100014:0x002A7CD8 poke=0x4F000224:0x4E000000 poke=0x4F000244:0x4E000000
+// PON_FIXTURE resources: poke=0x4F000264:0x4E000000
+// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=fontlist,resources stub=0x0013B3B0:{0x40800000|0x40810000}
 PON_FUNC(0x0013B813) void LouieFile::SerialiseMaterials(sfSerialiser* s, sfFileHeader* header, s32) {
     LouieSerialiseResources(&m_materialList, s, header, "Begin Material Data", "NumMaterials:\t", "End Material Data");
 }
 
-// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources,fontlist stub=0x0013B36A:{0x40800000|0x40810000}
+// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=fontlist,resources stub=0x0013B36A:{0x40800000|0x40810000}
 PON_FUNC(0x0013B8D7) void LouieFile::SerialiseTexts(sfSerialiser* s, sfFileHeader* header, s32) {
     LouieSerialiseResources(&m_texts, s, header, "Begin Text Data", "NumText:\t", "End Text Data");
 }
 
-// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=resources,fontlist stub=0x0013B324:{0x40800000|0x40810000}
+// PON_TEST: conv=thiscall args=ptr,ptr,int ret=void use=fontlist,resources stub=0x0013B324:{0x40800000|0x40810000}
 PON_FUNC(0x0013B99B) void LouieFile::SerialiseFonts(sfSerialiser* s, sfFileHeader* header, s32) {
     LouieSerialiseResources(&m_fonts, s, header, "Begin Font Data", "NumFonts:\t", "End Font Data");
 }
@@ -2149,10 +2153,16 @@ PON_FUNC(0x0013BB8C) void __thiscall LouieFloatVariableList_InitBlock(LouieFloat
 // for sub-files), the variables, scenes, symbols and the file's own timeline; reading
 // resolves the fonts and texts. The first load creates the viewport; loading also reads the
 // shared hooks once.
-// The header version comes from the stubbed sfFileHeader::Serialise (out= through ECX).
+// The header version comes from the stubbed sfFileHeader::Serialise (out= through ECX); the
+// serialiser's mode is read for real (IsReading / IsWriting run) so it stays the same.
 // PON_TEST: conv=thiscall args=ptr,{0|1},int,int,{0|0x40400100} ret=int seeds=128
-// PON_TEST: out=0x001186F6:ecx@0x34:{0x1C|0x1D|0x18|2} stub=0x00046D5B:{0x40600000} poke=0x40600000:0x002A0C74
-// PON_TEST: stub=0x00118196:{0|1} stub=0x0011818F:{0|1} stub=0x00138B20:{0|2} stub=0x000F6A20:{0|2}
+// PON_TEST: out=0x001186F6:ecx@0x34:{0x1C|0x1D|0x18|2} stub=0x00046D5B:{0x40600000|0x40680000|0} poke=0x40600000:0x002A0D30
+// PON_TEST: poke=0x40680000:0x002A0D30 stub=0x00144DA7:{0x40500000} stub=0x00118922:this stub=0x0014845D:this
+// When the viewport gets the serialiser's address its x (1.0f) becomes the serialiser's vptr: slot 0
+// there is the serialiser's deleting destructor too (a stub must know what the callee pops).
+// PON_TEST: poke=0x3F800000:0x00118906
+// PON_TEST: execute=0x00118196,0x0011818F poke=0x40400104:0x40700000 poke=0x40600004:0x40700000 poke=0x40680004:0x40700000
+// PON_TEST: poke=0x40700004:{0|1|0x100} stub=0x00138B20:{0|2} stub=0x000F6A20:{0|2}
 // PON_TEST: stub=0x000F6A36:{0|2} stub=0x00138B7C:{0|2} stub=0x0013BA5F:{0x40800000} stub=0x0013B65B:{0x40810000}
 // PON_TEST: stub=0x0013BA81:{0x40820000} stub=0x0013BAA3:{0x40830000}
 // PON_TEST: poke=0x4F0001DC:{0|0x40900000} poke=0x4090000C:0 poke=0x4F000284:{0|0x40910000} poke=0x40910010:0
@@ -2163,8 +2173,10 @@ PON_FUNC(0x0013BBCA) s32 LouieFile::Load(SUString* path, s32 write, s32 a3, s32,
     sfFileHeader header;
     sfFile_SXSystem file;
     sfSerialiser* ser = s;
-    if (ser == NULL)
+    if (ser == NULL) {
         ser = new (LOUIEFILE_FILE, 0x5E6) sfSerialiser(path->GetBuffer(0), write, 0, 1);
+        __asm__ volatile("" : "+r"(ser));   // keeps new's NULL test
+    }
     *m_name.Str() = *path;
     if (ser->IsWriting()) {
         header.m_version = 0x1C;
@@ -2254,7 +2266,9 @@ PON_FUNC(0x0013BBCA) s32 LouieFile::Load(SUString* path, s32 write, s32 a3, s32,
                 v->Serialise(ser);
                 v->m_value = 0.0f;
             } else {
-                floatVar->m_data.Serialise(ser);
+                LouieFloatVariable* v = &floatVar->m_data;
+                __asm__ volatile("" : "+r"(v));   // MSVC still tests the node for NULL below
+                v->Serialise(ser);
             }
             if (floatVar != NULL)
                 floatVar = floatVar->m_next;
@@ -2274,12 +2288,14 @@ PON_FUNC(0x0013BBCA) s32 LouieFile::Load(SUString* path, s32 write, s32 a3, s32,
     m_pairs.Serialise(ser, &header);
     if (g_louieViewport == NULL) {
         g_louieViewport = new (LOUIEFILE_FILE, 0x6A2) LouieViewport(0x1F4, 0x3E8);
+        __asm__ volatile("" ::: "memory");   // keeps new's NULL test (MSVC does not assume `this` != NULL)
         g_louieViewport->SetDefaults();
         g_louieViewport->m_00 = 1.0f;
         g_louieViewport->m_04 = 1.0f;
         g_louieViewport->m_4C = 0.0f;
         g_louieViewport->m_50 = 0.0f;
     }
+    __asm__ volatile("" : "+r"(ser));   // MSVC tests it again (clang would assume `this` != NULL)
     if (s == NULL && ser != NULL)
         delete ser;
     Louie_InitHooks(write);
@@ -2304,8 +2320,10 @@ PON_FUNC(0x0013C154) void Louie_FreeShared() {
     g_louieTextSource.m_groups.Clear();
 }
 
-// PON_TEST: conv=thiscall ret=void poke=0x4F00030C:{0|1} poke=0x4F0002F0:{0|0x40700000} poke=0x40700000:0x40710000
+// PON_TEST: conv=thiscall ret=void poke=0x4F00030C:{0|1} poke=0x4F0002F0:{0|0x40700000} poke=0x40700000:0x002ABC74
 // PON_TEST: poke=0x0030F8F0:{0|0x40800000} poke=0x0030F8E8:{0|3|-1}
+// The texture library's vftable in the test is a real one (sfFile_SXSystem's): a stubbed
+// deleting destructor must pop its argument.
 PON_FUNC(0x0013C168) LouieFile::~LouieFile() {
     if (m_fileSubId == 0 && m_materials != NULL)
         m_materials->Delete(1);

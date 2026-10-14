@@ -181,3 +181,44 @@ address	name	kind
 0x000705FA	Sk_SampleQuatTrack4Smooth	function
 # evidence: re-normalizes one matrix row/column per frame, adds root motion (Sk_PathSpline) to the +0x214 anchor
 0x00070A4C	SkAI_ApplyRootMotion	function
+# evidence: adds the root motion so far (or the whole animation's at the end) to the owner's +0x214 anchor, or subtracts it
+0x00070E37	SkAnimInst_CommitRootMotion	function
+# evidence: NULL-safe SkAI_BestVariant(*list)
+0x00071193	SkAI_BestVariantOf	function
+# evidence: commits root motion, picks a motion variant (target-relative, weighted random), decodes keys; "has too many animation channels" error
+0x000711A9	SkAnimInst_Restart	function
+# evidence: unlinks an instance from the AI's +0x6D4/+0x6D8 list, releases its cache, recycles it on the 0x002FBD9C list (delete above 20)
+0x00071332	SkAI_StopAnim	function
+# evidence: four fades, frame advance, blend (stops below 0), action turn, then the event runner 0x0007AF15; nesting limited to 7 (0x002FBDC0)
+0x000713E4	SkAI_UpdateAnim	function
+# evidence: hardpoint tracking, approach turn/step, physics impulse sweep and hits on the AIs found; "Block Succeeded: frame %.1f"
+0x0007184D	SkAI_EventStrike	function
+# evidence: "WARNING: Animation tried to do a hide node interpolate on a character that was not hiding!(ID# %d)!!"
+0x000729EE	SkAI_StartHideInterpolate	function
+# evidence: player AI only; turns away from SkAI_ProbeWall's normal relative to the 4-bit input direction tables 0x00285850/90/B0
+0x00072E21	SkAI_SteerFromWall	function
+# evidence: moves by the chain mover's +0x208 velocity, wall slide, gravity +0x230, fall limit 200
+0x0007304B	SkAI_ApplyVelocity	function
+# evidence: parses "skel:action;..." into skeleton sets and action files; copies of the spec (+8) and first name (+0xC); returns this
+0x000733C0	SkLib_Construct	function
+# evidence: releases what the spec added, every remaining set, frees +0xC and +8
+0x000734B9	SkLib_Destruct	function
+# evidence: law of cosines on two distances, Mat4_RotateAboutAxis of the middle bone, swing of the first onto the goal
+0x00073565	Sk_SolveTwoBoneIK	function
+# evidence: LTFFile::Evaluate of actor +0x4DC at the ticker's time; face action frames weighted per curve into rotations/translations
+0x00073ACF	SkAI_ApplyLipSync	function
+# evidence: four 32-bit indices into the eight-direction tables, only read by SkAI_SteerFromWall and 0x00077B79
+0x00285850	g_skInputDirIndex	data
+0x00285890	g_skInputDirZ	data
+0x002858B0	g_skInputDirX	data
+# evidence: lip-sync tuning read only by SkAI_ApplyLipSync
+0x002D0780	g_skLipForcedCurve	data
+0x002D0784	g_skLipTimeOffset	data
+0x002D0788	g_skLipForcedTime	data
+0x002D078C	g_skLipRate	data
+0x002D0790	g_skLipFadeMs	data
+0x002FBDD4	g_skLipForcedWeight2	data
+0x002FBDD8	g_skLipForcedCurve2	data
+0x002FBDDC	g_skLipForcedWeight	data
+# evidence: nesting depth counter of SkAI_UpdateAnim
+0x002FBDC0	g_skAnimUpdateDepth	data

@@ -2,3 +2,4 @@
 address	ret	args	evidence
 0x00103514		ptr,ptr,bool	SX2Physics::AttachConstraintEnd: the flag is tested as a byte (`cmp byte [ebp+0x10], 0`); AddBody pushes it from dl with stale upper bits
 0x00103346		ptr,ptr,bool	SX2Physics::ReleaseConstraintEnd: the flag is tested as a byte
+0x001A99E0		ptr,bool	hkWorld method taking an hkBool by value: SX2Physics::AddPendingObjects pushes it as `push ecx; mov byte [esp], 1` (upper bytes stale)

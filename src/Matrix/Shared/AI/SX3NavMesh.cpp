@@ -128,7 +128,7 @@ PON_FUNC(0x0009FE6D) void NavRoute::Reset(s32 mesh) {
 }
 
 // PON_TEST: conv=thiscall args={-1|0|5|0x2F|0x1FF},int ret=void seeds=64 poke=0x4F00011C:{0|3|0x2F|0x81}
-PON_FUNC(0x0009FE91) void NavRoute::Init(s32 mesh, u16 a2) {
+PON_FUNC(0x0009FE91) void NavRoute::Init(s32 mesh, u16 poly) {
     if (mesh != -1)
         this->mesh = (s8)mesh;
     else
@@ -137,8 +137,8 @@ PON_FUNC(0x0009FE91) void NavRoute::Init(s32 mesh, u16 a2) {
     m_16 = 0;
     m_18 = 0;
     m_1A = 0;
-    m_14 = a2;
-    next = g_navMeshes.next[this->mesh][goal];
+    this->poly = poly;
+    nextMesh = g_navMeshes.next[this->mesh][goalMesh];
 }
 
 // PON_TEST: conv=thiscall ret=void
@@ -439,7 +439,7 @@ PON_FUNC(0x000A071B) bool SX3NavMesh::IsPolyOpenFor(s32 poly, u16 mask) {
     return (mask & f) == f;
 }
 
-// The brains on this mesh drop m_254 when its blocked bits change.
+// The brains on this mesh drop their path table when its blocked bits change.
 // PON_FIXTURE brains: stub=0x0009D177:{0x40100000|0x40200000|0x40300000|0} poke=0x40100244:0x4F000100
 // PON_FIXTURE brains: poke=0x40200244:{0x4F000100|0} poke=0x40200254:{0|0x40} poke=0x40300244:0x4F000100
 
@@ -451,16 +451,16 @@ PON_FUNC(0x000A075C) void SX3NavMesh::Block(u16 bits) {
     if (!NavMesh_HasVariation(this, cur))
         m_84 = ~bits & cur;
     for (NavBrain* brain = g_navOverlord_002FBEA8.Next(NULL); brain != NULL; brain = g_navOverlord_002FBEA8.Next(brain))
-        if (brain->mesh == this && brain->m_254 != NULL)
-            brain->m_254 = NULL;
+        if (brain->mesh == this && brain->route.table != NULL)
+            brain->route.table = NULL;
 }
 
 // PON_TEST: conv=thiscall args={0|8|0x2000|0x2008} ret=void seeds=64 use=brains poke=0x4F000184:{0|8|0x2000|0xFFFF}
 PON_FUNC(0x000A07BE) void SX3NavMesh::Unblock(u16 bits) {
     m_84 &= ~bits;
     for (NavBrain* brain = g_navOverlord_002FBEA8.Next(NULL); brain != NULL; brain = g_navOverlord_002FBEA8.Next(brain))
-        if (brain->mesh == this && brain->m_254 != NULL)
-            brain->m_254 = NULL;
+        if (brain->mesh == this && brain->route.table != NULL)
+            brain->route.table = NULL;
 }
 
 // ---- points and polygons ---------------------------------------------------------------------
@@ -1006,18 +1006,16 @@ PON_FUNC(0x000A1942) s32 SX3NavMesh::FurthestVisible(s32 start, const Vec3* pos,
 
 // The polygon reached last when walking straight from `from` to `to`
 // (through open polygons, at most 40 edges): 0 when the walk reaches the
-// polygon holding `to` (stored in g_navWalkEnd_00303AFC), -1 when `from` is
+// polygon holding `to` (stored in g_navMeshes.foundPoly), -1 when `from` is
 // off the mesh or the steps run out, else the polygon before a closed edge.
 // The step count is always 0 after the loop, so 0x000A2051-0x000A2058 (the
 // success exit for a count that is not 0) cannot run.
-extern s32 g_navWalkEnd_00303AFC;
-PON_REF(0x00303AFC, &g_navWalkEnd_00303AFC);
 
 // PON_TEST: conv=thiscall args=ptr,ptr,{0|-1|2|5},{0|1|2|3|5} ret=int seeds=512 use=fv dead=0x000A2051-0x000A2058
 // PON_TEST: stub=0x000A0921:{0|2|3|-1|2|3} stub=0x000A03B0:{0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1} stub=0x000A00F8:{0|1|2|0|1}
 // PON_TEST: stub=0x000A071B:{1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|1|0}
 PON_FUNC(0x000A1DDB) s32 SX3NavMesh::Walk(const Vec3* from, const Vec3* to, s32 fromHint, s32 toHint) {
-    g_navWalkEnd_00303AFC = 0;
+    g_navMeshes.foundPoly = 0;
     s32 goalPoly = 0;
     if (fromHint == 0)
         fromHint = -1;
@@ -1029,7 +1027,7 @@ PON_FUNC(0x000A1DDB) s32 SX3NavMesh::Walk(const Vec3* from, const Vec3* to, s32 
     if (poly < 0 || poly == 0)
         return -1;
     if ((goalPoly != 0 && poly == goalPoly) || polys[poly].Contains(to)) {
-        g_navWalkEnd_00303AFC = poly;
+        g_navMeshes.foundPoly = poly;
         return 0;
     }
     Vec3 dir;
@@ -1048,11 +1046,11 @@ PON_FUNC(0x000A1DDB) s32 SX3NavMesh::Walk(const Vec3* from, const Vec3* to, s32 
         if (!IsPolyOpenFor(next, 0))
             return prev;
         if (goalPoly != 0 && next == goalPoly) {
-            g_navWalkEnd_00303AFC = next;
+            g_navMeshes.foundPoly = next;
             return 0;
         }
         if (polys[next].Contains(to)) {
-            g_navWalkEnd_00303AFC = next;
+            g_navMeshes.foundPoly = next;
             return 0;
         }
         NavPoly* pq = &polys[prev];
@@ -1069,7 +1067,7 @@ PON_FUNC(0x000A1DDB) s32 SX3NavMesh::Walk(const Vec3* from, const Vec3* to, s32 
     } while (--left > 0);
     if (left == 0)
         return -1;
-    g_navWalkEnd_00303AFC = next;
+    g_navMeshes.foundPoly = next;
     return 0;
 }
 
@@ -1699,13 +1697,16 @@ PON_FUNC(0x000A31AE) void NavPathFormer::Init() {
 // step costs, h: Cost to the goal). On success the path is recorded in the
 // nodes' `next` links and the edge table gets the first edge for every pair
 // of polygons along it (both ways when every step can be walked back).
-// PON_FIXTURE astar: use=pf poke=0x40800024:0 poke=0x4080003C:{0x00000302|0x00030002|0x00000300}
-// PON_FIXTURE astar: poke=0x40800060:{0x00000401|0x00040001|0x00010003} poke=0x40800084:{0x00000102|0x00010002}
-// PON_FIXTURE astar: poke=0x408000A8:{0x00000203|0x00000002} poke=0x40800032:{0|0x20} poke=0x40800056:{0x20|0}
-// PON_FIXTURE astar: poke=0x4F051D15:{0|0x01000100|0x00010001} poke=0x4F051D19:{0|1}
-// PON_FIXTURE astar: poke=0x4F050018:{0|0x41200000} poke=0x4F050030:{0|0x41200000}
-// PON_FIXTURE astar: poke=0x4F050048:{0x41200000|0} poke=0x4F050060:{0x7F7FFFFF|0}
-// PON_TEST: conv=thiscall args={1|2|3},{1|2|3|4} ret=bool seeds=512 use=astar execute=0x000A2254,0x000A21B6
+// Original bug (unreachable from Solve, which never searches for a neighbour):
+// when the goal is a neighbour of `start`, the walk back over the parents
+// runs past `start` through node 0 and never ends. The tests use a chain of
+// polygons 1-2-3-4-5 (2 also next to 4, 3 linked to 5) with the goal two
+// steps away or more.
+// PON_FIXTURE astar: use=pf poke=0x40000100:6 poke=0x4080003C:{0x00000002|0x00000200}
+// PON_FIXTURE astar: poke=0x40800060:{0x00040301|0x00030001} poke=0x40800084:{0x05000402|0x00040002}
+// PON_FIXTURE astar: poke=0x408000A8:{0x00020503|0x00050003} poke=0x408000CC:{0x00000004|0x00000400}
+// PON_FIXTURE astar: poke=0x4080007A:{0|0x20} poke=0x4F051D15:{0|0x01000100|0x00010001} poke=0x4F051D19:{0|1}
+// PON_TEST: conv=thiscall args={1|2},5 ret=bool seeds=256 use=astar execute=0x000A2254,0x000A21B6
 // PON_TEST: stub=0x000A2074:{1|1|1|0} stub=0x000A21E3:f{1|2.5|10|0.1} stub=0x000A219C:f{0|1.5|100.1|3e38|7.25}
 // PON_TEST: stub=0x0009FD69:{0|1|2|6|0|1}
 PON_FUNC(0x000A322C) bool NavPathFormer::FindPath(s32 start, s32 goal) {
@@ -1934,7 +1935,10 @@ PON_FUNC(0x000A3799) s32 SX3NavMeshManager::FindRoute(s32 from, s32 to, s32 dept
 }
 
 // The last trigger of a chain of two-way links (starting away from `from`).
-// PON_TEST: args=0x40100100,{0|0x40200100} ret=ptr seeds=128 stub=0x000A2980:{0|0x40200100|0x40300100|0}
+// /GL: the caller keeps EDX across NavTrigger_Other, which is executed.
+// PON_TEST: args=0x40100100,{0|0x40200100|0x40300100} ret=ptr seeds=128 execute=0x000A2980
+// PON_TEST: poke=0x40100168:{0|0x40200100|0x40300100} poke=0x4010016C:{0|0x40300100|0x40200100}
+// PON_TEST: poke=0x40200168:{0x40300100|0} poke=0x4020016C:{0x40100100|0} poke=0x40300168:0 poke=0x4030016C:{0x40200100|0}
 PON_FUNC(0x000A39A7) NavTrigger* NavTrigger_LastLinked(NavTrigger* trigger, NavTrigger* from) {
     NavTrigger* cur = NavTrigger_Other(trigger, from);
     if (cur == NULL)
@@ -2022,4 +2026,320 @@ PON_FUNC(0x000A49D9) void SX3NavMesh::CreatePaths() {
                 (*slot)->Set(j, i, former->edge[i][j]);
     }
     operator delete(former);
+}
+
+// ---- routes on the meshes --------------------------------------------------------------------
+
+// Frees a path table of the mesh (only built ones are deleted: none was
+// streamed, numTables 0) and makes the brains using it drop it.
+// PON_TEST: conv=thiscall args={0x40100000|0x40200000|0x40300000} ret=bool seeds=64 use=tables,brains
+// PON_TEST: poke=0x4F000186:{0|1} poke=0x40100254:{0x40100000|0} poke=0x40200254:{0x40200000|0x40300000}
+PON_FUNC(0x000A3B99) bool SX3NavMesh::FreeTable(NavTable* table) {
+    s32 i;
+    for (i = 0; i < 16; i++) {
+        if (tables[i] == table) {
+            if (numTables == 0) {
+                NavTable* t = tables[i];
+                if (t != NULL) {
+                    t->~NavTable();
+                    operator delete(t);
+                }
+            }
+            tables[i] = NULL;
+            break;
+        }
+    }
+    if (i == 16)
+        return false;
+    for (NavBrain* brain = g_navOverlord_002FBEA8.Next(NULL); brain != NULL; brain = g_navOverlord_002FBEA8.Next(brain))
+        if (brain->route.table == table)
+            brain->route.table = NULL;
+    return true;
+}
+
+// Locates the route's goal position: on the goal polygon still, else on the
+// mesh found for it (polygon by FindPoly, else the nearest open edge).
+// Returns the goal mesh, 0 without meshes, -1 if the point is off the meshes.
+// PON_FIXTURE goal: poke=0x4F0033C0:{0|1|2} poke=0x4F000100:0x40100100 poke=0x4F000104:0x40200100
+// PON_FIXTURE goal: poke=0x40100104:0x40800000 poke=0x40200104:0x40800000 poke=0x4010017C:{0|1} poke=0x4020017C:{1|0}
+// PON_FIXTURE goal: poke=0x40500011:{0|0x01|0xFF} poke=0x4050001C:{0|0x0101|0x00FF|0x0300|0x0200}
+// PON_FIXTURE goal: poke=0x4F0033CC:{0|0|2}
+// PON_TEST: conv=thiscall args=0x40500000,ptr,ptr,ptr ret=int seeds=256 use=goal
+// PON_TEST: stub=0x000A03B0:{0|1} stub=0x000A2EB7:{0x40100100|0x40200100|0} stub=0x000A0921:{0|1|2}
+// PON_TEST: stub=0x000A0A75:{0|1|3}
+PON_FUNC(0x000A3839) s32 SX3NavMeshManager::SetGoal(NavRoute* route, Vec3 pos) {
+    if (numMeshes == 0)
+        return 0;
+    s32 m = route->goalMesh;
+    if (m >= numMeshes || m < 0)
+        m = route->mesh > 0 ? route->mesh : 0;
+    SX3NavMesh* mesh = meshes[m];
+    if (route->goalPoly != 0 && mesh->polys[route->goalPoly].Contains(&pos)) {
+        route->nextMesh = next[route->mesh][m];
+        return route->goalMesh;
+    }
+    mesh = FindMeshAnyZone(pos, mesh->zone);
+    if (mesh == NULL)
+        goto fail;
+    route->goalMesh = (s8)mesh->slot;
+    route->nextMesh = next[route->mesh][route->goalMesh];
+    if (foundPoly == 0) {
+        s32 p = mesh->FindPoly(pos, route->goalPoly, false);
+        foundPoly = p;
+        if (p < 1) {
+            p = mesh->FindNearestEdgePoly(pos, false);
+            if (p < 1) {
+                route->goalPoly = 0;
+                return -1;
+            }
+            route->goalPoly = (u8)p;
+            return route->goalMesh;
+        }
+    }
+    route->goalPoly = (u8)foundPoly;
+    return route->goalMesh;
+fail:
+    Level_IsTutorial_0002BC39();
+    return -1;
+}
+
+// Places the route at pos: on its mesh (and a new polygon there), else on the
+// mesh found for zone `zone` (route reset there). NULL if none.
+// PON_FIXTURE place: poke=0x4F000100:{0x40100100|0} poke=0x4F000104:{0x40200100|0x40100100|0}
+// PON_FIXTURE place: poke=0x40100174:{-1|3|5} poke=0x40200174:{3|-1} poke=0x4010017C:{0|1} poke=0x4020017C:1
+// PON_FIXTURE place: poke=0x40500011:{0|1|0x0100} poke=0x40500014:{0|2|0xFFFF} poke=0x4F0033CC:{0|0|3}
+// PON_TEST: conv=thiscall args={3|5},ptr,0x40500000 ret=ptr seeds=256 use=place poke=0x00300830:{0|0x40100100}
+// PON_TEST: stub=0x000A29C1:{0x40100100|0x40200100|0} stub=0x000A0921:{0|1|0x10000|2} stub=0x000A0A75:{0|1|3}
+// PON_TEST: stub=0x0009FE91:{0} out=0x0009FE91:ecx@0x14:{0|2} out=0x000A29C1:ecx@0x32CC:{0|0|4}
+PON_FUNC(0x000A39D1) SX3NavMesh* SX3NavMeshManager::SetPosition(s32 zone, const Vec3* pos, NavRoute* route) {
+    foundPoly = 0;
+    SX3NavMesh* cur = meshes[route->mesh];
+    if (cur == NULL) {
+        cur = g_navMeshes.meshes[0];   // the global manager's, not this one's
+        if (cur == NULL)
+            return NULL;
+    }
+    if (cur->zone != -1 && cur->zone != zone) {
+        SX3NavMesh* m = FindMesh(zone, *pos, false, false);
+        if (m == NULL)
+            return NULL;
+        route->Init(m->slot, (u16)foundPoly);
+        if (route->poly == 0) {
+            route->poly = (u16)m->FindPoly(*pos, -1, false);
+            if (route->poly == 0)
+                route->poly = (u16)m->FindNearestEdgePoly(*pos, false);
+        }
+        return m;
+    }
+    s32 p = cur->FindPoly(*pos, (s16)route->poly, false);
+    if (p != 0) {
+        if ((s16)route->poly != p)
+            route->poly = (u16)p;
+        return cur;
+    }
+    SX3NavMesh* m = FindMesh(zone, *pos, false, false);
+    if (m == NULL)
+        return NULL;
+    if (m == cur) {
+        if (foundPoly != 0)
+            route->poly = (u16)foundPoly;
+        else
+            route->poly = (u16)cur->FindNearestEdgePoly(*pos, false);
+        return cur;
+    }
+    s32 q = foundPoly;
+    if (q == 0)
+        q = m->FindNearestEdgePoly(*pos, false);
+    route->Init(m->slot, (u16)q);
+    return m;
+}
+
+// ---- tear-down -------------------------------------------------------------------------------
+
+// PON_TEST: conv=thiscall ret=void use=tables
+PON_FUNC(0x000A4F24) void SX3NavMesh::FreeTables() {
+    for (s32 i = 0; i < 16; i++)
+        if (tables[i] != NULL)
+            FreeTable(tables[i]);
+}
+
+// PON_TEST: conv=thiscall ret=void use=tables poke=0x4F000104:{0|0x40500000} poke=0x4F00010C:{0x40600000|0}
+PON_FUNC(0x000A4F47) SX3NavMesh::~SX3NavMesh() {
+    for (s32 i = 0; i < 16; i++)
+        if (tables[i] != NULL)
+            FreeTable(tables[i]);
+    if (polys != NULL)
+        operator delete(polys);
+    if (verts != NULL)
+        operator delete(verts);
+    polys = NULL;
+    verts = NULL;
+}
+
+// Takes a mesh out of the manager: the brains on it lose it and their table,
+// its tables are freed and it is deleted.
+// PON_TEST: conv=thiscall this=0x00300830 args={0x40100100|0x40200100|0} ret=void seeds=64
+// PON_TEST: poke=0x00300830:{0x40100100|0} poke=0x00300834:{0x40200100|0x40100100} poke=0x003038F0:{1|2}
+// PON_TEST: stub=0x0009D177:{0x40400000|0x40500000|0} poke=0x40400244:{0x40100100|0x40200100}
+// PON_TEST: poke=0x40400254:{0|0x40600000} poke=0x40500244:0x40100100
+PON_FUNC(0x000A4F8E) void SX3NavMeshManager::Remove(SX3NavMesh* mesh) {
+    s32 i;
+    for (i = 0; i < 0x30; i++)
+        if (meshes[i] == mesh)
+            break;
+    if (i == 0x30)
+        return;
+    meshes[i] = NULL;
+    for (NavBrain* brain = g_navOverlord_002FBEA8.Next(NULL); brain != NULL; brain = g_navOverlord_002FBEA8.Next(brain)) {
+        if (brain->mesh == mesh) {
+            if (brain->route.table != NULL)
+                brain->route.table = NULL;
+            brain->mesh = NULL;
+        }
+    }
+    mesh->FreeTables();
+    numMeshes--;
+    __asm__("" : "+r"(mesh));   // the original tests mesh after calling a method on it
+    delete mesh;
+}
+
+// PON_TEST: conv=thiscall ret=void seeds=32 poke=0x4F000100:{0|0x40100100} poke=0x4F000104:{0x40200100|0}
+PON_FUNC(0x000A5002) void SX3NavMeshManager::Reset() {
+    for (s32 i = 0; i < 0x30; i++)
+        if (meshes[i] != NULL)
+            Remove(meshes[i]);
+    memset(route, 0, sizeof(route));
+    memset(next, 0, sizeof(next));
+    memset(portals, 0, sizeof(portals));
+    memset(links, 0, 4);
+    numLinks = 0;
+    numPortals = 0;
+    numMeshes = 0;
+}
+
+// ---- connecting the meshes -------------------------------------------------------------------
+
+// Collects every mesh's portal polygons (flag 0x40), links each to the
+// portal of another mesh that shares its nav link chain (else the nearest
+// one), then fills the route table (mesh to go through; finally the portal
+// polygon to head for) and next[][] (the next mesh).
+// The manager is the global one (its .bss is clear): meshes 0-2 poked.
+// PON_FIXTURE conn: this=0x00300830 poke=0x00303AF0:{0|1|2|3} poke=0x00300830:0x40100100 poke=0x00300834:{0x40200100|0}
+// PON_FIXTURE conn: poke=0x00300838:0x40100100 poke=0x40100100:{1|3|4} poke=0x40200100:{2|4}
+// PON_FIXTURE conn: poke=0x40100104:0x40800000 poke=0x40200104:0x40800000
+// PON_FIXTURE conn: poke=0x40800032:{0x40|0|0x60} poke=0x40800056:{0x40|0x40|0} poke=0x4080007A:{0x40|0}
+// PON_TEST: conv=thiscall ret=void seeds=256 use=conn stub=0x00083459:{0|0|0x40300000|0x40400000}
+// PON_TEST: stub=0x000A39A7:{0x40400000|0x40500000} stub=0x00017DC0:f{0|1e5|1e7|nan|50.5|3e37}
+// PON_TEST: stub=0x000A3799:{-1|0|1|2}
+// PON_TEST: deref=0x000A3799:3:2
+PON_FUNC(0x000A4B30) void SX3NavMeshManager::ConnectPortals() {
+    numPortals = 0;
+    memset(route, -1, sizeof(route));
+    s32 count = 0;
+    for (s32 m = 0; m < 0x30; m++) {
+        SX3NavMesh* mesh = meshes[m];
+        if (mesh == NULL)
+            continue;
+        NavPortal* p = &portals[count];
+        for (s32 i = 1; i < mesh->numPolys; i++) {
+            if ((((u8*)&mesh->polys[i].flags)[0] >> 6 & 1) != 0) {
+                p->mesh = (u8)m;
+                p->poly = (u8)i;
+                p->otherMesh = 0;
+                p->otherPoly = 0;
+                count++;
+                p++;
+            }
+        }
+    }
+    numPortals = count;
+    RimTrace("\nFound %i portal triangles\n", count);
+    s32 best = -1;
+    s32 linked = 0;
+    u8 warned = 0;
+    NavPortal* p = portals;
+    for (s32 i = 0; i < numPortals; i++, p++) {
+        if (p->otherPoly != 0)
+            continue;
+        SX3NavMesh* mesh = meshes[p->mesh];
+        s32 poly = p->poly;
+        NavTrigger* link = mesh->GetLink(poly);
+        NavTrigger* last = link != NULL ? NavTrigger_LastLinked(link, NULL) : NULL;
+        f32 bestDist = 2.73e37f;
+        Vec3 c = mesh->polys[poly].center;
+        s32 j = i + 1;
+        if (j < numPortals) {
+            NavPortal* q = &portals[j];
+            for (; j < numPortals; j++, q++) {
+                if (q->otherPoly != 0 || p->mesh == q->mesh)
+                    continue;
+                SX3NavMesh* other = meshes[q->mesh];
+                NavTrigger* otherLink = other->GetLink(q->poly);
+                if (otherLink == NULL) {
+                    x87 d = Vec3_DistanceSq_00017DC0(&c, &other->polys[q->poly].center);
+                    f32 df = (f32)d;
+                    if (bestDist > d) {
+                        best = j;
+                        bestDist = df;
+                    }
+                } else if (last == otherLink) {
+                    best = j;
+                    bestDist = 37.0f;
+                    break;
+                }
+            }
+            if (bestDist != 2.73e37f) {
+                if (bestDist > 1e6f) {
+                    RimTrace("Likely portal error! Portal distance is huge! ( > 10 meters)\n");
+                    meshes[p->mesh]->PrintPoly(p->poly);
+                    if (!warned)
+                        warned = 1;
+                }
+                LinkPortals(i, best);
+                linked++;
+                continue;
+            }
+        }
+        RimTrace("DANGER! No matching portal found!\n");
+        meshes[p->mesh]->PrintPoly(p->poly);
+    }
+    RimTrace("Created %i links\n Building Nav Connection table...\n", linked);
+    for (s32 i = 0; i < numPortals; i++)
+        route[portals[i].mesh][portals[i].otherMesh] = portals[i].otherMesh;
+    for (s32 a = 0; a < numMeshes; a++) {
+        s32* r = route[a];
+        for (s32 b = 0; b < numMeshes; b++, r++) {
+            if (a == b) {
+                *r = -1;
+                continue;
+            }
+            if (*r != -1)
+                continue;
+            u8 visited[0x30];
+            if (numMeshes > 0)
+                memset(visited, 0, numMeshes);
+            visited[a] = 0xFF;
+            *r = FindRoute(a, b, 0, visited);
+        }
+    }
+    for (s32 a = 0; a < numMeshes; a++) {
+        s32* r = route[a];
+        for (s32 b = 0; b < numMeshes; b++, r++) {
+            if (a == b) {
+                *r = 0;
+                next[a][b] = (u8)a;
+                continue;
+            }
+            next[a][b] = (u8)*r;
+            if (*r == -1)
+                continue;
+            for (s32 k = 0; k < numPortals; k++) {
+                if (portals[k].mesh == a && portals[k].otherMesh == *r) {
+                    *r = portals[k].poly;
+                    break;
+                }
+            }
+        }
+    }
+    RimTrace("Nav Connection table complete\n", linked);
 }

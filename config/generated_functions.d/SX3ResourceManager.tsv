@@ -1,0 +1,3 @@
+address	symbol	spec	evidence
+0x0014A7CD	??_GsuCriticalSection@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the suCriticalSection vftable (0x002AB028): the inline destructor (vptr store, RtlLeaveCriticalSection), operator delete when flags & 1
+0x0014C58F	??1?$CChain@H@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CChain<int> (vptr = 0x002AB034, tail call to shutdown 0x0014BBD5); passed to the eh vector iterators by the vector deleting destructor 0x0014C69B and NP3New<CChain<int>> 0x0014EBBD

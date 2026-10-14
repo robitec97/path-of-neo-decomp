@@ -31,3 +31,33 @@ address	name	kind
 0x002D08A0	g_aiScoreMinAngle	data
 # evidence: set to 1 / 0 by AI_FindLockTarget when it locks an actor / an object (descriptive)
 0x002D08A4	g_aiLockedActor	data
+# evidence: thiscall on the aiheader: SetTarget, brain 0x00097B2A(1, 0), FightAI StartFight, bark 7 (descriptive)
+0x0008D271	SX2AIHeader::EnterMelee	function
+# evidence: checks CanActAlone, header +0x315, brain state 3, reach/vortex, courage, then EnterMelee (descriptive)
+0x0008D319	SX2AIHeader::TryMelee	function
+# evidence: per-update melee: string "A character that should not be able to enter melee is in melee. d'oh!", FightAI mode 0-3 (0x0006FB8A) (descriptive)
+0x0008D3C5	SX2AIHeader::UpdateMelee	function
+# evidence: clears every header/brain/actor field equal to the actor passed (targets, head tracking, bark target) (descriptive)
+0x0008D4EE	SX2AIHeader::Forget	function
+# evidence: remembers the attacker (+0x1F0), targets and flinches from it, marks the AI (+0x5D6 bit 0) (descriptive)
+0x0008D61F	SX2AIHeader::OnAttacked	function
+# evidence: opinion record (0x0009C457) with the other's position, flinch 10, target it (descriptive)
+0x0008D745	SX2AIHeader::OnSeenAttack	function
+# evidence: look vector, distance, yaw, heading and pitch at header +0x238..+0x258 (descriptive)
+0x0008D7D5	SX2AIHeader::SetLookPoint	function
+# evidence: look point +0x1C0: 1000 ahead, the target (chest height) or where the brain believes it is (descriptive)
+0x0008D896	SX2AIHeader::UpdateLook	function
+# evidence: field-of-view (+0xC8 degrees), reach (+0xC0) and Actor_CanReach checks against an actor (descriptive)
+0x0008DB0C	SX2AIHeader::CanEngage	function
+# evidence: sets header +0x26C/+0x268 from PathNext_000A2980, turns the actor (+0xAC) and requests animation 0x327B (descriptive)
+0x0008DC29	SX2AIHeader::SetPathNode	function
+# evidence: every fourth update picks the corridor slot towards the target and sends the brain there (0x00099E77) (descriptive)
+0x0008DCEE	SX2AIHeader::ShiftCorridorSlot	function
+# evidence: picks a usable path (0x00096238 / 0x0009686F), enters its corridor and returns the slot point (Vec3 result) (descriptive)
+0x0008DE6F	SX2AIHeader::FindCoverPoint	function
+# evidence: plays a cover animation (0x1724/0x1725/0x2907/0x2908/0x2F3F-0x2F42 by side and ceiling) and sets the brain's cover timers (descriptive)
+0x0008E153	SX2AIHeader::TakeCover	function
+# evidence: thiscall on the brain: ducking (pad 0x801), clip unloading, facing the enemy past the corridor (returns 1, 0, -1, -2) (descriptive)
+0x0008E48E	SX3AIBrain::CoverStep	function
+# evidence: .bss read by UpdateMelee: while set the fight mode never attacks (descriptive)
+0x002FBE40	g_aiNoMelee	data

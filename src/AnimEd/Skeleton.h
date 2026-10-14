@@ -614,3 +614,33 @@ void __thiscall SkAI_UpdateAnim(SkAI* self, SkAnimInst* inst);            // 0x0
 // hit reactions).
 void __thiscall SkAI_EventStrike(SkAI* self, u8* ev, SkAnimInst* inst, s32 from, s32 to, s32 unused, u8* state,
                                  u8* flags);                              // 0x0007184D
+// Starts a "hide node" interpolation over `frames` frames: turns by the angle
+// between the placement's z axis (turned by `turn`) and the corridor normal, and
+// moves onto the corridor line (`offset` from it, kept `margin` inside its ends;
+// mode 1/2 select the end). Warns when the character is not hiding.
+void __thiscall SkAI_StartHideInterpolate(SkAI* self, f32 frames, f32 turn, f32 offset, f32 margin,
+                                          u32 mode);                      // 0x000729EE
+// The player's AI only, once per actor stamp (+0x94): turns away from the wall
+// found by SkAI_ProbeWall, relative to the input direction `mode & 0xF`
+// (mode 0x20/0x40: one side only, 0x80: turn to the wall's tangent).
+void __thiscall SkAI_SteerFromWall(SkAI* self, f32 rate, u32 mode);       // 0x00072E21
+// Per frame: moves by the chain mover's velocity (+0x208), slides it along a
+// wall (player-like AIs), applies gravity (+0x230) for falling action kinds
+// and limits the fall speed (to 200, or 0 while damped by 0.8).
+void __thiscall SkAI_ApplyVelocity(SkAI* self);                           // 0x0007304B
+// The skeleton library from a spec "skel:action;action;skel2:..." (names of
+// letters, digits and '_'; any other character separates): keeps a copy of the
+// spec (+8) and of the first skeleton name (+0xC), adds the skeletons and their
+// action files (reference counted). Returns self.
+void* __thiscall SkLib_Construct(void* self, const char* spec, void* file);   // 0x000733C0
+// Releases what the spec added, then every remaining set, and frees the copies.
+void __thiscall SkLib_Destruct(void* self);                               // 0x000734B9
+// Two-bone IK: bends `knee` about the limb's plane normal so that the end
+// (foot's translation) reaches foot + move, then swings the whole limb at
+// `hip` onto the goal; the foot's translation follows the knee.
+void __stdcall Sk_SolveTwoBoneIK(Mat4* hip, Mat4* knee, Mat4* foot, const Vec3* move);   // 0x00073565
+// Adds the face poses of the actor's lip-sync (actor +0x4DC, an LTFFile) into
+// the bone rotations/translations: one face action frame per curve, weighted
+// by the curve value (faded in/out over 250 ms) and summed weights (x100).
+void __thiscall SkAI_ApplyLipSync(SkAI* self, Quat* rots, Vec3* trans, f32* rotWeights,
+                                  f32* transWeights);                     // 0x00073ACF

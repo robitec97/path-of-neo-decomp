@@ -140,26 +140,38 @@ inline bool AI_Blocked(AIBrain* b, s32 bit) {
     return ((b->m_8C | b->m_84) >> bit) & 1;
 }
 
-// Head tracking (header+0x64, 0x44 bytes).
+// Head tracking (header+0x64, 0x48 bytes).
 struct AIHeadTrack {
     Vec3 point;                 // 0x00: the point looked at
-    Vec3 lookAt;                // 0x0C: direction for modes 1-6 (HeadTrackDirection)
-    u8 m_18[0x24 - 0x18];
+    Vec3 lookAt;                // 0x0C: the look direction (HeadTrackDirection for modes 1-6)
+    Vec3 aimPoint;              // 0x18: 1000 units along the look direction
     AIActor* lookActor;         // 0x24: mode 4
-    AIActor* followActor;       // 0x28: mode 3
+    void* followActor;          // 0x28: mode 3 (an AIFollowObject)
     s32 current;                // 0x2C: mode (0 none; 2 point, 3 follow, 4 look at, 5; above 6 overlays)
     s32 saved;                  // 0x30: the mode under an overlay; ChooseLook's own mode (1, 4, 5)
     s32 pushed;                 // 0x34: Push / Pop
     s32 pushedTime;             // 0x38
     s32 endTime;                // 0x3C: level time the mode ends (0: never)
-    s32 m_40;                   // 0x40: mode 2's extra argument
+    s32 m_40;                   // 0x40: mode 2's extra argument (degrees)
+    s32 request;                // 0x44: mode to switch to in the next update
 
     void Push();                                // 0x000849BF
     void Pop();                                 // 0x000849DF
     void Set(s32 mode, AIActor* target, const Vec3* point, s32 a4, s32 duration);   // 0x00084A03
     Vec3 ChooseLook(AIHeader* h, Vec3 eye, Vec3 dir);                               // 0x00084C9A
+    void Update(AIHeader* h, Vec3 eye, Vec3 dir);                                   // 0x00088A2F
 };
-PON_SIZE(AIHeadTrack, 0x44);
+PON_SIZE(AIHeadTrack, 0x48);
+// ChooseLook as its callers see it: the class result through `out`, which it returns.
+Vec3* __thiscall AI_ChooseLook_00084C9A(AIHeadTrack* self, Vec3* out, AIHeader* h, Vec3 eye, Vec3 dir);
+
+// What mode 3 follows: a point at +0x38, or the object's +0x84 -> -> +0x30.
+struct AIFollowObject {
+    u8 m_00[0x38];
+    Vec3 m_38;                  // 0x38
+    u8 m_44[0x84 - 0x44];
+    void** m_84;                // 0x84
+};
 
 // A node of a path (header+0x268 / +0x26C).
 struct AIPathNode {
@@ -176,7 +188,6 @@ struct AIHeader {
     AIBrain* brain;             // 0x5C
     AIActor* actor;             // 0x60
     AIHeadTrack headTrack;      // 0x64
-    u8 m_0A8[4];
     f32 m_AC;                   // 0xAC: reaction time override
     u8 m_B0;                    // 0xB0: 0x10 aimed at
     u8 m_B1;                    // 0xB1: bit 7 lets the player throw grenades (hypothesis)
@@ -256,7 +267,9 @@ struct AIHeader {
     s32 grenades;               // 0x324: grenades left
     s32 grenadeType;            // 0x328: the grenade index (WeaponStats.cpp)
     s32 m_32C;                  // 0x32C: cleared every update
-    u8 m_330[0x344 - 0x330];
+    u8 m_330[4];
+    Vec3 m_334;                 // 0x334: the player's look point while +0x344 is set
+    u8 m_340[4];
     u8 m_344;                   // 0x344
     u8 m_345[3];
     SX3Collide* m_348;          // 0x348: the collider of the last blocked line of sight
@@ -314,8 +327,14 @@ struct AIHeader {
     void AlertOthers();                         // 0x000881F0
     void OnHit(AIHeader* src, s32 unused);      // 0x000882A3
     void OnTargetLost(bool lost, bool search);  // 0x000884C3
+    x87 AngleTo(Vec3 point);                    // 0x00088911
+    x87 AngleTo2D(Vec2 point);                  // 0x00088979
+    void LookAtPoint(s32 mode, Vec3 point, s32 duration);       // 0x000889DD
+    void HeadTrack(s32 mode, AIActor* target, s32 duration);    // 0x000889F9
+    void SetHeadMode(s32 mode, s32 a4, s32 duration);           // 0x00088A14
     bool CorridorOnRight();                     // 0x00085351
     s32 NextCorridorSlot(bool back);            // 0x000853AD
+    BOOL StrafeInCorridor(s32 side);            // 0x0008926E
     void OnPathEvent();                         // 0x00085570
     void ExtendTime_000691DA(s32 frames);       // AnimEd (Skeleton.cpp range)
 };
@@ -658,7 +677,9 @@ struct AIActor {
     s32 m_450;                  // 0x450: 1 while aimed at
     u8 m_454[0x470 - 0x454];
     s32 m_470;                  // 0x470
-    u8 m_474[0x4A0 - 0x474];
+    u8 m_474[0x498 - 0x474];
+    u8 m_498;                   // 0x498: tested before using an actor (SX3Player.h; hypothesis: alive)
+    u8 m_499[0x4A0 - 0x499];
     s32 voice;                  // 0x4A0: -1 until AI_Bark picks one
     s32 voiceSet;               // 0x4A4
     u8 m_4A8[4];
@@ -732,6 +753,8 @@ struct AIGroupAll {
     void Add_0009CE1E(AIActor* actor);
     AIBrain* Next_0009D177(AIBrain* after);     // the brains of the group in turn (NULL: first)
     void Fn_0009CBDB(s32 a, s32 b, s32 c);
+    void RemoveHeader_0009D52B(AIHeader* h);
+    void RemoveBrain_0009D42B(AIBrain* brain);
 };
 extern AIGroupAll g_aiGroup_002FBEA8;
 PON_REF(0x002FBEA8, &g_aiGroup_002FBEA8);
@@ -750,6 +773,11 @@ PON_REF(0x002EEC54, &g_gamePointers);
 extern DebugSettings* g_debugSettings;
 PON_REF(0x002EF594, &g_debugSettings);
 
+// The original tests some pointers for NULL after code that already used
+// them (the harness reaches those paths with lazily mapped memory); this
+// keeps clang from dropping such tests.
+#define AI_OPAQUE(p) __asm__("" : "+r"(p))
+
 // Fields of the shared blocks that GamePointers.h does not name.
 inline s32 AI_LevelTime() {             // gamepointers+0x6B0: the level clock in updates
     return *(s32*)((u8*)g_gamePointers + 0x6B0);
@@ -760,6 +788,7 @@ inline s32 AI_DebugF4() {               // debugsettings+0xF4: the player cannot
 
 x87 __thiscall Vec3_LengthSq_00056CF8(const Vec3* v);     // FightAI.cpp header helper
 x87 AI_WrapDegrees_00017DEF(f32 degrees);                 // into -180..180, in ST0
+Vec2* AI_FlatFacing_00022DA9(Vec2* out, AIActor* actor);  // the actor's facing in the XZ plane
 bool __thiscall Vec3_IsZero_00059611(const Vec3* v);
 x87 __thiscall AI_Vec3Length_00019E36(const Vec3* v);
 x87 AI_RandomFloat_0004BE19(f32 scale, BOOL positive);     // SXCamera.cpp's Random_Float

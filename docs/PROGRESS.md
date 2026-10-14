@@ -6,17 +6,17 @@ Scope: 8425 game functions, 1,470,807 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 3830 |
+| VALIDATED | 3868 |
 | PARTIAL | 2 |
-| RECONSTRUCTED | 27 |
-| NAMED | 896 |
-| UNKNOWN | 3670 |
+| RECONSTRUCTED | 32 |
+| NAMED | 895 |
+| UNKNOWN | 3628 |
 
-Validated code: 617,106 of 1,470,807 bytes (41.96%).
+Validated code: 624,122 of 1,470,807 bytes (42.43%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 119/122 validated
+### `(compiler-generated)` — 121/122 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -116,8 +116,8 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x00100575` | 40 | VALIDATED | `SX2BvTreeShape::`scalar_deleting_destructor'` |
 | `0x00100D2A` | 40 | VALIDATED | `SX2BreakableBallSocket::`scalar_deleting_destructor'` |
 | `0x00100D85` | 40 | VALIDATED | `SX2BreakableHinge::`scalar_deleting_destructor'` |
-| `0x00100DAD` | 7 | RECONSTRUCTED | `sub_00100DAD` |
-| `0x00100DB4` | 29 | RECONSTRUCTED | `hkWorldPostSimulationListener::vf00` |
+| `0x00100DAD` | 7 | VALIDATED | `hkWorldPostSimulationListener::~hkWorldPostSimulationListener` |
+| `0x00100DB4` | 29 | VALIDATED | `hkWorldPostSimulationListener::`scalar_deleting_destructor'` |
 | `0x001017B1` | 40 | RECONSTRUCTED | `SX2LevitateLaunchAction::vf00` |
 | `0x00114872` | 29 | VALIDATED | `suDataSet::`scalar_deleting_destructor'` |
 | `0x00115719` | 28 | VALIDATED | `sgShader::`scalar_deleting_destructor'` |
@@ -377,7 +377,7 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 72/78 validated
+### `src/AnimEd/Skeleton.cpp` — 72/92 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -417,7 +417,7 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x00069156` | 56 | VALIDATED | `Vec3_Equal` |
 | `0x0006918E` | 45 | VALIDATED | `Vec3_DistanceSq_0006918E` |
 | `0x000691BB` | 31 | VALIDATED | `Vec3_DistanceSqXZ_000691BB` |
-| `0x000691DA` | 32 | VALIDATED | `SkAI_ExtendTime` |
+| `0x000691DA` | 32 | VALIDATED | `SkBrain_ExtendTime` |
 | `0x000691FA` | 53 | VALIDATED | `Sk_ActorStat3Scaled` |
 | `0x0006922F` | 59 | VALIDATED | `Sk_FindBone` |
 | `0x0006926A` | 66 | VALIDATED | `Sk_FindFaceBones` |
@@ -459,6 +459,20 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x0006C064` | 543 | RECONSTRUCTED | `FUN_0006c064` |
 | `0x0006C283` | 751 | RECONSTRUCTED | `FUN_0006c283` |
 | `0x0006C572` | 3124 | RECONSTRUCTED | `FUN_0006c572` |
+| `0x0006D1A6` | 889 | RECONSTRUCTED | `FUN_0006d1a6` |
+| `0x0006D51F` | 285 | RECONSTRUCTED | `FUN_0006d51f` |
+| `0x0006D63C` | 770 | RECONSTRUCTED | `FUN_0006d63c` |
+| `0x0006D93E` | 183 | RECONSTRUCTED | `FUN_0006d93e` |
+| `0x0006D9F5` | 407 | RECONSTRUCTED | `FUN_0006d9f5` |
+| `0x0006DB8C` | 28 | RECONSTRUCTED | `FUN_0006db8c` |
+| `0x0006DBA8` | 92 | RECONSTRUCTED | `FUN_0006dba8` |
+| `0x0006DC04` | 108 | RECONSTRUCTED | `FUN_0006dc04` |
+| `0x0006DC70` | 556 | RECONSTRUCTED | `FUN_0006dc70` |
+| `0x0006DE9C` | 167 | RECONSTRUCTED | `FUN_0006de9c` |
+| `0x0006DF43` | 278 | RECONSTRUCTED | `FUN_0006df43` |
+| `0x0006E059` | 950 | RECONSTRUCTED | `FUN_0006e059` |
+| `0x0006E40F` | 1249 | RECONSTRUCTED | `FUN_0006e40f` |
+| `0x0006E8F0` | 1334 | RECONSTRUCTED | `FUN_0006e8f0` |
 
 ### `src/Louie/LouieFile.cpp` — 25/25 validated
 
@@ -641,6 +655,28 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x00147FF2` | 187 | VALIDATED | `LouieTextSource::LoadFile` |
 | `0x001480AD` | 30 | VALIDATED | `LouieTextSource::LoadFileString` |
 
+### `src/Louie/LouieViewport.cpp` — 17/17 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x001480CB` | 41 | VALIDATED | `LouieViewport::FreeCachePrims` |
+| `0x001480F4` | 101 | VALIDATED | `LouieViewport::ReallocCache` |
+| `0x00148159` | 73 | VALIDATED | `LouieViewport::GetCacheObject` |
+| `0x001481A2` | 70 | VALIDATED | `LouieViewport::IsVisible` |
+| `0x001481E8` | 17 | VALIDATED | `LouieViewport::RenderText` |
+| `0x001481F9` | 291 | VALIDATED | `LouieViewport::TransformObject` |
+| `0x0014831C` | 5 | VALIDATED | `LouieTree<LouieRenderObject*>::~LouieTree` |
+| `0x00148321` | 69 | VALIDATED | `LouieTree<LouieRenderObject*>::Clear` |
+| `0x00148366` | 33 | VALIDATED | `LouieTree<LouieRenderObject*>::AddBlock` |
+| `0x00148387` | 28 | VALIDATED | `LouieTree<LouieRenderObject*>::LouieTree` |
+| `0x001483A3` | 38 | VALIDATED | `LouieTree<LouieRenderObject*>::ReleaseAll` |
+| `0x001483C9` | 148 | VALIDATED | `LouieTree<LouieRenderObject*>::Grow` |
+| `0x0014845D` | 111 | VALIDATED | `LouieViewport::LouieViewport` |
+| `0x001484CC` | 17 | VALIDATED | `LouieViewport::ReleaseAll` |
+| `0x001484DD` | 70 | VALIDATED | `LouieTree<LouieRenderObject*>::GetFreeNode` |
+| `0x00148523` | 102 | VALIDATED | `LouieViewport::~LouieViewport` |
+| `0x00148589` | 173 | VALIDATED | `LouieViewport::AddObject` |
+
 ### `src/Matrix/Scripts/ScriptObjects.cpp` — 60/60 validated
 
 | Address | Size | Status | Name |
@@ -735,7 +771,7 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x00039EBB` | 1214 | VALIDATED | `CRimCamera::Update` |
 | `0x0003A379` | 104 | VALIDATED | `CTrackTriggerCamera::SetActor` |
 
-### `src/Matrix/Scripts/WeaponScript.cpp` — 147/148 validated
+### `src/Matrix/Scripts/WeaponScript.cpp` — 147/147 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -829,7 +865,6 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x00036127` | 407 | VALIDATED | `WsLocalVars::RunGun_00036127` |
 | `0x000362BE` | 381 | VALIDATED | `WsLocalVars::RunGun_000362BE` |
 | `0x0003643B` | 399 | VALIDATED | `WsLocalVars::RunGun_0003643B` |
-| `0x000365CA` | 1644 | RECONSTRUCTED | `WsLocalVars::RunCharge_000365CA` |
 | `0x00036C36` | 353 | VALIDATED | `WsLocalVars::RunGun_00036C36` |
 | `0x00036D97` | 351 | VALIDATED | `WsLocalVars::RunGun_00036D97` |
 | `0x00036EF6` | 1118 | VALIDATED | `WsLocalVars::RunTurret_00036EF6` |
@@ -1281,7 +1316,7 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x000FC535` | 326 | VALIDATED | `SX2BuoyancyAction::applyBuoyancy` |
 | `0x000FC67B` | 12 | VALIDATED | `SX2BuoyancyAction::applyAction` |
 
-### `src/Matrix/Shared/havok/SX2CharacterController.cpp` — 40/41 validated
+### `src/Matrix/Shared/havok/SX2CharacterController.cpp` — 41/41 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -1320,7 +1355,7 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x000FE41F` | 357 | VALIDATED | `SX2PenetrationPointCollector::~SX2PenetrationPointCollector` |
 | `0x000FE584` | 33 | VALIDATED | `SX2Physics_DeleteCharacterController` |
 | `0x000FE5A5` | 1086 | VALIDATED | `SX2CharacterController::Step` |
-| `0x000FE9E3` | 833 | PARTIAL | `SX2CharacterController::Move` |
+| `0x000FE9E3` | 833 | VALIDATED | `SX2CharacterController::Move` |
 | `0x000FED4C` | 37 | VALIDATED | `SX2Physics_MoveCharacter` |
 | `0x000FED71` | 5 | VALIDATED | `hkShapePhantomCinfo_Destroy_000FED71` |
 | `0x000FED76` | 634 | VALIDATED | `SX2CharacterController::Init` |
@@ -1394,17 +1429,17 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x00100CF7` | 51 | VALIDATED | `SX2BreakableBallSocket::SX2BreakableBallSocket` |
 | `0x00100D52` | 51 | VALIDATED | `SX2BreakableHinge::SX2BreakableHinge` |
 
-### `src/Matrix/Shared/havok/SX2ContactEventHandler.cpp` — 0/7 validated
+### `src/Matrix/Shared/havok/SX2ContactEventHandler.cpp` — 5/7 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x00100DD1` | 44 | RECONSTRUCTED | `FUN_00100dd1` |
-| `0x00100DFD` | 43 | RECONSTRUCTED | `FUN_00100dfd` |
+| `0x00100DD1` | 44 | VALIDATED | `SX2ContactEventHandler::postSimulationCallback` |
+| `0x00100DFD` | 43 | VALIDATED | `SX2ContactEventHandler::AddTouchedBody` |
 | `0x00100E28` | 36 | RECONSTRUCTED | `FUN_00100e28` |
-| `0x00100E4C` | 36 | RECONSTRUCTED | `sub_00100E4C` |
-| `0x00100E70` | 18 | RECONSTRUCTED | `FUN_00100e70` |
-| `0x00100E82` | 290 | RECONSTRUCTED | `FUN_00100e82` |
-| `0x00100FA4` | 658 | RECONSTRUCTED | `SX2ContactEventHandler::vf00` |
+| `0x00100E4C` | 36 | VALIDATED | `SX2ContactEventHandler_ListenerDeletingDtor` |
+| `0x00100E70` | 18 | VALIDATED | `SX2ContactEventHandler::~SX2ContactEventHandler` |
+| `0x00100E82` | 290 | VALIDATED | `SX2ContactEventHandler::TriangleNormalDot` |
+| `0x00100FA4` | 658 | RECONSTRUCTED | `SX2ContactEventHandler::contactPointAddedCallback` |
 
 ### `src/Matrix/Shared/havok/SX2FlagMovedAction.cpp` — 0/2 validated
 
@@ -2655,7 +2690,7 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x001382BE` | 78 | VALIDATED | `particleEngineRemoveSpaceWarps` |
 | `0x0013830C` | 167 | VALIDATED | `particleEnginePurge` |
 
-### `src/unknown/AIHeader.cpp` — 120/121 validated
+### `src/unknown/AIHeader.cpp` — 130/130 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -2779,7 +2814,16 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x00088140` | 176 | VALIDATED | `AIHeader::IsClose` |
 | `0x000881F0` | 179 | VALIDATED | `AIHeader::AlertOthers` |
 | `0x000882A3` | 544 | VALIDATED | `AIHeader::OnHit` |
-| `0x000884C3` | 1102 | RECONSTRUCTED | `AIHeader::OnTargetLost` |
+| `0x000884C3` | 1102 | VALIDATED | `AIHeader::OnTargetLost` |
+| `0x00088911` | 104 | VALIDATED | `AIHeader::AngleTo` |
+| `0x00088979` | 100 | VALIDATED | `AIHeader::AngleTo2D` |
+| `0x000889DD` | 28 | VALIDATED | `AIHeader::LookAtPoint` |
+| `0x000889F9` | 27 | VALIDATED | `AIHeader::HeadTrack` |
+| `0x00088A14` | 27 | VALIDATED | `AIHeader::SetHeadMode` |
+| `0x00088A2F` | 1940 | VALIDATED | `AIHeadTrack::Update` |
+| `0x000891C3` | 100 | VALIDATED | `AI_DeleteHeader` |
+| `0x00089227` | 71 | VALIDATED | `AI_NextTeamPosition` |
+| `0x0008926E` | 679 | VALIDATED | `AIHeader::StrafeInCorridor` |
 
 ### `src/unknown/AITutorialScript.cpp` — 10/10 validated
 
@@ -2795,6 +2839,15 @@ Validated code: 617,106 of 1,470,807 bytes (41.96%).
 | `0x000111DC` | 530 | VALIDATED | `AITutorial_UpdatePlayer` |
 | `0x000113EE` | 730 | VALIDATED | `AITutorial_UpdateTutor` |
 | `0x00011729` | 43 | VALIDATED | `AITutorial_Update` |
+
+### `src/unknown/CharacterScripts.cpp` — 3/4 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0001F0AE` | 24 | VALIDATED | `Cs_AddFlags30000000` |
+| `0x0001F0C6` | 103 | VALIDATED | `Cs_LockAndAddFlags` |
+| `0x0001F12D` | 24 | VALIDATED | `Cs_AddFlags2004` |
+| `0x0001F145` | 558 | PARTIAL | `Cs_FightAIBase` |
 
 ### `src/unknown/ControllerSettings.cpp` — 7/7 validated
 

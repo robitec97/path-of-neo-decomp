@@ -29,8 +29,9 @@ marked as such in `WadFile.md`, `SUString.md`, `SX2CharacterController.md`).
 
 - **observed** `CFollowCamera2::Update` `0x00055471` was already VALIDATED (100%,
   `src/AnimEd/Camera.cpp`) in `build/validation_results.json` (stale open item).
-- `SX2CharacterController::Move` `0x000FE9E3`: see `SX2CharacterController.md`,
-  "Addition".
+- **complete** `SX2CharacterController::Move` `0x000FE9E3`: VALIDATED by a new
+  test fixture (Step and the collector's addCdPoint run with `shallow=`, a
+  float-stubbed SetupCapsule); details in `SX2CharacterController.md`, "Addition".
 
 ## Small open functions
 
@@ -38,12 +39,11 @@ marked as such in `WadFile.md`, `SUString.md`, `SX2CharacterController.md`).
   `src/SU/SUString.cpp` with `shallow=` on the constructor, Alloc and MakeLower.
 - **observed** `0x00176BDF` (6 bytes, `mov eax, 0x176B5E; ret`) is the catch
   funclet of sgShader_Skeleton::SetupLighting; it is already listed in
-  `config/not_functions.tsv` (eh_catch). The work queue still lists it as a gap.
+  `config/not_functions.tsv` (eh_catch); nothing to reconstruct.
 
 ## Non-function entries (not touched)
 
 - **observed** All six entries the coordinator named (`0x0011AEF1` jump table,
   `0x00115D88`, `0x0011636E`, `0x0011679F`, `0x001169FA`, `0x00172338` catch
-  funclets) and `0x00176BDF` are already in `config/not_functions.tsv` with
-  evidence; `tools/workqueue.py --gaps` still reports them, so the work queue
-  (or the function database it reads) does not apply that table yet.
+  funclets) and `0x00176BDF` are in `config/not_functions.tsv` with evidence;
+  `tools/workqueue.py --gaps` no longer lists them (as of the end of this pass).

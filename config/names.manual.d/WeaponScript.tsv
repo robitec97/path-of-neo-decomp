@@ -281,7 +281,5 @@ address	name	kind
 # evidence: rocket runners (16-byte locals); explode after 90 / 300 frames, on a hit (0x000B3285) or flags88 bit 9; effects 0x10BE..0x10C7 / 0x12C4..0x12CC, sounds table +0x360 / +0x458
 0x00034B9A	WsLocalVars::RunRocket_00034B9A	function
 0x000353C3	WsLocalVars::RunRocket_000353C3	function
-# evidence: charge gun runner (sound record 9): fx +0xA0 charge 120, cool-down fx +0x14, lock-out stats +0x34/+0x38, picks a target trigger (s_chargeTarget 0x002EB730), then the gun script 0x0003175A
-0x000365CA	WsLocalVars::RunCharge_000365CA	function
 # evidence: trigger chosen by the charge gun (written by 0x000365CA only)
 0x002EB730	s_chargeTarget	data

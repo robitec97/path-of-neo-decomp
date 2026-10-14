@@ -20,7 +20,6 @@ void* memmove(void* dst, const void* src, unsigned int size);
 }
 
 #define LOUIETEXTSOURCE_FILE "Z:\\M3\\Code\\Louie\\LouieTextSource.cpp"
-#define SUTREE_FILE "z:/m3/code/SU/SUTree.h"
 #define KEEP_NULL_CHECK() __asm__ volatile("" ::: "memory")
 
 inline void* operator new(unsigned int, void* p) throw() {
@@ -28,9 +27,6 @@ inline void* operator new(unsigned int, void* p) throw() {
 }
 
 // ---- externals ----------------------------------------------------------------------------------
-PON_REF(0x0013C5D0, &LouieTextIter::Begin);
-PON_REF(0x0013FFAC, &LouieTextIter::Next);
-PON_REF(0x0011786C, &SUTreeBase::InsertFixup);
 template <> void LouieTextTree::Clear();
 template <> void LouieTextGroupTree::Clear();
 template <> s32 LouieTextTree::GetTotalCount();
@@ -126,116 +122,12 @@ PON_FUNC(0x0014761E) void LouieText::ParseTags() {
 
 // ==== the SUTree.h template part (int keys) ===========================================================
 
-template <class T>
-inline void LouieTreeInsertBody(LouieTree<T>* tree, LouieTreeNode<T>* node, s32 key) {
-    node->m_link.parent = NULL;
-    node->m_link.right = NULL;
-    node->m_link.left = NULL;
-    node->m_link.colour = SUTREE_RED;
-    node->m_key = key;
-    SUTreeNode* parent = NULL;
-    SUTreeNode* cur = (SUTreeNode*)tree->m_root;
-    if (cur == NULL) {
-        tree->m_root = node;
-    } else {
-        BOOL left;
-        do {
-            left = FALSE;
-            parent = cur;
-            if (key < ((LouieTreeNode<T>*)cur)->m_key) {
-                cur = cur->left;
-                left = TRUE;
-            } else {
-                cur = cur->right;
-            }
-        } while (cur != NULL);
-        if (left)
-            parent->left = &node->m_link;
-        else
-            parent->right = &node->m_link;
-    }
-    node->m_link.parent = parent;
-    ((SUTreeBase*)tree)->InsertFixup(&node->m_link);
-}
-
 // Links a new node by key (red leaf) and rebalances. Also the group tree's (folded).
 // PON_TEST: conv=thiscall args=ptr,{-1|3|4|5|9|2|8} ret=void poke=0x4F000108:{0x4E000000|0}
 // PON_TEST: poke=0x4E000000:{0|0x4E100000} poke=0x4E000004:{0|0x4E200000} poke=0x4E000010:{4|6}
 // PON_TEST: poke=0x4E100000:0 poke=0x4E100004:0 poke=0x4E100010:2 poke=0x4E200000:0 poke=0x4E200004:0 poke=0x4E200010:8
 template <> PON_FUNC(0x0014769E) void LouieTextTree::Insert(Node* node, s32 key) {
     LouieTreeInsertBody(this, node, key);
-}
-
-template <class T>
-inline void LouieTreeAllocBody(LouieTree<T>* tree, LouieTreeNode<T>** out, s32 count, SUVectorCtor ctor,
-                               SUVectorDtor dtor) {
-    typedef LouieTreeNode<T> Node;
-    s32* block = (s32*)operator new(count * sizeof(Node) + 4, SUTREE_FILE, 950);
-    Node* nodes;
-    if (block == NULL) {
-        nodes = NULL;
-    } else {
-        nodes = (Node*)(block + 1);
-        *block = count;
-        SU_EhVectorConstructorIterator(nodes, sizeof(Node), count, ctor, dtor);
-    }
-    *out = nodes;
-    for (s32 i = 0; i < count; i++) {
-        if (i == count - 1)
-            nodes[i].m_link.right = NULL;
-        else
-            nodes[i].m_link.right = &nodes[i + 1].m_link;
-        if (i == 0)
-            nodes[i].m_link.parent = NULL;
-        else
-            nodes[i].m_link.parent = &nodes[i - 1].m_link;
-    }
-    tree->m_capacity += count;
-}
-
-template <class T>
-inline void LouieTreeAddBlockBody(LouieTree<T>* tree, s32 count) {
-    if (count != 0) {
-        tree->AllocNodes(&tree->m_pool, count);
-        tree->m_canGrow = 0;
-        tree->m_free = tree->m_pool;
-    }
-}
-
-template <class T>
-inline void LouieTreeGrowBody(LouieTree<T>* tree, s32 count) {
-    if (tree->m_pool == NULL) {
-        tree->AddBlock(count);
-    } else if (tree->m_next != NULL) {
-        tree->m_next->Grow(count);
-    } else {
-        LouieTree<T>* next = new (SUTREE_FILE, 0x2A6) LouieTree<T>;
-        tree->m_next = next;
-        next->AddBlock(count);
-        tree->m_next->m_canGrow = 1;
-    }
-}
-
-template <class T>
-inline LouieTreeNode<T>* LouieTreeGetFreeNodeBody(LouieTree<T>* tree) {
-    for (;;) {
-        if (tree->m_free != NULL) {
-            LouieTreeNode<T>* node = tree->m_free;
-            tree->m_free = (LouieTreeNode<T>*)node->m_link.right;
-            node->m_link.parent = NULL;
-            node->m_link.right = NULL;
-            node->m_link.left = NULL;
-            return node;
-        }
-        if (tree->m_next != NULL) {
-            tree = tree->m_next;
-        } else {
-            if (tree->m_canGrow == 0)
-                return NULL;
-            tree->Grow(tree->m_growBy);
-            tree->m_canGrow = 1;
-        }
-    }
 }
 
 // The node constructors / destructors passed to the vector iterators.

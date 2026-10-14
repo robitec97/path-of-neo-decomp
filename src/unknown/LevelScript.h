@@ -97,8 +97,13 @@ PON_OFFSET(LsLevel, zones, 0x9C);
 
 // ---- actors --------------------------------------------------------------------------------
 struct LsFightAI {               // AnimEd\FightAI.h's FightAI (actor AI +0x864)
-    u8 m_00[0x28];
+    u32 m_00;
+    s32 m_04;                    // 0x04: 0 = "Fight AI Has no base" (CharacterScripts.cpp)
+    u8 m_08[0x28 - 0x08];
     s32 maxHealth;               // 0x28 (SX2Game.cpp: health / (+0x28 * 255) for the status block)
+    u8 m_2C[0x62 - 0x2C];
+    s16 m_62;                    // 0x62: CharacterScripts.cpp: time (x 0x0027F138) before a health step
+    s16 m_64;                    // 0x64: CharacterScripts.cpp: health step (x stat 8 x frame time)
 
     s32 FindMoodLayer(s32 id);                   // 0x0005C9E2: -1: none
     void RemoveMoodLayer(s32 id);                // 0x0005FE0C
@@ -117,9 +122,14 @@ struct LsActorAI {               // actor+0x178 (gameRimExeAI.h's RimActorAI)
     f32 m_2E8;                   // 0x2E8: added to the actor's +0xF4 when it is teleported
     u8 m_2EC[0x5D4 - 0x2EC];
     u32 m_flags5D4;              // 0x5D4: 0x200 (byte 0x5D5 bit 1) tested as "out of the fight" (hypothesis)
-    u8 m_5D8[0x660 - 0x5D8];
+    u8 m_5D8[0x5F0 - 0x5D8];
+    // 0x5F0: a callback (id, ai, a3) returning a float in ST0; CharacterScripts.cpp calls it with id 9.
+    f32 (*m_5F0)(s32 id, LsActorAI* ai, s32 a3);
+    u8 m_5F4[0x660 - 0x5F4];
     LsActorAI* m_660;            // 0x660: the B13 Mega Smith points it at the player's AI
-    u8 m_664[0x864 - 0x664];
+    u8 m_664[0x684 - 0x664];
+    s32 m_684;                   // 0x684: no health steps while set (CharacterScripts.cpp)
+    u8 m_688[0x864 - 0x688];
     LsFightAI* fightAI;          // 0x864
 
     void Fn_0006FA41();
@@ -133,9 +143,12 @@ PON_OFFSET(LsActorAI, fightAI, 0x864);
 
 // The AI agent of a character (gameRimExeAI.h's RimAIAgent; brain +0x5C).
 struct LsAgent {
-    u8 m_000[0xB];
+    u8 m_000[0x9];
+    u8 m_009;                    // 0x009: low nibble tested by CharacterScripts.cpp
+    u8 m_00A;
     u8 m_00B;                    // 0x00B: bit 7 cleared by the Gameplay Test Scenario
-    u8 m_00C[0x9C - 0xC];
+    u8 m_00C[0x98 - 0xC];
+    s32 m_098;                   // 0x098: difficulty class source (CharacterScripts.cpp 0x00021E48: 6 / 1,5,8 / other)
     struct LsAgentSet* m_09C;    // 0x09C: the agent's group (0x0009C71A finds a partner)
     u8 m_0A0[0x238 - 0xA0];
     u8 m_238;                    // 0x238
@@ -143,12 +156,22 @@ struct LsAgent {
     u8 m_278;                    // 0x278: set by the Lobby Fight Demo's fighters
     u8 m_279[0x280 - 0x279];
     struct LsBrain* brain;       // 0x280: the owner's brain (0x00097A83: +0x60 -> actor)
-    u8 m_284[0x2FC - 0x284];
+    u8 m_284[0x2A8 - 0x284];
+    s32 m_2A8;                   // 0x2A8: CharacterScripts.cpp skips value 4
+    u8 m_2AC[0x2FC - 0x2AC];
     s32 m_2FC;                   // 0x2FC
-    u8 m_300[0x330 - 0x300];
+    u8 m_300[0x32C - 0x300];
+    u32 m_32C;                   // 0x32C: bits 2 / 3 set the actor's +0xA2 bit 4 / +0xA1 bit 2 (CharacterScripts.cpp)
     u32 m_flags330;              // 0x330: behaviour flags (0x00097AA5 recomputes the agent's state from them)
-    u8 m_334[0x33E - 0x334];
+    u8 m_334[0x336 - 0x334];
+    u8 m_336;                    // 0x336: CharacterScripts.cpp sets bits 6, 7
+    u8 m_337[0x33C - 0x337];
+    u8 m_33C;                    // 0x33C: busy (hypothesis; CharacterScripts.cpp tests it)
+    u8 m_33D;
     u8 idle;                     // 0x33E (AITutorialScript.cpp)
+    u8 m_33F[0x490 - 0x33F];
+    s32 m_490;                   // 0x490: CharacterScripts.cpp acts only while +0x490 == +0x494 (queue empty, hypothesis)
+    s32 m_494;                   // 0x494
 
     void SetLock_0009BE11(u32 lock, u32 breaks, void* originator);
     void RemoveLock_0009BE69(u32 lock, void* originator, u8 a3, u8 a4);
@@ -163,6 +186,9 @@ struct LsAgent {
     void Fn_0009BCEF();
     // B6 file (out-of-line copy): m_flags330 &= ~flags (the fight AI is still given the flags).
     void RemoveFlags_00019817(u32 flags);
+    // Other modules (CharacterScripts.cpp calls them; meanings not established).
+    u8 Fn_0009C34F(struct LsBrain* target, s32 a2, s32 a3);
+    u8 Fn_00098C7F(const Vec3* pos, s32 a2, f32 a3);
 };
 PON_OFFSET(LsAgent, m_238, 0x238);
 PON_OFFSET(LsAgent, m_278, 0x278);
@@ -181,19 +207,37 @@ struct LsBrainTarget {
     f32 m_08;                    // 0x08
 };
 
-struct LsBrain {                 // actor+0x16C (gameRimExeAI.h's RimActorBrain)
+struct LsBrain {                 // actor+0x16C (gameRimExeAI.h's RimActorBrain, AIHeader.h's AIHeader)
     u8 m_000[0x5C];
     LsAgent* agent;              // 0x5C
     struct LsActor* actor;       // 0x60
-    u8 m_064[0x1B4 - 0x64];
+    u8 m_064[0xB0 - 0x64];
+    u32 m_0B0;                   // 0x0B0: flags (CharacterScripts.cpp sets 0x40; byte 0xB1 bit 7 = 0x8000)
+    u8 m_0B4[0xB8 - 0xB4];
+    s32 m_0B8;                   // 0x0B8: behaviour, passed to the level's actor script getter as its id
+    u8 m_0BC[0xC0 - 0xBC];
+    f32 m_0C0;                   // 0x0C0 (AIHeader.h: 8000 by AI_ResetHeader)
+    u8 m_0C4[0x18E - 0xC4];
+    u16 m_18E;                   // 0x18E: high half of AIHeader.h's route flags +0x18C
+    u8 m_190[0x1B4 - 0x190];
     LsActor* m_1B4;              // 0x1B4: the B13 Mega Smith points it at the player
     u8 m_1B8[0x270 - 0x1B8];
     s32 m_270;                   // 0x270
     u8 m_274[0x2C8 - 0x274];
     LsBrainTarget* m_2C8;        // 0x2C8
+    u8 m_2CC[0x2D4 - 0x2CC];
+    u32 m_2D4;                   // 0x2D4: flags (CharacterScripts.cpp ORs 0x5680F and others)
+    u8 m_2D8[0x315 - 0x2D8];
+    u8 m_315;                    // 0x315: a state (AIHeader.h; CharacterScripts.cpp tests 9)
 
     void Fn_00092583(s32 a1);
+    void Fn_000925B2();          // CharacterScripts.cpp, every update (other module)
+    u8 WeaponCheck_00083595();   // AIHeader.cpp's AIHeader::WeaponCheck
 };
+PON_OFFSET(LsBrain, m_0B8, 0xB8);
+PON_OFFSET(LsBrain, m_18E, 0x18E);
+PON_OFFSET(LsBrain, m_2D4, 0x2D4);
+PON_OFFSET(LsBrain, m_315, 0x315);
 PON_OFFSET(LsBrain, m_1B4, 0x1B4);
 PON_OFFSET(LsBrain, agent, 0x5C);
 PON_OFFSET(LsBrain, m_270, 0x270);
@@ -213,8 +257,9 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     u32 m_flags88;               // 0x088
     u8 m_08C[0x90 - 0x8C];
     u32 m_flags90;               // 0x090: bit 0 set by the AI test walk scripts once the agent arrived
-    s32 m_094;                   // 0x094
-    u8 m_098[0xA0 - 0x98];
+    s32 m_094;                   // 0x094: frames the actor's script has run (scripts reset it when < 0)
+    f32 m_098;                   // 0x098: cleared with +0x94
+    u8 m_09C[0xA0 - 0x9C];
     u32 m_flagsA0;               // 0x0A0
     u8 m_0A4[0xCC - 0xA4];
     Vec3 pos;                    // 0x0CC
@@ -227,17 +272,30 @@ struct LsActor {                 // gameRimExeAI.h's RimActor / SX2Game.h's SX2G
     struct LsActorClass* cls;    // 0x144: the actor's class description
     s32 type;                    // 0x148: character type
     s32 m_14C;                   // 0x14C
-    u8 m_150[0x16C - 0x150];
+    u8 m_150[0x164 - 0x150];
+    struct LsActorLocalVar* localVar;   // 0x164: the character script's 8-byte "ActorLocalVar"
+    u8 m_168[0x16C - 0x168];
     LsBrain* brain;              // 0x16C
     u8 m_170[0x178 - 0x170];
     LsActorAI* ai;               // 0x178
     u8 m_17C[0x1A0 - 0x17C];
     LsZone* zone;                // 0x1A0
-    u8 m_1A4[0x3C0 - 0x1A4];
+    u8 m_1A4;                    // 0x1A4: CharacterScripts.cpp clears it with +0x1A8
+    u8 m_1A5[0x1A8 - 0x1A5];
+    f32 m_1A8;                   // 0x1A8: time since the last health step (CharacterScripts.cpp)
+    u8 m_1AC[0x3C0 - 0x1AC];
     f32 health;                  // 0x3C0
-    u8 m_3C4[0x440 - 0x3C4];
-    s32 m_440;                   // 0x440: set from the player object's +0xD8 when it becomes the player
-    u8 m_444[0x498 - 0x444];
+    u8 m_3C4[0x41C - 0x3C4];
+    LsActor* leftWeapon;         // 0x41C (WeaponStats.h: hypothesis left hand)
+    LsActor* rightWeapon;        // 0x420 (WeaponStats.h: hypothesis right hand)
+    u8 m_424[0x43C - 0x424];
+    struct LsWeaponFX* weaponFX; // 0x43C: of a weapon (WeaponStats.h's WeaponFX)
+    // 0x440: set from the player object's +0xD8 when it becomes the player; the
+    // actor's inventory (WeaponStats.h's m_inventory).
+    s32 m_440;
+    u8 m_444[0x458 - 0x444];
+    f32 m_458;                   // 0x458: set by the character scripts at start (0x0027ECD0)
+    u8 m_45C[0x498 - 0x45C];
     u8 m_498;                    // 0x498
     u8 m_499[0x4A0 - 0x499];
 
@@ -315,6 +373,7 @@ struct LsGame {
     LsConditionFn m_6A0;         // 0x6A0: a callback the Teahouse init sets to 0x000A8D8C (`return true`)
     LsConditionFn condition;     // 0x6A4: the level's script condition callback
     LsEventFn event;             // 0x6A8: the level's script event callback
+    s32 m_6AC;                   // 0x6AC: while set, no health steps for anyone (CharacterScripts.cpp)
 };
 PON_OFFSET(LsGame, event, 0x6A8);
 PON_OFFSET(LsGame, collisionWorld, 0x1BC);
@@ -394,6 +453,8 @@ struct LsDebugSettings {
     s32 m_0B0;                   // 0x0B0: the player's weapons use no ammo while set (GamePointers.h)
     u8 m_0B4[0x1AC - 0x0B4];
     s32 m_1AC;                   // 0x1AC: CSX3Player::Update() sets every flag of its unlock table
+    u8 m_1B0[0x314 - 0x1B0];
+    s32 m_314;                   // 0x314: no health steps while set (CharacterScripts.cpp)
 };
 PON_OFFSET(LsDebugSettings, m_1AC, 0x1AC);
 extern LsDebugSettings* g_lsDebug_002EF594;
@@ -405,10 +466,14 @@ struct LsState {
     LsBgObject* object;          // 0x04: the object looked up last
     u8 m_08[0x0C - 0x08];
     LsZone* zone;                // 0x0C: its zone
-    void* m_10;                  // 0x10: its +0xB8 is passed to the actor script getters
+    LsBrain* brain;              // 0x10: the actor's brain; its +0xB8 is passed to the actor script getters
     u8 m_14[0x1C - 0x14];
     LsScriptFn update;           // 0x1C: called every frame (level scripts)
+    // 0x20: the actor's callback from the level's actor script getter (character
+    // scripts keep 0x1C / 0x20 in the actor's ActorLocalVar between frames).
+    LsScriptFn callback;
 };
+PON_SIZE(LsState, 0x24);
 PON_OFFSET(LsState, zone, 0x0C);
 PON_OFFSET(LsState, update, 0x1C);
 

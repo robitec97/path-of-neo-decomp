@@ -49,7 +49,8 @@ address	name	kind
 0x00069156	Vec3_Equal	function
 0x0006918E	Vec3_DistanceSq_0006918E	function
 0x000691BB	Vec3_DistanceSqXZ_000691BB	function
-0x000691DA	SkAI_ExtendTime	function
+# evidence: called on actor+0x16C (the brain) by 0x0006D51F; raises brain +0x20C to the game time (gamepointers +0x6B0) + ms
+0x000691DA	SkBrain_ExtendTime	function
 0x000691FA	Sk_ActorStat3Scaled	function
 # evidence: _stricmp of a name with the 0x7C-byte bone records' names (+0x14) of the skeleton definition
 0x0006922F	Sk_FindBone	function

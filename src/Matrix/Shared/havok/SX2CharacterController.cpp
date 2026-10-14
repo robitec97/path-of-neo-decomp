@@ -1114,7 +1114,9 @@ PON_FUNC(0x000FE5A5) bool SX2CharacterController::Step(const hkVector4* from, co
 // fields to addCdPoint as one contact: a floor (normal.y 0x0030BCC4 times m_up
 // 0x0030BD30) of body 0x41200100 (type 1 or 5, motion type 2, not a level
 // triangle). Step ends the query with m_floorDepth = -1; m_floorUp is the poked
-// value or the contact's.
+// value or the contact's. SetupCapsule returns capsule sizes (in Havok units) that
+// keep the step loop short (a random large one made it walk back and forth for
+// tens of thousands of steps), and -1 to skip it.
 // PON_FIXTURE floor: use=step poke=0x4F00013C:{0x40900100|0x0030BCB0|0x0030BCB0}
 // PON_FIXTURE floor: poke=0x0030BCB0:0x40F00100 poke=0x40F0012C:0x000FD7D9 poke=0x0030BCBC:0x40C00100
 // PON_FIXTURE floor: poke=0x0030BCD0:0x41000100 poke=0x4100010C:0 poke=0x41000118:{1|2} poke=0x41000120:0x41200100
@@ -1125,6 +1127,7 @@ PON_FUNC(0x000FE5A5) bool SX2CharacterController::Step(const hkVector4* from, co
 // PON_FIXTURE floor: poke=0x0030BCC4:{0x3F800000|0x3F7FDF3B|0x3F7D70A4|0xBF800000}
 // PON_FIXTURE floor: poke=0x002D6764:{0x3DCCCCCD|0x3F800000|0x3E4CCCCD}
 // PON_FIXTURE floor: shallow=0x000FE5A5 shallow=0x000FD7D9 execute=0x000FE23F
+// PON_FIXTURE floor: stub=0x000FCBD8:f{0.001|0.002|0.0005|-1}
 // PON_TEST: use=floor deref=0x000FC9E3:0:2 seeds=256
 PON_FUNC(0x000FE9E3) SX2CharacterMoveResult* SX2CharacterController::Move(SX2CharacterMoveResult* result, f32 dt,
                                                                         Mat4* matrix) {

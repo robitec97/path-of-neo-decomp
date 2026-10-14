@@ -183,7 +183,7 @@ struct SkAI {
     Vec3 pos;                   // 0x070
     f32 m_07C;
     u8 m_080[0x20C - 0x80];
-    s32 m_20C;                  // 0x20C: a game time (ms) raised by SkAI_ExtendTime
+    s32 m_20C;                  // 0x20C
     u8 m_210[0x214 - 0x210];
     Vec3 target;                // 0x214: moves with the AI (the flight camera follows it)
     u8 m_220[0x2B8 - 0x220];
@@ -294,7 +294,7 @@ x87 FModF(f32 x, f32 y);                                                  // 0x0
 bool __thiscall Vec3_Equal(const Vec3* self, const Vec3* b);              // 0x00069156
 x87 __thiscall Vec3_DistanceSq_0006918E(const Vec3* self, const Vec3* b); // 0x0006918E
 x87 __thiscall Vec3_DistanceSqXZ_000691BB(const Vec3* self, const Vec3* b);        // 0x000691BB
-void __thiscall SkAI_ExtendTime(SkAI* self, s32 ms);                      // 0x000691DA
+void __thiscall SkBrain_ExtendTime(SkBrain* self, s32 ms);                // 0x000691DA: brain +0x20C = max(it, game time + ms)
 x87 Sk_ActorStat3Scaled(SkActor* actor);                                  // 0x000691FA
 s32 Sk_FindBone(SkModel* model, const char* name);                        // 0x0006922F
 void Sk_FindFaceBones(SkModel* model);                                    // 0x0006926A
@@ -473,3 +473,48 @@ void __thiscall SkAI_SetMotion(SkAI* self, Vec3 move, f32 turn, s32 frames);   /
 // p[0]/p[2], angles p[1]/p[3]) over mode & 0xFF frames; mode & 0xE000 picks
 // who moves (this, other, both halfway, ...), bits 8/9 stop their turning.
 void __thiscall SkAI_AlignWith(SkAI* self, SkAI* other, u32 mode, const f32* p);   // 0x0006C572
+// Like SkAI_AlignWith for the two AIs' target points (+0x214); only mode
+// 0x8000 (the other moves) and 0 are handled, the other modes do nothing.
+void __thiscall SkAI_AlignTargetWith(SkAI* self, SkAI* other, u32 mode, const f32* p);   // 0x0006D1A6
+// Detaches the chain member (+0x680): extends both brains' timers, refreshes
+// their action states (+0x694) and heights.
+void __thiscall SkAI_Unchain(SkAI* self);                                // 0x0006D51F
+// Whether the line from this AI to `other` (or, with `offset`, at offset's
+// height) is blocked (collision sweeps at +50 and +150); the result is
+// cached in the other's +0x5F8 bit 0x10000 for 10 frames.
+u8 __thiscall SkAI_IsLineBlocked(SkAI* self, SkAI* other, const Vec3* offset);   // 0x0006D63C
+// Turns the AI towards a point (fully, or limited to its turn speed +
+// 5 degrees, 10 when far off and offset by +0x858/+0x85C); the limited form
+// takes five arguments of which it uses two.
+void __thiscall SkAI_TurnTowards(SkAI* self, const Vec3* point);         // 0x0006D93E
+void __thiscall SkAI_TurnTowardsLimited(SkAI* self, const Vec3* point, f32 extra, s32 a3, s32 a4, s32 a5);   // 0x0006D9F5
+// A priority from the action table's matrix (+0x6C, +0x68 columns per row).
+s32 __thiscall SkAI_ActionPriority(SkAI* self, s32 column, s32 row);     // 0x0006DB8C
+// The variant (+0x2C chain) of a loaded action with the highest priority for
+// the AI's row (+0x5E8); NULL when it has no script (+0x30) or is not loaded.
+u8* __thiscall SkAI_BestVariant(SkAI* self, u8* action);                 // 0x0006DBA8
+// The best (by priority) of the table's +0x5C records (0x4C bytes, +0x58 of
+// them) with key `key`: its +0xC address and +8 word.
+void __thiscall SkAI_FindKeyedRecord(SkAI* self, s32 row, void** where, u32* value, s32 key);   // 0x0006DC04
+// Makes `other` the chain member of this AI (roots at +0x660/+0x688/+0x68C,
+// flags 0x80, height 1, state 11); an ancestor `other` is unchained instead.
+void __thiscall SkAI_Chain(SkAI* self, SkAI* other, u8 flag);            // 0x0006DC70
+// Turns towards `target` (relative to +0x6A8, which is cleared) over
+// `frames` frames, or within the running motion.
+void __thiscall SkAI_SetTurn(SkAI* self, s32 frames, f32 target);        // 0x0006DE9C
+// The AI's position along its corridor (AIHeader.cpp's AI_GetCorridor): the
+// distance from the corner (`along`), or to the next corner (unrounded).
+x87 __thiscall SkAI_CorridorDistance(SkAI* self, u8 along);              // 0x0006DF43
+// Per-frame physics state: the 0x400000 "ragdoll" flag of +0x5E0, two
+// spring-damped offsets (+0x38C, +0x3BC), death handling (ragdoll removal,
+// health 0, hurting the actor's attached objects).
+void __thiscall SkAI_UpdatePhysicsState(SkAI* self);                     // 0x0006E059
+// The wall direction (+0x368, horizontal, normalized) found by collision
+// sweeps across the AI's probe point (+0x374) and to its sides; +0x5F8 bits
+// 0x400 (done), 0x800 (side), 0x2000 (wall found). Returns it.
+Vec3* __thiscall SkAI_ProbeWall(SkAI* self);                             // 0x0006E40F
+// Blends `out` towards a focus point of kind 0-4 (0 the AI's origin; 1 its
+// target's point +0x760 and 2 the middle of +0x7CC/+0x7D8, both in the
+// local frame at +0; 3/4 the offsets +0x2F8/+0x314) by `blend`, keeping
+// out.y >= minY (not for 3/4).
+void __thiscall SkAI_BlendFocus(SkAI* self, Vec3* out, s32 kind, f32 minY, f32 blend);   // 0x0006E8F0

@@ -1,0 +1,36 @@
+# Names of src/Louie/LouieViewport.cpp (Z:\M3\Code\Louie\LouieViewport.cpp). Names descriptive.
+address	name	kind
+# evidence: FreePrims of every cached render object (+0x28, +0x2C entries)
+0x001480CB	LouieViewport::FreeCachePrims	function
+# evidence: message "LouieViewport::ReallocCache.  Resize from %d to %d entries"
+0x001480F4	LouieViewport::ReallocCache	function
+# evidence: copies an object into the next cache slot (clone 0x00140161 or slot 1 CopyFrom)
+0x00148159	LouieViewport::GetCacheObject	function
+# evidence: texts, or positions within -1..2
+0x001481A2	LouieViewport::IsVisible	function
+# evidence: LouieRenderObjectText::Render(file, this)
+0x001481E8	LouieViewport::RenderText	function
+# evidence: scales / offsets a copy from a group bounds (0x0013FC50/57) and multiplies alpha
+0x001481F9	LouieViewport::TransformObject	function
+# evidence: jmp to Clear (out-of-line copy of the inline destructor)
+0x0014831C	LouieTree<LouieRenderObject*>::~LouieTree	function
+# evidence: frees pool and overflow trees, resets the tree
+0x00148321	LouieTree<LouieRenderObject*>::Clear	function
+# evidence: AllocNodes 0x0013FFC9 then free list = pool
+0x00148366	LouieTree<LouieRenderObject*>::AddBlock	function
+# evidence: tree constructor with debug name ("LouieRenderObjects") and grow count
+0x00148387	LouieTree<LouieRenderObject*>::LouieTree	function
+# evidence: iterator Begin / remove (0x001406E7) until empty
+0x001483A3	LouieTree<LouieRenderObject*>::ReleaseAll	function
+# evidence: overflow tree new at SUTree.h line 0x2A6
+0x001483C9	LouieTree<LouieRenderObject*>::Grow	function
+# evidence: "LouieRenderObjects" tree, cache new at LouieViewport.cpp line 0x14
+0x0014845D	LouieViewport::LouieViewport	function
+# evidence: releases the tree, cache used = 0 (LouieManager::Render clears the viewport with it)
+0x001484CC	LouieViewport::ReleaseAll	function
+# evidence: free list of the block chain
+0x001484DD	LouieTree<LouieRenderObject*>::GetFreeNode	function
+# evidence: deletes the cached objects through 0x00146F57
+0x00148523	LouieViewport::~LouieViewport	function
+# evidence: cache copy inserted by depth; called by LouieRenderObjectText::AddGlyph
+0x00148589	LouieViewport::AddObject	function

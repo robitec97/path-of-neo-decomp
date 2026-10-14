@@ -13,7 +13,7 @@
 #include <pon/pon.h>
 
 #include "SU/SUString.h"
-#include "unknown/SUTree.h"
+#include "Louie/LouieTree.h"
 
 class sfSerialiser;
 class sfFileHeader;
@@ -41,55 +41,6 @@ struct LouieText {
     u32 m_flags;                       // 0x08: bit n = leading tag n was present
 };
 PON_SIZE(LouieText, 0x0C);
-
-// In-order iterator over one of the trees (LouieManager.h's LouieTreeIterator).
-struct LouieTextIter {
-    SUTreeNode* m_node;
-    void* m_tree;
-
-    void Begin();                      // 0x0013C5D0
-    void Next(s32 a1);                 // 0x0013FFAC
-};
-
-// The SUTree.h template part for an int key: nodes {SUTreeNode, key, payload}.
-template <class T>
-struct LouieTreeNode {
-    SUTreeNode m_link;                 // 0x00
-    s32 m_key;                         // 0x10
-    T m_data;                          // 0x14
-};
-
-template <class T>
-struct LouieTree {
-    typedef LouieTreeNode<T> Node;
-
-    Node* m_pool;                      // 0x00: this block's nodes
-    s32 m_capacity;                    // 0x04
-    Node* m_root;                      // 0x08
-    s32 m_count;                       // 0x0C
-    Node* m_free;                      // 0x10: free nodes, linked through m_link.right
-    LouieTree* m_next;                 // 0x14: overflow tree
-    s32 m_canGrow;                     // 0x18
-    s32 m_growBy;                      // 0x1C: 10
-
-    // Inline in the original (MSVC emitted the stores and the out-of-line Clear).
-    LouieTree() {
-        m_pool = NULL;
-        m_next = NULL;
-        m_growBy = 10;
-        Clear();
-    }
-    ~LouieTree() { Clear(); }
-
-    void Clear();                                  // 0x0013A8B8 texts / 0x0013C10A groups (LouieFile.cpp area)
-    s32 GetTotalCount();                           // 0x000A8DC3 (folded)
-    LouieTextIter* Find(LouieTextIter* result, s32 key);   // 0x000F7E2F (folded)
-    void Insert(Node* node, s32 key);              // 0x0014769E (folded for both node types)
-    void AllocNodes(Node** out, s32 count);        // texts 0x0014780A, groups 0x00147B2B
-    void AddBlock(s32 count);                      // texts 0x001479A8, groups 0x00147DD0
-    void Grow(s32 count);                          // texts 0x001479C9, groups 0x00147DF1
-    Node* GetFreeNode();                           // texts 0x00147AD6, groups 0x00147E85
-};
 
 typedef LouieTree<LouieText> LouieTextTree;
 PON_SIZE(LouieTextTree, 0x20);

@@ -535,6 +535,29 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   ScheduleLoadLevel's "queued" message prints the old level.
   [warps](findings/SpaceWarps.md), [particleMain](findings/particleMain.md),
   [LouieFile](findings/LouieFile.md)
+- **PathRoutines + Matrix\Scripts\WeaponScript.cpp** (`0x0002D387`–`0x00038AF5`,
+  30 + 147 of 151 functions, `src/unknown/PathRoutines.cpp`,
+  `src/Matrix/Scripts/WeaponScript.cpp`): MainScript's "PathRoutineList" (19
+  trigger routines: doors and door sounds, hurt, upside-down flip, player
+  flags, kill triggers; `0x0002D387` may still be MainScript.cpp's), and the
+  weapon scripts: dropped / decaying weapons, shots (recoil, rumble, sound),
+  bullet info ("BulletDamageTable"), impacts, grenades, remote charge,
+  rockets, melee, turret, gun runners; 61 "ActorLocalVar" thunks. Open: the
+  bullet flight script `0x0003071E`, the gun script `0x0003175A`,
+  `0x00037354`, and the charge-gun runner `0x000365CA` (written, `#if 0`:
+  every run times out in both builds). Original quirks: the bullet particle
+  list reads 16 shorts from 24-byte records; the rocket's impulse gets the
+  damage as its 4th argument; `HandleWeaponDrop` discards `Weapon_IsGun`;
+  routine 10 writes to a NULL actor on one path.
+  [paths](findings/PathRoutines.md), [weapons](findings/WeaponScript.md)
+- **Leftovers 2026-10-14**: CDiskManRequestFront (7 functions,
+  `src/NoisePilot3/unknown/DiskManRequestFront.cpp`; the folded
+  sgVertexBuffer_Xbox slot 2 `0x000F584B` is its getFilename), WadFile.cpp's
+  first four functions (`.data` word `0x002D5CF0` before its name array;
+  original bug: a 17th open file overwrites `g_wadDirectory`), the "gooptrs"
+  decal pool (`src/unknown/Goo.cpp`, 7 functions, 64 slots at GamePointers
+  `+0x174`), `SUString::CompareNoCase`. [leftovers](findings/Leftovers-2026-10-14.md),
+  [disk](findings/DiskManRequestFront.md), [goo](findings/Goo.md)
 
 ## Harness (`tools/emu/`)
 
@@ -618,19 +641,11 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
 
 ## Coordinator open items (2026-10-13)
 
-Unassigned leftovers next to finished files (claim them with `tools/workqueue.py`):
-
-- `0x000F5967`–`0x000F5A22`: the first four functions of `src/unknown/WadFile.cpp`
-  (its `.rdata`/BSS start right after CDiskManRequestFront's).
-- `0x000F9BBC`–`0x000FA109` ("gooptrs" file) and `0x000FA10A`, `0x000FA134`,
-  `0x000FA16F` (the start of `src/Matrix/Shared/havok/SX2ActorBody.cpp`).
-- `0x00016F5D`–`0x0001B49A`: level scripts after the CChain block, then
-  `Matrix\Scripts\ScriptObjects.cpp`.
-- `0x00066A8B`–: AnimEd `LTFFile.cpp` (starts there, not at `0x00066AC4`),
-  `LipSync.cpp`, `Skeleton.cpp`, then the large AI region (`SX2AI.cpp` ...).
-- `0x00135784`–: SoGlo `SpaceWarps.cpp`, `particleMain.cpp`, then Louie UI.
-- PARTIAL: `CFollowCamera2::Update` `0x00055471` (99.86%),
-  `SX2CharacterController::Move` `0x000FE9E3` (94%).
+- DONE (2026-10-14): the 2026-10-13 leftovers (CDiskManRequestFront, the
+  first four WadFile.cpp functions, the "gooptrs" file `src/unknown/Goo.cpp`,
+  `SUString::CompareNoCase` `0x0011772B`) are VALIDATED; the PARTIAL
+  `SX2CharacterController::Move` `0x000FE9E3` is VALIDATED (with `shallow=`
+  and `f{}` stubs) and `CFollowCamera2::Update` already was.
 - DONE (2026-10-14): not real functions in the inventory (a jump table, EH
   catch funclets and a catch's resume code: `0x0011AEF1`, `0x00115D88`,
   `0x00115DA6`, `0x00115DFC`, `0x0011636E`, `0x0011679F`, `0x001169FA`,
@@ -644,6 +659,13 @@ the ST0 value of a float-returning stub; `deref=callee:WHERE:bytes` now takes
 time, e.g. a field cleared around a call and restored); `shallow=callee` runs
 a callee's own body with its callees stubbed and recorded. Self-tests in
 `tests/harness/test_harness.py`.
+
+Harness requests, not done yet: `out=` that writes through a pointer stored
+at a fixed address (`*0xADDR`), not only through stack arguments; a seed that
+reaches the lazy-page limit passes (both builds trap alike) but takes ~3
+minutes; the push count of a call misses an argument pushed before an
+intervening call (StartParticle `0x0002B6B9` from WeaponScript: 6 of 7
+words); no wall-clock limit per validation (macOS has no `timeout`).
 
 Next ranges after the 2026-10-14 batch (approximate splits at file anchors;
 launch one agent each as slots free up):

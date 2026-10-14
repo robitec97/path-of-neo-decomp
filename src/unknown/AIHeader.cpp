@@ -95,6 +95,10 @@ PON_REF(0x00099AEB, &AIBrain::EnqueueAt_00099AEB);
 PON_REF(0x000962E8, &AI_FindCover_000962E8);
 PON_REF(0x0009C201, &AIBrainList::Remembers_0009C201);
 PON_REF(0x00098BC5, &AIBrain::Sees_00098BC5);
+PON_REF(0x00022DA9, &AI_FlatFacing_00022DA9);
+PON_REF(0x00084C9A, &AI_ChooseLook_00084C9A);
+PON_REF(0x0009D52B, &AIGroupAll::RemoveHeader_0009D52B);
+PON_REF(0x0009D42B, &AIGroupAll::RemoveBrain_0009D42B);
 
 // ---- data -------------------------------------------------------------------------------------
 // .data 0x002D0810-0x002D088F: tunables first (definition order), then the
@@ -3464,7 +3468,10 @@ PON_FUNC(0x000882A3) void AIHeader::OnHit(AIHeader* src, s32 unused) {
 // PON_FIXTURE lose: stub=0x00098BC5:{0|1|0} stub=0x00098C7F:{0|1|1} stub=0x000836DE:{1|0|1} poke=0x40500288:{0|100}
 // PON_FIXTURE lose: out=0x00098C1E:1@0:float out=0x00098C1E:1@4:float out=0x00098C1E:1@8:float
 // PON_TEST: conv=thiscall this=0x4F000100 args={0|1|0|0x100},{0|0|1|1} ret=void seeds=1024 use=header use=lose
-// PON_TEST: deref=0x00084696:0:12 deref=0x00098C7F:0:12
+// The search path's StopActing(NULL) cannot run: the target was not NULL on
+// entry and only AI_Bark runs before it is read again; neither the bark code
+// nor the dialog manager it calls sets a header's target (SetTarget does).
+// PON_TEST: deref=0x00084696:0:12 deref=0x00098C7F:0:12 dead=0x000885E5-0x000885E5
 PON_FUNC(0x000884C3) void AIHeader::OnTargetLost(bool lost, bool search) {
     s32 now = AI_LevelTime();
     AIActor* target = m_1B4;
@@ -3480,6 +3487,7 @@ PON_FUNC(0x000884C3) void AIHeader::OnTargetLost(bool lost, bool search) {
                 continue;
             if (!brain->IsHostile_0009C2D5(b))
                 continue;
+            AI_OPAQUE(oa);
             if (oa == NULL || oa == m_1B4)
                 continue;
             if (brain->Knows_0009C34F(oa->header, -1, 0xE10))
@@ -3542,4 +3550,392 @@ PON_FUNC(0x000884C3) void AIHeader::OnTargetLost(bool lost, bool search) {
     }
     actor->Action_000AF4C3(0xA, 10.0f);
     brain->SetSlot_00097888(3, -1);
+}
+
+// The signed angle between the head-tracking direction and the direction
+// from the head to `point`, unrounded.
+// PON_FIXTURE angle: poke=0x4F000190:{0|9|3} poke=0x4F000194:{0|6} poke=0x4F000170:float poke=0x4F000174:float
+// PON_FIXTURE angle: poke=0x4F000178:float poke=0x40000060:float poke=0x40000064:float poke=0x40000068:float
+// PON_FIXTURE angle: poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000A0:{0|0x100000}
+// PON_TEST: conv=thiscall this=0x4F000100 args=float,float,float ret=double seeds=128 use=header use=angle
+// PON_TEST: execute=0x00084AD5,0x0008448E,0x000833B8,0x000AF095,0x00113018,0x00112C99,0x00017DEF,0x0008333B
+// PON_TEST: execute=0x001F9FF4,0x001FA0A4 deref=0x00023E46:ecx:12 deref=0x00112D8F:0:12 deref=0x00112D8F:1:12
+PON_FUNC(0x00088911) x87 AIHeader::AngleTo(Vec3 point) {
+    Vec3 dir = HeadTrackDirection();
+    Vec3 head;
+    GetHeadPosition(&head);
+    Vec3 d;
+    d.x = point.x - head.x;
+    d.y = point.y - head.y;
+    d.z = point.z - head.z;
+    d.Normalize_00023E46();
+    return Vec3_SignedAngleDegrees(&dir, &d);
+}
+
+// The same in the XZ plane, from the actor's flat facing (0x00022DA9) to `point`.
+// PON_TEST: conv=thiscall this=0x4F000100 args=float,float ret=double seeds=128 use=header
+// PON_TEST: poke=0x40000060:float poke=0x40000064:float poke=0x40000068:float poke=0x400000CC:float
+// PON_TEST: poke=0x400000D4:float execute=0x00022DA9,0x001F91A8 deref=0x00022716:ecx:8 deref=0x00112D1D:0:8
+// PON_TEST: deref=0x00112D1D:1:8
+PON_FUNC(0x00088979) x87 AIHeader::AngleTo2D(Vec2 point) {
+    Vec2 facing;
+    AI_FlatFacing_00022DA9(&facing, actor);
+    Vec2 d;
+    d.x = point.x - actor->pos.x;
+    d.y = point.y - actor->pos.z;
+    d.Normalize_00022716();
+    return Vec2_SignedAngleDegrees(&facing, &d);
+}
+
+// Head-tracking shortcuts: look at a point, at an actor, or a plain mode.
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|2|9},float,float,float,{0|30} ret=void deref=0x00084A03:2:12
+PON_FUNC(0x000889DD) void AIHeader::LookAtPoint(s32 mode, Vec3 point, s32 duration) {
+    headTrack.Set(mode, NULL, &point, 0, duration);
+}
+
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|3|4},ptr,{0|30} ret=void
+PON_FUNC(0x000889F9) void AIHeader::HeadTrack(s32 mode, AIActor* target, s32 duration) {
+    headTrack.Set(mode, target, NULL, 0, duration);
+}
+
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|2|5|9},int,{0|30} ret=void
+PON_FUNC(0x00088A14) void AIHeader::SetHeadMode(s32 mode, s32 a4, s32 duration) {
+    headTrack.Set(mode, NULL, NULL, a4, duration);
+}
+
+// One update of head tracking for header `h` (eye position and view
+// direction): applies a requested mode (+0x44) and the mode's end time,
+// works out the wanted look direction for the mode (0 automatic through
+// ChooseLook, 1 the point, 2 the view turned by +0x40 degrees, 3 a followed
+// object, 4 an actor's head, 5 straight on; overlays above 6 look at the
+// target), turns the look direction (+0x0C) towards it at the reaction rate
+// (mirroring it across the view when it would swing through the back), keeps
+// it from pointing steeply down (rotate 150 degrees) or far behind (a 77-degree
+// cone), and puts the look point (+0x18) 1000 units along it.
+// PON_FIXTURE upd: poke=0x4F0001A8:{0|0|9|4|2} poke=0x4F000190:{0|1|2|3|4|5|9|12|0|7} poke=0x4F000194:{0|0|4|0|2}
+// PON_FIXTURE upd: poke=0x4F0001A0:{0|0|100|50} poke=0x002EEC54:0x40900000 poke=0x409006B0:{60|100}
+// PON_FIXTURE upd: poke=0x4F0002B4:{0|0x41000000} poke=0x410000CC:float poke=0x410000D0:float poke=0x410000D4:float
+// PON_FIXTURE upd: poke=0x4F000170:{0|0x3F800000|0x3F3504F3} poke=0x4F000174:{0|0xBF7FBE77|0x3F3504F3|0}
+// PON_FIXTURE upd: poke=0x4F000178:{0x3F800000|0|0xBF800000} poke=0x4F000164:float poke=0x4F000168:float
+// PON_FIXTURE upd: poke=0x4F00016C:float poke=0x4F0001A4:{0|30|-45} poke=0x4F00018C:{0x41100000|0x41200000}
+// PON_FIXTURE upd: poke=0x41100084:{0|0x41300000} poke=0x41300000:0x41400000 poke=0x41400030:float
+// PON_FIXTURE upd: poke=0x41100038:float poke=0x4110003C:float poke=0x41100040:float poke=0x4F000188:{0|0x41200000}
+// PON_FIXTURE upd: poke=0x41200498:{0|1} poke=0x4120016C:0x4F000400 poke=0x412000CC:float poke=0x412000D4:float
+// PON_FIXTURE upd: stub=0x000AF083:{1|0|1} poke=0x4F000444:{0|1} poke=0x4F000434:float poke=0x4F000438:float
+// PON_FIXTURE upd: poke=0x4F00043C:float poke=0x40500008:{0|0x10}
+// PON_FIXTURE upd: stub=0x000844BD:0x41600000
+// PON_FIXTURE upd: poke=0x41600000:float poke=0x41600004:float poke=0x41600008:float stub=0x0008491A:f{0.15|0.33|1}
+// PON_TEST: conv=thiscall this=0x4F000164 args=0x4F000100,float,float,float,{0x3F800000|0|0xBF800000},0,{0|0x3F800000}
+// PON_TEST: ret=void seeds=1024 use=header use=upd
+// PON_TEST: execute=0x00023E46,0x001F91A8,0x000832F9,0x0011308C,0x00112E7C,0x00113018,0x00112C99,0x00017DEF
+// PON_TEST: execute=0x0008333B,0x001F9FF4,0x001FA0A4,0x00084A03,0x0008448E,0x000833B8,0x000AF095
+// PON_TEST: execute=0x00084C9A
+PON_FUNC(0x00088A2F) void AIHeadTrack::Update(AIHeader* h, Vec3 eye, Vec3 dir) {
+    Vec3 head;
+    h->GetHeadPosition(&head);
+    if (request != 0 && request != current)
+        Set(request, NULL, NULL, 0, 0);
+    s32 cur = current;
+    s32 mode = cur != 0 ? cur : saved;
+    if (mode <= 6) {
+        if (endTime != 0 && AI_LevelTime() > endTime) {
+            if ((cur != 0 ? cur : saved) != 0) {
+                saved = 0;
+                current = 0;
+            }
+        }
+    } else if (request == 0) {
+        current = saved;
+    }
+    Vec3 want = lookAt;
+    mode = current != 0 ? current : saved;
+    if (mode > 6) {
+        AIActor* target = h->m_1B4;
+        if (target != NULL) {
+            want.x = target->pos.x - head.x;
+            want.y = target->pos.y - head.y;
+            want.z = target->pos.z - head.z;
+            want.Normalize_00023E46();
+        } else {
+            want = dir;
+        }
+        request = 0;
+    }
+    mode = current != 0 ? current : saved;
+    switch (mode) {
+    case 0:
+        if (h->actor->IsPlayer_000AF083() && h->m_344 != 0) {
+            want.x = h->m_334.x - head.x;
+            want.y = h->m_334.y - head.y;
+            want.z = h->m_334.z - head.z;
+            want.Normalize_00023E46();
+        } else {
+            Vec3 chosen;
+            Vec3* p = AI_ChooseLook_00084C9A(this, &chosen, h, eye, dir);
+            want = *p;
+            if (current != 0 || saved != 0)
+                want = lookAt;
+        }
+        break;
+    case 3: {
+        AIFollowObject* follow = (AIFollowObject*)followActor;
+        if (follow->m_84 != NULL)
+            point = *(Vec3*)((u8*)*follow->m_84 + 0x30);
+        else
+            point = follow->m_38;
+    }
+        // fall through
+    case 1:
+        want.x = point.x - head.x;
+        want.y = point.y - head.y;
+        want.z = point.z - head.z;
+        want.Normalize_00023E46();
+        break;
+    case 2:
+        if ((f32)m_40 == 0.0f) {
+            want = dir;
+        } else {
+            Vec3 tmp;
+            Vec3* p = HeadingToDirXZ(
+                &tmp, (f32)AI_WrapDegrees_00017DEF((f32)((x87)m_40 + dir.XZ().HeadingDegrees())));
+            want = *p;
+        }
+        break;
+    case 4: {
+        AIActor* look = lookActor;
+        if (look != NULL) {
+            if (look->m_498 != 0)
+                look->header->GetHeadPosition(&point);
+            else
+                point = look->pos;
+        }
+        Vec3 tmp;
+        Vec3* e = h->GetEyePosition(&tmp);
+        want.x = point.x - e->x;
+        want.y = point.y - e->y;
+        want.z = point.z - e->z;
+        want.Normalize_00023E46();
+        break;
+    }
+    case 5:
+        want = dir;
+        break;
+    }
+
+    f32 d = dir.x * want.x + dir.z * want.z + dir.y * want.y;
+    if (-0.5f > d) {
+        d = 1.0f;
+        want = dir;
+    }
+    f32 limit = 0.422f > d ? 0.966f : 0.9994f;
+    if (limit > lookAt.z * want.z + lookAt.y * want.y + lookAt.x * want.x) {
+        f32 rate = h->ReactionTime();
+        if (0.5f > dir.x * want.x + dir.z * want.z + dir.y * want.y) {
+            f32 s1 = Vec3_CrossSignXZ(&dir, &want);
+            f32 s2 = Vec3_CrossSignXZ(&lookAt, &want);
+            if ((0.0f > s1 && s2 > 0.0f) || (s1 > 0.0f && 0.0f > s2)) {
+                Vec3 a;
+                f32 t = want.y * 0.0f;
+                if (0.0f > s2) {
+                    a.x = t - want.z;
+                    a.y = want.z * 0.0f - want.x * 0.0f;
+                    a.z = want.x - t;
+                } else {
+                    a.x = want.z - t;
+                    a.y = want.x * 0.0f - want.z * 0.0f;
+                    a.z = t - want.x;
+                }
+                eye = a;
+                eye.Normalize_00023E46();
+                f32 k = (lookAt.z * eye.z + lookAt.y * eye.y + eye.x * lookAt.x) * 2.0f;
+                lookAt.x = lookAt.x - eye.x * k;
+                lookAt.y = lookAt.y - eye.y * k;
+                lookAt.z = lookAt.z - eye.z * k;
+            }
+        }
+        Vec3 lerped = Vec3_LerpDirection(rate, &lookAt, &want);
+        lookAt = lerped;
+    }
+    aimPoint.x = lookAt.x * 1000.0f + head.x;
+    aimPoint.y = lookAt.y * 1000.0f + head.y;
+    aimPoint.z = lookAt.z * 1000.0f + head.z;
+    if (-0.866f > lookAt.y) {
+        Vec3 r;
+        r.x = 0.0f;
+        r.y = 1.0f;
+        r.z = 0.0f;
+        Vec3 axis;
+        f32 t = lookAt.y * 0.0f;
+        axis.x = t - lookAt.z;
+        axis.y = lookAt.z * 0.0f - lookAt.x * 0.0f;
+        axis.z = lookAt.x - t;
+        axis.Normalize_00023E46();
+        r.RotateAboutAxis(&axis, 150.0f);
+        lookAt = r;
+    }
+    if (0.1768f > lookAt.z * dir.z + dir.x * lookAt.x) {
+        f32 side = Vec3_CrossSignXZ(&dir, &lookAt);
+        Vec3 flat = dir;
+        f32 angle = (f32)((x87)side * (x87)77.0f);
+        if (fabs((f64)lookAt.y) > 0.001f) {
+            flat.y = lookAt.y;
+            flat.Normalize_00023E46();
+        }
+        x87 radians = (x87)angle * (x87)-0.0055555557f * (x87)3.1415927f;
+        f32 radiansF = (f32)radians;
+        f32 sn = (f32)sin((f64)radians);
+        f32 cs = (f32)cos((f64)radiansF);
+        lookAt.x = cs * flat.x + flat.z * sn;
+        lookAt.y = flat.y;
+        lookAt.z = flat.z * cs - flat.x * sn;
+    }
+    request = 0;
+}
+
+// ==== teardown and team helpers ======================================================================
+
+void AI_Fn_00095EE1(AIHeader* h);       // SX2AI.cpp
+PON_REF(0x00095EE1, &AI_Fn_00095EE1);
+
+// Deletes the actor's AI: leaves its path, leaves the AI group and, for an
+// actor whose +0x498 is set, also deletes the brain (scalar deleting
+// destructor, vtable slot 0) after taking it out of the group; then frees the
+// header through the allocator's free hook.
+// PON_TEST: args=0x4F000100 ret=void seeds=128 use=header poke=0x4F0003C8:{0x41000000|0}
+// PON_TEST: poke=0x41000038:{0x41100000|0} poke=0x40000498:{1|0|0x100} poke=0x4F00015C:{0x40500000|0}
+// PON_TEST: poke=0x40500000:0x41800000 poke=0x41800000:0x000853AD poke=0x002EFB0C:0x7C100000
+PON_FUNC(0x000891C3) __attribute__((disable_tail_calls)) void AI_DeleteHeader(AIHeader* h) {
+    if (h->m_2C8 != NULL)
+        AI_LeavePath(h->m_2C8->m_38, h->actor);
+    g_aiGroup_002FBEA8.RemoveHeader_0009D52B(h);
+    if (h->actor->m_498 != 0 && h->brain != NULL) {
+        g_aiGroup_002FBEA8.RemoveBrain_0009D42B(h->brain);
+        AIBrain* brain = h->brain;
+        if (brain != NULL) {
+            typedef void(__thiscall * DeleteFn)(AIBrain*, s32);
+            (**(DeleteFn**)brain)(brain, 1);
+        }
+    }
+    AI_Fn_00095EE1(h);
+    g_pfnFree(h);
+}
+
+// The position of the next usable team entry after `*cursor` (AI_NextTeamEntry),
+// which it stores back in `*cursor`; zero when there is none. Returns `out`.
+// PON_TEST: args=0x40300000,0x4F000100,0x40310000 ret=ptr seeds=128 poke=0x40310000:{0|0x41200000}
+// PON_TEST: stub=0x0008518D:{0x41210000|0} poke=0x41210004:float poke=0x41210008:float poke=0x4121000C:float
+PON_FUNC(0x00089227) Vec3* AI_NextTeamPosition(Vec3* out, AIHeader* h, AITeamEntry** cursor) {
+    AITeamEntry* e = AI_NextTeamEntry(h, *cursor);
+    *cursor = e;
+    if (e == NULL) {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+        return out;
+    }
+    out->x = e->pos.x;
+    out->y = e->pos.y;
+    out->z = e->pos.z;
+    return out;
+}
+
+// Keeps the actor inside its corridor while it faces its target: picks the
+// corridor side (`side` -1: the side its corridor point is on), takes the
+// neighbouring slot on that side (else the other side) whose direction is
+// within the slot's limit of the target, and presses pad bit 4 or 8 (strafe)
+// when the actor is more than 18 (25 while already strafing) inside the
+// corridor's edge, or the other one when it is more than 62 (55) outside it.
+// Returns 1 when it pressed a bit.
+// PON_FIXTURE strafe: poke=0x4F0002B4:{0x40800000|0x40800000|0x40800000|0} poke=0x4F0003C8:{0x41000000|0x41000000|0}
+// PON_FIXTURE strafe: poke=0x41000038:0x41100000 poke=0x408000CC:{0xC2C80000|0xC2C80000|0xC2C80000|0x43160000|0xC33E0000}
+// PON_FIXTURE strafe: poke=0x408000D0:{0|0|0|0x43160000|0xC33E0000} poke=0x408000D4:{0|0|0|0x43160000|0xC33E0000} poke=0x400000CC:float poke=0x400000D0:float
+// PON_FIXTURE strafe: poke=0x400000D4:{0x418F3333|0x4190CCCD|0x41C73333|0x41C8CCCD|0x425B999A|0x425C6666|0x4277999A|0x42786666|0xC18F3333|0xC190CCCD|0xC1C73333|0xC1C8CCCD|0xC25B999A|0xC25C6666|0xC277999A|0xC2786666|0x43160000|0xC33E0000}
+// PON_FIXTURE strafe: poke=0x41100000:{0|0|0|0x43160000|0xC33E0000} poke=0x41100004:{0|0|0|0x43160000|0xC33E0000} poke=0x41100008:{0|0|0|0x43160000|0xC33E0000} poke=0x4110000C:{0|0|0|0x43160000|0xC33E0000}
+// PON_FIXTURE strafe: poke=0x41100010:{0|0|0|0x43160000|0xC33E0000} poke=0x41100014:{0|0|0|0x43160000|0xC33E0000} poke=0x41100018:{0|0|0|0x43160000|0xC33E0000} poke=0x4110001C:{0|0|0|0x43160000|0xC33E0000}
+// PON_FIXTURE strafe: poke=0x41100020:{0|0|0|0x43160000|0xC33E0000} poke=0x41100024:{0|0|0|0x43160000|0xC33E0000} poke=0x41100028:{0|0|0|0x43160000|0xC33E0000} poke=0x4110002C:{0|0|0|0x43160000|0xC33E0000}
+// PON_FIXTURE strafe: poke=0x41100080:float poke=0x41100084:float poke=0x41100088:float poke=0x4110008C:{0xBF000000|0x3F000000|0}
+// PON_FIXTURE strafe: poke=0x41100090:float poke=0x41100094:float poke=0x41100098:float poke=0x4110009C:{0xBF000000|0x3F000000|0}
+// PON_FIXTURE strafe: poke=0x411000A0:float poke=0x411000A4:float poke=0x411000A8:float poke=0x411000AC:{0xBF000000|0x3F800000}
+// PON_FIXTURE strafe: poke=0x411000B0:float poke=0x411000B4:float poke=0x411000B8:float poke=0x411000BC:{0xBF000000|0x3F000000}
+// PON_FIXTURE strafe: poke=0x40500324:{0|4|8|0xC|0x10}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|1|-1|0x100} ret=int seeds=1024 use=header use=strafe
+// PON_TEST: stub=0x00085351:{0|1} stub=0x00085205:{0|1|2|3|-1} execute=0x000853AD,0x000853D7,0x0008542C,0x00023E46
+// PON_TEST: argmask=0x000853AD:0:0xFF
+PON_FUNC(0x0008926E) BOOL AIHeader::StrafeInCorridor(s32 side) {
+    if (m_1B4 == NULL)
+        return 0;
+    AIPathRef* path = m_2C8;
+    if (path == NULL)
+        return 0;
+    bool right = side != 0;
+    if (side == -1)
+        right = CorridorOnRight();
+    bool first = true;
+    s32 slot = NextCorridorSlot(right);
+    Vec3 p = path->SlotPoint(slot);
+    f32 w = path->SlotW(slot);
+    p.Normalize_00023E46();
+    Vec3* target = &m_1B4->pos;
+    if (w > (x87)p.y * target->y + (x87)p.z * target->z + (x87)p.x * target->x) {
+        first = false;
+        slot = NextCorridorSlot(!right);
+        path = m_2C8;
+        Vec3 q = path->SlotPoint(slot);
+        w = path->SlotW(slot);
+        q.Normalize_00023E46();
+        target = &m_1B4->pos;
+        if (w > (x87)q.y * target->y + (x87)q.z * target->z + (x87)q.x * target->x)
+            return 0;
+    }
+    s32 i = AI_CorridorSlot(actor);
+    if (!right) {
+        i++;
+        if (i > 3)
+            i = 0;
+    }
+    Vec3 corner = m_2C8->m_38->corners[i];
+    Vec3 dir;
+    dir.x = corner.x - target->x;
+    dir.y = corner.y - target->y;
+    dir.z = corner.z - target->z;
+    dir.Normalize_00023E46();
+    f32 t = dir.y * 0.0f;
+    Vec3 n;
+    n.x = t - dir.z;
+    n.y = dir.z * 0.0f - dir.x * 0.0f;
+    n.z = dir.x - t;
+    if (first ? !right : right) {
+        n.x = n.x * -1.0f;
+        n.y = n.y * -1.0f;
+        n.z = n.z * -1.0f;
+    }
+    f32 edge = corner.y * n.y + corner.z * n.z + corner.x * n.x;
+    Vec3* pos = &actor->pos;
+    f32 dist = pos->y * n.y + pos->z * n.z + pos->x * n.x - edge;
+    AIBrain* b;
+    if (dist > -18.0f)
+        goto inside;
+    b = brain;
+    {
+        u32 strafing = b->prevPad & 0xC;
+        if (strafing != 0 && dist > -24.0f)
+            goto inside;
+        if (!(-62.0f > dist)) {
+            if (strafing == 0)
+                return 0;
+            if (!(-55.0f > dist))
+                return 0;
+        }
+    }
+    if (first)
+        b->pad |= 4;
+    else
+        b->pad |= 8;
+    return 1;
+inside:
+    if (first)
+        brain->pad |= 8;
+    else
+        brain->pad |= 4;
+    return 1;
 }

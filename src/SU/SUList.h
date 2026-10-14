@@ -104,6 +104,11 @@ public:
     s32 GetTotalCount();                      // used nodes of this block and the chained ones (recursive;
                                               // instances in Overlays.cpp, e.g. 0x000F6A20)
     Node* GetAt(u32 index);                   // the index-th node from the head, NULL past the end (0x000F9233)
+    // Added for DialogMan.cpp (instances 0x001487EB, 0x00148F14, 0x0014879D, 0x00148943).
+    void RemoveNode(Node* node);              // unlinks a node and puts it on the free list
+    BOOL RemoveAt(u32 index);                 // RemoveNode(GetAt(index)) (inline walk)
+    s32 GetTotalCapacity();                   // nodes allocated in this block and the chained ones
+    bool IsFull();                            // cannot grow and every node is used
 
     // Appends a node and returns it.
     Node* Append() {
@@ -120,6 +125,10 @@ public:
     __forceinline void ReleaseAllBody();
     __forceinline s32 GetTotalCountBody();
     __forceinline Node* GetAtBody(u32 index);
+    __forceinline void RemoveNodeBody(Node* node);
+    __forceinline BOOL RemoveAtBody(u32 index);
+    __forceinline s32 GetTotalCapacityBody();
+    __forceinline bool IsFullBody();
 };
 
 template <class T>
@@ -233,6 +242,54 @@ typename SUList<T>::Node* SUList<T>::GetAtBody(u32 index) {
             node = node->m_next;
     }
     return node;
+}
+
+// The node goes to the head of the free list (0x001487EB).
+template <class T>
+void SUList<T>::RemoveNodeBody(Node* node) {
+    if (node->m_prev != NULL)
+        node->m_prev->m_next = node->m_next;
+    if (node->m_next != NULL)
+        node->m_next->m_prev = node->m_prev;
+    if (node == m_head) {
+        m_head = m_head->m_next;
+        if (m_head == NULL)
+            m_tail = NULL;
+    } else if (node == m_tail) {
+        m_tail = m_tail->m_prev;
+    }
+    node->m_prev = NULL;
+    node->m_next = m_free;
+    if (m_free != NULL)
+        m_free->m_prev = node;
+    m_count--;
+    m_free = node;
+}
+
+template <class T>
+BOOL SUList<T>::RemoveAtBody(u32 index) {
+    Node* node = m_head;
+    for (; index != 0; index--) {
+        if (node != NULL)
+            node = node->m_next;
+    }
+    RemoveNode(node);
+    return TRUE;
+}
+
+template <class T>
+s32 SUList<T>::GetTotalCapacityBody() {
+    s32 capacity = m_capacity;
+    if (m_nextBlock != NULL)
+        capacity += m_nextBlock->GetTotalCapacity();
+    return capacity;
+}
+
+template <class T>
+bool SUList<T>::IsFullBody() {
+    if (m_canGrow)
+        return false;
+    return GetTotalCount() == GetTotalCapacity();
 }
 
 // Inserts a new node before m_node (at the end when m_node is NULL; an empty

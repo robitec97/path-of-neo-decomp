@@ -17,7 +17,7 @@ hypotheses). 7 functions, all VALIDATED. Kinds as in `docs/FINDINGS.md`.
   (Skeleton's last bytes `0x002FBE01`/`0x002FBE02`).
 - **inferred** So Skeleton.cpp ends at `0x00082090` and this file runs from
   `0x00082091` to `0x00082F36`; `0x00082F37` starts the AI file that ends
-  before SX2AI.cpp (see `AIHelpers.md`).
+  before SX2AI.cpp (see `AIHeader.md`).
 - **observed** Callers: Louie's options code (`0x0013E5AD`) calls
   Set/IsNotCurrent/SetCameraReset/GetCameraReset; SX2Game.cpp calls the loader
   (`0x00043505`) and the pad update (`0x00040C5A`).

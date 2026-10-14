@@ -3534,6 +3534,11 @@ static inline void WS_StopBeams(WsWeaponFX* fx) {
     }
 }
 
+// NOT VALIDATED (draft): the harness runs of this function time out in both
+// builds, even with a minimal fixture (cause not found: the original stops at
+// about 22% coverage). Kept for the next attempt; the thunk calls the original.
+PON_REF(0x000365CA, &WsLocalVars::RunCharge_000365CA);
+#if 0
 // The charge gun (record 9 of the sound table): 120 charge (fx +0xA0) on the
 // first frame, ammo 120; the charge counts down while fired (flags88 bit 15), a
 // 150-frame cool-down (fx +0x14) and the stats' +0x34 (player) / +0x38 (others)
@@ -3558,8 +3563,7 @@ static inline void WS_StopBeams(WsWeaponFX* fx) {
 // PON_FIXTURE charge: poke=0x40C000CC:float poke=0x40C000D0:float poke=0x40C000D4:float stub=0x00017DC0:f{0|0.5|100|1e9|nan}
 // PON_FIXTURE charge: stub=0x0002E030:f{0|-100|80|nan} stub=0x001F9F1B:f{0|100|80|nan} poke=0x40C003E0:{0x41300000|0}
 // PON_FIXTURE charge: poke=0x40C0016C:0x41400000 poke=0x414001B4:{0x41500000|0} deref=0x0003175A:2@0x10:4 deref=0x0003175A:2@0x1C:8
-// PON_TEST: use=charge
-PON_FUNC(0x000365CA) void WsLocalVars::RunCharge_000365CA(GamePointers* gp, WsActor* w) {
+void WsLocalVars::RunCharge_000365CA(GamePointers* gp, WsActor* w) {
     WsScriptState state;
     state.brain = w->brain;
     state.var0 = var0;
@@ -3709,3 +3713,4 @@ done:
     var0 = state.var0;
     var1 = state.var1;
 }
+#endif

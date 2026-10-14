@@ -93,4 +93,11 @@ tracked `new SX2BulletInfo`, e.g. in `0x00034342`). Kinds as in `docs/FINDINGS.m
 
 ## Status
 
-See the coordinator report; unfinished functions are listed there.
+147 of 151 functions VALIDATED (with the 61 script thunks, 36 melee runners,
+8 gun runners). Not reconstructed (declared with `PON_REF`, callers validated
+with stubs): `0x0003071E` (the bullet flight, 3,375 bytes, `__EH_prolog` with
+a local `{head, count}` list of "bulletAttractor"s, constructor `0x0002C194`,
+destructor `0x0002C19E`), `0x0003175A` (the gun script, 2,995 bytes),
+`0x00037354` (2,594 bytes, 16-byte locals). `0x000365CA` (charge gun runner)
+is written but disabled (`#if 0`): its harness runs time out in both builds
+even with a minimal fixture; the cause was not found.

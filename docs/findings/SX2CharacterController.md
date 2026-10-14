@@ -2,7 +2,7 @@
 
 `Z:\M3\Code\Matrix\Shared\havok\SX2CharacterController.cpp`, reconstructed in
 `src/Matrix/Shared/havok/SX2CharacterController.cpp` (+ `.h`): 47 functions,
-46 VALIDATED, `Move` (0x000FE9E3) PARTIAL (94%).
+46 VALIDATED, `Move` (0x000FE9E3) PARTIAL (94%). (Since then VALIDATED: see "Addition" at the end.)
 
 ## Bounds
 
@@ -84,6 +84,7 @@
   into the local result by the collector during `Step`; Step is a stub in the
   test (it needs the Havok queries), so the local's +1 stays 0. All other
   paths VALIDATED (PARTIAL 94%).
+  (Superseded by the addition below.)
 
 ## Open questions
 
@@ -92,3 +93,26 @@
   declared extern.
 - The 0x318-byte ragdoll class name; SX2Physics +0x08 (a time step?) and
   +0xF4.
+
+## Addition (leftovers pass, 2026-10-14): Move VALIDATED
+
+- **complete** `Move` `0x000FE9E3` is VALIDATED (100%, 256 seeds, no
+  inconclusive runs); only its PON_TEST changed (fixture "floor"), the code did
+  not. All 47 functions of the file re-validate.
+- **test design** The floor lift needs `m_onGround` set in Move's local result,
+  which only `addCdPoint` writes (through `g_penetrationCollector.m_result`).
+  `shallow=0x000FE5A5` runs Step's own body; in two thirds of the runs the
+  controller's phantom (`+0x3C`) is the collector itself (`0x0030BCB0`, given a
+  fake vftable whose slot 11, the phantom's getPenetrations, is `addCdPoint`, also
+  shallow), so the query passes the collector's own fields to addCdPoint as one
+  contact point: a floor (`m_up` × normal.y from `0x0030BD30` / `0x0030BCC4`) of a
+  fake body (type 1 or 5, motion type 2 through `0x001ACCA0`, not a level
+  triangle). Step then sets `m_floorDepth = -1`, so the lift runs whenever
+  `m_floorUp` (poked, or the contact's) exceeds 0.999.
+- **test design** SetupCapsule's ST0 value is now chosen
+  (`stub=0x000FCBD8:f{0.001|0.002|0.0005|-1}`): with the harness's own random
+  values (e.g. 100, i.e. a 10000-unit capsule) the first sub step went backwards
+  and the loop then needed tens of thousands of radius-sized steps (the old 4
+  timeouts; with Step running, a lazy-page-limit trap after 3 minutes per seed).
+- **checked** Mutations fail: the m_onGround test dropped, `>=` 0.999, 0.02 for
+  0.03, the lift factor dropped.

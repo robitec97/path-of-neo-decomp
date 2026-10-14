@@ -43,7 +43,10 @@ static inline s32 FloatArg(f32 f) {
 // After a step: every body touched hard enough is told (slot 9, with the
 // physics manager), then the list is cleared. `this` is the
 // hkWorldPostSimulationListener part (+4).
-// PON_TEST: conv=thiscall args=ptr,ptr ret=void use=bodies poke=0x4F000108:0x40700100
+// (`this` = 0x4F000100 is the +4 part: the count is at 0x4F000108.)
+// PON_TEST: conv=thiscall args=ptr,ptr ret=void poke=0x4F000104:0x40700100 poke=0x4F000108:{0|1|2|4}
+// PON_TEST: poke=0x4F00010C:0x40400100 poke=0x4F000110:0x40500100 poke=0x4F000114:0x40400100 poke=0x4F000118:0x40600100
+// PON_TEST: poke=0x40400100:0x4E400000 poke=0x40500100:0x4E400000 poke=0x40600100:0x4E400000 poke=0x4E400024:0x0016F10B
 PON_FUNC(0x00100DD1) void SX2ContactEventHandler::postSimulationCallback(void*, void*) {
     for (s32 i = 0; i < m_count; i++)
         m_touched[i]->vf09((s32)m_physics);
@@ -74,7 +77,7 @@ PON_FUNC(0x00100E28) SX2ContactEventHandler::SX2ContactEventHandler(SX2Physics* 
 PON_FUNC(0x00100E4C) void* __thiscall SX2ContactEventHandler_ListenerDeletingDtor(
     hkWorldPostSimulationListener* listener, u32 flags) {
     SX2ContactEventHandler* self = (SX2ContactEventHandler*)((u8*)listener - 4);
-    self->~SX2ContactEventHandler();
+    self->SX2ContactEventHandler::~SX2ContactEventHandler();
     if (flags & 1)
         ::operator delete(self);
     return self;
@@ -122,9 +125,11 @@ PON_FUNC(0x00100E82) f32 SX2ContactEventHandler::TriangleNormalDot(const hkConta
 // (slot 8) are remembered for the post-step notification; above 0.1 both
 // bodies hear about it (slot 13) and an impact sound plays (speed * 100).
 // PON_FIXTURE ev: conv=thiscall args=ptr ret=void seeds=400
-// PON_FIXTURE ev: poke=0x40000108:0x40100100 poke=0x4000010C:{0x40200100|0x40200100|0x40280100}
+// PON_FIXTURE ev: poke=0x40000108:{0x40100100|0x40180100} poke=0x4000010C:{0x40200100|0x40200100|0x40280100}
+// PON_FIXTURE ev: poke=0x40180100:0x40900100 poke=0x4018010C:0x40100100 poke=0x40180104:{6|9}
+// PON_FIXTURE ev: poke=0x40900100:0x4E100000
 // PON_FIXTURE ev: poke=0x40000114:0x40300100 poke=0x4000011C:{0x3F800000|0xBDCCCCCD|0x3DCCCCCC|0x7FC00000|0xC1200000}
-// PON_FIXTURE ev: poke=0x4010010C:0 poke=0x40100104:{3|5} poke=0x40100100:0x4E100000
+// PON_FIXTURE ev: poke=0x4010010C:0 poke=0x40100104:{3|5} poke=0x40100100:0x40900100
 // PON_FIXTURE ev: poke=0x40100120:0x40400100 poke=0x4020010C:0 poke=0x4028010C:0x40200100
 // PON_FIXTURE ev: poke=0x40200104:{1|7} poke=0x40200120:0x40500100 poke=0x4E100014:0x001ACCA0
 // PON_FIXTURE ev: stub=0x001ACCA0:{0x17|0x17|2} argmask=0x001ACCA0:0:0

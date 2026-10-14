@@ -540,7 +540,7 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   30 + 147 of 151 functions, `src/unknown/PathRoutines.cpp`,
   `src/Matrix/Scripts/WeaponScript.cpp`): MainScript's "PathRoutineList" (19
   trigger routines: doors and door sounds, hurt, upside-down flip, player
-  flags, kill triggers; `0x0002D387` may still be MainScript.cpp's), and the
+  flags, kill triggers), and the
   weapon scripts: dropped / decaying weapons, shots (recoil, rumble, sound),
   bullet info ("BulletDamageTable"), impacts, grenades, remote charge,
   rockets, melee, turret, gun runners; 61 "ActorLocalVar" thunks. All 151
@@ -647,6 +647,36 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   `0x0008BABB` passes its own actor parameter's address as an output id; a
   65000-update cover wait is unreachable; a lock that is neither actor nor
   object leaves a stale point. [findings](findings/SX2AI.md)
+- **Character scripts, Matrix\Scripts\MainScript.cpp, script setup**
+  (`0x0001F0AE`–`0x0002D386`, 96 + 40 + 77 functions,
+  `src/unknown/CharacterScripts.cpp`, `src/Matrix/Scripts/MainScript.cpp`,
+  `src/unknown/ScriptSetup.cpp`; `LevelScript.h` extended additively):
+  per-character scripts (ActorLocalVar scripts and their creators; no `.rdata`
+  triple of their own, so possibly part of the Lobby Fight Demo file,
+  hypothesis); MainScript.cpp `0x0002359A`–`0x00027554` with the level-init
+  and actor-script dispatchers (`0x00025BDB`, `0x000245C3`, 128 level cases
+  each); a second `.rdata` triple at `0x0027F248` shows a separate TU
+  `0x00027565`–`0x0002D386` (script setup helpers: preloads, triggers,
+  sounds, hit reactions). PathRoutines.cpp starts at `0x0002D387`. Original
+  slips: a debug printf with a NULL format (`0x0002A973`); a fade compares
+  its third value with the second instead of its target (`0x0002A9FE`); an
+  inverted enable flag (`0x0002B78B`); a NULL test after use (`0x000220E1`);
+  list Clear functions leave the head dangling.
+  [characters](findings/CharacterScripts.md), [main](findings/MainScript.md),
+  [setup](findings/ScriptSetup.md)
+- **SX3NavLoad.cpp, SX3NavMesh.cpp, SX3Scheduler.cpp** (`0x0009F523`–`0x000A5500`,
+  5 + 91 + 24 functions, `src/Matrix/Shared/AI/`; the NavLoad/NavMesh split at
+  `0x0009FCEC` is a guess): nav meshes (polygons, neighbour links), path tables
+  built by A*, the nav manager `0x00300830` (routing tables, portals, links),
+  the brain's 0x30-byte route record at `+0x248`, the per-frame Steer
+  (`0x000A3C10`, returns a state 0–9) and the event scheduler. A rendering
+  file (dcs models, rtlight, shadows, viewport, platform init `0x000A7D58`)
+  and SX3FastInstance.cpp (`0x000A884D`) follow; SX3Material.cpp starts at
+  `0x000A888B`. Original bugs: A* never ends when the goal neighbours the
+  start polygon; auto-pull checks the wrong vertex's mark; FindPoly never
+  uses polygon 1 as a hint; two functions read one past the three vertex
+  indices; the scheduler inserts after the first later event.
+  [navmesh](findings/SX3NavMesh.md), [scheduler](findings/SX3Scheduler.md)
 
 ## Harness (`tools/emu/`)
 
@@ -780,7 +810,9 @@ briefing gives a `perl alarm` substitute for `timeout`.
 DONE (2026-10-14): argument counts across an intervening thiscall (see the
 harness section).
 
-Harness requests, not done yet: a seed that reaches the lazy-page limit
+Harness requests, not done yet: a string literal within 256 bytes of the end
+of the reconstructed object cannot be read for the string comparison (the
+call fails; SX3NavMesh pads with a dummy string); a seed that reaches the lazy-page limit
 passes (both builds trap alike) but takes ~3 minutes; data reachable only
 through a pointer field of a stubbed callee's argument is not compared
 (`deref=` reads one level); transparent CRT functions (`fabs`) ignore

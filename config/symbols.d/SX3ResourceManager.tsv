@@ -1,0 +1,3 @@
+symbol	address	note
+??0ResModuleList@@QAE@PBDPAX@Z	0x000733C0	SX3ResourceManager.cpp view of the animation module list constructor (SX2Game.cpp: SX2ModuleList(const char*, int), ret 8)
+?append@?$CChain@H@@UAEHPBHPAH@Z	0x000F18C8	CChain<int>::append: slot 6 of every CChain vftable, one folded body (DiskManBack.cpp); LoadActorVoices calls it directly on g_loadingVoices

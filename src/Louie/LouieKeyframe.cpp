@@ -20,6 +20,8 @@ int strcmp(const char* a, const char* b);
 
 #define LOUIEKEYFRAME_FILE "Z:\\M3\\Code\\Louie\\LouieKeyframe.cpp"
 #define LOUIEKEYFRAME_SULIST_FILE "z:\\m3\\code\\su\\SUList.h"
+// Keeps clang from dropping MSVC's NULL test of new's result before a constructor.
+#define KEEP_NULL_CHECK() __asm__ volatile("" ::: "memory")
 
 inline void* operator new(unsigned int, void* p) throw() {
     return p;
@@ -29,6 +31,9 @@ inline void* operator new(unsigned int, void* p) throw() {
 // The empty debug hook (0x00023ECD), called with a string in ECX after serialising it.
 void __thiscall LouieKeyframe_DebugHook_00023ECD(void* self);
 PON_REF(0x00023ECD, &LouieKeyframe_DebugHook_00023ECD);
+// "" (pooled with the end of another literal).
+extern const char g_emptyString_0027F6FF[];
+PON_REF(0x0027F6FF, &g_emptyString_0027F6FF);
 // The out-of-line ~LouieRenderObject (LouieRenderObject.cpp).
 void __thiscall LouieRenderObject_Destruct(LouieRenderObject* self);
 PON_REF(0x00146F57, &LouieRenderObject_Destruct);
@@ -36,13 +41,23 @@ PON_REF(0x000676F4, &LouieLayerGroupContext::operator=);   // folded with SkMat3
 u8 Louie_IsLevel13Point2_0013F031();
 
 // The Louie manager (LouieManager.h's LouieManager, 0x002EFB4C) as this file uses it.
+struct LkLoadSave;
+struct LkPauseMenu;
 struct LkManager {
-    u8 m_00[0x25];
+    u8 m_00[0x0C];
+    LkPauseMenu* m_pauseMenu;                       // 0x0C: the pause menu overlay
+    u8 m_10[0x20 - 0x10];
+    u8 m_loadSave[0x05];                            // 0x20: CLoadSaveManager (LoadSaveManager.h)
     u8 m_25;                                        // 0x25: bit 1 set by the hook 0x0013F281
+    u8 m_26[0x630 - 0x26];
+    u32 m_630;                                      // 0x630: bit 0 set by hook 19
     void SetPendingStop(LouieFile* file);           // 0x00144950
     void LinkFile(s32 id, LouieFile* file);         // 0x0014565C
     void StopFile(LouieFile* file);                 // 0x00145AB5
+    void OnPauseHook(LouieHook* hook, LouieFile* file);   // 0x00144EB7
+    LkLoadSave* LoadSave() { return (LkLoadSave*)m_loadSave; }
 };
+PON_REF(0x00144EB7, &LkManager::OnPauseHook);
 PON_REF(0x00144950, &LkManager::SetPendingStop);
 PON_REF(0x0014565C, &LkManager::LinkFile);
 PON_REF(0x00145AB5, &LkManager::StopFile);
@@ -144,6 +159,15 @@ PON_REF(0x000A8DC3, &LouieKeyframeObjectTree::GetTotalCount);
 PON_REF(0x000A8DC3, &LouieTree<LouieLayer>::GetTotalCount);
 PON_REF(0x000A8DC3, &LouieKeyframeTree::GetTotalCount);
 PON_REF(0x001483A3, &LouieTree<LouieLayer>::ReleaseAll);
+
+// The hook list (LouieFile.h) and the files' int / string / float variable lists.
+template <> LouieHookList::Node* LouieHookList::GetAt(u32 index);
+template <> LouieIntVariableList::Node* LouieIntVariableList::GetAt(u32 index);
+template <> LouieStringVariableList::Node* LouieStringVariableList::GetAt(u32 index);
+template <> LouieFloatVariableList::Node* LouieFloatVariableList::GetAt(u32 index);
+PON_REF(0x000F9233, &LouieIntVariableList::GetAt);       // folded (Overlays.cpp area)
+PON_REF(0x000F9233, &LouieStringVariableList::GetAt);
+PON_REF(0x000F9233, &LouieFloatVariableList::GetAt);
 
 // SU_LinkList (SU/SU_LinkList.h): the frame labels.
 template <> SULinkNode<LouieFrameLabel>::~SULinkNode();
@@ -295,6 +319,138 @@ __forceinline void* LkVectorDeletingDtor(void* nodes, u32 flags, u32 size, SUVec
         operator delete(nodes);
     return nodes;
 }
+
+// ---- the hooks called by "Call Hook" commands (LouieHooks.cpp unless noted; Hook(hook, file)) ----
+typedef void (*LouieHookFn)(LouieHook* hook, LouieFile* file);
+void LouieHook_ReloadLevel(LouieHook* hook, LouieFile* file);          // 0x0013DA34
+void LouieHook_LoadFrontEnd(LouieHook* hook, LouieFile* file);         // 0x0013DA61
+void LouieHook_GetFileCount(LouieHook* hook, LouieFile* file);         // 0x0013E4F3
+void LouieHook_WeaponHint(LouieHook* hook, LouieFile* file);           // 0x0013D36D
+void LouieHook_CurrentWeaponSlot(LouieHook* hook, LouieFile* file);    // 0x0013D430
+void LouieHook_LoadChapter(LouieHook* hook, LouieFile* file);          // 0x0013D917
+void LouieHook_SetInventoryFlag31(LouieHook* hook, LouieFile* file);   // 0x0013D4D6
+void LouieHook_ReticlePosition(LouieHook* hook, LouieFile* file, f32 a3, f32 a4);   // 0x0013E241
+void LouieHook_CountChapters(LouieHook* hook, LouieFile* file);        // 0x0013D672
+void LouieHook_CountPlayedChapters(LouieHook* hook, LouieFile* file);  // 0x0013D6A4
+void LouieHook_IsChapterPlayed(LouieHook* hook, LouieFile* file);      // 0x0013D7EC
+void LouieHook_StartNewGame(LouieHook* hook, LouieFile* file);         // 0x0013D849
+void LouieHooksGetWeaponStatus(LouieHook* hook, LouieFile* file);      // 0x0013E572
+void LouieHook_ShowGoals(LouieHook* hook, LouieFile* file);            // 0x0013D9F8
+void LouieHook_ScrollGoals(LouieHook* hook, LouieFile* file);          // 0x0013DA09
+void LouieHook_ClearValue(LouieHook* hook, LouieFile* file);           // 0x0013D41C
+void LouieHook_MoveChoice(LouieHook* hook, LouieFile* file);           // 0x0013DA79
+void LouieHook_Pause(LouieHook* hook, LouieFile* file, s32 resume);    // 0x0013DAAA
+void LouieHook_PauseFrame(LouieHook* hook, LouieFile* file, u8 pause); // 0x0013DABA
+void LouieHook_SelectChoice(LouieHook* hook, LouieFile* file);         // 0x0013DAD3
+void Options_HandleHook_000F99A3(LouieHook* hook, LouieFile* file);    // Overlays.cpp
+void LouieHook_NextOption(LouieHook* hook, LouieFile* file);           // 0x0013E8C1
+void LouieHook_PrevOption(LouieHook* hook, LouieFile* file);           // 0x0013EC0E
+void LouieHook_SaveOptions(LouieHook* hook, LouieFile* file);          // 0x0013EF59
+void LouieHook_OptionText(LouieHook* hook, LouieFile* file);           // 0x0013E0C1
+void LouieHook_RestoreOptions(LouieHook* hook, LouieFile* file);       // 0x0013DAFD
+void LouieHook_BackupOptions(LouieHook* hook, LouieFile* file);        // 0x0013DAE4
+void LouieHook_GetPlayerFlag(LouieHook* hook, LouieFile* file);        // 0x0013DE0C
+void LouieHook_GetFlagCDC(LouieHook* hook, LouieFile* file);           // 0x0013DD96
+void LouieHook_TogglePlayerFlag(LouieHook* hook, LouieFile* file);     // 0x0013DDCA
+void LouieHook_GetFlag4D8To4(LouieHook* hook, LouieFile* file);        // 0x0013DE44
+void LouieHook_GetFlag4D8To2(LouieHook* hook, LouieFile* file);        // 0x0013DE78
+void LouieHook_GetConfigType(LouieHook* hook, LouieFile* file);        // 0x0013DEAC
+void LouieHook_GetTwo(LouieHook* hook, LouieFile* file);               // 0x0013DEC5
+void LouieHook_SetLanguage(LouieHook* hook, LouieFile* file);          // 0x0013E228
+void LouieHook_ResetMoviePlayer(LouieHook* hook, LouieFile* file);     // 0x0013DF0A
+void LouieHook_MaterialsCommand(LouieHook* hook, LouieFile* file);     // 0x0013DF1E
+void LouieHook_IsSpecialLevel(LouieHook* hook, LouieFile* file);       // 0x0013DF5B
+void LouieHook_GetFlag4D8To0(LouieHook* hook, LouieFile* file);        // 0x0013DFB0
+void LouieHook_SetFlag942(LouieHook* hook, LouieFile* file);           // 0x0013DFE5
+void LouieHook_TakeFlag942(LouieHook* hook, LouieFile* file);          // 0x0013E001
+void LouieKeyframe_EmptyHook_00023ECD(LouieHook* hook, LouieFile* file);   // the shared empty function
+PON_REF(0x0013DA34, &LouieHook_ReloadLevel);
+PON_REF(0x0013DA61, &LouieHook_LoadFrontEnd);
+PON_REF(0x0013E4F3, &LouieHook_GetFileCount);
+PON_REF(0x0013D36D, &LouieHook_WeaponHint);
+PON_REF(0x0013D430, &LouieHook_CurrentWeaponSlot);
+PON_REF(0x0013D917, &LouieHook_LoadChapter);
+PON_REF(0x0013D4D6, &LouieHook_SetInventoryFlag31);
+PON_REF(0x0013E241, &LouieHook_ReticlePosition);
+PON_REF(0x0013D672, &LouieHook_CountChapters);
+PON_REF(0x0013D6A4, &LouieHook_CountPlayedChapters);
+PON_REF(0x0013D7EC, &LouieHook_IsChapterPlayed);
+PON_REF(0x0013D849, &LouieHook_StartNewGame);
+PON_REF(0x0013E572, &LouieHooksGetWeaponStatus);
+PON_REF(0x0013D9F8, &LouieHook_ShowGoals);
+PON_REF(0x0013DA09, &LouieHook_ScrollGoals);
+PON_REF(0x0013D41C, &LouieHook_ClearValue);
+PON_REF(0x0013DA79, &LouieHook_MoveChoice);
+PON_REF(0x0013DAAA, &LouieHook_Pause);
+PON_REF(0x0013DABA, &LouieHook_PauseFrame);
+PON_REF(0x0013DAD3, &LouieHook_SelectChoice);
+PON_REF(0x000F99A3, &Options_HandleHook_000F99A3);
+PON_REF(0x0013E8C1, &LouieHook_NextOption);
+PON_REF(0x0013EC0E, &LouieHook_PrevOption);
+PON_REF(0x0013EF59, &LouieHook_SaveOptions);
+PON_REF(0x0013E0C1, &LouieHook_OptionText);
+PON_REF(0x0013DAFD, &LouieHook_RestoreOptions);
+PON_REF(0x0013DAE4, &LouieHook_BackupOptions);
+PON_REF(0x0013DE0C, &LouieHook_GetPlayerFlag);
+PON_REF(0x0013DD96, &LouieHook_GetFlagCDC);
+PON_REF(0x0013DDCA, &LouieHook_TogglePlayerFlag);
+PON_REF(0x0013DE44, &LouieHook_GetFlag4D8To4);
+PON_REF(0x0013DE78, &LouieHook_GetFlag4D8To2);
+PON_REF(0x0013DEAC, &LouieHook_GetConfigType);
+PON_REF(0x0013DEC5, &LouieHook_GetTwo);
+PON_REF(0x0013E228, &LouieHook_SetLanguage);
+PON_REF(0x0013DF0A, &LouieHook_ResetMoviePlayer);
+PON_REF(0x0013DF1E, &LouieHook_MaterialsCommand);
+PON_REF(0x0013DF5B, &LouieHook_IsSpecialLevel);
+PON_REF(0x0013DFB0, &LouieHook_GetFlag4D8To0);
+PON_REF(0x0013DFE5, &LouieHook_SetFlag942);
+PON_REF(0x0013E001, &LouieHook_TakeFlag942);
+PON_REF(0x00023ECD, &LouieKeyframe_EmptyHook_00023ECD);
+void LouieHook_SaveSlotState_0013F1E6(LouieHook* hook, LouieFile* file);
+void LouieHook_SetManagerFlag_0013F281(LouieHook* hook, LouieFile* file);
+// The UI shell (the manager's base, LouieManager.h's LouieGameUI): the pause menu overlay +0x0C,
+// the save manager +0x20 (LoadSaveManager.h's CLoadSaveManager).
+struct LkPauseMenu {
+    void RestartLevel();                                               // 0x000F86F7 (Overlays.cpp)
+};
+PON_REF(0x000F86F7, &LkPauseMenu::RestartLevel);
+struct LkLoadSave {
+    void ShowDashboardPrompt(LouieHook* hook, LouieFile* file);        // 0x0003D22F
+    void Hook_MemCardBoot(LouieHook* hook, LouieFile* file);           // 0x0003BE54
+    void ShowNoSpace(LouieHook* hook, LouieFile* file);                // 0x0003C8D6
+    void Hook_LoadCheck(LouieHook* hook, LouieFile* file);             // 0x0003C825
+    void FillSlotNames(LouieFile* file);                               // 0x0003D2CB
+    void SetGameSlotFromHook(LouieHook* hook, LouieFile* file);        // 0x0003C06D
+    void Hook_LoadGame(LouieHook* hook, LouieFile* file);              // 0x0003CE9B
+};
+PON_REF(0x0003D22F, &LkLoadSave::ShowDashboardPrompt);
+PON_REF(0x0003BE54, &LkLoadSave::Hook_MemCardBoot);
+PON_REF(0x0003C8D6, &LkLoadSave::ShowNoSpace);
+PON_REF(0x0003C825, &LkLoadSave::Hook_LoadCheck);
+PON_REF(0x0003D2CB, &LkLoadSave::FillSlotNames);
+PON_REF(0x0003C06D, &LkLoadSave::SetGameSlotFromHook);
+PON_REF(0x0003CE9B, &LkLoadSave::Hook_LoadGame);
+struct LkWeaponSelector {                                              // the file itself
+    void SetIconHook(s32 varId);                                       // 0x000F6F35 (Overlays.cpp)
+};
+PON_REF(0x000F6F35, &LkWeaponSelector::SetIconHook);
+BOOL LoadSave_IsEnabled();                                             // 0x0003B68E
+PON_REF(0x0003B68E, &LoadSave_IsEnabled);
+void siLockPlayerController_Xbox();                                    // 0x0015602C (its messages)
+PON_REF(0x0015602C, &siLockPlayerController_Xbox);
+void Louie_UnlockPlayerController_001560CE();                          // 0x001560CE (hypothesis: the unlock)
+PON_REF(0x001560CE, &Louie_UnlockPlayerController_001560CE);
+// The current viewport (SXCamera.cpp): +0x4C0 cleared by hook 18.
+extern u8* g_lkViewport_002EEC5C;
+PON_REF(0x002EEC5C, &g_lkViewport_002EEC5C);
+extern s32 g_lkLanguage_002EF59C;                                     // the language option
+PON_REF(0x002EF59C, &g_lkLanguage_002EF59C);
+extern LouieHookList g_louieHooks;                                     // 0x0030F8F4 (LouieFile.cpp)
+PON_REF(0x0030F8F4, &g_louieHooks);
+
+// The non-EH "vector constructor iterator" (trivially destructible element types).
+void __stdcall VectorConstructorIterator_00011087(void* array, u32 size, s32 count, void* ctor);
+PON_REF(0x00011087, &VectorConstructorIterator_00011087);
 
 // ---- this file's globals ---------------------------------------------------------------------
 // The shuffled deck of 1..5 behind "Random Number" commands for the range 1..5, and the
@@ -597,7 +753,7 @@ PON_FUNC(0x0013F5BE) void LouieKeyframeCommandSetPosition::Apply(LouieKeyframeOb
 PON_FUNC(0x0013F65B) LouieKeyframeCommandChangeMaterial::LouieKeyframeCommandChangeMaterial() {
     m_objectId = -1;
     m_materialId = -1;
-    m_path.Str()->Format("");
+    m_path.Str()->Format(g_emptyString_0027F6FF);
     m_type = 0xC;
     m_commandType = 0;
     m_stringVarId = -1;
@@ -655,9 +811,9 @@ PON_FUNC(0x0013F80F) BOOL LouieKeyframeCommandLoadText::Serialise(sfSerialiser* 
 }
 
 // Stops the file (and quits its linked file the same way: a virtual call to this slot).
-// `this` is a Quit command (vftable 0x002A8E68); the linked file's +0x1E4 is not 2, so the
-// recursion runs once and ends.
-// PON_TEST: conv=thiscall args=ptr,0x40100100,ptr,ptr,{0|0|1} ret=void poke=0x4F000100:0x002A8E68
+// The test gives `this` the Stop command's vftable (0x002A8E48): a call to the original
+// through Quit's own vftable would run the original while the reconstruction's is a stub.
+// PON_TEST: conv=thiscall args=ptr,0x40100100,ptr,ptr,{0|0|1} ret=void poke=0x4F000100:0x002A8E48
 // PON_TEST: poke=0x401002E4:{2|2|1} poke=0x40100314:{0|0x40200100} poke=0x402002E4:{1|2}
 // PON_TEST: poke=0x40200314:0 poke=0x002EFB4C:0x40500000
 PON_FUNC(0x0013F847) void LouieKeyframeCommandQuit::Execute(LouieKeyframe*, LouieFile* file, LouieLayerGroup*,
@@ -859,7 +1015,7 @@ PON_FUNC(0x0013FC5D) LouieLayerGroupContext::LouieLayerGroupContext() {
 
 // Whether a group is reachable by the file's direction keys (the file maps all four and the
 // group has a tab order).
-// PON_TEST: conv=thiscall args=0x40100100 ret=int poke=0x4F000128:0x40200100 poke=0x40200358:{0|1|5}
+// PON_TEST: conv=thiscall args=0x40100100 ret=bool poke=0x4F000128:0x40200100 poke=0x40200358:{0|1|5}
 // PON_TEST: poke=0x40100190:{0xFFFFFFFF|0|3}
 PON_FUNC(0x0013FC89) u8 LouieLayerGroup::IsLinked_0013FC89(LouieLayerGroup* group) {
     BOOL linked = FALSE;
@@ -868,12 +1024,12 @@ PON_FUNC(0x0013FC89) u8 LouieLayerGroup::IsLinked_0013FC89(LouieLayerGroup* grou
     return linked;
 }
 
-// PON_TEST: conv=thiscall ret=int poke=0x4F000128:{0|0x40200100|0x40200100} poke=0x4020035C:{0|1|0xFFFFFFFE|3}
-PON_FUNC(0x0013FCA6) BOOL LouieLayerGroup::IsOwnerActive() {
+// PON_TEST: conv=thiscall ret=bool poke=0x4F000128:{0|0x40200100|0x40200100} poke=0x4020035C:{0|1|0xFFFFFFFE|3}
+PON_FUNC(0x0013FCA6) u8 LouieLayerGroup::IsOwnerActive() {
     LouieFile* file = m_owner;
     if (file != NULL && (file->m_flags & 1))
-        return TRUE;
-    return FALSE;
+        return 1;
+    return 0;
 }
 
 // PON_TEST: conv=thiscall args=ptr,ptr ret=int
@@ -1047,4 +1203,1231 @@ template <> PON_FUNC(0x0014002B) void LouieCommandListBase::RemoveNode(Node* nod
 // PON_TEST: conv=thiscall args=ptr,{1|2|3} ret=void stub=0x00046D5B:{0x4E000000}
 template <> PON_FUNC(0x0014008B) void LouieCommandListBase::AllocNodes(Node** out, s32 count) {
     LkListAllocPlainBody(this, out, count);
+}
+
+// ==== commands (2/3) ============================================================================
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x001400EA) LouieKeyframeCommandSetVariableObjectString::LouieKeyframeCommandSetVariableObjectString() {
+    m_varId = -1;
+    m_value.Str()->Format(g_emptyString_0027F6FF);
+    m_type = 0xD;
+}
+
+// Slot 2 of the Set Variable Object String vftable (compiler-generated).
+// PON_TEST: conv=thiscall args={0|1} ret=ptr
+PON_FUNC(0x00140140) void* __thiscall LouieKeyframeCommandSetVariableObjectString_DeletingDtor(
+    LouieKeyframeCommandSetVariableObjectString* self, u32 flags) {
+    self->LouieKeyframeCommandSetVariableObjectString::~LouieKeyframeCommandSetVariableObjectString();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+
+// The out-of-line copy of the inline ~LouieCommandList.
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0014015C) void __thiscall LouieCommandList_Destruct(LouieCommandList* self) {
+    self->~LouieCommandList();
+}
+
+// Gives *slot a copy of a blit, text or line object (allocating one of the object's type when
+// *slot is NULL); other types are left alone.
+// PON_TEST: args=0x40000100,0x40100100 ret=void poke=0x40000100:{0|0x40200100} poke=0x40100114:{2|3|4|1}
+// PON_TEST: stub=0x00046D5B:{0|0x40300100}
+PON_FUNC(0x00140161) void Louie_CloneRenderObject_00140161(LouieRenderObject** slot, LouieRenderObject* object) {
+    LouieRenderObject* copy;
+    switch (object->m_type) {
+    case 4:
+        copy = *slot;
+        if (copy == NULL) {
+            copy = new (LOUIEKEYFRAME_FILE, 0x76) LouieRenderObjectLine;
+            KEEP_NULL_CHECK();
+        }
+        ((LouieRenderObjectLine*)copy)->CopyLine((LouieRenderObjectLine*)object);
+        break;
+    case 3:
+        copy = *slot;
+        if (copy == NULL) {
+            copy = new (LOUIEKEYFRAME_FILE, 0x5D) LouieRenderObjectText;
+            KEEP_NULL_CHECK();
+        }
+        ((LouieRenderObjectText*)copy)->CopyText((LouieRenderObjectText*)object);
+        break;
+    case 2:
+        copy = *slot;
+        if (copy == NULL) {
+            copy = new (LOUIEKEYFRAME_FILE, 0x64) LouieRenderObjectBlit;
+            KEEP_NULL_CHECK();
+        }
+        ((LouieRenderObjectBlit*)copy)->CopyBlit((LouieRenderObjectBlit*)object);
+        break;
+    default:
+        return;
+    }
+    *slot = copy;
+}
+
+// Slot 2 of the abstract command's vftable (compiler-generated, ~LouieKeyframeCommand inlined).
+// PON_TEST: conv=thiscall args={0|1} ret=ptr
+PON_FUNC(0x00140265) void* __thiscall LouieKeyframeCommand_DeletingDtor_00140265(LouieKeyframeCommand* self,
+                                                                                u32 flags) {
+    self->LouieKeyframeCommand::~LouieKeyframeCommand();
+    if (flags & 1)
+        operator delete(self);
+    return self;
+}
+
+// The commands' copy assignments (compiler-generated: every member but the vptr).
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr
+PON_FUNC(0x00140282) LouieKeyframeCommandGoto& LouieKeyframeCommandGoto::operator=(const LouieKeyframeCommandGoto& other) {
+    m_type = other.m_type;
+    m_commandType = other.m_commandType;
+    m_varId = other.m_varId;
+    m_frame = other.m_frame;
+    m_groupId = other.m_groupId;
+    m_labelResolved = other.m_labelResolved;
+    *m_label.Str() = *((LouieFileString&)other.m_label).Str();
+    return *this;
+}
+
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr
+PON_FUNC(0x001402BF) LouieKeyframeCommandChangeMaterial& LouieKeyframeCommandChangeMaterial::operator=(
+    const LouieKeyframeCommandChangeMaterial& other) {
+    m_type = other.m_type;
+    m_objectId = other.m_objectId;
+    m_materialId = other.m_materialId;
+    *m_path.Str() = *((LouieFileString&)other.m_path).Str();
+    m_commandType = other.m_commandType;
+    m_stringVarId = other.m_stringVarId;
+    return *this;
+}
+
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr
+PON_FUNC(0x001402F8) LouieKeyframeCommandSetVariableObjectString& LouieKeyframeCommandSetVariableObjectString::operator=(
+    const LouieKeyframeCommandSetVariableObjectString& other) {
+    m_type = other.m_type;
+    m_varId = other.m_varId;
+    *m_value.Str() = *((LouieFileString&)other.m_value).Str();
+    return *this;
+}
+
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr
+PON_FUNC(0x0014031D) LouieKeyframeCommandSetPosition& LouieKeyframeCommandSetPosition::operator=(
+    const LouieKeyframeCommandSetPosition& other) {
+    m_type = other.m_type;
+    m_objectId = other.m_objectId;
+    m_pos[0] = other.m_pos[0];
+    m_pos[1] = other.m_pos[1];
+    m_pos[2] = other.m_pos[2];
+    m_commandType = other.m_commandType;
+    m_varId = other.m_varId;
+    return *this;
+}
+
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr
+PON_FUNC(0x00140350) LouieKeyframeCommandSetAlpha& LouieKeyframeCommandSetAlpha::operator=(
+    const LouieKeyframeCommandSetAlpha& other) {
+    m_type = other.m_type;
+    m_colour = other.m_colour;
+    m_objectId = other.m_objectId;
+    m_commandType = other.m_commandType;
+    m_varId = other.m_varId;
+    return *this;
+}
+
+// Folded for every 0x14-byte command (Random Number, Set Text, SetObjectSize).
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr
+PON_FUNC(0x00140377) LouieKeyframeCommandRandomNumber& LouieKeyframeCommandRandomNumber::operator=(
+    const LouieKeyframeCommandRandomNumber& other) {
+    m_type = other.m_type;
+    m_varId = other.m_varId;
+    m_start = other.m_start;
+    m_end = other.m_end;
+    return *this;
+}
+
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr
+PON_FUNC(0x00140398) LouieKeyframeCommandSetTextFormatting& LouieKeyframeCommandSetTextFormatting::operator=(
+    const LouieKeyframeCommandSetTextFormatting& other) {
+    m_type = other.m_type;
+    for (s32 i = 0; i < 2; i++)
+        m_varIds[i] = other.m_varIds[i];
+    m_objectId = other.m_objectId;
+    return *this;
+}
+
+// Runs a command list for this keyframe (a4 of each command: the list).
+// PON_TEST: conv=thiscall args=ptr,0x40100100,{0|1} ret=void poke=0x4F000104:0x40200100 poke=0x40200124:0x40300100
+// PON_TEST: poke=0x40300128:0x40400100 poke=0x40100108:{0|0x40500000}
+// PON_TEST: poke=0x40500000:0x40600000 poke=0x40500008:{0|0x40500010} poke=0x40500010:0x40600100 poke=0x40500018:0
+// PON_TEST: poke=0x40600000:0x002A8E48 poke=0x40600100:0x002A8E48
+PON_FUNC(0x001403C8) void LouieKeyframe::RunCommands(LouieLayerGroup*, LouieCommandList* list, s32 flag) {
+    LouieFile* file = m_layer->m_group->m_owner;
+    for (LouieCommandList::Node* node = list->m_head; node != NULL; node = node->m_next)
+        node->m_data->Execute(this, file, m_layer->m_group, list, flag);
+}
+
+// The base constructor keeps ECX (/GL): it runs for real.
+// PON_TEST: conv=thiscall ret=ptr execute=0x0013F4F4
+PON_FUNC(0x00140402) LouieKeyframeCommandSetXPosition::LouieKeyframeCommandSetXPosition() {
+    m_type = 0xE;
+}
+
+// PON_TEST: conv=thiscall ret=ptr execute=0x0013F4F4
+PON_FUNC(0x00140417) LouieKeyframeCommandSetYPosition::LouieKeyframeCommandSetYPosition() {
+    m_type = 0xF;
+}
+
+// The context's constructor keeps EDX (/GL): it runs for real.
+// PON_TEST: conv=thiscall ret=ptr execute=0x0013FC5D
+PON_FUNC(0x00140433) LouieKeyframeObject::LouieKeyframeObject() {
+    m_materialList = -1;
+    m_group = NULL;
+    m_timeline = NULL;
+    m_timelineId = -1;
+    m_08 = 0;
+    m_id = -1;
+    m_object = NULL;
+    m_boundsZ = 0.0f;
+    m_boundsY = 0.0f;
+    m_boundsX = 0.0f;
+}
+
+// The out-of-line copy of the inline ~LouieLayerTree (a jump to Clear).
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:0 poke=0x4F000114:0
+PON_FUNC(0x0014046D) void __thiscall LouieLayerTree_Destruct(LouieLayerTree* self) {
+    self->~LouieLayerTree();
+}
+
+// The group's own render object: a copy of `object` scaled from the group's bounds into the
+// parent object's box, with the parent's alpha applied.
+// PON_TEST: conv=thiscall args={0|0x40100100},0x40200100 ret=ptr poke=0x4F00016C:{0|0x40300100}
+// PON_TEST: poke=0x40300100:0x002A98C8 out=0x00140161:0:0x40400100 stub=0x00145F36:{0}
+// PON_TEST: out=0x00145F36:3:{0x3F000000|0x3F800000|0x3E800000} out=0x00145F36:0:{0x3F800000|0}
+// PON_TEST: poke=0x4F00012C:{0|0x3F000000} poke=0x4F000130:{0x3F800000|0x40000000} poke=0x4F000134:{0|0x3E000000}
+// PON_TEST: poke=0x4F000138:{0x3F800000|0x3F400000} execute=0x0013EF94
+PON_FUNC(0x00140472) LouieRenderObject* LouieLayerGroup::PlaceObject(LouieRenderObject* parent, LouieRenderObject* object) {
+    if (m_object == NULL)
+        Louie_CloneRenderObject_00140161(&m_object, object);
+    else
+        m_object->CopyFrom(object);
+    if (parent != NULL) {
+        f32 px, py, pz, ox, oy, oz;
+        parent->GetPosition(&px, &py, &pz);
+        object->GetPosition(&ox, &oy, &oz);
+        f32 parentW = parent->m_size[0];
+        f32 parentH = parent->m_size[1];
+        f32 objectW = object->m_size[0];
+        f32 objectH = object->m_size[1];
+        LouieRenderObject* o = m_object;
+        LouieBounds b = m_bounds;
+        f32 sx = parentW / (b.m_x1 - b.m_x0);
+        f32 sy = parentH / (b.m_y1 - b.m_y0);
+        o->m_size[0] = objectW * sx;
+        o->m_size[2] = 1.0f;
+        o->m_size[1] = objectH * sy;
+        o = m_object;
+        o->m_position[0] = sx * (ox - b.m_x0) + px;
+        o->m_position[2] = pz;
+        o->m_position[1] = sy * (oy - b.m_y0) + py;
+        f32 c0, c1, c2, c3, alpha;
+        parent->GetColour(&c0, &c1, &c2, &c3);
+        m_object->GetColour(&c0, &c1, &c2, &alpha);
+        c3 = alpha * c3;
+        m_object->SetBaseColour(c0, c1, c2, c3);
+    }
+    return m_object;
+}
+
+// Starts the timeline again at a keyframe (at least 1); objects embedding it get its state.
+__forceinline void LkCopyContextToObjectsBody(LouieLayerGroup* group) {
+    if (group->m_embedders.GetTotalCount() > 0) {
+        for (LouieEmbedderList::Node* node = group->m_embedders.m_head; node != NULL; node = node->m_next)
+            node->m_data->m_context = *group;
+    }
+}
+
+// "embedders": the list at +0x70 (count +0x80, next block +0x88, head +0x78) with one or two
+// objects (0x40200100, 0x40300100) in nodes at 0x40100100 / 0x40100110.
+// PON_FIXTURE embedders: execute=0x0013FF63 poke=0x4F000180:{0|2|1} poke=0x4F000188:0
+// PON_FIXTURE embedders: poke=0x4F000178:{0x40100100|0x40100100|0} poke=0x40100100:0x40200100
+// PON_FIXTURE embedders: poke=0x40100108:{0|0x40100110} poke=0x40100110:0x40300100 poke=0x40100118:0
+// PON_TEST: conv=thiscall args={0|1|5|0xFFFFFFFF} ret=void use=embedders
+PON_FUNC(0x001405C6) void LouieLayerGroup::GotoFrame(s32 frame) {
+    m_gotoFrame = frame < 1 ? 1 : frame;
+    m_time = -1;
+    m_stopped = 0;
+    LkCopyContextToObjectsBody(this);
+}
+
+// The keyframe of a frame label, -1 when no keyframe has it.
+// PON_TEST: conv=thiscall args=0x40100100 ret=int poke=0x4F0001BC:{0|0x40200100|0x40200100}
+// PON_TEST: poke=0x40200100:{0|0x40300100} poke=0x40200108:0x40500000 poke=0x4020010C:3 poke=0x40300100:0
+// PON_TEST: poke=0x40300108:0x40500010 poke=0x4030010C:7 stub=0x001175EC:{0|1|0xFFFFFFFF}
+PON_FUNC(0x00140609) s32 LouieLayerGroup::FindFrameLabel(SUString* label) {
+    LouieFrameLabelList::Node* node = m_frameLabels.m_head;
+    while (node != NULL) {
+        LouieFrameLabelList::Node* cur = node;
+        node = node->m_next;
+        if (cur->m_data.m_name.Str()->Compare(*label) == 0)
+            return cur->m_data.m_frame;
+    }
+    return -1;
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400018:0
+template <> PON_FUNC(0x0014063F) void LouieCommandListBase::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400018:0
+template <> PON_FUNC(0x00140687) void LouieEmbedderList::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall args={0|1|2|3} ret=ptr poke=0x4F000108:{0|0x40100100} poke=0x40100118:{0|0x40200100}
+// PON_TEST: poke=0x40200118:0
+template <> PON_FUNC(0x001406CF) LouieHookList::Node* LouieHookList::GetAt(u32 index) {
+    return GetAtBody(index);
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x4E000000} poke=0x4F000104:0x40100100
+PON_FUNC(0x001406E7) void LouieTextIter::Remove() {
+    SUTreeNode* node = m_node;
+    Next(0);
+    ((SUTreeBase*)m_tree)->Remove(node);
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000114:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400014:0
+template <> PON_FUNC(0x00140700) void LouieKeyframeTree::Clear() {
+    ClearBody();
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000114:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400014:0
+template <> PON_FUNC(0x00140745) void LouieTimelineTree::Clear() {
+    ClearBody();
+}
+
+// The node with a key (Overlays.cpp calls it LouieMap::Lookup), NULL when absent.
+struct LouieMap {
+    SUTreeNode* Lookup(s32 key);
+};
+// PON_TEST: conv=thiscall args={-1|3|4|5|9|2|8} ret=ptr poke=0x4F000108:{0x4E000000|0}
+// PON_TEST: poke=0x4E000000:{0|0x4E100000} poke=0x4E000004:{0|0x4E200000} poke=0x4E000010:{4|6}
+// PON_TEST: poke=0x4E100000:0 poke=0x4E100004:0 poke=0x4E100010:2 poke=0x4E200000:0 poke=0x4E200004:0 poke=0x4E200010:8
+PON_FUNC(0x0014078A) SUTreeNode* LouieMap::Lookup(s32 key) {
+    SUTreeNode* node = ((SUTreeBase*)this)->m_root;
+    while (node != NULL) {
+        s32 k = ((LouieTreeNode<s32>*)node)->m_key;
+        if (k == key)
+            break;
+        if (k > key)
+            node = node->left;
+        else
+            node = node->right;
+    }
+    return node;
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000114:{0|0x40400000}
+// PON_TEST: poke=0x40400000:{0|0x40500000} poke=0x40400014:0
+template <> PON_FUNC(0x001407A8) void LouieKeyframeObjectTree::Clear() {
+    ClearBody();
+}
+
+// The keyframe object tree's node constructor (passed to the vector constructor iterator).
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x001407ED) LouieKeyframeObjectTree::Node* __thiscall LouieKeyframeObjectNode_Construct(
+    LouieKeyframeObjectTree::Node* node) {
+    new (&node->m_data) LouieKeyframeObject;
+    return node;
+}
+
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x001407FC) SULinkNode<LouieFrameLabel>::~SULinkNode() {}
+
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=ptr poke=0x4F000108:{0|5} stub=0x00046D5B:{0x40500000}
+template <> PON_FUNC(0x00140804) LouieFrameLabelList::Node* LouieFrameLabelList::NewNode(Node* prev, Node* next,
+                                                                                    const char* name) {
+    return NewNodeBody(prev, next, name);
+}
+
+// PON_TEST: conv=thiscall args=0x40000100,0x40100100,0x40200100 ret=void stub=0x000F9233:{0x40300100}
+// PON_TEST: poke=0x4F000108:{0|1|2|3|4|5|6|7|8|9|10} poke=0x40300104:{1|2|3} poke=0x4F000114:{1|2|3}
+// PON_TEST: poke=0x40200108:{1|2|3}
+PON_FUNC(0x0014085D) void LouieKeyframeCommandIntConditional::Run(LouieKeyframe* keyframe, LouieFile* file,
+                                                                  LouieLayerGroup* group) {
+    s32 value = file->m_intVars.GetAt(m_lvalueId)->m_data.m_value;
+    bool result;
+    switch (m_compareType) {
+    case 0:
+        result = value < m_compare.m_value;
+        break;
+    case 1:
+        result = value <= m_compare.m_value;
+        break;
+    case 2:
+        result = value == m_compare.m_value;
+        break;
+    case 3:
+        result = value > m_compare.m_value;
+        break;
+    case 4:
+        result = value >= m_compare.m_value;
+        break;
+    case 5:
+        result = value < group->m_loaded;
+        break;
+    case 6:
+        result = value <= group->m_loaded;
+        break;
+    case 7:
+        result = value == group->m_loaded;
+        break;
+    case 8:
+        result = value > group->m_loaded;
+        break;
+    case 9:
+        result = value >= group->m_loaded;
+        break;
+    default:
+        result = true;
+        break;
+    }
+    keyframe->RunCommands(group, result ? &m_true : &m_false, 0);
+}
+
+// "layerkf": the layer tree (+0x3C, root +0x44) holds layers in the nodes 0x4E000000 (key 3,
+// root) and 0x4E100000 (key 9); their keyframe trees (+0x14 in the node, root +0x1C) hold the
+// keyframe nodes 0x4D000000 (key 1, root) -> 0x4D100000 (key 5) whose payloads are the
+// keyframes 0x4C000000 (index 1) and 0x4C100000 (index {5|2}).
+// PON_FIXTURE iter: execute=0x0013C5D0,0x0013FFAC,0x00117848
+// PON_FIXTURE layerkf: use=iter poke=0x4E000000:0 poke=0x4E000004:0x4E100000 poke=0x4E000008:0 poke=0x4E000010:3
+// PON_FIXTURE layerkf: poke=0x4E100000:0 poke=0x4E100004:0 poke=0x4E100008:0x4E000000 poke=0x4E100010:9
+// PON_FIXTURE layerkf: poke=0x4E00001C:{0x4D000000|0x4D000000|0} poke=0x4E10001C:0x4D000000
+// PON_FIXTURE layerkf: poke=0x4D000000:0 poke=0x4D000004:0x4D100000 poke=0x4D000008:0 poke=0x4D000010:1
+// PON_FIXTURE layerkf: poke=0x4D100000:0 poke=0x4D100004:0 poke=0x4D100008:0x4D000000 poke=0x4D100010:5
+// PON_FIXTURE layerkf: poke=0x4D000014:0x4C000000 poke=0x4D100014:0x4C100000 poke=0x4C000000:1 poke=0x4C100000:{5|2}
+// PON_TEST: conv=thiscall args={0|0x4E000014} ret=ptr use=layerkf poke=0x4F00015C:0x4E000014
+// PON_TEST: poke=0x4F000108:{0|1|3|7}
+PON_FUNC(0x00140927) LouieKeyframe* LouieLayerGroup::GetCurrentKeyframe(LouieLayer* layer) {
+    s32 frame = m_loaded == 0 ? 1 : m_loaded;
+    if (layer == NULL)
+        layer = m_firstLayer;
+    LouieTextIter found;
+    found.m_node = NULL;
+    found.m_tree = layer;
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = layer;
+    found.Begin();
+    it.Begin();
+    if (it.m_node == NULL)
+        return NULL;
+    SUTreeNode* node = found.m_node;
+    do {
+        if (((LouieKeyframeTree::Node*)it.m_node)->m_data->m_index > frame)
+            break;
+        node = it.m_node;
+        it.Next(0);
+    } while (it.m_node != NULL);
+    return ((LouieKeyframeTree::Node*)node)->m_data;
+}
+
+// PON_TEST: conv=thiscall ret=void use=embedders
+PON_FUNC(0x0014099D) void LouieLayerGroup::CopyContextToObjects() {
+    LkCopyContextToObjectsBody(this);
+}
+
+// The largest index of any layer's last keyframe (at least 1).
+// PON_TEST: conv=thiscall ret=int use=layerkf poke=0x4F000144:{0x4E000000|0x4E000000|0} execute=0x0013FF94
+PON_FUNC(0x001409C6) s32 LouieLayerGroup::GetLastFrame() {
+    LouieTextIter it;
+    it.m_tree = &m_layers;
+    it.m_node = NULL;
+    s32 last = -1;
+    it.Begin();
+    if (it.m_node != NULL) {
+        do {
+            LouieTextIter end;
+            end.m_node = NULL;
+            end.m_tree = &((LouieTree<LouieLayer>::Node*)it.m_node)->m_data;
+            end.Last();
+            s32 index = ((LouieKeyframeTree::Node*)end.m_node)->m_data->m_index;
+            if (index > last)
+                last = index;
+            it.Next(0);
+        } while (it.m_node != NULL);
+        if (last >= 1)
+            return last;
+    }
+    return 1;
+}
+
+// The keyframe the timeline's time has reached (not past the last one).
+// PON_TEST: conv=thiscall args=0x40100100,float ret=int stub=0x001409C6:{1|3|7|0x7FFFFFFF}
+// PON_TEST: poke=0x4F000100:{0|33|100|1000|0xFFFFFFFF}
+PON_FUNC(0x00140A26) s32 LouieLayerGroup::GetFrameAtTime(s32* lastFrame, f32 msPerFrame) {
+    s32 frame = (s32)((f32)m_time / msPerFrame + 1.0f);
+    s32 last = GetLastFrame();
+    *lastFrame = last;
+    if (last <= frame)
+        return last;
+    return frame;
+}
+
+// Sends a message to the group: every layer's current keyframe runs the commands of its
+// handler for the message (only while Louie is enabled in the debug settings and, unless
+// forced, while the file is active). The file's current group is this one meanwhile.
+// PON_TEST: conv=thiscall args={3|4},{0|1} ret=void use=layerkf poke=0x4F000144:{0x4E000000|0x4E000000|0}
+// PON_TEST: poke=0x002EF594:0x40800000 poke=0x408002E8:{1|1|1|0} stub=0x0013FCA6:{0|1|0x100}
+// PON_TEST: poke=0x4F000128:0x40900000 poke=0x409001EC:0x40A00000 stub=0x00140927:{0x40B00000|0x40C00000}
+// PON_TEST: poke=0x40B00054:{0x40B10000|0} poke=0x40B10000:4 poke=0x40B10028:0 poke=0x40C00054:0x40C10000
+// PON_TEST: poke=0x40C10000:3 poke=0x40C10028:0x40C20000 poke=0x40C20000:4 poke=0x40C20028:0
+PON_FUNC(0x00140A52) void LouieLayerGroup::SendEvent_00140A52(s32 event, s32 force) {
+    if (g_debugSettings->m_2E8 == 0)
+        return;
+    if (force == 0 && !IsOwnerActive())
+        return;
+    LouieLayerGroup** current = &m_owner->m_currentGroup;
+    LouieLayerGroup* saved = *current;
+    *current = this;
+    BOOL handled = FALSE;
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_layers;
+    it.Begin();
+    if (it.m_node != NULL) {
+        do {
+            LouieKeyframe* keyframe = GetCurrentKeyframe(&((LouieTree<LouieLayer>::Node*)it.m_node)->m_data);
+            for (LouieMessageHandlerList::Node* node = keyframe->m_handlers.m_head; node != NULL;
+                 node = node->m_next) {
+                if (node->m_data.m_messageId == event) {
+                    handled = TRUE;
+                    keyframe->RunCommands(this, &node->m_data.m_commands, 0);
+                    break;
+                }
+            }
+            it.Next(0);
+        } while (it.m_node != NULL);
+        if (handled)
+            CopyContextToObjects();
+    }
+    m_owner->m_currentGroup = saved;
+}
+
+// ==== the hook dispatcher =======================================================================
+
+// Calls the hook the command names (by its position in the hook list 0x0030F8F4; the hook's
+// own id selects the function). Ids 43-48 and those above 72 do nothing.
+// PON_TEST: conv=thiscall args=0x40100100 ret=void seeds=512 stub=0x001406CF:{0x40200100}
+// PON_TEST: poke=0x40200104:{0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|54|55|56|57|58|59|60|61|62|63|64|65|66|67|68|69|70|71|72|73|0xFFFFFFFF}
+// PON_TEST: poke=0x002EFB4C:0x40300000 poke=0x4030000C:0x40400000 poke=0x002EEC5C:0x40500000
+// PON_TEST: stub=0x0003B68E:{0|1} stub=0x001396D9:{0x40600100} poke=0x40600100:{0|1|1|1|2}
+// PON_TEST: poke=0x40100130:{0x3F800000|0x40000000} poke=0x40100134:{0x40400000|0} poke=0x40100138:{0x3E800000|0x41000000}
+// PON_TEST: poke=0x4010013C:{0x3F000000|0x42000000}
+PON_FUNC(0x00140B07) void LouieKeyframeCommandCallHook::CallHook(LouieFile* file) {
+    LouieHook* hook = &g_louieHooks.GetAt(m_hookId)->m_data;
+    switch (hook->m_id) {
+    case 0:
+        g_lkManager_002EFB4C->m_pauseMenu->RestartLevel();
+        break;
+    case 1:
+        g_lkManager_002EFB4C->LoadSave()->ShowDashboardPrompt(hook, file);
+        break;
+    case 2:
+        LouieHook_ReloadLevel(hook, file);
+        break;
+    case 3:
+        LouieHook_LoadFrontEnd(hook, file);
+        break;
+    case 4:
+        LouieHook_GetFileCount(hook, file);
+        break;
+    case 5:
+        g_lkManager_002EFB4C->LoadSave()->Hook_MemCardBoot(hook, file);
+        break;
+    case 6:
+        g_lkManager_002EFB4C->LoadSave()->ShowNoSpace(hook, file);
+        break;
+    case 7:
+        LouieKeyframe_EmptyHook_00023ECD(hook, file);
+        break;
+    case 8:
+        g_lkManager_002EFB4C->LoadSave()->Hook_LoadCheck(hook, file);
+        break;
+    case 9:
+        g_lkManager_002EFB4C->OnPauseHook(hook, file);
+        break;
+    case 10:
+        LouieHook_WeaponHint(hook, file);
+        break;
+    case 11:
+        LouieHook_CurrentWeaponSlot(hook, file);
+        break;
+    case 12:
+        file->SendEvent(hook->m_returnMessage, 0);
+        break;
+    case 13:
+        LouieHook_LoadChapter(hook, file);
+        break;
+    case 14:
+        LouieHook_SetInventoryFlag31(hook, file);
+        break;
+    case 15: {
+        LouieBounds bounds = file->m_bounds;
+        LouieHook_ReticlePosition(hook, file, bounds.m_y1 - bounds.m_y0, bounds.m_x1 - bounds.m_x0);
+        break;
+    }
+    case 16:
+        LouieHook_CountChapters(hook, file);
+        break;
+    case 17:
+        ((LkWeaponSelector*)file)->SetIconHook(hook->m_returnVariableId);
+        break;
+    case 18:
+        *(s32*)(g_lkViewport_002EEC5C + 0x4C0) = 0;
+        break;
+    case 19:
+        if (LoadSave_IsEnabled())
+            g_lkManager_002EFB4C->m_630 |= 1;
+        break;
+    case 20:
+        LouieHook_StartNewGame(hook, file);
+        break;
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+        LouieHooksGetWeaponStatus(hook, file);
+        break;
+    case 25:
+        LouieHook_ShowGoals(hook, file);
+        break;
+    case 26:
+        LouieKeyframe_EmptyHook_00023ECD(hook, file);
+        break;
+    case 27:
+        LouieHook_ScrollGoals(hook, file);
+        break;
+    case 28:
+        LouieHook_ClearValue(hook, file);
+        break;
+    case 29:
+        LouieHook_MoveChoice(hook, file);
+        break;
+    case 30:
+    case 31:
+        LouieHook_Pause(hook, file, hook->m_id == 30);
+        break;
+    case 32:
+    case 33:
+        LouieHook_PauseFrame(hook, file, hook->m_id == 32);
+        break;
+    case 34:
+        LouieHook_SelectChoice(hook, file);
+        break;
+    case 35:
+        if (*file->GetHookValue(hook->m_returnVariableId) == 1)
+            siLockPlayerController_Xbox();
+        else
+            Louie_UnlockPlayerController_001560CE();
+        break;
+    case 36:
+        g_lkManager_002EFB4C->LoadSave()->FillSlotNames(file);
+        break;
+    case 37:
+        g_lkManager_002EFB4C->LoadSave()->SetGameSlotFromHook(hook, file);
+        break;
+    case 38:
+        g_lkManager_002EFB4C->LoadSave()->Hook_LoadGame(hook, file);
+        break;
+    case 39:
+        Options_HandleHook_000F99A3(hook, file);
+        break;
+    case 40:
+        LouieHook_SaveSlotState_0013F1E6(hook, file);
+        break;
+    case 41:
+        LouieHook_SetManagerFlag_0013F281(hook, file);
+        break;
+    case 42:
+        *file->GetHookValue(hook->m_returnVariableId) = g_lkLanguage_002EF59C;
+        break;
+    case 49:
+        LouieHook_CountPlayedChapters(hook, file);
+        break;
+    case 50:
+        LouieHook_NextOption(hook, file);
+        break;
+    case 51:
+        LouieHook_PrevOption(hook, file);
+        break;
+    case 52:
+        LouieHook_SaveOptions(hook, file);
+        break;
+    case 53:
+        LouieHook_OptionText(hook, file);
+        break;
+    case 54:
+        LouieHook_BackupOptions(hook, file);
+        break;
+    case 55:
+        LouieHook_RestoreOptions(hook, file);
+        break;
+    case 56:
+        LouieHook_GetPlayerFlag(hook, file);
+        break;
+    case 57:
+        LouieHook_GetFlagCDC(hook, file);
+        break;
+    case 58:
+        LouieHook_TogglePlayerFlag(hook, file);
+        break;
+    case 59:
+        LouieHook_GetFlag4D8To4(hook, file);
+        break;
+    case 60:
+    case 61:
+    case 64:
+        LouieHook_GetFlag4D8To2(hook, file);
+        break;
+    case 62:
+        LouieHook_GetConfigType(hook, file);
+        break;
+    case 63:
+        LouieHook_GetTwo(hook, file);
+        break;
+    case 65:
+        LouieHook_SetLanguage(hook, file);
+        break;
+    case 66:
+        LouieHook_ResetMoviePlayer(hook, file);
+        break;
+    case 67:
+        LouieHook_MaterialsCommand(hook, file);
+        break;
+    case 68:
+        LouieHook_IsChapterPlayed(hook, file);
+        break;
+    case 69:
+        LouieHook_IsSpecialLevel(hook, file);
+        break;
+    case 70:
+        LouieHook_GetFlag4D8To0(hook, file);
+        break;
+    case 71:
+        LouieHook_SetFlag942(hook, file);
+        break;
+    case 72:
+        LouieHook_TakeFlag942(hook, file);
+        break;
+    }
+}
+
+// ==== commands (3/3) ============================================================================
+
+// Jumps to a keyframe of the target group (this file's own for id -1; any other becomes the
+// file's pending group): by label (looked up once), by int variable, the next or previous
+// keyframe, else the stored index. An empty label only warns and jumps to keyframe 1.
+// PON_TEST: conv=thiscall args=0x40100100 ret=void stub=0x001391C7:{0|0x40200100|0x40200100}
+// PON_TEST: poke=0x4F000114:{0xFFFFFFFF|3} poke=0x4F000108:{1|1|2|3|4|5} poke=0x4F000118:{0|0|1}
+// PON_TEST: stub=0x001175DE:{0|1} stub=0x001396D9:{0x40300100} poke=0x40300100:{7|0} poke=0x40200108:{1|4}
+PON_FUNC(0x00141059) void LouieKeyframeCommandGoto::Run(LouieFile* file) {
+    s32 id = m_groupId;
+    LouieLayerGroup* group = file->FindLayerGroup(id);
+    if (group == NULL)
+        return;
+    if (id != -1)
+        file->m_pendingGroup = group;
+    s32 frame = 1;
+    switch (m_commandType) {
+    case 1:
+        if (m_labelResolved == 0) {
+            if (!m_label.Str()->IsEmpty()) {
+                frame = group->FindFrameLabel(m_label.Str());
+                m_frame = frame;
+                m_labelResolved = 1;
+            } else {
+                RimTrace("Warning:  Goto command called w/ empty frame label!\n");
+            }
+            break;
+        }
+        frame = m_frame;
+        break;
+    case 2:
+        frame = *file->GetHookValue(m_varId);
+        break;
+    case 3:
+        frame = group->m_loaded + 1;
+        break;
+    case 4:
+        frame = group->m_loaded - 1;
+        break;
+    default:
+        frame = m_frame;
+        break;
+    }
+    group->GotoFrame(frame);
+}
+
+// PON_TEST: conv=thiscall args=ptr,0x40100100,ptr,ptr,int ret=void stub=0x000F9233:{0x40200100}
+PON_FUNC(0x001410F4) void LouieKeyframeCommandSetVariableObjectString::Execute(LouieKeyframe*, LouieFile* file,
+                                                                               LouieLayerGroup*, LouieCommandList*,
+                                                                               s32) {
+    *file->m_stringVars.GetAt(m_varId)->m_data.m_value.Str() = *m_value.Str();
+}
+
+// Sets the position from float variables (SetX / SetY: one variable; Set Position: three in a
+// row), then moves the object.
+// PON_TEST: conv=thiscall args=0x40000100,0x40100100 ret=void poke=0x4F00011C:{0xFFFFFFFF|3|4}
+// PON_TEST: poke=0x4F000104:{0xE|0xF|0x10|0x11} stub=0x000F9233:{0|0x40200100|0x40300100|0x40400100}
+// PON_TEST: poke=0x40200104:0x3F800000 poke=0x40300104:0x40000000 poke=0x40400104:0xC0400000
+PON_FUNC(0x00141117) void LouieKeyframeCommandSetPosition::ApplyVariables(LouieKeyframeObject* object, LouieFile* file) {
+    s32 id = m_varId;
+    if (id < 0)
+        return;
+    LouieFloatVariableList* vars = &file->m_floatVars;
+    LouieFloatVariableList::Node* var = vars->GetAt(id);
+    if (var == NULL)
+        return;
+    f32 x = m_pos[0];
+    f32 y = m_pos[1];
+    f32 z = m_pos[2];
+    s32 type = m_type;
+    if (type == 0xE) {
+        x = var->m_data.m_value;
+    } else if (type == 0xF) {
+        y = var->m_data.m_value;
+    } else if (type == 0x10) {
+        x = var->m_data.m_value;
+        y = vars->GetAt(id + 1)->m_data.m_value;
+        z = vars->GetAt(id + 2)->m_data.m_value;
+    }
+    m_pos[0] = x;
+    m_pos[1] = y;
+    m_pos[2] = z;
+    Apply(object);
+}
+
+// The material named by a string variable: its path and id (FALSE when no material of the
+// file's list has that path).
+// PON_TEST: conv=thiscall args=0x40100100,0x40200100,0x40300100 ret=int poke=0x4F000118:{0xFFFFFFFF|2}
+// PON_TEST: stub=0x000F9233:{0|0x40400100|0x40400100} use=iter poke=0x40100164:{0|0x4E000000}
+// PON_TEST: poke=0x4E000000:0 poke=0x4E000004:0x4E100000 poke=0x4E000008:0 poke=0x4E100000:0 poke=0x4E100004:0
+// PON_TEST: poke=0x4E100008:0x4E000000 stub=0x001FA580:{1|0|1} stub=0x0013890E:{0x40500100}
+PON_FUNC(0x001411E0) BOOL LouieKeyframeCommandChangeMaterial::FindMaterial(LouieFile* file, SUString* path, s32* crc) {
+    if (m_stringVarId < 0)
+        return FALSE;
+    LouieStringVariableList::Node* var = file->m_stringVars.GetAt(m_stringVarId);
+    if (var == NULL)
+        return FALSE;
+    LouieFileString wanted;
+    LouieFileString name;
+    wanted.Str()->Format("%s", var->m_data.m_value.Str()->GetBuffer(0));
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &file->m_materialList;
+    it.Begin();
+    for (SUTreeNode* node = it.m_node; node != NULL; node = it.m_node) {
+        CLouieResourceElement* element = &((LouieMaterialListTree::Node*)node)->m_data;
+        name.Str()->Format("%s", element->GetPath()->GetBuffer(0));
+        char* b = wanted.Str()->GetBuffer(0);
+        char* a = name.Str()->GetBuffer(0);
+        if (strcmp(a, b) == 0) {
+            *path = *element->GetPath();
+            *crc = element->m_id;
+            return TRUE;
+        }
+        it.Next(0);
+    }
+    return FALSE;
+}
+
+// PON_TEST: conv=thiscall args=ptr,0x40100100,ptr,ptr,int ret=void stub=0x000F9233:{0x40200100}
+PON_FUNC(0x0014130B) void LouieKeyframeCommandSetVariableObjectInt::Execute(LouieKeyframe*, LouieFile* file,
+                                                                            LouieLayerGroup*, LouieCommandList*, s32) {
+    file->m_intVars.GetAt(m_varId)->m_data.m_value = m_value;
+}
+
+// Deletes a blit, text or line render object (a quad's is kept: it leaks).
+// PON_TEST: conv=thiscall ret=void poke=0x4F000104:{0|0x40100100} poke=0x40100114:{1|2|3|4|5}
+PON_FUNC(0x0014132A) void LouieKeyframeObject::DeleteObject() {
+    LouieRenderObject* o = m_object;
+    if (o == NULL)
+        return;
+    switch (o->m_type) {
+    case 2:
+        LouieRenderObjectBlit_Destruct(o);
+        break;
+    case 3:
+        LouieRenderObject_Destruct(o);
+        break;
+    case 4:
+        LouieRenderObjectBlit_Destruct(o);
+        break;
+    default:
+        return;
+    }
+    operator delete(o);
+}
+
+// PON_TEST: conv=thiscall args=0x40100100 ret=void poke=0x4F000104:0x40200100 deref=0x0013FC09:0:16
+PON_FUNC(0x00141361) void LouieKeyframeObject::ExtendBounds(LouieBounds* bounds) {
+    LouieRenderObject* o = m_object;
+    f32 x = o->m_position[0];
+    f32 y = o->m_position[1];
+    f32 w = o->m_size[0];
+    f32 h = o->m_size[1];
+    LouieBounds b;
+    b.m_x0 = x;
+    b.m_y0 = y;
+    b.m_y1 = y + h;
+    b.m_x1 = x + w;
+    bounds->Union(&b);
+}
+
+// "timelines": the embedded-timeline tree (+0x9C, root +0xA4) with the nodes 0x4E000000 /
+// 0x4E100000 (payloads at +0x14: the groups 0x4C000000 / 0x4C100000).
+// PON_FIXTURE timelines: use=iter poke=0x4F0001A4:{0x4E000000|0x4E000000|0}
+// PON_FIXTURE timelines: poke=0x4E000000:0 poke=0x4E000004:0x4E100000 poke=0x4E000008:0 poke=0x4E000010:3
+// PON_FIXTURE timelines: poke=0x4E100000:0 poke=0x4E100004:0 poke=0x4E100008:0x4E000000 poke=0x4E100010:9
+// PON_FIXTURE timelines: poke=0x4E000014:0x4C000000 poke=0x4E100014:0x4C100000
+// PON_TEST: conv=thiscall args={0x4C000000|0x4C100000|0x4C200000} ret=int use=timelines
+PON_FUNC(0x001413AA) BOOL LouieLayerGroup::HasTimeline(LouieLayerGroup* group) {
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_timelines;
+    it.Begin();
+    while (it.m_node != NULL) {
+        if (((LouieTimelineTree::Node*)it.m_node)->m_data == group)
+            return TRUE;
+        it.Next(0);
+    }
+    return FALSE;
+}
+
+// Restarts the embedded timelines reachable by the direction keys: the first at keyframe 2
+// (it has the focus: the current tab becomes 0), the others at keyframe 1.
+// PON_TEST: conv=thiscall ret=void use=timelines poke=0x4F000128:0x40100100 poke=0x40100358:{0|1|1}
+// PON_TEST: stub=0x000A8DC3:{0|2|2} poke=0x4F000198:{5|0xFFFFFFFF}
+PON_FUNC(0x001413EC) void LouieLayerGroup::Activate_001413EC() {
+    if (m_owner->m_hasDirections == 0)
+        return;
+    if (m_timelines.GetTotalCount() <= 0)
+        return;
+    m_tab = -1;
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_timelines;
+    it.Begin();
+    while (it.m_node != NULL) {
+        s32 frame;
+        if (m_tab == -1) {
+            m_tab = 0;
+            frame = 2;
+        } else {
+            frame = 1;
+        }
+        ((LouieTimelineTree::Node*)it.m_node)->m_data->GotoFrame(frame);
+        it.Next(0);
+    }
+}
+
+// Walks the objects and does nothing with them (the loop body is empty in this build).
+// PON_TEST: conv=thiscall ret=void use=iter poke=0x4F000134:{0|0x4E000000} poke=0x4E000000:0
+// PON_TEST: poke=0x4E000004:0 poke=0x4E000008:0
+PON_FUNC(0x0014145D) void LouieKeyframe::VisitObjects() {
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_objects;
+    it.Begin();
+    while (it.m_node != NULL)
+        it.Next(0);
+}
+
+// The union of the objects' boxes (each object's box is first unioned with an empty one).
+// PON_TEST: conv=thiscall args=0x40100100 ret=void use=iter poke=0x4F000134:{0|0x4E000000}
+// PON_TEST: poke=0x4E000000:0 poke=0x4E000004:0 poke=0x4E000008:0 deref=0x0013FC09:0:16
+PON_FUNC(0x00141488) void LouieKeyframe::GetBounds(LouieBounds* bounds) {
+    LouieTextIter it;
+    it.m_node = NULL;
+    it.m_tree = &m_objects;
+    it.Begin();
+    while (it.m_node != NULL) {
+        LouieBounds b;
+        b.m_y0 = 1000.0f;
+        b.m_y1 = 0.0f;
+        b.m_x1 = 0.0f;
+        b.m_x0 = 1000.0f;
+        ((LouieKeyframeObjectTree::Node*)it.m_node)->m_data.ExtendBounds(&b);
+        bounds->Union(&b);
+        it.Next(0);
+    }
+}
+
+// PON_TEST: conv=thiscall args={3|9|4} ret=ptr use=iter poke=0x4F000134:{0|0x4E000000|0x4E000000}
+// PON_TEST: poke=0x4E000000:0 poke=0x4E000004:0x4E100000 poke=0x4E000008:0 poke=0x4E000014:3
+// PON_TEST: poke=0x4E100000:0 poke=0x4E100004:0 poke=0x4E100008:0x4E000000 poke=0x4E100014:9
+PON_FUNC(0x001414F0) LouieKeyframeObject* LouieKeyframe::FindObject(s32 id) {
+    LouieTextIter it;
+    it.m_tree = &m_objects;
+    it.m_node = NULL;
+    it.Begin();
+    while (it.m_node != NULL) {
+        if (((LouieKeyframeObjectTree::Node*)it.m_node)->m_data.m_id == id)
+            return &((LouieKeyframeObjectTree::Node*)it.m_node)->m_data;
+        it.Next(0);
+    }
+    return NULL;
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=void
+PON_FUNC(0x0014152F) void LouieKeyframeCommandCallMessage::Send(LouieLayerGroup* group) {
+    group->SendEvent_00140A52(m_messageId, 0);
+}
+
+// A random number in [StartRange, EndRange] into an int variable (an empty range gives
+// 0..99 + StartRange; 1..5 draws from the shuffled deck, without repeats).
+// PON_TEST: conv=thiscall args=ptr,0x40100100,ptr,ptr,int ret=void stub=0x000F9233:{0x40200100}
+// PON_TEST: poke=0x4F00010C:{1|1|0|3|7} poke=0x4F000110:{5|4|2|1|7} stub=0x001F9A11:{0|7|0x7FFF|123}
+PON_FUNC(0x00141540) void LouieKeyframeCommandRandomNumber::Execute(LouieKeyframe*, LouieFile* file,
+                                                                    LouieLayerGroup*, LouieCommandList*, s32) {
+    s32 start = m_start;
+    s32 range = m_end - start + 1;
+    if (range <= 0)
+        range = 100;
+    s32 value;
+    if (start == 1 && range == 5)
+        value = Louie_DrawRandomCard();
+    else
+        value = rand() % range + m_start;
+    file->m_intVars.GetAt(m_varId)->m_data.m_value = value;
+}
+
+// The colour from an int variable, then Apply.
+// PON_TEST: conv=thiscall args=ptr,0x40100100 ret=void stub=0x000F9233:{0x40200100}
+PON_FUNC(0x00141590) void LouieKeyframeCommandSetAlpha::ApplyVariable(LouieKeyframeObject* object, LouieFile* file) {
+    m_colour = file->m_intVars.GetAt(m_varId)->m_data.m_value;
+    Apply(object);
+}
+
+// The out-of-line copy of the inline ~LouieTree (a jump to Clear).
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:0 poke=0x4F000114:0
+PON_FUNC(0x001415BA) void __thiscall LouieKeyframeTree_Destruct(LouieKeyframeTree* self) {
+    self->~LouieKeyframeTree();
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000104:0 poke=0x4F00011C:0
+PON_FUNC(0x001415BF) LouieMessageHandler::~LouieMessageHandler() {}
+
+// PON_TEST: conv=thiscall args=ptr,{1|2|3} ret=void stub=0x00046D5B:{0x4E000000|0x4E000000|0}
+template <> PON_FUNC(0x001415C7) void LouieKeyframeObjectTree::AllocNodes(Node** out, s32 count) {
+    Node* nodes = (Node*)operator new(count * sizeof(Node), SUTREE_FILE, 950);
+    if (nodes != NULL)
+        VectorConstructorIterator_00011087(nodes, sizeof(Node), count, (void*)LouieKeyframeObjectNode_Construct);
+    else
+        nodes = NULL;
+    *out = nodes;
+    for (s32 i = 0; i < count; i++) {
+        if (i == count - 1)
+            nodes[i].m_link.right = NULL;
+        else
+            nodes[i].m_link.right = &nodes[i + 1].m_link;
+        if (i == 0)
+            nodes[i].m_link.parent = NULL;
+        else
+            nodes[i].m_link.parent = &nodes[i - 1].m_link;
+    }
+    m_capacity += count;
+}
+
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:0 poke=0x4F000114:0
+PON_FUNC(0x00141660) LouieLayer::~LouieLayer() {}
+
+// PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000114:{0|0x4E100000}
+// PON_TEST: stub=0x00046D5B:{0x4E200000|0}
+template <> PON_FUNC(0x00141695) void LouieKeyframeTree::Grow(s32 count) {
+    LouieTreeGrowBody(this, count);
+}
+
+// PON_TEST: conv=thiscall args={4|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000114:{0|0x4E100000}
+// PON_TEST: stub=0x00046D5B:{0x4E200000|0}
+template <> PON_FUNC(0x00141729) void LouieTimelineTree::Grow(s32 count) {
+    LouieTreeGrowBody(this, count);
+}
+
+// PON_TEST: conv=thiscall args={0|2|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
+// PON_TEST: poke=0x4F00011C:{0|1} stub=0x00046D5B:{0x4E200000|0}
+template <> PON_FUNC(0x001417BD) void LouieCommandListBase::AddBlock(s32 count) {
+    LkListAddBlockBody(this, count, LouieCommandList_InitBlock);
+}
+
+// PON_TEST: conv=thiscall args={0|2|10} ret=void poke=0x4F000100:{0|0x4E000000|0x4E000000} poke=0x4F000118:{0|0x4E100000}
+// PON_TEST: poke=0x4F00011C:{0|1} stub=0x00046D5B:{0x4E200000|0}
+template <> PON_FUNC(0x00141858) void LouieEmbedderList::AddBlock(s32 count) {
+    LkListAddBlockBody(this, count, LouieEmbedderList_InitBlock);
+}
+
+// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x4F000104:{0|0x40300000} stub=0x00140804:{0x40400000}
+template <> PON_FUNC(0x001418F3) LouieFrameLabel* LouieFrameLabelList::AddTail(const char* name) {
+    return AddTailBody(name);
+}
+
+// Deletes the render object of the object with an id and removes its node (a missing id
+// is not checked).
+// PON_TEST: conv=thiscall args=int ret=void out=0x000F7E2F:0:{0x4E000000} out=0x000F7E2F:0@4:{0x4F000100}
+PON_FUNC(0x0014191B) void __thiscall LouieObjectTree_RemoveObject(LouieObjectTree* tree, s32 id) {
+    LouieTextIter it;
+    tree->Find(&it, id);
+    ((LouieKeyframeObjectTree::Node*)it.m_node)->m_data.DeleteObject();
+    it.Remove();
+}
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x00141943) LouieObjectTree::LouieObjectTree() {}
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x0014195D) LouieCommandList::LouieCommandList() {}
+
+// Deletes every command (virtual deleting destructors) and empties the list.
+// PON_TEST: conv=thiscall ret=void poke=0x4F000108:{0|0x40500000|0x40500000} poke=0x40500000:{0x40600000|0}
+// PON_TEST: poke=0x40500008:{0|0x40500010} poke=0x40500010:0x40600100 poke=0x40500018:0
+// PON_TEST: poke=0x40600000:0x002A8E48 poke=0x40600100:0x002A8E48
+PON_FUNC(0x00141970) void LouieCommandList::DeleteAll() {
+    Node* node = m_head;
+    while (node != NULL) {
+        if (node->m_data != NULL)
+            delete node->m_data;
+        Node* current = node;
+        node = node->m_next;
+        RemoveNode(current);
+    }
+}
+
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr,int ret=void
+PON_FUNC(0x0014199A) void LouieKeyframeCommandIntConditional::Execute(LouieKeyframe* keyframe, LouieFile* file,
+                                                                      LouieLayerGroup* group, LouieCommandList*, s32) {
+    Run(keyframe, file, group);
+}
+
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x001419AE) LouieLayer::LouieLayer() {
+    m_flags = 1;
+}
+
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x001419F4) LouieKeyframeCommandIntConditional::~LouieKeyframeCommandIntConditional() {
+    m_true.DeleteAll();
+    m_false.DeleteAll();
+}
+
+// Ends a pass through the timeline: a restart (`restart`) rewinds the time and keeps the file
+// playing (+0x1E4 = 2); otherwise the file's state becomes 1; the keyframe is reset to 0 at
+// the last keyframe or on a restart. Objects embedding the timeline get its state.
+// PON_TEST: conv=thiscall args={0|1} ret=void poke=0x4F000128:0x40100100 poke=0x4F00015C:0x40200100
+// PON_TEST: poke=0x4F000108:{1|5} execute=0x0013FF94 poke=0x40200108:0x4D000000 poke=0x4D000004:{0|0x4D100000}
+// PON_TEST: poke=0x4D100004:0 poke=0x4D000014:0x4C000000 poke=0x4D100014:0x4C100000 poke=0x4C000000:1 poke=0x4C100000:5
+PON_FUNC(0x00141A5F) void LouieLayerGroup::Finish(s32 restart) {
+    if (restart != 0) {
+        m_owner->m_currentGroup = this;
+        m_time = 0;
+    }
+    LouieTextIter last;
+    last.m_node = NULL;
+    last.m_tree = m_firstLayer;
+    last.Last();
+    if (((LouieKeyframeTree::Node*)last.m_node)->m_data->m_index == m_loaded || restart != 0) {
+        m_loaded = 0;
+        if (restart != 0) {
+            m_owner->m_1E4 = 2;
+            CopyContextToObjects();
+            return;
+        }
+    }
+    m_owner->m_1E4 = 1;
+    CopyContextToObjects();
+}
+
+// Advances the timeline by one frame (33 ms; 30 keyframes per second): a stopped timeline
+// only takes a pending jump and re-enters its keyframe; otherwise the time selects the
+// keyframe (a pending jump wins), and the pass ends at the last keyframe.
+// PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0xFFFFFFFF|0|66|0xFFFFFFF0} poke=0x4F000118:{0|0|1}
+// PON_TEST: poke=0x4F00011C:{0xFFFFFFFF|3|0} poke=0x4F000108:{0|1|3} stub=0x00140A26:{1|2|3|5}
+// PON_TEST: out=0x00140A26:0:{1|3|9} poke=0x4F000128:0x40100100 poke=0x401002E4:{2|1}
+PON_FUNC(0x00141ACE) void LouieLayerGroup::Update_00141ACE() {
+    m_20 = 1;
+    if (m_time < 0)
+        m_time = -1;
+    if (m_stopped != 0) {
+        s32 frame = m_gotoFrame;
+        if (frame > 0) {
+            m_gotoFrame = -1;
+            m_loaded = frame;
+        }
+        EnterFrame(1);
+        return;
+    }
+    s32 time;
+    if (m_time < 0)
+        time = (s32)((f32)(m_gotoFrame - 1) * 0x1.0aaaaap+5f + 1.0f);
+    else
+        time = m_time + 0x21;
+    m_time = time;
+    s32 lastFrame;
+    s32 frame = GetFrameAtTime(&lastFrame, 0x1.0aaaaap+5f);
+    if (m_gotoFrame > 0) {
+        frame = m_gotoFrame;
+        if (frame == m_loaded)
+            m_loaded = 0;
+        m_gotoFrame = -1;
+    }
+    if (frame != m_loaded)
+        SetFrame(frame);
+    if (m_stopped == 0 && m_gotoFrame == -1 && lastFrame <= frame) {
+        s32 state = m_owner->m_1E4;
+        m_stopped = 0;
+        if (state == 2)
+            Finish(1);
+    }
+}
+
+// PON_TEST: conv=thiscall args=0x40100100,0x40200100,float,0x40300100 ret=void
+// PON_TEST: out=0x000F7E2F:0:{0|0x4E000000|0x4E000000} poke=0x4E000018:0x40500100 poke=0x40100104:0x40400100
+// PON_TEST: execute=0x0013EF94,0x0013EFB6 stub=0x00145F36:{0} out=0x00145F36:0:{0x3F800000|0}
+// PON_TEST: out=0x00145F36:3:{0x3F000000|0x40000000} poke=0x40300114:{3|2} poke=0x40400194:0x3F800000
+// PON_TEST: poke=0x40500194:0x40000000
+PON_FUNC(0x00141B97) void LouieLayerGroup::Tween(LouieKeyframeObject* from, LouieKeyframe* next, f32 t,
+                                                 LouieRenderObject* out) {
+    LouieTextIter it;
+    next->m_objects.Find(&it, from->m_id);
+    SUTreeNode* node = it.m_node;
+    if (node == NULL)
+        return;
+    LouieRenderObject* a = from->m_object;
+    f32 ax, ay, az, aw, ah, ad, a0, a1, a2, a3;
+    a->GetPosition(&ax, &ay, &az);
+    a->GetSize(&aw, &ah, &ad);
+    a->GetColour(&a0, &a1, &a2, &a3);
+    LouieRenderObject* b = ((LouieKeyframeObjectTree::Node*)node)->m_data.m_object;
+    f32 bx, by, bz, bw, bh, bd, b0, b1, b2, b3;
+    b->GetPosition(&bx, &by, &bz);
+    b->GetSize(&bw, &bh, &bd);
+    b->GetColour(&b0, &b1, &b2, &b3);
+    out->m_position[0] = (bx - ax) * t + ax;
+    out->m_position[1] = (by - ay) * t + ay;
+    out->m_position[2] = az;
+    out->m_size[0] = (bw - aw) * t + aw;
+    out->m_size[1] = (bh - ah) * t + ah;
+    out->m_size[2] = ad;
+    out->SetBaseColour((b0 - a0) * t + a0, (b1 - a1) * t + a1, (b2 - a2) * t + a2, (b3 - a3) * t + a3);
+    if (out->m_type == 3) {
+        ((LouieRenderObjectText*)out)->m_textSize =
+            (1.0f - t) * ((LouieRenderObjectText*)from->m_object)->m_textSize +
+            ((LouieRenderObjectText*)((LouieKeyframeObjectTree::Node*)node)->m_data.m_object)->m_textSize * t;
+    }
 }

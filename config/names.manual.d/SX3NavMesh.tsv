@@ -1,0 +1,205 @@
+address	name	kind
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FCEC	NavPoly::GetVertex	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FD10	NavPoly::InRadius	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FD4E	NavPoly::GetNeighbor	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FD69	NavPoly::EdgeOf	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FDA6	NavTable::Set	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FDF3	NavMesh_HasVariation	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FE24	NavMesh_AddVariation	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FE6D	NavRoute::Reset	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FE91	NavRoute::Init	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FED7	NavRoute::ClearState	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x0009FEE0	SX3NavMeshManager::SX3NavMeshManager	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A008C	SX3NavMeshManager::Add	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A00F8	Nav_Side	function
+# evidence: RimTrace "NavMeshPoly: SetRadiusOuter... value of Radius too big to store!"
+0x000A01AA	NavPoly::SetRadiusOuter	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A01E4	NavPoly::ComputeRadius	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0270	NavPoly::ComputeCenter	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A02EC	NavPoly::GetNormal	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A03B0	NavPoly::Contains	function
+# evidence: allocation tag "AI_NavMesh" (SX3NavLoad.cpp), file SX3NavMesh.cpp
+0x000A0536	SX3NavMesh::SX3NavMesh	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A058B	SX3NavMesh::AddTable	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A05BC	SX3NavMesh::GetDefaultTable	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0610	SX3NavMesh::GetTable	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A06E9	SX3NavMesh::IsPolyOpen	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A071B	SX3NavMesh::IsPolyOpenFor	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A075C	SX3NavMesh::Block	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A07BE	SX3NavMesh::Unblock	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A07FF	SX3NavMesh::ProjectOntoPoly	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A08D7	SX3NavMesh::ClampToPoly	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0921	SX3NavMesh::FindPoly	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0A75	SX3NavMesh::FindNearestEdgePoly	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0C43	SX3NavMesh::Connect	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0C7A	SX3NavMesh::MarkDownFacing	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0CC4	SX3NavMesh::DescribePoly	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0D44	SX3NavMesh::PrintPoly	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A0D73	SX3NavMesh::WarnPoly	function
+# evidence: RimTrace "Auto-pulling NavMesh"; allocations "AI_NavMeshEdgePullVertecies", "AI_NavMeshEdgePull_ByteMarkers"
+0x000A0DC5	SX3NavMesh::AutoPull	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A114B	SX3NavMesh::DrawFlipped	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A13B9	SX3NavMesh::DrawVariations	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A1579	SX3NavMesh::DrawLinks	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A1712	SX3NavMesh::DrawEdges	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A1849	SX3NavMesh::DrawOpenEdges	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A1942	SX3NavMesh::FurthestVisible	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A1DDB	SX3NavMesh::Walk	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2074	NavPathFormer::CanStep	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2119	NavPathFormer::DistSq	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A213F	NavPathFormer::Dist	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A219C	NavPathFormer::Cost	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A21B6	NavPathFormer::ClearMarks	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A21E3	NavPathFormer::StepCost	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2254	NavPathFormer::BestOpen	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2295	NavPathFormer::NextInB	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A22B5	NavPathFormer::NextInC	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A22D5	NavPathFormer::BuildEdges	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A235E	NavPathFormer::FirstNotInC	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A237D	NavPathFormer::SwapAB	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A23BA	SX3NavMeshManager::BlockMesh	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A23F6	SX3NavMeshManager::UnblockMesh	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2432	SX3NavMeshManager::DrawPortals	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A25E0	SX3NavMeshManager::DrawLinks	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A27BD	SX3NavMeshManager::AddLink	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A27EE	SX3NavMeshManager::LinkPortals	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2835	SX3NavMeshManager::PortalIndex	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A285A	SX3NavMeshManager::NearestPortal	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2911	SX3NavMeshManager::HasPortal	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A29C1	SX3NavMeshManager::FindMesh	function
+# evidence: allocation tag "AI_PathTable" (CreatePaths)
+0x000A2945	NavTable::NavTable	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2972	NavTable::~NavTable	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2980	NavTrigger_Other	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A299D	Nav_EdgeBetween	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2EB7	SX3NavMeshManager::FindMeshAnyZone	function
+# evidence: RimTrace "NavMesh::FormPoly! Vertex duplication, check:"
+0x000A2EEC	SX3NavMesh::FormPoly	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A2F69	SX3NavMesh::ConnectPolys	function
+# evidence: RimTrace "Obtuse triangle pair found at:"
+0x000A30BE	SX3NavMesh::CheckObtuse	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A31AE	NavPathFormer::Init	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A322C	NavPathFormer::FindPath	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A35A4	NavPathFormer::Solve	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A3750	Nav_BlockSource	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A3799	SX3NavMeshManager::FindRoute	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A39A7	NavTrigger_LastLinked	function
+# evidence: allocation tag "AI_MeshPathFormer" (CreatePaths)
+0x000A48D0	NavPathFormer::NavPathFormer	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A48F6	NavPathFormer::Build	function
+# evidence: __FILE__ SX3NavMesh.cpp, "AI_MeshPathFormer", "AI_PathTable"; NavLoad "Creating Path data.."
+0x000A49D9	SX3NavMesh::CreatePaths	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A3B99	SX3NavMesh::FreeTable	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A3839	SX3NavMeshManager::SetGoal	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A39D1	SX3NavMeshManager::SetPosition	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A4F24	SX3NavMesh::FreeTables	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A4F47	SX3NavMesh::~SX3NavMesh	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A4F8E	SX3NavMeshManager::Remove	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A5002	SX3NavMeshManager::Reset	function
+# evidence: RimTrace "Connecting Mesh Portals...", "Found %i portal triangles", "Created %i links"
+0x000A4B30	SX3NavMeshManager::ConnectPortals	function
+# evidence: SX3NavMesh.cpp (range, data use and callers); descriptive, see docs/findings/SX3NavMesh.md
+0x000A3C10	SX3NavMesh::Steer	function
+# evidence: the nav mesh manager: 0x30 mesh pointers, route/next tables, portals, links (constructor 0x0009FEE0 run by a dynamic initializer) (descriptive)
+0x00300830	g_navMeshes	data
+# evidence: 19 floats set by the manager constructor; step-cost factors by polygon attribute (StepCost) (descriptive)
+0x003007D8	g_navFactors_003007D8	data
+# evidence: byte cleared by NavPoly::SetRadiusOuter when the radius is too big (descriptive)
+0x002D0D70	g_navRadiusWarn_002D0D70	data
+# evidence: set by FormPoly(0) and by Solve debug watches (0x669, 0x666, 0x5B3E9) (descriptive)
+0x002D0D6C	g_navPolyZeroFormed_002D0D6C	data
+# evidence: Solve debug watch polygon (7) (descriptive)
+0x002D0D74	g_navWatchB_002D0D74	data
+# evidence: Solve debug watch polygon (0x35) (descriptive)
+0x002D0D78	g_navWatchA_002D0D78	data
+# evidence: Solve: disables the shortcut through solved polygons (descriptive)
+0x002D0D71	g_navNoShortcut_002D0D71	data
+# evidence: Build/Steer: no path tables (Steer heads straight for the goal) (descriptive)
+0x00300824	g_navNoTables_00300824	data
+# evidence: NavPathFormer::Dist counts cached distances (descriptive)
+0x00300828	g_navDistCacheHits_00300828	data
+# evidence: Solve counts A* searches (descriptive)
+0x00303BA0	g_navSearches_00303BA0	data
+# evidence: Solve counts its calls (descriptive)
+0x00303BA4	g_navSolveCalls_00303BA4	data

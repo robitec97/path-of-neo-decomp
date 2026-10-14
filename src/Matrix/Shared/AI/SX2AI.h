@@ -71,18 +71,27 @@ struct SX2AIAimData {
     void* object;               // 0x04: the object aimed at
     SX2AIActor* target;         // 0x08: the actor aimed at
     Vec3 targetPos;             // 0x0C: the aim point
-    u8 m_18[0x60 - 0x18];
+    u8 m_18[0x5C - 0x18];
+    f32 m_5C;                   // 0x5C: distance to the aim point (or the weapon's range)
     f32 m_60;                   // 0x60: updates the same target has been aimed at (scaled, AIHeader.h)
-    u8 m_64[0x6C - 0x64];
+    f32 m_64;                   // 0x64: cleared when the player switches targets
+    s32 m_68;                   // 0x68
     SX2AIActor* m_6C;           // 0x6C: the actor locked on
     void* m_70;                 // 0x70: the object locked on
-    u8 m_74[4];
+    f32 m_74;                   // 0x74
 };
 PON_SIZE(SX2AIAimData, 0x78);
 
 // A weapon's state (weapon actor +0x43C).
+struct SX2AIWeaponStats {        // weapon state +0x128 (WeaponStats.cpp's stats record, hypothesis)
+    u8 m_00[0x18];
+    f32 range;                  // 0x18: how far the player's aim reaches without a lock
+    u8 m_1C[0xD0 - 0x1C];
+    s32 maxAngle;               // 0xD0: widest yaw (degrees) at which a lock is kept
+};
 struct SX2AIWeaponState {
-    u8 m_000[0x12C];
+    u8 m_000[0x128];
+    SX2AIWeaponStats* stats;    // 0x128
     s32 m_12C;                  // 0x12C
 };
 
@@ -322,7 +331,11 @@ struct SX2AIHeader {
     s32 grenades;               // 0x324: grenades left (AIHeader.h)
     u8 m_328[0x330 - 0x328];
     u8 m_330;                   // 0x330: set when a cover side move ends
-    u8 m_331[0x34C - 0x331];
+    u8 m_331[0x334 - 0x331];
+    Vec3 m_334;                 // 0x334: the player's aim point (AI_UpdatePlayerLock)
+    u8 m_340[4];
+    u8 m_344;                   // 0x344: set when m_334 is a lock target's
+    u8 m_345[0x34C - 0x345];
     Vec3 m_34C;                 // 0x34C: a remembered point (cover)
     s32 m_358;                  // 0x358: -10000 at creation
     s32 m_35C;                  // 0x35C: -10000 at creation

@@ -222,3 +222,13 @@ address	name	kind
 0x002FBDDC	g_skLipForcedWeight	data
 # evidence: nesting depth counter of SkAI_UpdateAnim
 0x002FBDC0	g_skAnimUpdateDepth	data
+# evidence: blends the animation instances' tracks into bone matrices (lip sync, tilt, bend bones, foot aim/leg IK, grabs, head look, ragdoll)
+0x00073EC5	SkAI_BuildPose	function
+# evidence: function pointers called by SkAI_BuildPose for rotation/translation tracks, set by 0x000760AD
+0x002FBDB4	g_skSampleRotation	data
+0x002FBDB8	g_skSampleTranslation	data
+# evidence: bone 0 translation before minus after SX2Physics_UpdateRagdoll
+0x002FBDC8	g_skRagdollShift	data
+# evidence: SkAI_BuildPose head look: reference bone index (7) and a flag forcing full weight
+0x002D0794	g_skLookReferenceBone	data
+0x002D0798	g_skLookAlways	data

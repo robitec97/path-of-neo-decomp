@@ -145,7 +145,7 @@ PON_FUNC(0x000A97E8) u8 SX3PostFX_SgEffectOn() {
 // ---- mesh builders (PS2 era names) ---------------------------------------------------------------
 // A grid of cols x rows vertices (x, y or z, 1) centred on 0, `stride` bytes apart.
 // With a depth the grid lies in the x-z plane.
-// PON_TEST: args={0|0x40000100},float,float,{0|0|0x3FC00000|0xC0000000},{0|1|2|3|17},{0|1|2|5},{16|12} ret=ptr seeds=96
+// PON_TEST: args={0|0x40000100},float,float,{0|0|0x3FC00000|0xC0000000},{0|1|2|3|17},{0|1|2|4|6|8},{16|12} ret=ptr seeds=96
 // PON_TEST: poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x4C000000}
 PON_FUNC(0x000A97ED) f32* SX3PostFX_PS2DDraw1(f32* buffer, f32 width, f32 height, f32 depth, s32 cols, s32 rows,
                                               s32 stride) {
@@ -186,7 +186,7 @@ PON_FUNC(0x000A97ED) f32* SX3PostFX_PS2DDraw1(f32* buffer, f32 width, f32 height
 }
 
 // Texture coordinates (u, v, 1, 1) from (u0, v0) to (u1, v1).
-// PON_TEST: args={0|0x40000100},float,float,float,float,{0|1|2|3|17},{0|1|2|5},{16|8} ret=ptr seeds=96
+// PON_TEST: args={0|0x40000100},float,float,float,float,{0|1|2|4|17},{0|1|2|4|7},{16|8} ret=ptr seeds=96
 // PON_TEST: poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x4C000000}
 PON_FUNC(0x000A9906) f32* SX3PostFX_PS2DDraw2(f32* buffer, f32 u0, f32 v0, f32 u1, f32 v1, s32 cols, s32 rows,
                                               s32 stride) {
@@ -457,13 +457,13 @@ PON_FUNC(0x000A9FDA) void SX3PostFXShake::Start(f32 amount, f32 flash, f32 tint,
 // PON_FIXTURE ripple: execute=0x000A97ED,0x000A9906,0x000A99CE,0x000A9A25,0x000A9BE9,0x000A9738,0x00110D22
 // PON_FIXTURE ripple: execute=0x0011012B,0x001101ED,0x001105E4 stub=0x001FA0A4:f{0|0.5|-0.25|1}
 // PON_FIXTURE ripple: poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x4C000000|0x4C100000|0x4C200000|0x4C300000}
-// PON_FIXTURE ripple: poke=0x4F000104:{2|3|2} poke=0x4F000108:2 poke=0x4F00010C:{0x42F00000|0x41200000}
+// PON_FIXTURE ripple: poke=0x4F000104:{2|3|4} poke=0x4F000108:{2|3} poke=0x4F00010C:{0x42F00000|0x41200000}
 // PON_FIXTURE ripple: poke=0x4F000110:{0x3F800000|0x40000000} poke=0x4F000114:{0x40400000|0x3F800000}
-// PON_FIXTURE ripple: poke=0x4F000144:{0x40800000|0x40800000|0x7FC00000} poke=0x4F00014C:{0x3F800000|0}
+// PON_FIXTURE ripple: poke=0x4F000144:{0x40800000|0x40A00000|0x7FC00000} poke=0x4F00014C:{0x3F800000|0}
 // PON_FIXTURE ripple: poke=0x4F000150:{0x41200000|0|0x40A00000} poke=0x4F000154:0x42200000 poke=0x4F00015C:{0|0xBF800000}
-// PON_FIXTURE ripple: poke=0x4F000160:{0x41200000|0x41000000} poke=0x4F000168:{0|0x3F800000}
+// PON_FIXTURE ripple: poke=0x4F000160:{0x41200000|0x4C000001} poke=0x4F000168:{0|0x3F800000}
 // PON_FIXTURE ripple: poke=0x4F00016C:{0xBF800000|0x42C80000|0|0x42C80000} poke=0x4F000170:{0|0x42C80000|0}
-// PON_FIXTURE ripple: poke=0x4F000174:{0|1000|0x3FF} poke=0x4F000178:{0|500|0x3FE} poke=0x4F00017C:{8|30} poke=0x4F000180:{8|200}
+// PON_FIXTURE ripple: poke=0x4F000174:{0|0|1000|0x3FF} poke=0x4F000178:{0|0|500|0x3FE} poke=0x4F00017C:{8|8|30} poke=0x4F000180:{8|8|200}
 // PON_FIXTURE ripple: poke=0x4F000184:9 poke=0x4F000188:{9|300} poke=0x4F00018C:0x40000000 poke=0x4F000190:{0x3FC00000|0x3F000000}
 // PON_FIXTURE ripple: poke=0x4F000194:{0x3F800000|0} poke=0x4F000198:{0x3F800000|0x40000000}
 // PON_FIXTURE ripple: poke=0x4F00019C:{0|0x40000000} poke=0x4F0001A0:0 poke=0x4F0001A4:{0|0x3F800000}
@@ -475,9 +475,15 @@ PON_FUNC(0x000A9FDA) void SX3PostFXShake::Start(f32 amount, f32 flash, f32 tint,
 // PON_FIXTURE ripple: poke=0x4D00001C:{0x3F800000|0} poke=0x4D000024:0 poke=0x4D000028:0 poke=0x4D00002C:0
 // PON_FIXTURE ripple: poke=0x4D00003C:{0x40000000|0x3F800000} poke=0x4D000004:0 poke=0x4D000008:0 poke=0x4D00000C:0
 // PON_FIXTURE ripple: poke=0x4D000010:0 poke=0x4D000020:0 poke=0x4D000030:0 poke=0x4D000034:0 poke=0x4D000038:0
-// PON_FIXTURE ripple: stub=0x00011030:f{8|13|5|11.5|20|6.5|12|10}
-// PON_TEST: conv=thiscall args={0|0x4D000000|0x4D000000} ret=void seeds=192 use=ripple
-// PON_TEST: poke=0x4F000100:{0x1|0x3|0x5|0x9|0x11|0x31|0x51|0x19|0x1D|0x7|0xD|0x59}
+// "sintab": sine / cosine entries for phase 0 stepping by 8 (the table is .bss, filled at run time).
+// PON_FIXTURE sintab: poke=0x0030C048:0xBF400000 poke=0x0030C448:0x3E800000 poke=0x0030C068:0x3E800000 poke=0x0030C468:0x3F7FFFB1 poke=0x0030C088:0x3F7FFFB1 poke=0x0030C488:0x3F000000
+// PON_FIXTURE sintab: poke=0x0030C0A8:0x3F000000 poke=0x0030C4A8:0xBF400000 poke=0x0030C0C8:0xBF400000 poke=0x0030C4C8:0x3E800000 poke=0x0030C0E8:0x3E800000 poke=0x0030C4E8:0x3F7FFFB1
+// PON_FIXTURE sintab: poke=0x0030C108:0x3F7FFFB1 poke=0x0030C508:0x3F000000 poke=0x0030C128:0x3F000000 poke=0x0030C528:0xBF400000 poke=0x0030C148:0xBF400000 poke=0x0030C548:0x3E800000
+// PON_FIXTURE sintab: poke=0x0030C168:0x3E800000 poke=0x0030C568:0x3F7FFFB1 poke=0x0030C188:0x3F7FFFB1 poke=0x0030C588:0x3F000000 poke=0x0030C1A8:0x3F000000 poke=0x0030C5A8:0xBF400000
+// PON_FIXTURE sintab: poke=0x0030C1C8:0xBF400000 poke=0x0030C5C8:0x3E800000 poke=0x0030C1E8:0x3E800000 poke=0x0030C5E8:0x3F7FFFB1
+// PON_FIXTURE ripple: stub=0x00011030:f{8|13|5|11.5|20|6.5|12|10|33554432|33554432}
+// PON_TEST: conv=thiscall args={0|0|0x4D000000|0x4D000000} ret=void seeds=256 use=ripple,sintab
+// PON_TEST: poke=0x4F000100:{0x1|0x3|0x5|0x9|0x11|0x31|0x51|0x19|0x1D|0x7|0xD|0x59|0xB|0x1B|0x5B|0x3B}
 // The ring test runs on the x87 stack (radius - width unrounded); the
 // distance and the fabs of (d - radius) / width are x87 values.
 PON_FUNC(0x000AA11A) void SX3PostFXRipple::Run(const Mat4* viewProj) {
@@ -652,7 +658,7 @@ PON_FUNC(0x000AA890) void SX3PostFXRippleSlot::UpdateWorld() {
 PON_FUNC(0x000AA8A7) void SX3PostFXRippleSlot::CreateScreen() {
     if (m_ripple == NULL) {
         m_ripple = (SX3PostFXRipple*)operator new(0xF8, SX3POSTFX_FILE, 0x30D);
-        memset(m_ripple, 0, 0xF8);
+        memset((void*)m_ripple, 0, 0xF8);
         m_ripple->m_flags = 0;
         m_ripple->m_cols = 16;
         m_ripple->m_rows = 16;
@@ -679,7 +685,7 @@ PON_FUNC(0x000AA8FB) void SX3PostFXRippleSlot::Destroy() {
 PON_FUNC(0x000AA916) void SX3PostFXHaze::Create() {
     if (m_ripple == NULL) {
         m_ripple = (SX3PostFXRipple*)operator new(0xF8, SX3POSTFX_FILE, 0x368);
-        memset(m_ripple, 0, 0xF8);
+        memset((void*)m_ripple, 0, 0xF8);
         m_ripple->m_flags = 0;
         m_ripple->m_cols = 16;
         m_ripple->m_rows = 16;
@@ -763,7 +769,7 @@ PON_FUNC(0x000AAA40) void SX3PostFXHaze::RemoveActorSources(SX3PostFXActor* acto
 // screen space while sources exist.
 // PON_TEST: conv=thiscall ret=void use=sources poke=0x4F000104:{0x4D000000|0x4D000000|0} poke=0x4D000000:{0|1}
 // PON_TEST: poke=0x4C000000:{0|4|5|6} poke=0x4C000100:{6|5|0} poke=0x4C000200:{4|6}
-// PON_TEST: poke=0x4C000004:{0|9} poke=0x4C000008:{10|10|1} poke=0x4C000104:{3|0} poke=0x4C000108:{4|9} poke=0x4C000204:0 poke=0x4C000208:{0|5}
+// PON_TEST: poke=0x4C000004:{0|9|-2} poke=0x4C000008:{10|10|1|-1} poke=0x4C000104:{3|0} poke=0x4C000108:{4|9} poke=0x4C000204:0 poke=0x4C000208:{0|5}
 // PON_TEST: poke=0x40000278:{0|0x4E000000} poke=0x4E0005D6:{0|0x40} stub=0x000AF14C:{0|1|1}
 // PON_TEST: out=0x000AF14C:1@0x30:float out=0x000AF14C:1@0x34:float out=0x000AF14C:1@0x38:float
 PON_FUNC(0x000AAA94) void SX3PostFXHaze::Update() {
@@ -891,7 +897,7 @@ PON_FUNC(0x000AACB3) void SX3PostFXShockwave::StartRipple(const Vec3* pos, const
                                                          f32 seconds, f32 height, f32 heightEnd, f32 width) {
     if (m_ripple == NULL) {
         m_ripple = (SX3PostFXRipple*)operator new(0xF8, SX3POSTFX_FILE, 0x573);
-        memset(m_ripple, 0, 0xF8);
+        memset((void*)m_ripple, 0, 0xF8);
         m_ripple->m_flags = 0;
         m_ripple->m_cols = 8;
         m_ripple->m_rows = 3;
@@ -958,7 +964,7 @@ PON_FUNC(0x000AACB3) void SX3PostFXShockwave::StartRipple(const Vec3* pos, const
 PON_FUNC(0x000AAF0D) void SX3PostFXRippleSlot::CreateWorld() {
     if (m_ripple == NULL) {
         m_ripple = (SX3PostFXRipple*)operator new(0xF8, SX3POSTFX_FILE, 0x2B5);
-        memset(m_ripple, 0, 0xF8);
+        memset((void*)m_ripple, 0, 0xF8);
         m_ripple->m_flags = 0;
         m_ripple->m_cols = 16;
         m_ripple->m_rows = 16;
@@ -1099,7 +1105,7 @@ PON_FUNC(0x000AB265) void SX3PostFXHaze::AddTriggerSource(void* trigger, Vec3 po
 
 // A shock wave: a fan ripple growing (or shrinking) with the wave's frames.
 // PON_TEST: conv=thiscall args=ptr,int,{0|1},float,float,float,float,float,int,{0|1},float,int,float,float ret=void
-// PON_TEST: stub=0x00046D5B:{0x4C000000} poke=0x4C00002C:0x4D000000
+// PON_TEST: stub=0x00046D5B:{0x4C000000|0x4C000000|0} poke=0x4C00002C:0x4D000000
 PON_FUNC(0x000AB2F4) void SX3PostFXShockwaves::Add(SX3PostFXActor* actor, s32 hardpoint, s32 follow, f32 x, f32 y, f32 z,
                                                   f32 sizeX, f32 sizeY, s32 frames, s32 grow, f32 a, s32 b, f32 c,
                                                   f32 d) {
@@ -1146,6 +1152,106 @@ PON_FUNC(0x000AB2F4) void SX3PostFXShockwaves::Add(SX3PostFXActor* actor, s32 ha
 // PON_FIXTURE waves: poke=0x4C000244:0 poke=0x4C00002C:0x4D000000 poke=0x4C00012C:0x4D000100 poke=0x4C00022C:{0x4D000200|0}
 // PON_FIXTURE waves: poke=0x4C000034:{0x40000100|0x40000200} poke=0x4C000134:0x40000100 poke=0x4C000234:0x40000100
 // PON_FIXTURE waves: poke=0x4C000038:{1|2} poke=0x4C000138:1 poke=0x4C000238:{1|2}
+// Moves every wave: the fan scale follows frame / frames between the start and
+// end scales; waves follow their trigger or hardpoint (the hardpoint matrix is
+// read even when the actor did not give one) and end at frame -1.
+// PON_TEST: conv=thiscall ret=void use=waves poke=0x4C000000:{0|8|0x14|0x16|5|0x1C} poke=0x4C000100:{0x10|6|0x0C}
+// PON_TEST: poke=0x4C000200:{6|0|0x18} poke=0x4C000004:{0|3|-1} poke=0x4C000008:{4|4|1} poke=0x4C000104:{2|7}
+// PON_TEST: poke=0x4C000108:{8|7} poke=0x4C000204:{-1|0} poke=0x4C000208:{0|5} poke=0x002EED30:{0|1|0}
+// PON_TEST: poke=0x4C000030:0x4E100000 poke=0x40000278:{0|0x4E000000} poke=0x4E0005D6:{0|0x40} stub=0x000AF14C:{0|1|1}
+// PON_TEST: out=0x000AF14C:1@0x30:float out=0x000AF14C:1@0x34:float out=0x000AF14C:1@0x38:float
+// PON_TEST: poke=0x4D000018:float poke=0x4D000024:float poke=0x4D00011C:float poke=0x4D000128:float
+PON_FUNC(0x000AB440) void SX3PostFXShockwaves::Update() {
+    SX3PostFXShockwave* w = m_waves;
+    if (w == NULL) {
+        m_flags &= ~1u;
+        return;
+    }
+    m_flags |= 1;
+    SX3PostFXShockwave* prev = NULL;
+    do {
+        if (w->m_flags & 0x18) {
+            f32 t = (f32)w->m_frame / (f32)w->m_frames;
+            SX3PostFXRipple* r = w->m_ripple;
+            r->m_scale[0] = (r->m_scaleEnd[0] - r->m_scaleStart[0]) * t + r->m_scaleStart[0];
+            r = w->m_ripple;
+            r->m_scale[1] = (r->m_scaleEnd[1] - r->m_scaleStart[1]) * t + r->m_scaleStart[1];
+            r = w->m_ripple;
+            r->m_scale[2] = (r->m_scaleEnd[2] - r->m_scaleStart[2]) * t + r->m_scaleStart[2];
+        }
+        w->m_ripple->m_flags |= 1;
+        w->m_ripple->Run(NULL);
+        SX3PostFXShockwave* next = w->m_next;
+        u32 flags = w->m_flags;
+        if (flags & 4) {
+            if (flags & 1) {
+                Vec3* at = (Vec3*)(w->m_trigger + 0x38);
+                w->m_pos.x = at->x;
+                w->m_pos.y = at->y;
+                w->m_pos.z = at->z;
+            } else if (flags & 2) {
+                Mat4 m;
+                if (!w->m_actor->GetHardpointMatrix(w->m_hardpoint, &m, 0))
+                    w->m_frame = -1;
+                SX3PostFXActorState* state = w->m_actor->m_178;
+                if (state != NULL && (state->m_5D6 & 0x40))
+                    w->m_frame = -1;
+                w->m_pos.x = m.m[12];
+                w->m_pos.y = m.m[13];
+                w->m_pos.z = m.m[14];
+            }
+        }
+        s32 frame = w->m_frame;
+        if (frame == -1) {
+            delete w;
+            if (prev != NULL)
+                prev->m_next = next;
+            else
+                m_waves = next;
+        } else {
+            if (!(g_postFXGameFlags_002EED30 & 1))
+                w->m_frame = frame + 1;
+            if (w->m_frame >= w->m_frames)
+                w->m_frame = w->m_frames;
+            prev = w;
+        }
+        w = next;
+    } while (w != NULL);
+}
+
+// PON_TEST: conv=thiscall ret=void use=waves
+PON_FUNC(0x000AB5A1) void SX3PostFXShockwaves::Destroy() {
+    SX3PostFXShockwave* w = m_waves;
+    while (w != NULL) {
+        SX3PostFXShockwave* next = w->m_next;
+        delete w;
+        w = next;
+    }
+    m_waves = NULL;
+}
+
+// ---- the whole object ------------------------------------------------------------------------------------
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x000AB5CC) void SX3PostFX::Update() {
+    m_levels.Update();
+    m_shake.Update();
+    m_worldRipple.UpdateWorld();
+    m_screenRipple.UpdateScreen();
+    m_haze.Update();
+    m_switch.Update();
+    m_shockwaves.Update();
+}
+
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x000AB617) void SX3PostFX::Reset() {
+    m_levels.Reset();
+    m_shake.Reset();
+    m_worldRipple.Destroy();
+    m_screenRipple.Destroy();
+    m_haze.Destroy();
+    m_shockwaves.Destroy();
+}
+
 // PON_TEST: conv=thiscall args={0x40000100|0x40000200},{-1|1|2} ret=void use=waves
 PON_FUNC(0x000AB657) void SX3PostFXShockwaves::RemoveForActor(SX3PostFXActor* actor, s32 hardpoint) {
     SX3PostFXShockwave* prev = NULL;

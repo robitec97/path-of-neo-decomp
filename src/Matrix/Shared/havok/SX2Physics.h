@@ -138,11 +138,14 @@ struct SX2PhysicsHandle {
 struct SX2PhysicsRecord {
     SX2PhysicsHandle* m_handle;   // 0x00
     u32 m_kind;                   // 0x04
-    u8 m_08[4];
+    f32 m_mass;                   // 0x08: mass (not above 0.1: static)
     f32 m_0C;                     // 0x0C: < 0.5: the body is created at start-up
-    u8 m_10[0x20 - 0x10];
+    f32 m_10;                     // 0x10
+    f32 m_14;                     // 0x14
+    u8 m_18[0x20 - 0x18];
     f32 m_flags;                  // 0x20: bit flags kept in a float (2: ..., 8: added while loading)
     f32 m_shapeType;              // 0x24: 0 box, 1 sphere, 2 cylinder, 3 capsule, 5 group (a float)
+    // (joints: +8 / +0xC limits in degrees, +0x10 strength, +0x14 break threshold)
     struct SX2PhysicsObject* m_group;   // 0x28: first object of the object's group
     struct SX2PhysicsObject* m_next;    // 0x2C: next object of the group
 };
@@ -171,7 +174,7 @@ struct SX2PhysicsObject {
         u8* m_64;                     // 0x64: +4 a packed matrix (relative placement)
         SX2ObjectKeyframes* m_keyframes;
     };
-    u8 m_68[0x6C - 0x68];
+    struct SX2PhysicsObject* m_68;    // 0x68: a joint's other object
     SX2ObjectDef* m_def;          // 0x6C
     u8 m_70[0x80 - 0x70];
     SX2PhysicsRecord* m_record;   // 0x80
@@ -261,7 +264,11 @@ public:
     void CreateLevelMesh(struct SX2CollisionMeshSource* source);  // 0x00108D06
     void AddProjectileBody(struct SX2ProjectileActor* actor);     // 0x00106A5B
     void AddShellBody(struct SX2ProjectileActor* actor, u8 throwIt);   // 0x00107034
-    void CreateObjectBody(SX2PhysicsObject* object, s32 a2);      // 0x00108F0E
+    void AddGrenadeBody(struct SX2GrenadeActor* actor, struct SX2ProjectileModel* model,
+                        struct SX2GrenadeStats* stats);                // 0x001075F7
+    void AddThrownObjectBody(struct SX2GrenadeActor* actor, struct SX2ProjectileModel* model,
+                             struct SX2GrenadeStats* stats);           // 0x00108143
+    class SX2ObjHeaderBody* CreateObjectBody(SX2PhysicsObject* object, u8 active);   // 0x00108F0E
     void EnableObject(SX2PhysicsObject* object, u8 enable, u8 force);   // 0x00109657
     void CreateLevelObjects(void* level);                         // 0x00109ED5
     void CreateConstraint(SX2PhysicsObject* object);              // 0x0010989A

@@ -102,6 +102,9 @@ struct LouieViewport {
     ~LouieViewport();                                 // 0x00148523
     void SetDefaults();                               // 0x0013847B
     void Refresh_001480CB();                          // 0x001480CB
+    // Added for LouieKeyframe.cpp (LouieViewport.h has the same member).
+    class LouieRenderObject* AddObject(class LouieRenderObject* object, class LouieFile* file,
+                                       class LouieRenderObject* group, struct LouieBounds* bounds);   // 0x00148589
 };
 PON_SIZE(LouieViewport, 0xB0);
 
@@ -171,7 +174,7 @@ public:
     void Update_00141ACE();                           // 0x00141ACE
     s32 Serialise(sfSerialiser* s, sfFileHeader* header);   // 0x00144028
     // Added for LouieKeyframe.cpp (declared in LouieKeyframe.h's comments).
-    BOOL IsOwnerActive();                             // 0x0013FCA6
+    u8 IsOwnerActive();                               // 0x0013FCA6 (callers test AL)
     s32 FindFrameLabel(SUString* label);              // 0x00140609
     void GotoFrame(s32 frame);                        // 0x001405C6
     LouieKeyframe* GetCurrentKeyframe(LouieLayer* layer);   // 0x00140927
@@ -190,7 +193,10 @@ public:
     void Finish(s32 first);                           // 0x00141A5F
     void ClearLayers();                               // 0x00143210
     void LinkObjects(u16* count);                     // 0x00143689
-    LouieRenderObject* MakeObject(LouieRenderObject* object, LouieRenderObject* parent);   // 0x00140472
+    LouieRenderObject* PlaceObject(LouieRenderObject* parent, LouieRenderObject* object);   // 0x00140472
+    // Interpolates `out` between an object and the object with its id on the next keyframe
+    // (does not use `this`).
+    void Tween(LouieKeyframeObject* from, LouieKeyframe* next, f32 t, LouieRenderObject* out);   // 0x00141B97
 
     s32 m_type;                                       // 0x24: 1 symbol, 2 scene
     LouieFile* m_owner;                               // 0x28

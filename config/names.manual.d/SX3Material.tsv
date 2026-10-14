@@ -1,0 +1,41 @@
+address	name	kind
+# evidence: serialises "Name: ".."TextureIndex: " of a material, then sgMaterial_Create(library+0x38, this) into +0x50; file SX3Material.cpp (string order); class name after the file (hypothesis)
+0x000A897D	SX3Material::Serialise	function
+# evidence: serialises "Version: ", "Name: ", "Texture ID: ".."Palette size: " and makes the sgTexture (0x000A8B1F, __FILE__ SX3Material.cpp); class name descriptive
+0x000A8BB8	SX3Texture::Serialise	function
+# evidence: new(0x3C, SX3Material.cpp, 0x114) + 0x0017044B (sgTexture constructor) from width/height/mips/format of the texture (descriptive name)
+0x000A8B1F	SX3Texture::CreateTexture	function
+# evidence: RTTI SX3MaterialLibrary constructor: stores vftable 0x00288DEC, two arrays of 100, platform argument at +0x3C, type 1 (+0x38); called by 0x000A9277 after new(0x7C, SX3MaterialLibrary.cpp, 0xAB)
+0x000A90EA	SX3MaterialLibrary::SX3MaterialLibrary	function
+# evidence: SX3MaterialLibrary vftable slot 1; RimTrace "SX3MaterialLibarary::Serialise() - Invalid data for platform..."
+0x000A93DB	SX3MaterialLibrary::Serialise	function
+# evidence: allocates "matlib_texture_stream_texture" and requests the texture's bytes through CDiskManFront::requestRead; adds the index to the "streamtracking" list (descriptive name)
+0x000A92E1	SX3MaterialLibrary::StreamTexture	function
+# evidence: new(0x7C, SX3MaterialLibrary.cpp, 0xAB) + constructor 0x000A90EA; platform -1 -> 2 (descriptive name)
+0x000A9277	SX3MaterialLibrary_Create	function
+# evidence: reads a whole file (File_GetSize, memalign, requestRead), wraps it in an sfFileDataBlock + sfSerialiser and calls the library's Serialise (slot 1) (descriptive name)
+0x000A95B5	SX3MaterialLibrary_Load	function
+# evidence: switch on the platform: "PS2", "Win32", "Xbox", "Unknown platform" (used by the Serialise message) (descriptive name)
+0x000A8E08	SX3MaterialLibrary_PlatformName	function
+# evidence: strips the extension and appends ".mlt"/".mlb", "_ED"/"_IN"/"_SO"/"_LE", "P"/"W"/"X" and "%d" (descriptive name)
+0x000A8E35	SX3MaterialLibrary_MakePath	function
+# evidence: "PS2DDraw1": cols x rows grid of (x, y|z, 1) in a buffer from the platform alloc callback (descriptive name after the allocation tag)
+0x000A97ED	SX3PostFX_PS2DDraw1	function
+# evidence: allocation tag "PS2DDraw2": uv grid (descriptive name)
+0x000A9906	SX3PostFX_PS2DDraw2	function
+# evidence: allocation tag "PS2DDraw3": index pairs (descriptive name)
+0x000A99CE	SX3PostFX_PS2DDraw3	function
+# evidence: allocation tags "DDfanpos", "DDfanuvs": fan of rings around a centre vertex (descriptive name)
+0x000A9A25	SX3PostFX_Fan	function
+# evidence: the ripple update: builds the meshes ("ripplecolor"), moves the ring, projects through the viewport matrix; __FILE__ SX3PostFX.cpp in its allocators (descriptive name)
+0x000AA11A	SX3PostFXRipple::Run	function
+# evidence: called by SX2Game per frame on viewport +0x4BC (0x000AB5CC); updates every effect of the object (descriptive name)
+0x000AB5CC	SX3PostFX::Update	function
+# evidence: called by SX2Game on unload (0x000AB617); resets the levels/shake and frees the ripples and lists (descriptive name)
+0x000AB617	SX3PostFX::Reset	function
+# evidence: new(0xAC, SX3Prim.cpp, 0x34) + SX3Primitive constructor 0x0016F1B0 (RTTI) (descriptive name)
+0x000AB6C8	SX3Prim_Create	function
+# evidence: RTTI SX3WeatherSystem vftable 0x00288FF8; stores it and frees +0x0C and +0x34; sgWeatherSystem's destructor 0x001711DE jumps here
+0x000AB70B	SX3WeatherSystem::~SX3WeatherSystem	function
+# evidence: new(0x3C, SX3WeatherSystem.cpp, 0x7E) with the sgWeatherSystem vftable, stored in the array 0x00306970 (descriptive name)
+0x000AB960	SX3WeatherSystem_Create	function

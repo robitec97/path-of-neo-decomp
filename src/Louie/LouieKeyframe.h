@@ -18,13 +18,12 @@ class LouieKeyframeCommand;
 // out-of-line constructor, the command factory and the "Command List" serialiser.
 struct LouieCommandList : public SUList<LouieKeyframeCommand*> {
     LouieCommandList();                               // 0x0014195D
+    ~LouieCommandList() {}                            // inline; out-of-line copy 0x0014015C
     // Creates a command of a type, a copy of `from` when given (does not use `this`).
     LouieKeyframeCommand* CreateCommand(s32 type, LouieKeyframeCommand* from);   // 0x00143777
     void Copy(LouieCommandList* other, s32 share);    // 0x0014305A: copies (or shares) the commands
     void Assign(LouieCommandList* other);             // 0x0014309F: Copy(other, 0)
     void DeleteAll();                                 // 0x00141970
-    Node* Append();                                   // 0x00142DF9
-    void InitBlock(s32 count, s32 append, s32 fixed); // 0x00142F3E
     BOOL Serialise(sfSerialiser* s, sfFileHeader* header);   // 0x00143D7A
 };
 PON_SIZE(LouieCommandList, 0x20);
@@ -85,7 +84,7 @@ public:
     LouieKeyframeCommandGoto& operator=(const LouieKeyframeCommandGoto& other); // 0x00140282
     void Run(LouieFile* file);                                                  // 0x00141059
 
-    s32 m_commandType;            // 0x08: "CommandType" (1 next, 2 previous, 3 variable, 4 label, else index)
+    s32 m_commandType;            // 0x08: "CommandType" (1 label, 2 variable, 3 next, 4 previous, else index)
     s32 m_varId;                  // 0x0C: "GotoVarID" (-1)
     s32 m_frame;                  // 0x10: "FrameIdx" (1)
     s32 m_groupId;                // 0x14: "LayerGroupID" (0; -1 this file's)
@@ -95,8 +94,9 @@ public:
 PON_SIZE(LouieKeyframeCommandGoto, 0x20);
 
 // "Int Conditional" (id 5): runs one of two command lists by comparing an int variable
-// ("LValueID") with "CompareValue" (types 0-4) or with the current keyframe (types 5-9):
-// 0/5 >, 1/6 ==, 2/7 >=, 3/8 <, 4/9 <= (CompareType; older files used 3..6 for 4, 3, 8, 7).
+// ("LValueID") with "CompareValue" (types 0-4) or with the group's current keyframe (types
+// 5-9): 0/5 <, 1/6 <=, 2/7 ==, 3/8 >, 4/9 >=; other types run the first list (files up to
+// version 5 are converted when read: 3 -> 4, 4 -> 3, 5 -> 8, 6 -> 7).
 class LouieKeyframeCommandIntConditional : public LouieKeyframeCommand {
 public:
     LouieKeyframeCommandIntConditional();                                       // 0x00142889
@@ -351,6 +351,10 @@ PON_SIZE(LouieMessageHandlerList::Node, 0x2C);
 // ---- keyframes -------------------------------------------------------------------------------
 typedef LouieTree<LouieKeyframeObject> LouieKeyframeObjectTree;
 PON_SIZE(LouieKeyframeObjectTree::Node, 0x60);
+// A keyframe's object tree: its constructor is out of line (0x00141943).
+struct LouieObjectTree : public LouieKeyframeObjectTree {
+    LouieObjectTree();                                // 0x00141943
+};
 
 class LouieKeyframe {
 public:
@@ -367,7 +371,7 @@ public:
     LouieLayer* m_layer;          // 0x04
     LouieCommandList m_commands;  // 0x08: "Begin Command List"
     s32 m_tween;                  // 0x28: "Tween"
-    LouieKeyframeObjectTree m_objects;   // 0x2C: "NumObjects" (key: the object's id)
+    LouieObjectTree m_objects;    // 0x2C: "NumObjects" (key: the object's id)
     LouieMessageHandlerList m_handlers;  // 0x4C: "NumMessageHandlers"
     u8 m_6C;                      // 0x6C: (0)
     u8 m_6D[3];

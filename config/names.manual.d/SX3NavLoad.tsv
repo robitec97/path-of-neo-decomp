@@ -13,5 +13,3 @@ address	name	kind
 0x002D0D68	g_navLoadObject_002D0D68	data
 # evidence: NavLoad_LoadNavTables: "Streamed data for NavTables exists, but DEBUG_CALCULATENAVTABLESONGAMESIDE is overriding" (descriptive)
 0x003007D5	g_navCalcTablesOnGameSide_003007D5	data
-# evidence: SX3NavMesh.cpp's manager; NavLoad indexes its mesh pointers and link slots (descriptive)
-0x00300830	g_navMeshes	data

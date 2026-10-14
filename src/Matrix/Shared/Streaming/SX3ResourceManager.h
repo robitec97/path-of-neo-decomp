@@ -49,7 +49,7 @@ struct SX3StreamCluster {
     void* m_58;                // 0x58
     void* m_5C;                // 0x5C: the level that loads it (LoadCluster's third argument)
     u32 m_60;                  // 0x60
-    u32 m_64;                  // 0x64
+    u32 m_64;                  // 0x64: two 16-bit counts of outstanding data (both 0: loaded)
     u32 m_68;                  // 0x68: file offset (".clt" entry of the level's memory map)
     void* m_6C;                // 0x6C
     u32 m_70;                  // 0x70: a block freed on unload
@@ -135,26 +135,31 @@ struct SX3LevelParticles {
     u32 m_0C;
 };
 
-// A loaded level ("SX3Level"; list +0x04, current one at +0x70). Layout known
-// only where this file uses it.
+// A loaded level ("SX3Level", 0x80 bytes from the 64-byte aligned heap; list
+// +0x04 "LevelList", the current one at +0x70). The first 0x80 bytes of the
+// ".lvl" file are read over it (the header part); the rest is set at run time.
 struct SX3Level {
     SX3LevelFile* FindFile(u32 hash);  // 0x0014A1A0
     void Release();                    // 0x0014BC17
 
     u32 m_00;
-    u32 m_fileCount;           // 0x04
-    u8 m_08[0x34 - 0x08];
-    char m_name[0x24];         // 0x34
+    u32 m_fileCount;           // 0x04: entries of the file table (after the 0x80-byte header)
+    u16 m_mapVersion;          // 0x08: suffix of the memory map file (".mmp_<n>")
+    u8 m_0A[0x34 - 0x0A];
+    char m_name[0x20];         // 0x34
+    u32 m_hash;                // 0x54: hash of the level file name
     SX3LevelFile* m_files;     // 0x58
-    void* m_5C;                // 0x5C
+    char* m_path;              // 0x5C: full path of the ".lvl" file ("lvlfilename")
     s32 m_level;               // 0x60
     s32 m_loadPoint;           // 0x64
     SX3StreamData* m_streamData;   // 0x68
-    u32 m_6C;                  // 0x6C
+    u32 m_6C;                  // 0x6C: 2 to preload, 4 preloaded
     struct SX3LevelParticles* m_particles;   // 0x70 ("particlemem")
     s32 m_diskFile;            // 0x74: -1 none
     u32 m_diskOffset;          // 0x78
+    u32 m_7C;
 };
+PON_SIZE(SX3Level, 0x80);
 PON_OFFSET(SX3Level, m_name, 0x34);
 PON_OFFSET(SX3Level, m_files, 0x58);
 PON_OFFSET(SX3Level, m_streamData, 0x68);
@@ -298,7 +303,7 @@ public:
     SX3ResourceManager();                                                          // 0x0014DF7B
 
     virtual SX3ActorEntry* FindActor(u32 hash, SULinkNode<SX3ActorEntry>** node);  // 0  0x0014AC8D
-    virtual void AddActor(u32 hash);                                               // 1  0x0014E72A
+    virtual SX3ActorEntry* AddActor(u32 hash);                                     // 1  0x0014E72A
     virtual bool UnLoadCluster(SX3StreamCluster* cluster, bool force);             // 2  0x0014CBFD
     virtual void UnLoadClusterSound(SX3StreamCluster* cluster);                    // 3  0x0014C121
     virtual void ReleaseStreamedMaterials();                                       // 4  0x0014CB80
@@ -331,7 +336,7 @@ public:
     void* TakePendingLoad(u32 hash);                                                // 0x0014B6C1
     void* TakePendingLoadBy04(u32 key);                                             // 0x0014B6EF
     SX3StreamData* GetStreamData(const char* name, void* geometry);                 // 0x0014BC92
-    void AddFile(u32 hash);                                                         // 0x0014BFEE
+    SX3FileResource* AddFile(u32 hash);                                             // 0x0014BFEE
     void WaitForRequests();                                                         // 0x0014C1A3
     void Reset();                                                                   // 0x0014E7DD
     void QueueRegion(SX3StreamRegion* region, s32 unused);                          // 0x0014E967
@@ -342,6 +347,10 @@ public:
     void RemoveFile(SX3FileResource* file);                                         // 0x0014CBD6
     bool UnLoadRegion(SX3StreamRegion* region, bool force);                         // 0x0014D1AE
     void PreloadNextLevel();                                                        // 0x0014D25A
+    SX3Level* LoadLevel(const char* name, bool keep);                               // 0x0014E0CC
+    void Update();                                                                  // 0x0014ECBF
+    SX3Level* Load(const char* name, bool keep);                                    // 0x0014F196
+    bool SwitchLevel();                                                             // 0x0014FC0E
     bool RequestRead(const char* path, SX3Level* level, u32 offset, void* buffer, u32 size, void* callback,
                      void* context, u32 userData);                                  // 0x0014C2CD
 

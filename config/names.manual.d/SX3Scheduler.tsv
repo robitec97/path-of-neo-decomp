@@ -1,0 +1,53 @@
+address	name	kind
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A507E	ScheduledEvent::Fire	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A50AE	SX3Task::Run	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A50C3	SX3TaskList::SX3TaskList	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A50E0	SX3TaskList::Contains	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A50FF	SX3TaskList::Find	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5128	SX3TaskList::RemoveId	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A515A	SX3TaskList::Remove	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5199	SX3Scheduler::HasEvent	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A51CA	SchedList::DeleteHead	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A51E5	Scheduler_HasEvent	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A51F8	SX3Scheduler::Update	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5259	SX3Scheduler::Clear	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5284	SX3Scheduler::Cancel	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A52E2	SX3Scheduler::CancelAll	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5328	SchedList::InsertAfter	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5367	SX3Scheduler::~SX3Scheduler	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A536F	Scheduler_Update	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5379	Scheduler_CancelAll	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A5388	SX3Scheduler::SX3Scheduler	function
+# evidence: list node debug name "tasklist"
+0x000A53B4	SX3Scheduler::Insert	function
+# evidence: __FILE__ SX3Scheduler.cpp, allocation tag "AI_ScheduledEvent"
+0x000A5406	Scheduler_AddEvent	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A548B	Scheduler_AddUnique	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A54C7	Scheduler_Replace	function
+# evidence: SX3Scheduler.cpp (range, callers, data use); descriptive, see docs/findings/SX3Scheduler.md
+0x000A54E5	Scheduler_ReplaceSame	function
+# evidence: dynamic initializer 0x00219006 constructs it with 0x000A5388; every scheduler wrapper uses it (descriptive)
+0x00303C50	g_scheduler	data
+# evidence: dynamic initializer 0x00218FFC constructs it with 0x000A50C3; used by SX2AI.cpp (descriptive)
+0x00303BA8	g_taskList_00303BA8	data

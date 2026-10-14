@@ -201,7 +201,8 @@ struct hkRigidBodyCinfo {
     hkVector4 m_inertia[3]; // 0x60
     u8 m_90[0xA0 - 0x90];
     f32 m_mass;             // 0xA0
-    u8 m_A4[0xAC - 0xA4];
+    f32 m_A4;               // 0xA4
+    f32 m_A8;               // 0xA8
     f32 m_AC;               // 0xAC: 1.0 for the background (hypothesis: friction)
     f32 m_B0;               // 0xB0: 1.0 for the background (hypothesis: restitution)
     u8 m_motionType;        // 0xB4: 7 for the background
@@ -219,6 +220,15 @@ struct hkMassProperties {
     hkVector4 m_inertia[3];     // 0x20
 };
 PON_SIZE(hkMassProperties, 0x50);
+void hkInertiaTensorComputer_computeSphereVolumeMassProperties_001BD9F0(f32 radius, f32 mass, hkMassProperties* out);
+PON_REF(0x001BD9F0, &hkInertiaTensorComputer_computeSphereVolumeMassProperties_001BD9F0);
+void hkInertiaTensorComputer_computeCylinderVolumeMassProperties_001BDE60(const hkVector4* a, const hkVector4* b,
+                                                                          f32 radius, f32 mass,
+                                                                          hkMassProperties* out);
+PON_REF(0x001BDE60, &hkInertiaTensorComputer_computeCylinderVolumeMassProperties_001BDE60);
+// The sector of a level object (another file; gameRimExeAI.h's name differs).
+void* Obj_GetSector_000C089E(void* object);
+PON_REF(0x000C089E, &Obj_GetSector_000C089E);
 void hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80(const hkVector4* halfExtents, f32 mass,
                                                                      hkMassProperties* out);
 PON_REF(0x001BDA80, &hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80);
@@ -326,6 +336,81 @@ static inline void hkArrayInit(hkArray<T>& a) {
     a.m_size = 0;
     a.m_capacityAndFlags = 0x80000000;
 }
+
+// ---- grenades (fields as used by 0x001075F7) ------------------------------------------------------
+struct SX2GrenadeTarget {
+    u8 m_00[0xC];
+    Vec3 m_position;             // 0x0C
+};
+struct SX2GrenadeBrain {
+    u8 m_00[0x1B4];
+    struct SX2GrenadeActor* m_target;   // 0x1B4
+};
+struct SX2GrenadeActor {
+    u8 IsPlayer_000AF083();      // GamePointers' player
+    u8 m_000[0x40];
+    Mat4 m_matrix;               // 0x40
+    u8 m_080[0xCC - 0x80];
+    Vec3 m_position;             // 0xCC
+    u8 m_0D8[0x16C - 0xD8];
+    SX2GrenadeBrain* m_brain;    // 0x16C
+    u8 m_170[0x3E0 - 0x170];
+    SX2GrenadeTarget* m_aimTarget;   // 0x3E0: the player's target
+    u8 m_3E4[0x3F8 - 0x3E4];
+    SX2GrenadeActor* m_owner;    // 0x3F8: the thrower
+    u8 m_3FC[0x438 - 0x3FC];
+    struct SX2GrenadeState* m_grenade;   // 0x438
+    u8 m_43C[0x46C - 0x43C];
+    SX2ActorBody* m_body;        // 0x46C
+};
+PON_OFFSET(SX2GrenadeActor, m_owner, 0x3F8);
+PON_REF(0x000AF083, &SX2GrenadeActor::IsPlayer_000AF083);
+struct SX2GrenadeState {
+    u8 m_00[0x48];
+    Vec3 m_velocity;             // 0x48
+    Vec3 m_target;               // 0x54
+};
+struct SX2GrenadeStats {
+    s32 m_speed;                 // 0x00
+    u8 m_04[4];
+    s32 m_aimMode;               // 0x08: 0 aims along the target direction
+    f32 m_forward;               // 0x0C: start ahead of the thrower (x 100)
+    u8 m_10[0x44 - 0x10];
+    s32 m_thrown;                // 0x44: thrown by an actor (aim at its target)
+    f32 m_mass;                  // 0x48: 10 when 0
+    u8 m_4C[4];
+    f32 m_spin;                  // 0x50
+};
+// The thrown object's weapon (actor +0x144): +0x2C its id (0xF9 special).
+struct SX2ProjectileWeaponIdRec {
+    u8 m_00[0x2C];
+    s32 m_id;
+};
+struct SX2ProjectileWeaponId {
+    u8 m_00[0x144];
+    SX2ProjectileWeaponIdRec* m_weapon;   // 0x144
+};
+x87 Acos_0004AE43(f32 x);       // WeaponStats.cpp: acos of x clamped to [-1, 1]
+PON_REF(0x0004AE43, &Acos_0004AE43);
+// A shape wrapping the grenade's sphere (library; construction info constructor
+// 0x001BEC70, shape constructor 0x001BEBF0, 0x40 bytes) and a library call on the
+// new body (0x001BEBD0, cdecl).
+struct hkGrenadeShapeCinfo {
+    hkGrenadeShapeCinfo();       // 0x001BEC70
+    u8 m_00[8];
+    hkShape* m_shape;            // 0x08
+    f32 m_0C;                    // 0x0C: 5.5
+};
+class hkGrenadeShape : public hkShape {
+public:
+    HK_DECLARE_ALLOCATOR(0x22)
+    hkGrenadeShape(const hkGrenadeShapeCinfo* cinfo);   // 0x001BEBF0
+    u8 m_08[0x40 - 0x08];
+};
+PON_SIZE(hkGrenadeShape, 0x40);
+void hkGrenadeBody_001BEBD0(hkRigidBody* body);
+PON_REF(0x001BEBD0, &hkGrenadeBody_001BEBD0);
+extern "C" double sqrt(double x);
 
 // ---- Havok shapes created here (library constructors; layouts partial) ----------------------------
 class hkSphereShape : public hkShape {
@@ -537,7 +622,10 @@ struct hkRagdollConstraintCinfo {
     f32 m_coneAngle;                       // 0x70: cos(angle)
     f32 m_planeMinAngle;                   // 0x74: sin(angle)
     f32 m_planeMaxAngle;                   // 0x78: sin(angle)
-    u8 m_7C[4];
+    f32 m_twistMinAngle;                   // 0x7C
+    f32 m_twistMaxAngle;                   // 0x80
+    f32 m_strength;                        // 0x84 (hypothesis: the angular limits' strength)
+    u8 m_88[8];
 
     void setInWorldSpace(hkRigidBody* bodyA, hkRigidBody* bodyB, const hkVector4& pivot,
                          const hkVector4& twistAxis, const hkVector4& planeAxis);   // 0x00102F0C
@@ -545,7 +633,7 @@ struct hkRagdollConstraintCinfo {
     void setPlaneMinAngularLimit(f32 angle);   // 0x00103168
     void setConeAngularLimit(f32 angle);       // 0x00103182
 };
-PON_SIZE(hkRagdollConstraintCinfo, 0x80);
+PON_SIZE(hkRagdollConstraintCinfo, 0x90);
 
 // hkLimitedHingeConstraint's construction info (constructor 0x001AE710).
 struct hkLimitedHingeConstraintCinfo {
@@ -560,11 +648,15 @@ struct hkLimitedHingeConstraintCinfo {
     hkVector4 m_perpAxisA;                 // 0x50
     hkVector4 m_perpAxis2A;                // 0x60: axis x perp
     hkVector4 m_perpAxis2B;                // 0x70
+    f32 m_minAngle;                        // 0x80
+    f32 m_maxAngle;                        // 0x84
+    f32 m_strength;                        // 0x88 (hypothesis)
+    u8 m_8C[4];
 
     void setInWorldSpace(hkRigidBody* bodyA, hkRigidBody* bodyB, const hkVector4& pivot,
                          const hkVector4& axis);   // 0x00103A4F
 };
-PON_SIZE(hkLimitedHingeConstraintCinfo, 0x80);
+PON_SIZE(hkLimitedHingeConstraintCinfo, 0x90);
 
 // The constraint data objects' library methods (thiscall).
 void __thiscall hkRagdollData_getCinfo_001AD6C0(void* data, hkRagdollConstraintCinfo* out);
@@ -655,8 +747,8 @@ PON_FUNC(0x00102E6D) bool SX2BodyPair::IsEqual(const SX2BodyPair& other) const {
 
 // ---- SX2KeyFrameObjHeaderBody ------------------------------------------------------------
 // PON_TEST: conv=thiscall args=ptr,ptr ret=ptr
-PON_FUNC(0x00102E88) SX2KeyFrameObjHeaderBody::SX2KeyFrameObjHeaderBody(const void* cinfo, void* header)
-    : SX2ObjHeaderBody(cinfo, header) {
+PON_FUNC(0x00102E88) SX2KeyFrameObjHeaderBody::SX2KeyFrameObjHeaderBody(const void* cinfo, u32 id)
+    : SX2ObjHeaderBody(cinfo, id) {
 }
 
 // ---- out-of-line class allocators (only the unwind funclets call them) -----------------------
@@ -2190,7 +2282,7 @@ PON_FUNC(0x001063D6) hkShape* SX2Physics::GetObjectCapsuleShape(SX2PhysicsObject
 // PON_FIXTURE group: poke=0x40410100:0x40430100 poke=0x40420100:0x40430100 poke=0x40430100:0x0016F10B
 // PON_FIXTURE group: stub=0x001058C9:0x40720100 stub=0x00184D90:0 stub=0x00184D20:0
 // PON_FIXTURE group: poke=0x4E100006:{1|2} poke=0x4E100000:0x40430100 poke=0x4E200006:1 poke=0x4E200000:0x40430100
-// PON_TEST: conv=thiscall args=ptr ret=ptr use=group seeds=96 deref=0x0010A81F:1:64 deref=0x001116DA:0:12
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=group seeds=96 deref=0x0010A81F:1@0x30:12 deref=0x001116DA:0:12
 PON_FUNC(0x001065FF) hkShape* SX2Physics::GetGroupShape(SX2PhysicsObject* object) {
     SX2PhysicsRecord* rec = object->m_record;
     SX2ShapeTree* tree = &m_shapes;
@@ -2360,7 +2452,7 @@ PON_FUNC(0x00108D06) void SX2Physics::CreateLevelMesh(SX2CollisionMeshSource* so
 // PON_FIXTURE proj: out=0x000FCABB:0@8:{0x3E800000|0xBE800000} out=0x000FCABB:0@0xC:0
 // PON_FIXTURE proj: out=0x0010A81F:0@0x30:{0x3F800000|0x40000000} out=0x0010A81F:0@0x34:0x40400000
 // PON_FIXTURE proj: out=0x0010A81F:0@0x38:{0x40800000|0xC0800000} stub=0x00184D90:0 stub=0x001041DE:0x40800100
-// PON_FIXTURE proj: deref=0x000FA134:0@0:0xC0 deref=0x001BDA80:0:16 deref=0x00111D73:0:12 deref=0x0010A81F:1:64
+// PON_FIXTURE proj: deref=0x000FA134:0@0:0xC0 deref=0x001BDA80:0:16 deref=0x00111D73:0:12 deref=0x0010A81F:1@0x30:12
 // PON_FIXTURE proj: deref=0x0016F10B:0:16
 
 // A body for a projectile (a weapon dropped or thrown; name hypothesis): a box
@@ -2572,10 +2664,10 @@ PON_FUNC(0x00107034) void SX2Physics::AddShellBody(SX2ProjectileActor* actor, u8
 // PON_FIXTURE enable: poke=0x40000164:{0|0x40500100} poke=0x4050014C:{0|1} poke=0x40000150:{0|0x40000}
 // PON_FIXTURE enable: poke=0x4030013C:0x40600100 poke=0x40600100:0x40610100 poke=0x40610118:0x000187A3
 // PON_FIXTURE enable: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E100000
-// PON_FIXTURE enable: stub=0x00184D90:0 poke=0x4F00016C:{0|1} poke=0x4F000170:{8|1} poke=0x4F000184:{0|1}
-// PON_FIXTURE enable: poke=0x4F000188:{8|1} poke=0x4F000168:0x40420100 poke=0x4F000180:0x40430100
+// PON_FIXTURE enable: stub=0x00184D90:0 poke=0x4F00016C:0 poke=0x4F000170:0 poke=0x4F000184:0
+// PON_FIXTURE enable: poke=0x4F000188:0 poke=0x4F000168:0x40420100 poke=0x4F000180:0x40430100
 // PON_FIXTURE enable: out=0x00108F0E:0@0x80:0x40100100
-// PON_TEST: conv=thiscall args=ptr,{0|1},{0|1} ret=void use=enable seeds=128
+// PON_TEST: conv=thiscall args=ptr,{0|1},{0|1} ret=void use=enable seeds=256
 PON_FUNC(0x00109657) void SX2Physics::EnableObject(SX2PhysicsObject* object, u8 enable, u8 force) {
     if (object->m_record == NULL)
         return;
@@ -2770,7 +2862,7 @@ PON_FUNC(0x0010A138) SX2Physics::SX2Physics(void* level) {
 // PON_FIXTURE lvl: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x40100100 poke=0x40100130:{0|2|1}
 // PON_FIXTURE lvl: poke=0x40100168:0x40200000 poke=0x40100220:{0|1} poke=0x40100258:0x40210000
 // PON_FIXTURE lvl: poke=0x40200080:{0x40300100|0} poke=0x40200110:0x40310100 poke=0x40210080:0x40320100
-// PON_FIXTURE lvl: poke=0x40300104:{2|0|4} poke=0x40310104:{3|0|2|1|4} poke=0x40320104:{2|3}
+// PON_FIXTURE lvl: poke=0x40300104:{2|0x64|4} poke=0x40310104:{3|0x64|2|1|4} poke=0x40320104:{2|3|0x65}
 // PON_FIXTURE lvl: poke=0x4030010C:{0|0x3F800000} poke=0x4031010C:0x3E800000 poke=0x40300128:{0|0x40200090}
 // PON_FIXTURE lvl: poke=0x40200110:0x40310100 poke=0x4031012C:0 poke=0x40310128:0
 // PON_FIXTURE lvl: poke=0x40200064:0x40400100 poke=0x402000F4:0x40410100 poke=0x40320128:0
@@ -2847,4 +2939,757 @@ PON_FUNC(0x00109ED5) void SX2Physics::CreateLevelObjects(void* levelPtr) {
             }
         }
     }
+}
+
+// A level object's body: shape from its record, mass properties of the shape
+// kind (sphere, cylinder, else a box with no side below a quarter of the
+// largest), mass at least 1 (static, motion type 7, when the record's mass is
+// not above 0.1), placed at the object's box centre; small objects (a side
+// under 0.55 and all under 2) get flag 8 of +0x52. The body is keyed by the
+// object's sector / index and owned through an entry of the object list
+// ("Cooky"); an object active at start-up (record +0x0C < 0.5) is queued (m_2C
+// when `active`, else m_38) with its keyframe action.
+// PON_FIXTURE obody: poke=0x40000180:0x40100100 poke=0x4000016C:0x40200100 poke=0x40200170:{0x3F800000|0}
+// PON_FIXTURE obody: poke=0x4020017C:{0x40400000|0x3F000000} poke=0x40100108:{0x40000000|0x3D000000|0}
+// PON_FIXTURE obody: poke=0x40100124:{0|0x3F800000|0x40000000|0x40400000} poke=0x4010010C:{0|0x3F800000}
+// PON_FIXTURE obody: out=0x000FCABB:0@0:{0x3F000000|0xBF000000|0x40800000} out=0x000FCABB:0@4:{0x3E800000|0x40400000}
+// PON_FIXTURE obody: out=0x000FCABB:0@8:{0x3D000000|0xC0000000} out=0x000FCABB:0@0xC:0
+// PON_FIXTURE obody: stub=0x001045B0:0x40300108 poke=0x002EEC54:0x40900100 poke=0x4090023C:0x40910100
+// PON_FIXTURE obody: poke=0x4091019C:0x40920000 stub=0x000C089E:0x40920F00 poke=0x40920F68:0x40000000
+// PON_FIXTURE obody: poke=0x40000064:{0|0x40500100} poke=0x4050014C:{0|1} poke=0x40000050:{0|0x40000}
+// PON_FIXTURE obody: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E100000
+// PON_FIXTURE obody: stub=0x00184D90:0 poke=0x40100120:{0x40000000|0|0x40000000}
+// PON_FIXTURE obody: poke=0x4F00016C:{0|1} poke=0x4F000170:{1|8} poke=0x4F000184:{0|1} poke=0x4F000188:{1|8}
+// PON_FIXTURE obody: deref=0x00102E88:0@0x20:16 deref=0x00102E88:0@0x60:0x40 deref=0x00102E88:0@0xA0:4
+// PON_FIXTURE obody: deref=0x00102E88:0@0xB4:1 deref=0x0010D060:0@0x20:16 deref=0x0010D060:0@0x60:0x40
+// PON_FIXTURE obody: deref=0x0010D060:0@0xA0:4 deref=0x0010D060:0@0xAC:9 deref=0x0010A81F:1@0x30:12
+// PON_TEST: conv=thiscall args=ptr,{0|1} ret=ptr use=obody seeds=128 stub=0x00108E8A:0x40600100
+PON_FUNC(0x00108F0E) SX2ObjHeaderBody* SX2Physics::CreateObjectBody(SX2PhysicsObject* object, u8 active) {
+    SX2PhysicsRecord* rec = object->m_record;
+    hkRigidBodyCinfo info;
+    SX2BodyPair* entry = m_E4.AddTail("Cooky");
+    SX2ObjectDef* def = object->m_def;
+    Vec3 centre;
+    centre.x = (def->m_max.x + def->m_min.x) * 0.5f;
+    centre.y = (def->m_min.y + def->m_max.y) * 0.5f;
+    centre.z = (def->m_min.z + def->m_max.z) * 0.5f;
+    hkVector4 in;
+    in.m_quad = (hkQuadReal){def->m_min.x, def->m_min.y, def->m_min.z, 0.0f};
+    hkVector4 lo;
+    GameToHavokPoint(&lo, &in);
+    in.m_quad = (hkQuadReal){def->m_max.x, def->m_max.y, def->m_max.z, 0.0f};
+    hkVector4 hi;
+    GameToHavokPoint(&hi, &in);
+    f32 ex = (f32)fabs((double)((x87)hi.m_quad[0] - (x87)lo.m_quad[0]));
+    f32 ey = (f32)fabs((double)((x87)hi.m_quad[1] - (x87)lo.m_quad[1]));
+    f32 ez = (f32)fabs((double)((x87)hi.m_quad[2] - (x87)lo.m_quad[2]));
+    f32 hx = (f32)((x87)ex * 0.5f);
+    f32 hy = (f32)((x87)ey * 0.5f);
+    f32 hz = (f32)((x87)ez * 0.5f);
+    if ((0.55f > ex || 0.55f > ey || 0.55f > ez) && 2.0f > ex && 2.0f > ey && 2.0f > ez)
+        object->m_flags52 |= 8;
+    hkShape* shape = GetObjectShape(object);
+    f32 mass = rec->m_mass;
+    if (1.0f > mass)
+        mass = 1.0f;
+    hkMassProperties props;
+    props.m_centerOfMass.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[0].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[1].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[2].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_volume = 0.0f;
+    props.m_mass = 0.0f;
+    f32 r;
+    if (hx > (hy > hz ? hy : hz))
+        r = hx;
+    else
+        r = hy > hz ? hy : hz;
+    r = r * 0.25f;
+    f32 mz = hz > r ? hz : r;
+    f32 my = hy > r ? hy : r;
+    f32 mx = hx > r ? hx : r;
+    hkVector4 half;
+    half.m_quad = (hkQuadReal){mx, my, mz, 0.0f};
+    switch ((s32)rec->m_shapeType) {
+    case 1:
+        info.m_A4 = 0.0f;
+        info.m_A8 = 0.0f;
+        hkInertiaTensorComputer_computeSphereVolumeMassProperties_001BD9F0(mx, mass, &props);
+        break;
+    case 2: {
+        hkVector4 a;
+        a.m_quad = (hkQuadReal){0.0f - mx, 0.0f, 0.0f, 0.0f};
+        hkVector4 b;
+        b.m_quad = (hkQuadReal){mx, 0.0f, 0.0f, 0.0f};
+        hkInertiaTensorComputer_computeCylinderVolumeMassProperties_001BDE60(&a, &b, my, mass, &props);
+        break;
+    }
+    default:
+        hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80(&half, mass, &props);
+        break;
+    }
+    info.m_inertia[0] = props.m_inertia[0];
+    info.m_inertia[1] = props.m_inertia[1];
+    info.m_inertia[2] = props.m_inertia[2];
+    info.m_shape = shape;
+    if (rec->m_mass > 0.1f) {
+        info.m_motionType = 5;
+        info.m_mass = mass;
+    } else {
+        info.m_motionType = 7;
+        info.m_mass = 0.0f;
+    }
+    info.m_AC = 0.5f;
+    info.m_B0 = 0.2f;
+    Mat4 om(*(const Mat4*)object);
+    Vec3 rotated;
+    Mat4_RotateVector(&centre, &rotated, &om);
+    om.m[12] = om.m[12] + rotated.x;
+    om.m[13] = om.m[13] + rotated.y;
+    om.m[14] = om.m[14] + rotated.z;
+    Mat4 hm = GameToHavokMatrix_0010A81F(&om);
+    hkVector4 pos;
+    pos.m_quad = (hkQuadReal){hm.m[12], hm.m[13], hm.m[14], 0.0f};
+    info.m_position = pos;
+    SX2LevelSector* sector = (SX2LevelSector*)Obj_GetSector_000C089E(object);
+    SX2Level* level = *(SX2Level**)((u8*)g_gamePointers + 0x13C);
+    s32 sectorIndex = (s32)((u8*)sector - (u8*)level->m_sectors) / 0xF0;
+    s32 objectIndex = (s32)((u8*)object - (u8*)sector->m_objects) / 0x90;
+    u32 id = (u32)(((objectIndex & 0x1FFF) + (sectorIndex << 13)) << 10);
+    SX2ObjHeaderBody* body;
+    if (object->m_keyframes != NULL && object->m_keyframes->m_4C != 0) {
+        info.m_motionType = 6;
+        body = new SX2KeyFrameObjHeaderBody(&info, id);
+    } else {
+        body = new SX2ObjHeaderBody(&info, id);
+    }
+    body->m_centre = centre;
+    body->m_object = (SX2ObjHeaderObject*)object;
+    hkTransform t;
+    hkTransform_set4x4ColumnMajor_001B6780(&t, &hm);
+    ((hkRigidBodyPhysicsView*)body)->SetTransform(t);
+    entry->m_b = body;
+    rec->m_handle = (SX2PhysicsHandle*)entry;
+    body->m_entry = entry;
+    if (0.5f > object->m_record->m_0C) {
+        RimTrace("active physics object at startup: %s\n", object->m_def->m_name);
+        hkArray<SX2RigidBody*>* list = active ? &m_2C : &m_38;
+        hkArrayPushBack<SX2RigidBody*>(*list, body);
+        if (object->m_keyframes != NULL && object->m_keyframes->m_4C != 0) {
+            hkAction* action = new SX2KeyframeBodyAction(body);
+            if (object->m_flags52 & 4) {
+                hkArrayPushBack(m_68, action);
+                Obj_Activate_000C3260(object);
+            } else {
+                hkArrayPushBack(m_80, action);
+            }
+        }
+    }
+    if ((s32)object->m_record->m_flags & 2)
+        hkEntity_addActivationListener_001A6400(body, m_activationListener);
+    hkEntity_addCollisionListener_001A6440(body, m_contacts);
+    return body;
+}
+
+// ---- constraints of level objects --------------------------------------------------------------
+// A joint object (kind 0): between the body of the first kind 2 object of its
+// group and the body of its +0x68 object (else the level background); bodies
+// still waiting (handle -2) are created now, with a message. Record +4 picks a
+// ragdoll joint (0x65: twist limits from +8, cone from +0xC passed in degrees
+// to a cosine, original quirk) or a limited hinge (0x64: limits +8 / +0xC
+// within -180..180); +0x10 the strength (at least 0.1, 10 x strength / summed
+// inverse masses); +0x14 the break threshold (below 0.1 unbreakable, 1e10 and
+// 0x3FFFFFFF breaks; else at least 1 / summed inverse masses and 16 breaks).
+// An unknown kind writes through NULL (original bug).
+// PON_FIXTURE joint: poke=0x40000180:0x40100100 poke=0x40100128:{0|0x40200000|0x40200000}
+// PON_FIXTURE joint: poke=0x40200080:{0x40210100|0} poke=0x40210100:{0x40220100|0xFFFFFFFE}
+// PON_FIXTURE joint: poke=0x40210104:{2|3} poke=0x4021012C:0 poke=0x40220104:0x40230100
+// PON_FIXTURE joint: poke=0x40000168:{0|0x40300000|0x40300000} poke=0x40300080:{0x40310100|0x40310100|0}
+// PON_FIXTURE joint: poke=0x40310100:{0x40320100|0xFFFFFFFE|0} poke=0x40320104:0x40330100
+// PON_FIXTURE joint: poke=0x4F000114:0x40340100 poke=0x4023013C:0x40350100 poke=0x4033013C:0x40360100
+// PON_FIXTURE joint: poke=0x4034013C:0x40370100 poke=0x4035012C:0x3F000000 poke=0x4036012C:0x3E800000
+// PON_FIXTURE joint: poke=0x4037012C:0x3F800000 poke=0x4020006C:0x40380100 poke=0x4030006C:0x40390100
+// PON_FIXTURE joint: poke=0x40100104:{0x64|0x65|0x65|0x64} poke=0x40100108:{0x42200000|0xC2C80000|0|0x7FC00000|0xC3480000}
+// PON_FIXTURE joint: poke=0x4010010C:{0x43480000|0xC3200000|0|0x41000000|0x43960000}
+// PON_FIXTURE joint: poke=0x40100110:{0x3F800000|0x3D000000|0x7FC00000}
+// PON_FIXTURE joint: poke=0x40100114:{0x3D000000|0x3F000000|0x40A00000|0xC0000000}
+// PON_FIXTURE joint: stub=0x001045B0:0x40400108 poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_FIXTURE joint: stub=0x00182EE0:0x4E100000 stub=0x00184D90:0 poke=0x4F000158:0
+// PON_FIXTURE joint: stub=0x001FA0A4:f{0.5|-0.25} stub=0x001F9FF4:f{1|0.75} execute=0x0010330F
+// PON_FIXTURE joint: deref=0x00100CF7:0@0x74:0x14 deref=0x00100D52:0@0x80:12 deref=0x00102F0C:2:16
+// PON_FIXTURE joint: deref=0x00102F0C:3:16 deref=0x00102F0C:4:16 deref=0x00103A4F:2:16 deref=0x00103A4F:3:16
+// PON_FIXTURE joint: out=0x0010A81F:0@0x10:0x3F800000 out=0x0010A81F:0@0x20:0x40000000 out=0x0010A81F:0@0x30:0x40400000
+// PON_TEST: conv=thiscall args=ptr ret=void use=joint seeds=160 stub=0x00103182:0
+PON_FUNC(0x0010989A) void SX2Physics::CreateConstraint(SX2PhysicsObject* object) {
+    hkRigidBody* bodyA = NULL;
+    for (SX2PhysicsObject* o = object->m_record->m_group; o != NULL;) {
+        SX2PhysicsRecord* r = o->m_record;
+        if (r == NULL)
+            break;
+        if (r->m_handle == (SX2PhysicsHandle*)-2) {
+            CreateObjectBody(o, 1);
+            RimTrace("Inactive Rigidbody: %s is inactive and involved in a constraint. For the moment this can't be "
+                     "defer loaded.\n",
+                     o->m_def->m_name);
+        }
+        if (SX2PhysicsRecord_GetKind(r) == 2) {
+            bodyA = r->m_handle->m_body;
+            break;
+        }
+        o = r->m_next;
+    }
+    hkRigidBody* bodyB = (hkRigidBody*)m_14;
+    SX2PhysicsObject* other = object->m_68;
+    if (other != NULL) {
+        SX2PhysicsHandle* handle;
+        SX2PhysicsRecord* r = other->m_record;
+        if (r != NULL) {
+            if (r->m_handle == (SX2PhysicsHandle*)-2) {
+                CreateObjectBody(other, 1);
+                RimTrace("Inactive Rigidbody: %s is inactive and involved in a constraint. For the moment this "
+                         "can't be defer loaded.\n",
+                         object->m_68->m_def->m_name);
+            }
+            handle = r->m_handle;
+        } else {
+            handle = NULL;
+        }
+        if (handle == NULL)
+            return;
+        bodyB = handle->m_body;
+    }
+    Mat4 om(*(const Mat4*)object);
+    Mat4 hm = GameToHavokMatrix_0010A81F(&om);
+    hkVector4 pivot;
+    pivot.m_quad = (hkQuadReal){hm.m[12], hm.m[13], hm.m[14], 0.0f};
+    hkVector4 axis1;
+    axis1.m_quad = (hkQuadReal){hm.m[4], hm.m[5], hm.m[6], 0.0f};
+    hkVector4 axis2;
+    axis2.m_quad = (hkQuadReal){hm.m[8], hm.m[9], hm.m[10], 0.0f};
+    SX2BodyPair* entry = m_E4.AddTail("Cooky");
+    SX2PhysicsRecord* rec = object->m_record;
+    hkConstraint* c;
+    switch (rec->m_kind) {
+    case 0x65: {
+        hkRagdollConstraintCinfo info;
+        info.setInWorldSpace(bodyB, bodyA, pivot, axis1, axis2);
+        f32 twist;
+        if (80.0f > (f32)fabs(rec->m_mass))
+            twist = (f32)fabs(rec->m_mass);
+        else
+            twist = 80.0f;
+        if (twist == 0.0f)
+            twist = 80.0f;
+        info.m_twistMinAngle = twist * -0.017453279f;
+        info.m_twistMaxAngle = twist * 0.017453279f;
+        info.m_planeMinAngle = (f32)sin(-1.5533417463302612);
+        info.m_planeMaxAngle = (f32)sin(1.5533417463302612);
+        f32 cone;
+        if (150.0f > (f32)fabs(rec->m_0C))
+            cone = (f32)fabs(rec->m_0C);
+        else
+            cone = 150.0f;
+        if (cone == 0.0f)
+            cone = 150.0f;
+        if (!(cone > 10.0f))
+            cone = 10.0f;
+        info.setConeAngularLimit(0.0f - cone);
+        f32 strength = rec->m_10 > 0.1f ? rec->m_10 : 0.1f;
+        f32 invB = bodyB->m_motion->m_inertiaAndMassInv.m_quad[3];
+        f32 invA = bodyA->m_motion->m_inertiaAndMassInv.m_quad[3];
+        info.m_strength = (f32)((x87)fabs(-10.0) * strength / ((x87)invA + invB));
+        SX2BreakableBallSocket* joint = new SX2BreakableBallSocket(&info, this);
+        c = joint;
+        f32 threshold;
+        if (0.1f > rec->m_14) {
+            threshold = 1.0e10f;
+            joint->m_breaksLeft = 0x3FFFFFFF;
+        } else {
+            joint->m_breaksLeft = 0x10;
+            if ((f32)fabs(rec->m_14) > 1.0f)
+                threshold = (f32)fabs(rec->m_14);
+            else
+                threshold = 1.0f;
+            threshold = threshold / (bodyA->m_motion->m_inertiaAndMassInv.m_quad[3] +
+                                     bodyB->m_motion->m_inertiaAndMassInv.m_quad[3]);
+        }
+        joint->m_breakImpulse = threshold;
+        joint->m_EC = 0;
+        break;
+    }
+    case 0x64: {
+        hkLimitedHingeConstraintCinfo info;
+        info.setInWorldSpace(bodyB, bodyA, pivot, axis1);
+        f32 lo = 0.0f > rec->m_mass ? rec->m_mass : 0.0f;
+        f32 minAngle;
+        if (lo > -180.0f)
+            minAngle = 0.0f > rec->m_mass ? rec->m_mass : 0.0f;
+        else
+            minAngle = -180.0f;
+        f32 hi = rec->m_0C > 0.0f ? rec->m_0C : 0.0f;
+        f32 maxAngle;
+        if (180.0f > hi)
+            maxAngle = rec->m_0C > 0.0f ? rec->m_0C : 0.0f;
+        else
+            maxAngle = 180.0f;
+        f32 strength = rec->m_10 > 0.1f ? rec->m_10 : 0.1f;
+        f32 invB = bodyB->m_motion->m_inertiaAndMassInv.m_quad[3];
+        f32 invA = bodyA->m_motion->m_inertiaAndMassInv.m_quad[3];
+        info.m_strength = (f32)((x87)fabs(-10.0) * strength / ((x87)invA + invB));
+        info.m_minAngle = minAngle * 0.017453279f;
+        info.m_maxAngle = maxAngle * 0.017453279f;
+        SX2BreakableHinge* joint = new SX2BreakableHinge(&info, this);
+        c = joint;
+        f32 threshold;
+        if (0.1f > rec->m_14) {
+            threshold = 1.0e10f;
+            joint->m_breaksLeft = 0x3FFFFFFF;
+        } else {
+            joint->m_breaksLeft = 0x10;
+            if ((f32)fabs(rec->m_14) > 1.0f)
+                threshold = (f32)fabs(rec->m_14);
+            else
+                threshold = 1.0f;
+            threshold = threshold / (bodyA->m_motion->m_inertiaAndMassInv.m_quad[3] +
+                                     bodyB->m_motion->m_inertiaAndMassInv.m_quad[3]);
+        }
+        joint->m_breakImpulse = threshold;
+        joint->m_EC = 0;
+        break;
+    }
+    default:
+        c = NULL;
+        break;
+    }
+    entry->m_b = NULL;
+    entry->m_a = (hkRigidBody*)c;
+    rec->m_handle = (SX2PhysicsHandle*)entry;
+    ((hkConstraintPhysicsView*)c)->m_data = (hkConstraintDataRef*)object->m_record;
+    hkArrayPushBack(m_50, (hkConstraintPhysicsView*)c);
+}
+
+// A thrown grenade (name hypothesis): a sphere of the model's x size in a
+// wrapping shape (5.5), mass 10 (or the stats' mass), motion type 5, started
+// ahead of the thrower's matrix and thrown at the thrower's target (the player's
+// aim target, an AI's brain target; else straight ahead): with a clear flat
+// throw the launch angle is half the arc cosine of g d / v^2; when the target is
+// out of reach or more than 1 m higher / lower, a steeper angle (half the height
+// difference in decimetres, 1..45 degrees) and the speed for it. Aim mode 0
+// turns the throw towards the target direction. The velocity also goes to the
+// grenade state (+0x48, target +0x54).
+// PON_FIXTURE gren: poke=0x4F000128:{0|0x80} poke=0x40100100:0x41200000 poke=0x40100104:0x41000000
+// PON_FIXTURE gren: poke=0x401001B0:{0x40A00000|0x41200000} poke=0x401001B4:0x40000000 poke=0x401001B8:0x40400000
+// PON_FIXTURE gren: poke=0x40200100:{20|5|40} poke=0x40200108:{0|1} poke=0x4020010C:{0x3F800000|0}
+// PON_FIXTURE gren: poke=0x40200144:{0|1|1} poke=0x40200148:{0|0x40A00000} poke=0x40200150:{0x3F800000|0}
+// PON_FIXTURE gren: poke=0x400001CC:0 poke=0x400001D0:0 poke=0x400001D4:0 poke=0x400004F8:0x40300000
+// PON_FIXTURE gren: stub=0x000AF083:{1|0|0|1} poke=0x403003E0:{0x40400000|0} poke=0x4040000C:{0x43C80000|0x41200000}
+// PON_FIXTURE gren: poke=0x40400010:{0x43480000|0xC3480000|0x41200000} poke=0x40400014:{0x44160000|0x3F800000}
+// PON_FIXTURE gren: poke=0x4030016C:0x40500000 poke=0x405001B4:{0x40600000|0} poke=0x406000CC:0x43C80000
+// PON_FIXTURE gren: poke=0x406000D0:{0x43480000|0} poke=0x406000D4:0x44160000 poke=0x40000538:0x40700000
+// PON_FIXTURE gren: out=0x000FCABB:0@0:{0x3E000000|0xBE000000|0x3C000000|0x40000000} out=0x000FCABB:0@4:{0x3E800000|0x3F800000|0x3C000000}
+// PON_FIXTURE gren: out=0x000FCABB:0@8:{0x3D000000|0x3F800000|0x3E800000}
+// PON_FIXTURE gren: stub=0x001F91A8:f{2|0.5|100} stub=0x001FA0A4:f{0.5|0.25} stub=0x0004AE43:f{0.5|1}
+// PON_FIXTURE gren: stub=0x00023E46:f{1} poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_FIXTURE gren: stub=0x00182EE0:0x4E100000 poke=0x4E100006:{1|2} poke=0x4E10003C:0x4E200000
+// PON_FIXTURE gren: poke=0x4E100000:0x4E400000 poke=0x4E400000:0x0016F10B
+// PON_FIXTURE gren: poke=0x4E200000:0x4E300000 poke=0x4E300050:0x0016F10B poke=0x4E300054:0x0016F10B
+// PON_FIXTURE gren: stub=0x00184D90:0 stub=0x001041DE:0x40800100 deref=0x0016F10B:0:16
+// PON_FIXTURE gren: deref=0x00111D73:0:12 deref=0x0010A81F:1@0x30:12
+// 0x00107B99 cannot run: the steep throw needs height = |dy| / 100 > 1, so the
+// angle min(|dy| / 10, 90) / 2 is above 5 and never below 1.
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=void use=gren seeds=192 dead=0x00107B99-0x00107B9E
+PON_FUNC(0x001075F7) void SX2Physics::AddGrenadeBody(SX2GrenadeActor* actor, SX2ProjectileModel* model,
+                                                     SX2GrenadeStats* stats) {
+    if (m_28 >= 0x80)
+        RemoveOldestProjectile();
+    f32 mass = 10.0f;
+    if (stats->m_mass != 0.0f)
+        mass = stats->m_mass;
+    f32 sizeX = model->m_size[0];
+    hkVector4 in;
+    in.m_quad = (hkQuadReal){model->m_size[0], model->m_size[1], model->m_size[2], 0.0f};
+    hkVector4 hv;
+    GameToHavokPoint(&hv, &in);
+    f32 ax = (f32)fabs(hv.m_quad[0]);
+    f32 ay = (f32)fabs(hv.m_quad[1]);
+    f32 az = (f32)fabs(hv.m_quad[2]);
+    Vec3 offset;
+    offset.x = 0.0f;
+    offset.z = 0.0f;
+    f32 hx = (f32)((x87)ax * 0.5f);
+    f32 hz = az * 0.5f;
+    offset.y = ay;
+    f32 hy = ay * 0.5f;
+    hkShape* sphere = GetSphereShape(sizeX);
+    hkGrenadeShapeCinfo sc;
+    sc.m_shape = sphere;
+    sc.m_0C = 5.5f;
+    hkGrenadeShape* shape = new hkGrenadeShape(&sc);
+    hkMassProperties props;
+    props.m_volume = 0.0f;
+    props.m_mass = 0.0f;
+    props.m_centerOfMass.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[0].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[1].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[2].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    f32 r;
+    if (hx > (hy > hz ? hy : hz))
+        r = hx;
+    else
+        r = hy > hz ? hy : hz;
+    r = r * 0.25f;
+    f32 radius = hx;
+    if (!(hx > r))
+        radius = r;
+    hkInertiaTensorComputer_computeSphereVolumeMassProperties_001BD9F0(radius, mass, &props);
+    hkRigidBodyCinfo info;
+    info.m_A4 = 1.0f;
+    info.m_A8 = 10.0f;
+    bool thrown = stats->m_thrown != 0;
+    info.m_inertia[0] = props.m_inertia[0];
+    info.m_inertia[1] = props.m_inertia[1];
+    info.m_inertia[2] = props.m_inertia[2];
+    info.m_mass = mass;
+    info.m_AC = 0.6f;
+    info.m_B0 = 0.3f;
+    f32 forward = stats->m_forward * 100.0f;
+    f32 speed = (f32)stats->m_speed;
+    Vec3 pos = actor->m_position;
+    Vec3 ahead;
+    ahead.x = 0.0f;
+    ahead.y = 0.0f;
+    ahead.z = 0.0f - forward;
+    info.m_shape = shape;
+    info.m_motionType = 5;
+    actor->m_owner->m_matrix.RotateVector(&ahead, &ahead);
+    Vec3 target;
+    target.x = ahead.x + pos.x;
+    target.y = ahead.y + pos.y;
+    target.z = ahead.z + pos.z;
+    if (thrown) {
+        if (actor->m_owner->IsPlayer_000AF083()) {
+            SX2GrenadeTarget** slot = &actor->m_owner->m_aimTarget;
+            if (slot != NULL && *slot != NULL)
+                target = (*slot)->m_position;
+        } else {
+            SX2GrenadeActor* t = actor->m_owner->m_brain->m_target;
+            if (t != NULL)
+                target = t->m_position;
+        }
+    }
+    f32 dy = target.y - pos.y;
+    f32 dz = target.z - pos.z;
+    f32 dx = target.x - pos.x;
+    f32 horiz2 = dx * dx + dz * dz;
+    f32 dist = (f32)((x87)sqrt((double)horiz2) * 0.01f);
+    if (thrown && !actor->m_owner->IsPlayer_000AF083()) {
+        dist = dist - 2.0f;
+        if (1.0f > dist)
+            dist = 1.0f;
+        if (speed > dist)
+            speed = dist;
+    }
+    f32 gd = (f32)((x87)fabs(-10.0) * dist);
+    f32 speed2 = speed * speed;
+    f32 height = (f32)((x87)fabs((double)dy) * 0.01f);
+    f32 angle;
+    if (thrown && (gd > speed2 || height > 1.0f)) {
+        if (height > 1.0f) {
+            f32 steep = (f32)((x87)fabs((double)dy) * 0.1f);
+            steep = steep > 90.0f ? 90.0f : steep;
+            steep = steep * 0.5f;
+            if (1.0f > steep)
+                steep = 1.0f;
+            angle = steep;
+            x87 twice = (x87)steep * 0.017453292f;
+            twice = twice + twice;
+            f32 twiceF = (f32)twice;
+            f32 base = (f32)sqrt((double)((x87)gd / (x87)sin((double)twice)));
+            if (dy > 0.0f)
+                speed = (f32)((x87)sqrt((double)((x87)height / (x87)sin((double)twiceF))) + base);
+            else
+                speed = (f32)((x87)base - (x87)sqrt((double)((x87)height / (x87)sin((double)twiceF))));
+            goto aimed;
+        }
+        x87 root = sqrt((double)gd);
+        speed = (f32)(root + root);
+        angle = (f32)(Acos_0004AE43(gd / (speed * speed)) * 0.5f * 57.295776f);
+    } else {
+        angle = (f32)(Acos_0004AE43(gd / speed2) * 0.5f * 57.295776f);
+    }
+aimed:
+    Mat4 om(actor->m_owner->m_matrix);
+    Vec3 dir;
+    if (stats->m_aimMode == 0) {
+        dir.x = dx;
+        dir.y = dy;
+        dir.z = dz;
+        dir.Normalize_00023E46();
+        Mat4 m1;
+        Mat4_FromDirection(&dir, &m1);
+        Mat4 m2;
+        Mat4_FromEuler(&m2, 0.0f, 1.5707964f, 0.0f);
+        Mat4 m3;
+        Mat4_Multiply3x3(&m2, &m1, &m3);
+        dir.x = 0.0f - m3.m[2];
+        dir.y = m3.m[6];
+        dir.z = m3.m[10];
+    }
+    Mat4 m2;
+    Mat4_FromEuler(&m2, angle * 0.017453292f, 1.5707964f, 0.0f);
+    Mat4 rot;
+    Mat4_Multiply3x3(&m2, &om, &rot);
+    f32 fx, fz;
+    if (stats->m_aimMode == 0) {
+        fx = 0.0f - dir.x;
+        fz = 0.0f - dir.z;
+        rot.m[8] = fx;
+        rot.m[10] = fz;
+    } else {
+        fz = rot.m[10];
+        fx = rot.m[8];
+    }
+    f32 fy = rot.m[9];
+    Vec3 velocity;
+    velocity.x = 0.0f - fx * speed;
+    velocity.y = 0.0f - fy * speed;
+    velocity.z = 0.0f - fz * speed;
+    actor->m_grenade->m_velocity.z = velocity.z;
+    actor->m_grenade->m_velocity.x = velocity.x;
+    actor->m_grenade->m_velocity.y = velocity.y;
+    actor->m_grenade->m_target = target;
+    Mat4 am(actor->m_matrix);
+    Vec3 rotated;
+    am.RotateVector(&offset, &rotated);
+    am.m[12] = am.m[12] + offset.x;
+    am.m[13] = am.m[13] + offset.y;
+    am.m[14] = am.m[14] + offset.z;
+    Mat4 hm = GameToHavokMatrix_0010A81F(&am);
+    hkVector4 hpos;
+    hpos.m_quad = (hkQuadReal){hm.m[12], hm.m[13], hm.m[14], 0.0f};
+    info.m_position = hpos;
+    SX2ActorBody* body = new SX2ActorBody(&info);
+    body->m_AC = 1;
+    actor->m_body = body;
+    hkGrenadeBody_001BEBD0(body);
+    shape->removeReference();
+    hkTransform t;
+    hkTransform_set4x4ColumnMajor_001B6780(&t, &hm);
+    ((hkRigidBodyPhysicsView*)body)->SetTransform(t);
+    hkVector4 v4;
+    v4.m_quad = (hkQuadReal){velocity.x, velocity.y, velocity.z, 0.0f};
+    body->setLinearVelocity(v4);
+    Vec3 spin;
+    spin.x = stats->m_spin;
+    spin.y = 0.0f;
+    spin.z = 0.0f;
+    rot.RotateVector(&spin, &spin);
+    hkVector4 s4;
+    s4.m_quad = (hkQuadReal){spin.x, spin.y, spin.z, 0.0f};
+    body->setAngularVelocity(s4);
+    hkArrayPushBack<SX2RigidBody*>(m_2C, body);
+    body->m_actor = (SX2ActorPhysicsView*)actor;
+    body->m_offset = offset;
+    hkEntity_addCollisionListener_001A6440(body, m_contacts);
+    hkEntity_addActivationListener_001A6400(body, m_activationListener);
+    body->m_C4 = (u32)m_D4.AddTailValue(body, "actorBodies");
+    m_28++;
+}
+
+// A thrown object with a box body (WeaponStats.cpp calls it AddBullet; name
+// hypothesis): as the grenade (0x001075F7) but a box from the model's size
+// (x / y swapped, mass from the box), motion type 4, friction-like factors 0.8
+// / 0.4, an AI thrower aims 100 units higher, and weapon 0xF9 skips the steep
+// angle limits and keeps the target's height in aim mode 0.
+// PON_FIXTURE thrw: poke=0x40000244:0x40800000 poke=0x4080002C:{0xF9|3} poke=0x40200100:{20|5|40|1|0}
+// PON_FIXTURE thrw: poke=0x40400010:{0x43480000|0xC4FA0000|0x41200000|0x447A0000}
+// 0x001085EC cannot run (as in the grenade): height > 1 means |dy| > 100, so the
+// limited angle min(|dy| / 10, 90) / 2 is above 5 and never below 1.
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr ret=void use=gren,thrw seeds=192 dead=0x001085EC-0x001085F1
+// PON_TEST: stub=0x00105C18:0x40810100
+PON_FUNC(0x00108143) void SX2Physics::AddThrownObjectBody(SX2GrenadeActor* actor, SX2ProjectileModel* model,
+                                                          SX2GrenadeStats* stats) {
+    if (m_28 >= 0x80)
+        RemoveOldestProjectile();
+    f32 mass = 10.0f;
+    if (stats->m_mass != 0.0f)
+        mass = stats->m_mass;
+    hkVector4 in;
+    in.m_quad = (hkQuadReal){model->m_size[0], model->m_size[1], model->m_size[2], 0.0f};
+    hkVector4 ext;
+    GameToHavokPoint(&ext, &in);
+    ext.m_quad[0] = (f32)fabs(ext.m_quad[0]);
+    ext.m_quad[1] = (f32)fabs(ext.m_quad[1]);
+    ext.m_quad[2] = (f32)fabs(ext.m_quad[2]);
+    Vec3 offset;
+    offset.y = ext.m_quad[1];
+    in.m_quad = (hkQuadReal){ext.m_quad[1], ext.m_quad[0], ext.m_quad[2], 0.0f};
+    offset.x = 0.0f;
+    offset.z = 0.0f;
+    hkShape* shape = GetBoxOrCapsuleShape(&in, 1);
+    hkMassProperties props;
+    props.m_volume = 0.0f;
+    props.m_mass = 0.0f;
+    props.m_centerOfMass.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[0].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[1].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    props.m_inertia[2].m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    ext.m_quad = (hkQuadReal){0.5f, 0.5f, 0.5f, 0.5f} * ext.m_quad;
+    hkInertiaTensorComputer_computeBoxVolumeMassProperties_001BDA80(&ext, mass, &props);
+    hkRigidBodyCinfo info;
+    info.m_inertia[0] = props.m_inertia[0];
+    info.m_inertia[1] = props.m_inertia[1];
+    info.m_inertia[2] = props.m_inertia[2];
+    info.m_shape = shape;
+    bool thrown = stats->m_thrown != 0;
+    f32 forward = stats->m_forward * 100.0f;
+    info.m_mass = mass;
+    info.m_AC = 0.8f;
+    info.m_B0 = 0.4f;
+    f32 speed = (f32)stats->m_speed;
+    Vec3 pos = actor->m_position;
+    Vec3 ahead;
+    ahead.x = 0.0f;
+    ahead.y = 0.0f;
+    ahead.z = 0.0f - forward;
+    info.m_motionType = 4;
+    actor->m_owner->m_matrix.RotateVector(&ahead, &ahead);
+    Vec3 target;
+    target.x = ahead.x + pos.x;
+    target.y = ahead.y + pos.y;
+    target.z = ahead.z + pos.z;
+    if (thrown) {
+        if (actor->m_owner->IsPlayer_000AF083()) {
+            SX2GrenadeTarget** slot = &actor->m_owner->m_aimTarget;
+            if (slot != NULL && *slot != NULL)
+                target = (*slot)->m_position;
+        } else {
+            SX2GrenadeActor* t = actor->m_owner->m_brain->m_target;
+            f32 y;
+            if (t != NULL) {
+                target.x = t->m_position.x;
+                y = t->m_position.y;
+                target.z = t->m_position.z;
+            } else {
+                y = target.y;
+            }
+            target.y = y + 100.0f;
+        }
+    }
+    f32 dy = target.y - pos.y;
+    f32 dz = target.z - pos.z;
+    f32 dx = target.x - pos.x;
+    f32 horiz2 = dx * dx + dz * dz;
+    f32 dist = (f32)((x87)sqrt((double)horiz2) * 0.01f);
+    f32 gd = (f32)((x87)fabs(-10.0) * dist);
+    f32 speed2 = speed * speed;
+    f32 height = (f32)((x87)fabs((double)dy) * 0.01f);
+    f32 angle;
+    if (thrown && (gd > speed2 || height > 1.0f)) {
+        if (height > 1.0f) {
+            f32 steep = (f32)((x87)fabs((double)dy) * 0.1f);
+            if (((SX2ProjectileWeaponId*)actor)->m_weapon->m_id != 0xF9) {
+                steep = steep > 90.0f ? 90.0f : steep;
+                steep = steep * 0.5f;
+                if (1.0f > steep)
+                    steep = 1.0f;
+            }
+            angle = steep;
+            x87 twice = (x87)steep * 0.017453292f;
+            twice = twice + twice;
+            f32 twiceF = (f32)twice;
+            f32 base = (f32)sqrt((double)((x87)gd / (x87)sin((double)twice)));
+            if (dy > 0.0f)
+                speed = (f32)((x87)sqrt((double)((x87)height / (x87)sin((double)twiceF))) + base);
+            else
+                speed = (f32)((x87)base - (x87)sqrt((double)((x87)height / (x87)sin((double)twiceF))));
+            goto aimed;
+        }
+        x87 root = sqrt((double)gd);
+        speed = (f32)(root + root);
+        angle = (f32)(Acos_0004AE43(gd / (speed * speed)) * 0.5f * 57.295776f);
+    } else {
+        angle = (f32)(Acos_0004AE43(gd / speed2) * 0.5f * 57.295776f);
+    }
+aimed:
+    Mat4 om(actor->m_owner->m_matrix);
+    Vec3 dir;
+    if (stats->m_aimMode == 0) {
+        dir.x = dx;
+        dir.y = dy;
+        dir.z = dz;
+        dir.Normalize_00023E46();
+        Mat4 m1;
+        Mat4_FromDirection(&dir, &m1);
+        Mat4 m2;
+        Mat4_FromEuler(&m2, 0.0f, 1.5707964f, 0.0f);
+        Mat4 m3;
+        Mat4_Multiply3x3(&m2, &m1, &m3);
+        dir.x = 0.0f - m3.m[2];
+        dir.y = m3.m[6];
+        dir.z = m3.m[10];
+    }
+    Mat4 m2;
+    Mat4_FromEuler(&m2, angle * 0.017453292f, 1.5707964f, 0.0f);
+    Mat4 rot;
+    Mat4_Multiply3x3(&m2, &om, &rot);
+    f32 fx, fy, fz;
+    if (stats->m_aimMode == 0) {
+        fx = 0.0f - dir.x;
+        rot.m[8] = fx;
+        if (((SX2ProjectileWeaponId*)actor)->m_weapon->m_id == 0xF9) {
+            fy = dir.y;
+            rot.m[9] = fy;
+        } else {
+            fy = rot.m[9];
+        }
+        fz = 0.0f - dir.z;
+        rot.m[10] = fz;
+    } else {
+        fz = rot.m[10];
+        fy = rot.m[9];
+        fx = rot.m[8];
+    }
+    Vec3 velocity;
+    velocity.x = 0.0f - fx * speed;
+    velocity.y = 0.0f - fy * speed;
+    velocity.z = 0.0f - fz * speed;
+    actor->m_grenade->m_velocity.z = velocity.z;
+    actor->m_grenade->m_velocity.x = velocity.x;
+    actor->m_grenade->m_velocity.y = velocity.y;
+    actor->m_grenade->m_target = target;
+    Mat4 am(actor->m_matrix);
+    Vec3 rotated;
+    am.RotateVector(&offset, &rotated);
+    am.m[12] = am.m[12] + offset.x;
+    am.m[13] = am.m[13] + offset.y;
+    am.m[14] = am.m[14] + offset.z;
+    Mat4 hm = GameToHavokMatrix_0010A81F(&am);
+    hkVector4 hpos;
+    hpos.m_quad = (hkQuadReal){hm.m[12], hm.m[13], hm.m[14], 0.0f};
+    info.m_position = hpos;
+    SX2ActorBody* body = new SX2ActorBody(&info);
+    body->m_AC = 1;
+    actor->m_body = body;
+    hkTransform t;
+    hkTransform_set4x4ColumnMajor_001B6780(&t, &hm);
+    ((hkRigidBodyPhysicsView*)body)->SetTransform(t);
+    hkArrayPushBack<SX2RigidBody*>(m_2C, body);
+    body->m_actor = (SX2ActorPhysicsView*)actor;
+    body->m_offset = offset;
+    hkEntity_addCollisionListener_001A6440(body, m_contacts);
+    hkEntity_addActivationListener_001A6400(body, m_activationListener);
+    hkVector4 v4;
+    v4.m_quad = (hkQuadReal){velocity.x, velocity.y, velocity.z, 0.0f};
+    body->setLinearVelocity(v4);
+    Vec3 spin;
+    spin.x = stats->m_spin;
+    spin.y = 0.0f;
+    spin.z = 0.0f;
+    rot.RotateVector(&spin, &spin);
+    hkVector4 s4;
+    s4.m_quad = (hkQuadReal){spin.x, spin.y, spin.z, 0.0f};
+    body->setAngularVelocity(s4);
+    body->m_C4 = (u32)m_D4.AddTailValue(body, "actorBodies");
+    m_28++;
 }

@@ -266,19 +266,29 @@ struct SX2AIViewport {
     SX2AICameraState* camera;   // 0x288
     u8 m_28C[0x2AC - 0x28C];
     struct SX2AICamBlender* blender;    // 0x2AC
-    u8 m_2B0[0x2E4 - 0x2B0];
+    f32 m_2B0;                  // 0x2B0: the update's time step (divided by g_aiFrameTime_002EECA4)
+    u8 m_2B4[0x2E4 - 0x2B4];
     s32 listCount;              // 0x2E4
     u8 m_2E8[4];
     SX2AIObjectList* lists[1];  // 0x2EC
 };
 PON_OFFSET(SX2AIViewport, lists, 0x2EC);
 struct SX2AIBlendState {
-    u8 m_00[0x1C];
-    f32 m_1C;                   // 0x1C: above 0.5 the view is reversed (hypothesis)
+    u8 m_00[0x18];
+    f32 m_18;                   // 0x18: past +-0.2 the player switches targets (a stick, hypothesis)
+    f32 m_1C;                   // 0x1C: above 0.5 the view is reversed (hypothesis); above 0.25 switches too
 };
 // A camera of the blender (AnimEd\Camera.cpp's CFlightCam for id 9, hypothesis).
 struct SX2AICamera {
-    u8 m_00[0xF1];
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void GetView(Vec3* target, Vec3* eye, f32* fov, f32* roll);    // slot 7 (CBaseCamera: 0x0004CD05)
+    u8 m_04[0xF1 - 4];
     u8 m_F1;                    // 0xF1
     u8 m_F2;                    // 0xF2
 };
@@ -487,6 +497,8 @@ struct SX2AIPlayer {
     u8 m_1A2;                   // 0x1A2
     u8 m_1A3;                   // 0x1A3: switching targets (hypothesis)
     u8 m_1A4;                   // 0x1A4: the switch direction (hypothesis)
+    u8 m_1A5[3];
+    s32 m_1A8;                  // 0x1A8: 0 free aim, else locked on (2 and 3 keep the lock's aim; SX3Player.h)
 };
 PON_OFFSET(SX2AIPlayer, marks, 0x124);
 PON_OFFSET(SX2AIPlayer, markIndex, 0x19C);
@@ -3577,4 +3589,538 @@ engaged:
     if (!((b->id ^ *(s32*)((u8*)g_gamePointers + 4)) & 0x1F) && b->noiseRange > 0)
         AI_AlertEnemies(h, (f32)b->noiseRange, b->noiseLevel, true);
     h->m_B4 = 0;
+}
+
+// ---- the player's lock-on --------------------------------------------------------------------
+
+void AI_UpdateVisibility_00086840();        // AIHeader.cpp
+PON_REF(0x00086840, &AI_UpdateVisibility_00086840);
+void AI_UpdatePlayerHidden_0008695F();      // AIHeader.cpp
+PON_REF(0x0008695F, &AI_UpdatePlayerHidden_0008695F);
+void AI_CheckPlayerLock_000869BA();         // AIHeader.cpp
+PON_REF(0x000869BA, &AI_CheckPlayerLock_000869BA);
+void AI_UpdateHitChance_00085EAE(SX2AIAimData* aim, SX2AIActor* weapon, SX2AIActor* shooter, bool moving);
+PON_REF(0x00085EAE, &AI_UpdateHitChance_00085EAE);
+void AI_ScatterAim_0008613D(SX2AIActor* weapon, SX2AIAimData* aim, Vec3* target);     // AIHeader.cpp
+PON_REF(0x0008613D, &AI_ScatterAim_0008613D);
+Vec3* __thiscall Mat4_TransformPoint_00038AF6(const Mat4* m, Vec3* result, const Vec3* v);
+PON_REF(0x00038AF6, &Mat4_TransformPoint_00038AF6);
+extern f32 g_aiFrameTime_002EECA4;          // the nominal time step (viewport +0x2B0 is divided by it)
+PON_REF(0x002EECA4, &g_aiFrameTime_002EECA4);
+
+// .bss: set when the player's stick switched targets, cleared once it is back
+// within 0.1 of the centre (so one push switches once).
+PON_DATA(0x002FBE44) u8 g_aiSwitchHeld;
+
+// The player's aim without a lock: along the view of camera 0 (eye to target),
+// as far as the weapon reaches (500 without one), the look point 200 above
+// that; unless camera 9 runs, the aim point and the look heading follow it;
+// both weapons aim at the aim point. `dir` is the caller's vector (a NULL
+// camera leaves what it held).
+static inline void SX2AI_AimAlongView(SX2AIActor* actor, SX2AICamera* cam9, Vec3* dir, bool moving) {
+    SX2AICamera* cam = g_aiViewport_002EEC5C->blender->FindCamera(0, false, 1.0f);
+    if (cam != NULL) {
+        Vec3 target;
+        Vec3 eye;
+        f32 unused;
+        cam->GetView(&target, &eye, &unused, &unused);
+        dir->x = target.x - eye.x;
+        dir->y = target.y - eye.y;
+        dir->z = target.z - eye.z;
+    }
+    dir->Normalize_00023E46();
+    SX2AIActor* w = actor->weapon;
+    f32 y;
+    if (w != NULL) {
+        SX2AIWeaponStats* stats = w->weaponState->stats;
+        f32 r = stats->range;
+        SX2AIAimData* aim = w->aim;
+        dir->x = r * dir->x;
+        y = r * dir->y;
+        dir->z = r * dir->z;
+        if (aim != NULL)
+            aim->m_5C = stats->range;
+    } else {
+        dir->x = dir->x * 500.0f;
+        dir->z = dir->z * 500.0f;
+        y = dir->y * 500.0f;
+    }
+    SX2AIHeader* h = actor->header;
+    h->lookPoint.x = actor->pos.x + dir->x;
+    h->lookPoint.y = actor->pos.y + y;
+    h->lookPoint.z = actor->pos.z + dir->z;
+    actor->header->lookPoint.y = actor->header->lookPoint.y + 200.0f;
+    if (cam9 == NULL)
+        actor->header->m_334 = actor->header->lookPoint;
+    dir->y = 0.0f;
+    dir->Normalize_00023E46();
+    Vec2 flat;
+    flat.x = dir->x;
+    flat.y = dir->z;
+    f32 heading = (f32)flat.HeadingDegrees();
+    if (cam9 == NULL)
+        actor->header->lookHeading = heading;
+    if (actor->weapon != NULL && actor->weapon->aim != NULL) {
+        actor->weapon->aim->targetPos = actor->header->m_334;
+        AI_UpdateHitChance_00085EAE(actor->weapon->aim, actor->weapon, actor, moving);
+        AI_ScatterAim_0008613D(actor->weapon, actor->weapon->aim, &actor->weapon->aim->targetPos);
+    }
+    if (actor->weapon2 != NULL && actor->weapon2->aim != NULL) {
+        actor->weapon2->aim->targetPos = actor->header->m_334;
+        AI_UpdateHitChance_00085EAE(actor->weapon2->aim, actor->weapon2, actor, moving);
+        AI_ScatterAim_0008613D(actor->weapon2, actor->weapon2->aim, &actor->weapon2->aim->targetPos);
+    }
+    actor->m_88 |= 0x400;
+    g_aiPlayer_002CF220->m_1A3 = 0;
+}
+
+// The player's lock-on, once per update (from the 5th update of a level):
+// visibility, hiding and the lock check first, then by the player object's
+// mode (+0x1A8):
+// - 0 (free aim): the lock target (an actor's chest or an object) within the
+//   weapon's widest yaw, else 140 up and the weapon's reach ahead of the actor
+//   becomes the aim point; the weapons aim at the aim point's direction on the
+//   XZ plane, as far as the player's weapon reaches, at the aim point's height.
+// - otherwise (locked): a lock on an actor no longer seen (+0x4C8 bit 0) is
+//   dropped; without a lock the actor aims along the view; the stick (blend
+//   state +0x18 / +0x1C, hypothesis) past 0.2 switches targets right or left
+//   once until it is centred again. A new target is searched when the lock was
+//   dropped or switched, else the lock's distance is updated; the weapons lock
+//   on it and their hit chance and scatter are updated (moving: actor +0xA0
+//   bit 0x80000). Unless the mode is 2 or 3 the actor then aims along the view
+//   and the lock is cleared.
+// Camera 9 (found first) has its flags 0xF1 / 0xF2 cleared at the end.
+// PON_FIXTURE plock: poke=0x002EEC54:0x40900000 poke=0x40900004:{5|100|4|5} poke=0x40900144:{0x40A00000|0x40A00000|0}
+// PON_FIXTURE plock: poke=0x40A00420:{0x40400000|0} poke=0x40A0041C:{0x40500000|0}
+// PON_FIXTURE plock: poke=0x4000016C:0x40100000 poke=0x40000178:{0x40200000|0x40200000|0}
+// PON_FIXTURE plock: poke=0x400003E0:{0|0x40300000|0x40300000} poke=0x400003E4:{0|0x40310000}
+// PON_FIXTURE plock: poke=0x40000420:{0x40400000|0x40400000|0} poke=0x4000041C:{0x40500000|0}
+// PON_FIXTURE plock: poke=0x400004C8:{0|0|1|4} poke=0x400000A0:{0|0x80000}
+// PON_FIXTURE plock: poke=0x400000CC:{0x41200000|0} poke=0x400000D0:0x42C80000 poke=0x400000D4:{0xC1A00000|0x3F800000}
+// PON_FIXTURE plock: poke=0x402005D4:{0|4|0x800|0x804} poke=0x40200660:{0|0x40600000} poke=0x4060041C:0x40700000
+// PON_FIXTURE plock: poke=0x40300004:{0|0x40800000} poke=0x40300008:{0|0x40700000|0x40700000}
+// PON_FIXTURE plock: poke=0x40300060:{0|0x3F800000|0xBF800000|0x7FC00000} poke=0x4030005C:0x42480000
+// PON_FIXTURE plock: poke=0x40310060:0x40400000 poke=0x4031005C:0x40A00000
+// PON_FIXTURE plock: poke=0x407004C8:{0|1|1} poke=0x407000CC:{0x42C80000|0} poke=0x407000D0:0x41200000 poke=0x407000D4:0xC2480000
+// PON_FIXTURE plock: poke=0x40800040:{0x43480000|0} poke=0x40800044:0x41F00000 poke=0x40800048:{0x3F000000|0xC3480000}
+// PON_FIXTURE plock: poke=0x404003E8:{0x40410000|0x40410000|0} poke=0x4040043C:{0x40420000|0x40420000|0}
+// PON_FIXTURE plock: poke=0x40420128:0x40430000 poke=0x4042012C:{0|0|1}
+// PON_FIXTURE plock: poke=0x40430018:{0x447A0000|0x437A8000} poke=0x404300D0:{30|90|180}
+// PON_FIXTURE plock: poke=0x40410010:{0x41200000|0xC0400000} poke=0x4041000C:0x42C80000 poke=0x40410014:0x43480000
+// PON_FIXTURE plock: poke=0x405003E8:{0x40510000|0} poke=0x4050043C:0x40520000 poke=0x40520128:0x40430000
+// PON_FIXTURE plock: poke=0x40510010:{0x41A00000|0x3F800000} poke=0x4051000C:0xC2C80000 poke=0x40510014:0x41200000
+// PON_FIXTURE plock: poke=0x002CF220:0x40B00000 poke=0x40B001A0:{0|0x01000000|0x01010101|0x00010000|0x01000001}
+// PON_FIXTURE plock: poke=0x40B001A8:{0|0|1|2|3|1}
+// PON_FIXTURE plock: poke=0x002EEC5C:0x40C00000 poke=0x40C002AC:0x40D00000 poke=0x40C002B0:{0x3F800000|0x3F000000}
+// PON_FIXTURE plock: poke=0x40D000DC:{0|0|0|1} poke=0x40D000A4:0x40E00000
+// PON_FIXTURE plock: poke=0x40E00018:{0|0x3E99999A|0xBE99999A|0x3D4CCCCD|0x7FC00000|0xBD4CCCCD|0x3E4CCCCD|0x3E570A3D|0xBE4CCCCD}
+// PON_FIXTURE plock: poke=0x40E0001C:{0|0x3E99999A|0xBD4CCCCD|0x3E4CCCCD|0x3E800000}
+// PON_FIXTURE plock: stub=0x00054C97:{0x40F00000|0x40F00000|0} poke=0x40F00000:0x40F10000 poke=0x40F1001C:0x0004CD05
+// PON_FIXTURE plock: poke=0x40F000F0:{0|0x01010101}
+// PON_FIXTURE plock: out=0x0004CD05:0@0:{0x42C80000|0} out=0x0004CD05:0@4:0x41200000 out=0x0004CD05:0@8:{0xC2480000|0x3F800000}
+// PON_FIXTURE plock: out=0x0004CD05:1@0:{0|0x41200000} out=0x0004CD05:1@4:0x40A00000 out=0x0004CD05:1@8:0x42C80000
+// PON_FIXTURE plock: poke=0x002FBE44:{0|0|1} poke=0x002EED68:{0|0|0x80000000} poke=0x002EECA4:{0x3F800000|0x41F00000}
+// PON_FIXTURE plock: out=0x0008AAE7:2@0:{0|0x40700000|0|0x40700000|0|0x40700000|0|0x40700000}
+// PON_FIXTURE plock: out=0x0008AAE7:3@0:{0|0|0x40800000|0x40800000|0|0|0x40800000|0x40800000}
+// PON_FIXTURE plock: out=0x0008AAE7:4@0:{0|1|2|2|4|1|5|0}
+// PON_FIXTURE plock: stub=0x000866BC:0x41000000 poke=0x41000000:0x3F800000 poke=0x41000004:0x40000000 poke=0x41000008:0x40400000
+// PON_FIXTURE plock: stub=0x0002E030:f{10|-100|45|200|-29.5|90|-30|180} stub=0x00019E36:f{100|0.5|1e3}
+// PON_FIXTURE plock: stub=0x00112C99:f{90|-45.5|1e2} stub=0x000B5077:{0|0x40400000|0x40400000}
+// PON_FIXTURE plock: out=0x00038AF6:0@0:0x41200000 out=0x00038AF6:0@4:0x430C0000 out=0x00038AF6:0@8:0xC3FA0000
+// PON_FIXTURE plock: out=0x0008A845:0@0x3E0:{0x40300000|0x40300000|0}
+// PON_TEST: args=0x40000000 ret=void seeds=2048 use=plock
+PON_FUNC(0x0009042C) void AI_UpdatePlayerLock(SX2AIActor* actor) {
+    s32 type = 0;
+    u32 aimFlags = 0;
+    u8 relock = 0;
+    u8 left = 0;
+    u8 right = 0;
+    SX2AIActor* target = NULL;
+    void* object = NULL;
+    if (g_gamePointers->m_004 < 5)
+        return;
+    Actor_Weapon_000B5077(actor);
+    Actor_Weapon2_000B5059(actor);
+    SX2AICamera* cam9 = g_aiViewport_002EEC5C->blender->FindCamera(9, false, 1.0f);
+    AI_UpdateVisibility_00086840();
+    AI_UpdatePlayerHidden_0008695F();
+    AI_CheckPlayerLock_000869BA();
+    actor->header->m_344 = 0;
+    SX2AIAimData* lock = actor->m_3E0;
+    if (lock != NULL) {
+        SX2AIActorAI* ai = actor->ai;
+        if (ai != NULL && (ai->m_5D4 & 4) && ai->m_660 != NULL)
+            lock->target = ai->m_660->actor;
+    }
+    Vec3 dir;
+    Vec3 d;
+    Vec3 tmp;
+    SX2AIAimData* l;
+    SX2AILockObject* o;
+    if (g_aiPlayer_002CF220->m_1A8 == 0) {
+        g_aiPlayer_002CF220->m_1A3 = 0;
+        if (g_aiViewport_002EEC5C->blender->m_DC != 0)
+            goto done;
+        AI_FindLockTarget(actor, 0, &target, &object, &type);
+        actor->m_88 &= ~0x400u;
+        if (type != 4) {
+            SX2AILockObject* obj = (SX2AILockObject*)object;
+            u8 have = 0;
+            if (target != NULL) {
+                Vec3* p = AI_AimPoint_000866BC(&tmp, target, 0.75f);
+                dir.x = p->x;
+                dir.y = p->y;
+                dir.z = p->z;
+                have = 1;
+            } else if (obj != NULL) {
+                dir.x = obj->aim.x;
+                dir.y = obj->aim.y;
+                dir.z = obj->aim.z;
+                have = 1;
+            }
+            SX2AIActor* w = actor->weapon;
+            if (w != NULL && have == 1) {
+                x87 yaw = actor->header->YawTo_0002E030(&dir);
+                w = actor->weapon;
+                if (fabs((f64)yaw) > (f64)w->weaponState->stats->maxAngle) {
+                    obj = NULL;
+                    target = NULL;
+                }
+            }
+            if (target != NULL) {
+                Vec3* p = AI_AimPoint_000866BC(&tmp, target, 0.75f);
+                actor->header->m_334 = *p;
+                actor->header->m_344 = 1;
+            } else if (obj != NULL) {
+                actor->header->m_334 = obj->aim;
+                actor->header->m_344 = 1;
+            } else if (g_aiViewport_002EEC5C->blender->m_DC == 0) {
+                Vec3 off;
+                off.y = 140.0f;
+                off.x = 0.0f;
+                off.z = -500.0f;
+                if (w != NULL && w->weaponState != NULL)
+                    off.z = 0.0f - w->weaponState->stats->range;
+                Mat4 m(*(const Mat4*)actor->matrix);
+                Vec3 out;
+                Mat4_TransformPoint_00038AF6(&m, &out, &off);
+                if (!(actor->ai->m_5D4 & 0x800)) {
+                    SX2AIHeader* h = actor->header;
+                    h->m_334.x = out.x;
+                    h->m_334.y = out.y;
+                    h->m_334.z = out.z;
+                    actor->header->m_344 = 0;
+                }
+            }
+        }
+        actor->m_3E0 = NULL;
+        actor->m_3E4 = NULL;
+        if (actor->weapon != NULL && actor->weapon->aim != NULL) {
+            SX2AIAimData* aim = actor->weapon->aim;
+            aim->targetPos = actor->header->m_334;
+            actor->weapon->aim->m_68 = 0;
+            actor->weapon->aim->m_60 = 0.0f;
+            SX2AIAimData** pa = &actor->weapon->aim;
+            d.x = (*pa)->targetPos.x - actor->pos.x;
+            d.z = (*pa)->targetPos.z - actor->pos.z;
+            aim = *pa;
+            f32 y = aim->targetPos.y;
+            d.y = 0.0f;
+            aim->targetPos.x = 0.0f;
+            aim->targetPos.y = 0.0f;
+            aim->targetPos.z = 0.0f;
+            d.Normalize_00023E46();
+            SX2AIActor* pw;
+            if (g_aiPlayer_002CF220 != NULL && (pw = SX2AI_PlayerActor()->weapon) != NULL) {
+                f32 r = pw->weaponState->stats->range;
+                d.x = r * d.x;
+                d.y = r * d.y;
+                d.z = d.z * r;
+            } else {
+                d.x = d.x * 500.0f;
+                d.y = d.y * 500.0f;
+                d.z = d.z * 500.0f;
+            }
+            actor->weapon->aim->m_5C = (f32)AI_Vec3Length_00019E36(&d);
+            aim = actor->weapon->aim;
+            aim->targetPos.y = actor->pos.y + d.y;
+            aim->targetPos.x = d.x + actor->pos.x;
+            aim->targetPos.z = actor->pos.z + d.z;
+            actor->weapon->aim->targetPos.y = y;
+            AI_UpdateHitChance_00085EAE(actor->weapon->aim, actor->weapon, actor, false);
+            AI_ScatterAim_0008613D(actor->weapon, actor->weapon->aim, &actor->weapon->aim->targetPos);
+        }
+        if (actor->weapon2 != NULL && actor->weapon2->aim != NULL) {
+            SX2AIAimData* aim = actor->weapon2->aim;
+            aim->targetPos = actor->header->m_334;
+            actor->weapon2->aim->m_68 = 0;
+            actor->weapon2->aim->m_60 = 0.0f;
+            SX2AIAimData** pa = &actor->weapon2->aim;
+            d.x = (*pa)->targetPos.x - actor->pos.x;
+            d.z = (*pa)->targetPos.z - actor->pos.z;
+            aim = *pa;
+            f32 y = aim->targetPos.y;
+            d.y = 0.0f;
+            aim->targetPos.x = 0.0f;
+            aim->targetPos.y = 0.0f;
+            aim->targetPos.z = 0.0f;
+            d.Normalize_00023E46();
+            SX2AIActor* pw;
+            if (SX2AI_PlayerActor() != NULL && (pw = SX2AI_PlayerActor()->weapon2) != NULL) {
+                f32 r = pw->weaponState->stats->range;
+                d.x = r * d.x;
+                d.y = r * d.y;
+                d.z = d.z * r;
+            } else {
+                d.x = d.x * 500.0f;
+                d.y = d.y * 500.0f;
+                d.z = d.z * 500.0f;
+            }
+            actor->weapon2->aim->m_5C = (f32)AI_Vec3Length_00019E36(&d);
+            aim = actor->weapon2->aim;
+            aim->targetPos.y = actor->pos.y + d.y;
+            aim->targetPos.x = d.x + actor->pos.x;
+            aim->targetPos.z = actor->pos.z + d.z;
+            actor->weapon2->aim->targetPos.y = y;
+            AI_UpdateHitChance_00085EAE(actor->weapon2->aim, actor->weapon2, actor, false);
+            AI_ScatterAim_0008613D(actor->weapon2, actor->weapon2->aim, &actor->weapon2->aim->targetPos);
+        }
+        goto done;
+    }
+    lock = actor->m_3E0;
+    if (lock != NULL) {
+        SX2AIActor* t = lock->target;
+        if (t == NULL) {
+            if (lock->object != NULL && g_aiPlayer_002CF220->m_1A3 != 0)
+                relock = 1;
+        } else {
+            if (!(t->m_4C8 & 1)) {
+                actor->header->m_1B4 = NULL;
+                if (actor->m_3E0 != NULL) {
+                    actor->m_3E0->m_60 = 0.0f;
+                    actor->m_3E0->m_68 = 0;
+                    actor->m_3E0->m_5C = 0.0f;
+                    actor->m_3E0->m_74 = 0.0f;
+                    actor->m_3E0->object = NULL;
+                    actor->m_3E0->target = NULL;
+                    actor->m_3E0->m_64 = 0.0f;
+                }
+                if (actor->m_3E4 != NULL) {
+                    actor->m_3E4->m_68 = 0;
+                    actor->m_3E4->m_60 = 0.0f;
+                    actor->m_3E4->m_5C = 0.0f;
+                    actor->m_3E4->m_74 = 0.0f;
+                    actor->m_3E4->object = NULL;
+                    actor->m_3E4->target = NULL;
+                    actor->m_3E4->m_64 = 0.0f;
+                }
+                actor->m_3E0 = NULL;
+                actor->m_3E4 = NULL;
+                g_aiPlayer_002CF220->m_1A3 = 0;
+                g_aiPlayer_002CF220->m_1A2 = 0;
+                g_aiPlayer_002CF220->m_1A0 = 1;
+                relock = 1;
+                aimFlags = 2;
+            }
+            if (g_aiPlayer_002CF220->m_1A3 != 0)
+                relock = 1;
+        }
+        SX2AIBlendState* stick = g_aiViewport_002EEC5C->blender->m_A4;
+        f32 sy = stick->m_1C;
+        f32 sx = stick->m_18;
+        if (!g_aiSwitchHeld && !g_aiPlayer_002CF220->m_1A3) {
+            if (sx > 0.2f) {
+                g_aiPlayer_002CF220->m_1A3 = 1;
+                g_aiPlayer_002CF220->m_1A4 = 0;
+                g_aiPlayer_002CF220->m_1A0 = 1;
+                g_aiPlayer_002CF220->m_1A2 = 0;
+                right = 1;
+                g_aiSwitchHeld = 1;
+            }
+            if (-0.2f > sx || (f64)sy > 0.25) {
+                g_aiPlayer_002CF220->m_1A3 = 1;
+                g_aiPlayer_002CF220->m_1A4 = 1;
+                g_aiPlayer_002CF220->m_1A0 = 1;
+                left = 1;
+                g_aiSwitchHeld = 1;
+                g_aiPlayer_002CF220->m_1A2 = 0;
+            }
+        } else {
+            f32 ax = sx;
+            if (sx < 0.0f)
+                ax = 0.0f - sx;
+            if (0.1f > ax) {
+                f32 ay = sy;
+                if (sy < 0.0f)
+                    ay = 0.0f - sy;
+                if (0.1f > ay)
+                    g_aiSwitchHeld = 0;
+            }
+        }
+    } else {
+        relock = 1;
+        aimFlags = 2;
+        SX2AI_AimAlongView(actor, cam9, &dir, false);
+    }
+    if (right || left) {
+        if (right)
+            aimFlags |= 4;
+        else
+            aimFlags |= 8;
+        if (actor->m_3E0 != NULL)
+            actor->m_3E0->m_64 = 0.0f;
+        if (actor->m_3E4 != NULL)
+            actor->m_3E4->m_64 = 0.0f;
+        relock = 1;
+    }
+    if (actor->m_A0 & 0x80000)
+        aimFlags |= 0x10;
+    if ((u32)g_aiPlatform_002EED68 & 0x80000000u)
+        relock = 0;
+    if (relock) {
+        AI_FindLockTarget(actor, 0, &target, &object, &type);
+        if (target == NULL && object == NULL && g_aiPlayer_002CF220->m_1A3 != 0) {
+            l = actor->m_3E0;
+            if (l != NULL) {
+                if (l->target != NULL) {
+                    target = l->target;
+                    type = 5;
+                }
+                if (l->object != NULL) {
+                    object = l->object;
+                    type = 2;
+                }
+            }
+        }
+    } else {
+        l = actor->m_3E0;
+        if (l != NULL && l->target != NULL) {
+            target = l->target;
+            d.x = actor->pos.x - target->pos.x;
+            d.y = actor->pos.y - target->pos.y;
+            d.z = actor->pos.z - target->pos.z;
+            actor->m_3E0->m_5C = (f32)AI_Vec3Length_00019E36(&d);
+            type = 1;
+        }
+        l = actor->m_3E0;
+        if (l != NULL && l->object != NULL) {
+            o = (SX2AILockObject*)l->object;
+            d.x = actor->pos.x - o->aim.x;
+            d.y = actor->pos.y - o->aim.y;
+            d.z = actor->pos.z - o->aim.z;
+            object = o;
+            actor->m_3E0->m_5C = (f32)AI_Vec3Length_00019E36(&d);
+            type = 2;
+        }
+    }
+    {
+        u8 forced = 0;
+        SX2AIActor* w = actor->weapon;
+        if (w != NULL && w->weaponState != NULL && w->weaponState->m_12C != 0)
+            forced = 1;
+        if (Actor_Weapon_000B5077(actor) == NULL && !forced && !(actor->m_4C8 & 4))
+            goto tail;
+    }
+    if (type >= 0) {
+        if (type <= 1) {
+            if (target == NULL) {
+                if (!g_aiPlayer_002CF220->m_1A3) {
+                    actor->m_3E0 = NULL;
+                    actor->m_3E4 = NULL;
+                }
+            } else {
+                AI_LockWeapons(actor, target, (u8*)object, true);
+                if (actor->m_4C8 & 4) {
+                    actor->header->m_334 = actor->m_3E0->targetPos;
+                    actor->header->m_344 = 1;
+                } else {
+                    l = actor->m_3E0;
+                    if (l != NULL) {
+                        actor->header->m_334 = l->targetPos;
+                        actor->header->m_344 = 1;
+                    } else {
+                        relock = 0;
+                    }
+                    l = actor->m_3E0;
+                    SX2AI_OPAQUE(l);        // NULL when relock was cleared: the original reads 0x60
+                    if (!relock)
+                        goto keep;
+                    l->m_60 = 0.0f;
+                    actor->m_3E0->m_68 = 0;
+                    d.x = actor->pos.x - target->pos.x;
+                    d.y = actor->pos.y - target->pos.y;
+                    d.z = actor->pos.z - target->pos.z;
+                    goto length;
+                }
+            }
+        } else if (type == 2) {
+            o = (SX2AILockObject*)object;
+            if (o == NULL) {
+                actor->m_3E0 = NULL;
+                actor->m_3E4 = NULL;
+            } else if (!(actor->m_4C8 & 4)) {
+                AI_LockWeapons(actor, target, (u8*)o, false);
+                actor->header->m_334 = o->aim;
+                actor->header->m_344 = 1;
+                l = actor->m_3E0;
+                if (relock) {
+                    l->m_60 = 0.0f;
+                    actor->m_3E0->m_68 = 0;
+                    d.x = actor->pos.x - o->aim.x;
+                    d.y = actor->pos.y - o->aim.y;
+                    d.z = actor->pos.z - o->aim.z;
+                length:
+                    actor->m_3E0->m_5C = (f32)AI_Vec3Length_00019E36(&d);
+                } else {
+                keep:
+                    if (l->m_60 >= 0.0f)
+                        l->m_60 = g_aiViewport_002EEC5C->m_2B0 / g_aiFrameTime_002EECA4 + l->m_60;
+                }
+            }
+        }
+    }
+    l = actor->m_3E0;
+    if (l == NULL && actor->m_3E4 != NULL)
+        actor->m_3E4 = NULL;
+    if (actor->m_3E4 != NULL) {
+        actor->m_3E4->m_60 = l->m_60;
+        actor->m_3E4->m_5C = actor->m_3E0->m_5C;
+        actor->m_3E4->object = actor->m_3E0->object;
+        actor->m_3E4->target = actor->m_3E0->target;
+    }
+    if (!(actor->m_4C8 & 4)) {
+        bool moving = (aimFlags >> 4) & 1;
+        SX2AIActor* w = actor->weapon;
+        if (actor->m_3E0 != NULL) {
+            if (w != NULL) {
+                AI_UpdateHitChance_00085EAE(actor->m_3E0, w, actor, moving);
+                AI_ScatterAim_0008613D(actor->weapon, actor->m_3E0, &actor->m_3E0->targetPos);
+            }
+            if (actor->weapon2 != NULL && actor->m_3E4 != NULL) {
+                AI_UpdateHitChance_00085EAE(actor->m_3E4, actor->weapon2, actor, moving);
+                AI_ScatterAim_0008613D(actor->weapon2, actor->m_3E4, &actor->m_3E4->targetPos);
+            }
+        } else if (w->aim != NULL) {
+            AI_UpdateHitChance_00085EAE(w->aim, w, actor, moving);
+            if (actor->weapon != NULL) {
+                AI_UpdateHitChance_00085EAE(actor->weapon->aim, actor->weapon, actor, moving);
+                AI_ScatterAim_0008613D(actor->weapon, actor->weapon->aim, &actor->weapon->aim->targetPos);
+            }
+            if (actor->weapon2 != NULL) {
+                AI_UpdateHitChance_00085EAE(actor->weapon2->aim, actor->weapon2, actor, moving);
+                AI_ScatterAim_0008613D(actor->weapon2, actor->weapon2->aim, &actor->weapon2->aim->targetPos);
+            }
+        }
+    }
+tail:
+    if (g_aiPlayer_002CF220->m_1A8 != 3 && g_aiPlayer_002CF220->m_1A8 != 2) {
+        SX2AI_AimAlongView(actor, cam9, &dir, (aimFlags >> 4) & 1);
+        actor->m_3E0 = NULL;
+        actor->m_3E4 = NULL;
+    }
+done:
+    if (cam9 != NULL) {
+        cam9->m_F1 = 0;
+        cam9->m_F2 = 0;
+    }
 }

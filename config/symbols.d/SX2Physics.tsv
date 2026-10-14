@@ -3,7 +3,7 @@ symbol	address	note
 ??0hkRagdollConstraintCinfo@@QAE@XZ	0x001ADEF0	Havok ragdoll constraint construction info constructor (library): locals of 0x00103346 / 0x00103514 / 0x0010989A
 ??0hkLimitedHingeConstraintCinfo@@QAE@XZ	0x001AE710	Havok limited hinge construction info constructor (library): locals of 0x00103346 / 0x00103514 / 0x0010989A
 ??0hkWorldCinfo@@QAE@XZ	0x001AF730	Havok world construction info constructor (library): the SX2Physics constructor's local
-??0SX2ObjHeaderBody@@QAE@PBXPAX@Z	0x0010D060	SX2ObjHeaderBody constructor (SX2ObjHeaderBody's file): SX2RigidBody(cinfo, 8), vftable 0x0029FB64, +0xD0 = header, ret 8
+??0SX2ObjHeaderBody@@QAE@PBXI@Z	0x0010D060	SX2ObjHeaderBody constructor (SX2ObjHeaderBody's file): SX2RigidBody(cinfo, 8), vftable 0x0029FB64, +0xD0 = id, ret 8
 ??1SX2ObjHeaderBody@@UAE@XZ	0x0010D0C0	SX2ObjHeaderBody destructor (SX2ObjHeaderBody's file): vftable, then jmp ~SX2RigidBody
 ?vf05@SX2KeyFrameObjHeaderBody@@UAEXXZ	0x00023ECD	SX2KeyFrameObjHeaderBody vftable slot 5 (0x0029F454 + 0x14): the folded empty `ret`
 ?vf0A@SX2KeyFrameObjHeaderBody@@UAE_NXZ	0x000A8D8C	SX2KeyFrameObjHeaderBody vftable slot 10: the folded `mov al, 1; ret`
@@ -17,3 +17,5 @@ symbol	address	note
 ??0hkListShape@@QAE@PBUhkShapeArrayLocal@@@Z	0x0019C2E0	Havok list shape constructor (library; 0x38 bytes), ret 4
 ??0hkConvexWelderShapeCinfo@@QAE@XZ	0x0019A8F0	Havok convex welder shape construction info constructor (library): 0x00108D06's local
 ??0SX2WorldBackground@@QAE@PBXPAVSX2CollisionMesh@@@Z	0x0010CF6E	SX2WorldBackground constructor (SX2RigidBody's file): SX2RigidBody(cinfo, 1), +0xB4 = mesh, ret 8
+??0hkGrenadeShapeCinfo@@QAE@XZ	0x001BEC70	Havok shape construction info constructor (library): the grenade body's local (+8 the child shape, +0xC 5.5)
+??0hkGrenadeShape@@QAE@PBUhkGrenadeShapeCinfo@@@Z	0x001BEBF0	Havok shape constructor (library; 0x40 bytes, memory class 0x22) wrapping the grenade sphere, ret 4

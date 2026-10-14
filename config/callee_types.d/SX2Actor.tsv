@@ -1,0 +1,3 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x000A5501		ptr,u8	model free: 0x000ABB55 pushes a byte flag (".dcs" found) built in its argument slot (mov byte [ebp+8], 0/1; push dword [ebp+8])

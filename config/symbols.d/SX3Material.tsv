@@ -1,3 +1,5 @@
-# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/Rendering/SX3Material*.cpp that PON_REF cannot name (constructors, destructors)
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/Shared/Rendering/SX3*.cpp that PON_REF cannot name (constructors, destructors)
 symbol	address	note
 ??0sgTexture@@QAE@IIIHHPAX@Z	0x0017044B	sgTexture constructor (width, height, mip maps, format, format flags, pixel data); called after the tracked new of 0x3C bytes in SX3Texture::CreateTexture (0x000A8B1F)
+??0SX3Primitive@@QAE@XZ	0x0016F1B0	SX3Primitive constructor (stores vftable 0x002AE5D4); called by SX3Prim_Create 0x000AB6C8 after the tracked new of 0xAC bytes
+??1sgWeatherSystem@@QAE@XZ	0x001711DE	sgWeatherSystem destructor (SG\SG_WeatherSystem.cpp; jmp to ~SX3WeatherSystem 0x000AB70B), called directly before operator delete by 0x000AB8E0

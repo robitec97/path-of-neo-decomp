@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000A5406		int,u8,int,int,int,int,u8	Scheduler_AddEvent reads byte ptr [ebp+0xc] (kind) and byte ptr [ebp+0x20] (flags) only

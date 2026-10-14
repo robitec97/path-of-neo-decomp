@@ -1,0 +1,102 @@
+# Names of src/unknown/ScriptSetup.cpp (the second translation unit after MainScript.cpp: script registration, level lists, script helpers, bullet attractors, camera track list, hit sounds). Names descriptive.
+address	name	kind
+# evidence: stores the 64-byte ActorLocalVar script creators in every character record (+0x24) and builds "PathRoutineList"
+0x00027565	Script_RegisterScripts	function
+# evidence: appends a 0x34-byte "LoadPointList" entry (file, wad, resource, packs) to a "LevelList"; 0x00028CB8 passes the level table strings
+0x00028B1A	Ss_AddLoadPoint	function
+# evidence: as 0x00028B1A but entry +0x00 = 4; used for the flying levels only
+0x00028BE7	Ss_AddFlyingLoadPoint	function
+# evidence: allocates "LevelList" records at GamePointers +0x18C and fills them with every level ("Matrix3 Test Levels", "AI Testing Grounds", ...)
+0x00028CB8	Ss_BuildLevelLists	function
+# evidence: keeps the hint in GamePointers +0x1D4 and sets +0x1D8 bits 4/5 once for hints 0x10 and 2/0xB/4
+0x0002A7DA	Ss_Actor_Hint_0002A7DA	function
+# evidence: returns trigger [zoneIndex][index] of the level; prints "Trigger %d = %s" for every trigger on a bad index
+0x0002A973	LsActor::GetTrigger_0002A973	function
+# evidence: loads a level file / ".lvl_%d" pack, collision world and start zone for (list, index) of the level lists
+0x0002AB8B	Ms_Actor_LoadLevel_0002AB8B	function
+# evidence: out-of-line forwarders to the background-object animation functions 0x000C675E / 0x000C66DE
+0x0002AD5F	BgObj_SetAnimRange_0002AD5F	function
+0x0002AD86	BgObj_StartAnim_0002AD86	function
+# evidence: rand()-based Euler rotation of a matrix's 3x3 part by up to x/y/z 1/4096 turns; used for the projectile spread
+0x0002AD8B	Ss_JitterMatrix	function
+# evidence: weapon fire path with "AI was trying to shoot his hide node, silly bugger!"; creates projectiles from the weapon's muzzle
+0x0002AE3B	Ss_Weapon_Shoot_0002AE3B	function
+# evidence: "trigobj called on non-obj %s"; returns the trigger's linked background object i
+0x0002B4E8	Script_TriggerObject_0002B4E8	function
+# evidence: character record (100 bytes) resource state test used by the preload wait loop of 0x0002BEE1
+0x0002B523	Ss_ResourceReady_0002B523	function
+# evidence: walks an actor list through +0x80 comparing type +0x148 and id +0x14C
+0x0002B546	Ss_FindActorIn_0002B546	function
+# evidence: 0x0002B546 on GamePointers +0x14C, then +0x150
+0x0002B575	Script_FindActor_0002B575	function
+# evidence: returns (by hidden pointer) the position of trigger [zone][index] of the level
+0x0002B5AB	Script_TriggerPos_0002B5AB	function
+# evidence: stops the pad rumble and tail-calls the level load scheduler with its own arguments
+0x0002B5FA	Ss_LoadLevel_0002B5FA	function
+# evidence: calls the space warp creator pointer 0x002EF3E4 unless the handle is set; setters 0x001357F5 / 0x0013585B
+0x0002B657	Script_CreateSpaceWarp_0002B657	function
+0x0002B67F	Script_SetSpaceWarpPos_0002B67F	function
+0x0002B691	Script_SetSpaceWarpParams_0002B691	function
+# evidence: calls the particle starter pointer 0x002EF3E0 unless the handle is set or debug +0x2DC is 0
+0x0002B6B9	Script_StartParticle_0002B6B9	function
+# evidence: NULL-checked call of the particle emitter stop 0x0013054B
+0x0002B709	Ss_StopEffect_0002B709	function
+# evidence: toggles object flag 0x80 and calls the object-changed pointer 0x002EF31C
+0x0002B71B	Script_SetObjectHidden_0002B71B	function
+# evidence: Goo_AddFromCollision (0x000FA07F) with the actor's contact unless the surface has flag 8
+0x0002B739	Ss_Actor_AddGoo_0002B739	function
+# evidence: (zone - level zones) / 0xF0
+0x0002B769	LsActor::ZoneIndex_0002B769	function
+# evidence: moves the left weapon's reserve into the right weapon's, clamped to the weapon stats +0x2C
+0x0002B7FC	Ss_Weapon_Reserve_0002B7FC	function
+# evidence: searches the player's weapon list +0x3EC by category and type, optionally only loaded ones
+0x0002B8CA	Ss_FindWeapon_0002B8CA	function
+# evidence: weapon stats spread jitter (0x0002AD8B) then one projectile at the given point
+0x0002B9C1	Ss_Weapon_Fire_0002B9C1	function
+# evidence: spawns a character record in a zone at a position and sets id +0x14C
+0x0002BAD1	Ss_Spawn_0002BAD1	function
+# evidence: dispatches to the emitter position setters 0x0012FF28 / 0x00130131 / 0x0012FE9E by mode
+0x0002BB14	Ss_SetEmitterPos_0002BB14	function
+# evidence: forward vector turned by AI +0x65C degrees (sin/cos) dotted with the trigger direction, >= 0.8
+0x0002BB4C	Ss_Actor_FacesTrigger_0002BB4C	function
+# evidence: compares the current level / load point (GamePointers +0x120 / +0x124) with 14 / 1
+0x0002BC39	Ss_IsLevel14_1_0002BC39	function
+# evidence: forwards to the pad 1 / pad 2 rumble functions 0x0003A682 / 0x0003A725
+0x0002BC56	Ss_Rumble1_0002BC56	function
+0x0002BC76	Ss_Rumble2_0002BC76	function
+# evidence: schedules the current level again (17.0 -> 17.4, 17.3 -> 17.2)
+0x0002BC96	Ss_RestartLevel_0002BC96	function
+# evidence: switch over menu events 2-17 starting new games at difficulties 0-2, restarting levels, showing Louie file 0x12
+0x0002BCF4	Game_OnMenuEvent_0002BCF4	function
+# evidence: slot 0 of the CSleeper vftable 0x0029B944 (RTTI), MSVC vector deleting destructor shape
+0x0002BE96	CSleeper_VectorDeletingDestructor_0002BE96	function
+# evidence: requests a character record and waits for 0x0002B523 unless 0x002EEC64 is set
+0x0002BEE1	Script_LoadResource_0002BEE1	function
+# evidence: stops the rumble, then 30 times CNP3 0x000CEFF0 (1.0, 1.0) and CSleeper::sleep
+0x0002BF16	Ss_FadeAudio_0002BF16	function
+# evidence: closest point of a ray to a trigger position, returns the length in ST0; used by the bullet attractor search
+0x0002C067	Ss_RayToTrigger_0002C067	function
+# evidence: "bulletAttractor" 8-byte nodes; constructor / clear / append / nearest search over triggers of kind 0x27
+0x0002C194	SsAttractorList::SsAttractorList	function
+0x0002C19E	SsAttractorList::Clear	function
+0x0002C1FA	SsAttractorList::Add	function
+0x0002C273	SsAttractorList::FindNearest	function
+0x0002C701	Ss_GatherAttractors_0002C701	function
+# evidence: "camTrackList" 0x28-byte object at 0x002EB6AC, "cameraTrackTrigger" nodes, "Camera Track Trigger has no Camera attached, %s"
+0x0002C341	ScriptCamTrackList::ScriptCamTrackList	function
+0x0002C37F	ScriptCamTrackList::Clear_0002C37F	function
+0x0002C3DF	ScriptCamTrackList::Add_0002C3DF	function
+0x0002C458	ScriptCamTrackList::Update_0002C458	function
+0x0002C7F0	ScriptCamTrackList::Rebuild_0002C7F0	function
+# evidence: rand() % n with a 0 guard
+0x0002C89F	Ss_RandomMod_0002C89F	function
+# evidence: shift loop computing ceil(log2(n))
+0x0002CC5D	Ss_CeilLog2_0002CC5D	function
+# evidence: slot 0 of the CDiskManFront vftable 0x0029DC34 (RTTI), MSVC vector deleting destructor shape
+0x0002CD34	CDiskManFront_VectorDeletingDestructor_0002CD34	function
+# evidence: hit types 0xBF-0xCA index the hit sound / effect tables 0x002EB6B4 / 0x002EB6B0 by surface material
+0x0002CD9D	Ss_PlayHitEffects_0002CD9D	function
+# evidence: weapon sound table 0x002EB6BC keyed by the weapon class +0x44; types 6-0xA / 0xCC-0xD1 are its columns
+0x0002D0DD	Ss_PlayWeaponSound_0002D0DD	function
+# evidence: "playHitReax():  No bullet-on-body sound to play for actor ID %i!"
+0x0002D2A3	Ss_PlayHitReax_0002D2A3	function

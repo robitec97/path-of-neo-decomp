@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/unknown/HavokConvert.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0010A6C0	??_GhkMemory@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 8 of the hkMemory vftable (0x0029F854): its vftable, then the global operator delete (0x0004697B) when flag & 1
+0x0010A6B9	??1hkMemory@@UAE@XZ	conv=thiscall ret=void	the inline destructor of hkMemory: stores its vftable 0x0029F854 (no callers; the out-of-line copy of this file)

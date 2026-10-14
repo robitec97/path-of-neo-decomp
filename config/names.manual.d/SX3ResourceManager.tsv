@@ -1,0 +1,67 @@
+# Names of src/Matrix/Shared/Streaming/SX3ResourceManager.cpp. Classes from RTTI (SX3ResourceManager,
+# suCriticalSection, CChain<int>); method names from messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: stores the SX3ResourceManager vftable 0x002AB728 (RTTI)
+0x0014DF7B	SX3ResourceManager::SX3ResourceManager	function
+# evidence: message "LoadCluster: %s, refcount %d, time %d\n"; vftable slot 5
+0x0014C705	SX3ResourceManager::LoadCluster	function
+# evidence: message "UnLoadCluster: %s, refcount %d\n"; vftable slot 2
+0x0014CBFD	SX3ResourceManager::UnLoadCluster	function
+# evidence: messages "SX3ResourceManager::LoadClusterSound():  Failed to ..."; vftable slot 8
+0x0014C019	SX3ResourceManager::LoadClusterSound	function
+# evidence: message "LoadRegion: %s, time %d\n"
+0x0014B658	SX3ResourceManager::LoadRegion	function
+# evidence: messages "UnLoadRegion: %s\n", "RESMAN: WARNING! UnLoadRegion was requested ..."
+0x0014D1AE	SX3ResourceManager::UnLoadRegion	function
+# evidence: descriptive (vftable slot 3; releases the NP3 sound banks LoadClusterSound added)
+0x0014C121	SX3ResourceManager::UnLoadClusterSound	function
+# evidence: descriptive (frame update: region load / unload triggers, "has finished loading all background/actors")
+0x0014ECBF	SX3ResourceManager::Update	function
+# evidence: descriptive (message "RESMAN: Loading %s\n" ... "RESMAN: done loading lvl file...\n")
+0x0014F196	SX3ResourceManager::Load	function
+# evidence: descriptive (allocations "SX3Level", "LevelList", "lvlfilename", "SX3LevelFiles", "streamdatahdr", "memoryMapFile")
+0x0014E0CC	SX3ResourceManager::LoadLevel	function
+# evidence: descriptive (message "RESMAN: [RELOAD]\n"; uses the requested level / load point 0x002EED4C / 0x002EED50)
+0x0014FC0E	SX3ResourceManager::SwitchLevel	function
+# evidence: descriptive (pending loads "preloadfile1".."preloadfile7")
+0x0014D25A	SX3ResourceManager::PreloadNextLevel	function
+# evidence: descriptive (blocks while m_pendingRequests != 0, pauses the sound categories)
+0x0014C1A3	SX3ResourceManager::WaitForRequests	function
+# evidence: descriptive (CDiskManFront::requestRead / requestReadBatch)
+0x0014C2CD	SX3ResourceManager::RequestRead	function
+# evidence: descriptive (allocation "sx3streamdata", list "StreamDataList", ".hdr_%d")
+0x0014BC92	SX3ResourceManager::GetStreamData	function
+# evidence: descriptive (unloads the level's resources; called by SX2UnloadLevel)
+0x0014E7DD	SX3ResourceManager::Reset	function
+# evidence: descriptive (memory map lookup; one-shot flags 0x002D8728 / 0x002D8729)
+0x0014A307	SX3ResourceManager::FindPreloadedBlock	function
+# evidence: descriptive (messages "RESMAN ERROR: unable to find load trigger with handle %x\n")
+0x0014A436	SX3ResourceManager::ResolveRegionTriggers	function
+# evidence: descriptive (vftable slot 0: search of the actor list +0xA8 by hash and heap)
+0x0014AC8D	SX3ResourceManager::FindActor	function
+# evidence: descriptive (search of the streamed file list +0xB8; LouieManager.cpp calls it)
+0x0014ACC9	SX3ResourceManager::FindFile	function
+# evidence: descriptive (lists +0x88 / +0xC8 / +0xD8; gameRimExeGlobal.cpp calls it)
+0x0014B4CD	SX3ResourceManager::FindMaterial	function
+# evidence: descriptive (lists +0x98 / +0xE8 / +0xF8)
+0x0014B59D	SX3ResourceManager::FindTexture	function
+# evidence: descriptive (message "RESMAN: Async-loading lines for %s, VoiceID %u...\n")
+0x0014DD0F	SX3ResourceManager_LoadActorVoices	function
+# evidence: descriptive (disk callback of "dialogbin" buffers; messages "RESMAN: Only read %u of %u bytes ...")
+0x0014B71D	SX3ResourceManager_DialogLinesLoaded	function
+# evidence: RTTI suCriticalSection (vftable 0x002AB028); RtlEnterCriticalSection
+0x0014A7A0	suCriticalSection::suCriticalSection	function
+# evidence: RtlLeaveCriticalSection, vptr store (out-of-line copy of the inline destructor)
+0x0014A7BD	suCriticalSection_Destroy	function
+# evidence: descriptive (SU_LinkList::Clear folded for every element type without a destructor)
+0x0014A9F7	SU_LinkList::Clear	function
+# evidence: descriptive (SU_LinkList::DeleteNode folded)
+0x0014AA73	SU_LinkList::DeleteNode	function
+# evidence: descriptive (the node whose element is at the given address; folded for every list)
+0x0014A9DB	SU_LinkList::NodeOf	function
+# evidence: Dinkumware deque layout {alloc, map, mapsize, offset, size}; pops then frees blocks and map
+0x0014C356	std::deque::_Tidy	function
+# evidence: pointer stored by SG_SX3ResourceManager's creation; read by many files
+0x0030FDE8	g_resourceManager	data
+# evidence: statically initialised CChain<int> (vftable 0x002AB034 in .data); voices whose lines are being loaded
+0x002D86F4	g_loadingVoices	data

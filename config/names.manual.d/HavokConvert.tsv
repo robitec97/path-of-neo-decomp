@@ -1,0 +1,9 @@
+address	name	kind
+# evidence: swaps the x and z axes of a Mat4 in place and multiplies elements 2, 6, 8, 9, 14 by -1; called only by 0x0010A81F, which converts game matrices for Havok (SX2Physics / SX2CharacterController / SX2KeyframeBodyAction pass the result to hkTransform::set4x4ColumnMajor) (descriptive)
+0x0010A6DD	GameToHavokAxes	function
+# evidence: the inverse of 0x0010A6DD (multiplies first, then swaps); called only by 0x0010A87D (descriptive)
+0x0010A77E	HavokToGameAxes	function
+# evidence: copy, translation x 0.01, 0x0010A6DD, returned by value; the callers pass game matrices before handing them to Havok (descriptive)
+0x0010A81F	GameToHavokMatrix	function
+# evidence: copy, 0x0010A77E, translation x 100, returned by value; SX2ActorBody / SX2ObjHeaderBody copy Havok transforms to game objects with it (descriptive)
+0x0010A87D	HavokToGameMatrix	function

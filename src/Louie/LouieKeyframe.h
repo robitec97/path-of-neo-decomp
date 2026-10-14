@@ -183,7 +183,7 @@ public:
     s32 m_objectId;               // 0x08: "KFObjectID" (-1; "LayerGroupID" up to version 6, then 0)
     s32 m_materialId;             // 0x0C: "MaterialID" (-1)
     LouieFileString m_path;       // 0x10: "MaterialPath" ("")
-    s32 m_commandType;            // 0x14: "CommandType" (1 variable, 2 string variable, else the id)
+    s32 m_commandType;            // 0x14: "CommandType" (1 string variable: a path, 2 int variable, else the id)
     s32 m_stringVarId;            // 0x18: "StringVarID" (-1)
 };
 PON_SIZE(LouieKeyframeCommandChangeMaterial, 0x1C);
@@ -366,6 +366,8 @@ public:
     void GetBounds(LouieBounds* bounds);              // 0x00141488
     void Clear();                                     // 0x00142476
     BOOL Serialise(sfSerialiser* s, sfFileHeader* header);   // 0x0014448A
+    BOOL PlaySound();                                 // 0x00142509
+    void LinkObjects(u16* count);                     // 0x0014364E
 
     s32 m_index;                  // 0x00: "Idx"
     LouieLayer* m_layer;          // 0x04
@@ -387,6 +389,8 @@ class LouieLayer {
 public:
     LouieLayer();                                     // 0x001419AE
     ~LouieLayer();                                    // 0x00141660
+    void AddFrameLabels(SU_LinkList<struct LouieFrameLabel>* labels);   // 0x00142546
+    void LinkObjects(u16* count);                     // 0x00143689
     BOOL Serialise(sfSerialiser* s, sfFileHeader* header);   // 0x001432C2
 
     LouieKeyframeTree m_keyframes;   // 0x00: "NumKeyframes" (key: the keyframe's index)

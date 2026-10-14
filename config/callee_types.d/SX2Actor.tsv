@@ -1,3 +1,8 @@
 # address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
 address	ret	args	evidence
 0x000A5501		ptr,u8	model free: 0x000ABB55 pushes a byte flag (".dcs" found) built in its argument slot (mov byte [ebp+8], 0/1; push dword [ebp+8])
+0x000AC56D		ptr,int,u8	Actor_SetActionStart: tests byte ptr [esp+0x10] (the third argument)
+0x000AC5DF		ptr,ptr,u8,u8,u8	Actor_SetPosition: tests byte ptr [ebp+0x10], [ebp+0x14], [ebp+0x18]
+0x000ACA6C		ptr,float,u8,u8	Actor_SetHeading: tests byte ptr [ebp+0x10] and [ebp+0x14]
+0x000ACD0E		ptr,ptr,int,u8	SX2SortList_Insert: tests byte ptr [esp+0x1c]; 0x000ACD85 pushes a byte local with stale upper bytes
+0x000AD412		ptr,ptr,float,ptr,int,int,ptr,u8,u8,u8	SX2Light_Gather: tests byte ptr [ebp+0x74], [ebp+0x78], [ebp+0x7c]

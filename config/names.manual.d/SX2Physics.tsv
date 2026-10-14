@@ -1,0 +1,130 @@
+address	name	kind
+# evidence: hkBool out-parameter: !(entity +0x40 flag set and entity world +0x08 non-NULL) (Havok 2 isNotSimulated pattern); inline header code emitted in this file
+0x00102E25	hkRigidBodyPhysicsView::IsNotSimulated	function
+# evidence: calls motion slot 19 (setTransform) with the transform; inline Havok header function emitted in this file
+0x00102E41	hkRigidBodyPhysicsView::SetTransform	function
+# evidence: compares both words of an object-list ("Cooky") entry; SU_LinkList<SX2BodyPair>::Find 0x0010420A calls it (descriptive)
+0x00102E6D	SX2BodyPair::IsEqual	function
+# evidence: stores vftable 0x0029F454 (RTTI SX2KeyFrameObjHeaderBody) after the SX2ObjHeaderBody constructor 0x0010D060
+0x00102E88	SX2KeyFrameObjHeaderBody::SX2KeyFrameObjHeaderBody	function
+# evidence: hkThreadMemory fixed-size free of 0x50 bytes, memory class 0x22; called only by unwind funclets (descriptive)
+0x00102EA4	HavokClass22Size50_OperatorDelete	function
+# evidence: hkThreadMemory free, memory class 0x27 (hkConstraint); called only by unwind funclets
+0x00102EF2	hkConstraint_OperatorDelete	function
+# evidence: Havok 2 hkRagdollConstraintCinfo API: pivot / twist / plane axes of two rigid bodies moved into each body's space (cinfo ctor 0x001ADEF0)
+0x00102F0C	hkRagdollConstraintCinfo::setInWorldSpace	function
+# evidence: Havok 2 API: sin of the angle stored at cinfo +0x78 / +0x74, cos at +0x70 (ragdoll limits); called by CreateConstraint 0x0010989A
+0x0010314E	hkRagdollConstraintCinfo::setPlaneMaxAngularLimit	function
+0x00103168	hkRagdollConstraintCinfo::setPlaneMinAngularLimit	function
+0x00103182	hkRagdollConstraintCinfo::setConeAngularLimit	function
+# evidence: Havok 2 hkWorldCinfo::setupSolverInfo: switch over 9 presets writing tau / damping / iterations (+0x44 / +0x48 / +0x4C); the manager constructor passes 9
+0x0010319C	hkWorldCinfo::setupSolverInfo	function
+# evidence: deletes the manager (vf00) then calls the base system shut-down; mirror of SX2Physics_Create 0x0010A5F9 (descriptive)
+0x001032DB	SX2Physics_Destroy	function
+# evidence: switch over the record kind at record +4 (0x64 / 0x65 constraints, 0 / 1 / 3 / 4) (descriptive)
+0x0010330F	SX2PhysicsRecord_GetKind	function
+# evidence: moves a constraint end between a body and the world's fixed body (hkConstraint +0x0C / +0x10 entity slots, pivot transforms) (descriptive)
+0x00103346	SX2Physics::ReleaseConstraintEnd	function
+0x00103514	SX2Physics::AttachConstraintEnd	function
+# evidence: sets the body's motion to keyframed / restores it and activates the island; called with the object and a byte flag (descriptive)
+0x001036DC	SX2Physics::SetObjectFrozen	function
+# evidence: hkWorld::removePhantom on the manager's world, then removeReference (descriptive)
+0x00103792	SX2Physics::RemovePhantom	function
+# evidence: slot 2 of SX2EntityActivationListener's vftable (RTTI); Havok 2 hkEntityActivationListener slot order
+0x001037BB	SX2EntityActivationListener::entityDeactivatedCallback	function
+# evidence: SUTree red-black insertion with a u32 key (same algorithm as the folded LouieTree / SX3MaterialLibrary trees) on the manager's shape cache +0xB4 (descriptive)
+0x001037D1	SX2ShapeTree::Insert	function
+0x00104199	SX2ShapeTree::Clear	function
+0x001044FB	SX2ShapeTree::Grow	function
+0x001058C9	SX2ShapeTree::GetFreeNode	function
+# evidence: SU_LinkList node allocation with the SU_LinkList.h __FILE__ string (z:\m3\code\matrix\shared\havok\../../../SU/SU_LinkList.h) for the manager's two lists
+0x00103839	SU_LinkList<hkReferencedObject*>::NewNode	function
+0x001041DE	SU_LinkList<hkReferencedObject*>::AddTailValue	function
+0x0010420A	SU_LinkList<SX2BodyPair>::Find	function
+0x0010423E	SU_LinkList<SX2BodyPair>::NewNode	function
+0x001045B0	SU_LinkList<SX2BodyPair>::AddTail	function
+# evidence: two-word equality used by the list search (descriptive)
+0x00103864	operator==(SX2BodyPair)	function
+# evidence: Havok 2 hkVector4::setRotatedDir / setRotatedInverseDir (quaternion sandwich product, SSE)
+0x00103875	hkVector4Rotate::setRotatedDir	function
+0x00103947	hkVector4Rotate::setRotatedInverseDir	function
+# evidence: jumps to ~SX2ObjHeaderBody 0x0010D0C0; called by the deleting destructor 0x00103A22 (slot 0 of vftable 0x0029F454)
+0x00103A4A	SX2KeyFrameObjHeaderBody::~SX2KeyFrameObjHeaderBody	function
+# evidence: Havok 2 hkLimitedHingeConstraintCinfo::setInWorldSpace (pivot, axis, perpendicular axis per body; cinfo ctor 0x001AE710)
+0x00103A4F	hkLimitedHingeConstraintCinfo::setInWorldSpace	function
+# evidence: stores vftable 0x0029F510 (RTTI hkConvexWelderShape) and the cinfo's child shape with addReference
+0x00103CA5	hkConvexWelderShape::hkConvexWelderShape	function
+0x00103CF7	hkConvexWelderShape::~hkConvexWelderShape	function
+# evidence: removes the 17-entry anti-gravity region table 0x0030BF20 (count 0x0030BF64) from the world (descriptive)
+0x00103D3E	SX2Physics_RemoveAntiGravityRegions	function
+# evidence: motion slot 24 (applyPointImpulse) with GameToHavokPoint-converted point and impulse (descriptive)
+0x00103D7E	SX2Physics::ApplyImpulse	function
+# evidence: hkWorld::addEntity of an SX2RigidBody plus waiting-constraint re-attachment (descriptive)
+0x00103E37	SX2Physics::AddBody	function
+# evidence: drain the removal arrays +0x44 / +0x5C / +0x74 with hkWorld::removeEntity / removeConstraint / removeAction (descriptive)
+0x00104072	SX2Physics::FlushRemovedBodies	function
+0x001040BD	SX2Physics::FlushRemovedConstraints	function
+0x001040EE	SX2Physics::FlushRemovedActions	function
+# evidence: RTTI vftables of SX2EntityActivationListener / SX2ConstraintListener (stores of the vftables, manager pointer in the constructor)
+0x00104134	SX2EntityActivationListener::~SX2EntityActivationListener	function
+0x0010413B	SX2ConstraintListener::SX2ConstraintListener	function
+0x00104192	SX2ConstraintListener::~SX2ConstraintListener	function
+0x001058A3	SX2ConstraintListener::constraintBrokenCallback	function
+# evidence: after the flushes, walks the entities of the world's active simulation islands calling body slots 5 and 16 (descriptive)
+0x00104279	SX2Physics::UpdateActiveBodies	function
+# evidence: pushes to the removal arrays and clears the actor's body pointers (+0x46C / +0x468) (descriptive)
+0x00104304	SX2Physics::RemoveRigidBody_00104304	function
+0x00104370	SX2Physics::RemoveConstraint	function
+0x0010439E	SX2Physics::ActionFired	function
+0x001043ED	SX2Physics::RemoveLoadedObject_001043ED	function
+0x00105000	SX2Physics::RemoveActorBody_00105000	function
+# evidence: out-of-line hkArray<u8> destructor (hkThreadMemory free of capacity bytes unless the don't-deallocate flag is set)
+0x0010458F	hkArray_Destructor1	function
+# evidence: slot 1 (scalar destructor body) of SX2Physics's vftable 0x0029F428, called from the deleting destructor 0x0010590F
+0x001045D8	SX2Physics::~SX2Physics	function
+# evidence: hkWorld AABB query of the world's broadphase counting bodies by object kind and mask (descriptive)
+0x00104A1D	SX2Physics::CountObjectsInBox	function
+0x00104CD8	SX2Physics::CountObjectsInSphere	function
+# evidence: Havok 2 hkGeometry (vertices / triangles hkArrays) and a local shape array (ctor 0x0019CB40): out-of-line destructors used by the unwind funclets
+0x00104F06	hkGeometry::~hkGeometry	function
+0x00104F72	hkShapeArrayLocal::~hkShapeArrayLocal	function
+# evidence: first body of the actor list flagged +0xAC goes when the projectile count +0x28 reaches 0x80 (descriptive)
+0x00104FDC	SX2Physics::RemoveOldestProjectile	function
+# evidence: drains the pending arrays +0x2C / +0x38 / +0x50 into the world (descriptive)
+0x00105017	SX2Physics::AddPendingObjects	function
+0x001055D6	SX2Physics::OnConstraintBroken	function
+# evidence: hkWorld::stepDeltaTime between the pending-object and active-body passes (descriptive)
+0x0010592B	SX2Physics::Step	function
+# evidence: hkSphereShape (0x0019ACA0), hkBoxShape (0x0019B0D0), hkConvexVerticesShape (0x0019BD90), capsule and hkListShape (0x0019C2E0) construction from object boxes, cached in the shape tree (descriptive)
+0x0010596F	SX2Physics::GetObjectSphereShape	function
+0x00105B50	SX2Physics::GetSphereShape	function
+0x00105C18	SX2Physics::GetBoxOrCapsuleShape	function
+0x00105E77	SX2Physics::GetObjectBoxShape	function
+0x00106087	SX2Physics::GetObjectCylinderShape	function
+0x001063D6	SX2Physics::GetObjectCapsuleShape	function
+0x001065FF	SX2Physics::GetGroupShape	function
+0x00108E8A	SX2Physics::GetObjectShape	function
+0x00108ED7	SX2Physics::PreRegisterObjectShape	function
+# evidence: phantom box of the anti-gravity region table 0x0030BF20 (descriptive)
+0x00108BAE	SX2Physics::AddAntiGravityRegion	function
+# evidence: SX2CollisionMesh plus SX2WorldBackground (ctor 0x0010CF6E) on a hkConvexWelderShape (descriptive)
+0x00108D06	SX2Physics::CreateLevelMesh	function
+# evidence: WeaponStats.cpp passes projectiles / grenades / bullets with their stats to 0x00106A5B / 0x001075F7 / 0x00108143 (hypotheses); shells from the shell-eject code
+0x00106A5B	SX2Physics::AddProjectileBody	function
+0x00107034	SX2Physics::AddShellBody	function
+0x001075F7	SX2Physics::AddGrenadeBody	function
+0x00108143	SX2Physics::AddThrownObjectBody	function
+# evidence: queues / removes an object's body by the record's handle (-1 / -2) (descriptive)
+0x00109657	SX2Physics::EnableObject	function
+# evidence: hkBaseSystem init plus tracked new of 0x138 bytes with this file's __FILE__ and line 0xF6, then the constructor 0x0010A138
+0x0010A5F9	SX2Physics_Create	function
+# evidence: RTTI SX2PhysicsError (vftable 0x0029F814) slots 5, 2 / 3 and constructor (Havok 2 hkError interface)
+0x0010A642	SX2PhysicsError_IsEnabled	function
+0x0010A64C	SX2PhysicsError_Message	function
+0x0010A6AA	SX2PhysicsError::SX2PhysicsError	function
+# evidence: stores vftable 0x0029F428 (RTTI SX2Physics) and creates the world from an hkWorldCinfo (0x001AF730)
+0x0010A138	SX2Physics::SX2Physics	function
+# evidence: walks the level's sectors (+0x9C) and objects (+0x68), counting record kinds, creating bodies and constraints (descriptive)
+0x00109ED5	SX2Physics::CreateLevelObjects	function
+0x00108F0E	SX2Physics::CreateObjectBody	function
+0x0010989A	SX2Physics::CreateConstraint	function

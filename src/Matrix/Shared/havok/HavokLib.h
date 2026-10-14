@@ -38,6 +38,11 @@
 #else
 #define HK_COPY_BUOYANCY
 #endif
+#ifdef HK_EMIT_CONVERT_COPIES
+#define HK_COPY_CONVERT __attribute__((used))
+#else
+#define HK_COPY_CONVERT
+#endif
 
 // ---- memory -------------------------------------------------------------------------
 // The memory manager singleton (pointer at 0x0037B1A0, installed by
@@ -52,6 +57,14 @@ public:
     virtual void vf03();
     virtual void* allocateChunk(int nbytes, int memClass);             // slot 4 (+0x10)
     virtual void deallocateChunk(void* p, int nbytes, int memClass);   // slot 5 (+0x14)
+    virtual void vf06();
+    virtual void vf07();
+    // Slot 8: the virtual destructor (inline; out-of-line copies 0x0010A6B9 and
+    // the deleting destructor 0x0010A6C0, src/unknown/HavokConvert.cpp); slots
+    // 0-7 are _purecall in hkMemory's vftable, slots 9 / 10 library code.
+    virtual ~hkMemory();
+    virtual void vf09();
+    virtual void vf10();
 
     // The instance (inline; out-of-line copy 0x000FA31F, SX2AntiGravityAction.cpp).
     static hkMemory* getInstance();
@@ -60,6 +73,10 @@ extern hkMemory* g_hkMemory_0037B1A0;
 PON_REF(0x0037B1A0, &g_hkMemory_0037B1A0);
 inline HK_COPY_ANTIGRAVITY hkMemory* hkMemory::getInstance() {
     return g_hkMemory_0037B1A0;
+}
+// Not a trivial body, so that clang stores the vftable as the original does.
+inline HK_COPY_CONVERT hkMemory::~hkMemory() {
+    ;
 }
 
 // Memory classes (the last argument of allocateChunk/deallocateChunk) as used by

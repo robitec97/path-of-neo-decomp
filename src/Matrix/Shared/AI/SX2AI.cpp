@@ -4124,3 +4124,448 @@ done:
         cam9->m_F2 = 0;
     }
 }
+
+// ---- death and hurt ----------------------------------------------------------------------------
+
+PON_REF(0x000882A3, &SX2AIHeader::OnHit_000882A3);
+PON_REF(0x000AF4C3, &SX2AIActor::Action_000AF4C3);
+PON_REF(0x0009A013, &SX3AIBrain::StartAction_0009A013);
+PON_REF(0x0009DFBD, &SX3AISquad::IsMember_0009DFBD);
+PON_REF(0x0009E28C, &SX3AISquad::Broadcast_0009E28C);
+PON_REF(0x0009D42B, &SX3AIOverlord::RemoveBrain_0009D42B);
+
+// The actor died (only actors with a brain): barks by how it died (`how`: 1
+// melee, 2 shot, 4 / 0x10, 8; without one, the header's last hurt kind, else a
+// warning and a melee bark). Unless `how` has 0x20, the living allies of the
+// dead within 1400 units that are not allies of the killer (or blocked by bit
+// 4) hate the killer more: a fleeing one (+8 bit 0x10) remembers where it was
+// (the first barks), the others react (seen: this header notices the attack;
+// else they are hit-alerted at the dead's position), bark and look. A single
+// such ally may bark once more. Then the header leaves its corridor, drops its
+// target, its brain leaves the overlord, and the time of death is kept.
+// PON_FIXTURE death: poke=0x4F000160:0x40000000 poke=0x40000498:{1|1|1|0} poke=0x4F000308:{0|1|2|0x20|0x1F}
+// PON_FIXTURE death: poke=0x40000144:0x40100000 poke=0x4000014C:7 poke=0x4F00015C:{0x40200000|0x40200000|0}
+// PON_FIXTURE death: poke=0x4030016C:{0x40400000|0x40400000|0} poke=0x40400060:0x40300000 poke=0x40300178:0x40500000
+// PON_FIXTURE death: poke=0x405005D4:{0|0|0x200} poke=0x4040005C:0x40600000 poke=0x400000CC:0x41200000
+// PON_FIXTURE death: poke=0x403000CC:{0x42C80000|0x45000000} poke=0x403000D0:0 poke=0x403000D4:0x41200000
+// PON_FIXTURE death: stub=0x0009D177:{0x40200000|0x40700000|0x40800000|0x40900000|0|0x40700000|0x40800000}
+// PON_FIXTURE death: poke=0x40700280:0x40A00000 poke=0x40800280:0x40B00000 poke=0x40900280:{0x40A00000|0x4F000100}
+// PON_FIXTURE death: poke=0x40A00060:0x40C00000 poke=0x40B00060:{0x40C00000|0x40300000} poke=0x4F000160:0x40000000
+// PON_FIXTURE death: poke=0x40C00178:0x40D00000 poke=0x40D005D4:{0|0|0|0x200} poke=0x40000178:0x40D00000
+// PON_FIXTURE death: poke=0x40700084:{0|0|0|0x10} poke=0x4070008C:{0|0|0x10} poke=0x40800084:0 poke=0x4080008C:0
+// PON_FIXTURE death: poke=0x40700008:{0|0x10|0} poke=0x40800008:{0x10|0} poke=0x40900008:{0|0x10}
+// PON_FIXTURE death: stub=0x0009C298:{1|1|0|1|0|0} stub=0x00017DC0:f{100|1960000|1960000.5|3e6|nan}
+// PON_FIXTURE death: stub=0x0008DB0C:{0|0|1} poke=0x40C0016C:0x40E00000 poke=0x40E000B8:{0|0x20|0x1000000|0x100}
+// PON_FIXTURE death: poke=0x4F0003C8:{0|0x40F00000} poke=0x40F00038:0x41000000
+// PON_FIXTURE death: out=0x0008444F:0@0:0x41200000 out=0x0008444F:0@4:0 out=0x0008444F:0@8:0x42C80000
+// PON_FIXTURE death: poke=0x002EEC54:0x41100000 poke=0x411006B0:{1234|99}
+// PON_TEST: conv=thiscall this=0x4F000100 args={0x40300000|0x40300000|0x40300000|0|0x40000000},{0|0|1|2|4|8|0x10|0x20|0x13}
+// PON_TEST: ret=void seeds=1024 use=death
+PON_FUNC(0x000917D4) void SX2AIHeader::OnDeath(SX2AIActor* killer, u32 how) {
+    SX2AIActor* a = actor;
+    if (!a->m_498)
+        return;
+    if (how == 0 && killer != NULL && killer != a)
+        how = m_208;
+    if (how & 1)
+        AI_Bark_0008309E(a, 0x26, killer, 0, 0);
+    if (how & 2)
+        AI_Bark_0008309E(actor, 0x25, killer, 0, 0);
+    if (how & 4)
+        AI_Bark_0008309E(actor, 0x36, killer, 0, 0);
+    if (how & 8)
+        AI_Bark_0008309E(actor, 0x27, killer, 0, 0);
+    if (how & 0x10)
+        AI_Bark_0008309E(actor, 0x36, killer, 0, 0);
+    if (how == 0) {
+        RimTrace("Warning, character %s (%i) killed without being passed a death method... assuming death via melee\n",
+                 actor->typeInfo->name, actor->m_14C);
+        AI_Bark_0008309E(actor, 0x26, killer != NULL ? killer : NULL, 0, 0);
+    }
+    s32 count = 0;
+    SX3AIBrain* last = NULL;
+    if (!(how & 0x20)) {
+        u8 barked = 0;
+        if (killer != NULL && killer->header != NULL && !(killer->header->actor->ai->m_5D4 & 0x200) &&
+            brain != NULL && killer != actor) {
+            SX3AIBrain* b = g_aiOverlord_002FBEA8.Next_0009D177(NULL);
+            if (b == NULL)
+                goto cleanup;
+            do {
+                if (b == brain || (b->owner->actor->ai->m_5D4 & 0x200) || AI_Blocked(b, 4) ||
+                    !b->Notify_0009C298(brain) || killer == b->owner->actor ||
+                    b->Notify_0009C298(killer->header->brain))
+                    continue;
+                {
+                    Vec3 tmp;
+                    if (Vec3_DistanceSq_00017DC0(&killer->pos, b->owner->GetPosition(&tmp)) > (x87)1960000.0f)
+                        continue;
+                }
+                count++;
+                b->opinions.Add_0009C524(killer->header, 200);
+                last = b;
+                if (b->flags & 0x10) {
+                    b->opinions.Add_0009C457(killer->header, killer->pos, 7, 0);
+                    if (!barked) {
+                        barked = 1;
+                        AI_Bark_0008309E(b->owner->actor, 0xA, killer, 0, 0);
+                    }
+                    continue;
+                }
+                SX2AIActor* look;
+                if (b->owner->CanEngage(killer) || b->owner->CanEngage(actor)) {
+                    OnSeenAttack(killer->header);
+                    b->opinions.AddF_0009C547(killer->header, 200);
+                    look = killer;
+                } else {
+                    b->opinions.Add_0009C457(killer->header, killer->pos, 6, 0);
+                    b->owner->OnHit_000882A3(killer->header, &actor->pos);
+                    look = actor;
+                }
+                AI_Bark_0008309E(b->owner->actor, 0x35, killer, 0, 0);
+                if (look != NULL)
+                    b->owner->UpdateLook(look);
+                b->owner->actor->Action_000AF4C3(0xB, 30.0f);
+                b->Event_00097D02(0x3C);
+            } while ((b = g_aiOverlord_002FBEA8.Next_0009D177(b)) != NULL);
+            if (last != NULL && count == 1) {
+                SX2AIActor* la = last->owner->actor;
+                if (la->header->m_B8 & 0x21E18064)
+                    AI_Bark_0008309E(la, 0x39, killer, 100, 1);
+            }
+        }
+    }
+cleanup:
+    if (path != NULL)
+        AI_LeavePath_00085D77(path->info, actor);
+    SetTarget(NULL, true);
+    if (brain != NULL)
+        g_aiOverlord_002FBEA8.RemoveBrain_0009D42B(brain);
+    m_194 = SX2AI_LevelTime();
+}
+
+// The debug setting at +0x278: the player's melee kills at once (hypothesis).
+inline s32 SX2AI_DebugMeleeKills() {
+    return *(s32*)((u8*)g_debugSettings + 0x278);
+}
+
+// The actor was hurt by `attacker` (`how`: 1 melee, 2 shot, 4 / 0x10, 8, as in
+// OnDeath; damage 0 or less: no barks, below 0: no reaction). A dying actor
+// (AI +0x5D6 bit 0x40) only records how it was hurt (melee wins; 4 / 8 do not
+// overwrite melee). Otherwise: the hurt mark, the attacker, noise 22 for both
+// actors on a melee hit, barks (a known attacker's melee hit gets 0x38 unless
+// that bark is pending), a melee answer, the "shot" time and flags, squad
+// events 0x100 / 0x200 / 0x800, and then, unless the attacker is an ally: the
+// actor notices the attack, may turn on the attacker (unless blocked by bit
+// 10, or the current target is nearer than a third of the attacker's distance
+// on a shot), flinches, and its allies near the attacker (within 1800 units
+// unless in its squad) hate the attacker by a quarter of the scaled damage and
+// react. With the debug setting +0x278 the player's melee kills at once.
+// PON_FIXTURE hurt: poke=0x4F000160:0x40000000 poke=0x40000178:{0x40100000|0x40100000|0x40100000|0x40200000}
+// PON_FIXTURE hurt: poke=0x401005D4:{0|0|0|0x400000|0x200} poke=0x402005D4:0x400000 poke=0x4F000308:{0|1|8|0x10}
+// PON_FIXTURE hurt: poke=0x401006C4:{0x41A00000|0x41B00000|0x42000000|0x7FC00000} poke=0x40300178:{0|0x40400000}
+// PON_FIXTURE hurt: poke=0x404006C4:{0x41A00000|0x42000000} poke=0x4F00015C:{0x40500000|0x40500000|0x40500000|0}
+// PON_FIXTURE hurt: poke=0x4030016C:0x40600000 poke=0x4060005C:0x40700000 poke=0x40600060:0x40300000
+// PON_FIXTURE hurt: poke=0x404005D4:{0|0|0x200} poke=0x40300088:{0|0|0x10} poke=0x400004B4:{0|0x22}
+// PON_FIXTURE hurt: execute=0x00083751 poke=0x4F0002FC:{0|1000|900} poke=0x002EEC54:0x40800000 poke=0x408006B0:{1000|50}
+// PON_FIXTURE hurt: stub=0x0009C34F:{0|1|1} stub=0x0009C298:{0|0|1|0|1|0|0}
+// PON_FIXTURE hurt: poke=0x40500088:{0|8|0x20|0x40|0x68} poke=0x4050027C:{0|0x40900000} poke=0x4050033C:{0|1}
+// PON_FIXTURE hurt: stub=0x000836DE:{0|1|1} poke=0x40500084:{0|0x400|0|8} poke=0x4050008C:{0|0|0x400}
+// PON_FIXTURE hurt: poke=0x4F0002B4:{0|0x40300000|0x40A00000|0x40A00000} poke=0x40A000CC:{0x41200000|0x43480000}
+// PON_FIXTURE hurt: stub=0x00113376:f{100|10000|1e6|8100|900.5} stub=0x001F91A8:f{10|30|100|1e3}
+// PON_FIXTURE hurt: poke=0x40500008:{0|0x10} poke=0x40600060:0x40300000 poke=0x406001B4:{0|0x40000000}
+// PON_FIXTURE hurt: stub=0x0009D177:{0x40500000|0x40B00000|0x40C00000|0x40D00000|0|0x40B00000}
+// PON_FIXTURE hurt: poke=0x40B00280:{0x4F000100|0x40E00000} poke=0x40C00280:0x40E00000 poke=0x40D00280:0x40E00000
+// PON_FIXTURE hurt: poke=0x40E00060:0x40F00000 poke=0x40B00084:{0|8} poke=0x40C0008C:{0|8|0}
+// PON_FIXTURE hurt: stub=0x0009DFBD:{0|1|1} stub=0x00017DC0:f{100|3240000|3240000.5|4e6}
+// PON_FIXTURE hurt: stub=0x0008DB0C:{0|0|1} stub=0x0004BDF5:{10|17} poke=0x4030014C:{3|9}
+// PON_FIXTURE hurt: poke=0x002EF594:0x41000000 poke=0x41000278:{0|1} stub=0x000AF083:{1|0}
+// PON_FIXTURE hurt: out=0x0008444F:0@0:0x41200000 out=0x0008444F:0@4:0 out=0x0008444F:0@8:0x42C80000
+// PON_TEST: conv=thiscall this=0x4F000100 ret=void seeds=2048 use=hurt
+// PON_TEST: args={0x40300000|0x40300000|0x40300000|0},{0|1|-1|5|100|-7},{0|1|2|3|4|8|0x10|0x11|0x12|0x1F}
+PON_FUNC(0x00091BCD) void SX2AIHeader::OnHurt(SX2AIActor* attacker, s32 damage, u32 how) {
+    SX2AIActor* a = actor;
+    if (a->ai->m_5D4 & 0x400000) {
+        if (how == 0)
+            return;
+        u16 cur = m_208;
+        if (cur != 0 && !(how & 1)) {
+            if (!(how & 0xC))
+                return;
+            if (cur & 1)
+                return;
+        }
+        m_208 = (u16)how;
+        return;
+    }
+    if (how != 0)
+        m_208 = (u16)how;
+    a->m_90 |= 2;
+    if (attacker != NULL)
+        m_1DC = attacker;
+    if (damage > -1 && (how & 1) && !(how & 0x10)) {
+        f32 noise = 22.0f;
+        if (attacker != NULL && attacker->ai != NULL && noise > attacker->ai->m_6C4)
+            attacker->ai->m_6C4 = noise;
+        SX2AIActorAI* ai = actor->ai;
+        if (ai != NULL && noise > ai->m_6C4)
+            ai->m_6C4 = noise;
+    }
+    if (brain == NULL)
+        return;
+    if (damage > 0) {
+        if (how & 1) {
+            if (attacker != NULL && !IsRecent(0x2D) && brain->Knows_0009C34F(attacker->header, -1, 900) &&
+                actor->barkEvent != 0x22)
+                AI_Bark_0008309E(actor, 0x38, attacker, 0, 0);
+            else
+                AI_Bark_0008309E(actor, 0x22, attacker, 0, 0);
+            if (!IsRecent(0x2D) && attacker != NULL)
+                TryMelee(attacker);
+        }
+        if (how & 2)
+            AI_Bark_0008309E(actor, 0x21, attacker, 0, 0);
+        if (how & 4)
+            AI_Bark_0008309E(actor, 0x36, attacker, 0, 0);
+        if (how & 8)
+            AI_Bark_0008309E(actor, 0x23, attacker, 0, 0);
+        if (how & 0x10)
+            AI_Bark_0008309E(actor, 0x36, attacker, 0, 0);
+    }
+    u32 shot = how & 2;
+    if (shot) {
+        if (brain->m_88 & 8)
+            brain->ClearFlags_0009BF82(8);
+        if (attacker == NULL || !brain->Notify_0009C298(attacker->header->brain)) {
+            m_1F8 = SX2AI_LevelTime();
+            actor->ai->m_5D4 |= 0x10000;
+            if (brain->m_88 & 0x20)
+                brain->ClearFlags_0009BF82(0x20);
+        }
+        if (damage > 0)
+            AI_Bark_0008309E(actor, 0x19, attacker, 0, 0);
+    }
+    if (brain->squad != NULL)
+        brain->squad->Broadcast_0009E28C(0x100);
+    if (attacker == NULL)
+        return;
+    if (damage > -1) {
+        if (brain->m_88 & 0x40)
+            brain->ClearFlags_0009BF82(0x40);
+        if (brain->squad != NULL) {
+            brain->squad->Broadcast_0009E28C(0x200);
+            if (!(how & 1))
+                goto scale;
+            brain->squad->Broadcast_0009E28C(0x800);
+        }
+        if ((how & 1) && CanActAlone() && brain->m_33C != 0)
+            brain->SetMove_00097945(0, 0, 0);
+    }
+scale:
+    {
+        if (damage < 1)
+            damage = 1;
+        u32 melee = how & 1;
+        f32 f = (f32)damage;
+        if (melee)
+            f = f * 4.0f;
+        else if (shot)
+            f = f * 1.5f;
+        else
+            f = f * 2.0f;
+        s32 amount = (s32)f;
+        if (brain->Notify_0009C298(attacker->header->brain))
+            return;
+        SX2AIHeader* ah = attacker->header;
+        if (!(ah->actor->ai->m_5D4 & 0x200) && !(attacker->m_88 & 0x10) && !brain->Notify_0009C298(ah->brain)) {
+            OnSeenAttack(attacker->header);
+            if (!AI_Blocked(brain, 10)) {
+                SX2AIActor* t = m_1B4;
+                if (t != NULL) {
+                    if (t == attacker)
+                        goto flinch;
+                    if (!melee) {
+                        Vec3 tmp;
+                        x87 r = (x87)sqrt((f64)Vec3_DistanceSqXZ(GetPosition(&tmp), &t->pos)) * (x87)3.0f;
+                        f32 lim = (f32)(r * r);
+                        if (!((x87)lim > Vec3_DistanceSqXZ(GetPosition(&tmp), &attacker->pos)))
+                            goto flinch;
+                    }
+                }
+                SetTarget(attacker, false);
+            }
+        flinch:
+            if (!(brain->flags & 0x10))
+                Flinch(attacker->header, 8);
+            if (m_1B4 == attacker) {
+                brain->SetFlags_000629AD(6);
+                brain->Event_0009AA64(0, 0, NULL, attacker);
+            }
+        }
+        ah = attacker->header;
+        if (!(ah->actor->ai->m_5D4 & 0x200) && ah->m_1B4 == actor)
+            m_1F0 = attacker;
+        if (!(attacker->header->actor->ai->m_5D4 & 0x200) && !(attacker->m_88 & 0x10)) {
+            SX3AIBrain* o = g_aiOverlord_002FBEA8.Next_0009D177(NULL);
+            while (o != NULL) {
+                if (o->owner != this && o->Notify_0009C298(brain) && !o->Notify_0009C298(attacker->header->brain)) {
+                    if (brain->squad == NULL || !brain->squad->IsMember_0009DFBD(o) || AI_Blocked(o, 3) ||
+                        AI_Blocked(brain, 3)) {
+                        Vec3 tmp;
+                        if (Vec3_DistanceSq_00017DC0(&attacker->pos, o->owner->GetPosition(&tmp)) > (x87)3240000.0f)
+                            goto next;
+                    }
+                    o->opinions.Add_0009C524(attacker->header, (s32)((f32)amount * 0.25f));
+                    s32 kind;
+                    if (o->owner->CanEngage(attacker) || o->owner->CanEngage(actor)) {
+                        kind = 10;
+                    } else {
+                        if (!(how & 0x10))
+                            goto next;
+                        kind = 7;
+                    }
+                    o->opinions.Add_0009C457(attacker->header, attacker->pos, kind, 0);
+                    if (brain->flags & 0x10) {
+                        AI_Bark_0008309E(o->owner->actor, 9, attacker, 0, 0);
+                    } else {
+                        AI_Bark_0008309E(o->owner->actor, 0x34, attacker, 0, 0);
+                        o->StartAction_0009A013(0xC, attacker->m_14C, 0, 0);
+                        o->StartAction_0009A013(0x1B, AI_RandomRange_0004BDF5(10, 0x19), 0, 0);
+                    }
+                    OnSeenAttack(attacker->header);
+                }
+            next:
+                o = g_aiOverlord_002FBEA8.Next_0009D177(o);
+            }
+        }
+        if (SX2AI_DebugMeleeKills() != 0 && melee && attacker->IsPlayer_000AF083()) {
+            actor->m_3C0 = 0.0f;
+            if (actor->ai != NULL)
+                actor->ai->m_5D4 |= 0x400000;
+            m_208 = 1;
+            OnDeath(actor, 1);
+        }
+    }
+}
+
+// ---- steering on the nav meshes ----------------------------------------------------------------
+
+PON_REF(0x000A3C10, &SX2AINavMesh::Steer_000A3C10);
+PON_REF(0x00083459, &SX2AINavMesh::GetLink_00083459);
+PON_REF(0x000A39D1, &SX2AINavMeshManager::SetPosition_000A39D1);
+PON_REF(0x0009FE91, &SX2AINavRoute::Init_0009FE91);
+// A debug object of the next file (.data 0x002D094C) whose marker method is
+// empty in this build.
+struct SX2AIDebugMarks {
+    void Mark_0009C255(s32 a1, SX2AIHeader* h, s32 a3, s32 a4, s32 a5);
+};
+extern SX2AIDebugMarks g_aiDebugMarks_002D094C;
+PON_REF(0x002D094C, &g_aiDebugMarks_002D094C);
+PON_REF(0x0009C255, &SX2AIDebugMarks::Mark_0009C255);
+
+// The point to walk to on the way to `target`: the brain's route on its nav
+// mesh (found again by the zone and position when lost) steers; states 7 / 8
+// moved the route onto another mesh, 5 / 6 stop the brain's move, 9 enters
+// the polygon's link node (unless a next node is set), 2 / 4 look for the
+// mesh again. Without a mesh the target itself is returned.
+// PON_FIXTURE steer: poke=0x4F000314:{0|0x0500|0x0300} poke=0x4F00015C:0x40000000 poke=0x4F000160:0x40100000
+// PON_FIXTURE steer: poke=0x401001A0:0x40200000 poke=0x40200004:{1|2} poke=0x400000CC:0x41200000 poke=0x400000D0:0
+// PON_FIXTURE steer: poke=0x401000CC:0x41200000 poke=0x401000D0:0x42C80000 poke=0x401000D4:0xC1A00000
+// PON_FIXTURE steer: poke=0x40000244:{0|0x40300000|0x40300000} poke=0x4030007C:0x40310000 poke=0x4040007C:0x40410000
+// PON_FIXTURE steer: stub=0x000A39D1:{0|0x40300000|0x40400000} stub=0x000A3C10:{0|2|4|5|6|7|8|9|1|3}
+// PON_FIXTURE steer: poke=0x40000258:{0|0x100|0x200} poke=0x00300830:{0x40300000|0} poke=0x00300834:0x40400000
+// PON_FIXTURE steer: poke=0x00300838:{0x40300000|0x40500000} poke=0x4050007C:0x40510000
+// PON_FIXTURE steer: stub=0x000A29C1:{0|0x40300000|0x40400000} poke=0x4F000368:{0|0|0x40600000}
+// PON_FIXTURE steer: poke=0x4000025C:{5|0xFFFF|0x8001} stub=0x00083459:0x40700000 out=0x0008DC29:ecx@0x268:0x40600000
+// PON_FIXTURE steer: poke=0x40600038:0x3F800000 poke=0x4060003C:0x40000000 poke=0x40600040:0x40400000
+// PON_FIXTURE steer: poke=0x40800000:0x42C80000 poke=0x40800004:0x41200000 poke=0x40800008:0xC2C80000
+// PON_FIXTURE steer: poke=0x40000248:0x44160000 poke=0x4000024C:0x3F000000 poke=0x40000250:0x41A00000
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40900000,0x40800000 ret=ptr seeds=512 use=steer
+PON_FUNC(0x00092262) Vec3* SX2AIHeader::Steer(Vec3* out, const Vec3* target) {
+    brain->Fn_00097B2A(m_315 == 5, 1);
+    SX2AIActor* a = actor;
+    Vec3 dir;
+    dir.x = target->x;
+    dir.y = target->y;
+    dir.z = target->z;
+    s32 state = 0;
+    Vec3* pos = &a->pos;
+    SX2AINavMesh* m = g_navMeshes_00300830.SetPosition_000A39D1(a->team->id, pos, &brain->navRoute);
+    if (m != NULL && m != brain->navMesh)
+        brain->navMesh = m;
+    if (brain->navMesh != NULL) {
+        state = brain->navMesh->Steer_000A3C10(*pos, *target, &brain->navRoute);
+        dir.x = brain->navRoute.target.x;
+        dir.y = brain->navRoute.target.y;
+        dir.z = brain->navRoute.target.z;
+        if ((state == 8 || state == 7) &&
+            brain->navMesh != g_navMeshes_00300830.meshes[brain->navRoute.mesh]) {
+            brain->navMesh = g_navMeshes_00300830.meshes[brain->navRoute.mesh];
+            brain->navRoute.Init_0009FE91(brain->navMesh->polys, 0);
+        }
+    } else {
+        m = g_navMeshes_00300830.FindMesh_000A29C1(actor->team->id, *pos, 0, 0);
+        if (m == NULL)
+            goto done;
+        brain->navMesh = m;
+        brain->navRoute.Init_0009FE91(brain->navMesh->polys, 0);
+    }
+    if (state == 6 || state == 5)
+        brain->SetMove_00097945(0, 0, 0);
+    if (state == 9) {
+        if (nextNode != NULL)
+            goto done;
+        SetPathNode(brain->navMesh->GetLink_00083459(brain->navPoly));
+        dir.x = nextNode->pos.x;
+        dir.y = nextNode->pos.y;
+        dir.z = nextNode->pos.z;
+    }
+    if (state == 2 || state == 4) {
+        m = g_navMeshes_00300830.FindMesh_000A29C1(actor->team->id, *pos, 0, 0);
+        if (m != NULL && m != brain->navMesh) {
+            brain->navMesh = m;
+            brain->navRoute.Init_0009FE91(brain->navMesh->polys, 0);
+        }
+        g_aiDebugMarks_002D094C.Mark_0009C255(-20, this, 0xFF, 0xFF, 0);
+    }
+done:
+    out->x = dir.x;
+    out->y = dir.y;
+    out->z = dir.z;
+    return out;
+}
+
+// ---- event times -------------------------------------------------------------------------------
+
+// An actor's "EventTime" record (0xC bytes, actor+0x168 list).
+struct SX2AIEventTime {
+    s32 id;
+    s32 time;                   // in the actor's clock (+0x94)
+    SX2AIEventTime* next;
+};
+s32 AI_EventTime_000AE29E(SX2AIEventTime* list, s32 id);       // -1 when not listed
+PON_REF(0x000AE29E, &AI_EventTime_000AE29E);
+void AI_SetEventTime_000AE2C0(SX2AIActor* actor, s32 id, s32 time);    // adds the record when missing
+PON_REF(0x000AE2C0, &AI_SetEventTime_000AE2C0);
+x87 AI_RandomFloat_0004BE19(f32 scale, BOOL positive);         // SXCamera.cpp's Random_Float, in ST0
+PON_REF(0x0004BE19, &AI_RandomFloat_0004BE19);
+
+// Updates the actor's perception when its event `id` is due (or `force`),
+// and sets the event again 0 or 1 updates (random) plus `frames` later.
+// PON_TEST: args=0x40000000,0x40100000,{1|5},{1|10|0},{0|0|1|0x100} ret=void seeds=256
+// PON_TEST: stub=0x000AE29E:{-1|0|100|5|49|50} poke=0x40100094:{0|50|-1|100} stub=0x0004BE19:f{0.5|1.98|0|1.0|0.999}
+PON_FUNC(0x00092523) void AI_PerceiveWhenDue(GamePointers* gp, SX2AIActor* actor, s32 id, s32 frames, bool force) {
+    if (AI_EventTime_000AE29E(actor->eventTimes, id) < actor->m_94 || force) {
+        AI_SetEventTime_000AE2C0(actor, id, (s32)AI_RandomFloat_0004BE19(1.99f, 0) + actor->m_94 + frames);
+        AI_UpdatePerception(gp, actor, frames);
+    }
+}
+
+// Kills the actor: its clock stops (-1), health 0, then OnDeath(actor, how).
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|1|2|0x20|0x12345} ret=void poke=0x4F000160:0x40000000 seeds=64
+PON_FUNC(0x00092583) void SX2AIHeader::Kill(u32 how) {
+    actor->m_94 = -1;
+    actor->m_3C0 = 0.0f;
+    m_208 = (u16)how;
+    OnDeath(actor, how);
+}

@@ -677,6 +677,21 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   uses polygon 1 as a hint; two functions read one past the three vertex
   indices; the scheduler inserts after the first later event.
   [navmesh](findings/SX3NavMesh.md), [scheduler](findings/SX3Scheduler.md)
+- **Matrix\Shared\Streaming\SX3ResourceManager.cpp + nav stream loader**
+  (`0x0014A138`–`0x00150485`, 141 + 10 functions,
+  `src/Matrix/Shared/Streaming/`, `src/unknown/SX3NavStream.cpp` (name a
+  guess)): level / cluster loading and preloading, the memory map, level
+  switching; the streamed nav-data chunk loader. Linker-folded game-wide
+  routines live here (`SU_LinkList::Clear` `0x0014A9F7`, `DeleteNode`
+  `0x0014AA73`, CChain setup/shutdown/getLinkFast used by the disk manager).
+  `0x0030FDE8` is the platform subclass SG_SX3ResourceManager (a deque at
+  `+0x140`, a critical section at `+0x154`). MeshMender follows at
+  `0x00150486`. Original bugs: FindPreloadedBlock checks one block past each
+  list; UnLoadCluster(force) clears every cluster flag but the sound one;
+  missing memory-map entries are dereferenced after the warning; SwitchLevel's
+  in-place reload leaks the old level struct; NavGeometry_FindTrigger only
+  searches the first zone. [resources](findings/SX3ResourceManager.md),
+  [nav stream](findings/SX3NavStream.md)
 
 ## Harness (`tools/emu/`)
 

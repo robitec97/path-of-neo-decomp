@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000993AA		int,int,int,u8,u8,u8	SX3AIBrain::Enqueue reads bytes [ebp+0x14], [ebp+0x18], [ebp+0x1C]; the wrappers pass their words through

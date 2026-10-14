@@ -651,3 +651,13 @@ void __thiscall SkAI_ApplyLipSync(SkAI* self, Quat* rots, Vec3* trans, f32* rotW
 // look (callback 0x27's point), the ragdoll; debug lines.
 void __thiscall SkAI_BuildPose(SkAI* self, s32 count, u32 segments, Mat4* bones, s32 unused1, s32 unused2,
                                f32 unused3);                              // 0x00073EC5
+// Per frame: picks the samplers (smooth: splines), the bone segments in use
+// (+0x6F0 mask, +0x6F4 bases), poses the bones (rig, aim rig or SkAI_BuildPose)
+// into the shared buffer, follows the root bone (+0x738), records velocities and
+// the 14 tracked points, runs cloth, converts to skinning matrices (inverse bind
+// pose) and copies them to +0x7FC. `lod` drops bones above the detail level.
+void __thiscall SkAI_UpdateSkeleton(SkAI* self, u8 smooth, s32 lod);      // 0x000760AD
+// Starts `action` (motion `variant`) on the AI: a recycled or new "AP_ActionPlr"
+// instance, added in front (blending in, replacing the target) or at the back;
+// the instances it supersedes start fading out. Returns the instance.
+SkAnimInst* __thiscall SkAI_StartAnim(SkAI* self, u8* action, s32 variant, u8 front);   // 0x00076DD4

@@ -1,0 +1,18 @@
+# Names of src/unknown/SX3NavStream.cpp (streamed nav data). All descriptive.
+address	name	kind
+# evidence: handler table {tag1, tag2, handler} search
+0x0014FF4C	NavChunk_FindHandler	function
+# evidence: 'REFS____' chunk handler (pointer relocation against 0x0030FF34)
+0x0014FF7E	NavChunk_Relocate	function
+# evidence: walks a block's chunks calling the handlers
+0x0014FFA6	NavChunks_Process	function
+# evidence: sets the relocation base, runs the table 0x002D878C
+0x00150016	Nav_LoadBlock	function
+# evidence: message "SIZE DONT MATCH IN NAV TABLE\n..."
+0x00150038	NavTable_CountErrors	function
+# evidence: messages "NUM NAV MESHES DOES DIFFER ...", "\nVALIDATING MESH %d ..."
+0x00150150	Nav_Validate	function
+# evidence: 'NAVMAN__' chunk handler; message "ERROR LOADING NAVMESH - COULD NOT FIND MASTER OBJECT"
+0x001503CE	Nav_Load	function
+# evidence: streamed nav data pointer (set by Nav_Load)
+0x0030FF4C	g_navData	data

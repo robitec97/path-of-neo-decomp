@@ -186,13 +186,12 @@ public:
     void Reset();                                     // 0x00142241
     void GetBounds(LouieBounds* out);                 // 0x00142268
     void UpdateBounds();                              // 0x001422F5
-    void BuildFrameLabels(SU_LinkList<LouieFrameLabel>* labels);   // 0x00142546
     void EnterFrame(s32 first);                       // 0x00142912
     void SetFrame(s32 frame);                         // 0x00142D28
     void AddTimeline(LouieLayerGroup* group);         // 0x00142D53
     void Finish(s32 first);                           // 0x00141A5F
     void ClearLayers();                               // 0x00143210
-    void LinkObjects(u16* count);                     // 0x00143689
+    void AddEmbedder(LouieKeyframeObject* object);    // 0x001430AD
     LouieRenderObject* PlaceObject(LouieRenderObject* parent, LouieRenderObject* object);   // 0x00140472
     // Interpolates `out` between an object and the object with its id on the next keyframe
     // (does not use `this`).

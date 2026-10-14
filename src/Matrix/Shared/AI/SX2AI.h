@@ -107,7 +107,8 @@ struct SX2AITeam {
 
 struct SX2AIActorType {         // actor+0x144
     u8 flags;                   // 0x00: bit 0: the actor gets a brain
-    u8 m_01[0x2C - 1];
+    u8 m_01[3];
+    char name[0x2C - 4];        // 0x04: the character's name (OnDeath's warning; length a hypothesis)
     s32 m_2C;                   // 0x2C: class (0xB7 is never too high to lock on)
 };
 
@@ -118,7 +119,10 @@ struct SX2AIActor {
     u8 m_084[0x88 - 0x84];
     u32 m_88;                   // 0x088: 4 (weapon not usable), 0x10, 0x400 (weapon locked),
                                 //        0x4000 (in view this update), 0x40000, 0x2000000
-    u8 m_08C[0xA0 - 0x8C];
+    u8 m_08C[0x90 - 0x8C];
+    u32 m_90;                   // 0x090: bit 1 set when hurt
+    s32 m_94;                   // 0x094: the actor's clock (event times are compared with it; -1 when killed)
+    u8 m_098[0xA0 - 0x98];
     u32 m_A0;                   // 0x0A0: control bits; 0x800000 (AIHeader.h: bit 20 crouched)
     u8 m_0A4[0xAC - 0xA4];
     f32 turn;                   // 0x0AC: turn (degrees, AIHeader.h)
@@ -129,7 +133,10 @@ struct SX2AIActor {
     Vec3 m_120;                 // 0x120: fallback aim point (AIHeader.h: line of sight)
     u8 m_12C[0x144 - 0x12C];
     SX2AIActorType* typeInfo;   // 0x144
-    u8 m_148[0x16C - 0x148];
+    u8 m_148[0x14C - 0x148];
+    s32 m_14C;                  // 0x14C: the actor's number (in messages)
+    u8 m_150[0x168 - 0x150];
+    struct SX2AIEventTime* eventTimes;  // 0x168: "EventTime" records (0x000AE29E / 0x000AE2C0)
     SX2AIHeader* header;        // 0x16C
     u8 m_170[0x178 - 0x170];
     SX2AIActorAI* ai;           // 0x178
@@ -137,7 +144,9 @@ struct SX2AIActor {
     struct SX2AITeam* team;     // 0x1A0: the actor's team / zone (AIHeader.h: AITeam)
     u8 m_1A4[0x1AC - 0x1A4];
     f32 m_1AC;                  // 0x1AC: hearing distance (AIHeader.h: radius, hypothesis)
-    u8 m_1B0[0x3E0 - 0x1B0];
+    u8 m_1B0[0x3C0 - 0x1B0];
+    f32 m_3C0;                  // 0x3C0: health (gameRimExeAI.md; WeaponStats.h: ammo)
+    u8 m_3C4[0x3E0 - 0x3C4];
     SX2AIAimData* m_3E0;        // 0x3E0: aim data of the weapon locked on (AIHeader.h: lock)
     SX2AIAimData* m_3E4;        // 0x3E4: same for the second weapon
     SX2AIAimData* aim;          // 0x3E8: "aimdata"
@@ -167,6 +176,7 @@ struct SX2AIActor {
     bool Fn_000AF0A2();                     // AI, header and brain set and AI +0x5D5 bit 0 (...)
     bool Fn_000AF515(SX2AIActor* other);    // compares the two actors' brains (not reconstructed)
     x87 ChestHeight_000833DF();             // AIHeader.cpp
+    void Action_000AF4C3(s32 id, f32 a2);   // (AIHeader.h's name)
 };
 // A weapon's blast data (weapon +0x438 -> +0x6C).
 struct SX2AIBlast {
@@ -281,7 +291,9 @@ struct SX2AIHeader {
     SX2AIHeaderEntry entries[20];   // 0x0E0: actors seen or heard (AI_UpdatePerception)
     u8 m_180[0x188 - 0x180];
     u8 m_188;                   // 0x188
-    u8 m_189[0x1A4 - 0x189];
+    u8 m_189[0x194 - 0x189];
+    s32 m_194;                  // 0x194: level time of death
+    u8 m_198[0x1A4 - 0x198];
     s32 m_1A4;                  // 0x1A4: updates without seeing or hearing an enemy
     s32 m_1A8;                  // 0x1A8: 15 at creation
     s32 m_1AC;                  // 0x1AC: 15 at creation
@@ -299,7 +311,9 @@ struct SX2AIHeader {
     s32 m_1F4;                  // 0x1F4: level times, -10000 at creation
     s32 m_1F8;                  // 0x1F8: level time the actor was last hurt by an enemy
     s32 m_1FC;
-    u8 m_200[0x238 - 0x200];
+    u8 m_200[0x208 - 0x200];
+    u16 m_208;                  // 0x208: how the actor was last hurt (1 melee, 2 shot, 4, 8, 0x10, 0x20)
+    u8 m_20A[0x238 - 0x20A];
     f32 lookDistance;           // 0x238: distance to the look point
     f32 m_23C;                  // 0x23C: yaw to the next path node
     f32 m_240;                  // 0x240: heading of the next path node (wrapped)
@@ -381,6 +395,11 @@ struct SX2AIHeader {
     void ExtendTime_000691DA(s32 frames);                   // AnimEd (Skeleton.cpp range)
     bool WantsReload(s32 percent, s32 unused);              // 0x00086DED
     void SetHeadMode(s32 mode, s32 a4, s32 duration);       // 0x00088A14
+    void OnHit_000882A3(SX2AIHeader* src, Vec3* at);        // AIHeader.cpp (AIHeader::OnHit; `at` unused there)
+    void OnDeath(SX2AIActor* killer, u32 how);              // 0x000917D4
+    void OnHurt(SX2AIActor* attacker, s32 damage, u32 how); // 0x00091BCD
+    void Kill(u32 how);                                     // 0x00092583
+    Vec3* Steer(Vec3* out, const Vec3* target);             // 0x00092262 (Vec3 result)
 };
 PON_SIZE(SX2AIHeader, 0x360);
 PON_OFFSET(SX2AIHeader, brain, 0x5C);
@@ -413,6 +432,12 @@ inline bool AI_Blocked(SX3AIEntity* e, s32 bit) {
     return (u8)((u8)(e->m_8C >> bit) | (u8)(e->m_84 >> bit)) & 1;
 }
 
+// A squad (brain+0x27C; SX3AIOverlord's file).
+struct SX3AISquad {
+    bool IsMember_0009DFBD(SX3AIBrain* b);  // b->squad == this
+    void Broadcast_0009E28C(u32 event);     // to the leader and the 20 member slots (+0x240)
+};
+
 // What a brain's group (+0x9C) answers (0x0009C7CC: picks a member's target).
 struct SX3AIGroup {
     SX3AIBrain* PickTarget_0009C7CC(SX3AIBrain* brain, s32 a2, f32 a3, SX2AIHeader* asker);
@@ -433,17 +458,25 @@ struct SX3AIOpinions {
 
 // The brain's route on its nav mesh (+0x248; SX3NavMesh.cpp).
 struct SX2AINavRoute {
-    u8 m_00[0x14];
+    Vec3 target;                // 0x00: the point to steer for (SX3NavMesh.h's NavRoute)
+    u8 m_0C[0x11 - 0xC];
+    s8 mesh;                    // 0x11: the mesh it is on
+    u8 m_12[2];
     void Reset_0009FE6D(void* polys);       // NavRoute::Reset (0x0009FE6D)
+    void Init_0009FE91(void* polys, s32 poly);  // NavRoute::Init (0x0009FE91)
 };
 // A nav mesh (SX3NavMesh.cpp): +0x7C its polys.
 struct SX2AINavMesh {
     u8 m_00[0x7C];
     void* polys;                // 0x7C
     s32 FindPoly_000A0921(Vec3 pos, s32 hint, s32 a3);
+    s32 Steer_000A3C10(Vec3 pos, Vec3 goal, SX2AINavRoute* route);     // SX3NavMesh::Steer: a state 0-9
+    struct SX2AIPathNode* GetLink_00083459(s32 poly);  // SX3NavMesh::GetLink (out-of-line copy)
 };
 struct SX2AINavMeshManager {
+    SX2AINavMesh* meshes[1];    // 0x00: by index (NavRoute +0x11)
     SX2AINavMesh* FindMesh_000A29C1(s32 team, Vec3 pos, s32 a3, s32 a4);
+    SX2AINavMesh* SetPosition_000A39D1(s32 zone, const Vec3* pos, SX2AINavRoute* route);
 };
 
 class SX3AIBrain : public SX3AIEntity {
@@ -455,7 +488,8 @@ public:
     SX2AINavMesh* navMesh;      // 0x244: the nav mesh the actor is on
     SX2AINavRoute navRoute;     // 0x248
     s16 navPoly;                // 0x25C: the poly of the nav mesh the actor is on
-    u8 m_25E[0x280 - 0x25E];
+    u8 m_25E[0x27C - 0x25E];
+    struct SX3AISquad* squad;   // 0x27C: the squad the brain is in (hypothesis)
     SX2AIHeader* owner;         // 0x280: the header holding this brain
     f32 m_284;                  // 0x284: added to the weapon range (AIHeader.h)
     s32 m_288;                  // 0x288: a level time
@@ -509,6 +543,7 @@ public:
     bool HasAction_00097BA6(s32 id);
     void Action_0009A12C(s32 id, s32 a2, s32 a3, s32 a4);   // queues an action
     void SetSlot_00097888(s32 a, s32 b);
+    void StartAction_0009A013(s32 id, s32 a2, s32 a3, s32 a4);  // (AIHeader.h's name)
     bool IsPastTarget(SX2AIHeader* target, f32 margin);     // 0x00085637 (AIHeader.cpp)
     s32 CoverStep();                                        // 0x0008E48E
     bool UpdateCover();                                     // 0x0008E8C0
@@ -533,6 +568,7 @@ PON_SIZE(SX3AIBrain, 0x6E4);
 struct SX3AIOverlord {
     void AddBrain_0009CBDB(SX3AIBrain* brain, s32 faction, s32 a3);
     SX3AIBrain* Next_0009D177(SX3AIBrain* after);   // the brains in turn (NULL: first)
+    void RemoveBrain_0009D42B(SX3AIBrain* brain);
 };
 extern SX3AIOverlord g_aiOverlord_002FBEA8;
 PON_REF(0x002FBEA8, &g_aiOverlord_002FBEA8);

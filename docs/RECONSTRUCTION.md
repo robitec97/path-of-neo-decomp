@@ -74,8 +74,11 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
   argument. For bits the original never initialises (e.g. unassigned fields of
   a bit-field struct passed by value): the reconstruction sets only what the
   original assigns and must not imitate stale stack contents.
-- `out=callee:index[@offset][:kind]`: the stub writes a value (of `kind`, else a
-  stub value) through the callee's stack argument `index`, at a field offset.
+- `out=callee:WHERE[@offset][:kind]`: the stub writes a value (of `kind`, else a
+  stub value) at a field offset through the callee's stack argument `index`,
+  through `ecx`/`edx` (a field of the callee's object: `ecx@0x10`), through a
+  pointer stored at a fixed address (`**0xADDR@offset`), or at a fixed
+  address (`*0xADDR`).
 - `deref=callee:WHERE:bytes`: compare `bytes` of memory at WHERE as they are
   when a call to that callee is made. WHERE is a stack argument index (the
   pointer it holds), `ecx` or `edx` (the register at the call), each with an

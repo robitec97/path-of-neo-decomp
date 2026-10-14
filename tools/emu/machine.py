@@ -259,12 +259,20 @@ class Machine:
             self.trap = ("noreturn", canonical)
             uc.emu_stop()
             return
-        for index, offset, value in self.out_params.get(canonical, ()):
-            # The callee writes a result through this pointer argument (at a field offset).
-            ptr = (self.read_u32(esp + 4 + 4 * index) + offset) & 0xFFFFFFFF
+        for where, offset, value in self.out_params.get(canonical, ()):
+            # The callee writes a result through a pointer argument, ECX/EDX, a pointer
+            # stored at a fixed address, or at a fixed address (plus a field offset).
             v = value(len(self.calls)) if value else self._stub_value()
             try:
-                self.write_bytes(ptr, struct.pack("<I", v & 0xFFFFFFFF))
+                if isinstance(where, int):
+                    base = self.read_u32(esp + 4 + 4 * where)
+                elif where in ("ecx", "edx"):
+                    base = uc.reg_read(REGS[where])
+                elif where[0] == "ptr":
+                    base = self.read_u32(where[1])
+                else:
+                    base = where[1]
+                self.write_bytes((base + offset) & 0xFFFFFFFF, struct.pack("<I", v & 0xFFFFFFFF))
             except Exception:
                 pass
         rv = self._stub_value()

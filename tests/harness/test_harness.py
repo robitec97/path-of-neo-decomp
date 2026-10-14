@@ -394,3 +394,24 @@ def test_deref_at_a_fixed_address_sees_memory_at_call_time():
         assert res.passed == ok, res.summary()
         if not ok:
             assert any("*0x4F000108" in d for f in res.failures for d in f["diffs"])
+
+
+def test_out_targets_registers_and_fixed_addresses():
+    """out=callee:ecx@8 writes into the callee's object; out=callee:**0xADDR@4 through a
+    pointer stored at a fixed address; out=callee:*0xADDR at the address itself."""
+    import struct
+    from emu.machine import RECON_BASE, Machine
+    callee = 0x00046D5B
+    def run(prologue, where, offset, load):
+        call_at = RECON_BASE + len(prologue)
+        blob = prologue + b"\xE8" + struct.pack("<i", callee - (call_at + 5)) + b"\xA1" + struct.pack("<I", load) + b"\xC3"
+        m = Machine(IMAGE, 2, extra=((RECON_BASE, blob),), signatures={})
+        m.out_params[callee] = [(where, offset, lambda n: 0x12345678)]
+        assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, []) == "returned"
+        from unicorn.x86_const import UC_X86_REG_EAX
+        return m.uc.reg_read(UC_X86_REG_EAX)
+    mov_ecx = b"\xB9" + struct.pack("<I", 0x4F000100)
+    assert run(mov_ecx, "ecx", 8, 0x4F000108) == 0x12345678
+    store_ptr = b"\xC7\x05" + struct.pack("<II", 0x002F3500, 0x4F000200)
+    assert run(store_ptr, ("ptr", 0x002F3500), 4, 0x4F000204) == 0x12345678
+    assert run(b"", ("abs", 0x002F3504), 0, 0x002F3504) == 0x12345678

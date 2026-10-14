@@ -294,12 +294,22 @@ class Differential:
         for addr, data in self._writes:
             m.write_bytes(addr, data)
         for item in spec["out"]:
-            # out=callee:index[:kind] -> the stub writes a value (default stub value, or of
-            # this kind) through that callee's stack argument #index.
-            callee, index, *kind = item.split(":", 2)
-            index, _, offset = index.partition("@")      # index@offset: write at a field of *arg
+            # out=callee:WHERE[:kind] -> the stub writes a value (default stub value, or of
+            # this kind) at WHERE: through stack argument #index, through ECX/EDX
+            # (`ecx@8`: a field of the callee's object), at a fixed address (`*0xADDR`)
+            # or through a pointer stored there (`**0xADDR@off`).
+            callee, where, *kind = item.split(":", 2)
+            where, _, offset = where.partition("@")
+            if where.startswith("**"):
+                where = ("ptr", int(where[2:], 16))
+            elif where.startswith("*"):
+                where = ("abs", int(where[1:], 16))
+            elif where.lower() in ("ecx", "edx"):
+                where = where.lower()
+            else:
+                where = int(where)
             value = (lambda n, kind=kind[0]: make_value(kind, seed, 400 + n)) if kind else None
-            m.out_params.setdefault(int(callee, 16), []).append((int(index), int(offset or "0", 0), value))
+            m.out_params.setdefault(int(callee, 16), []).append((where, int(offset or "0", 0), value))
         for item in spec["stub"]:
             # stub=callee:kind -> that callee's stub returns values of this kind
             # (e.g. {0|1|1|1}), drawn per call so failure paths can be reached on purpose.

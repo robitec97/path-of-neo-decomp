@@ -660,12 +660,15 @@ time, e.g. a field cleared around a call and restored); `shallow=callee` runs
 a callee's own body with its callees stubbed and recorded. Self-tests in
 `tests/harness/test_harness.py`.
 
-Harness requests, not done yet: `out=` that writes through a pointer stored
-at a fixed address (`*0xADDR`), not only through stack arguments; a seed that
+DONE (2026-10-14): `out=` writes through `ecx`/`edx`, a pointer stored at a
+fixed address (`**0xADDR@off`) or at a fixed address (`*0xADDR`); the
+briefing gives a `perl alarm` substitute for `timeout`.
+
+Harness requests, not done yet: a seed that
 reaches the lazy-page limit passes (both builds trap alike) but takes ~3
 minutes; the push count of a call misses an argument pushed before an
 intervening call (StartParticle `0x0002B6B9` from WeaponScript: 6 of 7
-words); no wall-clock limit per validation (macOS has no `timeout`).
+words).
 
 Next ranges after the 2026-10-14 batch (approximate splits at file anchors;
 launch one agent each as slots free up):

@@ -47,6 +47,8 @@ examples: `src/unknown/SX3Heap.cpp` (classes, fixtures, stub/out),
 - `$PY -I tools/validate.py -v 0xADDR ...` — build and validate. Target:
   VALIDATED (all seeds pass, 100% of the original's instructions executed).
   In zsh, pass address lists as arrays (`ADDRS=(${(f)"$(...)"})`).
+  macOS has no `timeout`: for a run that may hang, use
+  `perl -e 'alarm shift; exec @ARGV' 900 $PY -I tools/validate.py ...`.
 - `$PY -m pytest tests/harness -q` — harness self-test (read-only for you).
 
 ## What the finished files taught (MSVC 7.1, /O2 /Ob1 /arch:SSE /GL)
@@ -102,7 +104,8 @@ Give functions realistic inputs with fixtures and pokes (`this` =
 `0x4F000100`; pointer args `0x40000100 + i*0x100000`; `str:a|b` strings),
 poke real vftables into objects whose virtual methods are called, use
 `stub=` to reach failure paths (`stub=callee:f{...}` for the ST0 value of a
-float-returning callee), `out=` for out-parameters, `execute=` for pure
+float-returning callee), `out=` for out-parameters and for fields a stubbed
+callee sets (`ecx@off`, `**0xADDR@off`), `execute=` for pure
 callees whose effect matters (`shallow=` to run only the callee's own body,
 its callees stubbed), `deref=callee:WHERE:bytes` for objects or buffers built
 in the frame and passed by address to a stubbed callee, for `ecx`/`edx`

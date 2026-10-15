@@ -40,13 +40,18 @@ ARENA_BASE = 0x40000000
 RECON_BASE = 0x60000000
 SENTINEL = 0x7D000000          # return address of the function under test
 STUB_PAGE = 0x7D001000         # float-return stub snippets
+ADAPTER_RET = STUB_PAGE + 0xFF0  # return address of an adapted custom-convention call (see _adapt_call)
 FLOAT_SLOT = 0x7D002000        # value loaded by float stubs
 GDT_ADDR = 0x7D003000
 KPCR = 0x7E000000              # FS base, lazily filled
 STACK_BASE, STACK_SIZE = 0x7F000000, 0x100000
 STACK_TOP = STACK_BASE + STACK_SIZE
 INIT_ESP = STACK_TOP - 0x10000  # leaves room for the caller frame / arguments
-MAX_LAZY_PAGES = 8192
+# Lazily mapped pages per run (8 MB). Unicorn's mem_map slows down with the number of
+# regions (8192 pages took ~4.5 minutes per run, 2048 ~5 s); a run that needs more is
+# a walk through lazily filled memory that never ends (inconclusive when both builds
+# reach it).
+MAX_LAZY_PAGES = 2048
 INSN_LIMIT = 2_000_000
 
 MODES = ("zero", "small", "pointers", "random")
@@ -112,7 +117,8 @@ class Machine:
         self.noreturn = set()        # callees that never return (config/noreturn.tsv)
         self.deref = {}              # callee -> [(where, offset, bytes)]: memory compared at the call
         # Running transparent/executed/shallow callees: (return address, body
-        # ranges of a shallow callee or None = everything until it returns).
+        # ranges of a shallow callee or None = everything until it returns,
+        # adapted custom-convention call to undo on return or None).
         self._passthrough = []
         self._rng = random.Random(seed * 7919 + 17)
 
@@ -127,6 +133,7 @@ class Machine:
         uc.mem_map(STACK_BASE, STACK_SIZE)
         uc.mem_map(SENTINEL, 4 * PAGE)        # sentinel, STUB_PAGE, FLOAT_SLOT, GDT_ADDR
         uc.mem_write(SENTINEL, b"\xF4" * PAGE)
+        uc.mem_write(ADAPTER_RET, b"\xCC")
 
         # Flat segments plus FS -> fake KPCR (Xbox code reads fs:[...]).
         gdt = bytes(8) + gdt_entry(0, 0xFFFFF, 0x9A, 0xC) + gdt_entry(0, 0xFFFFF, 0x92, 0xC) \
@@ -217,14 +224,23 @@ class Machine:
 
     def _on_block(self, uc, address, size, user):
         if self._passthrough:
-            ret, body = self._passthrough[-1]
+            ret, body, _adapted = self._passthrough[-1]
             if address == ret:
                 # A tail jump from one shallow callee into another leaves two frames
                 # with the same return address: both end here.
                 while self._passthrough and self._passthrough[-1][0] == ret:
-                    self._passthrough.pop()
+                    adapted = self._passthrough.pop()[2]
+                    if adapted:
+                        self._adapter_return(adapted)
+                        return           # resumes at the caller's return address
                 if self._passthrough:
                     return               # back inside an outer executed/shallow callee
+            elif body is None and address in self.image.kernel_stub_bytes:
+                # A kernel import reached inside an executed callee: there is no
+                # kernel code to run; stubbed like a call, not recorded (calls below
+                # an executed callee are not), the same in both builds.
+                self._external_call(address, record=False)
+                return
             elif body is None or STUB_PAGE <= address < STUB_PAGE + PAGE or \
                     any(s <= address < e for s, e in body):
                 return
@@ -258,7 +274,7 @@ class Machine:
         self.stub_stack_bytes[target] = n
         return n
 
-    def _external_call(self, target):
+    def _external_call(self, target, record=True):
         uc = self.uc
         esp = uc.reg_read(UC_X86_REG_ESP)
         ret = self.read_u32(esp)
@@ -267,7 +283,14 @@ class Machine:
             if canonical in self.executed or canonical in self.shallow:
                 self.calls.append(self._call_record(canonical, esp, self.stack_bytes(target)))
             deep = canonical in self.transparent or canonical in self.executed
-            self._passthrough.append((ret, None if deep else self.image.body(canonical)))
+            body = None if deep else self.image.body(canonical)
+            if canonical in self.custom_conv and not self.is_original and not self._passthrough:
+                # The reconstruction calls a /GL custom-convention callee with a normal
+                # convention; the original's body expects its leading arguments in
+                # registers.
+                self._passthrough.append((ADAPTER_RET, body, self._adapt_call(canonical, esp)))
+            else:
+                self._passthrough.append((ret, body, None))
             return
         try:
             n = self.stack_bytes(target)
@@ -275,7 +298,8 @@ class Machine:
             self.trap = ("inconclusive", str(e))
             uc.emu_stop()
             return
-        self.calls.append(self._call_record(canonical, esp, n))
+        if record:
+            self.calls.append(self._call_record(canonical, esp, n))
         if canonical in self.noreturn:
             # The callee never returns (throw, thread exit): the run ends at the call.
             self.trap = ("noreturn", canonical)
@@ -366,6 +390,35 @@ class Machine:
                 data = None
             snaps.append((where, offset, data))
         return (target, ecx, edx, window, arg_bytes, tuple(snaps))
+
+    def _adapt_call(self, target, esp):
+        """Turn the reconstruction's call of a /GL custom-convention callee that runs
+        for real (execute=/shallow=) into the original's convention: its leading
+        stack words go into the convention's registers and the callee sees only its
+        stack arguments, returning to ADAPTER_RET; _adapter_return undoes it."""
+        uc, regs = self.uc, self.custom_conv[target]
+        k = len(regs)
+        saved = {r: uc.reg_read(r) for r in CALLEE_SAVED}
+        for i, r in enumerate(regs):
+            uc.reg_write(REGS[r], self.read_u32(esp + 4 + 4 * i))
+        new_esp = esp + 4 * k              # [new_esp] = return address, then stack arguments
+        adapted = dict(esp=esp, ret=self.read_u32(esp), new_esp=new_esp, word=self.read_u32(new_esp),
+                       saved=saved)
+        self.write_u32(new_esp, ADAPTER_RET)
+        uc.reg_write(UC_X86_REG_ESP, new_esp)
+        return adapted
+
+    def _adapter_return(self, a):
+        """Back from an adapted call: the caller's argument words and callee-saved
+        registers as they were (its normal convention preserves them), ESP as if
+        the callee had popped what it popped, then on at the return address."""
+        uc = self.uc
+        popped = uc.reg_read(UC_X86_REG_ESP) - (a["new_esp"] + 4)
+        self.write_u32(a["new_esp"], a["word"])
+        for r, v in a["saved"].items():
+            uc.reg_write(r, v)
+        uc.reg_write(UC_X86_REG_ESP, a["esp"] + 4 + popped)
+        uc.reg_write(UC_X86_REG_EIP, a["ret"])
 
     def arg_value(self, target, where, esp):
         """Argument WHERE of a call to `target` (ESP at the call): a stack argument index

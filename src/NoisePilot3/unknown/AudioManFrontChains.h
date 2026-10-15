@@ -55,6 +55,7 @@ template <> CChainLink<CAudioManWaveFront>::~CChainLink();          // 0x000E44C
 template <> CChainLink<CAudioManVoiceFront>::~CChainLink();         // 0x000E44CE
 template <> CChainLink<CAudioManPlayStateFront>::~CChainLink();     // 0x000E4584
 template <> CChainLink<CAudioManPlayStateThief>::~CChainLink();     // 0x000E458C
+template <> CChainLink<CAudioManWaveFrontCallback>::~CChainLink();  // 0x0001B356 (the folded empty one)
 
 // getElement / getLinkFast, where they are not folded with other instances'.
 template <> CAudioManWaveFront* CChain<CAudioManWaveFront>::getElement(u32 index);                    // 0x000E4AF7
@@ -86,3 +87,12 @@ template <> BOOL CTrain<CAudioManWaveFront>::shutdown();
 template <> BOOL CTrain<CAudioManWaveFront>::removeNode(CTrainLink<CAudioManWaveFront>* node);
 template <> BOOL CTrain<CAudioManWaveFront>::clearNodes(CTrainLink<CAudioManWaveFront>* node);
 template <> void NP3New<CTrainLink<CAudioManWaveFront> >(CTrainLink<CAudioManWaveFront>*& p, u32 count);
+
+// The index the next added wave will get, growing the list when it is full
+// and may grow (-1 when there is none). Descriptive name; a CChain member not
+// in Chain.h (as NP3.cpp's 0x000CF513), bound as a free function.
+s32 __thiscall CChain_AudioManWaveFront_GetFreeIndex_000E881A(CChain<CAudioManWaveFront>* chain);   // 0x000E881A
+// `delete[]` of a CTrainLink array: one folded body for every 16-byte link
+// type with an empty destructor (DiskManBack.cpp binds it as
+// CChainLink<CDiskManCacheSlot*>'s); the kept copy is in the bank's range.
+void* __thiscall CTrainLink_VectorDeletingDestructor_000E5953(void* self, u32 flags);   // 0x000E5953

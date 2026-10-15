@@ -57,6 +57,40 @@ s32 __stdcall IDirectSound_SetI3DL2Listener(IDirectSound* self, const NP3I3DL2Li
 class CAudioManFront;
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
 
+// The bank's and the performance's members this file calls (their files;
+// bound here too, so this file links on its own).
+PON_REF(0x000DE887, &CAudioManBankBack::setFilenameSource);
+PON_REF(0x000DEC6E, &CAudioManBankBack::loadWave);
+PON_REF(0x000DD636, &CAudioManBankBack::unloadWave);
+PON_REF(0x000DD6CA, &CAudioManBankBack::batchWaveLoadBegin);
+PON_REF(0x000DD6F3, &CAudioManBankBack::batchWaveLoadEnd);
+PON_REF(0x000DDFC9, &CAudioManBankBack::captureVoice);
+PON_REF(0x000DE17B, &CAudioManBankBack::releaseVoice);
+PON_REF(0x000DDADB, &CAudioManBankBack::setVoiceGain);
+PON_REF(0x000DDB25, &CAudioManBankBack::setVoicePitch);
+PON_REF(0x000DDB6F, &CAudioManBankBack::setVoicePan);
+PON_REF(0x000DDBB9, &CAudioManBankBack::setVoiceReverbWetness);
+PON_REF(0x000DDC03, &CAudioManBankBack::setVoicePosition);
+PON_REF(0x000DDC4D, &CAudioManBankBack::setVoiceMinMaxDistance);
+PON_REF(0x000DDCA3, &CAudioManBankBack::setVoiceVelocity);
+PON_REF(0x000DDCED, &CAudioManBankBack::setVoiceChannelGains);
+PON_REF(0x000DF2B3, &CAudioManPerformanceBack::play);
+PON_REF(0x000DEDB6, &CAudioManPerformanceBack::stop);
+PON_REF(0x000DEE0C, &CAudioManPerformanceBack::release);
+PON_REF(0x000DEE4B, &CAudioManPerformanceBack::pause);
+PON_REF(0x000DEE95, &CAudioManPerformanceBack::resume);
+PON_REF(0x000DF3D4, &CAudioManPerformanceBack::enqueue);
+PON_REF(0x000DF456, &CAudioManPerformanceBack::dequeue);
+PON_REF(0x000DF741, &CAudioManPerformanceBack::deactivateReverb);
+PON_REF(0x000DEEF6, &CAudioManPerformanceBack::setReverbType);
+PON_REF(0x000DEF10, &CAudioManPerformanceBack::setReverbWetness);
+PON_REF(0x000DF4CD, &CAudioManPerformanceBack::setListenerStance);
+PON_REF(0x000DF5B6, &CAudioManPerformanceBack::setIsUsingHeadphones);
+PON_REF(0x000DF1E8, &CAudioManPerformanceBack::pauseAll);
+PON_REF(0x000DF223, &CAudioManPerformanceBack::resumeAll);
+PON_REF(0x000DF6E5, &CAudioManPerformanceBack::update);
+PON_REF(0x000DFCE5, &CAudioManPerformanceBack::setup);
+
 // CAudioManPerformanceBack::activateReverb (0x000DEEDF) returns BOOL (0 when
 // not set up); called here by address so its return value is tested as the
 // original does.
@@ -197,10 +231,15 @@ PON_REF(0x000D8EC6, &CSingleton_AudioManBack_Dtor_000D8EC6);
 // PON_FIXTURE back: poke=0x0030ACA8:0x40800100 poke=0x40500100:0x00294210 poke=0x40600100:0x002950A8
 
 // The packets of one command: type and id (and data size) from receivePacket,
-// then FALSE (no more packets).
-// PON_FIXTURE packet: out=0x000EDCF7:0:{0|1|2|3|5|1|2|1|2} out=0x000EDCF7:4:0
-// PON_FIXTURE packet: out=0x000EDCF7:1:{0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15} out=0x000EDCF7:2:{0|8|0x60}
+// then FALSE (no more packets). The stub draws one random number per call for
+// all three values, so the id list repeats 0..15 once per type entry (every
+// type meets every id).
+// PON_FIXTURE packet: out=0x000EDCF7:0:{1|2|1|2|0|3|5|1|2} out=0x000EDCF7:2:{0|8|0x60}
+// PON_FIXTURE packet: out=0x000EDCF7:1:{0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15}
 // PON_FIXTURE packet: stub=0x000EDCF7:{1|0}
+// (dequeuePacketDataU32s is a varargs member: `this`, the count, then the
+// pointers; out= fills the first two pointers, the only ones every call has.)
+// PON_FIXTURE packet: out=0x000EDE2D:2:{3|0x10005} out=0x000EDE2D:3:{7|-1}
 
 // ==== CSingleton<CAudioManBack> ====================================================================
 
@@ -400,22 +439,30 @@ template <> PON_FUNC(0x000D93EC) void* CChainLink<CDiskManRequestBack>::vectorDe
     return NP3ChainImpl::linkVectorDeletingDestructor(this, flags, (void*)&CChainLink_DiskManRequestBack_Dtor_000D9149);
 }
 
-// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100}
+// (argmask: the harness counts the original's `push edi`, a register save
+// scheduled before the link destructor's call, as its argument; it takes none.)
+// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100} argmask=0x000D8FD5:0:0
 template <> PON_FUNC(0x000D9437) void NP3Delete<CChainLink<CAudioManWaveBack> >(CChainLink<CAudioManWaveBack>*& p, BOOL array) {
     NP3ChainImpl::np3DeleteLinks(p, array);
 }
 
-// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100}
+// (argmask: the harness counts the original's `push edi`, a register save
+// scheduled before the link destructor's call, as its argument; it takes none.)
+// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100} argmask=0x000D8FDD:0:0
 template <> PON_FUNC(0x000D946F) void NP3Delete<CChainLink<CAudioManVoiceBack> >(CChainLink<CAudioManVoiceBack>*& p, BOOL array) {
     NP3ChainImpl::np3DeleteLinks(p, array);
 }
 
-// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100}
+// (argmask: the harness counts the original's `push edi`, a register save
+// scheduled before the link destructor's call, as its argument; it takes none.)
+// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100} argmask=0x000D9093:0:0
 template <> PON_FUNC(0x000D94A7) void NP3Delete<CChainLink<CAudioManPlayStateBack> >(CChainLink<CAudioManPlayStateBack>*& p, BOOL array) {
     NP3ChainImpl::np3DeleteLinks(p, array);
 }
 
-// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100}
+// (argmask: the harness counts the original's `push edi`, a register save
+// scheduled before the link destructor's call, as its argument; it takes none.)
+// PON_TEST: args=ptr,{0|1} ret=void poke=0x40000100:{0|0x40800100} argmask=0x000D9149:0:0
 template <> PON_FUNC(0x000D94DF) void NP3Delete<CChainLink<CDiskManRequestBack> >(CChainLink<CDiskManRequestBack>*& p, BOOL array) {
     NP3ChainImpl::np3DeleteLinks(p, array);
 }
@@ -467,7 +514,9 @@ PON_FUNC(0x000D9656) CAudioManBack::~CAudioManBack() {
 // name), bank commands (waves, voices) and performance commands (play states,
 // reverb, listener). Unknown commands are skipped; a failed wave load is
 // reported back (notify packet 2 with the front end's handle).
-// PON_TEST: conv=thiscall ret=int seeds=1024 use=back use=packet poke=0x4F000104:1
+// (argmask: the one-argument RIMTRACE calls share the stack cleanup of the
+// two-argument ones, so the harness counts a stale second word.)
+// PON_TEST: conv=thiscall ret=int seeds=1024 use=back use=packet poke=0x4F000104:1 argmask=0x00117227:1:0
 // PON_TEST: stub=0x000DF2B3:{0|1} stub=0x000DEDB6:{0|1} stub=0x000DEE0C:{0|1} stub=0x000DEE4B:{0|1}
 // PON_TEST: stub=0x000DEE95:{0|1} stub=0x000DF3D4:{0|1} stub=0x000DF456:{0|1} stub=0x000DF741:{0|1}
 // PON_TEST: stub=0x000DEEDF:{0|1} stub=0x000DEEF6:{0|1} stub=0x000DEF10:{0|1} stub=0x000DF4CD:{0|1}
@@ -476,8 +525,8 @@ PON_FUNC(0x000D9656) CAudioManBack::~CAudioManBack() {
 // PON_TEST: stub=0x000DDB25:{0|1} stub=0x000DDB6F:{0|1} stub=0x000DDBB9:{0|1} stub=0x000DDC03:{0|1}
 // PON_TEST: stub=0x000DDC4D:{0|1} stub=0x000DDCA3:{0|1} stub=0x000DDCED:{0|1} stub=0x000DE887:{0|1}
 // PON_TEST: out=0x000EDE03:0:{5|0x10007|-1} out=0x000EDE79:0:{0x3F800000|0xC1200000|0x3E800000}
-// PON_TEST: deref=0x000DF4CD:0:16 deref=0x000DF4CD:1:16 deref=0x000DF4CD:2:16 deref=0x000DDC03:1:16
-// PON_TEST: deref=0x000DDCA3:1:16 deref=0x000DE887:1:0x60
+// PON_TEST: deref=0x000DF4CD:0:16 deref=0x000DF4CD:1:16 deref=0x000DF4CD:2:16 deref=0x000DDC03:1@4:12
+// PON_TEST: deref=0x000DDCA3:1@4:12 deref=0x000DE887:1:0x60
 PON_FUNC(0x000D96A3) BOOL CAudioManBack::receivePackets() {
     u32 type = 0;
     u32 id = 0;
@@ -1167,7 +1216,7 @@ template <> PON_FUNC(0x000DC099) void* CChain<CDiskManRequestBack>::vectorDeleti
 // end's packets; 200 ms without any make the back end idle (the performance
 // pauses), the next packet wakes it.
 // PON_TEST: conv=thiscall args={0|1},{0|1|1} ret=int seeds=256 use=back poke=0x4F000108:{0|1}
-// PON_TEST: poke=0x4F00010C:{0|1000|5000} poke=0x0030ACE4:{0|1100|5150} poke=0x0030ACF0:0
+// PON_TEST: poke=0x4F00010C:{1000|1000|0} stub=0x000F064A:{1200|1201|1199|5000|1000}
 // PON_TEST: stub=0x000EDFBA:{0|1|1|1} out=0x000EDFBA:0:{0|1|1} stub=0x000D96A3:{0|1|1}
 PON_FUNC(0x000DC0EA) BOOL CAudioManBack::updateCourier(BOOL send, BOOL receive) {
     BOOL pending = FALSE;

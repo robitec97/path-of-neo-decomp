@@ -15,12 +15,22 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
   args     comma list: ptr int small bool float null <number>
   ret      void | int | ptr | bool | int16 | int64 | float | double
   seeds    number of seeds (default 64; modes cycle zero/small/pointers/random)
-  execute  callees (addresses) to run for real instead of stubbing; still recorded
+  execute  callees (addresses) to run for real instead of stubbing; still recorded (kernel
+           imports below them are stubbed; a /GL custom-convention callee gets its register
+           arguments from the reconstruction's stack words)
+  shallow  callees whose own body runs for real, their callees stubbed and recorded
   poke     addr:kind pairs written into the image before each run
-  out      callee:index[@offset][:kind]: the stub of that callee writes a value (of kind) through its
-           stack argument #index (plus a field offset)
+  out      callee:WHERE[@offset][:kind]: the stub of that callee writes a value (of kind) at WHERE:
+           argument #index, a register (ecx/edx; for a /GL custom-convention callee any of its
+           argument registers, e.g. `esi` for a result pointer passed in ESI: the original's
+           register, the reconstruction's stack word), *0xADDR or **0xADDR. A custom-convention
+           callee's indices count its register arguments first. Random kinds (float, int, ...)
+           draw per entry; {..|..} lists of one call share the draw (aligned tuples)
+  deref    callee:WHERE:bytes: compare memory at WHERE (as for out=) when the call is made
   stub     callee:kind: the stub of that callee returns values of this kind, e.g. {0|1|1|1};
-           kind `this` returns ECX (constructors; known ??0 symbols do this automatically)
+           kind `this` returns ECX (constructors; known ??0 symbols do this automatically);
+           f{...} the ST0 value of a float-returning callee. A transparent helper (fabs,
+           memcmp, ...) named here is stubbed (and recorded) in that test
   argmask  callee:index:mask: compare only these bits of that stack argument (bits the
            original leaves uninitialised, e.g. unassigned bit-fields)
   dead     A-B: original instructions that provably cannot run, excluded from coverage

@@ -1,0 +1,394 @@
+# Names of src/NoisePilot3/unknown/AudioManBankFront.cpp. Class names from RTTI; CAudioManBankFront methods from the RIMTRACE messages where noted (the rest descriptive); the chain / train members as Chain.h / Train.h (same code), the helpers as noted.
+address	name	kind
+# evidence: memset 0 of the 8-byte record, returns this; the constructor AudioManWaveBack.h (NP3Back) declares for the wave header arrays
+0x000E4077	CAudioManWaveHeader::CAudioManWaveHeader	function
+# evidence: class-level operator new[]: a tail call to the class operator new 0x000E6242; one folded body for every NoisePilot3 class (AudioManWaveBack.h declares it for CAudioManWaveHeader)
+0x000E408B	CAudioManWaveHeader::operator new[]	function
+# evidence: passed to CTrain<CAudioManWaveFront>::setup by CAudioManBankFront::setup as the key less-than comparator (compares the wave id at +8); descriptive
+0x000E4090	AudioManBankFront_WaveIdLess	function
+# evidence: passed to CTrain<CAudioManWaveFront>::setup by CAudioManBankFront::setup as the key greater-than comparator (wave id at +8); descriptive
+0x000E40A3	AudioManBankFront_WaveIdGreater	function
+# evidence: increments the wave's 16-bit user count (+0x1C) unless it is 0xFFFF; called by captureWave on a duplicate; descriptive
+0x000E40B6	CAudioManWaveFront::addUser	function
+# evidence: decrements the wave's 16-bit user count (+0x1C) when non-zero; called by releaseWave; descriptive
+0x000E40CC	CAudioManWaveFront::removeUser	function
+# evidence: remove() (vftable slot 8) on the callbacks chain (+0x128), returns TRUE; called by removeWaveCallbacks / captureWave; descriptive
+0x000E40E1	CAudioManBankFront::removeCallback	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::getWave()")
+0x000E40F8	CAudioManBankFront::getWave	function
+# evidence: stores whether the wave's state is loaded (3); forwarded by CAudioManFront's wave query; descriptive
+0x000E412E	CAudioManBankFront::getIsWaveLoaded	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::removeWaveCallback()")
+0x000E415E	CAudioManBankFront::removeWaveCallback	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::onWaveLoaded()")
+0x000E4198	CAudioManBankFront::onWaveLoaded	function
+# evidence: RIMTRACE message "CAudioManBankBack::addWaveCallbackInternal()" (method name; the class name a slip of copied code)
+0x000E41D2	CAudioManBankFront::addWaveCallbackInternal	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::removeWave()")
+0x000E424B	CAudioManBankFront::removeWave	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::removeVoice()")
+0x000E4288	CAudioManBankFront::removeVoice	function
+# evidence: same code as Chain.h's getCapacity (recursive over the m_next blocks)
+0x000E42CD	CChain<CAudioManVoiceFront>::getCapacity	function
+# evidence: CChain::isFull of Chain.h (m_growBy == 0 and count == capacity), out of line on CChain<CAudioManVoiceFront> (called by captureVoice)
+0x000E42E6	CChain<CAudioManVoiceFront>::isFull	function
+# evidence: same code as Chain.h's getCapacity (recursive over the m_next blocks)
+0x000E430D	CChain<CAudioManWaveFront>::getCapacity	function
+# evidence: stores the CSingleton<CAudioManBankFront> vftable 0x00297B24 (RTTI) after CHeapBase's constructor
+0x000E4326	CSingleton<CAudioManBankFront>::CSingleton	function
+# evidence: out-of-line copy of the inline ~CSingleton<CAudioManBankFront> (vptr = 0x00297B24, then a tail call to ~CHeapBase): called by its scalar deleting destructor 0x000E43A1; ~CAudioManBankFront inlines it
+0x000E4338	CSingleton<CAudioManBankFront>::~CSingleton	function
+# evidence: stores the vftable 0x00297B2C (RTTI) and clears the fields as Chain.h's constructor; passed to the eh vector constructor iterator by NP3New
+0x000E4343	CChain<CAudioManVoiceFront>::CChain	function
+# evidence: stores the vftable 0x00297B6C (RTTI) and clears the fields as Chain.h's constructor; passed to the eh vector constructor iterator by NP3New
+0x000E4372	CChain<CAudioManWaveFrontCallback>::CChain	function
+# evidence: slot 0 of the CSingleton<CAudioManBankFront> vftable 0x00297B24 (RTTI)
+0x000E43A1	CSingleton<CAudioManBankFront>::scalarDeletingDestructor	function
+# evidence: stores the vftable 0x00297BAC (RTTI) and clears the fields as Chain.h's constructor; passed to the eh vector constructor iterator by NP3New
+0x000E43BD	CChain<CAudioManWaveFront>::CChain	function
+# evidence: same code as Chain.h's getLink (index into the link blocks); called by get / remove / move / swap / find
+0x000E43EC	CChain<CAudioManWaveFront>::getLink	function
+# evidence: same code as Chain.h's getLink (index into the link blocks); called by get / remove / move / swap / find
+0x000E4427	CChain<CAudioManVoiceFront>::getLink	function
+# evidence: same code as Chain.h's getLink (index into the link blocks); called by get / remove / move / swap / find
+0x000E4462	CChain<CAudioManWaveFrontCallback>::getLink	function
+# evidence: class-level operator delete: CHeap::free when the NoisePilot3 heap exists and is set up, else the global delete; one folded body for every NoisePilot3 class (called by the vector deleting destructors)
+0x000E449A	NP3_ClassDelete_000E449A	function
+# evidence: the link destructor (the payload's destructor out of line); passed to the eh vector destructor iterator by the link's vector deleting destructor (Chain.h)
+0x000E44C6	CChainLink<CAudioManWaveFront>::~CChainLink	function
+# evidence: the link destructor (the payload's destructor out of line); passed to the eh vector destructor iterator by the link's vector deleting destructor (Chain.h)
+0x000E44CE	CChainLink<CAudioManVoiceFront>::~CChainLink	function
+# evidence: new CAudioManPerformanceFront / new[] (0xF4 bytes) with CHeap::trackAlloc, as NP3New<CAudioManBankFront> 0x000E98EE; called by CSingleton<CAudioManPerformanceFront>::create
+0x000E44D6	NP3New<CAudioManPerformanceFront>	function
+# evidence: the link destructor (the payload's destructor out of line); passed to the eh vector destructor iterator by the link's vector deleting destructor (Chain.h)
+0x000E4584	CChainLink<CAudioManPlayStateFront>::~CChainLink	function
+# evidence: the link destructor (the payload's destructor out of line); passed to the eh vector destructor iterator by the link's vector deleting destructor (Chain.h)
+0x000E458C	CChainLink<CAudioManPlayStateThief>::~CChainLink	function
+# evidence: slot 0 of the CAudioManPerformanceFront vftable (RTTI): eh vector destructor iterator or the destructor, then the class operator delete
+0x000E4594	CAudioManPerformanceFront::vectorDeletingDestructor	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::getVoice()")
+0x000E45E2	CAudioManBankFront::getVoice	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::getIsEnoughVoicesFree()")
+0x000E4656	CAudioManBankFront::getIsEnoughVoicesFree	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoicePriority()")
+0x000E4715	CAudioManBankFront::setVoicePriority	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoiceGain()")
+0x000E475F	CAudioManBankFront::setVoiceGain	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoicePitch()")
+0x000E47AD	CAudioManBankFront::setVoicePitch	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoiceReverbWetness()")
+0x000E47FB	CAudioManBankFront::setVoiceReverbWetness	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoicePosition()")
+0x000E4849	CAudioManBankFront::setVoicePosition	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoiceMinMaxDistance()")
+0x000E4893	CAudioManBankFront::setVoiceMinMaxDistance	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoiceDopplerFactor()")
+0x000E48E9	CAudioManBankFront::setVoiceDopplerFactor	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::setVoiceChannelGains()")
+0x000E4937	CAudioManBankFront::setVoiceChannelGains	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::addWave()")
+0x000E49AA	CAudioManBankFront::addWave	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::addVoice()")
+0x000E4A0E	CAudioManBankFront::addVoice	function
+# evidence: splits a voice handle into list and index with the lists' capacities and calls removeVoice; called by releaseVoice; descriptive
+0x000E4A67	CAudioManBankFront::removeVoiceByHandle	function
+# evidence: CChain::isFull of Chain.h (m_growBy == 0 and count == capacity), out of line on the wave train (called by captureWave)
+0x000E4A9C	CChain<CAudioManWaveFront>::isFull	function
+# evidence: slot 4 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E4AC3	CChain<CAudioManWaveFront>::get	function
+# evidence: slot 5 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E4AF7	CChain<CAudioManWaveFront>::getElement	function
+# evidence: same code as Chain.h's getLinkFast; called by getElement
+0x000E4B06	CChain<CAudioManWaveFront>::getLinkFast	function
+# evidence: slot 8 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E4B2C	CChain<CAudioManWaveFront>::remove	function
+# evidence: slot 9 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E4C60	CChain<CAudioManWaveFront>::move	function
+# evidence: slot 10 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E4DA6	CChain<CAudioManWaveFront>::swap	function
+# evidence: same code as Chain.h's getNext (index of the next used link)
+0x000E4ECD	CChain<CAudioManWaveFront>::getNext	function
+# evidence: slot 14 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E4F00	CChain<CAudioManWaveFront>::find	function
+# evidence: slot 4 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E4FA0	CChain<CAudioManVoiceFront>::get	function
+# evidence: slot 5 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E4FD4	CChain<CAudioManVoiceFront>::getElement	function
+# evidence: slot 8 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E4FE3	CChain<CAudioManVoiceFront>::remove	function
+# evidence: slot 9 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E5115	CChain<CAudioManVoiceFront>::move	function
+# evidence: slot 10 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E525B	CChain<CAudioManVoiceFront>::swap	function
+# evidence: same code as Chain.h's getNext (index of the next used link)
+0x000E5382	CChain<CAudioManVoiceFront>::getNext	function
+# evidence: slot 14 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E53B5	CChain<CAudioManVoiceFront>::find	function
+# evidence: slot 4 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E544E	CChain<CAudioManWaveFrontCallback>::get	function
+# evidence: slot 8 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E5482	CChain<CAudioManWaveFrontCallback>::remove	function
+# evidence: slot 9 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E55B4	CChain<CAudioManWaveFrontCallback>::move	function
+# evidence: slot 10 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E56FA	CChain<CAudioManWaveFrontCallback>::swap	function
+# evidence: same code as Chain.h's getNext (index of the next used link)
+0x000E5821	CChain<CAudioManWaveFrontCallback>::getNext	function
+# evidence: slot 14 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E5854	CChain<CAudioManWaveFrontCallback>::find	function
+# evidence: creates s_instance (0x0030ACDC) through NP3New<CAudioManPerformanceFront> when it is NULL, as CSingleton<CAudioManFront>::create 0x000CB5B9
+0x000E58ED	CSingleton<CAudioManPerformanceFront>::create	function
+# evidence: the link array's vector deleting destructor (eh vector destructor iterator with the link destructor, then operator delete); called by NP3Delete of the links
+0x000E5908	CChainLink<CAudioManWaveFront>::vectorDeletingDestructor	function
+# evidence: vector deleting destructor of a 16-byte link with an empty destructor; called by NP3Delete<CTrainLink<CAudioManWaveFront> > (folded with other instances); descriptive
+0x000E5953	CTrainLink_VectorDeletingDestructor_000E5953	function
+# evidence: the link array's vector deleting destructor (eh vector destructor iterator with the link destructor, then operator delete); called by NP3Delete of the links
+0x000E5997	CChainLink<CAudioManVoiceFront>::vectorDeletingDestructor	function
+# evidence: the link array's vector deleting destructor (eh vector destructor iterator with the link destructor, then operator delete); called by NP3Delete of the links
+0x000E59E5	CChainLink<CAudioManWaveFrontCallback>::vectorDeletingDestructor	function
+# evidence: the link array's vector deleting destructor (eh vector destructor iterator with the link destructor, then operator delete); called by NP3Delete of the links
+0x000E5A30	CChainLink<CAudioManPlayStateFront>::vectorDeletingDestructor	function
+# evidence: the link array's vector deleting destructor (eh vector destructor iterator with the link destructor, then operator delete); called by NP3Delete of the links
+0x000E5A7B	CChainLink<CAudioManPlayStateThief>::vectorDeletingDestructor	function
+# evidence: Heap.h's NP3Delete for the link array: vector deleting destructor, then NULL; called by the chain's shutdown
+0x000E5AC6	NP3Delete<CChainLink<CAudioManWaveFront> >	function
+# evidence: Heap.h's NP3Delete for the link array: vector deleting destructor, then NULL; called by the chain's shutdown
+0x000E5AFE	NP3Delete<CChainLink<CAudioManPlayStateFront> >	function
+# evidence: Heap.h's NP3Delete for the link array: vector deleting destructor, then NULL; called by the chain's shutdown
+0x000E5B36	NP3Delete<CChainLink<CAudioManPlayStateThief> >	function
+# evidence: walks the callbacks chain and calls each callback registered for the wave id; called by onWaveLoaded / onWaveLoadingFailed; descriptive
+0x000E5B6E	CAudioManBankFront::notifyWaveCallbacks	function
+# evidence: walks the callbacks chain and removes the entries for the wave id; called by removeWave; descriptive
+0x000E5BCD	CAudioManBankFront::removeWaveCallbacks	function
+# evidence: slot 2 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E5C23	CChain<CAudioManWaveFront>::operator==	function
+# evidence: slot 13 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E5CFF	CChain<CAudioManWaveFront>::allocateLinks	function
+# evidence: Heap.h's NP3New for the links: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the link constructor; called by allocateLinks
+0x000E5D64	NP3New<CChainLink<CAudioManWaveFront> >	function
+# evidence: out-of-line copy of the inline CChainLink<CAudioManWaveFront> constructor (CAudioManWaveFront() 0x000ED44B on the payload, then index -1, links 0); passed to the eh vector constructor iterator by NP3New<CChainLink<CAudioManWaveFront> >
+0x000E5E11	CChainLink<CAudioManWaveFront>::CChainLink	function
+# evidence: slot 2 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E5E2B	CChain<CAudioManVoiceFront>::operator==	function
+# evidence: slot 13 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E5F07	CChain<CAudioManVoiceFront>::allocateLinks	function
+# evidence: Heap.h's NP3New for the links: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the link constructor; called by allocateLinks
+0x000E5F6C	NP3New<CChainLink<CAudioManVoiceFront> >	function
+# evidence: out-of-line copy of the inline CChainLink<CAudioManVoiceFront> constructor (CAudioManVoiceFront() 0x000EBFC6 on the payload, then index -1, links 0); passed to the eh vector constructor iterator by NP3New<CChainLink<CAudioManVoiceFront> >
+0x000E6026	CChainLink<CAudioManVoiceFront>::CChainLink	function
+# evidence: slot 2 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E6040	CChain<CAudioManWaveFrontCallback>::operator==	function
+# evidence: same code as Chain.h's getCapacity (recursive over the m_next blocks)
+0x000E611C	CChain<CAudioManWaveFrontCallback>::getCapacity	function
+# evidence: slot 13 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E6135	CChain<CAudioManWaveFrontCallback>::allocateLinks	function
+# evidence: Heap.h's NP3New for the links: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the link constructor; called by allocateLinks
+0x000E6197	NP3New<CChainLink<CAudioManWaveFrontCallback> >	function
+# evidence: class-level operator new: CHeap::alloc when the NoisePilot3 heap exists and is set up, else the global new; one folded body for every NoisePilot3 class
+0x000E6242	NP3_ClassNew_000E6242	function
+# evidence: out-of-line copy of the inline CChainLink<CAudioManWaveFrontCallback> constructor (CAudioManWaveFrontCallback() 0x000E694E on the payload, then index -1, links 0); passed to the eh vector constructor iterator by NP3New<CChainLink<CAudioManWaveFrontCallback> >
+0x000E628D	CChainLink<CAudioManWaveFrontCallback>::CChainLink	function
+# evidence: same code as Chain.h's shutdown (frees the link blocks, then clears the chain); called by the inline ~CChain copies and setup
+0x000E62A7	CChain<CAudioManWaveFront>::shutdown	function
+# evidence: Heap.h's NP3Delete for the link array: vector deleting destructor, then NULL; called by the chain's shutdown
+0x000E62E9	NP3Delete<CChainLink<CAudioManVoiceFront> >	function
+# evidence: Heap.h's NP3Delete for the link array: vector deleting destructor, then NULL; called by the chain's shutdown
+0x000E6321	NP3Delete<CChainLink<CAudioManWaveFrontCallback> >	function
+# evidence: same code as Chain.h's shutdown (frees the link blocks, then clears the chain); called by the inline ~CChain copies and setup
+0x000E6359	CChain<CAudioManPlayStateFront>::shutdown	function
+# evidence: same code as Chain.h's shutdown (frees the link blocks, then clears the chain); called by the inline ~CChain copies and setup
+0x000E639B	CChain<CAudioManPlayStateThief>::shutdown	function
+# evidence: drops a user of the wave (removeUser) and with the flag stops the performance's play states (CAudioManPerformanceFront::stopAll); counterpart of captureWave; descriptive
+0x000E63DD	CAudioManBankFront::releaseWave	function
+# evidence: sends bank command 2 (type 1) through the front end's courier; meaning unknown, descriptive
+0x000E641F	CAudioManBankFront::sendBankCommand2	function
+# evidence: sends bank command 3 (type 1) through the front end's courier; meaning unknown, descriptive
+0x000E6453	CAudioManBankFront::sendBankCommand3	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::captureVoice()")
+0x000E6487	CAudioManBankFront::captureVoice	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::releaseVoice()")
+0x000E664C	CAudioManBankFront::releaseVoice	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::updateWaves()")
+0x000E66CF	CAudioManBankFront::updateWaves	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::updateVoices()")
+0x000E6756	CAudioManBankFront::updateVoices	function
+# evidence: out-of-line copy of the inline ~CChain<CAudioManWaveFront> (vptr = 0x00297BAC; tail call to shutdown 0x000E62A7); passed to the eh vector iterators by the vector deleting destructor and NP3New<CChain>
+0x000E67B7	CChain<CAudioManWaveFront>::~CChain	function
+# evidence: stores the CTrain<CAudioManWaveFront> vftable 0x002984DC (RTTI) after the CChain base constructor; called by CAudioManBankFront's constructor
+0x000E67C2	CTrain<CAudioManWaveFront>::CTrain	function
+# evidence: slot 14 of the CTrain<CAudioManWaveFront> vftable 0x002984DC (RTTI)
+0x000E67E5	CTrain<CAudioManWaveFront>::find	function
+# evidence: slot 13 of the CTrain<CAudioManWaveFront> vftable 0x002984DC (RTTI)
+0x000E6847	CTrain<CAudioManWaveFront>::allocateLinks	function
+# evidence: Heap.h's NP3New for the train's nodes (16 bytes each, constructor 0x000E694E); called by CTrain::allocateLinks
+0x000E68B5	NP3New<CTrainLink<CAudioManWaveFront> >	function
+# evidence: zeroes four words; the callback record's constructor (used by addWaveCallbackInternal on its local), one folded body with every 16-byte CTrainLink constructor
+0x000E694E	CAudioManWaveFrontCallback::CAudioManWaveFrontCallback	function
+# evidence: same code as Train.h's shutdown (clears the node tree, frees the nodes, then CChain::shutdown)
+0x000E695E	CTrain<CAudioManWaveFront>::shutdown	function
+# evidence: slot 8 of the CTrain<CAudioManWaveFront> vftable 0x002984DC (RTTI)
+0x000E6987	CTrain<CAudioManWaveFront>::remove	function
+# evidence: same code as Train.h's clearNodes (recursive over the node tree); called by shutdown
+0x000E69DA	CTrain<CAudioManWaveFront>::clearNodes	function
+# evidence: same code as Train.h's removeNode; called by CTrain::remove
+0x000E6A1C	CTrain<CAudioManWaveFront>::removeNode	function
+# evidence: same code as Chain.h's shutdown (frees the link blocks, then clears the chain); called by the inline ~CChain copies and setup
+0x000E6B15	CChain<CAudioManVoiceFront>::shutdown	function
+# evidence: same code as Chain.h's shutdown (frees the link blocks, then clears the chain); called by the inline ~CChain copies and setup
+0x000E6B57	CChain<CAudioManWaveFrontCallback>::shutdown	function
+# evidence: out-of-line copy of the inline ~CChain<CAudioManPlayStateFront> (vptr = 0x00298524; tail call to shutdown 0x000E6359); passed to the eh vector iterators by the vector deleting destructor and NP3New<CChain>
+0x000E6B99	CChain<CAudioManPlayStateFront>::~CChain	function
+# evidence: slot 4 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E6BA4	CChain<CAudioManPlayStateFront>::get	function
+# evidence: same code as Chain.h's getLink (index into the link blocks); called by get / remove / move / swap / find
+0x000E6BD8	CChain<CAudioManPlayStateFront>::getLink	function
+# evidence: slot 5 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E6C10	CChain<CAudioManPlayStateFront>::getElement	function
+# evidence: same code as Chain.h's getLinkFast; called by getElement
+0x000E6C1F	CChain<CAudioManPlayStateFront>::getLinkFast	function
+# evidence: slot 8 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E6C42	CChain<CAudioManPlayStateFront>::remove	function
+# evidence: slot 9 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E6D74	CChain<CAudioManPlayStateFront>::move	function
+# evidence: slot 10 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E6EBA	CChain<CAudioManPlayStateFront>::swap	function
+# evidence: slot 14 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E6FE1	CChain<CAudioManPlayStateFront>::find	function
+# evidence: slot 2 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E707A	CChain<CAudioManPlayStateFront>::operator==	function
+# evidence: same code as Chain.h's getCapacity (recursive over the m_next blocks)
+0x000E7156	CChain<CAudioManPlayStateFront>::getCapacity	function
+# evidence: same code as Chain.h's getNext (index of the next used link)
+0x000E716F	CChain<CAudioManPlayStateFront>::getNext	function
+# evidence: slot 13 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E71A2	CChain<CAudioManPlayStateFront>::allocateLinks	function
+# evidence: Heap.h's NP3New for the links: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the link constructor; called by allocateLinks
+0x000E7204	NP3New<CChainLink<CAudioManPlayStateFront> >	function
+# evidence: out-of-line copy of the inline CChainLink<CAudioManPlayStateFront> constructor (CAudioManPlayStateFront() 0x000EB7C1 on the payload, then index -1, links 0); passed to the eh vector constructor iterator by NP3New<CChainLink<CAudioManPlayStateFront> >
+0x000E72AF	CChainLink<CAudioManPlayStateFront>::CChainLink	function
+# evidence: out-of-line copy of the inline ~CChain<CAudioManPlayStateThief> (vptr = 0x00298564; tail call to shutdown 0x000E639B); passed to the eh vector iterators by the vector deleting destructor and NP3New<CChain>
+0x000E72C9	CChain<CAudioManPlayStateThief>::~CChain	function
+# evidence: slot 4 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E72D4	CChain<CAudioManPlayStateThief>::get	function
+# evidence: same code as Chain.h's getLink (index into the link blocks); called by get / remove / move / swap / find
+0x000E7308	CChain<CAudioManPlayStateThief>::getLink	function
+# evidence: slot 5 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E7340	CChain<CAudioManPlayStateThief>::getElement	function
+# evidence: same code as Chain.h's getLinkFast; called by getElement
+0x000E734F	CChain<CAudioManPlayStateThief>::getLinkFast	function
+# evidence: slot 8 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E7372	CChain<CAudioManPlayStateThief>::remove	function
+# evidence: slot 9 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E74A4	CChain<CAudioManPlayStateThief>::move	function
+# evidence: slot 10 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E75EA	CChain<CAudioManPlayStateThief>::swap	function
+# evidence: slot 14 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E7711	CChain<CAudioManPlayStateThief>::find	function
+# evidence: slot 2 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E77AA	CChain<CAudioManPlayStateThief>::operator==	function
+# evidence: same code as Chain.h's getCapacity (recursive over the m_next blocks)
+0x000E7886	CChain<CAudioManPlayStateThief>::getCapacity	function
+# evidence: same code as Chain.h's getNext (index of the next used link)
+0x000E789F	CChain<CAudioManPlayStateThief>::getNext	function
+# evidence: slot 13 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E78D2	CChain<CAudioManPlayStateThief>::allocateLinks	function
+# evidence: Heap.h's NP3New for the links: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the link constructor; called by allocateLinks
+0x000E7934	NP3New<CChainLink<CAudioManPlayStateThief> >	function
+# evidence: out-of-line copy of the inline CChainLink<CAudioManPlayStateThief> constructor (CAudioManPlayStateThief() 0x000EA6EF on the payload, then index -1, links 0); passed to the eh vector constructor iterator by NP3New<CChainLink<CAudioManPlayStateThief> >
+0x000E79DF	CChainLink<CAudioManPlayStateThief>::CChainLink	function
+# evidence: same code as Chain.h's setup (capacity, growth, comparators; allocates the first block)
+0x000E79F9	CChain<CAudioManWaveFront>::setup	function
+# evidence: Heap.h's NP3New for a chain: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the chain constructor; called by grow
+0x000E7AB7	NP3New<CChain<CAudioManWaveFront> >	function
+# evidence: slot 0 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E7B4C	CChain<CAudioManWaveFront>::vectorDeletingDestructor	function
+# evidence: slot 0 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E7B9D	CChain<CAudioManPlayStateFront>::vectorDeletingDestructor	function
+# evidence: slot 0 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E7BEE	CChain<CAudioManPlayStateThief>::vectorDeletingDestructor	function
+# evidence: slot 2 of the CAudioManBankFront vftable 0x00298754 (RTTI)
+0x000E7C3F	CAudioManBankFront::shutdown	function
+# evidence: slot 3 of the CAudioManBankFront vftable 0x00298754 (RTTI)
+0x000E7CDB	CAudioManBankFront::update	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::unloadAgedWaves()")
+0x000E7D22	CAudioManBankFront::unloadAgedWaves	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::onWaveLoadingFailed()")
+0x000E7DB8	CAudioManBankFront::onWaveLoadingFailed	function
+# evidence: slot 1 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E7E0B	CChain<CAudioManWaveFront>::operator=	function
+# evidence: stores the CTrain<CAudioManWaveFront> vftable 0x002984DC (RTTI), shutdown, then ~CChain; called by its scalar deleting destructor (generated 0x000E8324) and ~CAudioManBankFront
+0x000E7E85	CTrain<CAudioManWaveFront>::~CTrain	function
+# evidence: same code as Train.h's setup (key comparators, then CChain::setup); called by CAudioManBankFront::setup
+0x000E7EC3	CTrain<CAudioManWaveFront>::setup	function
+# evidence: out-of-line copy of the inline ~CChain<CAudioManVoiceFront> (vptr = 0x00297B2C; tail call to shutdown 0x000E6B15); passed to the eh vector iterators by the vector deleting destructor and NP3New<CChain>
+0x000E7F1D	CChain<CAudioManVoiceFront>::~CChain	function
+# evidence: same code as Chain.h's setup (capacity, growth, comparators; allocates the first block)
+0x000E7F28	CChain<CAudioManVoiceFront>::setup	function
+# evidence: out-of-line copy of the inline ~CChain<CAudioManWaveFrontCallback> (vptr = 0x00297B6C; tail call to shutdown 0x000E6B57); passed to the eh vector iterators by the vector deleting destructor and NP3New<CChain>
+0x000E7FEE	CChain<CAudioManWaveFrontCallback>::~CChain	function
+# evidence: same code as Chain.h's setup (capacity, growth, comparators; allocates the first block)
+0x000E7FF9	CChain<CAudioManWaveFrontCallback>::setup	function
+# evidence: slot 1 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E80B6	CChain<CAudioManPlayStateFront>::operator=	function
+# evidence: same code as Chain.h's setup (capacity, growth, comparators; allocates the first block)
+0x000E8130	CChain<CAudioManPlayStateFront>::setup	function
+# evidence: slot 1 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E81ED	CChain<CAudioManPlayStateThief>::operator=	function
+# evidence: same code as Chain.h's setup (capacity, growth, comparators; allocates the first block)
+0x000E8267	CChain<CAudioManPlayStateThief>::setup	function
+# evidence: slot 0 of the CTrain<CAudioManWaveFront> vftable (0x002984DC): ~CTrain (0x000E7E85), then the class operator delete (0x000E449A) when flag & 1
+0x000E8324	CTrain<CAudioManWaveFront>::scalarDeletingDestructor	function
+# evidence: same code as Chain.h's grow (appends a block of m_growBy links); called by add / getFreeIndex
+0x000E8340	CChain<CAudioManWaveFront>::grow	function
+# evidence: slot 0 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E8439	CChain<CAudioManVoiceFront>::vectorDeletingDestructor	function
+# evidence: slot 0 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E848A	CChain<CAudioManWaveFrontCallback>::vectorDeletingDestructor	function
+# evidence: stores the CAudioManBankFront vftable 0x00298754 (RTTI) and constructs the wave train, four voice lists and callbacks
+0x000E84DB	CAudioManBankFront::CAudioManBankFront	function
+# evidence: stores the CAudioManBankFront vftable, calls shutdown and destroys the members in reverse order
+0x000E8540	CAudioManBankFront::~CAudioManBankFront	function
+# evidence: slot 1 of the CAudioManBankFront vftable 0x00298754 (RTTI)
+0x000E85B8	CAudioManBankFront::setup	function
+# evidence: slot 7 of the CChain<CAudioManWaveFront> vftable 0x00297BAC (RTTI)
+0x000E86FF	CChain<CAudioManWaveFront>::add	function
+# evidence: returns the free list head's index, growing the chain first when full and growable; called by captureWave for the new wave's handle; descriptive (no Chain.h counterpart)
+0x000E881A	CChain_AudioManWaveFront_GetFreeIndex_000E881A	function
+# evidence: slot 15 of the CTrain<CAudioManWaveFront> vftable 0x002984DC (RTTI)
+0x000E8867	CTrain<CAudioManWaveFront>::operator=	function
+# evidence: slot 7 of the CTrain<CAudioManWaveFront> vftable 0x002984DC (RTTI)
+0x000E88B5	CTrain<CAudioManWaveFront>::add	function
+# evidence: slot 1 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E893A	CChain<CAudioManVoiceFront>::operator=	function
+# evidence: slot 1 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E89B4	CChain<CAudioManWaveFrontCallback>::operator=	function
+# evidence: slot 7 of the CChain<CAudioManPlayStateFront> vftable 0x00298524 (RTTI)
+0x000E8A2E	CChain<CAudioManPlayStateFront>::add	function
+# evidence: same code as Chain.h's grow (appends a block of m_growBy links); called by add / getFreeIndex
+0x000E8B49	CChain<CAudioManPlayStateFront>::grow	function
+# evidence: Heap.h's NP3New for a chain: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the chain constructor; called by grow
+0x000E8C3F	NP3New<CChain<CAudioManPlayStateFront> >	function
+# evidence: stores the vftable 0x00298524 (RTTI) and clears the fields as Chain.h's constructor; passed to the eh vector constructor iterator by NP3New
+0x000E8CDE	CChain<CAudioManPlayStateFront>::CChain	function
+# evidence: slot 7 of the CChain<CAudioManPlayStateThief> vftable 0x00298564 (RTTI)
+0x000E8D0D	CChain<CAudioManPlayStateThief>::add	function
+# evidence: same code as Chain.h's grow (appends a block of m_growBy links); called by add / getFreeIndex
+0x000E8E28	CChain<CAudioManPlayStateThief>::grow	function
+# evidence: Heap.h's NP3New for a chain: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the chain constructor; called by grow
+0x000E8F1E	NP3New<CChain<CAudioManPlayStateThief> >	function
+# evidence: stores the vftable 0x00298564 (RTTI) and clears the fields as Chain.h's constructor; passed to the eh vector constructor iterator by NP3New
+0x000E8FBD	CChain<CAudioManPlayStateThief>::CChain	function
+# evidence: RIMTRACE message names it ("CAudioManBankFront::captureWave()")
+0x000E8FEC	CAudioManBankFront::captureWave	function
+# evidence: slot 7 of the CChain<CAudioManVoiceFront> vftable 0x00297B2C (RTTI)
+0x000E91CC	CChain<CAudioManVoiceFront>::add	function
+# evidence: same code as Chain.h's grow (appends a block of m_growBy links); called by add / getFreeIndex
+0x000E92E7	CChain<CAudioManVoiceFront>::grow	function
+# evidence: Heap.h's NP3New for a chain: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the chain constructor; called by grow
+0x000E93E6	NP3New<CChain<CAudioManVoiceFront> >	function
+# evidence: slot 7 of the CChain<CAudioManWaveFrontCallback> vftable 0x00297B6C (RTTI)
+0x000E947B	CChain<CAudioManWaveFrontCallback>::add	function
+# evidence: same code as Chain.h's grow (appends a block of m_growBy links); called by add / getFreeIndex
+0x000E95AC	CChain<CAudioManWaveFrontCallback>::grow	function
+# evidence: Heap.h's NP3New for a chain: operator new[] with CHeap::trackAlloc and the eh vector constructor iterator with the chain constructor; called by grow
+0x000E96A2	NP3New<CChain<CAudioManWaveFrontCallback> >	function

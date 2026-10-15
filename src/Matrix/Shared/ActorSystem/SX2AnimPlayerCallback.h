@@ -88,7 +88,7 @@ struct SX2APCFightAI {
     u8 m_3B1[0x430 - 0x3B1];
     u32 m_430;                 // 0x430: animation ids or-ed in (command 0xA)
     // Reconstructed in FightAI.cpp (thiscall).
-    s32 GetMoveParams(s32 move, f32* value, f32* b3, f32* b2out, bool scaleByPlayer);   // 0x0005D31A
+    s32 GetMoveParams(s32 move, f32* value, f32* b3, f32* b2out, u8 scaleByPlayer);     // 0x0005D31A (bool tested as a byte)
     void AdaptToDamage(s32 type);                                                       // 0x0005A6BD
 };
 PON_OFFSET(SX2APCFightAI, m_430, 0x430);

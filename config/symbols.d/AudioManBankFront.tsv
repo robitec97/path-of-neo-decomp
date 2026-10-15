@@ -1,0 +1,59 @@
+symbol	address	note
+??A?$CChain@VCAudioManWaveFront@@@@UAEPAVCAudioManWaveFront@@I@Z	0x00014878	CChain<CAudioManWaveFront>::operator[]: slot 3, one folded body for every instance (jmp [eax+0x14])
+?append@?$CChain@VCAudioManWaveFront@@@@UAEHPBVCAudioManWaveFront@@PAH@Z	0x000F18C8	CChain<CAudioManWaveFront>::append: slot 6, one folded body for every instance
+?findIndex@?$CChain@VCAudioManWaveFront@@@@UAEHPBVCAudioManWaveFront@@PAHHH@Z	0x0014B2B4	CChain<CAudioManWaveFront>::findIndex: slot 11, one folded body for every instance
+?findData@?$CChain@VCAudioManWaveFront@@@@UAEHPBVCAudioManWaveFront@@PAPAV2@HH@Z	0x00014536	CChain<CAudioManWaveFront>::findData: slot 12, one folded body for every instance (ChainInstances.cpp)
+?getFirst@?$CChain@VCAudioManWaveFront@@@@QBEHXZ	0x00013833	CChain<CAudioManWaveFront>::getFirst: one folded body for every instance (ChainInstances.cpp)
+?isEmpty@?$CChain@VCAudioManWaveFront@@@@QBEHXZ	0x000CA874	CChain<CAudioManWaveFront>::isEmpty: one folded body for every instance (NP3.cpp)
+?getLast@?$CChain@VCAudioManWaveFront@@@@QBEHXZ	0x000CA66D	CChain<CAudioManWaveFront>::getLast: one folded body for every instance (NP3.cpp)
+?allocLink@?$CChain@VCAudioManWaveFront@@@@QAEHPAPAV?$CChainLink@VCAudioManWaveFront@@@@@Z	0x00015BAC	CChain<CAudioManWaveFront>::allocLink: one folded body for every instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManWaveFront@@@@@@YAXAAPAV?$CChain@VCAudioManWaveFront@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManWaveFront> >: one folded body for every class with a virtual destructor
+??A?$CChain@VCAudioManVoiceFront@@@@UAEPAVCAudioManVoiceFront@@I@Z	0x00014878	CChain<CAudioManVoiceFront>::operator[]: slot 3, one folded body for every instance (jmp [eax+0x14])
+?append@?$CChain@VCAudioManVoiceFront@@@@UAEHPBVCAudioManVoiceFront@@PAH@Z	0x000F18C8	CChain<CAudioManVoiceFront>::append: slot 6, one folded body for every instance
+?findIndex@?$CChain@VCAudioManVoiceFront@@@@UAEHPBVCAudioManVoiceFront@@PAHHH@Z	0x0014B2B4	CChain<CAudioManVoiceFront>::findIndex: slot 11, one folded body for every instance
+?findData@?$CChain@VCAudioManVoiceFront@@@@UAEHPBVCAudioManVoiceFront@@PAPAV2@HH@Z	0x00014536	CChain<CAudioManVoiceFront>::findData: slot 12, one folded body for every instance (ChainInstances.cpp)
+?getFirst@?$CChain@VCAudioManVoiceFront@@@@QBEHXZ	0x00013833	CChain<CAudioManVoiceFront>::getFirst: one folded body for every instance (ChainInstances.cpp)
+?isEmpty@?$CChain@VCAudioManVoiceFront@@@@QBEHXZ	0x000CA874	CChain<CAudioManVoiceFront>::isEmpty: one folded body for every instance (NP3.cpp)
+?getLast@?$CChain@VCAudioManVoiceFront@@@@QBEHXZ	0x000CA66D	CChain<CAudioManVoiceFront>::getLast: one folded body for every instance (NP3.cpp)
+?allocLink@?$CChain@VCAudioManVoiceFront@@@@QAEHPAPAV?$CChainLink@VCAudioManVoiceFront@@@@@Z	0x00015BAC	CChain<CAudioManVoiceFront>::allocLink: one folded body for every instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManVoiceFront@@@@@@YAXAAPAV?$CChain@VCAudioManVoiceFront@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManVoiceFront> >: one folded body for every class with a virtual destructor
+??A?$CChain@VCAudioManWaveFrontCallback@@@@UAEPAVCAudioManWaveFrontCallback@@I@Z	0x00014878	CChain<CAudioManWaveFrontCallback>::operator[]: slot 3, one folded body for every instance (jmp [eax+0x14])
+?append@?$CChain@VCAudioManWaveFrontCallback@@@@UAEHPBVCAudioManWaveFrontCallback@@PAH@Z	0x000F18C8	CChain<CAudioManWaveFrontCallback>::append: slot 6, one folded body for every instance
+?findIndex@?$CChain@VCAudioManWaveFrontCallback@@@@UAEHPBVCAudioManWaveFrontCallback@@PAHHH@Z	0x0014B2B4	CChain<CAudioManWaveFrontCallback>::findIndex: slot 11, one folded body for every instance
+?findData@?$CChain@VCAudioManWaveFrontCallback@@@@UAEHPBVCAudioManWaveFrontCallback@@PAPAV2@HH@Z	0x00014536	CChain<CAudioManWaveFrontCallback>::findData: slot 12, one folded body for every instance (ChainInstances.cpp)
+?getFirst@?$CChain@VCAudioManWaveFrontCallback@@@@QBEHXZ	0x00013833	CChain<CAudioManWaveFrontCallback>::getFirst: one folded body for every instance (ChainInstances.cpp)
+?isEmpty@?$CChain@VCAudioManWaveFrontCallback@@@@QBEHXZ	0x000CA874	CChain<CAudioManWaveFrontCallback>::isEmpty: one folded body for every instance (NP3.cpp)
+?getLast@?$CChain@VCAudioManWaveFrontCallback@@@@QBEHXZ	0x000CA66D	CChain<CAudioManWaveFrontCallback>::getLast: one folded body for every instance (NP3.cpp)
+?allocLink@?$CChain@VCAudioManWaveFrontCallback@@@@QAEHPAPAV?$CChainLink@VCAudioManWaveFrontCallback@@@@@Z	0x00015BAC	CChain<CAudioManWaveFrontCallback>::allocLink: one folded body for every instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManWaveFrontCallback@@@@@@YAXAAPAV?$CChain@VCAudioManWaveFrontCallback@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManWaveFrontCallback> >: one folded body for every class with a virtual destructor
+??A?$CChain@VCAudioManPlayStateFront@@@@UAEPAVCAudioManPlayStateFront@@I@Z	0x00014878	CChain<CAudioManPlayStateFront>::operator[]: slot 3, one folded body for every instance (jmp [eax+0x14])
+?append@?$CChain@VCAudioManPlayStateFront@@@@UAEHPBVCAudioManPlayStateFront@@PAH@Z	0x000F18C8	CChain<CAudioManPlayStateFront>::append: slot 6, one folded body for every instance
+?findIndex@?$CChain@VCAudioManPlayStateFront@@@@UAEHPBVCAudioManPlayStateFront@@PAHHH@Z	0x0014B2B4	CChain<CAudioManPlayStateFront>::findIndex: slot 11, one folded body for every instance
+?findData@?$CChain@VCAudioManPlayStateFront@@@@UAEHPBVCAudioManPlayStateFront@@PAPAV2@HH@Z	0x00014536	CChain<CAudioManPlayStateFront>::findData: slot 12, one folded body for every instance (ChainInstances.cpp)
+?getFirst@?$CChain@VCAudioManPlayStateFront@@@@QBEHXZ	0x00013833	CChain<CAudioManPlayStateFront>::getFirst: one folded body for every instance (ChainInstances.cpp)
+?isEmpty@?$CChain@VCAudioManPlayStateFront@@@@QBEHXZ	0x000CA874	CChain<CAudioManPlayStateFront>::isEmpty: one folded body for every instance (NP3.cpp)
+?getLast@?$CChain@VCAudioManPlayStateFront@@@@QBEHXZ	0x000CA66D	CChain<CAudioManPlayStateFront>::getLast: one folded body for every instance (NP3.cpp)
+?allocLink@?$CChain@VCAudioManPlayStateFront@@@@QAEHPAPAV?$CChainLink@VCAudioManPlayStateFront@@@@@Z	0x00015BAC	CChain<CAudioManPlayStateFront>::allocLink: one folded body for every instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManPlayStateFront@@@@@@YAXAAPAV?$CChain@VCAudioManPlayStateFront@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManPlayStateFront> >: one folded body for every class with a virtual destructor
+??A?$CChain@VCAudioManPlayStateThief@@@@UAEPAVCAudioManPlayStateThief@@I@Z	0x00014878	CChain<CAudioManPlayStateThief>::operator[]: slot 3, one folded body for every instance (jmp [eax+0x14])
+?append@?$CChain@VCAudioManPlayStateThief@@@@UAEHPBVCAudioManPlayStateThief@@PAH@Z	0x000F18C8	CChain<CAudioManPlayStateThief>::append: slot 6, one folded body for every instance
+?findIndex@?$CChain@VCAudioManPlayStateThief@@@@UAEHPBVCAudioManPlayStateThief@@PAHHH@Z	0x0014B2B4	CChain<CAudioManPlayStateThief>::findIndex: slot 11, one folded body for every instance
+?findData@?$CChain@VCAudioManPlayStateThief@@@@UAEHPBVCAudioManPlayStateThief@@PAPAV2@HH@Z	0x00014536	CChain<CAudioManPlayStateThief>::findData: slot 12, one folded body for every instance (ChainInstances.cpp)
+?getFirst@?$CChain@VCAudioManPlayStateThief@@@@QBEHXZ	0x00013833	CChain<CAudioManPlayStateThief>::getFirst: one folded body for every instance (ChainInstances.cpp)
+?isEmpty@?$CChain@VCAudioManPlayStateThief@@@@QBEHXZ	0x000CA874	CChain<CAudioManPlayStateThief>::isEmpty: one folded body for every instance (NP3.cpp)
+?getLast@?$CChain@VCAudioManPlayStateThief@@@@QBEHXZ	0x000CA66D	CChain<CAudioManPlayStateThief>::getLast: one folded body for every instance (NP3.cpp)
+?allocLink@?$CChain@VCAudioManPlayStateThief@@@@QAEHPAPAV?$CChainLink@VCAudioManPlayStateThief@@@@@Z	0x00015BAC	CChain<CAudioManPlayStateThief>::allocLink: one folded body for every instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManPlayStateThief@@@@@@YAXAAPAV?$CChain@VCAudioManPlayStateThief@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManPlayStateThief> >: one folded body for every class with a virtual destructor
+?setData@?$CChainLink@VCAudioManWaveFront@@@@QAEHABVCAudioManWaveFront@@@Z	0x000DC7F3	CChainLink<CAudioManWaveFront>::setData: m_data = data (slot 5), then m_data == data (slot 2); folded with the back end's identical copy (CAudioManBack.cpp range)
+?setData@?$CChainLink@VCAudioManVoiceFront@@@@QAEHABVCAudioManVoiceFront@@@Z	0x000DCDD8	CChainLink<CAudioManVoiceFront>::setData: operator= (slot 5) then operator== (slot 6); folded copy in CAudioManBack.cpp's range
+?setData@?$CChainLink@VCAudioManPlayStateFront@@@@QAEHABVCAudioManPlayStateFront@@@Z	0x000DCDD8	CChainLink<CAudioManPlayStateFront>::setData: operator= (slot 5) then operator== (slot 6); folded copy in CAudioManBack.cpp's range
+?setData@?$CChainLink@VCAudioManPlayStateThief@@@@QAEHABVCAudioManPlayStateThief@@@Z	0x00015ECE	CChainLink<CAudioManPlayStateThief>::setData: operator= (slot 1) then operator== (slot 2); folded with ChainInstances.cpp's copy
+??1?$CChainLink@VCAudioManWaveFrontCallback@@@@QAE@XZ	0x0001B356	CChainLink<CAudioManWaveFrontCallback>::~CChainLink: the empty link destructor, folded (CChainLink<SX3NP3Resource>'s copy)
+?getElement@?$CChain@VCAudioManWaveFrontCallback@@@@UAEPAVCAudioManWaveFrontCallback@@I@Z	0x000132E2	CChain<CAudioManWaveFrontCallback>::getElement: slot 5, folded with another instance's copy
+?getLinkFast@?$CChain@VCAudioManVoiceFront@@@@QBEPAV?$CChainLink@VCAudioManVoiceFront@@@@I@Z	0x000CDFA6	CChain<CAudioManVoiceFront>::getLinkFast: links of 0xD4 bytes, folded with CChain<CNP3ResourceManRequest>'s (NP3.cpp)
+??1CAudioManPlayStateThief@@UAE@XZ	0x000EA710	~CAudioManPlayStateThief: out-of-line copy (AudioManPerformanceFront.cpp, inline there); CChainLink<CAudioManPlayStateThief>'s destructor tail-calls it
+?balance@?$CTrain@VCAudioManWaveFront@@@@QAEHXZ	0x000EEFC0	CTrain<CAudioManWaveFront>::balance: one folded body for every CTrain instance (Heap.cpp's CTrain<CHeapRecord>)
+?getPredecessor@?$CTrain@VCAudioManWaveFront@@@@QAEHPAV?$CTrainLink@VCAudioManWaveFront@@@@PAPAV2@@Z	0x000CD550	CTrain<CAudioManWaveFront>::getPredecessor: folded with CTrain<CNP3Preset>'s (NP3.cpp)
+?insertNode@?$CTrain@VCAudioManWaveFront@@@@QAEHPAV?$CTrainLink@VCAudioManWaveFront@@@@@Z	0x000CF706	CTrain<CAudioManWaveFront>::insertNode: folded with CTrain<CNP3Preset>'s (NP3.cpp)
+??$NP3Delete@V?$CTrainLink@VCAudioManWaveFront@@@@@@YAXAAPAV?$CTrainLink@VCAudioManWaveFront@@@@H@Z	0x000F0F5A	NP3Delete<CTrainLink<CAudioManWaveFront> >: one folded body for every 16-byte link array (DiskManBack.cpp's NP3Delete<CChainLink<CDiskManCacheSlot*> >)
+??1CAudioManWaveFrontCallback@@QAE@XZ	0x00023ECD	~CAudioManWaveFrontCallback: empty, the folded empty function (CAudioManBankFront::addWaveCallbackInternal calls it on its local)

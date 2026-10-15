@@ -1,0 +1,7 @@
+address	name	kind
+# evidence: stores the sgRenderElement vftable 0x002ADDD4 (RTTI) and clears +4; called by the particle element's constructor 0x001665AE and 0x0016F1B0
+0x00168734	sgRenderElement::sgRenderElement	function
+# evidence: stores the vftable and +4 (the material, reference taken); called by sgMesh's constructor
+0x00168741	sgRenderElement::sgRenderElement_material	function
+# evidence: stores the vftable, releases +4 (0x001578F5), then suNonCopyable's vftable; tail of ~sgMesh and the particle element's destructor
+0x0016875A	sgRenderElement::~sgRenderElement	function

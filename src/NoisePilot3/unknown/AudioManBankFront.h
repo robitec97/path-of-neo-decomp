@@ -13,8 +13,8 @@
 // "::getIsEnoughVoicesFree()", "::setVoice*()", "::addWave()", "::addVoice()",
 // "::captureVoice()", "::releaseVoice()", "::updateWaves()", "::updateVoices()",
 // "::update()", "::unloadAgedWaves()", "::onWaveLoadingFailed()", "::setup()",
-// "::captureWave()" (and "CAudioManBankBack::addWaveCallbackInternal()" in
-// this class's addWaveCallback). Code: AudioManBankFront.cpp
+// "::captureWave()", and "CAudioManBankBack::addWaveCallbackInternal()" (the
+// method name; the class name a slip of copied code). Code: AudioManBankFront.cpp
 // (0x000E4077-0x000E9736; file name after the class, a hypothesis), with the
 // front end's chain instances (AudioManFrontChains.h). Other names descriptive.
 #pragma once
@@ -32,27 +32,32 @@ public:
     virtual BOOL setup(u32 numWaves, u32 num3D, u32 num2DMono, u32 num2DStereo,
                        u32 num2DSurround);                           // slot 1, 0x000E85B8
     virtual BOOL shutdown();                                         // slot 2, 0x000E7C3F
-    virtual BOOL update(BOOL ageWaves);                              // slot 3, 0x000E7CDB
+    virtual BOOL update(BOOL updateVoices);                          // slot 3, 0x000E7CDB
 
     // Waves (handles are indices in m_waves).
-    BOOL captureWave(u32 id, u32 file, u32 offset, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
-                     u32 a11, u32 a12, u32 a13, u32 a14, u32 a15);   // 0x000E8FEC
+    // Captures a wave (sample of a source file; a duplicate gets one more
+    // user) with a load callback, and starts loading a new one.
+    BOOL captureWave(u32 sample, u32 file, u32 offset, BOOL streaming, BOOL looping, BOOL queueable,
+                     BOOL budgeted, BOOL priority9, BOOL priority10, BOOL priorityUp,
+                     CAudioManWaveFrontCallback::Callback callback, u32 user1, u32 user2, s32* outWave,
+                     s32* outCallback);                              // 0x000E8FEC
     BOOL releaseWave(s32 wave, BOOL stopPlayStates);                 // 0x000E63DD
     BOOL getWave(s32 wave, CAudioManWaveFront** out);                // 0x000E40F8
     BOOL getIsWaveLoaded(s32 wave, BOOL* out);                       // 0x000E412E
     BOOL addWave(const CAudioManWaveFront* wave, s32* outIndex);     // 0x000E49AA
     BOOL removeWave(s32 wave);                                       // 0x000E424B
-    BOOL updateWaves(BOOL ageWaves);                                 // 0x000E66CF
+    // unloadsOnly: only waves that are to be unloaded run their update().
+    BOOL updateWaves(BOOL unloadsOnly);                              // 0x000E66CF
     BOOL unloadAgedWaves();                                          // 0x000E7D22
     BOOL sendBankCommand2();                                         // 0x000E641F
     BOOL sendBankCommand3();                                         // 0x000E6453
     // The back end's notifications (through CAudioManFront::receivePackets).
-    BOOL onWaveLoaded(s32 wave, s32 backHandle, u32 a3);             // 0x000E4198
+    BOOL onWaveLoaded(s32 wave, s32 backHandle, u32 channels);       // 0x000E4198
     BOOL onWaveLoadingFailed(s32 wave);                              // 0x000E7DB8
 
     // Load callbacks.
-    BOOL addWaveCallback(u32 waveId, CAudioManWaveFrontCallback::Callback callback, u32 user1, u32 user2,
-                         s32* outIndex);                             // 0x000E41D2
+    BOOL addWaveCallbackInternal(u32 waveId, CAudioManWaveFrontCallback::Callback callback, u32 user1, u32 user2,
+                                 s32* outIndex);                     // 0x000E41D2
     BOOL removeWaveCallback(s32 wave, s32 callback);                 // 0x000E415E
     BOOL removeCallback(s32 callback);                               // 0x000E40E1
     BOOL notifyWaveCallbacks(u32 waveId, s32 wave, BOOL failed);     // 0x000E5B6E
@@ -79,17 +84,21 @@ public:
     // The compiler's vector deleting destructor (slot 0), written out.
     void* vectorDeletingDestructor(u32 flags);                       // 0x000E999C
 
-    // The voice lists are kept as raw storage so that the constructor and
-    // destructor can run MSVC's eh vector iterators over them, as the original does.
+    // The voice lists and the callbacks are kept as raw storage so that the
+    // constructor and destructor can run MSVC's eh vector iterators over the
+    // lists and construct / destroy the callbacks after them, as the original does.
     CChain<CAudioManVoiceFront>* getVoiceList(u32 type) {
         return (CChain<CAudioManVoiceFront>*)m_voiceLists + type;
+    }
+    CChain<CAudioManWaveFrontCallback>* getCallbacks() {
+        return (CChain<CAudioManWaveFrontCallback>*)m_callbacks;
     }
 
     u32 m_isSetup;                                                   // 0x04
     u32 m_wavesAged;                                                 // 0x08 set by unloadAgedWaves, cleared by update
     CTrain<CAudioManWaveFront> m_waves;                              // 0x0C
     u32 m_voiceLists[NUM_VOICE_TYPES * 0x34 / 4];                    // 0x58 CChain<CAudioManVoiceFront>[4]
-    CChain<CAudioManWaveFrontCallback> m_callbacks;                  // 0x128
+    u32 m_callbacks[0x34 / 4];                                       // 0x128 CChain<CAudioManWaveFrontCallback>
 };
 PON_SIZE(CAudioManBankFront, 0x15C);
 

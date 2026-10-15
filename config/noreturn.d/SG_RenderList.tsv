@@ -1,0 +1,2 @@
+address	name	evidence
+0x001696F5	sgSortEntryVector::_Xlen	vector<sgSortEntry>::_Xlen of src/SG/SG_RenderList.cpp: length_error("vector<T> too long") thrown through _CxxThrowException (0x001FC09D), int3 at 0x00169734

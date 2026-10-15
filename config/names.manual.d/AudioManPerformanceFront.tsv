@@ -1,0 +1,90 @@
+# Names of src/NoisePilot3/unknown/AudioManPerformanceFront.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: state 3 and no stop request; called by CAudioManPlayStateFront::play/pause/resume/enqueue (descriptive)
+0x000EA6D9	CAudioManPlayStateFront::getIsPlaying	function
+# evidence: CHeapBase() then stores the CAudioManPlayStateThief vftable 0x00299468 (RTTI)
+0x000EA6EF	CAudioManPlayStateThief::CAudioManPlayStateThief	function
+# evidence: vftable store, ~CHeapBase; called by the scalar deleting destructor
+0x000EA710	CAudioManPlayStateThief::~CAudioManPlayStateThief	function
+# evidence: vftable slot 1: copies the four words
+0x000EA71B	CAudioManPlayStateThief::operator=	function
+# evidence: vftable slot 2: compares the four words
+0x000EA740	CAudioManPlayStateThief::operator==	function
+# evidence: returns the addresses of the listener vectors (+0x78/+0x88/+0x98); CAudioManFront 0x000E9DAD forwards to it (descriptive)
+0x000EA76E	CAudioManPerformanceFront::getListener	function
+# evidence: returns &+0xA8 (the listener matrix); called by CAudioManVoiceFront::commit3D (message "Failed to retrieve Listener transform!")
+0x000EA7AB	CAudioManPerformanceFront::getListenerTransform	function
+# evidence: stores the listener vectors and builds the matrix; CAudioManFront::setListener (NP3Views.h) forwards to it
+0x000EA7C7	CAudioManPerformanceFront::setListener	function
+# evidence: message "CAudioManPerformanceFront::stop():  Failed to stop target PlayState!"
+0x000EA8C9	CAudioManPerformanceFront::stop	function
+# evidence: message "CAudioManPerformanceFront::pause():  Failed to pause target PlayState!"
+0x000EA8FB	CAudioManPerformanceFront::pause	function
+# evidence: message "CAudioManPerformanceFront::resume():  Failed to resume target PlayState!"
+0x000EA92D	CAudioManPerformanceFront::resume	function
+# evidence: returns the play state's queued wave (descriptive)
+0x000EA963	CAudioManPerformanceFront::getQueuedWave	function
+# evidence: message "CAudioManPerformanceFront::dequeue():  Failed to dequeue Wave on PlayState!"
+0x000EA988	CAudioManPerformanceFront::dequeue	function
+# evidence: returns the set-up flag; asked by CAudioManFront::setFilenameSource ("Performance will not allow source filename to change") (descriptive)
+0x000EA9BA	CAudioManPerformanceFront::getIsSourceChangeAllowed	function
+# evidence: message "CAudioManPerformanceFront::onPlaying():  Failed to notify PlayState!"
+0x000EA9C5	CAudioManPerformanceFront::onPlaying	function
+# evidence: message "CAudioManPerformanceFront::onStopped():  Failed to notify PlayState!"
+0x000EA9FB	CAudioManPerformanceFront::onStopped	function
+# evidence: message "CAudioManPerformanceFront::onLooped():  Failed to notify PlayState!"
+0x000EAA2D	CAudioManPerformanceFront::onLooped	function
+# evidence: message "CAudioManPerformanceFront::onEnqueueFailed():  Failed to notify PlayState!"
+0x000EAA5F	CAudioManPerformanceFront::onEnqueueFailed	function
+# evidence: message "CAudioManPerformanceFront::onPlayingQueued():  Failed to notify PlayState!"
+0x000EAA91	CAudioManPerformanceFront::onPlayingQueued	function
+# evidence: message "CAudioManPerformanceFront::onDequeued():  Failed to notify PlayState (handle %u)!"
+0x000EAAC3	CAudioManPerformanceFront::onDequeued	function
+# evidence: stores the CSingleton<CAudioManPerformanceFront> vftable 0x00299778 (RTTI)
+0x000EAAFA	CSingleton<CAudioManPerformanceFront>::CSingleton	function
+# evidence: vftable store, ~CHeapBase
+0x000EAB0C	CSingleton<CAudioManPerformanceFront>::~CSingleton	function
+# evidence: vftable slot 0 (RTTI)
+0x000EAB17	CSingleton<CAudioManPerformanceFront>::scalarDeletingDestructor	function
+# evidence: vftable slot 0 (RTTI)
+0x000EAB33	CAudioManPlayStateThief::scalarDeletingDestructor	function
+# evidence: message "CAudioManPerformanceFront::getListenerSpaceGain():  Invalid angle %i!"
+0x000EAB4F	CAudioManPerformanceFront::getListenerSpaceGain	function
+# evidence: message "CAudioManPerformanceFront::stopAll():  Failed to stop PlayState!"
+0x000EAC14	CAudioManPerformanceFront::stopAll	function
+# evidence: message "CAudioManPerformanceFront::removePlayState():  Failed to remove PlayState from list!"
+0x000EAC83	CAudioManPerformanceFront::removePlayState	function
+# evidence: message "CAudioManPerformanceFront::updatePlayStates():  Failed to update PlayState!"
+0x000EAD10	CAudioManPerformanceFront::updatePlayStates	function
+# evidence: message "CAudioManPerformanceFront::rob():  ..."
+0x000EAD78	CAudioManPerformanceFront::rob	function
+# evidence: message "CAudioManPerformanceFront::enqueue():  ..."
+0x000EAF4B	CAudioManPerformanceFront::enqueue	function
+# evidence: performance command 8 once, sets +0x08 (descriptive)
+0x000EAFF9	CAudioManPerformanceFront::pauseAll	function
+# evidence: performance command 7 when +0x08 is set, clears it (descriptive)
+0x000EB039	CAudioManPerformanceFront::resumeAll	function
+# evidence: performance command 9 with one word (descriptive)
+0x000EB077	CAudioManPerformanceFront::sendPerformanceCommand9	function
+# evidence: performance command 10 with a gain in hundredths of a dB (descriptive)
+0x000EB0B8	CAudioManPerformanceFront::setGain	function
+# evidence: performance command 12; CAudioManFront::setIsUsingHeadphones (NP3Views.h) forwards to it
+0x000EB126	CAudioManPerformanceFront::setIsUsingHeadphones	function
+# evidence: message "CAudioManPerformanceFront::onPlayingFailed():  PlayState could not be played, even after max retries"
+0x000EB167	CAudioManPerformanceFront::onPlayingFailed	function
+# evidence: performance command 11 with the listener vectors (message "update():  Failed to commit Listener!")
+0x000EB1B8	CAudioManPerformanceFront::commitListener	function
+# evidence: message "CAudioManPerformanceFront::addPlayState():  Failed to add PlayState to list!"
+0x000EB286	CAudioManPerformanceFront::addPlayState	function
+# evidence: removes every play state, frees the space gains, shuts the lists down (descriptive)
+0x000EB2D5	CAudioManPerformanceFront::shutdown	function
+# evidence: message "CAudioManPerformanceFront::update():  ..."
+0x000EB367	CAudioManPerformanceFront::update	function
+# evidence: message "CAudioManPerformanceFront::play():  ..."
+0x000EB39F	CAudioManPerformanceFront::play	function
+# evidence: stores the CAudioManPerformanceFront vftable 0x00299F60 (RTTI)
+0x000EB4E3	CAudioManPerformanceFront::CAudioManPerformanceFront	function
+# evidence: vftable store, shutdown(), member destructors
+0x000EB5A8	CAudioManPerformanceFront::~CAudioManPerformanceFront	function
+# evidence: message "CAudioManPerformanceFront::setup():  ..."
+0x000EB646	CAudioManPerformanceFront::setup	function

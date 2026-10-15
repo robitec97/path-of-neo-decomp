@@ -1,0 +1,3 @@
+address	symbol	spec	evidence
+0x000EA710	??1CAudioManPlayStateThief@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CAudioManPlayStateThief (vptr = 0x00299468, then a tail call to ~CHeapBase): called by its scalar deleting destructor 0x000EAB33 and CChainLink<CAudioManPlayStateThief>'s destructor; rob() inlines it
+0x000EAB0C	??1?$CSingleton@VCAudioManPerformanceFront@@@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CSingleton<CAudioManPerformanceFront> (vptr = 0x00299778, then a tail call to ~CHeapBase): called by its scalar deleting destructor 0x000EAB17; ~CAudioManPerformanceFront inlines it

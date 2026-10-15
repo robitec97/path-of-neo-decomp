@@ -1,0 +1,3 @@
+symbol	address	note
+??0CAudioManWaveHeader@@QAE@XZ	0x000E4077	CAudioManWaveHeader constructor (memset 0; first function of the bank front end's unit): NP3New<CAudioManWaveHeader> 0x000DD917 constructs with it
+??1CAudioManWaveHeader@@QAE@XZ	0x00023ECD	~CAudioManWaveHeader: empty, out of line, the folded empty function (NP3Delete<CAudioManWaveHeader> 0x000DDF91 and the vector deleting destructor 0x000DD9D1 call / pass it)

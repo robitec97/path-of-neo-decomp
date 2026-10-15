@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000ED6A1		int,u16	CAudioManWaveFront::onLoaded(s32, u16 channels): stores the low word of its second argument only (CAudioManBankFront::onWaveLoaded passes the notification's full word)

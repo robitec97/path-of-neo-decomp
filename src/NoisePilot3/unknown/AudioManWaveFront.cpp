@@ -63,7 +63,7 @@ PON_FUNC(0x000ED44B) CAudioManWaveFront::CAudioManWaveFront() {
     m_state = STATE_NONE;
     m_users = 0;
     m_loadAttempts = 0;
-    m_20 = 0;
+    m_channels = 0;
 }
 
 // Copies the base, shuts this wave down and, if the other is set up, sets
@@ -86,7 +86,7 @@ PON_FUNC(0x000ED476) CAudioManWaveFront& CAudioManWaveFront::operator=(const CAu
                 m_backHandle = other.m_backHandle;
                 m_users = other.m_users;
                 m_loadAttempts = other.m_loadAttempts;
-                m_20 = other.m_20;
+                m_channels = other.m_channels;
             } else {
                 RimTrace("CAudioManWaveFront::operator=():  Failed to setup this Wave!\n");
             }
@@ -112,7 +112,7 @@ PON_FUNC(0x000ED530) BOOL CAudioManWaveFront::setup(s32 handle, u16 sample, u16 
         m_state = STATE_NONE;
         m_users = 0;
         m_loadAttempts = 0;
-        m_20 = 0;
+        m_channels = 0;
         result = TRUE;
     } else {
         RimTrace("CAudioManWaveFront::setup():  Failed to setup base!\n");
@@ -165,7 +165,7 @@ PON_FUNC(0x000ED61D) BOOL CAudioManWaveFront::shutdown() {
     m_state = STATE_NONE;
     m_users = 0;
     m_loadAttempts = 0;
-    m_20 = 0;
+    m_channels = 0;
     return TRUE;
 }
 
@@ -182,13 +182,13 @@ PON_FUNC(0x000ED66F) BOOL CAudioManWaveFront::onLoadFailed() {
 
 // (argmask: the halfword argument arrives in a full argument word.)
 // PON_TEST: conv=thiscall args=int,int ret=int use=wave use=states use=front
-PON_FUNC(0x000ED6A1) BOOL CAudioManWaveFront::onLoaded(s32 backHandle, u16 a2) {
+PON_FUNC(0x000ED6A1) BOOL CAudioManWaveFront::onLoaded(s32 backHandle, u16 channels) {
     if (!(m_flags & FLAG_FRONT_SETUP))
         return FALSE;
     s32 handle = m_handle;
     m_backHandle = backHandle;
     u32 id = getId();
-    m_20 = a2;
+    m_channels = channels;
     m_loadAttempts = 1;
     m_state = STATE_LOADED;
     CAudioManBankFront::getInstance()->notifyWaveCallbacks(id, handle, FALSE);

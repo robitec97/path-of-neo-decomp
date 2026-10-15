@@ -1,0 +1,4 @@
+symbol	address	note
+??$NP3Delete@VCAudioManBankFront@@@@YAXAAPAVCAudioManBankFront@@H@Z	0x000D8EED	NP3Delete<CAudioManBankFront>: one folded body for every class with a virtual destructor
+??$NP3Delete@VCAudioManPerformanceFront@@@@YAXAAPAVCAudioManPerformanceFront@@H@Z	0x000D8EED	NP3Delete<CAudioManPerformanceFront>: one folded body for every class with a virtual destructor
+??$NP3Delete@VCAudioManBack@@@@YAXAAPAVCAudioManBack@@H@Z	0x000D8EED	NP3Delete<CAudioManBack>: one folded body for every class with a virtual destructor

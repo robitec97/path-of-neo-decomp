@@ -1,0 +1,99 @@
+address	name	kind
+# evidence: stores the sgMesh vftable 0x002ADA00 (RTTI) after sgRenderElement(material); takes references on the buffers; new'd by the tangent builder (0x001645D1, 0x1C bytes)
+0x00162EAC	sgMesh::sgMesh	function
+# evidence: slot 2 of sgRenderElement/sgMesh: returns +4, the object whose slot 2 files the element (the material; sgDisplay::DrawObject) (descriptive name)
+0x00162EFA	sgRenderElement::GetMaterial	function
+# evidence: slot 3 of sgRenderElement/sgMesh: stores +4 (descriptive name)
+0x00162EFE	sgRenderElement::SetMaterial	function
+# evidence: stores the sgMesh vftable, jumps to ~sgRenderElement (0x0016875A); called by the deleting destructor 0x00162FE8
+0x00162F08	sgMesh::~sgMesh	function
+# evidence: returns +0x14, the index buffer (Lock/Unlock slots of sgIndexBuffer_Xbox called on it by the database) (descriptive name)
+0x00162F13	sgMesh::GetIndexBuffer	function
+# evidence: returns +8, the vertex map the tangent builder gives the mesh (folded getter, also sfFileDataBlock::GetLength etc.) (descriptive name)
+0x00162F17	sgMesh::GetVertexMap	function
+# evidence: releases the old +0x14 (0x001578F5), stores and references the new one; sgStripifyMesh sets the new strip index buffer with it (descriptive name)
+0x00162F1B	sgMesh::SetIndexBuffer	function
+# evidence: same for +0x10 (descriptive name)
+0x00162F3C	sgMesh::SetExtra	function
+# evidence: 6-dword copy returning this; the debug lines of 0x0016303B are assigned with it (descriptive name)
+0x00162F5D	sgMeshLineVertex::operator=	function
+# evidence: draws lines from each vertex along the packed normal, tangent and binormal (colours 0xFFFF0000, 0xFF00FF00, 0xFF0000FF; DrawPrimitiveUP line list) when switch 0x0032C5BC is set (descriptive name)
+0x0016303B	sgMesh::DrawNormals	function
+# evidence: slot 1 of sgMesh: DrawIndexedPrimitive(vb, ib) or DrawPrimitive(strip, vb) on the graphics device (descriptive name)
+0x001634DC	sgMesh::Draw	function
+# evidence: memmove-based copy/fill helpers of vector<u16> (template instances), used by 0x00163588 (descriptive names)
+0x00162F88	sgU16_Copy_backward_opt	function
+0x00162FA9	sgU16_fill_n	function
+0x00162FC5	sgU16_Uninit_copy	function
+0x00163004	sgU16_copy_backward	function
+0x0016301E	sgU16_Uninitialized_copy	function
+# evidence: vector<u16> members (length_error "vector<T> too long"; growth by half); push_back is called by sgStripifyMesh and GetIndices (descriptive names, Dinkumware member names)
+0x00163528	sgU16Vector::_Ufill	function
+0x00163548	sgU16Vector::_Xlen	function
+0x00163588	sgU16Vector::_Insert_n	function
+0x00163733	sgU16Vector::insert	function
+0x00163779	sgU16Vector::push_back	function
+0x001639C6	sgU16Vector::empty	function
+# evidence: per-component |a - b| > tolerance via fabs (thiscall on a vector); the tangent builder passes 0.001 (descriptive name)
+0x001637CB	sgVec3_NearlyEquals	function
+# evidence: clears three words +8.. and three u16 +0..; the face record of AddTriangle (0x14 bytes) (descriptive name)
+0x00163836	sgMeshFace::sgMeshFace	function
+# evidence: sgMeshDatabase vftable 0x002ADA1C slots 1-10: triangles of a mesh by primitive type 0 fan / 1 list / 2 strip, triangle, face and edge accessors (descriptive names)
+0x0016384F	sgMeshDatabase::AddMesh	function
+0x0016390B	sgMeshDatabase::AddTriangleFan	function
+0x0016394E	sgMeshDatabase::AddTriangleStrip	function
+0x001638C5	sgMeshDatabase::AddTriangleList	function
+0x00164280	sgMeshDatabase::AddTriangle	function
+0x00163AC3	sgMeshDatabase::GetFaceCount	function
+0x00163C4A	sgMeshDatabase::GetFace	function
+0x00164222	sgMeshDatabase::FindOrAddEdge	function
+0x00163ABB	sgMeshDatabase::GetEdgeCount	function
+0x00163C03	sgMeshDatabase::GetEdge	function
+# evidence: non-virtual helpers of the database (descriptive names)
+0x00163C10	sgMeshDatabase::AddEdgeFace	function
+0x00163C5A	sgMeshDatabase::FindEdge	function
+0x00164354	sgMeshDatabase::GetIndices	function
+# evidence: stores the sgMeshDatabase vftable and zeroes the two vectors / frees them (_Tidy 0x0011608C)
+0x0016416E	sgMeshDatabase::sgMeshDatabase	function
+0x00163D29	sgMeshDatabase::~sgMeshDatabase	function
+# evidence: vector<sgMeshFace> (0x14-byte elements, idiv 0x14) and vector<sgMeshEdge> (0x10-byte) members and algorithms (Dinkumware member names, descriptive)
+0x001639B0	sgMeshFaceVector::size	function
+0x001639E2	sgMeshFaceVector::capacity	function
+0x00163CC5	sgMeshFaceVector::_Ufill	function
+0x00163F01	sgMeshFaceVector::_Insert_n	function
+0x00164129	sgMeshFaceVector::insert	function
+0x001641E2	sgMeshFaceVector::push_back	function
+0x00163CA3	sgMeshEdgeVector::_Ufill	function
+0x00163CE9	sgMeshEdgeVector::_Xlen	function
+0x00163D43	sgMeshEdgeVector::_Insert_n	function
+0x001640EC	sgMeshEdgeVector::insert	function
+0x001641A2	sgMeshEdgeVector::push_back	function
+0x001639F8	sgMeshEdge_fill	function
+0x00163A1A	sgMeshFace_fill	function
+0x00163A3D	sgMeshEdge_Copy_backward_opt	function
+0x00163A66	sgMeshFace_Copy_backward_opt	function
+0x00163A90	sgMeshEdge_Construct	function
+0x00163AA5	sgMeshFace_Construct	function
+0x00163ACB	sgMeshEdge_copy_backward	function
+0x00163AE5	sgMeshFace_copy_backward	function
+0x00163AFF	sgMeshEdge_Uninit_copy	function
+0x00163B25	sgMeshFace_Uninit_copy	function
+0x00163B4B	sgMeshEdge_Uninit_fill_n	function
+0x00163B6D	sgMeshFace_Uninit_fill_n	function
+0x00163B8F	sgMeshEdge_Uninitialized_copy	function
+0x00163BAC	sgMeshFace_Uninitialized_copy	function
+0x00163BC9	sgMeshEdge_Uninitialized_fill_n	function
+0x00163BE6	sgMeshFace_Uninitialized_fill_n	function
+# evidence: messages "sgStripifyMesh() - non-manifold strip", "- Striper.Compute() failed", "- Partial object contains no valid strips"
+0x001643AC	sgStripifyMesh	function
+# evidence: builds a mesh through MeshMender::Mend (0x00154BC8) with tangent frames (format bits 0x7000 / 0x60008), __FILE__ SG_MeshDatabase.cpp lines 0x58A, 0x649 (descriptive name)
+0x001645D1	sgMesh_BuildTangentFrames	function
+# evidence: debug switches of DrawNormals / Draw (descriptive names)
+0x002E15D4	g_sgMeshDrawBinormals	data
+0x002E15D8	g_sgMeshDrawTangents	data
+0x002E15DC	g_sgMeshNormalLength	data
+0x002E15E0	g_sgMeshDrawNormalLines	data
+0x0032C5BC	g_sgMeshDrawNormals	data
+0x0032C5C0	g_sgMeshSkipDraw	data
+# evidence: tested by the tangent builder: crease angles 0.1 instead of 0.5, respect existing splits (descriptive name)
+0x0032C5C4	g_sgMeshMendTight	data

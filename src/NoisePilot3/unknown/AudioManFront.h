@@ -20,6 +20,8 @@
 #include "NoisePilot3/unknown/Thread.h"
 
 class CAudioManVector;
+// CAudioManPlayStateFront::Callback (AudioManPlayStateFront.h).
+typedef void (*CAudioManPlayStateFront_Callback)(s32 event, s32 playState, u32 user1, u32 user2);
 class CAudioManBankFront;
 class CAudioManPerformanceFront;
 
@@ -69,20 +71,22 @@ public:
 
     BOOL setup(const CAudioManConfig* config);                       // 0x000EA4B8
     BOOL shutdown();                                                 // 0x000EA349
-    BOOL update(BOOL ageWaves, BOOL send);                           // 0x000EA3C2
+    BOOL update(BOOL updateVoices, BOOL send);                       // 0x000EA3C2
     BOOL updateCourier(BOOL send);                                   // 0x000EA2FC
     BOOL receivePackets();                                           // 0x000EA00D
     static void procThreadUpdate(void* context, s32 mode);           // 0x000EA2CE
     BOOL setFilenameSource(u32 index, const char* name, u32 flags);  // 0x000E9AE3
 
     // Bank (waves and voices).
-    BOOL captureWave(u32 id, u32 file, u32 offset, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
-                     u32 a11, u32 a12, u32 a13, u32 a14, u32 a15);   // 0x000E9BB0
-    BOOL releaseWave(u32 id, u32 a2);                                // 0x000E9BD0
+    // The bank's captureWave (the callback type is CAudioManWaveFrontCallback::Callback).
+    BOOL captureWave(u32 sample, u32 file, u32 offset, BOOL streaming, BOOL looping, BOOL queueable,
+                     BOOL budgeted, BOOL priority9, BOOL priority10, BOOL priorityUp, void* callback, u32 user1,
+                     u32 user2, s32* outWave, s32* outCallback);     // 0x000E9BB0
+    BOOL releaseWave(s32 wave, BOOL stopPlayStates);                 // 0x000E9BD0
     BOOL unloadAgedWaves();                                          // 0x000E9BEB
-    BOOL bank_000E9C04();                                            // 0x000E9C04
-    BOOL bank_000E9C1D();                                            // 0x000E9C1D
-    BOOL removeWaveCallback(u32 a1, u32 a2);                         // 0x000E9C36
+    BOOL sendBankCommand2();                                         // 0x000E9C04
+    BOOL sendBankCommand3();                                         // 0x000E9C1D
+    BOOL removeWaveCallback(s32 wave, s32 callback);                 // 0x000E9C36
     BOOL setVoicePriority(s32 voice, u32 priority);                  // 0x000E9C51
     BOOL setVoiceGain(s32 voice, f32 gain);                          // 0x000E9C6C
     BOOL setVoicePitch(s32 voice, f32 pitch);                        // 0x000E9C95
@@ -91,24 +95,25 @@ public:
     BOOL setVoiceMinMaxDistance(s32 voice, f32 minDistance, f32 maxDistance);   // 0x000E9D02
     BOOL setVoiceDopplerFactor(s32 voice, f32 factor);               // 0x000E9D34
     BOOL setVoiceChannelGains(s32 voice, f32 g0, f32 g1, f32 g2, f32 g3, f32 g4, f32 g5);   // 0x000E9D5D
-    BOOL getIsEnoughVoicesFree(u32 wave, u32 type, BOOL* out);       // 0x000E9DE3
+    BOOL getIsEnoughVoicesFree(s32 wave, s32 type, BOOL* out);       // 0x000E9DE3
 
     // Performance (play states, listener).
     BOOL getListener(CAudioManVector** position, CAudioManVector** up, CAudioManVector** front);   // 0x000E9DAD
     BOOL setListener(const CAudioManVector* position, const CAudioManVector* up,
                      const CAudioManVector* front);                  // 0x000E9DC8
-    BOOL play(u32 wave, u32 type, u32 callback, u32 user1, u32 user2, s32* outVoice,
-              s32* outPlayState);                                    // 0x000E9DFE
+    BOOL play(s32 wave, s32 type, CAudioManPlayStateFront_Callback callback, u32 user1, u32 user2,
+              s32* outVoice, s32* outPlayState);                     // 0x000E9DFE
     BOOL stop(s32 playState);                                        // 0x000E9EBE
     BOOL pause(s32 playState);                                       // 0x000E9ED9
     BOOL resume(s32 playState, BOOL a2);                             // 0x000E9EF4
-    BOOL rob(u32 wave, u32 a2, u32 a3, u32 callback, u32 user1, u32 user2);   // 0x000E9F0F
-    BOOL enqueue(s32 playState, u32 wave);                           // 0x000E9F2F
+    BOOL rob(s32 wave, BOOL is3D, u32 maxPriority, CAudioManPlayStateFront_Callback callback, u32 user1,
+             u32 user2);                                             // 0x000E9F0F
+    BOOL enqueue(s32 playState, s32 wave);                           // 0x000E9F2F
     BOOL dequeue(s32 playState);                                     // 0x000E9F4A
     BOOL getQueuedWave(s32 playState, s32* out);                     // 0x000E9F65
-    BOOL perf_000E9F80();                                            // 0x000E9F80
-    BOOL perf_000E9F99();                                            // 0x000E9F99
-    BOOL perf_000E9FB2(u32 a1);                                      // 0x000E9FB2
+    BOOL pauseAll();                                                 // 0x000E9F80
+    BOOL resumeAll();                                                // 0x000E9F99
+    BOOL sendPerformanceCommand9(u32 value);                         // 0x000E9FB2
     BOOL setGain(f32 gain);                                          // 0x000E9FCD
     BOOL setIsUsingHeadphones(BOOL on);                              // 0x000E9FF2
 

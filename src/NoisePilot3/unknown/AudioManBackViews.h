@@ -6,6 +6,7 @@
 #pragma once
 #include "NoisePilot3/unknown/AudioManBack.h"
 
+template <> BOOL CSingleton<CAudioManBack>::create();   // 0x000DF1CD
 PON_REF(0x000DF1CD, &CSingleton<CAudioManBack>::create);   // (AudioManPerformanceBack.cpp)
 PON_REF(0x000DC658, &CAudioManBack::update);
 

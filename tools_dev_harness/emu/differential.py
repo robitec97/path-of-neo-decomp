@@ -203,6 +203,9 @@ class Differential:
         # shallow=callee: its own body runs for real, its callees are stubs again.
         shallow = {int(x, 16) for x in spec["shallow"]}
         site_args = self.image.push_counts(address)
+        # stub=callee:... on a transparent helper (fabs, memcmp, strcmp, ...) stubs it in
+        # this test (recorded like any stubbed call) instead of running it.
+        transparent = self.transparent - {int(item.split(":", 1)[0], 16) for item in spec["stub"]}
         deref = {a: list(v) for a, v in self.deref.items()}
         for item in spec["deref"]:
             # deref=callee:WHERE:bytes -> compare that many bytes at WHERE when the call is made
@@ -223,7 +226,7 @@ class Differential:
             for entry, allowed, extra, regs, stack in (
                     (address, self.image.body(address), ((RECON_BASE, blob),), orig_regs, orig_stack),
                     (recon_entry, code, ((RECON_BASE, blob),), regs, stack)):
-                m = Machine(self.image, seed, extra=extra, transparent=self.transparent, executed=executed,
+                m = Machine(self.image, seed, extra=extra, transparent=transparent, executed=executed,
                             signatures=self.image.signatures, stub_stack_bytes=dict(self.stub_stack_bytes))
                 m.custom_conv = self.custom_conv
                 m.returns_this = set(self.returns_this)
@@ -243,7 +246,10 @@ class Differential:
                 states.append((m, outcome))
             (m1, o1), (m2, o2) = states
             res.covered |= m1.covered
-            if "inconclusive" in o1 or "inconclusive" in o2 or o1 == o2 == "timeout":
+            # Both builds ran away (instruction limit, or the lazy-page limit: e.g. a
+            # walk through lazily filled memory that never ends): nothing to compare.
+            if "inconclusive" in o1 or "inconclusive" in o2 or o1 == o2 == "timeout" or \
+                    ("'lazy-limit'" in o1 and "'lazy-limit'" in o2):
                 res.inconclusive.append(o1 if "inconclusive" in o1 else o2)
                 continue
             diffs = self._compare(spec, seed, m1, o1, m2, o2, alias, res)
@@ -331,10 +337,12 @@ class Differential:
             else:
                 where = int(where)
             entries = m.out_params.setdefault(int(callee, 16), [])
-            # Per call and per entry: the fields of one result (x, y, z of a Vec3) get
-            # different values (the first entry keeps the value it always had).
-            value = (lambda n, kind=kind[0], k=len(entries): make_value(kind, seed, 400 + n + 0x10000 * k)) \
-                if kind else None
+            # Values are drawn per call. `{...}` lists of one call share the draw (lists
+            # of equal length give aligned tuples, e.g. an actor and its type); other
+            # kinds draw per entry, so the fields of one result (x, y, z of a Vec3,
+            # sine and cosine) differ (the first entry keeps the value it always had).
+            k = 0 if kind and kind[0].startswith("{") else len(entries)
+            value = (lambda n, kind=kind[0], k=k: make_value(kind, seed, 400 + n + 0x10000 * k)) if kind else None
             entries.append((where, int(offset or "0", 0), value))
         for item in spec["stub"]:
             # stub=callee:kind -> that callee's stub returns values of this kind

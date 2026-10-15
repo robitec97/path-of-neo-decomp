@@ -247,7 +247,7 @@ static inline void sgMeshLineVertex_Set(sgMeshLineVertex* v, f32 x, f32 y, f32 z
 // PON_FIXTURE dn: poke=0x41000000:float poke=0x41000004:float poke=0x41000008:float poke=0x41000010:float
 // PON_FIXTURE dn: poke=0x41100000:float poke=0x41100004:float poke=0x41100008:float poke=0x41100014:float
 // PON_FIXTURE dn: out=0x001708AA:0@0:float out=0x001708AA:0@4:float out=0x001708AA:0@8:float
-// PON_FIXTURE dn: poke=0x003282D8:0x4E000000 poke=0x4E000000:0x002AD89C deref=0x00161E8A:1:48
+// PON_FIXTURE dn: poke=0x003282D8:0x4E000000 poke=0x4E000000:0x002AD89C deref=0x00161E8A:1:48 execute=0x00162F5D
 // PON_TEST: use=dn poke=0x002E15E0:{1|0|1} poke=0x002E15D8:{1|1|0} poke=0x002E15D4:{1|0|1|1}
 // PON_TEST: poke=0x002E15DC:float seeds=128
 PON_FUNC(0x0016303B) void sgMesh::DrawNormals() {
@@ -343,12 +343,18 @@ PON_FUNC(0x00163548) void sgU16Vector::_Xlen() const {
 }
 
 // vector<u16>::_Insert_n(where, count, value): no EH frame (the u16 copies cannot throw).
+// The copy and fill helpers are stubbed (their calls compared): with the
+// independent pokes some vectors are inconsistent (first NULL, last not), and
+// executed copies of such ranges would run for gigabytes. `where` <= `last`
+// always (the inline fill loops are bounded). The capacity overflow to 0
+// (0x00163600) needs a "negative" size and capacity (first 0x90000000): the
+// capacity is a signed shift of the byte distance, never above 0x3FFFFFFF for
+// a valid vector.
 // PON_FIXTURE in: conv=thiscall ret=void seeds=512 stub=0x00046D72:0x4C000000
-// PON_FIXTURE in: execute=0x00163528,0x00162FA9,0x0016301E,0x00162FC5,0x00163004,0x00162F88
-// PON_FIXTURE in: poke=0x4F000104:{0|0x4D000000} poke=0x4F000108:{0x4D000000|0x4D000002|0x4D000006}
-// PON_FIXTURE in: poke=0x4F00010C:{0x4D000004|0x4D000010|0x40000000}
-// PON_FIXTURE in: poke=0x4D000000:0x22221111 poke=0x4D000004:0x44443333 poke=0x40000100:0x5555
-// PON_TEST: use=in args={0x4D000000|0x4D000002},{0|1|2|3|0x7FFFFFFF|0xFFFFFFF0},0x40000100
+// PON_FIXTURE in: poke=0x4F000104:{0|0x0FFFFFF0|0x90000000} poke=0x4F000108:{0x0FFFFFF4|0x10000000}
+// PON_FIXTURE in: poke=0x4F00010C:{0x0FFFFFF8|0x10000010|0x10000004}
+// PON_FIXTURE in: poke=0x0FFFFFF0:0x22221111 poke=0x0FFFFFF4:0x44443333 poke=0x40000100:0x5555
+// PON_TEST: use=in args={0x0FFFFFF0|0x0FFFFFF2},{0|1|2|3|0x3FFFFFFF|0x7FFFFFFF|0xFFFFFFF0},0x40000100
 PON_FUNC(0x00163588) void sgU16Vector::_Insert_n(u16* where, u32 count, const u16& value) {
     u16 tmp = value;
     u32 cap = capacity();
@@ -702,8 +708,10 @@ PON_FUNC(0x00163D29) sgMeshDatabase::~sgMeshDatabase() {
 // vector<sgMeshEdge>::_Insert_n(where, count, value). Its catch block
 // (0x00163E4C: frees the new array, rethrows) is EH code, not a function
 // (config/not_functions.d, function_overrides.d). size() and capacity() are the
-// folded out-of-line instances; they run for real.
-// PON_FIXTURE ie: conv=thiscall ret=void seeds=512 stub=0x00046D72:0x4C000000 execute=0x00150A26,0x00150A65
+// folded out-of-line instances, stubbed with values per call (0x0B000000 reaches
+// the capacity overflow to 0).
+// PON_FIXTURE ie: conv=thiscall ret=void seeds=512 stub=0x00046D72:0x4C000000
+// PON_FIXTURE ie: stub=0x00150A26:{0|1|3|0x0B000000} stub=0x00150A65:{0|2|8|0x0B000000}
 // PON_FIXTURE ie: poke=0x4F000104:{0|0x4D000000} poke=0x4F000108:{0x4D000000|0x4D000010|0x4D000030}
 // PON_FIXTURE ie: poke=0x4F00010C:{0x4D000020|0x4D000040|0x4D000100}
 // PON_TEST: use=ie args={0x4D000000|0x4D000010},{0|1|2|3|0x0FFFFFFF|0xFFFFFFF0},ptr
@@ -743,7 +751,8 @@ PON_FUNC(0x00163D43) void sgMeshEdgeVector::_Insert_n(sgMeshEdge* where, u32 cou
 }
 
 // vector<sgMeshFace>::_Insert_n (catch block 0x00164010).
-// PON_FIXTURE if: conv=thiscall ret=void seeds=512 stub=0x00046D72:0x4C000000 execute=0x001639B0,0x001639E2
+// PON_FIXTURE if: conv=thiscall ret=void seeds=512 stub=0x00046D72:0x4C000000
+// PON_FIXTURE if: stub=0x001639B0:{0|1|3|0x0B000000} stub=0x001639E2:{0|2|8|0x0B000000}
 // PON_FIXTURE if: poke=0x4F000104:{0|0x4D000000} poke=0x4F000108:{0x4D000000|0x4D000014|0x4D00003C}
 // PON_FIXTURE if: poke=0x4F00010C:{0x4D000028|0x4D000050|0x4D000140}
 // PON_TEST: use=if args={0x4D000000|0x4D000014},{0|1|2|3|0x0CCCCCCC|0xFFFFFFF0},ptr
@@ -796,9 +805,10 @@ PON_FUNC(0x001640EC) sgMeshEdge** sgMeshEdgeVector::insert(sgMeshEdge** ret, sgM
     return ret;
 }
 
-// vector<sgMeshFace>::insert(where, value).
+// vector<sgMeshFace>::insert(where, value) (the vector is valid: `where` and `first`
+// are face-aligned, the distance an exact multiple of 20 as pointer subtraction needs).
 // PON_TEST: conv=thiscall args=ptr,{0x4D000000|0x4D000014|0x4D000050},ptr ret=ptr
-// PON_TEST: poke=0x4F000104:{0|0x4D000000|0x4D000014} stub=0x001639B0:{0|1|3}
+// PON_TEST: poke=0x4F000104:{0x4D000000|0x4D000014} stub=0x001639B0:{0|1|3}
 PON_FUNC(0x00164129) sgMeshFace** sgMeshFaceVector::insert(sgMeshFace** ret, sgMeshFace* where,
                                                           const sgMeshFace& value) {
     u32 off = size() == 0 ? 0 : where - m_first;
@@ -858,9 +868,9 @@ PON_FUNC(0x00164222) s32 sgMeshDatabase::FindOrAddEdge(u16 a, u16 b) {
 
 // Slot 5: a face for the triangle (a, b, c) unless two corners coincide; its
 // corners are ordered by its first two edges. GetEdge (slot 10) is the real
-// one (database poked); the face handed to push_back is compared.
+// one (database poked, run for real); the face handed to push_back is compared.
 // PON_FIXTURE at: conv=thiscall ret=bool poke=0x4F000100:0x002ADA1C poke=0x4F000108:0x4D000000
-// PON_FIXTURE at: stub=0x00163C10:{0|1|2} stub=0x001639B0:{0|5}
+// PON_FIXTURE at: stub=0x00163C10:{0|1|2} stub=0x001639B0:{0|5} execute=0x00163C03
 // PON_FIXTURE at: poke=0x4D000000:{0x00020001|0x00030001} poke=0x4D000010:{0x00030001|0x00030002|0x00020001}
 // PON_FIXTURE at: poke=0x4D000020:{0x00030002|0x00040001} deref=0x001641E2:0:20
 // PON_TEST: use=at args={1|2|0x10001},{2|3|1},{3|1|0x20003}
@@ -926,7 +936,7 @@ PON_FUNC(0x00164354) void sgMeshDatabase::GetIndices(sgU16Vector* out) {
 // Compute's result is poked; the create block handed to Init and the strip
 // vector's growth are compared.
 // PON_FIXTURE st: args=0x40000100 ret=ptr stub=0x0017B5E7:{0|1|1|1} stub=0x0017B986:{0|1|1|1}
-// PON_FIXTURE st: out=0x00164354:0@4:0x4D000000 out=0x00164354:0@8:{0x4D000000|0x4D000006|0x4D000012}
+// PON_FIXTURE st: out=0x00164354:0@4:{0|0x4D000000} out=0x00164354:0@8:{0x4D000000|0x4D000006|0x4D000012}
 // PON_FIXTURE st: deref=0x0017B5E7:0:16 out=0x0017B986:0@0:{0|1|2|0x80000000} out=0x0017B986:0@4:0x41000000
 // PON_FIXTURE st: out=0x0017B986:0@8:0x41100000 poke=0x41000000:{0|2|3|5} poke=0x41000004:{3|4|1}
 // PON_FIXTURE st: poke=0x41100000:0x00020001 poke=0x41100004:0x00040003 poke=0x41100008:0x00060005
@@ -1026,7 +1036,15 @@ static inline f32* sgVertexElementW(const sgVertexLock& lock, u32 index) {
 // PON_FIXTURE bt: stub=0x00150A39:{0|1|2} stub=0x00170AC5:0x45000000 poke=0x45000000:0x002AEA2C
 // PON_FIXTURE bt: stub=0x00046D5B:{0x46000000|0x46000000|0} stub=0x000187A3:0x47000000 poke=0x47000000:0x002AD9EC
 // PON_FIXTURE bt: stub=0x00162E74:0x48000000 deref=0x00170861:0:12 deref=0x001637CB:ecx:12 stub=0x001637CB:{0|1}
-// PON_FIXTURE bt: deref=0x00023E46:ecx:12
+// PON_FIXTURE bt: deref=0x00023E46:ecx:12 out=0x00154BC8:0@4:0x4E100000 out=0x00154BC8:2@4:0x4E000000
+// PON_FIXTURE bt: out=0x00154BC8:1@4:{0|0x4E200000|0x4E200000} out=0x00154BC8:1@8:{0x4E200000|0x4E20000C|0x4E200018}
+// PON_FIXTURE bt: poke=0x4E200000:0 poke=0x4E200004:1 poke=0x4E200008:2 poke=0x4E20000C:1 poke=0x4E200010:2
+// PON_FIXTURE bt: poke=0x4E200014:0x10000 poke=0x4E000000:{0|1} poke=0x4E000004:{1|0}
+// PON_FIXTURE bt: poke=0x4E10000C:float poke=0x4E100010:float poke=0x4E100014:float poke=0x4E100020:float
+// PON_FIXTURE bt: poke=0x4E100024:float poke=0x4E100028:float poke=0x4E10002C:float poke=0x4E100030:float
+// PON_FIXTURE bt: poke=0x4E100034:float poke=0x4E100044:float poke=0x4E100048:float poke=0x4E10004C:float
+// PON_FIXTURE bt: poke=0x4E100058:float poke=0x4E10005C:float poke=0x4E100060:float poke=0x4E100064:float
+// PON_FIXTURE bt: poke=0x4E100068:float poke=0x4E10006C:float
 // PON_TEST: use=bt
 PON_FUNC(0x001645D1) sgMesh* sgMesh_BuildTangentFrames(sgMesh* mesh, u8 stripify, u8 packed) {
     sgIndexBuffer* indexBuffer = mesh->GetIndexBuffer();

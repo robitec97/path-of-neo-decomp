@@ -1,0 +1,110 @@
+# Names of src/NoisePilot3/unknown/AudioManBankBack.cpp. Class name from RTTI; message names as noted, the others descriptive.
+address	name	kind
+# evidence: descriptive: state 7 (loaded) and no unload requested; captureVoice's "Target Wave is not loaded!" follows it
+0x000DD4B5	CAudioManWaveBack::getIsLoaded	function
+# evidence: message "CAudioManBankBack::getWave():  Failed to get Wave!"
+0x000DD4C8	CAudioManBankBack::getWave	function
+# evidence: message "CAudioManVoiceBack::getVoiceBuffer():  Invalid Voice handle %u!" (the class name in it is the original's slip)
+0x000DD4FE	CAudioManBankBack::getVoiceBuffer	function
+# evidence: descriptive: an Xbox ADPCM WAVEFORMATEX with 1 channel (setupFormats uses it for the 3D and 2D mono formats)
+0x000DD536	CAudioManBankBack::setupFormatMono	function
+# evidence: descriptive: an Xbox ADPCM WAVEFORMATEX with 2 channels
+0x000DD585	CAudioManBankBack::setupFormatStereo	function
+# evidence: descriptive: a 6-channel PCM WAVEFORMATEXTENSIBLE (channel mask 0x3F)
+0x000DD5D4	CAudioManBankBack::setupFormatSurround	function
+# evidence: message "CAudioManBankBack::unloadWave():  Failed to unload Wave!"
+0x000DD636	CAudioManBankBack::unloadWave	function
+# evidence: message "CAudioManBankBack::getIsWaveLoaded():  Failed to get target Wave!"
+0x000DD683	CAudioManBankBack::getIsWaveLoaded	function
+# evidence: message "CAudioManBankBack::batchWaveLoadBegin():  Batching count is maxed at %u!"
+0x000DD6CA	CAudioManBankBack::batchWaveLoadBegin	function
+# evidence: message "CAudioManBankBack::batchWaveLoadEnd():  We aren't batching to begin with!"
+0x000DD6F3	CAudioManBankBack::batchWaveLoadEnd	function
+# evidence: message "CAudioManBankBack::setup():  Failed to setup buffer formats!" (setup's call)
+0x000DD728	CAudioManBankBack::setupFormats	function
+# evidence: descriptive: the preloaded header of a sample of a source (CAudioManWaveBack::loadHeader calls it)
+0x000DD765	CAudioManBankBack::getHeader	function
+# evidence: message "CAudioManBankBack::removeWave():  Failed to remove Wave from list!"
+0x000DD792	CAudioManBankBack::removeWave	function
+# evidence: message "CAudioManBankBack::removeVoice():  Failed to remove Voice from list!"
+0x000DD7D2	CAudioManBankBack::removeVoice	function
+# evidence: message "CAudioManBankBack::updateVoiceBuffers():  Failed to update Voice Buffer!"
+0x000DD81A	CAudioManBankBack::updateVoiceBuffers	function
+# evidence: constructor (vptr store 0x002934E0, RTTI CSingleton<CAudioManBankBack>)
+0x000DD85B	CSingleton<CAudioManBankBack>::CSingleton	function
+# evidence: destructor (vptr store 0x002934E0, tail call to ~CHeapBase)
+0x000DD86D	CSingleton<CAudioManBankBack>::~CSingleton	function
+# evidence: new of 0x1C-byte objects with ctor 0x000E19A0 / dtor 0x000E1DFF (CAudioManVoiceBuffer), as the other NP3New instances
+0x000DD878	NP3New<CAudioManVoiceBuffer>	function
+# evidence: new of 8-byte objects with ctor 0x000E4077 / the empty dtor (CAudioManWaveHeader)
+0x000DD917	NP3New<CAudioManWaveHeader>	function
+# evidence: slot 0 of the CSingleton<CAudioManBankBack> vftable (0x002934E0)
+0x000DD9B5	CSingleton<CAudioManBankBack>::scalarDeletingDestructor	function
+# evidence: vector deleting destructor of 8-byte objects with the empty dtor (NP3Delete<CAudioManWaveHeader> calls it with 3)
+0x000DD9D1	CAudioManWaveHeader::vectorDeletingDestructor	function
+# evidence: slot 0 of the CAudioManVoiceBuffer vftable (dtor 0x000E1DFF, element size 0x1C)
+0x000DDA1C	CAudioManVoiceBuffer::vectorDeletingDestructor	function
+# evidence: message "CAudioManBankBack::getVoice():  Failed to get Voice!"
+0x000DDA67	CAudioManBankBack::getVoice	function
+# evidence: message "CAudioManBankBack::setVoiceGain():  Failed to get Voice!"
+0x000DDADB	CAudioManBankBack::setVoiceGain	function
+# evidence: message "CAudioManBankBack::setVoicePitch():  Failed to get Voice!"
+0x000DDB25	CAudioManBankBack::setVoicePitch	function
+# evidence: message "CAudioManBankBack::setVoicePan():  Failed to get Voice!"
+0x000DDB6F	CAudioManBankBack::setVoicePan	function
+# evidence: message "CAudioManBankBack::setVoiceReverbWetness():  Failed to get Voice!"
+0x000DDBB9	CAudioManBankBack::setVoiceReverbWetness	function
+# evidence: message "CAudioManBankBack::setVoicePosition():  Failed to get Voice!"
+0x000DDC03	CAudioManBankBack::setVoicePosition	function
+# evidence: message "CAudioManBankBack::setVoiceMinMaxDistance():  Failed to get Voice!"
+0x000DDC4D	CAudioManBankBack::setVoiceMinMaxDistance	function
+# evidence: message "CAudioManBankBack::setVoiceVelocity():  Failed to get Voice!"
+0x000DDCA3	CAudioManBankBack::setVoiceVelocity	function
+# evidence: message "CAudioManBankBack::setVoiceChannelGains():  Failed to get Voice!"
+0x000DDCED	CAudioManBankBack::setVoiceChannelGains	function
+# evidence: message "CAudioManBankBack::setupVoiceBuffers():  Failed to setup Voice Buffer!"
+0x000DDD46	CAudioManBankBack::setupVoiceBuffers	function
+# evidence: descriptive: shuts every voice buffer down and frees the array (shutdown calls it)
+0x000DDE49	CAudioManBankBack::shutdownVoiceBuffers	function
+# evidence: message "CAudioManBankBack::addWave():  Failed to add Wave to list!"
+0x000DDE84	CAudioManBankBack::addWave	function
+# evidence: message "CAudioManBankBack::addVoice():  Failed to add Voice to list!"
+0x000DDED6	CAudioManBankBack::addVoice	function
+# evidence: descriptive: removeVoice by a handle over all voice lists (releaseVoice's "Failed to remove Voice!")
+0x000DDF32	CAudioManBankBack::removeVoiceByHandle	function
+# evidence: no growth step and every link used, as CChain<CNP3Preset>::isFull (0x000CB494); loadWave's "Wave list is full!"
+0x000DDF6A	CChain<CAudioManWaveBack>::isFull	function
+# evidence: delete / delete[] (vector deleting destructor 0x000DD9D1) of CAudioManWaveHeader, as the other NP3Delete instances
+0x000DDF91	NP3Delete<CAudioManWaveHeader>	function
+# evidence: message "CAudioManBankBack::captureVoice():  Failed to grab target Wave!"
+0x000DDFC9	CAudioManBankBack::captureVoice	function
+# evidence: message "CAudioManBankBack::releaseVoice():  Failed to get target Voice!"
+0x000DE17B	CAudioManBankBack::releaseVoice	function
+# evidence: message "CAudioManBankBack::updateVoiceReverb():  Failed to get Voice Buffer!"
+0x000DE1FB	CAudioManBankBack::updateVoiceReverb	function
+# evidence: message "CAudioManPerformanceBack::triggerVoices():  Failed to trigger Voices!" (its only caller)
+0x000DE2AA	CAudioManBankBack::triggerVoices	function
+# evidence: message "CAudioManBankBack::updateVoices():  Failed to update Voice!"
+0x000DE357	CAudioManBankBack::updateVoices	function
+# evidence: message "CAudioManBankBack::verifySource():  Verifying %s (index %u, sharee %u)..."
+0x000DE3B2	CAudioManBankBack::verifySource	function
+# evidence: message "CAudioManBankBack::updateWaves():  Failed to update Wave!"
+0x000DE61F	CAudioManBankBack::updateWaves	function
+# evidence: vftable 0x00294210 slot 2; undoes setup (setup's failure path calls it)
+0x000DE729	CAudioManBankBack::shutdown	function
+# evidence: message "CAudioManBankBack::update():  Failed to update Waves!"; vftable slot 3
+0x000DE83D	CAudioManBankBack::update	function
+# evidence: message "CAudioManBankBack::setFilenameSource():  Filename %s is too long!"
+0x000DE887	CAudioManBankBack::setFilenameSource	function
+# evidence: constructor (vptr store 0x00294210)
+0x000DE914	CAudioManBankBack::CAudioManBankBack	function
+# evidence: destructor (vptr store 0x00294210; NP3New<CAudioManBankBack> passes it)
+0x000DE9A6	CAudioManBankBack::~CAudioManBankBack	function
+# evidence: message "CAudioManBankBack::setup():  Invalid number of Waves!"; vftable slot 1
+0x000DEA15	CAudioManBankBack::setup	function
+# evidence: descriptive: the wave list's next free link index, as CNP3's 0x000CF513 (loadWave passes it as the new wave's handle)
+0x000DEC21	CChain_WaveBack_GetFreeIndex_000DEC21	function
+# evidence: message "CAudioManBankBack::loadWave():  Wave list is full!"
+0x000DEC6E	CAudioManBankBack::loadWave	function
+# evidence: the 16 bytes setupFormatSurround copies into SubFormat: KSDATAFORMAT_SUBTYPE_PCM (00000001-0000-0010-8000-00AA00389B71)
+0x00260EC8	g_np3SubtypePCM_00260EC8	data

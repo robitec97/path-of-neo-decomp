@@ -4940,7 +4940,7 @@ static __forceinline f32 Actor_Wrap180(f32 a) {
 // PON_FIXTURE hit: poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float
 // PON_FIXTURE hit: stub=0x000AEC07:{0xFF|3|0} out=0x000AEC07:3:float out=0x000AEC07:3@4:float out=0x000AEC07:3@8:float
 // PON_FIXTURE hit: poke=0x4030041C:0x40700000 poke=0x40700148:0x4A poke=0x40300040:float poke=0x40300048:float
-// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135|180|-190}
+// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135|180|-190|-300|300}
 // PON_FIXTURE hit: stub=0x00047263:{0x4A400000} poke=0x4A4000BC:{0|0|1} poke=0x002EEC5C:0x4A500000
 // PON_FIXTURE hit: poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}
 // PON_FIXTURE hit: poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}
@@ -5449,7 +5449,7 @@ static __forceinline void Actor_ForgetPtr(void* slot, void* who) {
 // "free": the actor 0x40000000 (header 0x4B000000), another actor 0x40200000 (AI 0x4C200000, aiheader 0x4D200000).
 // PON_FIXTURE free: poke=0x40000178:{0|0x4C000000} poke=0x40000144:0x4B000000 poke=0x4B000028:{0xA|0xF|1|0x12}
 // PON_FIXTURE free: poke=0x400004A8:{0|0x4A000000} poke=0x4B000000:{0|1} poke=0x002EEC54:0x40100000 poke=0x401001BC:0x4A100000
-// PON_FIXTURE free: poke=0x40000470:{0|0x4A200000} poke=0x4A200000:0x4A210000 poke=0x4A210000:0x7C2D0000 poke=0x400003F4:{0|0x40300000} poke=0x400003EC:0
+// PON_FIXTURE free: poke=0x40000470:{0|0x4A200000} poke=0x4A200000:0x4A210000 poke=0x4A210000:0x7C2D0000 poke=0x400003F4:{0|0x40300000} poke=0x400003EC:{0|0|0x40800000}
 // PON_FIXTURE free: poke=0x40000084:{0|0x40400000} poke=0x40400080:0x40000000 poke=0x4010014C:{0x40200000|0x40000000|0}
 // PON_FIXTURE free: poke=0x40100150:{0|0x40200000} poke=0x40200080:{0|0x40000000} poke=0x40000080:{0|0x40500000}
 // PON_FIXTURE free: poke=0x40000088:{0|8} poke=0x40500084:0x40000000 poke=0x40500080:0 poke=0x40500144:0x4B100000 poke=0x4050016C:0 poke=0x402003F8:{0x40000000|0} poke=0x402003FC:{0x40000000|0}
@@ -5473,7 +5473,14 @@ static __forceinline void Actor_ForgetPtr(void* slot, void* who) {
 // PON_FIXTURE free: poke=0x4000016C:{0|0x4D000000} poke=0x400003E8:{0|0x4AC00000} poke=0x40000168:{0|0x4AD00000}
 // PON_FIXTURE free: poke=0x4AD00008:{0|0x4AE00000} poke=0x4AE00008:0 poke=0x40000164:{0|0x4AF00000}
 // PON_FIXTURE free: poke=0x002EF34C:{0|0x7C300000} poke=0x002EFB0C:0x7C400000
-// PON_TEST: args=0x40000000 ret=void use=free seeds=1024
+// Held items are freed first, recursively, while +0x3EC is set: the item 0x40800000 (owner 0x40000000)
+// leaves the owner's list in Actor_SetOwner, which runs shallow= for that.
+// PON_FIXTURE free: shallow=0x000ABDDA poke=0x408003F4:0x40000000 poke=0x40800080:0 poke=0x40800084:0
+// PON_FIXTURE free: poke=0x408003EC:0 poke=0x40800178:0 poke=0x40800144:0x4B100000 poke=0x4080016C:0
+// PON_FIXTURE free: poke=0x408004A8:0 poke=0x40800470:0 poke=0x40800440:0 poke=0x40800168:0 poke=0x40800164:0
+// 0x000B4493 cannot run: 0x000B4451-0x000B4460 already cleared the aiheader's +0x1F0 when it held the
+// freed (non-NULL) actor, and the stores in between write NULL to its +0x30C / +0x310 only.
+// PON_TEST: args=0x40000000 ret=void use=free seeds=1024 dead=0xB4493-0xB4493
 PON_FUNC(0x000B4160) void Actor_Free(SX2Actor* a) {
     AI_ClearPlayerMark_Actor_00086B0C(a);
     a->SetLTF(NULL);

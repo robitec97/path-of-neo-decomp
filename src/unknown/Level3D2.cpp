@@ -25,6 +25,8 @@ double sqrt(double x);
 
 void RimTrace(const char* format, ...);   // 0x00117227
 PON_REF(0x00117227, &RimTrace);
+void Level_XBDebugPrintf_00156F2E(const char* format, ...);   // XBDebug_Printf
+PON_REF(0x00156F2E, &Level_XBDebugPrintf_00156F2E);
 void SXAlloc_SetThreadHeap(int heap, u8 flag);   // 0x0004655D (SXAlloc.cpp)
 PON_REF(0x0004655D, &SXAlloc_SetThreadHeap);
 
@@ -1754,7 +1756,7 @@ struct LevelBind {
 // PON_FIXTURE rb: poke=0x4C000018:0x4C100000 poke=0x4C00001C:0x4C200000
 // PON_FIXTURE rb: poke=0x4C100018:{0|7|0} poke=0x4C10001C:{0|0x40005|0x80005|0xC0005|0x140005|0x180005|0x1C0005|0x2C0005|0x300005|0x340005|0x380005|0x400005|0x440005}
 // PON_FIXTURE rb: poke=0x4C100040:{0|7|0} poke=0x4C100044:{0|0x40005|0x80005|0xC0005|0x140005|0x180005|0x1C0005|0x2C0005|0x300005|0x340005|0x380005|0x400005|0x440005}
-// PON_FIXTURE rb: poke=0x4C100068:{0|7|0} poke=0x4C10006C:{0|0x40005|0x80005|0xC0005|0x140005|0x180005|0x1C0005|0x2C0005|0x300005|0x340005|0x380005|0x400005|0x440005}
+// PON_FIXTURE rb: poke=0x4C100068:7 poke=0x4C10006C:{0x1C0005|0x380005|0xC0005|0x300005|0x340005|0x80005}
 // PON_FIXTURE rb: poke=0x4C200000:{0|0x10000|0x20000} poke=0x4C200004:0x4C300000 poke=0x4C200008:{0x10000|0x20000} poke=0x4C20000C:0x4C300000
 // PON_FIXTURE rb: poke=0x4C300004:{0|8|0xF7|0xFF} poke=0x4C300008:0x4C400000 poke=0x4C300014:{8|0} poke=0x4C300018:0x4C400000
 // PON_FIXTURE rb: poke=0x4C40001C:{0|1|2} poke=0x4C400024:{0|3} poke=0x4C40002C:{1|5}
@@ -1765,22 +1767,22 @@ struct LevelBind {
 // The level: sectors, camera paths, the 0x7C-byte records, markers.
 // PON_FIXTURE rb: poke=0x4010014C:{0|1|2} poke=0x4010019C:0x4D100000 poke=0x40100150:{0|1|2} poke=0x401001A0:0x4D200000
 // PON_FIXTURE rb: poke=0x40100154:{0|1|2} poke=0x401001B4:0x4D300000 poke=0x40100160:{0|1|2} poke=0x401001B0:0x4D400000
-// PON_FIXTURE rb: poke=0x4D20001C:{0x7FFFFFFF|0x2C0005} poke=0x4D2000FC:0x2C0005 poke=0x4D300068:{0x7FFFFFFF|0x7FFFFFFF|0x380005} poke=0x4D3000E4:0x380005 poke=0x4D40007C:{0x7FFFFFFF|0x180005} poke=0x4D400110:0x180005
+// PON_FIXTURE rb: poke=0x4D20001C:0x7FFFFFFF poke=0x4D2000FC:0x2C0005 poke=0x4D300068:0x7FFFFFFF poke=0x4D3000E4:0x380005 poke=0x4D40007C:0x7FFFFFFF poke=0x4D400110:0x180005
 // The sector 0x4D100000 (and the lights of the next one, 0x4D1000F0).
-// PON_FIXTURE rb: poke=0x4D100030:{0|1|2} poke=0x4D100068:0x4E100000 poke=0x4D100034:{0|1|2} poke=0x4D10006C:0x4E200000
-// PON_FIXTURE rb: poke=0x4D100038:{0|1|2} poke=0x4D10008C:0x4E300000 poke=0x4D10003C:{0|1|2} poke=0x4D100090:0x4E400000
-// PON_FIXTURE rb: poke=0x4D100040:{0|1|2} poke=0x4D100094:0x4E500000 poke=0x4D100044:{0|1|2} poke=0x4D100070:0x4E600000
-// PON_FIXTURE rb: poke=0x4D100054:{0|1|2} poke=0x4D100084:0x4E700000 poke=0x4D10005C:{0|1|2} poke=0x4D100098:0x4E800000
-// PON_FIXTURE rb: poke=0x4D100060:{0|1|2} poke=0x4D10009C:0x4E900000
+// PON_FIXTURE rb: poke=0x4D100030:{1|2|2} poke=0x4D100068:0x4E100000 poke=0x4D100034:{1|2|2} poke=0x4D10006C:0x4E200000
+// PON_FIXTURE rb: poke=0x4D100038:{1|2|2} poke=0x4D10008C:0x4E300000 poke=0x4D10003C:{1|2|2} poke=0x4D100090:0x4E400000
+// PON_FIXTURE rb: poke=0x4D100040:{1|2|2} poke=0x4D100094:0x4E500000 poke=0x4D100044:{1|2|2} poke=0x4D100070:0x4E600000
+// PON_FIXTURE rb: poke=0x4D100054:{1|2|2} poke=0x4D100084:0x4E700000 poke=0x4D10005C:{1|2|2} poke=0x4D100098:0x4E800000
+// PON_FIXTURE rb: poke=0x4D100060:{1|2|2} poke=0x4D10009C:0x4E900000
 // PON_FIXTURE rb: poke=0x4D100134:{0|1|2} poke=0x4D100160:0x4E600000
-// PON_FIXTURE rb: poke=0x4E100058:{0x7FFFFFFF|0x80005} poke=0x4E1000E8:0x80005 poke=0x4E200034:{0x7FFFFFFF|0x140005} poke=0x4E2000BC:0x140005
-// PON_FIXTURE rb: poke=0x4E300004:{0x7FFFFFFF|0x340005} poke=0x4E30002C:0x340005 poke=0x4E400004:{0x7FFFFFFF|0x300005} poke=0x4E40005C:0x300005
-// PON_FIXTURE rb: poke=0x4E500008:{0x7FFFFFFF|0x400005} poke=0x4E50006C:0x400005 poke=0x4E600004:{0x7FFFFFFF|0xC0005} poke=0x4E6001E0:0xC0005
-// PON_FIXTURE rb: poke=0x4E700020:{0x7FFFFFFF|0x1C0005} poke=0x4E70005C:0x1C0005 poke=0x4E800068:{0x7FFFFFFF|0x380005} poke=0x4E8000E4:0x380005
-// PON_FIXTURE rb: poke=0x4E900024:{0x7FFFFFFF|0x440005} poke=0x4E90009C:0x440005
+// PON_FIXTURE rb: poke=0x4E100058:0x7FFFFFFF poke=0x4E1000E8:0x80005 poke=0x4E200034:0x7FFFFFFF poke=0x4E2000BC:0x140005
+// PON_FIXTURE rb: poke=0x4E300004:0x7FFFFFFF poke=0x4E30002C:0x340005 poke=0x4E400004:0x7FFFFFFF poke=0x4E40005C:0x300005
+// PON_FIXTURE rb: poke=0x4E500008:0x7FFFFFFF poke=0x4E50006C:0x400005 poke=0x4E600004:0x7FFFFFFF poke=0x4E6001E0:0xC0005
+// PON_FIXTURE rb: poke=0x4E700020:0x7FFFFFFF poke=0x4E70005C:0x1C0005 poke=0x4E800068:0x7FFFFFFF poke=0x4E8000E4:0x380005
+// PON_FIXTURE rb: poke=0x4E900024:0x7FFFFFFF poke=0x4E90009C:0x440005
 // The script's group: pointer lists to the same records.
-// PON_FIXTURE rb: poke=0x4D000038:{0|0x10001|0x20002|0x10002} poke=0x4D00003C:{0|0x10001|0x20002|0x20001}
-// PON_FIXTURE rb: poke=0x4D000040:{0|1|2|2} poke=0x4D000044:{0|0x10001|0x20002|0x10002}
+// PON_FIXTURE rb: poke=0x4D000038:{0x10001|0x20002|0x10002|0x20001} poke=0x4D00003C:{0x10001|0x20002|0x20001|0x10002}
+// PON_FIXTURE rb: poke=0x4D000040:{1|2} poke=0x4D000044:{0x10001|0x20002|0x10002|0x20001}
 // PON_FIXTURE rb: poke=0x4D000058:0x4D500000 poke=0x4D00005C:0x4D500100 poke=0x4D000060:0x4D500200 poke=0x4D000064:0x4D500300
 // PON_FIXTURE rb: poke=0x4D000068:0x4D500400 poke=0x4D00006C:0x4D500500 poke=0x4D000070:0x4D500600 poke=0x4D000074:0x4D500700
 // PON_FIXTURE rb: poke=0x4D500000:0x4E100000 poke=0x4D500004:0x4E100090 poke=0x4D500100:0x4E200000 poke=0x4D500104:0x4E200088
@@ -2859,8 +2861,6 @@ PON_DATA(0x002D4E50) f32 g_levelExplosionImpulse = 0.01f;   // impulse per damag
 
 void Level_SetObjectAnimation(LevelObject* o, f32 frame, f32 speed, f32 a4);   // 0x000C675E
 void Level_SetObjectState(LevelObject* o, u32 state);                       // 0x000C66DE
-PON_REF(0x000C675E, &Level_SetObjectAnimation);   // TEMP until defined below
-PON_REF(0x000C66DE, &Level_SetObjectState);       // TEMP until defined below
 
 // Damages the objects an explosion hit (a NULL entry ends the list): an
 // object the player holds while player flag 0x2E is set is spared; a
@@ -3127,12 +3127,180 @@ PON_FUNC(0x000C3A1A) void Level_DrawSectors(void* lib) {
         g_levelSortEnd_002EF2EC(lib, 1);
 }
 
+// The visibility pass of a frame: moves the attached triggers, lets the
+// platform activate / deactivate sectors (or a visibility callback), then,
+// with debug setting +0x130, for every visible sector (hidden ones only with
+// game flag 0x800) that is drawn (0x10000): clip planes from its screen
+// rectangle, active lists, group fading, and per visible object (not 0x80)
+// the sphere test against the sector's planes and the view's safe planes
+// (flag 1 keeps it): visible objects pick their LOD entry (0x8000000), are
+// collected for lighting (0x1000000, at most 200), drop out beyond their
+// model's distance (model flag 0x40) or record their depth and fade. The
+// deepest depth per frame (and that of sectors without 0x2010) becomes the
+// dynamic far distance. Then the lights and shadows are chosen, the frame's
+// statistics printed, the shadow refresh counter maintained and, with
+// +0x328, render statistics counted.
+typedef void (*Level_SectorFn)(LevelBind* level, LevelSectorEx* sector);
+extern Level_SectorFn g_levelActivateSector_002EF304;   // render callbacks +0xC4
+extern Level_SectorFn g_levelDeactivateSector_002EF308; // +0xC8
+extern Level_SectorFn g_levelVisibility_002EF30C;       // +0xCC
+extern f32 g_levelAspect_002EF270;                      // +0x30
+PON_REF(0x002EF304, &g_levelActivateSector_002EF304);
+PON_REF(0x002EF308, &g_levelDeactivateSector_002EF308);
+PON_REF(0x002EF30C, &g_levelVisibility_002EF30C);
+PON_REF(0x002EF270, &g_levelAspect_002EF270);
+void Level_RectPlanes_0004C506(LevelViewport* vp, const f32* rect, Plane* out, f32 aspect);   // Viewport_RectPlanes
+void Level_UpdateLights_000A656A(void* gp);                                                   // RtLights_Update
+void Level_SelectShadowLights_000A6A1B(void* gp);                                             // Shadow_SelectLights
+PON_REF(0x0004C506, &Level_RectPlanes_0004C506);
+PON_REF(0x000A656A, &Level_UpdateLights_000A656A);
+PON_REF(0x000A6A1B, &Level_SelectShadowLights_000A6A1B);
+// PON_FIXTURE vis: poke=0x002EEC54:0x40700000 poke=0x40700000:{0|1|0x800|0x801} poke=0x407001B0:{0|1|5}
+// PON_FIXTURE vis: poke=0x40700144:{0|0x40800000} poke=0x408000FC:float poke=0x40800100:float poke=0x40800104:float
+// PON_FIXTURE vis: poke=0x002EEC5C:0x40900000 poke=0x409002E4:{0|1|2} poke=0x409002EC:0x4C000000 poke=0x409002F0:0x4C100000
+// PON_FIXTURE vis: poke=0x002EF30C:{0|0x00023ECD|0} poke=0x002EF304:0x00023ECD poke=0x002EF308:0x00023ECD
+// PON_FIXTURE vis: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4C000000
+// PON_FIXTURE vis: poke=0x002EF594:0x40A00000 poke=0x40A00130:{0|1|1} poke=0x40A00328:{0|1}
+// PON_FIXTURE vis: poke=0x4C000000:{0x10000|0x10001|0x10004|0x2|0x5|0x12010|0x50000} poke=0x4C0000F0:{0x10002|0x10000|0x1}
+// PON_FIXTURE vis: poke=0x4C100000:{0x10000|0x10004|0x12000}
+// PON_FIXTURE vis: poke=0x4C000064:0x4D000000 poke=0x4C0000B0:0x4D100000 poke=0x4C000060:{0|1|2} poke=0x4C00009C:0x4D200000
+// PON_FIXTURE vis: poke=0x4C100064:0x4D000000 poke=0x4C1000B0:0x4D100100 poke=0x4C100060:0
+// PON_FIXTURE vis: poke=0x4D100004:{0|1|2|3} poke=0x4D10000C:0x4D300000 poke=0x4D100104:{0|1} poke=0x4D10010C:0x4D300004
+// PON_FIXTURE vis: poke=0x4D20004C:{0|2|8} poke=0x4D2000C4:{2|0}
+// PON_FIXTURE vis: poke=0x4D300000:0x4E000000 poke=0x4D300004:0x4E000100 poke=0x4D300008:0x4E000200
+// PON_FIXTURE vis: poke=0x4E000050:{0|1|0x80|0x8000000|0x1000000|0x9000001} poke=0x4E00006C:0x4E800000
+// PON_FIXTURE vis: poke=0x4E000150:{0x1000000|0x8000000|0x80} poke=0x4E00016C:0x4E900000
+// PON_FIXTURE vis: poke=0x4E000250:{0|0x1000001} poke=0x4E00026C:0x4E800000
+// PON_FIXTURE vis: poke=0x4E800002:{0|0x40} poke=0x4E800048:{0x447A0000|0} poke=0x4E900002:{0x40|0} poke=0x4E900048:0x42C80000
+// PON_FIXTURE vis: poke=0x4E8000B0:int poke=0x4E80005C:{0|1|2}
+// PON_FIXTURE vis: stub=0x000C1549:{0|1|-1} out=0x000C1549:3:float stub=0x001132E8:f{0|100|1000|1e6}
+// PON_FIXTURE vis: stub=0x00038AF6:{0x4F000000} poke=0x4F000008:float stub=0x000C0792:{0|1|2}
+// PON_TEST: args=0x40000100 ret=void seeds=256 use=vis
+PON_FUNC(0x000C3AE9) void Level_UpdateVisibility(LevelBind* level) {
+    Level_UpdateAttachedTriggers();
+    u8* gp = (u8*)g_levelGamePointers_002EEC54;
+    const Vec3* camPos = (const Vec3*)((u8*)g_levelViewport_002EEC5C + 0x27C);
+    *(s32*)(gp + 0x6BC) = 0;
+    u32 lit = 0;
+    if (g_levelVisibility_002EF30C != NULL) {
+        for (s32 i = 0; i < *(s32*)((u8*)g_levelViewport_002EEC5C + 0x2E4); i++)
+            g_levelVisibility_002EF30C(level, ((LevelSectorEx**)((u8*)g_levelViewport_002EEC5C + 0x2EC))[i]);
+    } else {
+        LevelSectorEx* s = (LevelSectorEx*)level->m_sectors;
+        for (s32 n = level->m_sectorCount; n > 0; n--, s++) {
+            u32 f = s->m_flags;
+            u32 m = f & 5;
+            if (m != 0 && !(f & 2))
+                g_levelActivateSector_002EF304(level, s);
+            else if (m == 0 && (f & 2))
+                g_levelDeactivateSector_002EF308(level, s);
+        }
+    }
+    Vec3 eye;
+    LevelPlayer* player = (LevelPlayer*)g_levelGamePointers_002EEC54->m_player;
+    if (player != NULL) {
+        eye = player->m_eye;
+    } else {
+        eye.x = 0.0f;
+        eye.y = 0.0f;
+        eye.z = 0.0f;
+    }
+    const LevelMat4* view = (const LevelMat4*)&g_levelViewport_002EEC5C->m_camMatrix;
+    Vec3 t;
+    f32 z = view->Transform_00038AF6(&t, &eye)->z;
+    const Plane* safe = (const Plane*)((u8*)g_levelViewport_002EEC5C + 0x1D4);
+    f32 playerDepth = 0.0f - z;
+    if (*(s32*)((u8*)g_levelDebugSettings_002EF594 + 0x130) == 0)
+        goto report;
+    {
+        f32 far = 0.0f;
+        f32 farNoSky = 0.0f;
+        for (s32 i = 0; i < *(s32*)((u8*)g_levelViewport_002EEC5C + 0x2E4); i++) {
+            LevelSectorEx* s = ((LevelSectorEx**)((u8*)g_levelViewport_002EEC5C + 0x2EC))[i];
+            u32 f = s->m_flags;
+            if ((f & 4) && !(((u8*)g_levelGamePointers_002EEC54)[1] & 8))
+                continue;
+            if (!(f & 0x10000))
+                continue;
+            f32 maxDepth = 0.0f;
+            Level_RectPlanes_0004C506(g_levelViewport_002EEC5C, (const f32*)((u8*)s + 0xA0), s->m_planes,
+                                      Level_X87Copy(g_levelAspect_002EF270));
+            Plane* planes = s->m_planes;
+            if (s->m_flags & 0x1C0000)
+                Level_BuildActiveLists(s, s->m_flags);
+            LevelObject** vis = s->m_active->m_vis;
+            s32 n = s->m_active->m_visCount;
+            LevelObjectGroup* g = s->m_groups;
+            for (s32 k = s->m_groupCount; k > 0; k--, g++) {
+                if (g->m_flags & 2)
+                    continue;
+                g->m_flags &= 0xFFFFFE1F;
+                Level_FadeGroup(g, &eye, view, &playerDepth);
+            }
+            if (n > 0) {
+                LevelObject** slot = (LevelObject**)(gp + 0x6C0) + lit;
+                do {
+                    LevelObject* o = *vis++;
+                    u32 of = o->m_flags;
+                    f32 depth;
+                    if ((s8)of < 0 || (Level_ClassifySphere(planes, safe, (const f32*)&o->m_sphere, &depth) == 0 && !(of & 1))) {
+                        o->m_flags = of & 0xFFFDFFFF;
+                        continue;
+                    }
+                    of |= 0x20000;
+                    o->m_flags = of;
+                    if (of & 0x8000000) {
+                        f32 d2 = (f32)Vec3_DistanceSq(camPos, &o->m_sphere);
+                        o->m_lod = (s16)Level_PickEntry(d2, (s16)o->m_70, *(LevelPickEntry**)(o->m_model + 0xB0),
+                                                        *(u16*)(o->m_model + 0x5C), (LevelPickObject*)o);
+                    }
+                    if ((((u8*)&o->m_flags)[3] & 1) && lit < 200) {
+                        lit++;
+                        *slot++ = o;
+                    }
+                    if ((o->m_model[2] & 0x40) &&
+                        Vec3_DistanceSq(&o->m_sphere, camPos) > (x87) * (f32*)(o->m_model + 0x48)) {
+                        ((u8*)&o->m_flags)[2] &= 0xFD;
+                        continue;
+                    }
+                    if (depth > maxDepth)
+                        maxDepth = depth;
+                    o->m_depth = depth;
+                    Level_FadeObject(o, &eye, view, &playerDepth);
+                } while (--n != 0);
+            }
+            if (maxDepth > far)
+                far = maxDepth;
+            if (!(*(u16*)&s->m_flags & 0x2010) && maxDepth > farNoSky)
+                farNoSky = maxDepth;
+        }
+        *(f32*)((u8*)g_levelViewport_002EEC5C + 0x78) = far;
+        *(f32*)((u8*)g_levelViewport_002EEC5C + 0x7C) = farNoSky;
+        Level_XBDebugPrintf_00156F2E("DynamicFarDistance: %6.1f,%6.1f\n", (f64)far, (f64)farNoSky);
+        *(s32*)(gp + 0x6BC) = lit;
+        Level_UpdateLights_000A656A(gp);
+        Level_SelectShadowLights_000A6A1B(gp);
+    }
+report:
+    Level_XBDebugPrintf_00156F2E("Clip,UnClip:   %6d,%6d\n", 0, 0);
+    Level_XBDebugPrintf_00156F2E("GClip,GUnClip,GCull: %6d,%6d,%6d\n", 0, 0, 0);
+    Level_XBDebugPrintf_00156F2E("OClip,OUnClip,OCull: %6d,%6d,%6d\n", 0, 0, 0);
+    s32* refresh = (s32*)((u8*)g_levelGamePointers_002EEC54 + 0x1B0);
+    if (*refresh != 0)
+        (*refresh)--;
+    if (*(u32*)gp & 1) {
+        *(s32*)((u8*)g_levelGamePointers_002EEC54 + 0x1B0) = 15;
+        *(u32*)gp &= ~1u;
+    }
+    if (*(s32*)((u8*)g_levelDebugSettings_002EF594 + 0x328) != 0)
+        Level_CountRenderStats();
+}
+
 // ---- animations --------------------------------------------------------------------------------------
 // An animation record (0x2C bytes, sector +0x7C, count +0x4C): flags +0xC (1
 // an object's, 2 / 4 a light's, 0x20 playing, 0x1000 uses the model's
 // keyframes, 0x80000 ...), its object or light +0x24, the next record +0x28.
-void Level_UpdateAnimation(u8* anim, u8* sector, s32 a3);   // 0x000C754B
-PON_REF(0x000C754B, &Level_UpdateAnimation);   // TEMP until defined below
+void Level_UpdateAnimation(u8* anim, u8* sector, u8 init);   // 0x000C754B
 
 // Links the level's animation records: an object animation gets its object
 // (flag 0x2000, an object header "BGobjexheader" pointing back at it, the
@@ -3216,7 +3384,6 @@ PON_FUNC(0x000C3F10) void Level_LinkAnimations(LevelBind* level) {
 // place of its object index (+0x14), copying the node's keys (+0x38, flag 1),
 // marks its sector (0x40) and is placed at its first key.
 void Level_PlacePathNode(u8* sector, u8* node);   // 0x000C6620
-PON_REF(0x000C6620, &Level_PlacePathNode);   // TEMP until defined below
 // PON_FIXTURE ln: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
 // PON_FIXTURE ln: poke=0x4D000054:{0|1|2|-1} poke=0x4D000084:0x4E000000 poke=0x4D000068:0x4E100000 poke=0x4D00009C:0x4E200000
 // PON_FIXTURE ln: poke=0x4D000000:{0|0x40|1} poke=0x4D000144:{1|0} poke=0x4D000174:0x4E000000 poke=0x4D000158:0x4E100000 poke=0x4D00018C:0x4E200000
@@ -3377,5 +3544,2174 @@ PON_FUNC(0x000C4306) void Level_SetupLights(LevelBind* level) {
             }
             light += 0x1DC;
         } while (--n != 0);
+    }
+}
+
+// =================================================================================================
+// Loading a level
+// =================================================================================================
+
+extern "C" {
+char* strchr(const char* s, int c);
+char* strrchr(const char* s, int c);
+char* strcat(char* dst, const char* src);
+}
+struct LevelLouie {
+    void Pause(s32 on);           // 0x00145886 (LouieManager)
+};
+PON_REF(0x00145886, &LevelLouie::Pause);
+extern LevelLouie* g_levelLouie_002EFB4C;
+PON_REF(0x002EFB4C, &g_levelLouie_002EFB4C);
+s32 Level_Letterbox_00041EEC(s32 mode);   // SX2Game_Letterbox
+PON_REF(0x00041EEC, &Level_Letterbox_00041EEC);
+x87 Level_DbToScalar_000E3917(f32 db);    // NoisePilot3: decibels to a gain
+PON_REF(0x000E3917, &Level_DbToScalar_000E3917);
+void* Level_LoadNavTables_0009FBE1(void* gp, u8* data);   // NavLoad_LoadNavTables
+PON_REF(0x0009FBE1, &Level_LoadNavTables_0009FBE1);
+void* Level_LoadMaterials_000A96BA(const char* name, s32 a2, s32 version, s32 a4);   // SX3MaterialLibrary_LoadXbox
+PON_REF(0x000A96BA, &Level_LoadMaterials_000A96BA);
+// The shared empty function, here as the "materials loaded" notification.
+void Level_MaterialsLoaded_00023ECD(u8* level, void* materials);
+PON_REF(0x00023ECD, &Level_MaterialsLoaded_00023ECD);
+struct LevelResourceManagerEx {
+    u8 m_00[0x39];
+    u8 m_39;                      // 0x39: streaming finished (0x000C5124)
+    u8 m_3A;
+    u8 m_3B;                      // 0x3B: keep the sectors' flag 0x10000
+    s32 StartStreaming(const char* name, u8* level, s32 a3);   // 0x0014EC52
+    void Fn_0016C673();
+};
+PON_REF(0x0014EC52, &LevelResourceManagerEx::StartStreaming);
+PON_REF(0x0016C673, &LevelResourceManagerEx::Fn_0016C673);
+struct LevelAudioManagerEx {
+    s32 SetIsEnabled(s32 on, s32 a2);   // 0x000D8BD5 (CReverbMan)
+};
+PON_REF(0x000D8BD5, &LevelAudioManagerEx::SetIsEnabled);
+typedef bool (*Level_LevelFn)(u8* level);
+extern Level_LevelFn g_levelLoaded_002EF334;   // render callbacks +0xF4
+extern Level_LevelFn g_levelFreed_002EF338;    // render callbacks +0xF8
+PON_REF(0x002EF334, &g_levelLoaded_002EF334);
+PON_REF(0x002EF338, &g_levelFreed_002EF338);
+extern u32 g_levelGameFlags_002EED30;
+PON_REF(0x002EED30, &g_levelGameFlags_002EED30);
+extern u8* g_levelRimPack_0030F7A0;            // rimRunTime's g_rimPack
+PON_REF(0x0030F7A0, &g_levelRimPack_0030F7A0);
+extern s32 g_levelLoadCount_002EEC68;
+extern void* g_levelPending_002EFB34;
+extern s32 g_levelPending_002EFB38;
+PON_REF(0x002EEC68, &g_levelLoadCount_002EEC68);
+PON_REF(0x002EFB34, &g_levelPending_002EFB34);
+PON_REF(0x002EFB38, &g_levelPending_002EFB38);
+
+PON_DATA(0x0030AB8C) u8* g_levelExtraCursor;   // the level's extra data block (+0x44) as it is handed out
+PON_DATA(0x0030AB90) void* g_levelMaterials;   // the material library of the last level loaded without streaming
+PON_DATA(0x002D4E54) u8 g_levelAllObjectsLit = 1;   // cleared by the first object without flag 2 (hypothesis: unused debug state)
+
+static inline u8* Level_Align16(u8* p, u8* base) {
+    u32 mis = (u32)(p - base) & 0xF;
+    if (mis != 0)
+        p += 0x10 - mis;
+    return p;
+}
+
+// Loads a level ("<name>_63", or the block given) and lays out everything
+// that follows its 0xF0-byte header in place, 16-byte aligned relative to the
+// block: markers, models (their data; with header flag 4 clear also the
+// vertex data in the extra block +0x44), sectors and, per sector, its
+// 0x9C-byte records, triggers (with their connected triggers: other sphere /
+// box / plane triggers they touch, at most 8, "BGConnectedTriggers"), sound
+// objects (volumes in decibels become gains, halved, clamped to [0.0001, 1]),
+// emitters, space warps, scripts, groups, lights, animations and paths; then
+// the objects (models, groups, extra data, headers, "exlightptr"), the
+// sectors' clip planes ("BGsecclipplanes") and the camera paths. Then it links
+// everything, loads the scripts (debug setting +0x2EC, from "<name>.rmp_5"),
+// the navigation tables and the materials (or starts streaming), and lets the
+// platform accept the level. Returns the level or NULL.
+// PON_FIXTURE ld: stub=0x000C06D8:{0x4C000000|0x4C000000|0x4C000000|0} poke=0x002EEC54:{0x40700000|0x40700000|0}
+// PON_FIXTURE ld: poke=0x40700000:{0|0x10|0x210|0x200} poke=0x002EFB4C:{0|0x40800000} poke=0x002EED30:{0|2}
+// The block: header, markers (0 or 0x11), two models at 0x4C0000F0 or 0x4C000AD0.
+// PON_FIXTURE ld: poke=0x4C000044:0x800000 poke=0x4C000060:{0|0x11} poke=0x4C000058:2 poke=0x4C0000C0:{0|4|0|5}
+// PON_FIXTURE ld: poke=0x4C00004C:{1|2|2} poke=0x4C000050:{0|1|2}
+// PON_FIXTURE ld: poke=0x4C0000F0:{0|0x20|8|0x28} poke=0x4C000118:{0|2} poke=0x4C000120:{0|1} poke=0x4C000124:{0|2|3}
+// PON_FIXTURE ld: poke=0x4C00012C:{0|1} poke=0x4C000184:{0|1|3} poke=0x4C000198:{0|1} poke=0x4C00014C:{0|2}
+// PON_FIXTURE ld: poke=0x4C0001A4:{0|1|2} poke=0x4C0001A8:{0|1} poke=0x4C000138:float poke=0x4C000158:float
+// PON_FIXTURE ld: poke=0x4C0001B0:{8|0x28} poke=0x4C0001D8:1 poke=0x4C0001E0:1 poke=0x4C0001E4:1 poke=0x4C0001EC:1
+// PON_FIXTURE ld: poke=0x4C000244:1 poke=0x4C000258:1 poke=0x4C00020C:1 poke=0x4C000264:1 poke=0x4C000268:1
+// PON_FIXTURE ld: poke=0x4C000AD0:{0|0x20|8|0x28} poke=0x4C000AF8:{0|2} poke=0x4C000B00:{0|1} poke=0x4C000B04:{0|2|3}
+// PON_FIXTURE ld: poke=0x4C000B0C:{0|1} poke=0x4C000B64:{0|1|3} poke=0x4C000B78:{0|1} poke=0x4C000B2C:{0|2}
+// PON_FIXTURE ld: poke=0x4C000B84:{0|1|2} poke=0x4C000B88:{0|1}
+// PON_FIXTURE ld: poke=0x4C000B90:{8|0x28} poke=0x4C000BB8:1 poke=0x4C000BC0:1 poke=0x4C000BC4:1 poke=0x4C000BCC:1
+// PON_FIXTURE ld: poke=0x4C000C24:1 poke=0x4C000C38:1 poke=0x4C000BEC:1 poke=0x4C000C44:1 poke=0x4C000C48:1
+// The model tables re-anchor the layout: sectors at 0x4D000040 (and 0x4D000130).
+// PON_FIXTURE ld: stub=0x000C1B2F:{0x4D000000|0x4D000004|0x4D000008}
+// PON_FIXTURE ld: poke=0x4D000040:{0|0x10000|0x1F418|0x20002} poke=0x4D000088:{0|1|2} poke=0x4D000074:{0|1|2}
+// PON_FIXTURE ld: poke=0x4D000078:{0|1|2} poke=0x4D00007C:{0|1|2} poke=0x4D000080:{0|1} poke=0x4D000084:{0|1|2}
+// PON_FIXTURE ld: poke=0x4D00009C:{0|1|2} poke=0x4D0000A0:{0|1|2} poke=0x4D00008C:{0|1} poke=0x4D000090:{0|1}
+// PON_FIXTURE ld: poke=0x4D000094:{0|1} poke=0x4D000070:{0|1|2}
+// PON_FIXTURE ld: poke=0x4D000130:{0|0x10000} poke=0x4D000178:1 poke=0x4D000164:0 poke=0x4D000168:0 poke=0x4D00016C:0
+// PON_FIXTURE ld: poke=0x4D000170:0 poke=0x4D000174:0 poke=0x4D00018C:0 poke=0x4D000190:0 poke=0x4D00017C:0
+// PON_FIXTURE ld: poke=0x4D000180:0 poke=0x4D000184:1 poke=0x4D000160:0
+// The triggers' connection counts (+0x7A) start at 0 (as in the level files): the arrays
+// lie at one of six places, by the sector count and the 0x9C-byte records of sector 0.
+// PON_FIXTURE ld: poke=0x4D0001A8:0 poke=0x4D000230:0 poke=0x4D000248:0 poke=0x4D0002D0:0 poke=0x4D0002E8:0 poke=0x4D000370:0
+// PON_FIXTURE ld: poke=0x4D000298:0 poke=0x4D000320:0 poke=0x4D000338:0 poke=0x4D0003C0:0 poke=0x4D0003D8:0 poke=0x4D000460:0
+// PON_FIXTURE ld: poke=0x4D000194:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D00021C:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D000234:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D0002BC:{0|1|0x20002|0xC0001|0x10003|5}
+// PON_FIXTURE ld: poke=0x4D0002D4:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D00035C:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D000284:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D00030C:{0|1|0x20002|0xC0001|0x10003|5}
+// PON_FIXTURE ld: poke=0x4D000324:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D0003AC:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D0003C4:{0|1|0x20002|0xC0001|0x10003|5} poke=0x4D00044C:{0|1|0x20002|0xC0001|0x10003|5}
+// Triggers, scripts and paths re-anchor again: the objects of sector 0 at 0x4E000000.
+// PON_FIXTURE ld: stub=0x000C0617:{0x4E000000} stub=0x000C1D0C:{0x4E000000} stub=0x000C1D76:{0x4E000000}
+// PON_FIXTURE ld: stub=0x000C1B91:{0|0|1} stub=0x000E3917:f{0|0.5|1.5|3|-1}
+// PON_FIXTURE ld: poke=0x4E000050:{0|0x1000100|0x800000|2|0xE010|0x2002|0x404001|0x1100000|0x6002} poke=0x4E000054:{0|1}
+// PON_FIXTURE ld: poke=0x4E000060:{-1|0|1} poke=0x4E000072:{0|2} poke=0x4E00004C:float poke=0x4E000080:{0|1}
+// PON_FIXTURE ld: poke=0x4E0000E0:{0x1000001|0x400002|0x100000|0x2002|0x6012} poke=0x4E0000E4:{1|0} poke=0x4E0000F0:{0|-1} poke=0x4E000110:{1|0}
+// PON_FIXTURE ld: stub=0x000C1F4D:{0} out=0x000C1F4D:0@0x64:{0x4F000000}
+// PON_FIXTURE ld: poke=0x0030FDE8:{0|0x40900000|0x40900000} poke=0x4090003B:{0|1} poke=0x002EF594:0x40A00000 poke=0x40A002EC:{0|1}
+// PON_FIXTURE ld: stub=0x00157291:{0|1} stub=0x001576CD:{0|0x4F100000} poke=0x002EFB0C:0x0004696D poke=0x002EFB00:0x0004696D
+// PON_FIXTURE ld: stub=0x002EFB00:{0x4F200000|0x4F300000} execute=0x001FA1D0,0x001FA1E0,0x001FA2C8
+// PON_FIXTURE ld: poke=0x002EF334:{0|0x00023ECD|0x00023ECD} stub=0x00023ECD:{0|1|1} stub=0x0004F4C2:{0x4F400000|0x4F400004}
+// PON_FIXTURE ld: poke=0x002EFB34:{0|0x4F500000} poke=0x002D4E54:{0|1}
+// After the object pass and its alignment p only grows by 0x30 (physics records) and 0xE0
+// (camera paths), multiples of 16, and an empty sector loop leaves the aligned sector base:
+// the alignments before the clip planes, before and after the camera path array cannot add
+// anything (dead=).
+// PON_TEST: args=str:Levels\B1_Lobby.lvl,{0|1|0x100},{0|1|0x100},int,{0|1},{0|0x4B000000},{0|1} ret=ptr seeds=256 use=ld
+// PON_TEST: dead=0x000C4E3E-0x000C4E43 dead=0x000C4E83-0x000C4E88 dead=0x000C4EA3-0x000C4EA8
+PON_FUNC(0x000C43E0) u8* Level_Load(const char* name, s32 required, u8 keepGame, s32, u8 setCurrent, void* data,
+                                    u8 inPlace) {
+    if (!keepGame)
+        g_levelGameFlags_002EED30 |= 1;
+    strchr(name, '\\');
+    if (g_levelGamePointers_002EEC54 != NULL) {
+        ((u8*)g_levelGamePointers_002EEC54)[2] &= 0xFD;
+        u32* gf = (u32*)g_levelGamePointers_002EEC54;
+        u32 f = *gf;
+        if (f & 0x10) {
+            *gf = f & ~0x10u;
+            if (g_levelLouie_002EFB4C != NULL)
+                g_levelLouie_002EFB4C->Pause(1);
+            Level_Letterbox_00041EEC(-1);
+        }
+    }
+    u8* level = (u8*)Level_Load3D2File(name, (u8)required, data);
+    if (level == NULL)
+        return NULL;
+    g_levelGamePointers_002EEC54->m_level = (LevelData*)level;
+    u8* ext = level + *(s32*)(level + 0x44);
+    g_levelExtraCursor = ext;
+    u8* p = level + 0xF0;
+    s32 markers = *(s32*)(level + 0x60);
+    if (markers != 0) {
+        *(u8**)(level + 0xB0) = p;
+        p = Level_Align16(p + markers * 0x94, level);
+    }
+    // ---- models
+    s32 i = 0;
+    u8 full = ~(u8)(*(u32*)(level + 0xC0) >> 2) & 1;
+    u8* model = p;
+    *(u8**)(level + 0xA4) = p;
+    p += *(s32*)(level + 0x58) * 0xC0;
+    if (*(s32*)(level + 0x58) > 0) {
+        do {
+            f32 a = 0.0f - *(f32*)(model + 0x78);
+            f32 c = *(f32*)(model + 0x68) * -1.0f;
+            f32 b = 0.0f - *(f32*)(model + 0x84);
+            *(f32*)(model + 0x78) = b;
+            *(f32*)(model + 0x84) = a;
+            *(f32*)(model + 0x68) = c;
+            if (!full) {
+                if (!(model[0] & 0x20))
+                    goto tables;
+                s32 n = *(s32*)(model + 0x28);
+                if (n != 0) {
+                    *(u8**)(model + 0x88) = ext;
+                    ext += n * 12;
+                }
+            } else {
+                s32 n = *(s32*)(model + 0x28);
+                if (n != 0) {
+                    *(u8**)(model + 0x88) = ext;
+                    ext += n * 12;
+                    *(u8**)(model + 0x8C) = ext;
+                    ext += n * 12;
+                }
+                if (*(s32*)(model + 0x34) != 0) {
+                    s32 k = (*(s32*)(model + 0x34) + *(s32*)(model + 0x30) * 2 + *(s32*)(model + 0x30)) * 2;
+                    *(u8**)(model + 0xA0) = p;
+                    p += k;
+                    if (k & 2)
+                        p += 2;
+                    s32 m = *(s32*)(model + 0x30);
+                    *(u8**)(model + 0xA4) = p;
+                    p += m * 2;
+                    if (m & 1)
+                        p += 2;
+                }
+                if (*(s32*)(model + 0x3C) != 0) {
+                    *(u8**)(model + 0x90) = ext;
+                    ext += n * *(s32*)(model + 0x3C) * 8;
+                }
+            }
+            if ((model[0] & 0x20) && *(u8**)(model + 0xA8) != NULL) {
+                *(u8**)(model + 0xA8) = p;
+                s32 n = *(s32*)(model + 0x94);
+                p += n * 4;
+                *(u8**)(model + 0x98) = p;
+                p = Level_Align16(p + n * 6, level);
+            }
+        tables:
+            if (model[0] & 8) {
+                *(u8**)(model + 0xAC) = p;
+                p = Level_LayoutTables(p, p);
+            }
+            if (*(u16*)(model + 0x5C) != 0) {
+                *(u8**)(model + 0xB0) = p;
+                p += *(u16*)(model + 0x5C) * 16;
+            }
+            if (*(u8**)(model + 0xB8) != NULL) {
+                u32 n = *(u32*)(model + 0xB4);
+                *(u8**)(model + 0xB8) = p;
+                p += n * 0x24;
+                if (!inPlace) {
+                    for (u32 j = 0; j < *(u32*)(model + 0xB4); j++)
+                        *(u32*)(*(u8**)(model + 0xB8) + j * 0x24 + 4) = 0;
+                }
+            }
+            *(s32*)(model + 0x40) = i;
+            *(f32*)(model + 0x48) = *(f32*)(model + 0x48) * *(f32*)(model + 0x48);
+            model += 0xC0;
+            i++;
+        } while (i < *(s32*)(level + 0x58));
+        g_levelExtraCursor = ext;
+    }
+    // ---- sectors
+    p = Level_Align16(p, level);
+    *(u8**)(level + 0x9C) = p;
+    s32 count = *(s32*)(level + 0x4C);
+    u8* sector = p;
+    p += count * 0xF0;
+    if (count > 0) {
+        do {
+            s32 n = *(s32*)(sector + 0x48);
+            *(u32*)(sector + 0xB0) = 0;
+            sector[2] &= 0xFD;
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x74) = p;
+                p += n * 0x9C;
+                u8* r = *(u8**)(sector + 0x74);
+                for (; n > 0; n--, r += 0x9C) {
+                    if (*(s32*)(r + 0x8C) == 0)
+                        *(s32*)(r + 0x8C) = -1;
+                }
+            }
+            n = *(s32*)(sector + 0x34);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x6C) = p;
+                u8* t = *(u8**)(sector + 0x6C);
+                p += n * 0x88;
+                *(u32*)(sector + 0xE4) = 0;
+                *(u32*)(sector + 0xE8) = 0;
+                *(u32*)(sector + 0xEC) = 0;
+                for (s32 k = n; k > 0; k--, t += 0x88)
+                    p = Level_SetupTrigger((LevelTrigger*)t, p);
+                t = *(u8**)(sector + 0x6C);
+                for (s32 k = 0; k < *(s32*)(sector + 0x34); k++, t += 0x88) {
+                    *(u8**)(t + 0x80) = NULL;
+                    if (*(s16*)(t + 0x64) != 0 && *(s16*)(t + 0x66) != 0xC) {
+                        u8* conn[8];
+                        t[0x32] |= 4;
+                        u8* o = *(u8**)(sector + 0x6C);
+                        for (s32 j = 0; j < *(s32*)(sector + 0x34); j++, o += 0x88) {
+                            if (o == t)
+                                continue;
+                            s16 ty = *(s16*)(o + 0x64);
+                            if (ty != 1 && ty != 2 && ty != 3)
+                                continue;
+                            if (!Level_TriggerTouches((LevelTriggerShape*)t, (LevelTriggerShape*)o) &&
+                                !Level_TriggerTouches((LevelTriggerShape*)o, (LevelTriggerShape*)t))
+                                continue;
+                            u16 c = *(u16*)(t + 0x7A);
+                            if (c == 8)
+                                continue;
+                            conn[(s16)c] = o;
+                            *(u16*)(t + 0x7A) = c + 1;
+                        }
+                        if (*(s16*)(t + 0x7A) != 0) {
+                            s32 size = *(s16*)(t + 0x7A) * 4;
+                            void* list = g_levelAlloc_002EFB00(size, "BGConnectedTriggers");
+                            *(void**)(t + 0x80) = list;
+                            memcpy(list, conn, size);
+                        }
+                    }
+                    s16 ty = *(s16*)(t + 0x64);
+                    if (ty != 0)
+                        ((u32*)(sector + 0xE4))[ty >> 5] |= 1u << (ty & 0x1F);
+                }
+            }
+            n = *(s32*)(sector + 0x38);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x8C) = p;
+                u8* snd = *(u8**)(sector + 0x8C);
+                p += n * 0x28;
+                for (; n > 0; n--, snd += 0x28) {
+                    if (snd[0] & 2) {
+                        *(u8**)(snd + 0x18) = p;
+                        p += 0x60;
+                    }
+                    u8 c = snd[2];
+                    if (c != 0) {
+                        *(u8**)(snd + 0x20) = p;
+                        p += c * 0x14;
+                        for (s32 j = 0; j < (s32)snd[2]; j++) {
+                            u8* e = *(u8**)(snd + 0x20) + j * 0x14;
+                            *(s32*)(e + 0xC) = -1;
+                            *(f32*)(*(u8**)(snd + 0x20) + j * 0x14 + 4) =
+                                (f32)Level_DbToScalar_000E3917(Level_X87Copy(*(f32*)(e + 4)));
+                            f32* v = (f32*)(*(u8**)(snd + 0x20) + j * 0x14 + 4);
+                            *v = *v * 0.5f;
+                            v = (f32*)(*(u8**)(snd + 0x20) + j * 0x14 + 4);
+                            f32 x = *v;
+                            f32 r;
+                            if (0.0001f > x)
+                                r = 0.0001f;
+                            else if (x > 1.0f)
+                                r = 1.0f;
+                            else
+                                r = x;
+                            *v = r;
+                        }
+                    }
+                    if (snd[0] & 0x40)
+                        Level_FireSoundObject((u16*)snd, 1);
+                }
+            }
+            n = *(s32*)(sector + 0x3C);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x90) = p;
+                p += n * 0x58;
+                for (s32 j = 0; j < *(s32*)(sector + 0x3C); j++)
+                    *(u32*)(*(u8**)(sector + 0x90) + j * 0x58 + 8) = 0;
+            }
+            n = *(s32*)(sector + 0x40);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x94) = p;
+                p += n * 0x64;
+                for (s32 j = 0; j < *(s32*)(sector + 0x40); j++) {
+                    u8* w = *(u8**)(sector + 0x94) + j * 0x64;
+                    s32 k = *(s32*)(w + 0x14);
+                    *(u32*)(w + 0xC) = 0;
+                    if (k != 0) {
+                        *(u8**)(w + 0x18) = p;
+                        p += k * 4;
+                    }
+                }
+            }
+            n = *(s32*)(sector + 0x5C);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x98) = p;
+                u8* h = *(u8**)(sector + 0x98);
+                p += n * 0x7C;
+                for (s32 j = 0; j < *(s32*)(sector + 0x5C); j++, h += 0x7C) {
+                    if (*(u8**)(h + 0x70) != NULL) {
+                        *(u8**)(h + 0x70) = p;
+                        p = Level_SetupTrigger((LevelTrigger*)p, p + 0x88);
+                    }
+                }
+            }
+            n = *(s32*)(sector + 0x60);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x9C) = p;
+                u8* g = *(u8**)(sector + 0x9C);
+                p += n * 0x78;
+                for (s32 j = 0; j < *(s32*)(sector + 0x60); j++, g += 0x78) {
+                    *(u8**)(g + 0x48) = sector;
+                    *(f32*)(g + 0x30) = 0.0f - *(f32*)(g + 0x30);
+                    static const u8 lists[8][2] = {{0x58, 0x38}, {0x5C, 0x3A}, {0x60, 0x3C}, {0x64, 0x3E},
+                                                   {0x68, 0x40}, {0x70, 0x44}, {0x6C, 0x42}, {0x74, 0x46}};
+                    for (s32 l = 0; l < 8; l++) {
+                        if (*(u8**)(g + lists[l][0]) != NULL) {
+                            *(u8**)(g + lists[l][0]) = p;
+                            p += *(s16*)(g + lists[l][1]) * 4;
+                            *(s16*)(g + lists[l][1]) = 0;
+                        }
+                    }
+                }
+            }
+            n = *(s32*)(sector + 0x44);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x70) = p;
+                p = Level_LayoutLightTables(p + n * 0x1DC, (LevelSectorEx*)sector);
+                Level_ResetLights((LevelSectorEx*)sector);
+            }
+            n = *(s32*)(sector + 0x4C);
+            if (n != 0) {
+                p = Level_Align16(p, level);
+                *(u8**)(sector + 0x7C) = p;
+                p += n * 0x2C;
+            }
+            if (*(s32*)(sector + 0x50) != 0) {
+                p = Level_Align16(p, level);
+                p = Level_LayoutPaths((LevelPaths*)sector, p);
+            }
+            u32 f = *(u32*)sector;
+            *(u32*)sector = f & 0xF418;
+            if (((LevelResourceManagerEx*)g_levelResourceManager_0030FDE8)->m_3B != 0 && (f & 0x10000))
+                *(u32*)sector = (f & 0xF418) | 0x10000;
+            *(s32*)(sector + 8) = 100000000;
+            sector[0xD8] = 10;
+            sector += 0xF0;
+        } while (--count > 0);
+    }
+    Level_FindStartTrigger((LevelStart*)level);
+    // ---- objects
+    sector = *(u8**)(level + 0x9C);
+    count = *(s32*)(level + 0x4C);
+    if (count > 0) {
+        do {
+            p = Level_Align16(p, level);
+            *(s16*)(sector + 0xDA) = -1;
+            s32 k = 0;
+            LevelObject* o = (LevelObject*)p;
+            *(u8**)(sector + 0x68) = p;
+            p += *(s32*)(sector + 0x30) * 0x90;
+            if (*(s32*)(sector + 0x30) > 0) {
+                do {
+                    u32 f = o->m_flags;
+                    if ((f & 0x1000000) && (f & 0x400100))
+                        o->m_flags = f & 0xFEFFFFFF;
+                    f = o->m_flags;
+                    if (f & 0x800000)
+                        o->m_radius = o->m_radius * 4.0f;
+                    u8* m = *(u8**)(level + 0xA4) + o->m_mesh * 0xC0;
+                    o->m_model = m;
+                    o->m_alphaTarget = 0x80;
+                    o->m_alpha = 0x80;
+                    if (*(u16*)(m + 0x5C) != 0)
+                        o->m_flags = f | 0x8000000;
+                    s32 index = (s32)o->m_group;
+                    if (index < 0) {
+                        o->m_group = NULL;
+                    } else {
+                        LevelObjectGroup* g = (LevelObjectGroup*)(*(u8**)(sector + 0x9C) + index * 0x78);
+                        o->m_group = g;
+                        g->m_objects[g->m_count] = o;
+                        o->m_group->m_count++;
+                        if (((u8*)&o->m_flags)[2] & 0x40) {
+                            o->m_group->m_alpha = 0x80;
+                            o->m_group->m_flags |= 8;
+                        }
+                        if (((u8*)&o->m_flags)[3] & 1)
+                            ((u8*)&o->m_group->m_flags)[1] |= 2;
+                        if (((u8*)&o->m_flags)[0] & 1)
+                            ((u8*)&o->m_group->m_flags)[1] |= 4;
+                        if (*(s16*)(sector + 0xDA) < 0)
+                            *(s16*)(sector + 0xDA) = (s16)k;
+                    }
+                    if (((u8*)&o->m_flags)[2] & 0x10)
+                        o->m_model[2] |= 0x80;
+                    f = o->m_flags;
+                    if (f & 2) {
+                        p = Level_Align16(p, level);
+                        *(u8**)((u8*)o + 0x78) = g_levelExtraCursor;
+                        g_levelExtraCursor += *(s16*)((u8*)o + 0x72) * 4;
+                    } else if (g_levelAllObjectsLit != 0) {
+                        g_levelAllObjectsLit = 0;
+                    }
+                    if ((u16)f & 0xE010) {
+                        Level_CreateObjectHeader((u8*)o);
+                        u8* header = *(u8**)((u8*)o + 0x64);
+                        if (((u8*)&o->m_flags)[1] & 0x20) {
+                            p = Level_Align16(p, level);
+                            *(u8**)(header + 0x44) = p;
+                            p = Level_LayoutTables(p, p);
+                        }
+                        if (((u8*)&o->m_flags)[1] & 0x40)
+                            *(void**)(header + 0x50) = g_levelAlloc_002EFB00(0x200, "exlightptr");
+                    }
+                    o++;
+                    k++;
+                } while (k < *(s32*)(sector + 0x30));
+            }
+            if (*(s16*)(sector + 0xDA) < 0)
+                *(s16*)(sector + 0xDA) = (s16)*(s32*)(sector + 0x30);
+            p = Level_Align16(p, level);
+            o = *(LevelObject**)(sector + 0x68);
+            for (s32 j = 0; j < *(s32*)(sector + 0x30); j++, o++) {
+                if (*(u8**)((u8*)o + 0x80) == NULL)
+                    continue;
+                *(u8**)((u8*)o + 0x80) = p;
+                p += 0x30;
+                if (o->m_group != NULL && *(s32*)(*(u8**)((u8*)o + 0x80) + 4) != 0)
+                    o->m_group->m_flags |= 1;
+            }
+            p = Level_Align16(p, level);
+            void* planes = g_levelAlloc_002EFB00(0x60, "BGsecclipplanes");
+            *(u32*)sector |= 0x20;
+            *(void**)(sector + 0x64) = planes;
+            sector += 0xF0;
+        } while (--count != 0);
+    }
+    // ---- camera paths
+    s32 paths = *(s32*)(level + 0x50);
+    if (paths != 0) {
+        p = Level_Align16(p, level);
+        *(u8**)(level + 0xA0) = p;
+        p = Level_Align16(p + paths * 0xE0, level);
+        u8* path = *(u8**)(level + 0xA0);
+        for (s32 j = 0; j < *(s32*)(level + 0x50); j++, path += 0xE0) {
+            p = Level_CamPathFixup_0004F4C2(p, path);
+            s32 s = *(s16*)(path + 0x28);
+            u8* sec;
+            s32 o;
+            if (s >= 0 && s < *(s32*)(level + 0x4C) && (o = *(s16*)(path + 0x2A), sec = *(u8**)(level + 0x9C) + s * 0xF0,
+                                                          o >= 0 && o < *(s32*)(sec + 0x30)))
+                *(u8**)(path + 0x28) = *(u8**)(sec + 0x68) + o * 0x90;
+            else
+                *(u8**)(path + 0x28) = NULL;
+            s = *(s16*)(path + 0x2C);
+            if (s >= 0 && s < *(s32*)(level + 0x4C) && (o = *(s16*)(path + 0x2E), sec = *(u8**)(level + 0x9C) + s * 0xF0,
+                                                          o >= 0 && o < *(s32*)(sec + 0x30)))
+                *(u8**)(path + 0x2C) = *(u8**)(sec + 0x68) + o * 0x90;
+            else
+                *(u8**)(path + 0x2C) = NULL;
+        }
+    }
+    if (setCurrent)
+        g_levelGamePointers_002EEC54->m_level = (LevelData*)level;
+    p = Level_Align16(p, level);
+    LevelBind* lb = (LevelBind*)level;
+    Level_SetupLights(lb);
+    Level_LinkTriggers(lb);
+    Level_LinkObjects(lb);
+    Level_LinkSounds(lb);
+    Level_LinkEmitters(lb);
+    Level_LinkSpaceWarps(lb);
+    Level_LinkAnimations(lb);
+    Level_LinkHierarchy(level);
+    Level_LinkPathNodes(lb);
+    if (((LevelDebugSettingsRim*)g_levelDebugSettings_002EF594)->m_rimFilter != 0 && data == NULL) {
+        char path[0x80];
+        char suffix[0x20];
+        strcpy(path, name);
+        *strrchr(path, '.') = 0;
+        sprintf(suffix, ".rmp_%d", 5);
+        strcat(path, suffix);
+        if (Level_FileExists_00157291(path, 1))
+            g_levelRimPack_0030F7A0 = (u8*)Level_FileIncbin_001576CD(path, 1, 0);
+        Level_LoadRims(lb);
+        if (g_levelRimPack_0030F7A0 != NULL) {
+            g_levelFree_002EFB0C(g_levelRimPack_0030F7A0);
+            g_levelRimPack_0030F7A0 = NULL;
+        }
+    }
+    Level_LoadNavTables_0009FBE1(g_levelGamePointers_002EEC54, p);
+    LevelResourceManagerEx* rm = (LevelResourceManagerEx*)g_levelResourceManager_0030FDE8;
+    if (rm != NULL && (level[0xC0] & 4)) {
+        if (data == NULL)
+            rm->StartStreaming(name, level, 0);
+    } else {
+        g_levelMaterials = Level_LoadMaterials_000A96BA(name, 1, 0x3F, 0);
+        Level_MaterialsLoaded_00023ECD(level, g_levelMaterials);
+    }
+    if (g_levelLoaded_002EF334 != NULL && !g_levelLoaded_002EF334(level))
+        return NULL;
+    sector = *(u8**)(level + 0x9C);
+    for (s32 s = *(s32*)(level + 0x4C); s > 0; s--, sector += 0xF0) {
+        s32 n = *(s32*)(sector + 0x30);
+        if (n <= 0)
+            continue;
+        u8* o = *(u8**)(sector + 0x68) + 0x72;
+        do {
+            *(s16*)o = -1;
+            o += 0x90;
+        } while (--n != 0);
+    }
+    ((LevelAudioManagerEx*)Level_AudioManager_000D8EA9())->SetIsEnabled(1, 0);
+    if (g_levelPending_002EFB34 != NULL)
+        g_levelFree_002EFB0C(g_levelPending_002EFB34);
+    g_levelLoadCount_002EEC68++;
+    g_levelPending_002EFB38 = 0;
+    g_levelPending_002EFB34 = NULL;
+    Level_GatherObjectLights(level);
+    if (!keepGame)
+        ((LevelResourceManagerEx*)g_levelResourceManager_0030FDE8)->Fn_0016C673();
+    return level;
+}
+
+// =================================================================================================
+// Freeing a level
+// =================================================================================================
+
+void Level_DebugPrintf_00156564(const char* format, ...);   // XB_DebugPrintf
+PON_REF(0x00156564, &Level_DebugPrintf_00156564);
+// The NoisePilot3 engine (NP3.h's CNP3, singleton at 0x002EA6D8) as this file calls it.
+typedef void (*Level_SoundCallback)(s32 a1, s32 a2, s32 a3, s32 a4);
+struct LevelNP3 {
+    BOOL stop(s32 handle, s32 type);                                                 // 0x000CABF9
+    BOOL setGain(s32 handle, s32 type, f32 gain);                                    // 0x000CADE2
+    BOOL setPosition(s32 handle, s32 type, f32 x, f32 y, f32 z);                     // 0x000CAF7C
+    BOOL setCallback(s32 handle, s32 type, Level_SoundCallback cb, u32 user1, u32 user2);   // 0x000CB2B9
+    BOOL play(u16 soundId, s32 type, Level_SoundCallback cb, u32 user1, u32 user2, s32* outHandle);   // 0x000CB7B3
+};
+PON_REF(0x000CABF9, &LevelNP3::stop);
+PON_REF(0x000CADE2, &LevelNP3::setGain);
+PON_REF(0x000CAF7C, &LevelNP3::setPosition);
+PON_REF(0x000CB2B9, &LevelNP3::setCallback);
+PON_REF(0x000CB7B3, &LevelNP3::play);
+BOOL Level_NP3Create_00022E10();          // CSingleton<CNP3>::create
+PON_REF(0x00022E10, &Level_NP3Create_00022E10);
+extern LevelNP3* g_levelNP3_002EA6D8;     // CSingleton<CNP3>::s_instance
+PON_REF(0x002EA6D8, &g_levelNP3_002EA6D8);
+static inline LevelNP3* Level_NP3() {
+    Level_NP3Create_00022E10();
+    return g_levelNP3_002EA6D8;
+}
+// The NoisePilot3 sound type of a sound entry's flags (+2): 2 a sequence, 1 a preset, else a sample.
+static inline s32 Level_SoundType(u16 flags) {
+    s32 type = 0;
+    if (flags & 2)
+        type = 2;
+    else if (flags & 1)
+        type = 1;
+    return type;
+}
+
+struct LevelEmitterHandle {
+    void Stop(u8 now);            // 0x0013054B (PfxEmitter)
+};
+PON_REF(0x0013054B, &LevelEmitterHandle::Stop);
+struct LevelSpaceWarpHandle {
+    u8 m_00[0xB0];
+    void* m_phantom;              // 0xB0
+    void Stop();                  // 0x001357D5 (SpaceWarp)
+};
+PON_REF(0x001357D5, &LevelSpaceWarpHandle::Stop);
+struct LevelPhysicsWarp {
+    void RemoveWarpPhantom(void* phantom);   // 0x0010F31C (SX2Physics)
+};
+PON_REF(0x0010F31C, &LevelPhysicsWarp::RemoveWarpPhantom);
+// A script loaded with new (flag 8 at +5): its destructor is the shared empty function.
+struct LevelRimObject {
+    u8 m_00[5];
+    u8 m_flags05;                 // 0x05: 8 allocated with new
+    ~LevelRimObject();            // 0x00023ECD (config/symbols.d/Level3D2.tsv)
+};
+void operator delete(void* p);    // 0x0004697B (SXAlloc.cpp)
+void Level_DestroyMaterials_000A9590(u8* level);   // SX3MaterialLibrary_Destroy
+PON_REF(0x000A9590, &Level_DestroyMaterials_000A9590);
+void Level_RimFreeLoadData_0012CB32();             // Rim_FreeLoadData
+PON_REF(0x0012CB32, &Level_RimFreeLoadData_0012CB32);
+extern s32 g_levelStreaming_002EEC64;
+PON_REF(0x002EEC64, &g_levelStreaming_002EEC64);
+
+// Frees a level: switches reverb off, frees the active lists, tells the
+// platform (unless header flag 1), frees the scripts' data, stops every
+// sector's sounds, emitters and space warps, frees the scripts, object
+// headers, connected-trigger lists, clip planes and keyframe nodes, the
+// materials (unless streamed), the block itself (unless streaming still owns
+// it) and the scripts' load data.
+// PON_FIXTURE fr: poke=0x40000154:{0|1|2} poke=0x400001B4:0x4C000000 poke=0x4C00006C:{0|1} poke=0x4C000074:{0|0x4C800000} poke=0x4C000044:{0|0x4C900000}
+// PON_FIXTURE fr: poke=0x4C0000E8:1 poke=0x4C0000F0:0x4C800100 poke=0x4C0000C0:{0x4C900100|0}
+// PON_FIXTURE fr: poke=0x400001C0:{0|1|4|5} poke=0x002EF338:{0|0x00023ECD} poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE fr: poke=0x4D000000:{0|0x20|0x40|0x60} poke=0x4D000038:{0|1|2} poke=0x4D00008C:0x4E000000
+// PON_FIXTURE fr: poke=0x4E000002:{0|1|2} poke=0x4E000020:0x4E100000 poke=0x4E00002A:{1|0} poke=0x4E000048:0x4E100014
+// PON_FIXTURE fr: poke=0x4E10000C:{-1|5} poke=0x4E100002:{0|1|2|3} poke=0x4E100020:{5|-1} poke=0x4E100016:{2|0}
+// PON_FIXTURE fr: poke=0x4D00003C:{0|1|2} poke=0x4D000090:0x4E200000 poke=0x4E200008:{0|0x4E300000} poke=0x4E200060:0x4E300000
+// PON_FIXTURE fr: poke=0x4D00005C:{0|1|2} poke=0x4D000098:0x4E400000 poke=0x4E40006C:{0|1} poke=0x4E400074:{0|0x4E500000}
+// PON_FIXTURE fr: poke=0x4E400044:{0|0x4E600000|0x4E600100} poke=0x4E600004:{0|0x800} poke=0x4E600104:0x800 poke=0x4E4000C0:0x4E600000
+// PON_FIXTURE fr: poke=0x4D000040:{0|1|2} poke=0x4D000094:0x4E700000 poke=0x4E70000C:{0|0x4E800000} poke=0x4E700070:0x4E800100
+// PON_FIXTURE fr: poke=0x4E8000B0:{0|0x4E900000} poke=0x4E8001B0:0 poke=0x002EEC54:0x40700000 poke=0x407001BC:int
+// PON_FIXTURE fr: poke=0x4D000030:{0|1|2} poke=0x4D000068:0x4EA00000 poke=0x4EA00064:{0|0x4EB00000} poke=0x4EB00050:{0|0x4EC00000}
+// PON_FIXTURE fr: poke=0x4EA000F4:0x4EB00100 poke=0x4EB00150:0x4EC00100
+// PON_FIXTURE fr: poke=0x4D000034:{0|1|2} poke=0x4D00006C:0x4ED00000 poke=0x4ED00032:{0|4} poke=0x4ED0007A:{0|1} poke=0x4ED00080:0x4F000000
+// PON_FIXTURE fr: poke=0x4ED000BA:4 poke=0x4ED00102:2 poke=0x4ED00108:0x4F000100
+// PON_FIXTURE fr: poke=0x4D000064:0x4F100000 poke=0x4D000054:{0|1|2} poke=0x4D000084:0x4F200000 poke=0x4F200000:{0|0x40}
+// PON_FIXTURE fr: poke=0x4F200014:0x4F300000 poke=0x4F20003C:0x40 poke=0x4F200050:0x4F300100
+// PON_FIXTURE fr: poke=0x4D0000F0:0 poke=0x4D000128:0 poke=0x4D00012C:0 poke=0x4D00014C:0 poke=0x4D000130:0 poke=0x4D000120:1
+// PON_FIXTURE fr: poke=0x4D000158:0x4EA00000 poke=0x4D000124:0
+// PON_FIXTURE fr: poke=0x002EEC64:{0|1|1} poke=0x0030FDE8:{0|0x40900000} poke=0x40900039:{0|1} poke=0x002EFB0C:0x0004696D
+// PON_TEST: args={0|0x40000100|0x40000100|0x40000100} ret=void seeds=256 use=fr
+PON_FUNC(0x000C5124) void Level_Free(u8* level) {
+    if (level == NULL) {
+        Level_DebugPrintf_00156564("Freeing NULL level\n");
+        return;
+    }
+    Level_DebugPrintf_00156564("Freeing 3D2-File %s\n", level + 4);
+    ((LevelAudioManagerEx*)Level_AudioManager_000D8EA9())->SetIsEnabled(0, 0);
+    Level_FreeAllActiveLists((LevelData*)level);
+    if (!(level[0xC0] & 1) && g_levelFreed_002EF338 != NULL)
+        g_levelFreed_002EF338(level);
+    u8* h = *(u8**)(level + 0xB4);
+    for (s32 i = 0; i < *(s32*)(level + 0x54); i++, h += 0x7C) {
+        if (*(u8**)(h + 0x6C) != NULL && *(void**)(h + 0x74) != NULL)
+            g_levelFree_002EFB0C(*(void**)(h + 0x74));
+        if (*(void**)(h + 0x44) != NULL)
+            g_levelFree_002EFB0C(*(void**)(h + 0x44));
+    }
+    for (s32 s = 0; s < *(s32*)(level + 0x4C); s++) {
+        u8* sector = *(u8**)(level + 0x9C) + s * 0xF0;
+        u8* snd = *(u8**)(sector + 0x8C);
+        for (s32 j = 0; j < *(s32*)(sector + 0x38); j++, snd += 0x28) {
+            u8* e = *(u8**)(snd + 0x20);
+            for (s32 k = 0; k < (s32)snd[2]; k++, e += 0x14) {
+                if (*(s32*)(e + 0xC) == -1)
+                    continue;
+                s32 type = Level_SoundType(*(u16*)(e + 2));
+                Level_NP3()->setCallback(*(s32*)(e + 0xC), type, NULL, 0, 0);
+                Level_NP3()->stop(*(s32*)(e + 0xC), type);
+                *(s32*)(e + 0xC) = -1;
+            }
+        }
+        u8* em = *(u8**)(sector + 0x90);
+        for (s32 j = 0; j < *(s32*)(sector + 0x3C); j++, em += 0x58) {
+            LevelEmitterHandle* handle = *(LevelEmitterHandle**)(em + 8);
+            if (handle != NULL) {
+                handle->Stop(1);
+                *(void**)(em + 8) = NULL;
+            }
+        }
+        u8* r = *(u8**)(sector + 0x98);
+        for (s32 j = 0; j < *(s32*)(sector + 0x5C); j++, r += 0x7C) {
+            if (*(u8**)(r + 0x6C) != NULL && *(void**)(r + 0x74) != NULL)
+                g_levelFree_002EFB0C(*(void**)(r + 0x74));
+            LevelRimObject* rim = *(LevelRimObject**)(r + 0x44);
+            if (rim != NULL) {
+                if (rim->m_flags05 & 8)
+                    delete rim;
+                else
+                    g_levelFree_002EFB0C(rim);
+            }
+        }
+        u8* w = *(u8**)(sector + 0x94);
+        for (s32 j = 0; j < *(s32*)(sector + 0x40); j++, w += 0x64) {
+            LevelSpaceWarpHandle* handle = *(LevelSpaceWarpHandle**)(w + 0xC);
+            if (handle == NULL)
+                continue;
+            if (handle->m_phantom != NULL) {
+                (*(LevelPhysicsWarp**)((u8*)g_levelGamePointers_002EEC54 + 0x1BC))->RemoveWarpPhantom(handle->m_phantom);
+                (*(LevelSpaceWarpHandle**)(w + 0xC))->m_phantom = NULL;
+            }
+            (*(LevelSpaceWarpHandle**)(w + 0xC))->Stop();
+            *(void**)(w + 0xC) = NULL;
+        }
+        for (s32 j = 0; j < *(s32*)(*(u8**)(level + 0x9C) + s * 0xF0 + 0x30); j++) {
+            u8* header = *(u8**)(*(u8**)(sector + 0x68) + j * 0x90 + 0x64);
+            if (header == NULL)
+                continue;
+            if (*(void**)(header + 0x50) != NULL)
+                g_levelFree_002EFB0C(*(void**)(header + 0x50));
+            g_levelFree_002EFB0C(header);
+        }
+        u8* sec = *(u8**)(level + 0x9C) + s * 0xF0;
+        u8* t = *(u8**)(sec + 0x6C);
+        for (s32 n = *(s32*)(sec + 0x34); n > 0; n--, t += 0x88) {
+            if ((t[0x32] & 4) && *(u16*)(t + 0x7A) != 0)
+                g_levelFree_002EFB0C(*(void**)(t + 0x80));
+        }
+        if (sector[0] & 0x20)
+            g_levelFree_002EFB0C(*(void**)(sector + 0x64));
+        if (sector[0] & 0x40) {
+            u8* node = *(u8**)(sector + 0x84);
+            for (s32 n = *(s32*)(sector + 0x54); n > 0; n--, node += 0x3C) {
+                if (node[0] & 0x40)
+                    g_levelFree_002EFB0C(*(void**)(node + 0x14));
+            }
+        }
+    }
+    if (!(level[0xC0] & 4))
+        Level_DestroyMaterials_000A9590(level);
+    if (g_levelStreaming_002EEC64 == 0 ||
+        (g_levelResourceManager_0030FDE8 != NULL && ((LevelResourceManagerEx*)g_levelResourceManager_0030FDE8)->m_39 == 0))
+        g_levelFree_002EFB0C(level);
+    Level_RimFreeLoadData_0012CB32();
+}
+
+// =================================================================================================
+// Level sound objects
+// =================================================================================================
+// A sound object (0x28 bytes, sector +0x8C, count +0x38; see LevelSoundObject):
+// flags +0 (0x20 fired by script, 0x80 / 0x100 started, 0x200 always audible,
+// 0x400 attached, 0x800 audible, 0x1000 keep 0x80), entry count +2, entries
+// +0x20 (0x14 bytes: sound id +0, flags +2 (1 preset, 2 sequence, 0x400 may be
+// shared), gain +4, fade-in +8 and fade-out +0xA frames, handle +0xC, fade
+// counter +0x10).
+
+// Fades a playing entry in or out: it fades in (up to full gain) while its
+// sector is active and not hidden (or, for an object without 0x200, while it
+// is audible) and the object is not switched off (0x100); otherwise it fades
+// out and stops at 0. The fade curve is the object's (Level_SoundCurve). The
+// position follows the object. /GL passes the entry in EAX and the object in EBX.
+// PON_FIXTURE sf: poke=0x002EA6D8:0x40700000 poke=0x40100100:{0|1|4|5|3}
+// PON_FIXTURE sf: poke=0x40000102:{0|1|2|3|0x401} poke=0x40000104:{0x3F800000|0x3F000000|0x40000000|0}
+// PON_FIXTURE sf: poke=0x40000108:{0|0x30000|0x40004|0x10001|0xFFFF0003} poke=0x4000010C:{5|-1}
+// PON_FIXTURE sf: poke=0x40000110:{0|1|2|5|-1|0x7FFFFFFF|0x80000000}
+// PON_FIXTURE sf: poke=0x40200100:{0|0x100|0x200|0x300|0x400|0x500|0x600} poke=0x4020011C:{0|0x40300000}
+// PON_FIXTURE sf: poke=0x40200108:float poke=0x4020010C:float poke=0x40200110:float
+// Level_SoundCurve cannot run for the reconstruction (the harness does not pass a /GL
+// register convention to an executed callee), so its stub leaves the curve value 0: a NaN
+// gain reaches the second clamp test.
+// PON_FIXTURE sf: poke=0x40000104:{0x3F800000|0x7FC00000|0x3F000000|0x7FC00000}
+// PON_TEST: args=0x40000100,0x40200100,0x40100100,{0|1} ret=int seeds=256 use=sf
+PON_FUNC(0x000C5469) s32 Level_SoundFade(u8* e, LevelSoundObject* obj, const u32* active, s32 audible) {
+    LevelNP3* np3 = Level_NP3();
+    s32 type = Level_SoundType(*(u16*)(e + 2));
+    u32 f = obj->m_flags;
+    u32 a = *active;
+    u32 always = (f >> 9) & 1;
+    u32 hidden = (a >> 2) & 1;
+    u32 on = a & 1;
+    u32 off = (f >> 8) & 1;
+    f32 v;
+    s32 n;
+    if ((always ? (!hidden && on) : audible != 0) && !off) {
+        n = *(u16*)(e + 8);
+        s32 c = *(s32*)(e + 0x10);
+        if (c >= n) {
+            if (c != 0x7FFFFFFF) {
+                np3->setGain(*(s32*)(e + 0xC), type, 1.0f);
+                *(s32*)(e + 0x10) = 0x7FFFFFFF;
+            }
+            goto position;
+        }
+        if (c == (s32)0x80000000)
+            goto position;
+        c++;
+        *(s32*)(e + 0x10) = c;
+        v = 0.0f;
+        Level_SoundCurve(1, (LevelSoundObject*)e, (f32)c / (f32)n, &v);
+    } else {
+        n = *(u16*)(e + 0xA);
+        if (*(s32*)(e + 0x10) > n)
+            *(s32*)(e + 0x10) = n;
+        s32 c = *(s32*)(e + 0x10);
+        if (c <= 0) {
+            np3->setGain(*(s32*)(e + 0xC), type, 0.0001f);
+            np3->setCallback(*(s32*)(e + 0xC), type, NULL, 0, 0);
+            np3->stop(*(s32*)(e + 0xC), type);
+            *(s32*)(e + 0xC) = -1;
+            goto position;
+        }
+        v = 0.0f;
+        Level_SoundCurve(0, (LevelSoundObject*)e, (f32)c / (f32)n, &v);
+        (*(s32*)(e + 0x10))--;
+    }
+    {
+        f32 g = *(f32*)(e + 4) * v;
+        if (0.0001f > g)
+            g = 0.0001f;
+        else if (g > 1.0f)
+            g = 1.0f;
+        np3->setGain(*(s32*)(e + 0xC), type, Level_X87Copy(g));
+    }
+position:
+    s32 handle = *(s32*)(e + 0xC);
+    if (handle != -1) {
+        Vec3 p;
+        if ((obj->m_flags & 0x400) && obj->m_attach != NULL) {
+            Mat4* m = obj->m_attach;
+            p.x = m->m[12] + obj->m_pos.x;
+            p.y = m->m[13] + obj->m_pos.y;
+            p.z = m->m[14] + obj->m_pos.z;
+        } else {
+            p = obj->m_pos;
+        }
+        np3->setPosition(handle, type, Level_X87Copy(p.x), Level_X87Copy(p.y), Level_X87Copy(p.z));
+    }
+    return 1;
+}
+
+// Takes over a playing instance of the same sound (id and type, entries with
+// flag 0x400) from another sound object of the level, so a shared sound is
+// not restarted. Original quirk: the search does not advance past the
+// caller's own entry or an entry without 0x400, so it never looks at the
+// entries after those. /GL passes the level in ECX and the entry in EDI.
+// PON_FIXTURE sa: poke=0x002EA6D8:0x40700000 poke=0x40000100:{0|1|7} poke=0x40000102:{0|0x400|0x401|0x402}
+// PON_FIXTURE sa: poke=0x4010014C:{0|1|2} poke=0x4010019C:0x4C000000 poke=0x4C000038:{0|1|2} poke=0x4C00008C:0x4C100000
+// PON_FIXTURE sa: poke=0x4C000128:{1|0} poke=0x4C00017C:0x4C100028
+// PON_FIXTURE sa: poke=0x4C100002:{0|1|2|3} poke=0x4C100020:{0x4C200000|0x40000100} poke=0x4C10002A:{1|2} poke=0x4C100048:0x4C200014
+// PON_FIXTURE sa: poke=0x4C200000:{0x4000007|0x4000001|0x4020007} poke=0x4C20000C:{5|-1} poke=0x4C200010:int
+// PON_FIXTURE sa: poke=0x4C200014:{0x4000007|0x4010007} poke=0x4C200020:{6|-1} poke=0x4C200028:{0x4020007|0x4000007} poke=0x4C200034:7
+// PON_TEST: args=0x40100100,0x40000100,ptr ret=int seeds=256 use=sa
+PON_FUNC(0x000C568F) s32 Level_SoundAdopt(LevelBind* level, u8* entry, void* owner) {
+    u8* found = NULL;
+    s32 type = 0;
+    s32 other = 0;
+    u16 f = *(u16*)(entry + 2);
+    if (!(f & 0x400))
+        return 1;
+    type = Level_SoundType(f);
+    u8* sector = level->m_sectors;
+    for (u32 s = 0; s < (u32)level->m_sectorCount; s++, sector += 0xF0) {
+        u8* snd = *(u8**)(sector + 0x8C);
+        for (u32 j = 0; j < *(u32*)(sector + 0x38); j++, snd += 0x28) {
+            u8* e = *(u8**)(snd + 0x20);
+            for (u32 k = 0; k < snd[2]; k++) {
+                if (e != entry && (*(u16*)(e + 2) & 0x400)) {
+                    u8 ef = e[2];
+                    if (ef & 2)
+                        other = 2;
+                    else if (ef & 1)
+                        other = 1;
+                    if (*(s32*)(e + 0xC) != -1 && other == type && *(u16*)e == *(u16*)entry)
+                        found = e;
+                    e += 0x14;
+                }
+                if (found != NULL)
+                    break;
+            }
+            if (found != NULL)
+                break;
+        }
+        if (found != NULL)
+            break;
+    }
+    if (found != NULL) {
+        *(s32*)(entry + 0xC) = *(s32*)(found + 0xC);
+        *(s32*)(entry + 0x10) = *(s32*)(found + 0x10);
+        Level_NP3()->setCallback(*(s32*)(entry + 0xC), type, (Level_SoundCallback)Level_ObjectEvent, (u32)owner, (u32)entry);
+        *(s32*)(found + 0xC) = -1;
+        *(s32*)(found + 0x10) = 0;
+    }
+    return 1;
+}
+
+// Starts an entry of a sound object that should play (active sector or, for
+// an object without 0x200, `play` == 1; an object that can be fired (0x20)
+// only when fired (0x80)): it takes over a shared instance or starts the
+// preset / sequence silently at the object's position; a started entry fades
+// in from the beginning (+0x10 = INT_MIN). /GL passes the entry in EAX, the
+// sector's flags in ECX and the object in EDX.
+// PON_FIXTURE ss: poke=0x002EA6D8:0x40700000 poke=0x40100100:{0|1|4|5}
+// PON_FIXTURE ss: poke=0x40000100:{0|7} poke=0x40000102:{0|1|2|3} poke=0x4000010C:{-1|-1|5} poke=0x40000110:int
+// PON_FIXTURE ss: poke=0x40200100:{0|0x20|0xA0|0x200|0x220|0x2A0|0x400|0x600} poke=0x4020011C:{0|0x40300000}
+// PON_FIXTURE ss: poke=0x40200108:float poke=0x4020010C:float poke=0x40200110:float
+// PON_FIXTURE ss: stub=0x000C568F:{1} stub=0x000CB7B3:{0|1|1|2} out=0x000CB7B3:5:{5|-1}
+// PON_TEST: args=0x40000100,0x40100100,0x40200100,0x40400100,{0|1|2} ret=int seeds=256 use=ss
+PON_FUNC(0x000C57AE) s32 Level_SoundStart(u8* e, const u32* active, LevelSoundObject* obj, LevelBind* level, s32 play) {
+    u32 a = *active;
+    u32 f = obj->m_flags;
+    u32 on = a & 1;
+    u32 always = (f >> 9) & 1;
+    u32 hidden = (a >> 2) & 1;
+    u32 fireable = (f >> 5) & 1;
+    u32 fired = (f >> 7) & 1;
+    if (!always) {
+        if (play != 1)
+            return 1;
+    } else {
+        if (hidden)
+            return 1;
+        if (on == 0)
+            return 1;
+    }
+    if (fireable && !fired)
+        return 1;
+    Level_SoundAdopt(level, e, obj);
+    s32* handle = (s32*)(e + 0xC);
+    if (*handle != -1)
+        return 1;
+    LevelNP3* np3 = Level_NP3();
+    Vec3 p;
+    if ((obj->m_flags & 0x400) && obj->m_attach != NULL) {
+        Mat4* m = obj->m_attach;
+        p.x = m->m[12] + obj->m_pos.x;
+        p.y = m->m[13] + obj->m_pos.y;
+        p.z = m->m[14] + obj->m_pos.z;
+    } else {
+        p = obj->m_pos;
+    }
+    u16 ef = *(u16*)(e + 2);
+    if (ef & 1) {
+        if (np3->play(*(u16*)e, 1, (Level_SoundCallback)Level_ObjectEvent, (u32)obj, (u32)e, handle) == 1) {
+            np3->setGain(*handle, 1, 0.0001f);
+            np3->setPosition(*handle, 1, Level_X87Copy(p.x), Level_X87Copy(p.y), Level_X87Copy(p.z));
+        }
+    } else if (ef & 2) {
+        if (np3->play(*(u16*)e, 2, (Level_SoundCallback)Level_ObjectEvent, (u32)obj, (u32)e, handle) == 1) {
+            np3->setGain(*handle, 2, 0.0001f);
+            np3->setPosition(*handle, 2, Level_X87Copy(p.x), Level_X87Copy(p.y), Level_X87Copy(p.z));
+        }
+    }
+    if (*handle != -1)
+        *(s32*)(e + 0x10) = (s32)0x80000000;
+    return 1;
+}
+
+extern u32 g_levelFrame_002EEC8C;   // the platform's frame counter
+PON_REF(0x002EEC8C, &g_levelFrame_002EEC8C);
+
+// A position with a NaN coordinate is reset to the origin.
+static inline void Level_FixSoundPos(LevelSoundObject* s) {
+    if (s->m_pos.x != s->m_pos.x || s->m_pos.y != s->m_pos.y || s->m_pos.z != s->m_pos.z) {
+        s->m_pos.x = 0.0f;
+        s->m_pos.y = 0.0f;
+        s->m_pos.z = 0.0f;
+    }
+}
+
+// Updates the level's sound objects: (1) a quarter of each sector's objects
+// per frame (all of them below 20) gets its audibility and starts what
+// should play; (2) every object that cannot be fired does the same; (3)
+// every playing entry fades, and a switched-off object (0x100) whose entries
+// all stopped is switched back. /GL passes the level in EDI; returns 1.
+// PON_FIXTURE su: poke=0x002EEC8C:{0|1|2|3|7} poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4C000000
+// PON_FIXTURE su: poke=0x4C000038:{0|1|2|20|23} poke=0x4C00008C:0x4C100000 poke=0x4C000128:{1|0} poke=0x4C00017C:0x4C100000
+// PON_FIXTURE su: poke=0x4C100000:{0|0x20|0x200|0x1080|0x180|0x100} poke=0x4C100002:{0|1|2} poke=0x4C100020:0x4C800000
+// PON_FIXTURE su: poke=0x4C100008:{0|0x7FC00000|0x3F800000} poke=0x4C10000C:{0|0x7FC00000} poke=0x4C100010:{0|0x7FC00000}
+// PON_FIXTURE su: poke=0x4C100028:{0x20|0x80|0x300|0x100} poke=0x4C10002A:{0|1} poke=0x4C100048:0x4C800014
+// PON_FIXTURE su: poke=0x4C800000:0 poke=0x4C80000C:{-1|5} poke=0x4C800020:{5|-1} poke=0x4C800034:{-1|5}
+// PON_FIXTURE su: stub=0x000C09B5:{1} stub=0x000C57AE:{1} stub=0x000C5469:{1}
+// PON_TEST: args=0x40000100 ret=int seeds=256 use=su
+PON_FUNC(0x000C594C) s32 Level_UpdateSoundObjects(LevelBind* level) {
+    u8* sector = level->m_sectors;
+    for (u32 s = 0; s < (u32)level->m_sectorCount; s++, sector += 0xF0) {
+        s32 n = *(s32*)(sector + 0x38);
+        u32 lo, hi;
+        if (n < 20) {
+            lo = 0;
+            hi = n;
+        } else {
+            u32 q = g_levelFrame_002EEC8C & 3;
+            lo = (n >> 2) * q;
+            hi = (q + 1) * (n >> 2);
+            if (q == 3)
+                hi = n;
+        }
+        LevelSoundObject* snd = (LevelSoundObject*)(*(u8**)(sector + 0x8C) + lo * 0x28);
+        if (lo >= hi)
+            continue;
+        s32 count = hi - lo;
+        do {
+            Level_FixSoundPos(snd);
+            if (!(snd->m_flags & 0x200))
+                Level_UpdateSoundAudible(snd);
+            u8* e = *(u8**)((u8*)snd + 0x20);
+            for (u32 k = 0; k < ((u8*)snd)[2]; k++, e += 0x14) {
+                if (*(s32*)(e + 0xC) == -1)
+                    Level_SoundStart(e, (u32*)sector, snd, level, (snd->m_flags >> 11) & 1);
+            }
+            if (!(snd->m_flags & 0x1000))
+                snd->m_flags &= 0xFF7F;
+            snd = (LevelSoundObject*)((u8*)snd + 0x28);
+        } while (--count != 0);
+    }
+    sector = level->m_sectors;
+    for (u32 s = 0; s < (u32)level->m_sectorCount; s++, sector += 0xF0) {
+        LevelSoundObject* snd = *(LevelSoundObject**)(sector + 0x8C);
+        for (u32 j = 0; j < *(u32*)(sector + 0x38); j++, snd = (LevelSoundObject*)((u8*)snd + 0x28)) {
+            Level_FixSoundPos(snd);
+            if (snd->m_flags & 0x20)
+                continue;
+            if (!(snd->m_flags & 0x200))
+                Level_UpdateSoundAudible(snd);
+            u8* e = *(u8**)((u8*)snd + 0x20);
+            for (u32 k = 0; k < ((u8*)snd)[2]; k++, e += 0x14) {
+                if (*(s32*)(e + 0xC) == -1)
+                    Level_SoundStart(e, (u32*)sector, snd, level, (snd->m_flags >> 11) & 1);
+            }
+        }
+    }
+    sector = level->m_sectors;
+    for (u32 s = 0; s < (u32)level->m_sectorCount; s++, sector += 0xF0) {
+        LevelSoundObject* snd = *(LevelSoundObject**)(sector + 0x8C);
+        for (u32 j = 0; j < *(u32*)(sector + 0x38); j++, snd = (LevelSoundObject*)((u8*)snd + 0x28)) {
+            u8* e = *(u8**)((u8*)snd + 0x20);
+            s32 playing = 0;
+            for (u32 k = 0; k < ((u8*)snd)[2]; k++, e += 0x14) {
+                if (*(s32*)(e + 0xC) != -1) {
+                    Level_SoundFade(e, snd, (u32*)sector, (snd->m_flags >> 11) & 1);
+                    playing++;
+                }
+            }
+            if ((snd->m_flags & 0x100) && playing == 0)
+                snd->m_flags &= 0xFEFF;
+        }
+    }
+    return 1;
+}
+
+// Updates the reverb of the player's zone and the level's sound objects.
+// PON_TEST: args=0x40000100 ret=int stub=0x000C594C:{1|5}
+PON_FUNC(0x000C5BFF) s32 Level_UpdateSounds(LevelBind* level) {
+    Level_UpdateReverb();
+    return Level_UpdateSoundObjects(level);
+}
+
+// ---- door sounds ---------------------------------------------------------------------------------
+s32 Level_CheckpointNumber_000428FE();   // SX2Game_CheckpointNumber
+PON_REF(0x000428FE, &Level_CheckpointNumber_000428FE);
+extern u8* g_levelDoorSounds_0030AB94;   // "DoorSoundsV1.bin" (SX2Game.cpp): 0x30 bytes per checkpoint, 3 x 4 sound ids
+PON_REF(0x0030AB94, &g_levelDoorSounds_0030AB94);
+
+// "PlayDoorSound()": plays the door sound of the current checkpoint for a
+// door type (0-2) and action (0-3) at a position, unless one is playing.
+// Returns 0 while one plays or for an invalid action, else 1.
+// PON_FIXTURE ds: poke=0x002D4E2C:{-1|-1|-1|5} stub=0x000428FE:{0|1|2} poke=0x0030AB94:0x40700000
+// PON_FIXTURE ds: poke=0x002EA6D8:0x40800000 stub=0x000CB7B3:{0|1|1|2}
+// PON_TEST: args={0|1|2|3|0x100},{0|1|2|3|4},float,float,float ret=int seeds=256 use=ds
+PON_FUNC(0x000C5C10) s32 Level_PlayDoorSound(u32 type, u32 action, f32 x, f32 y, f32 z) {
+    if (g_levelDoorSound != -1)
+        return 0;
+    s32 cp = Level_CheckpointNumber_000428FE();
+    s32 id;
+    if (type == 0 || type == 1 || type == 2) {
+        if (action > 3) {
+            RimTrace("PlayDoorSound():  Invalid action %u!\n", action);
+            return 0;
+        }
+        id = ((s32*)(g_levelDoorSounds_0030AB94 + cp * 0x30))[type * 4 + action];
+    } else {
+        RimTrace("PlayDoorSound():  Invalid type %u!\n", type);
+        return 1;
+    }
+    if (id != 0xFFFF) {
+        LevelNP3* np3 = Level_NP3();
+        BOOL r = np3->play((u16)id, 1, (Level_SoundCallback)Level_DoorSoundEvent, 0, 0, &g_levelDoorSound);
+        if (r == 1)
+            np3->setPosition(g_levelDoorSound, r, Level_X87Copy(x), Level_X87Copy(y), Level_X87Copy(z));
+    }
+    return 1;
+}
+
+// =================================================================================================
+// Keyframed background animation
+// =================================================================================================
+// A key (0x2C bytes): frame +0 (u16), ease in +4 / ease out +6 (s16, 1/32767),
+// value +8, tangents +0x14 (in) and +0x20 (out). A track: key count +0
+// (s16), keys +8.
+struct LevelKey {
+    u16 m_frame;                  // 0x00
+    u8 m_02[2];
+    s16 m_easeIn;                 // 0x04
+    s16 m_easeOut;                // 0x06
+    Vec3 m_value;                 // 0x08
+    Vec3 m_in;                    // 0x14
+    Vec3 m_out;                   // 0x20
+};
+PON_SIZE(LevelKey, 0x2C);
+struct LevelTrack {
+    s16 m_count;
+    s16 m_02;
+    u8 m_04[4];
+    LevelKey* m_keys;             // 0x08
+};
+
+// 0x000C5DDB eases a parameter t (XMM4) with ease-in a (XMM2) and ease-out b
+// (XMM5), result in XMM0 (a /GL SSE register convention the harness cannot
+// pass, so it is not reconstructed here; see the findings): t unchanged at 0,
+// 1 or without easing; a, b scaled to sum 1 when larger; then a quadratic
+// start, linear middle and quadratic end. This is how its callers reach it.
+void Level_Ease_000C5DDB();
+PON_REF(0x000C5DDB, &Level_Ease_000C5DDB);
+static inline f32 Level_Ease(f32 a, f32 t, f32 b) {
+    register f32 xa __asm__("xmm2") = a;
+    register f32 xt __asm__("xmm4") = t;
+    register f32 xb __asm__("xmm5") = b;
+    register f32 r __asm__("xmm0");
+    __asm__ volatile("call %P[fn]"
+                     : "=x"(r), "+x"(xa), "+x"(xt), "+x"(xb)
+                     : [fn] "i"(&Level_Ease_000C5DDB)
+                     : "eax", "ecx", "edx", "xmm1", "xmm3", "xmm6", "xmm7", "memory", "cc");
+    return r;
+}
+
+// Interpolates between two keys (Hermite: values and the first key's out /
+// the second key's in tangents) at t, eased by the first key's ease out and
+// the second's ease in unless both are the same key.
+// PON_FIXTURE ki: poke=0x40000104:{0|0x7FFF0000|0x40001000|0x10004000} poke=0x40100104:{0|0x7FFF|0x4000|0x2000}
+// PON_FIXTURE ki: poke=0x40000108:float poke=0x4000010C:float poke=0x40000110:float poke=0x40000120:float poke=0x40000124:float poke=0x40000128:float
+// PON_FIXTURE ki: poke=0x40100108:float poke=0x4010010C:float poke=0x40100110:float poke=0x40100114:float poke=0x40100118:float poke=0x4010011C:float
+// PON_FIXTURE ki: execute=0x000C5DDB
+// PON_TEST: args=0x40000100,{0x40100100|0x40100100|0x40000100},{0|0x3F800000|0x3F000000|0x3E800000|0x3F400000|0x3DCCCCCD},0x40200100
+// PON_TEST: ret=void seeds=256 use=ki
+PON_FUNC(0x000C5EAC) void Level_InterpolateKeys(const LevelKey* k1, const LevelKey* k2, f32 t, Vec3* out) {
+    if (k1 != k2)
+        t = Level_Ease((f32)k1->m_easeOut * 0x1.0002p-15f, t, (f32)k2->m_easeIn * 0x1.0002p-15f);
+    f32 t2 = t * t;
+    f32 t3 = t2 * t;
+    f32 a = t3 * 2.0f - t2 * 3.0f;
+    f32 h00 = a + 1.0f;
+    f32 h01 = 0.0f - a;
+    f32 h10 = (t - t2 * 2.0f) + t3;
+    f32 h11 = t3 - t2;
+    out->x = k2->m_in.x * h11 + k1->m_out.x * h10 + k2->m_value.x * h01 + k1->m_value.x * h00;
+    out->y = k2->m_in.y * h11 + k1->m_out.y * h10 + k2->m_value.y * h01 + k1->m_value.y * h00;
+    out->z = k2->m_in.z * h11 + k1->m_out.z * h10 + k2->m_value.z * h01 + k1->m_value.z * h00;
+}
+
+// The value of a track at a frame, searching from a key hint in the play
+// direction; returns the key index found (the last key past the end).
+// PON_FIXTURE kt: poke=0x40000100:{0|1|2|3|4} poke=0x40000108:0x4C000000
+// PON_FIXTURE kt: poke=0x4C000000:0 poke=0x4C00002C:10 poke=0x4C000058:{20|10} poke=0x4C000084:30
+// PON_FIXTURE kt: poke=0x4C000008:float poke=0x4C000034:float poke=0x4C000060:float poke=0x4C00008C:float
+// PON_FIXTURE kt: stub=0x000C5EAC:{0}
+// PON_TEST: args={0|0x40A00000|0x41200000|0x41700000|0x41A00000|0x41F00000|0x42200000|0x7FC00000|0xBF800000},{0x3F800000|0xBF800000|0},{0|1|2|3},0x40000100,0x40100100
+// PON_TEST: ret=int seeds=256 use=kt
+PON_FUNC(0x000C5FDE) s32 Level_TrackValue(f32 frame, f32 dir, s32 hint, const LevelTrack* track, Vec3* out) {
+    s32 n = track->m_count;
+    const LevelKey* keys = track->m_keys;
+    if (n < 2) {
+        out->x = Level_X87Copy(keys->m_value.x);
+        out->y = keys->m_value.y;
+        out->z = keys->m_value.z;
+        return 0;
+    }
+    const LevelKey* k = &keys[n - 1];
+    if (frame >= (f32)k->m_frame) {
+        out->x = Level_X87Copy(k->m_value.x);
+        out->y = k->m_value.y;
+        out->z = k->m_value.z;
+        return n - 1;
+    }
+    s32 i = hint;
+    k = &keys[hint];
+    if (0.0f > dir) {
+        for (; i > 0; i--, k--) {
+            if (frame >= (f32)k->m_frame && (f32)k[1].m_frame > frame)
+                break;
+        }
+    } else {
+        if ((f32)k->m_frame > frame) {
+            out->x = Level_X87Copy(k->m_value.x);
+            out->y = k->m_value.y;
+            out->z = k->m_value.z;
+            return hint;
+        }
+        for (; i < n - 1; i++, k++) {
+            if (frame >= (f32)k->m_frame && (f32)k[1].m_frame > frame)
+                break;
+        }
+    }
+    f32 kf = (f32)k->m_frame;
+    if (kf == frame) {
+        out->x = Level_X87Copy(k->m_value.x);
+        out->y = k->m_value.y;
+        out->z = k->m_value.z;
+    } else {
+        Level_InterpolateKeys(k, k + 1, (frame - kf) / (f32)((s32)k[1].m_frame - (s32)k->m_frame), out);
+    }
+    return i;
+}
+
+// Scales the axes of a matrix by a scale vector (not (1, 1, 1)).
+// PON_TEST: args=0x40000100,0x40100100 ret=void poke=0x40100100:{0x3F800000|0x40000000|0x7FC00000|0x3F800000}
+// PON_TEST: poke=0x40100104:{0x3F800000|0x3F000000|0x3F800000} poke=0x40100108:{0x3F800000|0x40400000|0x3F800000}
+// PON_TEST: poke=0x40000100:float poke=0x40000104:float poke=0x40000108:float poke=0x40000110:float poke=0x40000114:float
+// PON_TEST: poke=0x40000118:float poke=0x40000120:float poke=0x40000124:float poke=0x40000128:float seeds=96
+PON_FUNC(0x000C6118) void Level_ScaleMatrix(Mat4* m, const Vec3* s) {
+    if (s->x != 1.0f || s->y != 1.0f || s->z != 1.0f) {
+        m->m[0] = m->m[0] * s->x;
+        m->m[1] = m->m[1] * s->x;
+        m->m[2] = m->m[2] * s->x;
+        m->m[4] = s->y * m->m[4];
+        m->m[5] = s->y * m->m[5];
+        m->m[6] = s->y * m->m[6];
+        m->m[8] = s->z * m->m[8];
+        m->m[9] = s->z * m->m[9];
+        m->m[10] = s->z * m->m[10];
+    }
+}
+
+// An object's animation state (RimBgAnimState in gameRimExeBgObj.h; the
+// header's +0x4C): frame +0, segment start +4 / end +6, speed +8 (sign:
+// direction), flags +0xC (0x80 play once to +0x12 and turn round, 0x40 ping-pong
+// in a range: 0x100 [+0x12, +0x16], 0x200 [+0x14, +0x18]; 0x400 turned; +0xD
+// 4 changed), bounces left +0x1A, +0x1C, turn frame +0x1E, the trigger that
+// started it +0x20, a frame source +0x28.
+struct LevelAnimState {
+    f32 m_frame;                  // 0x00
+    u16 m_start;                  // 0x04
+    u16 m_end;                    // 0x06
+    f32 m_speed;                  // 0x08
+    u32 m_flags;                  // 0x0C
+    u16 m_10;
+    u16 m_12;
+    u16 m_14;
+    u16 m_16;
+    u16 m_18;
+    u16 m_bounces;                // 0x1A
+    u16 m_1C;
+    u16 m_turnFrame;              // 0x1E
+    u8* m_trigger;                // 0x20
+    u8 m_24[4];
+    f32* m_frameSource;           // 0x28
+};
+PON_OFFSET(LevelAnimState, m_trigger, 0x20);
+
+// Turns an animation round at the ends of its ping-pong range (or, for a
+// play-once animation, at +0x12): within 0.1 frames of an end the frame is
+// snapped to it, otherwise the speed is negated and the frame to turn at
+// recorded; a bounce is counted. Only animations started by a trigger that
+// allows it (+0x30 flag 0x100) or with bounces left are turned.
+// PON_FIXTURE ab: poke=0x40000120:{0|0x4C000000|0x4C000000} poke=0x4C000030:{0|0x100} poke=0x4000011A:{0|2|1}
+// PON_FIXTURE ab: poke=0x40000108:{0x3F800000|0xBF800000|0|0x40000000|0xC0000000|0x7FC00000|0x3F800000|0x40000000}
+// PON_FIXTURE ab: poke=0x4000010C:{0|0x80|0x40|0x140|0x240|0xC0|0x340|0x80|0xC0} poke=0x4000011C:{0|1|0x20000}
+// PON_FIXTURE ab: poke=0x40000110:{0x000A0000|0x00050002|0x00140003} poke=0x40000114:{0x0014000A|0x00020005|0x001E0001} poke=0x40000118:{0|7|0x10007|0x20000}
+// PON_FIXTURE ab: poke=0x40000100:{0|0x41200000|0x41A00000|0x41A0CCCD|0x40A00000|0x41F00000|0x411FFFFF|0x7FC00000|0x41A1999A|0x41A06666|0x4120CCCD|0x40A1999A|0x41A06666|0x4120CCCD|0x40A1999A}
+// PON_FIXTURE ab: poke=0x002EEC5C:0x40700000 poke=0x407002B0:{0|0x3F800000|0x3D088889}
+// In the ping-pong branch the end test `hi > frame` is made twice on the same values (only
+// the speed is stored between them), so its second "not past the end" outcome cannot run (dead=).
+// PON_TEST: args=0x40000100 ret=void seeds=384 use=ab execute=0x001F9F1B dead=0x000C6355-0x000C6362
+PON_FUNC(0x000C61D8) void Level_AnimTurn(LevelAnimState* a) {
+    if (a->m_trigger == NULL)
+        return;
+    if (!(*(u32*)(a->m_trigger + 0x30) & 0x100) && a->m_bounces == 0)
+        return;
+    u32 f = a->m_flags;
+    f32 dt = *(f32*)((u8*)g_levelViewport_002EEC5C + 0x2B0);
+    if (a->m_speed > 0.0f) {
+        if ((s8)f < 0) {
+            f32 e = (f32)a->m_12;
+            if (!(a->m_frame > e))
+                return;
+            if (fabs((f64)(((x87)a->m_frame - (x87)e) - (x87)dt * (x87)a->m_speed)) > 0.1f) {
+                ((u8*)&a->m_flags)[1] |= 4;
+                a->m_speed = 0.0f - a->m_speed;
+                if (a->m_1C == 0)
+                    a->m_1C = 4;
+                a->m_turnFrame = (u16)(s32)e;
+                return;
+            }
+            a->m_frame = e;
+            goto bounce;
+        }
+        if (!(f & 0x40))
+            return;
+        f32 lo = 0.0f;
+        f32 hi = 0.0f;
+        if (f & 0x100) {
+            lo = (f32)a->m_12;
+            hi = (f32)a->m_16;
+        } else if (f & 0x200) {
+            lo = (f32)a->m_14;
+            hi = (f32)a->m_18;
+        }
+        if (!(a->m_frame >= lo))
+            return;
+        if (0.1f > (a->m_frame - lo) - dt * a->m_speed) {
+            a->m_frame = lo;
+            goto bounce;
+        }
+        if (!(hi > a->m_frame))
+            goto bounce;
+        a->m_speed = 0.0f - a->m_speed;
+        a->m_flags = f | 0x400;
+        if (a->m_1C == 0)
+            a->m_1C = 4;
+        a->m_turnFrame = (u16)(s32)lo;
+        goto bounce;
+    } else {
+        f32 e;
+        if ((s8)f < 0) {
+            e = (f32)a->m_12;
+        } else {
+            if (!(f & 0x40))
+                return;
+            e = 0.0f;
+            if (f & 0x100)
+                e = (f32)a->m_12;
+            else if (f & 0x200)
+                e = (f32)a->m_14;
+        }
+        if (!(e > a->m_frame))
+            return;
+        if (!(0.1f > (a->m_frame - e) - dt * a->m_speed))
+            return;
+        a->m_speed = 0.0f - a->m_speed;
+        a->m_flags = f | 0x400;
+        a->m_frame = e;
+    }
+bounce:
+    if (a->m_bounces != 0)
+        a->m_bounces--;
+}
+
+// Resets the key hints (+6) of an animation's three tracks (keyframes +0x10,
+// +0x14, +0x18) to the first or, playing backwards, the last key; takes the
+// frame from its source unless flag 0x100000 says not.
+// PON_FIXTURE ah: poke=0x40000110:{0|0x4C000000} poke=0x40000114:{0|0x4C100000} poke=0x40000118:{0|0x4C200000}
+// PON_FIXTURE ah: poke=0x4C000000:{1|5} poke=0x4C100000:{0|3} poke=0x4C200000:{2|7}
+// PON_FIXTURE ah: poke=0x40100128:{0|0x4C300000} poke=0x4010010C:{0|0x100000} poke=0x40100108:{0|0x3F800000|0xBF800000|0x7FC00000}
+// PON_TEST: args=0x40000100,0x40100100 ret=void seeds=128 use=ah
+PON_FUNC(0x000C63E8) void Level_ResetTrackHints(u8* keys, LevelAnimState* a) {
+    s16* t0 = *(s16**)(keys + 0x10);
+    s16* t2 = *(s16**)(keys + 0x18);
+    s16* t1 = *(s16**)(keys + 0x14);
+    if (a->m_frameSource != NULL && !(((u8*)&a->m_flags)[2] & 0x10))
+        *(u32*)&a->m_frame = *(u32*)a->m_frameSource;
+    if (t0 != NULL)
+        t0[3] = a->m_speed > 0.0f ? 0 : t0[0] - 1;
+    if (t1 != NULL)
+        t1[3] = a->m_speed > 0.0f ? 0 : t1[0] - 1;
+    if (t2 != NULL)
+        t2[3] = a->m_speed > 0.0f ? 0 : t2[0] - 1;
+}
+
+// A trigger starts the animations of its objects (+0x7C object indices, count
+// +0x78): each animated object is woken, its keys flagged (6) and its
+// animation given the speed, the trigger and a bounce count; a play-once
+// animation runs over all its keys, a ping-pong one over the range of `range`
+// (0: [+0x12, ...] with flag 0x100, 1: [+0x14, ...] with 0x200), forwards when
+// the range starts after +0x10.
+// PON_FIXTURE at: poke=0x4010017C:{0|0x4C000000} poke=0x40100178:{0|1|2|-1} poke=0x4C000000:{0|1|0x30000}
+// PON_FIXTURE at: poke=0x40000130:{0|2|4} poke=0x40000168:0x4D000000 poke=0x4D000052:{0|0|0|4} poke=0x4D000064:{0|0x4D100000|0x4D100000|0x4D100000}
+// PON_FIXTURE at: poke=0x4D100044:{0|0x4D200000|0x4D200000} poke=0x4D10004C:{0|0x4D300000|0x4D300000} poke=0x4D0000F4:0x4D100000 poke=0x4D0000E2:0
+// PON_FIXTURE at: poke=0x4D30000C:{0|0x80|0x40|0xC0|0x41|0x80|0x40} poke=0x4D300010:{0x00050003|0x00030005|0x00040004}
+// PON_FIXTURE at: poke=0x4D300014:{0x00020007|0x00070002|0x00050005}
+// PON_FIXTURE at: poke=0x4D200010:0x4D400000 poke=0x4D200014:0x4D500000 poke=0x4D400000:{1|2} poke=0x4D400008:0x4D600000
+// PON_FIXTURE at: poke=0x4D500000:{1|3} poke=0x4D500008:0x4D700000 poke=0x4D600000:9 poke=0x4D60002C:12 poke=0x4D700000:8 poke=0x4D700040:11
+// PON_TEST: args=int,0x40000100,0x40100100,{0|1|2},float,int,{0|3|0x10005} ret=void seeds=256 use=at
+PON_FUNC(0x000C6460) void Level_TriggerAnimations(void*, u8* sector, u8* trigger, s32 range, f32 speed, s32, u16 bounces) {
+    u16* list = *(u16**)(trigger + 0x7C);
+    if (list == NULL)
+        return;
+    s32 n = *(s16*)(trigger + 0x78);
+    if (n <= 0)
+        return;
+    do {
+        u32 index = *list++;
+        if ((s32)index >= *(s32*)(sector + 0x30))
+            continue;
+        LevelObject* o = (LevelObject*)(*(u8**)(sector + 0x68) + index * 0x90);
+        if (((u8*)&o->m_flags)[2] & 4)
+            continue;
+        u8* header = *(u8**)((u8*)o + 0x64);
+        if (header == NULL)
+            continue;
+        LevelAnimState* a = *(LevelAnimState**)(header + 0x4C);
+        if (a == NULL)
+            continue;
+        u8* keys = *(u8**)(header + 0x44);
+        if (keys == NULL)
+            continue;
+        *(u32*)keys |= 6;
+        Level_WakeObject(o);
+        ((u8*)&a->m_flags)[1] |= 4;
+        u32 f = a->m_flags;
+        a->m_speed = speed;
+        a->m_trigger = trigger;
+        a->m_bounces = bounces;
+        if ((s8)f < 0) {
+            a->m_start = a->m_10;
+            LevelTrack* t = *(LevelTrack**)(keys + 0x10);
+            a->m_end = t->m_keys[t->m_count - 1].m_frame;
+        } else if (f & 0x40) {
+            u32 s = a->m_10;
+            if (range == 0) {
+                a->m_flags = f | 0x100;
+                if ((s32)a->m_12 <= (s32)s)
+                    goto low;
+            } else if (range == 1) {
+                a->m_flags = f | 0x200;
+                if (!((s32)a->m_14 >= (s32)s))
+                    goto low;
+            } else {
+                goto set;
+            }
+            a->m_start = (u16)s;
+            {
+                u8* t = *(u8**)(keys + 0x14);
+                a->m_end = *(u16*)(*(u8**)(t + 8) + (*(s16*)t - 1) * 0x20);
+            }
+            goto set;
+        low:
+            a->m_start = 0;
+            a->m_end = (u16)s;
+        }
+    set:
+        a->m_frame = (f32)a->m_start;
+    } while (--n != 0);
+}
+
+// One of the four edge planes of a keyframed node's block (+0x80 + i*16):
+// normal = edge i (+0x30) x up, normalized; distance through corner i.
+// PON_FIXTURE np: poke=0x40000100:float poke=0x40000104:float poke=0x40000108:float poke=0x4000010C:float
+// PON_FIXTURE np: poke=0x40000118:float poke=0x40000124:float poke=0x40000128:float poke=0x4000012C:float
+// PON_FIXTURE np: stub=0x00113317:{0} stub=0x001137F5:f{1} out=0x00113317:2:float out=0x00113317:2@4:float out=0x00113317:2@8:float
+// PON_TEST: args=0x40000100,{0|1|2|3} ret=void seeds=128 use=np
+PON_FUNC(0x000C6587) void Level_NodeEdgePlane(u8* block, s32 i) {
+    Vec3 up;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    Vec3* n = (Vec3*)(block + (i + 8) * 16);
+    Vec3_Cross((Vec3*)(block + (i * 3 + 0xC) * 4), &up, n);
+    Vec3_Normalize(n);
+    const Vec3* p = (const Vec3*)(block + i * 12);
+    u8* plane = block + i * 16;
+    *(f32*)(plane + 0x8C) =
+        ((0.0f - p->x * n->x) - *(f32*)(plane + 0x84) * p->y) - *(f32*)(plane + 0x88) * p->z;
+}
+
+
+// Places a keyframed path node: its position (+4) from the local one (+8 of
+// its "BGkfpathnode") through its object's matrix and, with keys (flag 1),
+// the four corners of its block and their edge planes ("HidePos").
+// PON_FIXTURE pp: poke=0x40100100:{0|1|0x41} poke=0x40100114:0x4C000000 poke=0x40100138:0x4D000000 poke=0x4C000004:int
+// PON_FIXTURE pp: poke=0x4C000014:float poke=0x4C000018:float poke=0x4C00001C:float
+// PON_TEST: args=int,0x40100100 ret=void seeds=64 use=pp
+PON_FUNC(0x000C6620) void Level_PlacePathNode(u8*, u8* node) {
+    u8* k = *(u8**)(node + 0x14);
+    Mat4_TransformPoint((Vec3*)(k + 8), (Vec3*)(node + 4), *(Mat4**)(k + 4));
+    if (!(node[0] & 1))
+        return;
+    u8* block = *(u8**)(node + 0x38);
+    Mat4_TransformPoint((Vec3*)(k + 0x14), (Vec3*)block, *(Mat4**)(k + 4));
+    Mat4_TransformPoint((Vec3*)(k + 0x20), (Vec3*)(*(u8**)(node + 0x38) + 0xC), *(Mat4**)(k + 4));
+    Mat4_TransformPoint((Vec3*)(k + 0x2C), (Vec3*)(*(u8**)(node + 0x38) + 0x18), *(Mat4**)(k + 4));
+    Mat4_TransformPoint((Vec3*)(k + 0x38), (Vec3*)(*(u8**)(node + 0x38) + 0x24), *(Mat4**)(k + 4));
+    Level_NodeEdgePlane(*(u8**)(node + 0x38), 0);
+    Level_NodeEdgePlane(*(u8**)(node + 0x38), 1);
+    Level_NodeEdgePlane(*(u8**)(node + 0x38), 2);
+    Level_NodeEdgePlane(*(u8**)(node + 0x38), 3);
+    Level_XBDebugPrintf_00156F2E("HidePos: %6.1f,%6.1f,%6.1f\n", (f64) * (f32*)(k + 0x14), (f64) * (f32*)(k + 0x18),
+                                 (f64) * (f32*)(k + 0x1C));
+}
+
+// Wakes an animated object and sets its key flags (2 clears 1, 1 clears 2;
+// 8 rewinds the animation to frame 0) after resetting its track hints.
+// PON_TEST: args=0x40000100,{0|1|2|3|8|9|0xA|4} ret=void poke=0x40000164:{0|0x4C000000} poke=0x4C000044:{0|0x4C100000}
+// PON_TEST: poke=0x4C10000C:0 poke=0x4C00004C:0x4C200000 poke=0x4C100000:{0|1|2|3} poke=0x4C200000:float seeds=96
+PON_FUNC(0x000C66DE) void Level_SetObjectState(LevelObject* o, u32 state) {
+    if (*(u8**)((u8*)o + 0x64) == NULL)
+        return;
+    Level_WakeObject(o);
+    u8* header = *(u8**)((u8*)o + 0x64);
+    if (*(u8**)(header + 0x44) == NULL)
+        return;
+    Level_ResetTrackHints(*(u8**)(header + 0x44), *(LevelAnimState**)(header + 0x4C));
+    **(u32**)(*(u8**)((u8*)o + 0x64) + 0x44) |= state;
+    if (state & 2)
+        **(u32**)(*(u8**)((u8*)o + 0x64) + 0x44) &= ~1u;
+    else if (state & 1)
+        **(u32**)(*(u8**)((u8*)o + 0x64) + 0x44) &= ~2u;
+    if (state & 8)
+        **(f32**)(*(u8**)((u8*)o + 0x64) + 0x4C) = 0.0f;
+}
+
+// Freezes an object and stops its header (flags 6).
+// PON_TEST: args=0x40000100 ret=void poke=0x40000164:{0|0x4C000000} poke=0x4C000000:{0|1|0xF9}
+PON_FUNC(0x000C6744) void Level_StopObject(LevelObject* o) {
+    Level_SleepObject(o);
+    if (*(u8**)((u8*)o + 0x64) != NULL)
+        **(u8**)((u8*)o + 0x64) |= 6;
+}
+
+// Sets an object's animation: frame (unless -1, also the segment start), end
+// frame (unless -1) and speed; the header's frame (+2) is the frame playing
+// forwards, else the end.
+// PON_TEST: args=0x40000100,{0xBF800000|0|0x41200000|0x40A00000|0x7FC00000},{0xBF800000|0x41A00000|0x3FC00000},{0x3F800000|0|0xBF800000|0x7FC00000}
+// PON_TEST: ret=void poke=0x40000164:{0|0x4C000000|0x4C000000} poke=0x4C00004C:{0|0x4C100000|0x4C100000} seeds=128
+PON_FUNC(0x000C675E) void Level_SetObjectAnimation(LevelObject* o, f32 frame, f32 end, f32 speed) {
+    u8* header = *(u8**)((u8*)o + 0x64);
+    if (header == NULL)
+        return;
+    LevelAnimState* a = *(LevelAnimState**)(header + 0x4C);
+    if (a == NULL)
+        return;
+    if (frame != -1.0f) {
+        a->m_frame = frame;
+        a->m_start = (u16)(s32)frame;
+    }
+    if (end != -1.0f)
+        a->m_end = (u16)(s32)end;
+    ((u8*)&a->m_flags)[1] |= 4;
+    a->m_speed = speed;
+    *(u16*)(*(u8**)((u8*)o + 0x64) + 2) = (u16)(s32)(speed > 0.0f ? frame : end);
+}
+
+// ---- rotation keys -----------------------------------------------------------------------------------
+x87 Level_Sin_001FA0A4(f64 x);   // CRT sin (ST0)
+PON_REF(0x001FA0A4, &Level_Sin_001FA0A4);
+
+// Spherical interpolation of two quaternions at t (near-opposite ones through
+// a perpendicular quaternion, near-equal ones linearly).
+// PON_FIXTURE sl: poke=0x40000100:float poke=0x40000104:float poke=0x40000108:float poke=0x4000010C:float
+// PON_FIXTURE sl: poke=0x40100100:{0x3F800000|0xBF800000|0x3F000000|0} poke=0x40100104:{0|0x3F000000|0xBF000000}
+// PON_FIXTURE sl: poke=0x40100108:{0|0x3F000000} poke=0x4010010C:{0|0x3F800000|0xBF800000}
+// PON_FIXTURE sl: stub=0x00023F1D:f{0.5|1.5|0.1|3} stub=0x001FA0A4:f{0.5|0.25|1|0.70710678|0.001}
+// PON_TEST: args=0x40000100,0x40100100,{0|0x3F000000|0x3F800000|0x3E800000|0x3F2AAAAB},0x40200100 ret=void seeds=256 use=sl
+PON_FUNC(0x000C67E3) void Level_QuatSlerp(const Quat* q1, const Quat* q2, f32 t, Quat* out) {
+    f32 dot = q1->z * q2->z + q1->y * q2->y + q2->w * q1->w + q1->x * q2->x;
+    if (dot + 1.0f > 0x1.0c6f7ap-20f) {
+        f32 k1, k2;
+        if (1.0f - dot > 0x1.0c6f7ap-20f) {
+            x87 ang = Level_Acos_00023F1D(Level_X87Copy(dot));
+            f32 angf = (f32)ang;
+            x87 s = Level_Sin_001FA0A4((f64)ang);
+            f32 inv = (f32)((x87)1.0 / s);
+            k1 = (f32)(Level_Sin_001FA0A4((f64)(((x87)1.0 - (x87)t) * (x87)angf)) * (x87)inv);
+            k2 = (f32)(Level_Sin_001FA0A4((f64)((x87)angf * (x87)t)) * (x87)inv);
+        } else {
+            k2 = t;
+            k1 = 1.0f - t;
+        }
+        out->x = q1->x * k1 + q2->x * k2;
+        out->y = q1->y * k1 + k2 * q2->y;
+        out->z = q1->z * k1 + k2 * q2->z;
+        out->w = q2->w * k2 + k1 * q1->w;
+        return;
+    }
+    x87 u = (x87)1.0 - (x87)t;
+    out->x = 0.0f - q1->y;
+    out->y = q1->x;
+    out->z = 0.0f - q1->w;
+    out->w = q1->z;
+    f32 k1 = (f32)Level_Sin_001FA0A4((f64)(u * (x87)0x1.921fb6p+0f));
+    x87 k2 = Level_Sin_001FA0A4((f64)((x87)t * (x87)0x1.921fb6p+0f));
+    out->x = (f32)((x87)k1 * (x87)q1->x + k2 * (x87)out->x);
+    out->y = (f32)((x87)k1 * (x87)q1->y + k2 * (x87)out->y);
+    out->z = (f32)(k2 * (x87)out->z + (x87)k1 * (x87)q1->z);
+}
+
+// Squad: slerp(slerp(q1, q4, t), slerp(q2, q3, t), 2t(1 - t)).
+// PON_TEST: args=0x40000100,0x40100100,0x40200100,0x40300100,float,0x40400100 ret=void seeds=64
+// PON_TEST: deref=0x000C67E3:3:16
+PON_FUNC(0x000C699D) void Level_QuatSquad(const Quat* q1, const Quat* q2, const Quat* q3, const Quat* q4, f32 t, Quat* out) {
+    Quat a, b;
+    Level_QuatSlerp(q1, q4, Level_X87Copy(t), &a);
+    Level_QuatSlerp(q2, q3, Level_X87Copy(t), &b);
+    Level_QuatSlerp(&a, &b, (1.0f - t) * t * 2.0f, out);
+}
+
+// Interpolates two rotation keys (0x20 bytes: frame +0, ease in +4 / out +6,
+// packed quaternions: value +8, out tangent +0x10, in tangent +0x18) at t,
+// eased like the position keys.
+// PON_FIXTURE rk: poke=0x40000104:{0|0x7FFF0000|0x40001000} poke=0x40100104:{0|0x7FFF|0x4000}
+// PON_FIXTURE rk: execute=0x000C5DDB deref=0x000C699D:0:16 deref=0x000C699D:1:16 deref=0x000C699D:2:16 deref=0x000C699D:3:16
+// PON_FIXTURE rk: execute=0x00112BEA
+// PON_TEST: args=0x40000100,{0x40100100|0x40100100|0x40000100},{0|0x3F800000|0x3F000000|0x3E800000},0x40200100
+// PON_TEST: ret=void seeds=128 use=rk
+PON_FUNC(0x000C6A0A) void Level_InterpolateRotKeys(const u8* k1, const u8* k2, f32 t, Quat* out) {
+    if (k1 != k2)
+        t = Level_Ease((f32) * (s16*)(k1 + 6) * 0x1.0002p-15f, t, (f32) * (s16*)(k2 + 4) * 0x1.0002p-15f);
+    Quat q1((const s16*)(k1 + 8));
+    Quat q2((const s16*)(k1 + 0x10));
+    Quat q3((const s16*)(k2 + 0x18));
+    Quat q4((const s16*)(k2 + 8));
+    Level_QuatSquad(&q1, &q2, &q3, &q4, Level_X87Copy(t), out);
+}
+
+// The rotation of a track (0x20-byte keys, s16 frames) at a frame, searching
+// from a key hint in the play direction (like Level_TrackValue); a key's own
+// value is returned as its four raw components.
+// PON_FIXTURE rt: poke=0x40000100:{0|1|2|3|4} poke=0x40000108:0x4C000000
+// PON_FIXTURE rt: poke=0x4C000000:{0|0xFFFF} poke=0x4C000020:10 poke=0x4C000040:{20|10} poke=0x4C000060:30
+// PON_FIXTURE rt: poke=0x4C000008:int poke=0x4C00000C:int poke=0x4C000028:int poke=0x4C00002C:int
+// PON_FIXTURE rt: poke=0x4C000048:int poke=0x4C00004C:int poke=0x4C000068:int poke=0x4C00006C:int
+// PON_FIXTURE rt: stub=0x000C6A0A:{0}
+// PON_TEST: args={0|0x40A00000|0x41200000|0x41700000|0x41A00000|0x41F00000|0x42200000|0x7FC00000|0xBF800000},{0x3F800000|0xBF800000|0},{0|1|2|3},0x40000100,0x40100100
+// PON_TEST: ret=int seeds=256 use=rt
+PON_FUNC(0x000C6AA1) s32 Level_TrackRotation(f32 frame, f32 dir, s32 hint, const LevelTrack* track, Quat* out) {
+    s32 n = track->m_count;
+    const u8* keys = (const u8*)track->m_keys;
+#define LEVEL_ROTKEY(k)                                                       \
+    do {                                                                      \
+        out->x = (f32) * (s16*)((k) + 8);                                     \
+        out->y = (f32) * (s16*)((k) + 0xA);                                   \
+        out->z = (f32) * (s16*)((k) + 0xC);                                   \
+        out->w = (f32) * (s16*)((k) + 0xE);                                   \
+    } while (0)
+    if (n < 2) {
+        LEVEL_ROTKEY(keys);
+        return 0;
+    }
+    const u8* k = keys + (n - 1) * 0x20;
+    if (frame >= (f32) * (s16*)k) {
+        LEVEL_ROTKEY(k);
+        return n - 1;
+    }
+    s32 i = hint;
+    k = keys + hint * 0x20;
+    if (0.0f > dir) {
+        for (; i > 0; i--, k -= 0x20) {
+            if (frame >= (f32) * (s16*)k && (f32) * (s16*)(k + 0x20) > frame)
+                break;
+        }
+    } else {
+        if ((f32) * (s16*)k > frame) {
+            LEVEL_ROTKEY(k);
+            return hint;
+        }
+        for (; i < n - 1; i++, k += 0x20) {
+            if (frame >= (f32) * (s16*)k && (f32) * (s16*)(k + 0x20) > frame)
+                break;
+        }
+    }
+    f32 kf = (f32) * (s16*)k;
+    if (kf == frame)
+        LEVEL_ROTKEY(k);
+    else
+        Level_InterpolateRotKeys(k, k + 0x20, (frame - kf) / (f32)((s32) * (s16*)(k + 0x20) - (s32) * (s16*)k), out);
+#undef LEVEL_ROTKEY
+    return i;
+}
+
+PON_DATA(0x002D4E58) s32 g_levelMirrorAnimations = 1;   // keyframed rotations are mirrored in z (Mat4::MirrorZ)
+extern f32 g_levelFrameStep_002EECC8;                  // animation frames per update (the platform's)
+PON_REF(0x002EECC8, &g_levelFrameStep_002EECC8);
+
+// Animates a keyframed object: samples its position, rotation and scale
+// tracks (keys header: flags +0, pivot +4, tracks +0x10 / +0x14 / +0x18) at the
+// animation's frame and makes the object's matrix pose * base pose (packed in
+// its header +0x24) * parent; the pivot is rotated out of the translation.
+// `init` (frame 0) records the bounding-sphere centre in pose space (or, for
+// play-once / ping-pong animations, grows the radius). Otherwise the frame
+// advances (blending towards a turn frame over +0x1C updates), turns round
+// (flag 4), and at an end the animation stops (flag 1 of the keys; with 2 the
+// object goes back to sleep; with 4 also a door sound) or loops. A child
+// animation follows its parent's frame. The header's +2 gets the frame.
+// PON_FIXTURE an: poke=0x40000100:{0|1|2|3|4|6|7} poke=0x40000104:float poke=0x40000108:float poke=0x4000010C:float
+// PON_FIXTURE an: poke=0x40000110:{0|0x4C600000} poke=0x40000114:{0|0x4C700000} poke=0x40000118:{0|0x4C800000}
+// PON_FIXTURE an: poke=0x4C600000:{1|3} poke=0x4C700000:{1|3} poke=0x4C800000:{1|3}
+// PON_FIXTURE an: poke=0x40100100:{0|0x41200000|0x41A00000|0x40A00000|0x41F00000|0x3F800000}
+// PON_FIXTURE an: poke=0x40100104:{0x0014000A|0x000A0014|0x00140000} poke=0x40100108:{0x3F800000|0xBF800000|0|0x40000000|0x7FC00000}
+// PON_FIXTURE an: poke=0x4010010C:{0|0x400|0x1000|0x100400|0x400000|0x100000|0x80|0x40|0xC0|0x4040}
+// PON_FIXTURE an: poke=0x4010011C:{0|0x00140001|0x000A0003} poke=0x40100124:0x4C000000 poke=0x40100128:{0|0x4C100000}
+// PON_FIXTURE an: poke=0x4C100000:float poke=0x4C100008:{0x3F800000|0xBF800000|0}
+// PON_FIXTURE an: poke=0x4C000064:0x4C200000 poke=0x4C000068:{0|0x4C300000} poke=0x4C000040:float poke=0x4C000044:float
+// PON_FIXTURE an: poke=0x4C000048:float poke=0x4C00004C:{0x41200000|0x3F800000} poke=0x4C000030:float poke=0x4C000034:float
+// PON_FIXTURE an: poke=0x4C200024:{0x10001000|0x00001000|0} poke=0x4C200028:{0x00000000|0x10000000} poke=0x4C20002C:{0x00001000|0}
+// PON_FIXTURE an: poke=0x4C200030:{0x10000000|0} poke=0x4C200038:float poke=0x4C20003C:float poke=0x4C200040:float
+// PON_FIXTURE an: poke=0x4C300064:{0|0x4C400000|0x4C400000} poke=0x4C400002:{0x00050000|0x00140000} poke=0x4C400044:{0|0x4C500000|0x4C500000}
+// PON_FIXTURE an: poke=0x4C500000:{0|1} poke=0x002D4E58:{0|1} poke=0x002EECC8:{0x3F800000|0x3F000000|0x40000000}
+// PON_FIXTURE an: stub=0x000C5FDE:{0|1|2} out=0x000C5FDE:4:float out=0x000C5FDE:4@4:float out=0x000C5FDE:4@8:float
+// PON_FIXTURE an: stub=0x000C6AA1:{0|1} out=0x000C6AA1:4:float out=0x000C6AA1:4@4:float out=0x000C6AA1:4@8:float out=0x000C6AA1:4@12:float
+// PON_FIXTURE an: execute=0x00113ECA,0x00112589,0x000C6118,0x001123B0,0x00110F9A,0x0011068E,0x00110BEC,0x001116DA
+// PON_FIXTURE an: stub=0x00019E36:f{1|10|0.5}
+// PON_TEST: args=0x40000100,0x40100100,{0|1|0x100} ret=void seeds=384 use=an
+PON_FUNC(0x000C6C6A) void Level_AnimateObject(u32* keys, LevelAnimState* a, u8 init) {
+    s16* t2 = *(s16**)((u8*)keys + 0x18);
+    s16* t0 = *(s16**)((u8*)keys + 0x10);
+    s16* t1 = *(s16**)((u8*)keys + 0x14);
+    u32 f = a->m_flags;
+    if (f & 0x1400) {
+        if (a->m_frameSource != NULL && !(f & 0x100000))
+            *(u32*)&a->m_frame = *(u32*)a->m_frameSource;
+        if (t0 != NULL)
+            t0[3] = a->m_speed > 0.0f ? 0 : t0[0] - 1;
+        if (t1 != NULL)
+            t1[3] = a->m_speed > 0.0f ? 0 : t1[0] - 1;
+        if (t2 != NULL)
+            t2[3] = a->m_speed > 0.0f ? 0 : t2[0] - 1;
+    }
+    LevelObject* o = *(LevelObject**)((u8*)a + 0x24);
+    Vec3 pos;
+    if (t0 != NULL) {
+        t0[3] = (s16)Level_TrackValue(Level_X87Copy(a->m_frame), Level_X87Copy(a->m_speed), t0[3], (LevelTrack*)t0, &pos);
+    } else {
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+    }
+    Vec3 scale;
+    if (t2 != NULL) {
+        t2[3] = (s16)Level_TrackValue(Level_X87Copy(a->m_frame), Level_X87Copy(a->m_speed), t2[3], (LevelTrack*)t2, &scale);
+    } else {
+        scale.x = 1.0f;
+        scale.y = 1.0f;
+        scale.z = 1.0f;
+    }
+    Mat4 m;
+    if (t1 != NULL) {
+        Quat q;
+        t1[3] = (s16)Level_TrackRotation(Level_X87Copy(a->m_frame), Level_X87Copy(a->m_speed), t1[3], (LevelTrack*)t1, &q);
+        Mat4_FromQuat(&q, &m);
+    } else {
+        for (s32 i = 0; i < 16; i++)
+            m.m[i] = (i % 5 == 0) ? 1.0f : 0.0f;
+    }
+    if (g_levelMirrorAnimations != 0)
+        m.MirrorZ();
+    m.m[12] = pos.x;
+    m.m[13] = pos.y;
+    m.m[14] = 0.0f - pos.z;
+    if (t2 != NULL)
+        Level_ScaleMatrix(&m, &scale);
+    Mat4 base;
+    base.SetPacked((Mat4Packed*)(*(u8**)((u8*)o + 0x64) + 0x24));
+    Mat4 t;
+    Mat4* parent = *(Mat4**)((u8*)o + 0x68);
+    if (parent != NULL) {
+        Mat4_Multiply(&m, &base, &t);
+        Mat4_Multiply(&t, *(Mat4**)((u8*)o + 0x68), (Mat4*)o);
+    } else {
+        Mat4_Multiply(&m, &base, (Mat4*)o);
+    }
+    Vec3* centre = (Vec3*)((u8*)a + 0x10);
+    if (init && a->m_frame == 0.0f) {
+        u32 af = a->m_flags;
+        if (!(af & 0xC0)) {
+            t.SetRigidInverse((Mat4*)o);
+            t.TransformPoint(&o->m_sphere, &scale);
+            *centre = scale;
+            ((u8*)&a->m_flags)[2] |= 0x40;
+        } else if (!(af & 0x40)) {
+            o->m_radius = o->m_radius * 2.0f;
+        } else {
+            o->m_radius = (f32)(Level_Vec3Length_00019E36((Vec3*)((u8*)keys + 4)) + (x87)o->m_radius);
+        }
+    }
+    if (((u8*)&a->m_flags)[2] & 0x40)
+        ((Mat4*)o)->TransformPoint(centre, &o->m_sphere);
+    Mat4_RotateVector((Vec3*)((u8*)keys + 4), &pos, (Mat4*)o);
+    o->m_center.x = o->m_center.x - pos.x;
+    o->m_center.y = o->m_center.y - pos.y;
+    o->m_center.z = o->m_center.z - pos.z;
+    if (init)
+        return;
+    LevelObject* po = *(LevelObject**)((u8*)o + 0x68);
+    if (po != NULL && !(((u8*)&a->m_flags)[2] & 0x10)) {
+        u8* ph = *(u8**)((u8*)po + 0x64);
+        if (ph == NULL)
+            goto done;
+        u32* pk = *(u32**)(ph + 0x44);
+        if (pk == NULL)
+            goto done;
+        a->m_frame = (f32) * (u16*)(ph + 2);
+        if (!(*pk & 1))
+            goto running;
+        f32 ps = ((LevelAnimState*)a->m_frameSource)->m_speed;
+        if (ps > 0.0f) {
+            if (t0 != NULL)
+                t0[3] = 0;
+            if (t2 != NULL)
+                t2[3] = 0;
+            if (t1 != NULL)
+                t1[3] = 0;
+        } else if (0.0f > ((LevelAnimState*)a->m_frameSource)->m_speed) {
+            if (t0 != NULL)
+                t0[3] = t0[0] - 1;
+            if (t2 != NULL)
+                t2[3] = t2[0] - 1;
+            if (t1 != NULL)
+                t1[3] = t1[0] - 1;
+        }
+        *keys |= 1;
+        goto done;
+    }
+    {
+        u8 blending = !(((u8*)&a->m_flags)[2] & 0x40);
+        f32 fr = g_levelFrameStep_002EECC8 * a->m_speed + a->m_frame;
+        a->m_frame = fr;
+        if (blending) {
+            u16 n = a->m_1C;
+            if (n != 0) {
+                u32 e = a->m_turnFrame;
+                if (n == 1)
+                    a->m_frame = (f32)e;
+                else
+                    a->m_frame = ((f32)e - fr) / (f32)n + fr;
+                a->m_1C = n - 1;
+            }
+        }
+    }
+    if (*keys & 4)
+        Level_AnimTurn(a);
+    if (a->m_speed > 0.0f) {
+        if (!(a->m_frame >= (f32)a->m_end))
+            goto running;
+        if (t0 != NULL)
+            t0[3] = 0;
+        if (t2 != NULL)
+            t2[3] = 0;
+        if (t1 != NULL)
+            t1[3] = 0;
+        *keys |= 1;
+        if (!(*keys & 2)) {
+            a->m_frame = (f32)a->m_start;
+            goto done;
+        }
+        if (!(a->m_frame > (f32)a->m_end))
+            goto done;
+        Level_SleepObject(o);
+        **(u8**)((u8*)o + 0x64) |= 6;
+        if (!(*keys & 4)) {
+            a->m_frame = (f32)a->m_end;
+            goto done;
+        }
+        a->m_frame = 0.0f;
+        Level_PlayDoorSound(0, 2, Level_X87Copy(o->m_center.x), Level_X87Copy(o->m_center.y), Level_X87Copy(o->m_center.z));
+        goto done;
+    }
+    if (!(0.0f > a->m_speed))
+        goto done;
+    if (!((f32)a->m_start > a->m_frame))
+        goto running;
+    if (t0 != NULL)
+        t0[3] = t0[0] - 1;
+    if (t2 != NULL)
+        t2[3] = t2[0] - 1;
+    if (t1 != NULL)
+        t1[3] = t1[0] - 1;
+    *keys |= 1;
+    if (!(*keys & 2)) {
+        a->m_frame = (f32)a->m_end;
+        goto done;
+    }
+    Level_SleepObject(o);
+    **(u8**)((u8*)o + 0x64) |= 6;
+    if (*keys & 4)
+        a->m_frame = 0.0f;
+    else
+        a->m_frame = (f32)a->m_start;
+    goto done;
+running:
+    *keys &= ~1u;
+done:
+    *(u16*)(*(u8**)((u8*)o + 0x64) + 2) = (u16)(s32)a->m_frame;
+}
+
+// ---- light animation -----------------------------------------------------------------------------------
+// The shadow view of a light, unconditionally (Level_SetupLightShadow without
+// its flag test; the animated lights' copy).
+// PON_TEST: args=0x40000100 ret=void seeds=128 use=ls2
+PON_FUNC(0x000C71F4) void Level_UpdateLightShadow(u8* light) {
+    LevelShadowViewport vp;
+    memset(&vp, 0, 0x4CC);
+    vp.m_width = 0x100;
+    vp.m_height = 0x100;
+    Level_ViewportSetFov_0004BCA5((f32)(Level_Acos_00023F1D(Level_X87Copy(*(f32*)(light + 0x34))) * (x87)57.295776f),
+                                  &vp, 1.0f);
+    Level_ShadowSetupLightView_000A6320(light, vp.m_width, vp.m_height, Level_X87Copy(vp.m_focal));
+    vp.m_view = *(Mat4*)(light + 0x78);
+    vp.m_eye = *(Vec3*)(light + 8);
+    vp.m_nearZ = 0.0f;
+    vp.m_farZ = *(f32*)(light + 0x24);
+    Level_ViewportUpdateFrustum_0004BE58(&vp);
+    Plane* planes = (Plane*)(light + 0x124);
+    planes[0] = vp.m_planes[4];
+    planes[1] = vp.m_planes[5];
+    planes[2] = vp.m_planes[0];
+    planes[3] = vp.m_planes[1];
+    planes[4] = vp.m_planes[2];
+    planes[5] = vp.m_planes[3];
+    *(f32*)(light + 0xF8) = 0.0f - *(f32*)(light + 0x80);
+    *(f32*)(light + 0xFC) = 0.0f - *(f32*)(light + 0x90);
+    *(f32*)(light + 0x100) = 0.0f - *(f32*)(light + 0xA0);
+}
+
+extern s32 g_levelPlatformFrame_002EEC88;   // the platform's frame number
+PON_REF(0x002EEC88, &g_levelPlatformFrame_002EEC88);
+
+// Animates a light (animation flags 2 / 4): its position (+8) and target
+// (+0x14) tracks (+0x1D0, +0x1D8), relative to an object's matrix (+0x1CC,
+// +0x1D4) when given; the frame advances and wraps to 0 past the end. A
+// shadow-casting light (flag 1) recomputes its view; following a hidden
+// object it records the frame (+0x1BC) and asks for a shadow update
+// (game flag 1).
+// PON_FIXTURE la2: poke=0x40000124:0x4C000000 poke=0x40000100:float poke=0x40000106:{0|5|20} poke=0x40000108:{0x3F800000|0xBF800000|0}
+// PON_FIXTURE la2: poke=0x4000010C:{0|0x400|0x200} poke=0x4C000000:{0|1}
+// PON_FIXTURE la2: poke=0x4C0001D0:{0|0x4C100000} poke=0x4C0001D8:{0|0x4C200000} poke=0x4C0001CC:{0|0x4C300000} poke=0x4C0001D4:{0|0x4C400000}
+// PON_FIXTURE la2: poke=0x4C100000:{1|3} poke=0x4C200000:{1|3} poke=0x4C300050:{0|0x40000} poke=0x4C400050:{0|0x40000}
+// PON_FIXTURE la2: stub=0x000C5FDE:{0|1|2} out=0x000C5FDE:4:float out=0x000C5FDE:4@4:float out=0x000C5FDE:4@8:float
+// PON_FIXTURE la2: poke=0x002EECC8:{0x3F800000|0x41200000} poke=0x002EEC54:{0|0x40700000} poke=0x002EEC88:int
+// PON_TEST: args=0x40000100,ptr,{0|1|0x100} ret=void seeds=256 use=la2
+PON_FUNC(0x000C7375) void Level_AnimateLight(LevelAnimState* a, u8* sector, u8 init) {
+    u8* light = *(u8**)((u8*)a + 0x24);
+    s16* t = *(s16**)(light + 0x1D0);
+    u8 hidden = 0;
+    if (t != NULL) {
+        if (((u8*)&a->m_flags)[1] & 4)
+            t[3] = a->m_speed > 0.0f ? 0 : t[0] - 1;
+        if (*(u8**)(light + 0x1CC) != NULL) {
+            Vec3 p;
+            t[3] = (s16)Level_TrackValue(Level_X87Copy(a->m_frame), Level_X87Copy(a->m_speed), t[3], (LevelTrack*)t, &p);
+            u8* o = *(u8**)(light + 0x1CC);
+            if (o[0x52] & 4)
+                hidden = 1;
+            Mat4_TransformPoint(&p, (Vec3*)(light + 8), (Mat4*)o);
+        } else {
+            t[3] = (s16)Level_TrackValue(Level_X87Copy(a->m_frame), Level_X87Copy(a->m_speed), t[3], (LevelTrack*)t,
+                                         (Vec3*)(light + 8));
+        }
+    }
+    t = *(s16**)(light + 0x1D8);
+    if (t != NULL) {
+        if (((u8*)&a->m_flags)[1] & 4)
+            t[3] = a->m_speed > 0.0f ? 0 : t[0] - 1;
+        if (*(u8**)(light + 0x1D4) != NULL) {
+            Vec3 p;
+            t[3] = (s16)Level_TrackValue(Level_X87Copy(a->m_frame), Level_X87Copy(a->m_speed), t[3], (LevelTrack*)t, &p);
+            Mat4_TransformPoint(&p, (Vec3*)(light + 0x14), *(Mat4**)(light + 0x1D4));
+            if ((*(u8**)(light + 0x1D4))[0x52] & 4)
+                hidden = 1;
+        } else {
+            t[3] = (s16)Level_TrackValue(Level_X87Copy(a->m_frame), Level_X87Copy(a->m_speed), t[3], (LevelTrack*)t,
+                                         (Vec3*)(light + 0x14));
+        }
+    }
+    ((u8*)&a->m_flags)[1] &= 0xFB;
+    if (!init) {
+        f32 fr = a->m_speed * g_levelFrameStep_002EECC8 + a->m_frame;
+        a->m_frame = fr;
+        if (fr > (f32)a->m_end) {
+            a->m_frame = 0.0f;
+            if (*(s16**)(light + 0x1D0) != NULL)
+                (*(s16**)(light + 0x1D0))[3] = 0;
+            if (*(s16**)(light + 0x1D8) != NULL)
+                (*(s16**)(light + 0x1D8))[3] = 0;
+        }
+    }
+    if (light[0] & 1) {
+        Level_UpdateLightShadow(light);
+        if (hidden) {
+            *(s32*)(light + 0x1BC) = g_levelPlatformFrame_002EEC88;
+            if (g_levelGamePointers_002EEC54 != NULL)
+                *(u32*)g_levelGamePointers_002EEC54 |= 1;
+        }
+    }
+}
+
+// Updates an animation record: a light's (flags 2 / 4), or an object's: the
+// debug settings may freeze (+0x324) or wake (+0x320) it; its pose is kept
+// packed in the header (+4); a child of another animation follows that one's
+// object state and turn flag. An animated object (keys) is animated (unless
+// asleep, not forced (0x800) and its parent's animation does not drive it); a
+// static child is re-attached to its parent, keeping its sphere offset.
+// PON_FIXTURE ua: poke=0x4000010C:{0|1|2|4|0x801|0x100001|0x101|0x100801} poke=0x40000124:{0|0x4C000000|0x4C000000}
+// PON_FIXTURE ua: poke=0x40000128:{0|0x4C800000} poke=0x4000010E:{0|0x10} poke=0x4C800024:0x4C900000 poke=0x4C900050:{0|0x40000}
+// PON_FIXTURE ua: poke=0x4C80000C:{0|0x400}
+// PON_FIXTURE ua: poke=0x4C000064:{0|0x4C200000|0x4C200000} poke=0x4C000050:{0|0x40000|0} poke=0x4C000068:{0|0x4C300000|0x4C300000}
+// PON_FIXTURE ua: poke=0x4C000030:float poke=0x4C000034:float poke=0x4C000038:float poke=0x4C000040:float poke=0x4C000044:float
+// PON_FIXTURE ua: poke=0x4C000048:float poke=0x4C00004C:float poke=0x4C200044:{0|0x4C400000}
+// PON_FIXTURE ua: poke=0x4C300064:{0|0x4C500000} poke=0x4C50004C:{0|0x4C600000} poke=0x4C60000C:{0|0x200000}
+// PON_FIXTURE ua: poke=0x002EF594:0x40700000 poke=0x40700320:{0|0|1} poke=0x40700324:{0|0|1} poke=0x40700148:{0|1}
+// PON_FIXTURE ua: deref=0x00110F9A:0:64 execute=0x001123B0
+// PON_TEST: args=0x40000100,ptr,{0|1|0x100} ret=void seeds=256 use=ua
+PON_FUNC(0x000C754B) void Level_UpdateAnimation(u8* a, u8* sector, u8 init) {
+    LevelAnimState* st = (LevelAnimState*)a;
+    u32 f = st->m_flags;
+    if (!(f & 1)) {
+        if (f & 6)
+            Level_AnimateLight(st, sector, init);
+        return;
+    }
+    if (*(s32*)((u8*)g_levelDebugSettings_002EF594 + 0x324) != 0)
+        Level_SleepObject(*(LevelObject**)(a + 0x24));
+    if (*(s32*)((u8*)g_levelDebugSettings_002EF594 + 0x320) != 0)
+        Level_WakeObject(*(LevelObject**)(a + 0x24));
+    LevelObject* o = *(LevelObject**)(a + 0x24);
+    if (o == NULL)
+        return;
+    u8* header = *(u8**)((u8*)o + 0x64);
+    if (header == NULL)
+        return;
+    ((Mat4Packed*)(header + 4))->Set((Mat4*)o);
+    if (*(s32*)((u8*)g_levelDebugSettings_002EF594 + 0x148) != 0) {
+        Vec3 c;
+        c.x = o->m_sphere.x;
+        c.y = o->m_sphere.y - o->m_radius * 0.5f;
+        c.z = o->m_sphere.z;
+        Level_DebugDrawSphere_00023ECD(1, 0, &c, Level_X87Copy(o->m_radius), 0.0f, 0.0f, 0, 0, 5.0f);
+    }
+    u8* leader = *(u8**)(a + 0x28);
+    if (leader != NULL && !(a[0xE] & 0x10)) {
+        if ((*(LevelObject**)(leader + 0x24))->m_flags & 0x40000)
+            Level_WakeObject(o);
+        else
+            Level_SleepObject(o);
+        if (*(u32*)(*(u8**)(a + 0x28) + 0xC) & 0x400)
+            st->m_flags |= 0x400;
+    }
+    Mat4 base;
+    if (!(o->m_flags & 0x40000) && !(st->m_flags & 0x800) && !init) {
+        LevelObject* parent = *(LevelObject**)((u8*)o + 0x68);
+        u8* ph;
+        LevelAnimState* ps;
+        if (parent == NULL || (ph = *(u8**)((u8*)parent + 0x64)) == NULL || (ps = *(LevelAnimState**)(ph + 0x4C)) == NULL ||
+            !(((u8*)&ps->m_flags)[2] & 0x20)) {
+            if ((st->m_flags & 0x100000) && parent != NULL) {
+                Vec3 d;
+                d.x = o->m_sphere.x - o->m_center.x;
+                d.y = o->m_sphere.y - o->m_center.y;
+                d.z = o->m_sphere.z - o->m_center.z;
+                base.SetPacked((Mat4Packed*)(*(u8**)((u8*)o + 0x64) + 0x24));
+                Mat4_Multiply(&base, *(Mat4**)((u8*)o + 0x68), (Mat4*)o);
+                o->m_sphere.x = o->m_center.x + d.x;
+                o->m_sphere.y = o->m_center.y + d.y;
+                o->m_sphere.z = d.z + o->m_center.z;
+            }
+            return;
+        }
+    }
+    a[0xD] &= 0xF7;
+    u32* keys = *(u32**)(*(u8**)((u8*)o + 0x64) + 0x44);
+    if (keys != NULL) {
+        Level_AnimateObject(keys, st, init);
+        return;
+    }
+    if (*(Mat4**)((u8*)o + 0x68) == NULL)
+        return;
+    Vec3 d;
+    d.x = o->m_sphere.x - o->m_center.x;
+    d.y = o->m_sphere.y - o->m_center.y;
+    d.z = o->m_sphere.z - o->m_center.z;
+    base.SetPacked((Mat4Packed*)(*(u8**)((u8*)o + 0x64) + 0x24));
+    Mat4_Multiply(&base, *(Mat4**)((u8*)o + 0x68), (Mat4*)o);
+    if (init)
+        return;
+    o->m_sphere.x = o->m_center.x + d.x;
+    o->m_sphere.y = o->m_center.y + d.y;
+    o->m_sphere.z = d.z + o->m_center.z;
+}
+
+// Updates the animations of the active sectors (flags 0x85; 0x80 is cleared):
+// lights, driven animations, forced ones and those of awake objects; when one
+// changed (+0xD bit 4) all lose the mark. Keyframed path nodes (sector flag
+// 0x40) of awake objects are placed again.
+// PON_FIXTURE uas: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE uas: poke=0x4D000000:{0|1|4|0x80|0x41|0x45} poke=0x4D00004C:{0|1|2|-1} poke=0x4D00007C:0x4E000000
+// PON_FIXTURE uas: poke=0x4D0000F0:{0x40|1} poke=0x4D00013C:{1|0} poke=0x4D00016C:0x4E000000
+// PON_FIXTURE uas: poke=0x4E00000C:{0|1|0x801|0x401|2} poke=0x4E000024:0x4E100000 poke=0x4E000028:{0|0|1} poke=0x4E100052:{0|4}
+// PON_FIXTURE uas: poke=0x4E000038:{1|0x401|0} poke=0x4E000050:0x4E100000 poke=0x4E000054:0
+// PON_FIXTURE uas: poke=0x4D000054:{0|1|2|-1} poke=0x4D000084:0x4E200000 poke=0x4D000144:{0|1} poke=0x4D000174:0x4E200000
+// PON_FIXTURE uas: poke=0x4E200000:{0|0x40} poke=0x4E200014:0x4E300000 poke=0x4E300004:{0|0x4E100000} poke=0x4E300000:{0|1}
+// PON_FIXTURE uas: poke=0x4E20003C:0x40 poke=0x4E200050:0x4E300000 poke=0x4D000068:0x4E400000 poke=0x4E400052:{0|4} poke=0x4E4000E2:{4|0}
+// PON_TEST: args=0x40000100 ret=void seeds=192 use=uas
+PON_FUNC(0x000C77DD) void Level_UpdateAnimations(LevelBind* level) {
+    u8* sector = level->m_sectors;
+    for (s32 s = level->m_sectorCount; s > 0; s--, sector += 0xF0) {
+        u32 f = *(u32*)sector;
+        if (!(f & 0x85))
+            continue;
+        u8* a = *(u8**)(sector + 0x7C);
+        *(u32*)sector = f & ~0x80u;
+        u8 changed = 0;
+        s32 n = *(s32*)(sector + 0x4C);
+        if (n > 0) {
+            for (s32 k = n; k != 0; k--, a += 0x2C) {
+                u32 af = *(u32*)(a + 0xC);
+                if ((af & 1) && *(u8**)(a + 0x28) == NULL && !(af & 0x800) && !((*(u8**)(a + 0x24))[0x52] & 4))
+                    continue;
+                Level_UpdateAnimation(a, sector, 0);
+                if (a[0xD] & 4)
+                    changed = 1;
+            }
+            if (changed) {
+                u8* r = *(u8**)(sector + 0x7C);
+                for (s32 k = *(s32*)(sector + 0x4C); k > 0; k--, r += 0x2C)
+                    r[0xD] &= 0xFB;
+            }
+        }
+        if (!(sector[0] & 0x40))
+            continue;
+        u8* node = *(u8**)(sector + 0x84);
+        for (s32 k = *(s32*)(sector + 0x54); k > 0; k--, node += 0x3C) {
+            if (!(node[0] & 0x40))
+                continue;
+            u8* kp = *(u8**)(node + 0x14);
+            if (*(u8**)(kp + 4) == NULL)
+                *(u8**)(kp + 4) = *(u8**)(sector + 0x68) + *(s32*)kp * 0x90;
+            if ((*(u8**)(*(u8**)(node + 0x14) + 4))[0x52] & 4)
+                Level_PlacePathNode(sector, node);
+        }
     }
 }

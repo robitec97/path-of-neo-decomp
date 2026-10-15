@@ -1,0 +1,92 @@
+# Names of src/NoisePilot3/unknown/AudioManVoiceBack.cpp. Class name from RTTI; message names as noted, the others descriptive.
+address	name	kind
+# evidence: descriptive: stdcall wrapper forwarding to IDirectSoundBuffer_SetPosition (the XDK header's inline C++ 3D call)
+0x000E0504	NP3_DSBufferSetPosition_000E0504	function
+# evidence: descriptive: stdcall wrapper forwarding to IDirectSoundBuffer_SetVelocity
+0x000E052D	NP3_DSBufferSetVelocity_000E052D	function
+# evidence: constructor (CAudioManVoice(), vptr store 0x0029597C)
+0x000E0556	CAudioManVoiceBack::CAudioManVoiceBack	function
+# evidence: message "CAudioManVoiceBack::operator=():  Failed to setup this Voice!"
+0x000E0633	CAudioManVoiceBack::operator=	function
+# evidence: vftable slot 6 (base comparison, back-end bit, wave, play state)
+0x000E0711	CAudioManVoiceBack::operator==	function
+# evidence: descriptive: cancels a pending play or requests a stop (CAudioManPlayStateBack::statePreStopping: "Failed to stop Voice!")
+0x000E0755	CAudioManVoiceBack::stop	function
+# evidence: descriptive: CAudioManBankBack::setVoicePan calls it ("Failed to set Voice's pan!"); returns the set-up bit
+0x000E0788	CAudioManVoiceBack::setPan	function
+# evidence: descriptive: CAudioManBankBack::setVoiceReverbWetness calls it
+0x000E0794	CAudioManVoiceBack::setReverbWetness	function
+# evidence: descriptive: state 2 (triggerVoices, play command)
+0x000E07AB	CAudioManVoiceBack::startPlaying	function
+# evidence: descriptive: clears command bit 0 (triggerVoices)
+0x000E07BC	CAudioManVoiceBack::clearPlayCommand	function
+# evidence: descriptive: state 3 (triggerVoices, stop command)
+0x000E07CA	CAudioManVoiceBack::startStopping	function
+# evidence: descriptive: clears command bit 1 (triggerVoices)
+0x000E07DB	CAudioManVoiceBack::clearStopCommand	function
+# evidence: descriptive: clears command bit 2, state 6 (triggerVoices)
+0x000E07E9	CAudioManVoiceBack::startFinishing	function
+# evidence: descriptive: update() state 4 (stops both frames)
+0x000E07FE	CAudioManVoiceBack::stateDone	function
+# evidence: descriptive: shuts both frames down
+0x000E082B	CAudioManVoiceBack::shutdownFrames	function
+# evidence: vftable slot 4; message "[%i] Shutting down Voice in state %i!"
+0x000E0851	CAudioManVoiceBack::shutdown	function
+# evidence: destructor (vptr store, shutdown, frames, vectors, ~CAudioManVoice)
+0x000E090A	CAudioManVoiceBack::~CAudioManVoiceBack	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E0976	CAudioManVoiceBack::scalarDeletingDestructor	function
+# evidence: message "CAudioManVoiceBack::enqueue():  Voice is not set up!"
+0x000E0992	CAudioManVoiceBack::enqueue	function
+# evidence: message "CAudioManVoiceBack::dequeue():  Not set up!"
+0x000E0AAE	CAudioManVoiceBack::dequeue	function
+# evidence: message "CAudioManVoiceBack::setGain():  Failed to set Voice gain!"
+0x000E0B2D	CAudioManVoiceBack::setGain	function
+# evidence: message "CAudioManVoiceBack::setPitch():  Failed to set Voice pitch!"
+0x000E0B95	CAudioManVoiceBack::setPitch	function
+# evidence: message "CAudioManVoiceBack::setPosition():  Failed to set Voice position!"
+0x000E0C45	CAudioManVoiceBack::setPosition	function
+# evidence: message "CAudioManVoiceBack::setMinMaxDistance():  Voice is not 3D!"
+0x000E0CE3	CAudioManVoiceBack::setMinMaxDistance	function
+# evidence: message "CAudioManVoiceBack::setVelocity():  Failed to get Voice Buffer!"
+0x000E0DB0	CAudioManVoiceBack::setVelocity	function
+# evidence: message "CAudioManVoiceBack::setChannelGains():  Failed to get Voice Buffer!"
+0x000E0E4E	CAudioManVoiceBack::setChannelGains	function
+# evidence: descriptive: update() state 6 (drains the frames, reports the stop)
+0x000E0EFD	CAudioManVoiceBack::stateFinishing	function
+# evidence: descriptive: default settings (setup(): "Failed to reset!")
+0x000E0F75	CAudioManVoiceBack::reset	function
+# evidence: message "CAudioManVoiceBack::playInternal():  Failed to play Voice Buffer!"
+0x000E0FD3	CAudioManVoiceBack::playInternal	function
+# evidence: message "CAudioManVoiceBack::stopInternal():  Failed to stop Voice Buffer!"
+0x000E102A	CAudioManVoiceBack::stopInternal	function
+# evidence: message "CAudioManVoiceBack::getPlayCursor():  Failed to get Voice Buffer!"
+0x000E10A0	CAudioManVoiceBack::getPlayCursor	function
+# evidence: message "CAudioManVoiceBack::setupBuffer():  Failed to get source Wave!"
+0x000E1167	CAudioManVoiceBack::setupBuffer	function
+# evidence: message "CAudioManVoiceBack::setup():  Failed to setup base!"; vftable slot 3
+0x000E1300	CAudioManVoiceBack::setup	function
+# evidence: message "CAudioManVoiceBack::play():  Duplicate play command!"
+0x000E13F5	CAudioManVoiceBack::play	function
+# evidence: descriptive: playInternal when set up (triggerVoices)
+0x000E1480	CAudioManVoiceBack::startBuffer	function
+# evidence: descriptive: stopInternal when set up (triggerVoices)
+0x000E148E	CAudioManVoiceBack::stopBuffer	function
+# evidence: message "CAudioManVoiceBack::getIsPlaybackDone():  Failed to get play cursor!"
+0x000E149C	CAudioManVoiceBack::getIsPlaybackDone	function
+# evidence: message "CAudioManVoiceBack::pauseInternal():  Failed to stop Voice!"
+0x000E156E	CAudioManVoiceBack::pauseInternal	function
+# evidence: message "CAudioManVoiceBack::resumeInternal():  Failed to play Voice!"
+0x000E1589	CAudioManVoiceBack::resumeInternal	function
+# evidence: message "CAudioManVoiceBack::pause():  Failed to pause Voice!"
+0x000E15A4	CAudioManVoiceBack::pause	function
+# evidence: message "CAudioManVoiceBack::resume():  Failed to resume Voice!"
+0x000E15D9	CAudioManVoiceBack::resume	function
+# evidence: message "CAudioManVoiceBack::stateStopping():  Failed to determine if playback is done!"
+0x000E160D	CAudioManVoiceBack::stateStopping	function
+# evidence: message "CAudioManVoiceBack::handleStarvation():  Failed to get source Wave!"
+0x000E1646	CAudioManVoiceBack::handleStarvation	function
+# evidence: message "CAudioManVoiceBack::statePlaying():  Failed to grab target Wave!"
+0x000E171C	CAudioManVoiceBack::statePlaying	function
+# evidence: message "CAudioManVoiceBack::update():  Failed to update state!"; vftable slot 7
+0x000E18E0	CAudioManVoiceBack::update	function

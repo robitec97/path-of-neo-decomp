@@ -115,3 +115,22 @@ the RTTI classes and are hypotheses); headers `NP3Slider.h`, `ReverbMan.h`,
   functions (their classes' headers are not this unit's).
   CAudioManPerformanceBack::activateReverb (`0x000DEEDF`) returns BOOL (0 when
   not set up): called by address here.
+
+### Harness notes
+
+- NP3Delete<CChainLink<T> > (`0x000D9437`...): the original's register save
+  (`push edi`) before the out-of-line link destructor is counted as its
+  argument: `argmask=<link destructor>:0:0` (as ChainInstances.cpp).
+- receivePackets: one-argument RIMTRACE calls share the cleanup of
+  two-argument ones (`argmask=0x00117227:1:0`). The receivePacket stub draws
+  one random number per call for type, id and size, so the id list repeats
+  0..15 once per type entry to reach every command. dequeuePacketDataU32s is a
+  varargs member (`this`, count, pointers): `out=` can only fill the first two
+  pointers (every call has them; shorter calls have stack garbage at the later
+  indices), so the wave-load flags word stays 0 and a swap of its bit
+  extraction is not detected. The vectors passed by address are compared with
+  `deref` (bank position / velocity from +4: their constructor is a stubbed
+  call, so the vptr word is stale stack).
+- setup's version-mismatch path, the RIMTRACE configuration dump and every
+  failure path run; DirectSound calls are stubbed (stdcall XDK symbols in
+  config/symbols.d/AudioManBack.tsv).

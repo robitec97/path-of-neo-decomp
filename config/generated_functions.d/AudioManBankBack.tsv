@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000DD86D	??1?$CSingleton@VCAudioManBankBack@@@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CSingleton<CAudioManBankBack> (vptr = 0x002934E0, then a tail call to ~CHeapBase 0x000F024C): called by its scalar deleting destructor 0x000DD9B5; ~CAudioManBankBack (0x000DE9A6) inlines it

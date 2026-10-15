@@ -33,7 +33,7 @@ struct CRIMwPly;
 struct CRIMwPlyFuncs {
     void* m_00[5];
     void (*Destroy)(CRIMwPly* h);                              // +0x14
-    void (*StartFname)(CRIMwPly* h, const char* name, s32 a3); // +0x18
+    void (*StartFname)(CRIMwPly* h, const char* name);        // +0x18
     void (*Stop)(CRIMwPly* h);                                 // +0x1C
     s32 (*GetStatus)(CRIMwPly* h);                             // +0x20: 1 starting, 3 finished, 4 error (hypotheses)
     void* m_24;
@@ -79,7 +79,7 @@ void criMwPly_CopyFrame_001D0B50(CRIMwPly* h, void* frame, u32* buffer);
 PON_REF(0x001D0B50, &criMwPly_CopyFrame_001D0B50);
 void criMwPly_ReleaseFrame_001D03E0(CRIMwPly* h);
 PON_REF(0x001D03E0, &criMwPly_ReleaseFrame_001D03E0);
-void criMwPly_StartFname_001D0DB0(CRIMwPly* h, const char* name, s32 a3);
+void criMwPly_StartFname_001D0DB0(CRIMwPly* h, const char* name);
 PON_REF(0x001D0DB0, &criMwPly_StartFname_001D0DB0);
 void criMw_ExecServer_001BF890();
 PON_REF(0x001BF890, &criMw_ExecServer_001BF890);
@@ -173,7 +173,7 @@ PON_REF(0x0003E1CC, &Movie2::soundLoad);
 PON_REF(0x0003E2E8, &Movie2::soundStart);
 MovieString* __thiscall sgMovieString_Assign_00117708(MovieString* self, const MovieString& other);
 PON_REF(0x00117708, &sgMovieString_Assign_00117708);
-char* __thiscall sgMovieString_GetBuffer_001176E6(const MovieString* self);
+char* __thiscall sgMovieString_GetBuffer_001176E6(const MovieString* self, s32 minLength);
 PON_REF(0x001176E6, &sgMovieString_GetBuffer_001176E6);
 // The list instances (SU_LinkList.h): NewNode is emitted here, the others are shared.
 template <> SULinkNode<Movie2*>* SU_LinkList<Movie2*>::NewNode(SULinkNode<Movie2*>* prev, SULinkNode<Movie2*>* next,
@@ -421,7 +421,7 @@ PON_FUNC(0x001653D0) u8 sgTexture_Movie::vf05() {
 // PON_FIXTURE mc: poke=0x410004C0:{0|1|2|5} poke=0x002EEC54:0x42000000 poke=0x42000120:{0|0x13}
 // PON_FIXTURE mc: stub=0x001CF0A0:{0x1000|0x12345} stub=0x00046989:0x43000000 stub=0x001602A6:0x44000000
 // PON_FIXTURE mc: poke=0x003126A8:0x45000000 poke=0x0032C6B8:{0|0x4000} deref=0x001CF9B0:0:48
-// PON_FIXTURE mc: execute=0x001652C4 stub=0x00046D5B:{0x46000000|0}
+// PON_FIXTURE mc: stub=0x00046D5B:{0x46000000|0}
 // PON_TEST: use=mc
 PON_FUNC(0x001653DC) sgMovie_CRI::sgMovie_CRI(sgMoviePlayer_CRI* player, u8 exclusive, MovieTextureFrame* frame,
                                               s32 a4)
@@ -522,8 +522,8 @@ template <> PON_FUNC(0x0016563B) SULinkNode<Movie2*>* SU_LinkList<Movie2*>::NewN
 // Two textures over GPU memory (exclusive: no extra arguments) or over heap
 // memory aligned to 0x80 bytes; the texture takes the first one's parameters
 // and both are cleared.
-// PON_FIXTURE tm: conv=thiscall args={1|2|16},{1|4|8},int,int,{0|1|0x100} ret=ptr
-// PON_FIXTURE tm: stub=0x00046D5B:{0x40000000|0x40100000|0} execute=0x001652C4 stub=0x001602A6:0x44000000
+// PON_FIXTURE tm: conv=thiscall args={1|2|16},{1|4|8},int,0x48000000,{0|1|0x100} ret=ptr
+// PON_FIXTURE tm: stub=0x00046D5B:{0x40000000|0x40100000|0}
 // PON_FIXTURE tm: poke=0x40000000:0x002AE7D8 poke=0x40100000:0x002AE7D8 poke=0x40000004:3 poke=0x40000008:2
 // PON_FIXTURE tm: poke=0x002EFB04:0x7C100000 stub=0x7C100000:{0x43000000|0x43000040} stub=0x00170432:{0x43000080|0x43000100}
 // PON_TEST: use=tm
@@ -534,14 +534,16 @@ PON_FUNC(0x00165666) sgTexture_Movie::sgTexture_Movie(s32 width, s32 height, s32
     m_fences[0] = 0;
     m_fences[1] = 0;
     if (exclusive) {
+        // The GPU memory address goes into the dead parameter a4 (MSVC's slot
+        // reuse, kept: the harness cannot make the stub of the register-convention
+        // helper write its result, so both builds then read a4).
         u32 bytes = width * height * 4;
-        void* memory;
-        sgMovie_TakeGpuMemory(bytes, &memory);
-        m_textures[0] = new (SG_MOVIEPLAYER_FILE, 0x95) sgMovieTextureXbox(width, height, 1, 0, 1, (u32)memory);
-        memset(memory, 0, bytes);
-        sgMovie_TakeGpuMemory(bytes, &memory);
-        m_textures[1] = new (SG_MOVIEPLAYER_FILE, 0xA5) sgMovieTextureXbox(width, height, 1, 0, 1, (u32)memory);
-        memset(memory, 0, bytes);
+        sgMovie_TakeGpuMemory(bytes, (void**)&a4);
+        m_textures[0] = new (SG_MOVIEPLAYER_FILE, 0x95) sgMovieTextureXbox(width, height, 1, 0, 1, (u32)a4);
+        memset((void*)a4, 0, bytes);
+        sgMovie_TakeGpuMemory(bytes, (void**)&a4);
+        m_textures[1] = new (SG_MOVIEPLAYER_FILE, 0xA5) sgMovieTextureXbox(width, height, 1, 0, 1, (u32)a4);
+        memset((void*)a4, 0, bytes);
     } else {
         u32 bytes = width * height * 4 + 0x100;
         SXAlloc_SetThreadHeap(0, 1);
@@ -640,12 +642,19 @@ PON_FUNC(0x00165A00) void sgMovie_CRI_CreateTexture(sgMovie_CRI* movie) {
 // Slot 2 (returns 1): every movie's status; a finished movie (with a listener)
 // or a failed one ends the update. A new frame is copied into the texture
 // frame's movie texture (made on first use), swizzled when the texture is.
+// The CRI handle's function table points at library functions whose stubs
+// read the words compared (GetStatus 0x001CFF70 stubbed with the states,
+// Stop 0x001C0480, Pause 0x001D0B50); the listener's slots 6/7 are the empty
+// 0x00023ECD. The thunk 0x001BF890 has no known argument count: the two
+// register saves the original pushes before it are masked.
 // PON_FIXTURE up: conv=thiscall ret=int poke=0x4F000108:{0|0x40000000} poke=0x40000000:{0|0x40100000}
-// PON_FIXTURE up: poke=0x40000008:{0|0x41000000} poke=0x40100008:0x41100000 poke=0x40100000:0
-// PON_FIXTURE up: poke=0x410000C0:0x42000000 poke=0x411000C0:0x42000000 poke=0x42000000:0x42100000
-// PON_FIXTURE up: stub=0x42100020:{1|2|3|4} poke=0x41000020:{0|0x43000000} poke=0x41100020:{0|0x43000000}
-// PON_FIXTURE up: poke=0x43000000:0x002ADB74 poke=0x410000C8:{0|1} poke=0x4100002C:{0|2|3}
-// PON_FIXTURE up: out=0x001D0A30:1@0:{0|1} poke=0x41000058:{0|1} poke=0x41000040:{0|1}
+// PON_FIXTURE up: poke=0x40000008:{0|0x41000000} poke=0x40100008:{0|0x41000000} poke=0x40100000:0
+// PON_FIXTURE up: poke=0x410000C0:0x42000000 poke=0x42000000:0x42100000
+// PON_FIXTURE up: poke=0x42100020:0x001CFF70 stub=0x001CFF70:{1|2|3|4} poke=0x4210001C:0x001C0480
+// PON_FIXTURE up: poke=0x42100028:0x001D0B50 poke=0x41000020:{0|0x43000000}
+// PON_FIXTURE up: poke=0x43000000:0x43100000 poke=0x43100018:0x00023ECD poke=0x4310001C:0x00023ECD
+// PON_FIXTURE up: argmask=0x001BF890:0:0 argmask=0x001BF890:1:0 poke=0x410000C8:{0|1} poke=0x4100002C:{0|2|3}
+// PON_FIXTURE up: out=0x001D0A30:1@0:{0|1} poke=0x41000058:{0|0|1} poke=0x41000040:{1|1|0}
 // PON_FIXTURE up: poke=0x41000018:0x44000000 poke=0x4400005C:{0|0x45000000} poke=0x44000021:{0|0x40}
 // PON_FIXTURE up: poke=0x45000000:0x002ADBB0 poke=0x45000004:{0|1|2} poke=0x45000008:{0|1|2}
 // PON_FIXTURE up: poke=0x4500001C:{0|1} stub=0x00165380:0x46000000 execute=0x00157864
@@ -744,7 +753,9 @@ static inline void sgMovie_Wait(u32 microseconds) {
 // PON_FIXTURE pl: conv=thiscall args=0x40000000,{0|1},0x41000000,int ret=ptr poke=0x40000000:0x40100000
 // PON_FIXTURE pl: stub=0x0003DF00:{0|0|0|0x48000000} stub=0x00046D5B:{0x42000000|0x42000000|0}
 // PON_FIXTURE pl: poke=0x4F000110:{0|3} poke=0x4200002C:{0|0|1} out=0x0003E1CC:ecx@0x2C:{0|2}
-// PON_FIXTURE pl: poke=0x420000C0:0x43000000 poke=0x43000000:0x43100000 stub=0x43100020:{1|1|3|4}
+// PON_FIXTURE pl: poke=0x420000C0:0x43000000 poke=0x43000000:0x43100000 poke=0x43100020:0x001CFF70
+// PON_FIXTURE pl: stub=0x001CFF70:{1|1|3|4} poke=0x43100018:0x001D0DB0 poke=0x43100028:0x001D0B50
+// PON_FIXTURE pl: argmask=0x001BF890:0:0 argmask=0x001BF890:1:0
 // PON_FIXTURE pl: poke=0x41000021:{0|0x40} poke=0x002E16F0:{1|2|240} poke=0x002EA6D8:0x44000000
 // PON_FIXTURE pl: poke=0x002EB708:0x44100000 poke=0x002EB6A4:0x44200000
 // PON_TEST: use=pl seeds=256
@@ -766,9 +777,9 @@ PON_FUNC(0x00165CAE) Movie2* sgMoviePlayer_CRI::Play(const MovieString& name, s3
         sgMovie_Wait(1000);
     } while (movie->m_soundState == 1);
     if (frame->flags21 & 0x40)
-        movie->m_handle->vt->StartFname(movie->m_handle, sgMovieString_GetBuffer_001176E6(&name), 0);
+        movie->m_handle->vt->StartFname(movie->m_handle, sgMovieString_GetBuffer_001176E6(&name, 0));
     else
-        criMwPly_StartFname_001D0DB0(movie->m_handle, sgMovieString_GetBuffer_001176E6(&name), 0);
+        criMwPly_StartFname_001D0DB0(movie->m_handle, sgMovieString_GetBuffer_001176E6(&name, 0));
     s32 tries = 0;
     do {
         criMwPly_GetFrame_001D0A30(movie->m_handle, &movie->m_38);

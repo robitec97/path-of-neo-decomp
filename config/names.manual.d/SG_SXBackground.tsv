@@ -1,0 +1,42 @@
+# Names of src/SG/SG_SXBackground.cpp; descriptive unless noted.
+address	name	kind
+# evidence: level flag +0xC0 bit 4, only while a resource manager exists
+0x0016C6A6	SGBg_IsStreamed	function
+# evidence: object group +0x4D bit 0 or object flag 0x20000
+0x0016C6C5	SGBg_IsObjectVisible	function
+# evidence: writes i to six 256-byte tables (0x00340FA0.., 0x003412A0..), named "DefaultGamma"/"DefaultGamma_NeoVision" by 0x0016D37F
+0x0016C6E7	SGBg_ResetGamma	function
+0x0016C71D	SGBg_MarkAllSectorsLoaded	function
+# evidence: calls sgBackgroundObject::Draw (0x0016D63C) with mode 0 / 0xD by depth and alpha
+0x0016C748	SGBg_DrawObject	function
+0x0016C7B2	SGBg_DrawObjectFlat	function
+0x0016C854	SGBg_DrawSector	function
+# evidence: SX2Light_Gather per lit object, ambient / 3 lights into the object header (+0x0C/+0x3C/+0x6C)
+0x0016C8EC	SGBg_LightObjects	function
+# evidence: VC7.1 std::map<u32,u32> members (XBMemory.h's XBMap; "map/set<T> too long")
+0x0016C7E3	SGBgMapIter::_Dec	function
+0x0016C822	SGBgMapNode_Construct	function
+0x0016CB3A	SGBgMap_Lbound	function
+0x0016CB63	SGBgMap_Buynode	function
+0x0016CB92	SGBgMap_find	function
+0x0016CEFA	SGBgMap_Insert	function
+0x0016D125	SGBgMap_insert	function
+0x0016D1B6	SGBgMap_insertHint	function
+0x0016D291	SGBgMap_index	function
+# evidence: basic_string::append(str, pos, n): _Xran 0x001F9114, _Xlen 0x001F9154, _Grow, memcpy, _Eos
+0x0016CBCC	DkString::append	function
+# evidence: operator+(string, string): copy, append(right, 0, npos), copy into the result
+0x0016D061	DkConcat_0016D061	function
+# evidence: message "sgProcessObjectHeader() - no vertices in background object %s\n"
+0x0016CC61	sgProcessObjectHeader	function
+# evidence: message "Lights in section %s: %d\n"; groups +0xBC cleared, 0x0016E2C3 per group
+0x0016CE2F	SGBg_SetupLevel	function
+# evidence: g_xbMemoryMap's map: XBStaticMemory per key ("XBStaticMemory", "../Code/General/XBMemory.h")
+0x0016D0B3	SGBg_FreeStaticMemory	function
+0x0016D116	SGBg_FreeLevelMemory	function
+0x0016D2D3	SGBg_SelectStaticMemory	function
+# evidence: "DefaultGamma" names, the level's static memory around SGBg_SetupLevel
+0x0016D37F	SGBg_LoadLevel	function
+0x00340FA0	g_sgGammaNeoVision	data
+0x003412A0	g_sgGammaDefault	data
+0x003415A0	g_sgGammaDefaultSet	data

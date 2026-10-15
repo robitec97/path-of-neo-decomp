@@ -370,7 +370,7 @@ PON_FUNC(0x000E0AAE) BOOL CAudioManVoiceBack::dequeue() {
         RimTrace("CAudioManVoiceBack::dequeue():: Failed to get playing Wave!\n");
         return FALSE;
     }
-    if (wave->m_header->m_size - m_wavePosition < frames[0].m_size)
+    if (wave->m_header->m_size - m_wavePosition <= frames[0].m_size)
         return FALSE;
     frames[0].m_queuedWave = -1;
     frames[1].m_queuedWave = -1;

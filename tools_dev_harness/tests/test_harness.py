@@ -192,6 +192,9 @@ SOURCE_MUTANTS = [
      "only bits 0x273FFFF7 are assigned (0).\n        u32 flags = 0x00000010;", 0x000480A2, "call #"),
     ("sweep counts rays as spheres", "src/unknown/SX3Collide.cpp", "    if (radius == 0.0f)\n        g_statRaySweeps++;",
      "    if (radius != 0.0f)\n        g_statRaySweeps++;", 0x00047263, "mem"),
+    # out=callee:esi: the point a /GL callee returns through its ESI result pointer.
+    ("smithling drops off at the wrong height", "src/Matrix/Shared/ActorSystem/SX3Critters.cpp",
+     "        m_pos.z = p.z;\n        m_brp = -1;", "        m_pos.z = p.y;\n        m_brp = -1;", 0x000BF273, "mem"),
 ]
 
 
@@ -553,3 +556,147 @@ def test_adjustor_thunk_jumps_to_the_original_generated_function():
     assert res.passed and res.coverage == 1.0, res.summary()
     res = run("", "??_ESX2BlendAnimationJoint@@W3AEPAXI@Z")            # B at +4: this -= 4
     assert not res.passed and any("eax" in d for f in res.failures for d in f["diffs"])
+
+
+def test_kernel_import_inside_an_executed_callee_is_stubbed():
+    """execute=G where G calls a kernel import (SXAlloc_CriticalSection 0x0004650E:
+    RtlInitializeCriticalSection, RtlEnterCriticalSection): there is no kernel code to
+    run, so the import is stubbed (not recorded) instead of trapping on its ordinal."""
+    import struct
+    from unicorn.x86_const import UC_X86_REG_EAX
+    from emu.machine import RECON_BASE, Machine
+    callee = 0x0004650E
+    blob = b"\xB9" + struct.pack("<I", 0x4F000100) \
+        + b"\xE8" + struct.pack("<i", callee - (RECON_BASE + 10)) + b"\xC3"      # mov ecx, this; call; ret
+    for seed in range(4):
+        m = Machine(IMAGE, seed, extra=((RECON_BASE, blob),), signatures=IMAGE.signatures, executed=[callee],
+                    stub_stack_bytes=dict(IMAGE.kernel_stub_bytes))
+        assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, []) == "returned"
+        assert [c[0] for c in m.calls] == [callee]
+        assert m.uc.reg_read(UC_X86_REG_EAX) == 0x4F000100
+
+
+def test_executed_custom_convention_callee_gets_its_register_arguments():
+    """The reconstruction calls sgCmpToD3D (0x00160A6F, /GL: argument in EAX) as cdecl;
+    run for real (execute=), the original body must see the argument in EAX. The
+    caller's stack and callee-saved registers are as a normal convention leaves them."""
+    import struct
+    from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_ESI, UC_X86_REG_ESP
+    from emu.machine import INIT_ESP, RECON_BASE, Machine
+    callee = 0x00160A6F
+    for cmp, want in ((7, 0x207), (0, 0x200), (9, 0x206)):
+        # push cmp; call callee; mov esi, [esp]; add esp, 4; ret
+        blob = b"\x6A" + bytes([cmp]) + b"\xE8" + struct.pack("<i", callee - (RECON_BASE + 7)) \
+            + b"\x8B\x34\x24\x83\xC4\x04\xC3"
+        for shallow in (False, True):
+            m = Machine(IMAGE, 1, extra=((RECON_BASE, blob),), signatures=IMAGE.signatures,
+                        executed=[] if shallow else [callee])
+            m.shallow = {callee} if shallow else set()
+            m.custom_conv = {callee: ["eax"]}
+            assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, []) == "returned"
+            assert m.uc.reg_read(UC_X86_REG_EAX) == want
+            assert m.uc.reg_read(UC_X86_REG_ESI) == cmp          # the argument word is intact
+            assert m.uc.reg_read(UC_X86_REG_ESP) == INIT_ESP    # returned to the sentinel normally
+            assert [(c[0], c[3][0]) for c in m.calls] == [(callee, cmp)]
+
+
+def test_out_values_differ_per_entry_except_aligned_lists():
+    """Two `float` entries of one call get different values (x/y or sine/cosine were equal,
+    hiding swapped fields); `{...}` lists of equal length stay aligned (one draw)."""
+    from emu.machine import Machine
+    spec = parse_spec("out=0x00046D5B:0@0:float out=0x00046D5B:0@4:float "
+                      "out=0x00046D5B:1@0:{1|2|3|4} out=0x00046D5B:1@4:{11|12|13|14}")
+    diff = Differential(IMAGE, None)
+    for seed in (3, 7, 11, 15):         # "random" seeds: floats drawn from a range
+        m = Machine(IMAGE, seed, signatures={})
+        diff._inputs(spec, seed)
+        diff._poke(m, spec, seed)
+        (_, _, x), (_, _, y), (_, _, a), (_, _, b) = m.out_params[0x00046D5B]
+        assert all(x(n) != y(n) for n in range(1, 5))
+        assert all(b(n) == a(n) + 10 for n in range(1, 9))
+
+
+def test_custom_convention_register_arguments_are_compared():
+    """The words compared for a /GL callee are its register arguments (leading, see
+    Machine._call_record) plus the stack words its body reads: 0x00046BEE takes its
+    only argument in EDI and reads no stack word (it was never compared)."""
+    diff = Differential(IMAGE, None, custom_conv={0x00046BEE: ["edi"], 0x000BB581: ["esi"]})
+    window = (0x40, 1, 2, 3) + (0,) * 12
+    assert diff._arg_words((0x00046BEE, None, None, window, 4, ())) == 1
+    assert diff._arg_words((0x000BB581, None, None, window, 16, ())) == 4     # out (ESI), actor, brp, point
+    assert Differential(IMAGE, None)._arg_words((0x00046BEE, None, None, window, 4, ())) == 0
+
+
+def test_stub_overrides_a_transparent_helper():
+    """stub=0x001FB050:{...} (memcmp, transparent) stubs it in that test: the call is
+    recorded and returns the chosen values, instead of running memcmp."""
+    src = """
+#include <pon/pon.h>
+extern "C" int memcmp(const void*, const void*, unsigned int);
+PON_FUNC(0x00011000) int Cmp(const void* a, const void* b) { return memcmp(a, b, 8) == 0 ? 5 : 7; }
+"""
+    obj = compile_snippet(src)
+    symmap = SymbolMap([obj], ROOT)
+    path, _sec, symbol = symmap.functions()[0x00011000]
+    import validate
+    diff = validate.make_differential(IMAGE, symmap)
+    assert 0x001FB050 in diff.transparent
+    seen = []
+    from unicorn.x86_const import UC_X86_REG_EAX
+    from emu import machine
+    orig = machine.Machine.run
+    def run(self, *a, **k):
+        out = orig(self, *a, **k)
+        if not self.is_original:        # (the original at 0x00011000 is another function)
+            seen.append(([c[0] for c in self.calls], self.uc.reg_read(UC_X86_REG_EAX)))
+        return out
+    machine.Machine.run = run
+    try:
+        diff.run(0x00011000, symmap.objects[path], symbol, parse_spec("args=ptr,ptr ret=int seeds=16 "
+                                                                      "stub=0x001FB050:{0|1}"))
+    finally:
+        machine.Machine.run = orig
+    assert all(calls == [0x001FB050] for calls, _ in seen), seen
+    assert {eax for _, eax in seen} == {5, 7}
+
+
+def test_lazy_page_limit_is_reached_fast_and_is_inconclusive():
+    """A walk through lazily filled memory that never ends stops at MAX_LAZY_PAGES within
+    seconds; when both builds reach it the seed is inconclusive, not a silent pass."""
+    import copy
+    import time
+    from emu.machine import MAX_LAZY_PAGES, RECON_BASE, Machine
+    # mov eax, 0x40000000; L: mov ebx, [eax]; add eax, 0x1000; jmp L
+    loop = b"\xB8\x00\x00\x00\x40\x8B\x18\x05\x00\x10\x00\x00\xEB\xF7"
+    m = Machine(IMAGE, 2, extra=((RECON_BASE, loop),), signatures={})
+    t = time.time()
+    out = m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(loop))], {}, [])
+    assert out.startswith("trap: ('lazy-limit'") and len(m.lazy_pages) == MAX_LAZY_PAGES
+    assert time.time() - t < 60
+    # The same walk as "original" (patched into a copy of the image) and reconstruction.
+    image = copy.copy(IMAGE)
+    o = 0x00011000 - IMAGE.base
+    image.data = IMAGE.data[:o] + loop + IMAGE.data[o + len(loop):]
+    assert image.body(0x00011000)[0][1] >= 0x00011000 + len(loop)
+    obj = compile_snippet("""
+#include <pon/pon.h>
+PON_FUNC(0x00011000) void Walk() { volatile u32* p = (u32*)0x40000000; for (;;) { (void)*p; p += 0x400; } }
+""")
+    symmap = SymbolMap([obj], ROOT)
+    path, _sec, symbol = symmap.functions()[0x00011000]
+    res = Differential(image, symmap).run(0x00011000, symmap.objects[path], symbol, parse_spec("ret=void seeds=1"))
+    assert not res.failures and len(res.inconclusive) == 1 and not res.passed
+
+
+def test_no_stack_probe_for_large_frames():
+    """The original never probes the stack (__chkstk); clang must not either, for frames
+    over 4 KiB (LoadSaveManager's 0x2970-byte frames)."""
+    from emu.coff import CoffObject
+    obj = compile_snippet("""
+#include <pon/pon.h>
+void Use(u8* p);
+PON_FUNC(0x00011000) void Big() { u8 buf[0x3000]; Use(buf); }
+""")
+    o = CoffObject(obj)
+    names = {o.symbols[si].name for sec in o.sections for _off, si, _t in sec.relocs}
+    assert not any("chkstk" in n or "alloca_probe" in n for n in names), names

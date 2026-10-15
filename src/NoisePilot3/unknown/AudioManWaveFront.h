@@ -20,9 +20,11 @@ class CAudioManWaveFrontCallback {
 public:
     typedef void (*Callback)(BOOL failed, s32 wave, u32 user1, u32 user2);
 
-    // 0x000E694E: all zero (out of line; the code is folded with CTrainLink's
-    // constructor, which is bound there).
+    // 0x000E694E: all zero (out of line; one body with every CTrainLink<T>'s
+    // constructor; defined in AudioManBankFront.cpp, whose range holds it).
     CAudioManWaveFrontCallback();
+    // Empty, out of line: the folded empty function 0x00023ECD.
+    ~CAudioManWaveFrontCallback();
     CAudioManWaveFrontCallback& operator=(const CAudioManWaveFrontCallback& other);   // 0x000ED3FC
     BOOL operator==(const CAudioManWaveFrontCallback& other);                         // 0x000ED41F
 
@@ -65,7 +67,7 @@ public:
     BOOL unload();                                                   // 0x000ED5D6
     // The back end's notifications (through the bank).
     BOOL onLoadFailed();                                             // 0x000ED66F
-    BOOL onLoaded(s32 backHandle, u16 a2);                           // 0x000ED6A1
+    BOOL onLoaded(s32 backHandle, u16 channels);                     // 0x000ED6A1
     // State handlers.
     BOOL stateLoad();                                                // 0x000ED6EC
     BOOL stateUnload();                                              // 0x000ED74B
@@ -81,6 +83,6 @@ public:
     s32 m_backHandle;     // 0x18 the back end's handle of the loaded wave (-1 = none)
     u16 m_users;          // 0x1C captures not released ("aged" waves have none)
     u16 m_loadAttempts;   // 0x1E
-    u16 m_20;             // 0x20 the back end's second load notification word
+    u16 m_channels;       // 0x20 the loaded wave's channel count (1 mono, 2 stereo, 6 surround)
 };
 PON_SIZE(CAudioManWaveFront, 0x24);

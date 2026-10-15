@@ -281,7 +281,8 @@ PON_FUNC(0x000D7B15) BOOL CNP3SequenceInstance::statePrePlaying() {
 
 // STATE_PRE_STOPPING: stops every preset instance (a failed stop frees the
 // slot); without any the sequence is stopped (event 7).
-// PON_TEST: conv=thiscall ret=int seeds=128 use=qi poke=0x4F000170:{-1|4} stub=0x000CABF9:{0|1|1}
+// PON_TEST: conv=thiscall ret=int seeds=128 use=qi poke=0x4F000170:{-1|4} poke=0x4F000174:{-1|-1|6}
+// PON_TEST: poke=0x4F000178:{-1|-1|6} poke=0x4F00017C:-1 poke=0x4F000180:-1 stub=0x000CABF9:{0|1|1}
 PON_FUNC(0x000D7B88) BOOL CNP3SequenceInstance::statePreStopping() {
     u32 count = 0;
     for (s32 i = 0; i < NP3_SEQUENCE_LAYERS; i++) {
@@ -340,12 +341,16 @@ PON_FUNC(0x000D7C6B) CNP3SequenceInstance::~CNP3SequenceInstance() {
 // for flag 2, else 65536). Every playing preset instance gets this instance's
 // gain, pitch, position and distance multiplier. Failures stop the instance.
 // PON_TEST: conv=thiscall args=float ret=int seeds=1024 use=qi poke=0x4F00010E:{0|0|0|0|0|0|0|1}
-// PON_TEST: poke=0x4F000164:{0|0|0|0xBF800000|0x3F800000|0x47800000|0x7FC00000} poke=0x4F000170:{-1|-1|2}
+// PON_TEST: poke=0x4F000164:{0|0|0|0xBF800000|0x3F800000|0x47800000|0x7FC00000|0x477FFF00} poke=0x4F000170:{-1|-1|2}
+// PON_TEST: poke=0x4F000174:-1 poke=0x4F000178:-1 poke=0x4F00017C:-1 poke=0x4F000180:-1
+// PON_TEST: this={0x4F000100|0x4F000100|0x4E000100} poke=0x4E000100:0x00291A0C poke=0x4E000104:0x100 poke=0x4E00010C:0x22
+// PON_TEST: poke=0x4E00011C:0x0028A95C poke=0x4E000164:{0|0xBF800000} poke=0x4E000168:1 poke=0x4E00016C:2 poke=0x4E000170:3
+// PON_TEST: poke=0x4E000174:4 poke=0x4E000178:5 poke=0x4E00017C:6 poke=0x4E000180:7 poke=0x4E000184:8
 // PON_TEST: stub=0x000C9F62:{1|1|1|1|1|1|1|1|0} out=0x000C9F62:1:0x40600100
 // PON_TEST: poke=0x4060010A:{0|1|2|3|0|1} poke=0x4060010C:{0x00050002|0x00030001} poke=0x40600110:{1|2|3|5}
 // PON_TEST: poke=0x40600114:0x40300000 poke=0x40300000:{0x00220011|0x00440033} poke=0x40300004:0x00660055
-// PON_TEST: poke=0x40600118:{0xFFFF|0|1|4} stub=0x000F07DB:{0|1|2|1|0|3|0x80000000}
-// PON_TEST: stub=0x000C9D01:{1} out=0x000C9D01:1:{0|0|0|1|0|1} stub=0x000CA146:{1} out=0x000CA146:1:{0|0|1}
+// PON_TEST: poke=0x40600118:{0xFFFF|0|1|4} stub=0x000F07DB:{0|1|2|1|0|3|0x80000000|0xFFFF}
+// PON_TEST: stub=0x000C9D01:{1} out=0x000C9D01:1:{0|0|0|0|0|0|0|1} stub=0x000CA146:{1} out=0x000CA146:1:{0|0|1}
 // PON_TEST: poke=0x002EB708:0x40900100 poke=0x40900234:{0|0|1} stub=0x000D00CE:{0|1}
 // PON_TEST: stub=0x000C9F2E:{1|1|1|1|1|1|1|1|1|0} out=0x000C9F2E:1:0x40500100 poke=0x40500100:0x0028F194
 // PON_TEST: poke=0x40500164:{3|-1} stub=0x000C9EF8:{1|1|1|0} out=0x000C9EF8:1:0x40700100 poke=0x407001B6:{0x16|0}

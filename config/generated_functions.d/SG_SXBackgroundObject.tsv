@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/SG/SG_SXBackgroundObject.cpp
+address	symbol	spec	evidence
+0x0016D503	??_GsgObjectHeader@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x4F000104:{0|0x40100000}	slot 0 of the sgObjectHeader vftable (0x002AE2EC): the inline destructor (vptr store, release of the vertex buffer +4), operator delete when flags & 1
+0x0016D73C	??_GsgBackgroundObject@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgBackgroundObject vftable (0x002AE31C): ~sgBackgroundObject (0x0016D725), operator delete when flags & 1

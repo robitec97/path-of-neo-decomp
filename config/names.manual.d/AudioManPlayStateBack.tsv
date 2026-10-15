@@ -1,0 +1,40 @@
+# Names of src/NoisePilot3/unknown/AudioManPlayStateBack.cpp. Class name from RTTI; message names as noted, the others descriptive.
+address	name	kind
+# evidence: constructor (CAudioManPlayState(), vptr store 0x00295338)
+0x000DFEEA	CAudioManPlayStateBack::CAudioManPlayStateBack	function
+# evidence: message "CAudioManPlayStateBack::operator=():  Failed to setup this PlayState!"
+0x000DFF08	CAudioManPlayStateBack::operator=	function
+# evidence: message "CAudioManPlayStateBack::play():  PlayState is not in none state!"
+0x000DFF59	CAudioManPlayStateBack::play	function
+# evidence: descriptive: state 5 (CAudioManPerformanceBack::onPlayStateStopped calls it)
+0x000DFF7A	CAudioManPlayStateBack::onStopped	function
+# evidence: descriptive: update() state 2
+0x000DFF8B	CAudioManPlayStateBack::statePlaying	function
+# evidence: message "CAudioManPlayStateBack::setup():  Failed to setup base!"; vftable slot 7
+0x000DFFA0	CAudioManPlayStateBack::setup	function
+# evidence: vftable slot 4; called by the destructor (descriptive)
+0x000E003C	CAudioManPlayStateBack::shutdown	function
+# evidence: descriptive: packet 6 to the front end (CAudioManPerformanceBack::onPlayStateLooped calls it)
+0x000E0089	CAudioManPlayStateBack::onLooped	function
+# evidence: message "CAudioManPlayStateBack::pause():  Failed to pause Voice!"
+0x000E00C7	CAudioManPlayStateBack::pause	function
+# evidence: message "CAudioManPlayStateBack::resume():  Failed to resume Voice!"
+0x000E011B	CAudioManPlayStateBack::resume	function
+# evidence: message "CAudioManPlayStateBack::enqueue():  PlayState is not set up!"
+0x000E016F	CAudioManPlayStateBack::enqueue	function
+# evidence: message "CAudioManPlayStateBack::dequeue():  Not set up!"
+0x000E01EA	CAudioManPlayStateBack::dequeue	function
+# evidence: descriptive: packet 8 to the front end (CAudioManPerformanceBack::onPlayStatePlayingQueued calls it)
+0x000E0251	CAudioManPlayStateBack::onPlayingQueued	function
+# evidence: message "CAudioManPlayStateBack::stateReady():  Could not retrieve PlayState's Voice!"
+0x000E0293	CAudioManPlayStateBack::stateReady	function
+# evidence: message "CAudioManPlayStateBack::statePreStopping():  Failed to stop Voice!"
+0x000E0343	CAudioManPlayStateBack::statePreStopping	function
+# evidence: descriptive: update() state 5, packet 4 to the front end
+0x000E0398	CAudioManPlayStateBack::stateStopped	function
+# evidence: destructor (vptr store, shutdown, ~CAudioManPlayState)
+0x000E03D3	CAudioManPlayStateBack::~CAudioManPlayStateBack	function
+# evidence: message "CAudioManPlayStateBack::update():  Failed to update state!"; vftable slot 8
+0x000E040B	CAudioManPlayStateBack::update	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E04E8	CAudioManPlayStateBack::scalarDeletingDestructor	function

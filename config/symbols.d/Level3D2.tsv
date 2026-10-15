@@ -1,2 +1,3 @@
 symbol	address	note
 ??0LevelShadowViewport@@QAE@XZ	0x000A68D0	RenderViewport::RenderViewport (RenderPlatform.cpp), constructed on the stack by Level_SetupLightShadow (0x000C417B)
+??1LevelRimObject@@QAE@XZ	0x00023ECD	the shared empty function, called as the destructor of a script allocated with new by Level_Free (0x000C5124: mov ecx, ebx; call 0x23ECD; then operator delete)

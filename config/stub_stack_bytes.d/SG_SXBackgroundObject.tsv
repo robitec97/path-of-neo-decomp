@@ -1,0 +1,4 @@
+# Bytes the callee pops (SG_SXBackgroundObject.cpp)
+address	bytes	evidence
+0x000A8DB3	8	thunk mov ecx, [ecx+8] / jmp [vptr+0x1C]: the serialiser file's Seek(offset, origin) (thiscall, ret 8)
+0x000A8DBB	0	thunk mov ecx, [ecx+8] / jmp [vptr+0x2C]: the serialiser file's Tell() (thiscall, ret)

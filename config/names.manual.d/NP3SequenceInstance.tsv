@@ -1,0 +1,31 @@
+# Names of src/NoisePilot3/unknown/NP3SequenceInstance.cpp. Class name from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: constructor / destructor of the RTTI class (vptr 0x00291A0C stores)
+0x000D7760	CNP3SequenceInstance::CNP3SequenceInstance	function
+0x000D7C6B	CNP3SequenceInstance::~CNP3SequenceInstance	function
+# evidence: vftable slot 24 (returns 2, the sequence sound type)
+0x000D778F	CNP3SequenceInstance::getType	function
+# evidence: messages "CNP3SequenceInstance::operator=()", "::play()", "::setInitialSettings()", "::setup()", "::pause()", "::resume()", "::onPresetInstanceDone()", "::statePrePlaying()", "::statePreStopping()", "::callbackPreset()", "::statePlaying()", "::update()"
+0x000D7793	CNP3SequenceInstance::operator=	function
+0x000D780C	CNP3SequenceInstance::play	function
+0x000D788C	CNP3SequenceInstance::setInitialSettings	function
+0x000D78AD	CNP3SequenceInstance::setup	function
+0x000D7984	CNP3SequenceInstance::pause	function
+0x000D7A05	CNP3SequenceInstance::resume	function
+0x000D7A8E	CNP3SequenceInstance::onPresetInstanceDone	function
+0x000D7B15	CNP3SequenceInstance::statePrePlaying	function
+0x000D7B88	CNP3SequenceInstance::statePreStopping	function
+0x000D7C02	CNP3SequenceInstance::callbackPreset	function
+0x000D7CA3	CNP3SequenceInstance::statePlaying	function
+0x000D812A	CNP3SequenceInstance::update	function
+# evidence: descriptive (CNP3::callbackNP3 preset instance events; NP3Views.h's names; 0x000D782D is also CNP3PresetInstance's sample event 2)
+0x000D782D	CNP3SequenceInstance::onPreset	function
+0x000D7839	CNP3SequenceInstance::onPreset2	function
+# evidence: vftable slot 23 of CNP3SequenceInstance and CNP3PresetInstance: jmp CNP3Instance::notify
+0x000D7866	CNP3SequenceInstance::notify	function
+# evidence: descriptive (state 1 handler of update's switch)
+0x000D786B	CNP3SequenceInstance::stateReady	function
+# evidence: vftable slot 4 (stop, update until state 0, reset; the destructor calls it)
+0x000D7925	CNP3SequenceInstance::shutdown	function
+# evidence: vftable slot 0 of CNP3SequenceInstance (scalar deleting destructor)
+0x000D810E	CNP3SequenceInstance::`scalar deleting destructor'	function

@@ -1,0 +1,3 @@
+address	name	evidence
+0x00163548	sgU16Vector::_Xlen	vector<u16>::_Xlen of src/SG/SG_MeshDatabase.cpp: builds length_error("vector<T> too long") and calls _CxxThrowException (0x001FC09D), followed by int3 (0x00163587); _Insert_n 0x00163588 reuses EAX (its capacity) after the call
+0x00163CE9	sgMeshEdgeVector::_Xlen	vector<sgMeshEdge>::_Xlen (also the face vector's, identical code folded): length_error thrown through _CxxThrowException, int3 at 0x00163D28

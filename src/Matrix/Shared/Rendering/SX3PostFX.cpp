@@ -234,7 +234,9 @@ PON_FUNC(0x000A99CE) s32* SX3PostFX_PS2DDraw3(s32* buffer, s32 cols, s32 rows) {
 // A fan of `rings` rings of `segments` vertices around a centre vertex: positions
 // (x, y, 0) or, with `zFlag`, (x, 0, y), radius 0.5 per ring step, and uvs.
 // The sine table is a local of 40 floats (segments + segments/4 entries).
-// PON_TEST: args=ptr,ptr,float,float,{0|0|0x3F800000},{0|1|4|8|16|32},{0|1|2|3},int ret=void seeds=96
+// segments 0xCCCCCCD0 (with rings 0) reaches the unsigned-to-float fix-up 0x000A9AD9: its sine table
+// count wraps to 4. The fix-up for rings >= 2^31 (0x000A9B4D) would need 2^31 outer iterations.
+// PON_TEST: args=ptr,ptr,float,float,{0|0|0x3F800000},{0|1|4|8|16|32|0xCCCCCCD0},{0|1|2|3|0},int ret=void seeds=160
 // PON_TEST: poke=0x40000100:{0|0x4C000000} poke=0x40100100:{0|0x4C100000} poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x4C200000}
 // PON_TEST: stub=0x001FA0A4:f{0|0.5|-0.7071067811865476|1}
 PON_FUNC(0x000A9A25) void SX3PostFX_Fan(f32** positions, f32** uvs, f32, f32, f32 zFlag, u32 segments, u32 rings, s32) {

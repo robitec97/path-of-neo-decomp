@@ -1,0 +1,82 @@
+# Names of src/NoisePilot3/unknown/AudioManPerformanceBack.cpp. Class name from RTTI; message names as noted, the others descriptive.
+address	name	kind
+# evidence: descriptive: the XDK's IDirectSound::SetOrientation C++ wrapper (forwards 8 args to 0x00259EEB)
+0x000DED4F	NP3_DSSetOrientation_000DED4F	function
+# evidence: descriptive: the XDK's IDirectSound::SetPosition C++ wrapper (forwards 5 args to 0x00259F35)
+0x000DED8D	NP3_DSSetPosition_000DED8D	function
+# evidence: message "CAudioManPerformanceBack::stop():  Failed to get target PlayState!"
+0x000DEDB6	CAudioManPerformanceBack::stop	function
+# evidence: message "CAudioManPerformanceBack::release():  Failed to get target PlayState!"
+0x000DEE0C	CAudioManPerformanceBack::release	function
+# evidence: message "CAudioManPerformanceBack::pause():  Failed to get target PlayState!"
+0x000DEE4B	CAudioManPerformanceBack::pause	function
+# evidence: message "CAudioManPerformanceBack::resume():  Failed to get target PlayState!"
+0x000DEE95	CAudioManPerformanceBack::resume	function
+# evidence: descriptive: sets the reverb active and both dirty flags (CAudioManBack::setup calls it)
+0x000DEEDF	CAudioManPerformanceBack::activateReverb	function
+# evidence: descriptive: stores the preset index and its dirty flag
+0x000DEEF6	CAudioManPerformanceBack::setReverbType	function
+# evidence: message "CAudioManPerformanceBack::setReverbWetness():  Invalid wetness!"
+0x000DEF10	CAudioManPerformanceBack::setReverbWetness	function
+# evidence: message "CAudioManPerformanceBack::onPlayStateStopped():  Failed to get target PlayState!"
+0x000DEF40	CAudioManPerformanceBack::onPlayStateStopped	function
+# evidence: message "CAudioManPerformanceBack::onPlayStateLooped():  Failed to get target PlayState!"
+0x000DEF8A	CAudioManPerformanceBack::onPlayStateLooped	function
+# evidence: message "CAudioManPerformanceBack::onPlayStatePlayingQueued():  Failed to get target PlayState!"
+0x000DEFD4	CAudioManPerformanceBack::onPlayStatePlayingQueued	function
+# evidence: message "CAudioManPerformanceBack::removePlayState():  Failed to remove PlayState from list!"
+0x000DF01E	CAudioManPerformanceBack::removePlayState	function
+# evidence: constructor (vptr store 0x00294A74, RTTI CSingleton<CAudioManPerformanceBack>)
+0x000DF05B	CSingleton<CAudioManPerformanceBack>::CSingleton	function
+# evidence: destructor (vptr store 0x00294A74, tail call to ~CHeapBase)
+0x000DF06D	CSingleton<CAudioManPerformanceBack>::~CSingleton	function
+# evidence: slot 0 of the CSingleton<CAudioManPerformanceBack> vftable (0x00294A74)
+0x000DF078	CSingleton<CAudioManPerformanceBack>::scalarDeletingDestructor	function
+# evidence: new of 0x58-byte objects with ctor 0x000D923B / dtor 0x000D9656 (CAudioManBack), as NP3New of the other singletons
+0x000DF094	NP3New<CAudioManBack>	function
+# evidence: slot 0 of the CAudioManBack vftable (0x002922A8)
+0x000DF133	CAudioManBack::vectorDeletingDestructor	function
+# evidence: message "CAudioManPerformanceBack::addPlayState():  Failed to add PlayState to list!"
+0x000DF17E	CAudioManPerformanceBack::addPlayState	function
+# evidence: creates CSingleton<CAudioManBack>::s_instance (0x0030ACD0) once, as the other singletons' create()
+0x000DF1CD	CSingleton<CAudioManBack>::create	function
+# evidence: descriptive: pause() on every play state (CAudioManBack::setIdle calls it)
+0x000DF1E8	CAudioManPerformanceBack::pauseAll	function
+# evidence: descriptive: resume() on every play state (CAudioManBack::clearIdle calls it)
+0x000DF223	CAudioManPerformanceBack::resumeAll	function
+# evidence: message "CAudioManPerformanceBack::update():  Failed to update PlayStates!"
+0x000DF25E	CAudioManPerformanceBack::updatePlayStates	function
+# evidence: message "CAudioManPerformanceBack::play():  Failed to grab new PlayState!"
+0x000DF2B3	CAudioManPerformanceBack::play	function
+# evidence: message "CAudioManPerformanceBack::enqueue():  Failed to get target PlayState!"
+0x000DF3D4	CAudioManPerformanceBack::enqueue	function
+# evidence: message "CAudioManPerformanceBack::dequeue():  Failed to get target PlayState!"
+0x000DF456	CAudioManPerformanceBack::dequeue	function
+# evidence: message "CAudioManPerformanceBack::setListenerStance():  Failed to set Listener's position!"
+0x000DF4CD	CAudioManPerformanceBack::setListenerStance	function
+# evidence: message "CAudioManPerformanceBack::setIsUsingHeadphones():  Failed to enable/disable headphones!"
+0x000DF5B6	CAudioManPerformanceBack::setIsUsingHeadphones	function
+# evidence: message "CAudioManPerformanceBack::updateVoiceReverb():  Failed to update Voice reverb settings!"
+0x000DF5FD	CAudioManPerformanceBack::updateVoiceReverb	function
+# evidence: message "CAudioManPerformanceBack::triggerVoices():  Failed to trigger Voices!"
+0x000DF62A	CAudioManPerformanceBack::triggerVoices	function
+# evidence: message "CAudioManPerformanceBack::updateReverb():  Failed to set reverb type!"
+0x000DF650	CAudioManPerformanceBack::updateReverb	function
+# evidence: message "CAudioManPerformanceBack::commit():  Failed to commit deferred settings!"
+0x000DF6BD	CAudioManPerformanceBack::commit	function
+# evidence: message "CAudioManPerformanceBack::update():  Failed to update reverb!"
+0x000DF6E5	CAudioManPerformanceBack::update	function
+# evidence: descriptive: type 0 and wetness -8000 applied, the settings kept (shutdownReverb's message "Failed to deactivate reverb!")
+0x000DF741	CAudioManPerformanceBack::deactivateReverb	function
+# evidence: message "CAudioManPerformanceBack::shutdownReverb():  Failed to deactivate reverb!"
+0x000DF787	CAudioManPerformanceBack::shutdownReverb	function
+# evidence: constructor (vptr store 0x002950A8)
+0x000DF7B7	CAudioManPerformanceBack::CAudioManPerformanceBack	function
+# evidence: descriptive: undoes setup (setup's failure path calls it)
+0x000DF862	CAudioManPerformanceBack::shutdown	function
+# evidence: message "CAudioManPerformanceBack::setup():  Failed to setup reverb!" (fills the 7 I3DL2 presets)
+0x000DF8D8	CAudioManPerformanceBack::setupReverb	function
+# evidence: destructor (vptr store 0x002950A8; NP3New<CAudioManPerformanceBack> passes it)
+0x000DFC6E	CAudioManPerformanceBack::~CAudioManPerformanceBack	function
+# evidence: message "CAudioManPerformanceBack::setup():  Invalid number of PlayStates!"
+0x000DFCE5	CAudioManPerformanceBack::setup	function

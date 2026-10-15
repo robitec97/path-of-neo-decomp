@@ -2,3 +2,7 @@
 address	registers	evidence
 0x000C09B5	esi	Level_UpdateSoundAudible(obj): reads ESI (mov ax, word ptr [esi]) without setting it; its caller 0x000C594C walks the sound objects in ESI and pushes nothing
 0x000C0A94	eax,ecx	Level_SoundCurve(mode, obj, v, out): reads EAX (the mode, mov edx, eax) and ECX (movzx ecx, word ptr [ecx+2]) without setting them; its caller 0x000C5469 loads both before pushing v and out
+0x000C5469	eax,ebx	Level_SoundFade(entry, obj, active, audible): reads EAX (mov esi, eax: the entry) and EBX (movzx eax, word ptr [ebx]: the object) without setting them; 0x000C594C loads both before pushing the sector and the flag
+0x000C568F	ecx,edi	Level_SoundAdopt(level, entry, owner): reads ECX (mov eax, [ecx+0x9c]) and EDI (mov ax, [edi+2]) without setting them; 0x000C57AE sets ECX from its stack argument and keeps the entry in EDI
+0x000C57AE	eax,ecx,edx	Level_SoundStart(entry, active, obj, level, play): reads EAX (the entry), ECX (mov ecx, [ecx]: the sector's flags) and EDX (mov ebx, edx: the object); 0x000C594C loads all three before pushing the level and the flag
+0x000C594C	edi	Level_UpdateSoundObjects(level): reads EDI (mov eax, [edi+0x9c]) without setting it; 0x000C5BFF loads it from its stack argument

@@ -1,0 +1,3 @@
+# Not functions of their own (src/NoisePilot3/unknown/AudioManFront.cpp; same columns as config/not_functions.tsv)
+address	kind	parent	evidence
+0x000EA2A2	jump_table	0x000EA00D	CAudioManFront::receivePackets' jump table (11 entries, `jmp dword ptr [eax*4 + 0xea2a2]` at 0x000EA080); the code after it, 0x000EA2CE-0x000EA2FB, is procThreadUpdate (function_overrides.d/AudioManFront.tsv)

@@ -1,0 +1,108 @@
+# Names of src/NoisePilot3/unknown/AudioManFront.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, the forwarding methods after the methods they call, otherwise descriptive.
+address	name	kind
+# evidence: stores the CAudioManConfig vftable 0x00298BE8 (RTTI); fields as NP3Views.h
+0x000E9737	CAudioManConfig::CAudioManConfig	function
+# evidence: vftable store, ~CHeapBase (tail call)
+0x000E9785	CAudioManConfig::~CAudioManConfig	function
+# evidence: vftable slot 1: copies through the name setters 0x000C9996 / 0x000C99C2
+0x000E9790	CAudioManConfig::operator=	function
+# evidence: vftable slot 2: compares every field (strcmp for the names)
+0x000E9808	CAudioManConfig::operator==	function
+# evidence: stores the CSingleton<CAudioManFront> vftable 0x00298BF8 (RTTI)
+0x000E98B5	CSingleton<CAudioManFront>::CSingleton	function
+# evidence: vftable store, ~CHeapBase
+0x000E98C7	CSingleton<CAudioManFront>::~CSingleton	function
+# evidence: vftable slot 0 (RTTI)
+0x000E98D2	CSingleton<CAudioManFront>::scalarDeletingDestructor	function
+# evidence: new CAudioManBankFront / new[] (0x15C bytes) with CHeap::trackAlloc; called by CSingleton<CAudioManBankFront>::create
+0x000E98EE	NP3New<CAudioManBankFront>	function
+# evidence: slot 0 of the CAudioManBankFront vftable 0x00298754 (RTTI)
+0x000E999C	CAudioManBankFront::vectorDeletingDestructor	function
+# evidence: slot 0 of the CAudioManConfig vftable (RTTI)
+0x000E99EA	CAudioManConfig::scalarDeletingDestructor	function
+# evidence: stores the CAudioManFront vftable 0x00298C00 (RTTI); NP3New<CAudioManFront> 0x000CA88E constructs with it
+0x000E9A06	CAudioManFront::CAudioManFront	function
+# evidence: NP3Delete of the instance 0x0030ACE0 (descriptive, as the other singletons')
+0x000E9A77	CSingleton<CAudioManBankFront>::destroy	function
+# evidence: NP3Delete of the instance 0x0030ACDC
+0x000E9A92	CSingleton<CAudioManPerformanceFront>::destroy	function
+# evidence: NP3Delete of the instance 0x0030ACD0
+0x000E9AAD	CSingleton<CAudioManBack>::destroy	function
+# evidence: NP3New<CAudioManBankFront> when the instance 0x0030ACE0 is NULL
+0x000E9AC8	CSingleton<CAudioManBankFront>::create	function
+# evidence: message "CAudioManFront::setFilenameSource():  ..."
+0x000E9AE3	CAudioManFront::setFilenameSource	function
+# evidence: forwards to CAudioManBankFront::captureWave when set up (named after it)
+0x000E9BB0	CAudioManFront::captureWave	function
+# evidence: forwards to CAudioManBankFront::releaseWave when set up (named after it)
+0x000E9BD0	CAudioManFront::releaseWave	function
+# evidence: forwards to CAudioManBankFront::unloadAgedWaves when set up (named after it)
+0x000E9BEB	CAudioManFront::unloadAgedWaves	function
+# evidence: forwards to CAudioManBankFront::sendBankCommand2 when set up (named after it)
+0x000E9C04	CAudioManFront::sendBankCommand2	function
+# evidence: forwards to CAudioManBankFront::sendBankCommand3 when set up (named after it)
+0x000E9C1D	CAudioManFront::sendBankCommand3	function
+# evidence: forwards to CAudioManBankFront::removeWaveCallback when set up (named after it)
+0x000E9C36	CAudioManFront::removeWaveCallback	function
+# evidence: forwards to CAudioManBankFront::setVoicePriority when set up (named after it)
+0x000E9C51	CAudioManFront::setVoicePriority	function
+# evidence: forwards to CAudioManBankFront::setVoiceGain when set up (named after it)
+0x000E9C6C	CAudioManFront::setVoiceGain	function
+# evidence: forwards to CAudioManBankFront::setVoicePitch when set up (named after it)
+0x000E9C95	CAudioManFront::setVoicePitch	function
+# evidence: forwards to CAudioManBankFront::setVoiceReverbWetness when set up (named after it)
+0x000E9CBE	CAudioManFront::setVoiceReverbWetness	function
+# evidence: forwards to CAudioManBankFront::setVoicePosition when set up (named after it)
+0x000E9CE7	CAudioManFront::setVoicePosition	function
+# evidence: forwards to CAudioManBankFront::setVoiceMinMaxDistance when set up (named after it)
+0x000E9D02	CAudioManFront::setVoiceMinMaxDistance	function
+# evidence: forwards to CAudioManBankFront::setVoiceDopplerFactor when set up (named after it)
+0x000E9D34	CAudioManFront::setVoiceDopplerFactor	function
+# evidence: forwards to CAudioManBankFront::setVoiceChannelGains when set up (named after it)
+0x000E9D5D	CAudioManFront::setVoiceChannelGains	function
+# evidence: forwards to CAudioManPerformanceFront::getListener when set up (named after it)
+0x000E9DAD	CAudioManFront::getListener	function
+# evidence: forwards to CAudioManPerformanceFront::setListener when set up (named after it)
+0x000E9DC8	CAudioManFront::setListener	function
+# evidence: forwards to CAudioManBankFront::getIsEnoughVoicesFree when set up (named after it)
+0x000E9DE3	CAudioManFront::getIsEnoughVoicesFree	function
+# evidence: message "CAudioManFront::play():  ..."
+0x000E9DFE	CAudioManFront::play	function
+# evidence: forwards to CAudioManPerformanceFront::stop when set up (named after it)
+0x000E9EBE	CAudioManFront::stop	function
+# evidence: forwards to CAudioManPerformanceFront::pause when set up (named after it)
+0x000E9ED9	CAudioManFront::pause	function
+# evidence: forwards to CAudioManPerformanceFront::resume when set up (named after it)
+0x000E9EF4	CAudioManFront::resume	function
+# evidence: forwards to CAudioManPerformanceFront::rob when set up (named after it)
+0x000E9F0F	CAudioManFront::rob	function
+# evidence: forwards to CAudioManPerformanceFront::enqueue when set up (named after it)
+0x000E9F2F	CAudioManFront::enqueue	function
+# evidence: forwards to CAudioManPerformanceFront::dequeue when set up (named after it)
+0x000E9F4A	CAudioManFront::dequeue	function
+# evidence: forwards to CAudioManPerformanceFront::getQueuedWave when set up (named after it)
+0x000E9F65	CAudioManFront::getQueuedWave	function
+# evidence: forwards to CAudioManPerformanceFront::pauseAll when set up (named after it)
+0x000E9F80	CAudioManFront::pauseAll	function
+# evidence: forwards to CAudioManPerformanceFront::resumeAll when set up (named after it)
+0x000E9F99	CAudioManFront::resumeAll	function
+# evidence: forwards to CAudioManPerformanceFront::sendPerformanceCommand9 when set up (named after it)
+0x000E9FB2	CAudioManFront::sendPerformanceCommand9	function
+# evidence: forwards to CAudioManPerformanceFront::setGain when set up (named after it)
+0x000E9FCD	CAudioManFront::setGain	function
+# evidence: forwards to CAudioManPerformanceFront::setIsUsingHeadphones when set up (named after it)
+0x000E9FF2	CAudioManFront::setIsUsingHeadphones	function
+# evidence: message "CAudioManFront::receivePackets():  ..."
+0x000EA00D	CAudioManFront::receivePackets	function
+# evidence: message "CAudioManFront::procThreadUpdate():  Failed to update back-end!"
+0x000EA2CE	CAudioManFront::procThreadUpdate	function
+# evidence: message "CAudioManFront::updateCourier():  ..."
+0x000EA2FC	CAudioManFront::updateCourier	function
+# evidence: sends, destroys the bank and the performance, shuts the thread, courier and back end down (descriptive); called by setup's failure path and the destructor
+0x000EA349	CAudioManFront::shutdown	function
+# evidence: message "CAudioManFront::update():  ..."
+0x000EA3C2	CAudioManFront::update	function
+# evidence: vftable store, shutdown(), member destructors
+0x000EA45F	CAudioManFront::~CAudioManFront	function
+# evidence: message "CAudioManFront::setup():  ..."
+0x000EA4B8	CAudioManFront::setup	function

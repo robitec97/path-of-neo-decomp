@@ -6,13 +6,13 @@ Scope: 8405 game functions, 1,469,740 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 8401 |
+| VALIDATED | 8402 |
 | PARTIAL | 3 |
-| RECONSTRUCTED | 1 |
+| RECONSTRUCTED | 0 |
 | NAMED | 0 |
 | UNKNOWN | 0 |
 
-Validated code: 1,468,261 of 1,469,740 bytes (99.90%).
+Validated code: 1,468,293 of 1,469,740 bytes (99.90%).
 
 ## Reconstructed files
 
@@ -6083,7 +6083,7 @@ Validated code: 1,468,261 of 1,469,740 bytes (99.90%).
 | `0x00166011` | 220 | VALIDATED | `sgNormalizationCubeMap::Build` |
 | `0x001660ED` | 101 | VALIDATED | `sgNormalizationCubeMap::sgNormalizationCubeMap` |
 
-### `src/SG/SG_RenderList.cpp` — 73/74 validated
+### `src/SG/SG_RenderList.cpp` — 74/74 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -6154,7 +6154,7 @@ Validated code: 1,468,261 of 1,469,740 bytes (99.90%).
 | `0x00169735` | 188 | VALIDATED | `sgSort_Sort` |
 | `0x001697F1` | 19 | VALIDATED | `sgRenderList_Sorted<float>::~sgRenderList_Sorted` |
 | `0x00169820` | 435 | VALIDATED | `sgSortEntryVector::_Insert_n` |
-| `0x001699E5` | 32 | RECONSTRUCTED | `sgSort_sort` |
+| `0x001699E5` | 32 | VALIDATED | `sgSort_sort` |
 | `0x00169A05` | 124 | VALIDATED | `sgRenderList_Sorted<float>::Draw` |
 | `0x00169A81` | 85 | VALIDATED | `sgSortEntryVector::resize_00169A81` |
 | `0x00169AD6` | 32 | VALIDATED | `sgSortEntryVector::resize_00169AD6` |

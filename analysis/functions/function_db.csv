@@ -7838,7 +7838,7 @@ address,size,blocks,name,region,owner_class,source_file,status,reconstructed_in,
 0x00169804,28,3,UAEPAXI::sgRenderList_Sorted<...>::`scalar_deleting_destructor',game,UAEPAXI,,VALIDATED,(compiler-generated),undefined sgRenderList_Sorted<float>::vf00()
 0x00169820,435,15,sgSortEntryVector::_Insert_n,game,sgSortEntryVector,,VALIDATED,src/SG/SG_RenderList.cpp,undefined FUN_00169820()
 0x0016992B,186,5,sub_0016992B,excluded,,,EXTERNAL,,undefined sub_0016992B()
-0x001699E5,32,1,sgSort_sort,game,,,RECONSTRUCTED,src/SG/SG_RenderList.cpp,undefined FUN_001699e5()
+0x001699E5,32,1,sgSort_sort,game,,,VALIDATED,src/SG/SG_RenderList.cpp,undefined FUN_001699e5()
 0x00169A05,124,7,sgRenderList_Sorted<float>::Draw,game,sgRenderList_Sorted<float>,,VALIDATED,src/SG/SG_RenderList.cpp,undefined sgRenderList_Sorted<float>::vf03()
 0x00169A81,85,5,sgSortEntryVector::resize_00169A81,game,sgSortEntryVector,,VALIDATED,src/SG/SG_RenderList.cpp,undefined FUN_00169a81()
 0x00169AD6,32,1,sgSortEntryVector::resize_00169AD6,game,sgSortEntryVector,,VALIDATED,src/SG/SG_RenderList.cpp,undefined FUN_00169ad6()

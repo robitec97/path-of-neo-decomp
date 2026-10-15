@@ -812,6 +812,19 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   retarget; `SpawnOnActor` returns false for a flock with a drawer; the height
   map steps rows by the height instead of the width and mixes up its x/z
   fractions. [critters](findings/SX3Critters.md), [level](findings/Level3D2.md)
+- **SX2AnimPlayerCallback.cpp** (`0x000B65AB`–`0x000BB49F`, 12 functions
+  + a jump table at `0x000BB35C`; `src/Matrix/Shared/ActorSystem/`;
+  2026-10-15): the actor AI's message handler `0x000B65AB` (17.7 KB, 121
+  commands, unknown ones go to SkAI_ScriptCommand; 18,432 seeds; `dead=`
+  `0xB913F`–`0xB919A` needs a local set to 0 at entry and never written),
+  the item message handler, attachments and hardpoint groups (kept in this
+  file; their `.data`/`.bss` follow SX2Actor.cpp's, no direct evidence).
+  The file name is confirmed by the `__FILE__` of its two
+  `new SX2LevitateLaunchController`. Also brought SX2Actor.cpp's
+  `Actor_Free` `0x000B4160` and `Bullet_HitActors` `0x000B3285` to
+  VALIDATED (tests only). clang dropped NULL checks after a dereference in
+  three places (kept with empty `asm` statements).
+  [findings](findings/SX2AnimPlayerCallback.md)
 - **Level file, rest** (`0x000C1549`–`0x000C78CB`, 76 functions, continued in
   `src/unknown/Level3D2.cpp`; 2026-10-15): the loader `Level_Load`
   `0x000C43E0`, the RIM binder `Level_BindRim` `0x000C1F98`, `Level_Free`
@@ -1190,32 +1203,58 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   (`--no-record`): 4051 keep their recorded status, the other 7 are the
   repeated-key specs above. Harness self-test: 63 passed (16 new tests).
 
-## Coordinator open items (end of 2026-10-14)
+## Coordinator open items (end of 2026-10-15)
 
-State: 6,757 of 8,411 game functions VALIDATED, 82.38% of the code bytes
-(`python3 -I tools/workqueue.py`). No agent is running and no claim is
-active. Everything is committed and pushed.
+State: 8,402 of 8,405 game functions VALIDATED, 99.90% of the code bytes
+(1,468,293 of 1,469,740; `python3 -I tools/workqueue.py`). The final
+coordinator run of 2026-10-15 re-validated every PON_FUNC and generated
+function (8,483 entries) with the final tools/: 8,480 VALIDATED, 3 PARTIAL;
+`SX2AnimPlayerCallback` `0x000B65AB` (18,432 seeds, hours per run) was
+validated in its agent's own run instead. Everything is committed and pushed.
 
-First thing next session:
-- (done 2026-10-15) Re-validate the two batches marked "Not yet re-validated by the
-  coordinator" above, then finish Skeleton.cpp's 6 functions without results.
-- Rebuild names/seeds and refresh REA so `0x00158315` and other split or
-  seeded functions enter the inventory.
+Not VALIDATED (all PARTIAL, all harness-bound):
+- `SX3PostFX_Fan` `0x000A9A25` (99.3%): `0x000A9B4D` needs rings >= 2^31,
+  i.e. 2^31 loop iterations (instruction limit 2,000,000); 10 of 160 seeds
+  time out alike in both builds.
+- `sgGraphicsDevice_Xbox::SwapBackBuffer` `0x00161208` (97%): the vertical
+  blank wait re-reads `0x00328328` with no call in the loop. Needs a harness
+  option giving successive values for successive reads of one address
+  (`poll=0xADDR:v1,v2,...`; reads `last, last, last+1, last+3, last+4` with
+  `last` = `0x0032C534` cover every exit).
+- `sgRenderSurface_Xbox::sgRenderSurface_Xbox` `0x0016A721` (99%): the
+  branches for a NULL level texture or surface allocation are not reached
+  (try `stub=` on the allocators now that `{0|ptr}` lists work).
 
-Done on 2026-10-14 (details in the harness section and the TU list above):
-the 2026-10-13 leftovers and PARTIALs; non-functions excluded through
-`config/not_functions.tsv` (+ `.d`); harness options `stub=callee:f{...}`,
-`shallow=`, `deref=`/`out=` with `N@off`, `ecx`/`edx`, `*0xADDR`,
-`**0xADDR`; argument-count fixes (thiscall without stack arguments, reused
-argument slots); C strings read to the end of mapped memory; the
-reconstruction mapped in both machines.
+Next session:
+- Rebuild names/seeds and refresh REA (`tools/refresh.py`) so `0x00158315`
+  (letterbox bars, split from RenderScene in `function_overrides.d/
+  MG_Display.tsv`) and other split or seeded functions enter the inventory;
+  then reconstruct what appears.
+- The three PARTIALs above (`poll=` for SwapBackBuffer).
+- Owner cleanups the harness changes allow: LoadSaveManager's own `_chkstk`
+  and SX2CharacterRigidBody's shrunk 4 KiB array are no longer needed
+  (clang builds with `-mstack-probe-size=1048576`); Level_SoundFade could use
+  `execute=0x000C0A94`; unify `sgSceneNode` / `SX3WeatherSystem` (declared
+  locally in the SG resource files) with `unknown/SG_Camera.h`; SG_RenderList
+  still binds vcall thunks with PON_REF (the NP3 pass removed that pattern).
+- Mutation survivors worth a stronger test: SX2AnimPlayerCallback's trigger
+  limit (160 vs 150), command 0x47's re-associated sums, command 0x26's x87
+  subtraction; Level3D2's `0x000C5469` gain clamp (now that executed
+  register-convention callees work, run Level_SoundCurve for real).
+- Harness requests still open: `deref=` reads one level only; executed CRT
+  math runs into the CRT error path on NaN unless stubbed; a seed reaching
+  the lazy-page limit is inconclusive but takes minutes.
 
-Harness requests, not done yet (the others were done on 2026-10-15, see the
-Harness section): a seed that reaches the lazy-page limit takes minutes per
-build (now inconclusive); data reachable only through a pointer field of a
-stubbed callee's argument is not compared (`deref=` reads one level); executed
-CRT math runs into the CRT error path on NaN unless stubbed (`stub=` now works
-on transparent helpers).
+Done on 2026-10-15 (details in the TU list and the Harness section above):
+CIMS; NoisePilot3 parts 2, back end and front end; the rest of the level
+file; SG mesh database / movie player / render lists and surfaces; SG
+resource manager / backgrounds / textures / vertex buffers / weather; the
+actor system after SX2Actor.cpp (SX2AnimPlayerCallback.cpp); SkAI_RunEvents;
+the three critter PARTIALs; Level_Ease; the adjustor thunks; harness:
+deterministic rdtsc, register and XMM conventions in `out=`/`deref=`/custom
+conventions, per-entry float `out=` values (which exposed swapped sine and
+cosine in `0x00068156`/`0x000682C8`), callee convention overrides, repeated
+spec keys are errors (13 specs fixed), no `__chkstk`.
 
 NoisePilot3 naming pass (done 2026-10-15, all 1858 NP3 functions
 re-validated): `0x000D372A` is `CNP3Preset::unloadData` (`0x000D353E`
@@ -1229,27 +1268,6 @@ paused); sample instance `+0x7C` is the source index. View classes in
 `NP3Views.h`, `ChainInstances.h`, `NP3MiscMan.h` and `IMS.cpp` replaced by
 the real headers; free-function aliases of members and 11 PON_REFs that
 bound vcall thunks removed. [NP3](findings/NP3.md)
-
-Next ranges (approximate splits at file anchors; one agent each, ~8 at a
-time):
-
-- `0x000B64FB`–`0x000BB49F` actor system after SX2Actor.cpp
-  (SX2AnimPlayerCallback.cpp from `0x000B65AB`, ...; actor attachments
-  `0x000BB380` end it)
-- `0x000C1549`–`0x000C78CB` rest of the level file (`src/unknown/Level3D2.cpp`):
-  the level loader `0x000C43E0`, the RIM binder `0x000C1F98`, ~76 functions
-- `0x000C78CC`–`0x000C9C43` CIMS interactive music (~69 functions; ends just
-  past `0x000C9C00`, before the NoisePilot3 agent's first file)
-- `0x000D3454`–`0x000DC000` NoisePilot3: CNP3Preset(Instance), CNP3Sample-,
-  CNP3Sequence(Instance), CNP3ResourceManRequest, CChain<CAudioMan*Back>
-- `0x000DC000`–`0x000E4A00` NoisePilot3 audio manager back end (CAudioMan*Back,
-  CAudioManPlayState/Matrix/Voice/Wave)
-- `0x000E4A00`–`0x000EE28E` NoisePilot3 audio manager front end (CAudioMan*Front,
-  CTrain/CChain front instances, CAudioManConfig, PlayStateThief)
-- `0x00162CCB`–`0x00171943` SG mesh database, movie player, render lists and
-  surfaces, SG_SX3ResourceManager, SXBackground, textures, vertex buffers
-- small leftovers listed by `tools/workqueue.py --gaps 40` (e.g. the two
-  adjustor thunks `0x0010B38D`, `0x0010B653`)
 
 ## Open questions
 

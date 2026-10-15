@@ -250,7 +250,7 @@ PON_FUNC(0x001504E3) MMVertex::MMVertex(const MMVertex& other) {
 // crease angle (cosine), or when both are zero. The vectors are normalized
 // first, and a zero vector normalizes to (0, 0, 1), so only vectors whose
 // length overflows (scaled to zero) pass the zero test.
-// PON_FIXTURE checker: conv=thiscall args=0x40000100,0x40100100,0x40200100 ret=bool seeds=256
+// PON_FIXTURE checker: conv=thiscall args=0x40000100,0x40100100,0x40200100 ret=bool
 // PON_FIXTURE checker: execute=0x00023E46 stub=0x0008328E:{0|1|1} deref=0x0008328E:ecx:12
 // PON_FIXTURE checker: poke=0x40200100:{0x3F000000|0xBF800000|0x3F800000|0x7FC00000|0x3F7FFFFF|0x3F800001}
 // Components picked so that the two vectors are often equal and the dot of

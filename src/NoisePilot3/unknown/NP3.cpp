@@ -949,7 +949,7 @@ PON_FUNC(0x000CABA4) BOOL NP3_ComparePresetGreater(const CNP3Preset* a, const CN
 // ==== the game's interface ========================================================================
 
 // Clamped to [the minimum gain (0x00283BC8), 1].
-// PON_TEST: conv=thiscall args={0|3|6},float ret=int seeds=128 poke=0x4F000104:{0|1|1|1}
+// PON_TEST: conv=thiscall ret=int seeds=128 poke=0x4F000104:{0|1|1|1}
 // PON_TEST: args={0|6},{0|0x3F800000|0x3F800001|0xBF800000|0x3A83126F|0x7FC00000|0x3F000000}
 PON_FUNC(0x000CABB9) BOOL CNP3::setGroupGain(u32 group, f32 gain) {
     if (!m_isSetup)

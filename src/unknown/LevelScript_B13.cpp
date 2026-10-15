@@ -25,7 +25,7 @@ PON_FUNC(0x00017DC0) x87 Vec3_DistanceSq_00017DC0(const Vec3* a, const Vec3* b) 
 }
 
 // Wraps an angle in degrees into [-180, 180].
-// PON_TEST: args=float ret=float seeds=96
+// PON_TEST: ret=float seeds=96
 // PON_TEST: args={0x43340000|0x43340001|0xC3340001|0x44E10000|0xC4E10000|0x7FC00000|0x3F800000|0x45A00000}
 PON_FUNC(0x00017DEF) f32 B13_WrapDegrees(f32 a) {
     if (a > 180.0f) {
@@ -43,7 +43,7 @@ PON_FUNC(0x00017DEF) f32 B13_WrapDegrees(f32 a) {
 
 // Sets the viewport's clip planes; invalid values (negative, or far <= near)
 // fall back to 0.01 / 10000.
-// PON_TEST: args=float,float ret=void poke=0x002EEC5C:0x40800000
+// PON_TEST: ret=void poke=0x002EEC5C:0x40800000
 // PON_TEST: args={0xBF800000|0|0x41200000|0x48DBBA00|0x7FC00000},{0x48DBBA00|0x41200000|0xBF800000|0|0x7FC00000}
 PON_FUNC(0x00017E3F) void B13_SetClipPlanes(f32 nearClip, f32 farClip) {
     if (farClip >= 0.0f && farClip > nearClip)

@@ -2627,7 +2627,6 @@ PON_FUNC(0x000AF54C) void SX2Actor::ApplyMood() {
 }
 
 // The smaller of two floats (an inline helper emitted here; `b > a ? a : b`).
-// PON_TEST: args=float,float ret=float
 // PON_TEST: args={0x3F800000|0xBF800000|0|0x80000000|0x7FC00000},{0x3F800000|0x40000000|0x80000000|0|0x7FC00000} ret=float
 PON_FUNC(0x000AF568) x87 Actor_MinF(f32 a, f32 b) {
     return b > a ? a : b;
@@ -4929,7 +4928,7 @@ static __forceinline f32 Actor_Wrap180(f32 a) {
 // PON_FIXTURE hit: poke=0x40200088:{0|0x20000} poke=0x40000060:float poke=0x40000064:float poke=0x40000068:float
 // PON_FIXTURE hit: poke=0x002EF594:0x4A300000 poke=0x4A300184:{0|1} poke=0x4A3002A8:{0|0|1}
 // PON_FIXTURE hit: poke=0x40300144:0x4B100000 poke=0x40400144:0x4B100000 poke=0x4B100000:{1|0x11|0|1} poke=0x40100000:{0|0|0x10}
-// PON_FIXTURE hit: poke=0x40300088:{0|0|0x20000|0x40} poke=0x40400088:{0x20000|0} poke=0x4030016C:{0x4D000000|0x4D000000|0}
+// PON_FIXTURE hit: poke=0x40300088:{0|0|0x20000|0x40|0x20000|0x20000} poke=0x40400088:{0x20000|0|0x20000} poke=0x4030016C:{0x4D000000|0x4D000000|0}
 // PON_FIXTURE hit: poke=0x4040016C:0x4D100000 poke=0x4D00005C:{0x4E000000|0x4E000000|0} poke=0x4D10005C:0x4E100000
 // PON_FIXTURE hit: stub=0x0009C298:{0|0|1} poke=0x40300178:{0|0x4C300000} poke=0x40400178:{0x4C400000|0}
 // PON_FIXTURE hit: poke=0x4C3005D4:{0|0x1000000} poke=0x4C4005D4:{0x1000000|0} poke=0x40000148:{0xB9|0}
@@ -4940,12 +4939,12 @@ static __forceinline f32 Actor_Wrap180(f32 a) {
 // PON_FIXTURE hit: poke=0x400000CC:float poke=0x400000D0:float poke=0x400000D4:float poke=0x400000E4:float poke=0x400000E8:float poke=0x400000EC:float
 // PON_FIXTURE hit: stub=0x000AEC07:{0xFF|3|0} out=0x000AEC07:3:float out=0x000AEC07:3@4:float out=0x000AEC07:3@8:float
 // PON_FIXTURE hit: poke=0x4030041C:0x40700000 poke=0x40700148:0x4A poke=0x40300040:float poke=0x40300048:float
-// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135|180|-190|-300|300}
+// PON_FIXTURE hit: poke=0x4C300040:float poke=0x4C300048:float stub=0x00112C99:f{0|90|-170|45|180|-190} stub=0x00112CEF:f{0|90|-170|45|135|180|-190|-300|300|0|180}
 // PON_FIXTURE hit: stub=0x00047263:{0x4A400000} poke=0x4A4000BC:{0|0|1} poke=0x002EEC5C:0x4A500000
 // PON_FIXTURE hit: poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}
 // PON_FIXTURE hit: poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}
 // PON_FIXTURE hit: poke=0x4A6000C0:float poke=0x40200144:0x4B200000 poke=0x4B200028:{0x11|1} poke=0x40200178:{0|0x4C500000} poke=0x4C5005D4:{0|0x400000}
-// PON_TEST: args=0x40000000,int,{0|1|0} ret=u8 use=hit seeds=4096 deref=0x00047263:1:12 deref=0x00047263:0:12
+// PON_TEST: args=0x40000000,int,{0|1|0} ret=u8 use=hit seeds=6144 deref=0x00047263:1:12 deref=0x00047263:0:12
 // PON_TEST: deref=0x000AEC07:1:12 deref=0x000AEC07:2:12
 PON_FUNC(0x000B3285) u8 Bullet_HitActors(SX2Actor* b, u32 hitArg, s32 noInvulnerable) {
     f32 bulletRadius = b->m_header->m_54;

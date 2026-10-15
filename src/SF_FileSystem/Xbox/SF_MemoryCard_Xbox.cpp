@@ -84,7 +84,6 @@ PON_FUNC(0x00155272) s32 sfMemoryCard_GetBlocksRequired() {
 
 // Widens a name character by character (sign-extended), terminator included.
 // PON_TEST: conv=cdecl args=str:Matrix_PON_Game_1|,ptr ret=void poke=0x40100100:0x41FF80
-// PON_TEST: args=0x40100100,ptr
 PON_FUNC(0x00155278) void SaveGame_AsciiToWide(const char* src, u16* dst) {
     int count = strlen(src) + 1;
     for (int i = 0; i < count; i++) dst[i] = (u16)(s16)(s8)src[i];

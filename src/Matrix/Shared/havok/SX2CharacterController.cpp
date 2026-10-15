@@ -412,7 +412,7 @@ PON_FUNC(0x000FCBA5) SX2CharacterController::~SX2CharacterController() {
 // by 0.001 (and by 0.02 more, with a warning, when both coincide). Returns the
 // larger squared distance (radius^2 for a clamped point). The radius itself is
 // then set from the actor's scale.
-// PON_TEST: conv=thiscall args=float ret=float seeds=128 use=ctl use=capsule
+// PON_TEST: conv=thiscall ret=float seeds=128 use=ctl use=capsule
 // PON_TEST: args={0x3F800000|0x3DCCCCCD|0x40A00000|0}
 // PON_TEST: execute=0x000FCABB execute=0x001F91A8 deref=0x000FCABB:1:12
 PON_FUNC(0x000FCBD8) x87 SX2CharacterController::SetupCapsule(f32 radius) {
@@ -1097,7 +1097,7 @@ PON_FUNC(0x000FE5A5) bool SX2CharacterController::Step(const hkVector4* from, co
 // contacts, and written back to the matrix and m_position. Sets the collision
 // layer masks 0x0030BE20/24 around the move (0x3000 for the player's
 // controller, else 0x5000; 0xF000 after). Returns the contact summary.
-// PON_TEST: conv=thiscall args=ptr,float,0x40200100 ret=ptr seeds=128 use=ctl
+// PON_TEST: conv=thiscall args=ptr,float,0x40200100 ret=ptr use=ctl
 // PON_TEST: poke=0x002EEC54:0x40A00100 poke=0x40A00244:{0x40400100|0x40F00100} poke=0x40400568:{0x4F000100|0x40F00100}
 // PON_TEST: poke=0x4F000110:{0|0x3F800000} poke=0x4F000114:{0|0x40000000} poke=0x4F000118:{0x3F000000|0}
 // PON_TEST: poke=0x002EF594:0x40B00100 poke=0x40B00414:{4|0|4} poke=0x40400270:{0|1}

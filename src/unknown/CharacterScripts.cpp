@@ -1033,7 +1033,7 @@ PON_FUNC(0x000222BB) int Cs_Fn_000222BB(LsGame*, LsActor* actor, LsState*, s32* 
 
 // clamp(v, lo, hi) of floats, returned in ST0 (an inline helper emitted out of
 // line; SG_Shader_Skeleton.cpp calls it).
-// PON_TEST: args=float,float,float ret=float seeds=128
+// PON_TEST: ret=float seeds=128
 // PON_TEST: args={0|0x3F800000|0xC2C80000|0x7FC00000|0x41200000},{0|0xBF800000|0x7FC00000|0x41200000},{0x3F800000|0x42C80000|0x7FC00000|0}
 PON_FUNC(0x000223F8) f32 Cs_Clamp(f32 v, f32 lo, f32 hi) {
     f32 r = lo > v ? lo : v;
@@ -1445,7 +1445,7 @@ template <> PON_FUNC(0x00022E2B) BOOL CSingleton<CNP3MixMan>::create() {
 
 // ==== the player's update ==========================================================================
 // |a - b| < 1e-6 (an inline helper emitted out of line; VectorMath.cpp calls it).
-// PON_TEST: args=float,float ret=bool seeds=128
+// PON_TEST: ret=bool seeds=128
 // PON_TEST: args={0|0x3F800000|0x358637BD|0xB58637BD|0x7FC00000|0x358637BC},{0|0x3F800000|0x358637BD|0x3F800001|0x7FC00000}
 PON_FUNC(0x00022D7B) bool FloatNearlyEqual_00022D7B(f32 a, f32 b) {
     f32 d = a - b;

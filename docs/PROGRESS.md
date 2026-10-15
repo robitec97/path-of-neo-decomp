@@ -6,13 +6,13 @@ Scope: 8405 game functions, 1,469,740 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 8399 |
-| PARTIAL | 4 |
-| RECONSTRUCTED | 2 |
+| VALIDATED | 8401 |
+| PARTIAL | 3 |
+| RECONSTRUCTED | 1 |
 | NAMED | 0 |
 | UNKNOWN | 0 |
 
-Validated code: 1,447,996 of 1,469,740 bytes (98.52%).
+Validated code: 1,468,261 of 1,469,740 bytes (99.90%).
 
 ## Reconstructed files
 
@@ -2027,7 +2027,7 @@ Validated code: 1,447,996 of 1,469,740 bytes (98.52%).
 | `0x000A54C7` | 30 | VALIDATED | `Scheduler_Replace` |
 | `0x000A54E5` | 28 | VALIDATED | `Scheduler_ReplaceSame` |
 
-### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 121/122 validated
+### `src/Matrix/Shared/ActorSystem/SX2Actor.cpp` — 122/122 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -2119,7 +2119,7 @@ Validated code: 1,447,996 of 1,469,740 bytes (98.52%).
 | `0x000B2AD7` | 505 | VALIDATED | `Actor_CheckVisible` |
 | `0x000B2CD0` | 639 | VALIDATED | `Actors_PrepareFrame` |
 | `0x000B2F4F` | 822 | VALIDATED | `Bullet_PlayFlyBy` |
-| `0x000B3285` | 2558 | PARTIAL | `Bullet_HitActors` |
+| `0x000B3285` | 2558 | VALIDATED | `Bullet_HitActors` |
 | `0x000B3C83` | 215 | VALIDATED | `ActorSequence_Play` |
 | `0x000B3D5A` | 116 | VALIDATED | `ActorSequence_Stop` |
 | `0x000B3DCE` | 85 | VALIDATED | `ActorSequence_Update` |
@@ -2154,11 +2154,11 @@ Validated code: 1,447,996 of 1,469,740 bytes (98.52%).
 | `0x000B5B63` | 2455 | VALIDATED | `Actor_PickUp` |
 | `0x000B64FA` | 177 | VALIDATED | `Actor_GiveItem` |
 
-### `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` — 11/12 validated
+### `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` — 12/12 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x000B65AB` | 17707 | RECONSTRUCTED | `SX2AnimPlayerCallback` |
+| `0x000B65AB` | 17707 | VALIDATED | `SX2AnimPlayerCallback` |
 | `0x000BADBB` | 269 | VALIDATED | `SX2Item_Message` |
 | `0x000BAED0` | 36 | VALIDATED | `SX2APCVec4::Set` |
 | `0x000BAF00` | 286 | VALIDATED | `SX2Attachment::Update` |

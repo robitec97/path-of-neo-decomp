@@ -1084,7 +1084,6 @@ PON_FUNC(0x000696CB) f32 __thiscall SkAI_MoveDamage(SkAI* self, s32 move, f32 sc
 // PON_TEST: conv=thiscall args={0x41200000|0x42C80000|0x3F800000|0},{0x40100000|0x40100000|0},{0x38|0x3B|5} ret=float
 // PON_TEST: use=hit seeds=768 stub=0x000AF083:{0|0|1} stub=0x00047DAB:{0|0|1} stub=0x000AF515:{0|1}
 // PON_TEST: stub=0x0002E237:f{0.5|0|-1|1} stub=0x000691FA:f{0.25|0|2} stub=0x00021E6B:f{1|0.5|2|0}
-// PON_TEST: seeds=768
 PON_FUNC(0x000697FE) f32 __thiscall SkAI_TakeHit(SkAI* self, f32 damage, SkAI* attacker, s32 move) {
     if (self->actor->IsPlayer_000AF083()) {
         if (g_skDebugSettings_002EF594->levelType == 4) {

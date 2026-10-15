@@ -4,19 +4,29 @@ address	name	kind
 0x000B65AB	SX2AnimPlayerCallback	function
 # evidence: stored at actor +0x418 by Actor_Create 0x000B1110; commands 0-3 test / set the item's fire and reload flags
 0x000BADBB	SX2Item_Message	function
+# evidence: copies a Vec3 and w into this and returns this; only SG_Shader_Skeleton.cpp calls it
 0x000BAED0	SX2APCVec4::Set	function
-# evidence: one of the 32 records at 0x00307130 that RimBg_AttachToActorPart / RimBg_AttachToHeldPart fill (0x000BB380)
+# evidence: updates one of the 32 records at 0x00307130 (filled by 0x000BB380 for RimBg_AttachToActorPart / RimBg_AttachToHeldPart) from its actor's hardpoint matrix
 0x000BAF00	SX2Attachment::Update	function
+# evidence: calls 0x000BAF00 for every record in use; called by Render_DrawWorld
 0x000BB020	SX2Attachments_Update	function
+# evidence: frees the records of an actor; called by SkAI_Destruct
 0x000BB050	SX2Attachments_Release	function
+# evidence: frees the records of an actor and wakes their objects; called by Actor_Free
 0x000BB180	SX2Attachments_Drop	function
+# evidence: moves records from one actor to another; called by Weapon_Fire / WS_MeleeScript with the projectile and the emptied weapon
 0x000BB200	SX2Attachments_Move	function
+# evidence: thiscall on an actor part (its first word is the hardpoint id; Actor_GetPart_000AF112), called by RimBg_AttachToActorPart / RimBg_AttachToHeldPart to detach
 0x000BB230	SX2ActorPart::Detach	function
 # evidence: the only caller is SX3CritterFlock::SetTargetBRPGroup (BRP = the hardpoints critters sit on)
 0x000BB2B0	Hardpoints_GroupCount	function
+# evidence: as 0x000BB2B0, the entries of the same tables
 0x000BB300	Hardpoints_GroupEntry	function
+# evidence: thiscall on an actor part, called by RimBg_AttachToActorPart / RimBg_AttachToHeldPart to attach
 0x000BB380	SX2ActorPart::Attach	function
+# evidence: the 32 records (0x54 bytes) the functions above walk
 0x00307130	g_attachments	data
+# evidence: read by 0x000BB2B0 / 0x000BB300 (group lists and their lengths)
 0x002D4B40	g_brpGroup0	data
 0x002D4B70	g_brpGroup0Count	data
 0x002D4B74	g_brpGroup1	data

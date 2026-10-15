@@ -4,6 +4,12 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
 `config/{callee_types,names.manual,not_functions}.d/SX2AnimPlayerCallback.tsv`. Kinds as in
 `docs/FINDINGS.md`.
 
+## Status
+
+12/12 VALIDATED: `0x000B65AB` (the 17.7 KB message handler, 18432 seeds), `0x000BADBB`, `0x000BAED0`,
+`0x000BAF00`, `0x000BB020`, `0x000BB050`, `0x000BB180`, `0x000BB200`, `0x000BB230`, `0x000BB2B0`,
+`0x000BB300`, `0x000BB380`. `0x000BB35C` is a jump table.
+
 ## Bounds
 
 - **observed** `__FILE__` "Z:\M3\Code\Matrix\Shared\ActorSystem\SX2AnimPlayerCallback.cpp" (`0x002893FC`)
@@ -99,7 +105,6 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
 - clang drops NULL tests after a dereference of the same pointer (0x09's item, 0x11's right-hand
   item, 0x1E's params); empty `asm` statements keep them. 0x1E's rumble length (2 x damage) wraps around
   (the original's `lea`).
-
 - Float fields take "awkward" values (0.1, pi, -123.456, 999, ...) so that sums and products round;
   the trigger planes get unit-axis / 0.6-0.8 normals and offsets around the tests' limits.
 - Mutation checks (`--no-record`, on the seeds of the command concerned): wrong flag constants,
@@ -118,8 +123,10 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
   `0x000B4493` is excluded with `dead=` (the same aiheader slot +0x1F0 was cleared 0x33 bytes
   earlier; only NULL is stored in between). The other aiheader's record count (+0xDC) is bounded,
   which also removes the earlier timeouts.
-- `Bullet_HitActors` `0x000B3285` (SX2Actor.cpp): the missing `+= 360` (`0x000B3AE6`) needs a
-  heading difference below -360 (stubs of Vec2::HeadingDegreesUnit now include -300 / 300).
+- `Bullet_HitActors` `0x000B3285` (SX2Actor.cpp): VALIDATED. The missing `+= 360` (`0x000B3AE6`) needs
+  a heading difference below -360 (stubs of Vec2::HeadingDegreesUnit now include -300 / 300); the
+  hit-direction quadrants are reached by only a few seeds, so the hit actors carry flag 0x20000 more
+  often, the stub list repeats 0 / 180 and the test runs 6144 seeds.
 - `SX3PostFX_Fan` `0x000A9A25` (SX3PostFX.cpp): the unsigned-to-float fix-up of `segments`
   (`0x000A9AD9`) is reached with segments 0xCCCCCCD0 and rings 0 (the sine table count
   segments + segments / 4 wraps to 4). The fix-up of `rings` (`0x000A9B4D`) needs rings >= 2^31, i.e.

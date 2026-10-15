@@ -920,7 +920,11 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   `+0x7F4` = 10, negative FModF remainders, 15-deep nested actions, an
   `out=` on SkAI_UpdateAnim changing the target); C++ unchanged. Not
   compared: `0x0007E354`–`0x0007E360`, reached only by a seed that times
-  out.
+  out. The harness change giving each `float` `out=` entry its own value
+  (2026-10-15) exposed a real error: in the y and z steps of `0x00068156`
+  and `0x000682C8` the reconstruction used cosine where the original uses
+  sine and vice versa (the old harness gave sine and cosine the same value);
+  fixed, both VALIDATED.
   [LTF](findings/LTFFile.md), [lip sync](findings/LipSync.md),
   [skeleton](findings/Skeleton.md)
 - **SF file system, Xbox platform layer, MG/SG display and graphics device**
@@ -1107,6 +1111,84 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   CPUID's callback type). `XB_ReadTimeStamp` `0x00155A94` and
   `sgSwapCallback` `0x001608DF` validate (a mutant fails); harness self-test
   passes.
+- **added** (2026-10-15) `out=`/`deref=` WHERE may name an argument register of
+  a /GL custom-convention callee: `out=0x000BB581:esi@0:float` writes through the
+  result pointer the original passes in ESI (the reconstruction's first stack
+  word). Such callees' argument indices count their register arguments first (as
+  the compared call does); a register other than ECX/EDX that the callee does not
+  take is a spec error. SX3Critters' `0x000BE3B3`, `0x000BF273`, `0x000BF672`
+  (PARTIAL) are VALIDATED with new specs (mutants fail).
+- **fixed** (2026-10-15) The words compared at a call of a custom-convention
+  callee were capped by its stack reads only, dropping its register arguments:
+  e.g. `0x00046BEE`, `0x000AFEA3`, `0x00155C8D` (no stack reads) never had their
+  register arguments compared, `0x0015F674` not its three stack words. The cap
+  now adds the register arguments; the 23 validated callers re-validate.
+- **fixed** (2026-10-15) `out=` entries of one call with a random kind (`float`,
+  `int`, ...) all got the same value (x = y = z of a Vec3, sine = cosine). They
+  now draw per entry; `{...}` lists of one call still share the draw (aligned
+  tuples, used by SX2AI). This exposed swapped sine and cosine in the y and z
+  steps of `Mat4_RotateRowsXYZ` `0x00068156` and `Mat4_RotateColumnsXYZ`
+  `0x000682C8` (AnimEd/Skeleton.cpp): the original multiplies `m[-4]` by the
+  first output of the second `Sk_SinCosDegrees` call; fixed, VALIDATED (they
+  passed before only because both outputs were equal).
+- **added** (2026-10-15) Compiler-generated functions listed with an address in
+  `config/generated_functions` are bound to the original like PON_FUNCs (no
+  validated function ran one inline). The adjustor thunks `0x0010B38D` /
+  `0x0010B653` (clang's `??_E...@@W7AEPAXI@Z`; `stub=...:this` compares the
+  adjusted ECX through EAX) are VALIDATED generated functions of
+  SX2CharacterRigidBody.
+- **fixed** (2026-10-15) `execute=`: the "__EH_prolog trap" (XBMemory) was a
+  kernel import (RtlInitializeCriticalSection below `operator delete`) running
+  into the int3 page. Stubbing such imports by default let CRT error paths run on
+  past their first kernel call and write stack-dependent values (false failures in
+  ~15 functions), so the run still stops there unless the spec names the import
+  in `stub=`. The reconstruction's calls of an executed or shallow
+  custom-convention callee now get their leading stack words in its registers
+  (stack and callee-saved registers restored after), e.g. `execute=0x000C0A94`.
+- **added** (2026-10-15) XMM registers in custom conventions
+  (`xmm4,xmm2,xmm5->xmm0`): a tested function gets its float arguments in XMM
+  registers and its XMM0 result is compared with the reconstruction's ST0 (which
+  must hold exactly that float); stubs compare XMM arguments (low 32 bits) and
+  return in XMM0 (and ST0 for the reconstruction); executed callees are
+  translated. `Level_Ease` `0x000C5DDB` (Level3D2.cpp) is reconstructed and
+  VALIDATED; its callers `0x000C5EAC` / `0x000C6A0A` call it directly instead of
+  an inline-asm wrapper (VALIDATED).
+- **added** (2026-10-15) `stub=` on a transparent helper (`fabs`, `memcmp`,
+  `strcmp`, ...) stubs it in that test (it was ignored silently; 6 validated
+  specs had one and re-validate).
+- **added** (2026-10-15) `config/callee_conventions.tsv` (+ `.d`) corrects
+  Ghidra's calling convention of a callee. std::_Sort `0x00169735` is cdecl (its
+  `push ecx` reserves locals), so std::sort `0x001699E5` (SG_RenderList.cpp) no
+  longer compares ECX: VALIDATED.
+- **added** (2026-10-15) `ptr` inside value lists: `{0|ptr|ptr}` gives NULL or a
+  fresh block per argument or stub call (a fixed address in a list hands one
+  block to every call).
+- **changed** (2026-10-15) A spec key holding one value (`conv`, `this`, `args`,
+  `ret`, `seeds`) given twice is an error (a second `args=` used to replace the
+  first: captureWave compared 5 of 15 arguments). 13 specs now fail to parse:
+  `0x00017DEF`, `0x00017E3F` (LevelScript_B13.cpp), `0x000223F8`, `0x00022D7B`
+  (CharacterScripts.cpp), `0x000AF568` (SX2Actor.cpp), `0x000CABB9` (NP3.cpp),
+  `0x000FCBD8` (SX2CharacterController.cpp), `0x00155278` (SF_MemoryCard_Xbox.cpp)
+  with two `args=`; `0x000697FE` (Skeleton.cpp), `0x000FE9E3`
+  (SX2CharacterController.cpp), `0x0015053E`, `0x001505F7`, `0x00150D49`
+  (MeshMender.cpp) with two `seeds=` (the last one was used; `0x000FE9E3`,
+  `0x0015053E`, `0x00150D49` still validate with it).
+- **changed** (2026-10-15) `tools/build.py`: `-mstack-probe-size=1048576`, no
+  `__chkstk` for frames over 4 KiB (the original has none). All sources compiled
+  with and without it: only LoadSaveManager's `0x0003CD7B` / `0x0003D056` change
+  (`-mno-stack-arg-probe` would also change an inalloca argument area in
+  SX3Critters); both re-validate. LoadSaveManager's own `_chkstk` and the
+  shrunk 4 KiB array of SX2CharacterRigidBody's `Reset` are no longer needed.
+- **changed** (2026-10-15) A seed where both builds reach the lazy-page limit is
+  inconclusive (it passed with nothing compared). The limit stays 8192 pages:
+  legitimate seeds use up to 5378 (Louie `0x00141D69`, 48 s per build), so a
+  lower limit would cut them; reaching it still takes minutes (Unicorn's
+  `mem_map` slows down with the number of mapped regions).
+- **checked** (2026-10-15) Every validated function whose spec uses `out=`, `stub=`, `deref=`,
+  `execute=` or `shallow=`, every caller of a custom-convention callee and every
+  custom-convention function (4058) re-validated with the final `tools/`
+  (`--no-record`): 4051 keep their recorded status, the other 7 are the
+  repeated-key specs above. Harness self-test: 63 passed (16 new tests).
 
 ## Coordinator open items (end of 2026-10-14)
 
@@ -1128,18 +1210,12 @@ the 2026-10-13 leftovers and PARTIALs; non-functions excluded through
 argument slots); C strings read to the end of mapped memory; the
 reconstruction mapped in both machines.
 
-Harness requests, not done yet: `execute=` traps on
-callees that use `__EH_prolog` and cannot run custom-convention callees;
-an `out=` target for a result pointer passed
-in a register by a /GL custom convention (ESI in `0x000BB581` / `0x000BB5D5`;
-three critter PARTIALs); adjustor thunks (`sub ecx, N; jmp f`) — the
-original's tail jump is recorded as a call while clang's thunk runs the
-target inline (`0x0010B38D`, `0x0010B653`); clang emits `__chkstk` for frames
-over 4 KiB (the original never does); a seed that reaches the lazy-page limit
-passes (both builds trap alike) but takes ~3 minutes; data reachable only
-through a pointer field of a stubbed callee's argument is not compared
-(`deref=` reads one level); transparent CRT functions (`fabs`) ignore
-`stub=` and run the CRT error path on NaN.
+Harness requests, not done yet (the others were done on 2026-10-15, see the
+Harness section): a seed that reaches the lazy-page limit takes minutes per
+build (now inconclusive); data reachable only through a pointer field of a
+stubbed callee's argument is not compared (`deref=` reads one level); executed
+CRT math runs into the CRT error path on NaN unless stubbed (`stub=` now works
+on transparent helpers).
 
 NoisePilot3 naming pass (done 2026-10-15, all 1858 NP3 functions
 re-validated): `0x000D372A` is `CNP3Preset::unloadData` (`0x000D353E`

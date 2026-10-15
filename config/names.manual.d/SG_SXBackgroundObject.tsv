@@ -1,0 +1,41 @@
+# Names of src/SG/SG_SXBackgroundObject.cpp. Classes from RTTI (sgObjectHeader, sgBackgroundObject);
+# "sgProcessMasterObject()" from its messages; other names descriptive.
+address	name	kind
+# evidence: returns +0x18, serialised as "Lod Count"
+0x0016D3EB	sgBackgroundObject::GetLodCount	function
+0x0016D3EF	sgBackgroundObject::FreeLods	function
+# evidence: two VectorConstructorIterator calls of 3 x 16 bytes with the empty hkVector4 constructor
+0x0016D406	SGLightSet_Construct	function
+0x0016D42D	sgObjectHeader::SetVertices	function
+# evidence: "Vertex Start End" / "Vertex Data End", Register(key, address, size, 1)
+0x0016D44E	sgSerialiseVertexData	function
+# evidence: stores the sgObjectHeader vftable 0x002AE2EC
+0x0016D4D2	sgObjectHeader::sgObjectHeader	function
+0x0016D503	sgObjectHeader::`scalar deleting destructor'	function
+# evidence: "SectionAndObjectID: "
+0x0016D52C	sgObjectHeader::Serialise	function
+# evidence: std::uninitialized_copy for pointers (calls the memmove _Copy_opt 0x00161A29); callers of many pointer types
+0x0016D56B	SGBgo_Uninitialized_copy	function
+# evidence: "sgObjectHeader" block, placement new 0x9C in the resource block
+0x0016D588	sgObjectHeader_Load	function
+# evidence: display matrix list and render lists 0x12 / 0xE / 0xC, material slot 4
+0x0016D63C	sgBackgroundObject::Draw	function
+0x0016D725	sgBackgroundObject::~sgBackgroundObject	function
+0x0016D73C	sgBackgroundObject::`scalar deleting destructor'	function
+# evidence: VC7.1 vector<T*> members ("vector<T> too long")
+0x0016D758	sgElementVector::_Xlen	function
+0x0016D798	sgElementVector::_Insert_n	function
+0x0016D912	sgElementVector::insert	function
+0x0016D9C5	sgElementVector::push_back	function
+# evidence: stores the sgBackgroundObject vftable 0x002AE31C; lods array at line 0x15E
+0x0016D94F	sgBackgroundObject::sgBackgroundObject	function
+# evidence: "BackgroundObject: ", "Lod Count"
+0x0016DA05	sgBackgroundObject_Load	function
+# evidence: "sgBackgroundObject", "Element Count: ", "MasterID: ", "VertexBuffer Count: "
+0x0016DAE6	sgBackgroundObject::Serialise	function
+# evidence: messages "sgProcessMasterObject() - ..."
+0x0016DC6F	sgProcessMasterObject	function
+# evidence: "Master Count: ", "Instance Count: ", "SG Geometry"; called by WorkerThread_LoadClusterGeometry
+0x0016E162	SG_LoadClusterBackground	function
+0x0016E2C3	SG_SetupGroup	function
+0x003415A8	g_sgStripIndices	data

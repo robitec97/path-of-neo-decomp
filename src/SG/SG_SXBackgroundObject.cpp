@@ -362,7 +362,7 @@ PON_FUNC(0x0016D63C) void sgBackgroundObject::Draw(void* object, f32 depth, s32 
             ((SGBgoRenderList*)current->GetRenderList(0x12))->Add(matrix, element, object);
         } else if ((((u8*)object)[0x50] & 0x20) && !Codevision_IsStrong_0015EB76()) {
             ((SGBgoRenderList*)current->GetRenderList(0xE))->Add(matrix, element, object);
-            ((SGBgoRenderList*)current->GetRenderList(0xD))->Add(matrix, element, object);
+            ((SGBgoRenderList*)current->GetRenderList(0xC))->Add(matrix, element, object);
         } else {
             material->AddToRenderLists((s16)matrix, element, object, depth);
         }
@@ -658,7 +658,7 @@ PON_FUNC(0x0016DC6F) sgBackgroundObject* sgProcessMasterObject(SGBgoGroup* group
                 count += 4;
             }
             u16* end = strip + length;
-            last = end[-2];
+            last = end[-1];
             memcpy(&g_sgStripIndices[count], strip, length * 2);
             strip = end;
             count += length;
@@ -700,7 +700,7 @@ PON_FUNC(0x0016E162) void SG_LoadClusterBackground(sfSerialiser* s, SGBgoGeometr
     s->Serialise(&instanceCount, "Instance Count: ");
     pointers->m_masterCount = masterCount;
     pointers->m_instanceCount = instanceCount;
-    if (masterCount > 2000)
+    if (masterCount >= 2000)
         SGBgo_Name_00023ECD("Not enough entries in the fixed cluster master array", NULL);
     if (instanceCount >= 10000)
         SGBgo_Name_00023ECD("Not enough entries in the fixed cluster instance array", NULL);

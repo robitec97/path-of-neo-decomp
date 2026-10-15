@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp that PON_REF cannot name (constructors) and XDK functions
+symbol	address	note
+??0sgSurfaceTextureXbox@@QAE@HHHHII@Z	0x0017044B	sgTexture_Xbox's constructor (width, height, levels, format, format flags, memory) (SG_Texture.cpp; ret 0x18) through the sgSurfaceTextureXbox view; sgRenderSurface_Xbox's constructor news one per mip level (0x3C bytes, line 0x5A)
+_XGSetSurfaceHeader@24	0x0022F323	XDK XGraphics XGSetSurfaceHeader(width, height, format, surface, data, pitch) (XbSymbolDatabase XGRAPHC__XGSetSurfaceHeader; ret 0x18)
+_XGSetTextureHeader@36	0x0022F364	XDK XGraphics XGSetTextureHeader(width, height, levels, usage, format, pool, texture, data, pitch) (XbSymbolDatabase XGRAPHC__XGSetTextureHeader; ret 0x24)

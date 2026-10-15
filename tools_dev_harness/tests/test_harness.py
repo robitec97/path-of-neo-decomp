@@ -13,6 +13,7 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TOOLS_DIR = os.path.join(ROOT, os.environ.get("PON_TOOLS", "tools"))
 sys.path.insert(0, TOOLS_DIR)
+import validate  # noqa: E402,F401  (first: emu/kernel.py puts tools/ at the front of sys.path)
 
 from build import CXXFLAGS  # noqa: E402
 from emu.differential import Differential, parse_spec  # noqa: E402
@@ -558,22 +559,29 @@ def test_adjustor_thunk_jumps_to_the_original_generated_function():
     assert not res.passed and any("eax" in d for f in res.failures for d in f["diffs"])
 
 
-def test_kernel_import_inside_an_executed_callee_is_stubbed():
-    """execute=G where G calls a kernel import (SXAlloc_CriticalSection 0x0004650E:
-    RtlInitializeCriticalSection, RtlEnterCriticalSection): there is no kernel code to
-    run, so the import is stubbed (not recorded) instead of trapping on its ordinal."""
+def test_kernel_import_inside_an_executed_callee_stops_unless_stubbed():
+    """execute=G where G calls kernel imports (SXAlloc_CriticalSection 0x0004650E:
+    RtlInitializeCriticalSection, RtlEnterCriticalSection): there is no kernel code, so
+    the run stops at the import (alike in both builds) unless the spec names it in stub=;
+    then it is stubbed (not recorded) and G returns."""
     import struct
     from unicorn.x86_const import UC_X86_REG_EAX
     from emu.machine import RECON_BASE, Machine
-    callee = 0x0004650E
+    callee, init, enter = 0x0004650E, 0x80000123, 0x80000115
     blob = b"\xB9" + struct.pack("<I", 0x4F000100) \
         + b"\xE8" + struct.pack("<i", callee - (RECON_BASE + 10)) + b"\xC3"      # mov ecx, this; call; ret
     for seed in range(4):
-        m = Machine(IMAGE, seed, extra=((RECON_BASE, blob),), signatures=IMAGE.signatures, executed=[callee],
-                    stub_stack_bytes=dict(IMAGE.kernel_stub_bytes))
-        assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, []) == "returned"
-        assert [c[0] for c in m.calls] == [callee]
-        assert m.uc.reg_read(UC_X86_REG_EAX) == 0x4F000100
+        for stubbed in (False, True):
+            m = Machine(IMAGE, seed, extra=((RECON_BASE, blob),), signatures=IMAGE.signatures, executed=[callee],
+                        stub_stack_bytes=dict(IMAGE.kernel_stub_bytes))
+            if stubbed:
+                m.stub_returns = {init: lambda n: 0, enter: lambda n: 0}
+            out = m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, [])
+            assert [c[0] for c in m.calls] == [callee]
+            if stubbed:
+                assert out == "returned" and m.uc.reg_read(UC_X86_REG_EAX) == 0x4F000100
+            else:
+                assert out == "trap: ('interrupt', 3)"
 
 
 def test_executed_custom_convention_callee_gets_its_register_arguments():
@@ -660,19 +668,27 @@ PON_FUNC(0x00011000) int Cmp(const void* a, const void* b) { return memcmp(a, b,
     assert {eax for _, eax in seen} == {5, 7}
 
 
-def test_lazy_page_limit_is_reached_fast_and_is_inconclusive():
-    """A walk through lazily filled memory that never ends stops at MAX_LAZY_PAGES within
-    seconds; when both builds reach it the seed is inconclusive, not a silent pass."""
+def test_lazy_page_limit_reached_by_both_builds_is_inconclusive():
+    """A walk through lazily filled memory that never ends stops at MAX_LAZY_PAGES; when
+    both builds reach it the seed is inconclusive, not a silent pass (nothing is compared
+    at that outcome). (The limit is lowered here so the test runs in seconds.)"""
     import copy
-    import time
-    from emu.machine import MAX_LAZY_PAGES, RECON_BASE, Machine
+    from emu import machine
+    from emu.machine import RECON_BASE, Machine
     # mov eax, 0x40000000; L: mov ebx, [eax]; add eax, 0x1000; jmp L
     loop = b"\xB8\x00\x00\x00\x40\x8B\x18\x05\x00\x10\x00\x00\xEB\xF7"
-    m = Machine(IMAGE, 2, extra=((RECON_BASE, loop),), signatures={})
-    t = time.time()
-    out = m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(loop))], {}, [])
-    assert out.startswith("trap: ('lazy-limit'") and len(m.lazy_pages) == MAX_LAZY_PAGES
-    assert time.time() - t < 60
+    saved, machine.MAX_LAZY_PAGES = machine.MAX_LAZY_PAGES, 256
+    try:
+        m = Machine(IMAGE, 2, extra=((RECON_BASE, loop),), signatures={})
+        out = m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(loop))], {}, [])
+        assert out.startswith("trap: ('lazy-limit'") and len(m.lazy_pages) == 256
+        _lazy_walk_both_builds(loop)
+    finally:
+        machine.MAX_LAZY_PAGES = saved
+
+
+def _lazy_walk_both_builds(loop):
+    import copy
     # The same walk as "original" (patched into a copy of the image) and reconstruction.
     image = copy.copy(IMAGE)
     o = 0x00011000 - IMAGE.base
@@ -715,3 +731,112 @@ def test_single_valued_spec_keys_must_not_repeat():
     assert spec["args"] == ["ptr"] and spec["stub"] == ["0x1:{0}", "0x3:this"]
     assert len(spec["poke"]) == len(spec["out"]) == len(spec["execute"]) == len(spec["deref"]) == 2
     assert len(spec["dead"]) == len(spec["shallow"]) == 2
+
+
+def test_xmm_custom_convention_stub_and_execute():
+    """0x000C5DDB (ease curve) takes t, a, b in XMM4/XMM2/XMM5 and returns XMM0 (/GL).
+    The original passes registers, the reconstruction (cdecl float) stack words and reads
+    ST0. Stubbed: both record the same three argument words and get the same value
+    (XMM0 / ST0). Executed: the reconstruction's stack words reach the registers and
+    XMM0 comes back in ST0."""
+    import struct
+    from unicorn.x86_const import UC_X86_REG_XMM0
+    from emu.machine import RECON_BASE, Machine
+    from emu.differential import x87_to_float_bits
+    ease = 0x000C5DDB
+    f = lambda v: struct.unpack("<I", struct.pack("<f", v))[0]
+    t, a, b = f(0.7), f(0.3), f(0.45)
+    def movd(xmm, v):         # mov eax, v; movd xmmN, eax
+        return b"\xB8" + struct.pack("<I", v) + b"\x66\x0F\x6E" + bytes([0xC0 | (xmm << 3)])
+    def call(at):
+        return b"\xE8" + struct.pack("<i", ease - (RECON_BASE + at + 5))
+    orig = movd(4, t) + movd(2, a) + movd(5, b)
+    orig += call(len(orig)) + b"\xC3"
+    recon = b"\x68" + struct.pack("<I", b) + b"\x68" + struct.pack("<I", a) + b"\x68" + struct.pack("<I", t)
+    recon += call(len(recon)) + b"\x83\xC4\x0C\xC3"
+    def run(blob, original, executed):
+        m = Machine(IMAGE, 3, extra=((RECON_BASE, blob),), signatures={ease: dict(conv="cdecl", stack_args=3,
+                                                                                   ret="float")},
+                    executed=[ease] if executed else [])
+        m.custom_conv, m.custom_ret, m.is_original = {ease: ["xmm4", "xmm2", "xmm5"]}, {ease: "xmm0"}, original
+        assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, []) == "returned"
+        return m.calls[0][3][:3], m.uc.reg_read(UC_X86_REG_XMM0) & 0xFFFFFFFF, x87_to_float_bits(m.fp_top()[0])
+    for executed in (False, True):
+        o_args, o_xmm0, _ = run(orig, True, executed)
+        r_args, _, r_st0 = run(recon, False, executed)
+        assert o_args == r_args == (t, a, b)
+        assert o_xmm0 == r_st0
+    h = 1.0 / (2.0 - 0.3 - 0.45)
+    assert abs(struct.unpack("<f", struct.pack("<I", o_xmm0))[0] - (1 - h / 0.45 * 0.3 * 0.3)) < 1e-6   # t > 1 - b
+
+
+EASE = """
+#include <pon/pon.h>
+PON_FUNC(0x000C5DDB) f32 Ease(f32 t, f32 a, f32 b) {
+    f32 sum = a + b;
+    if (t == 0.0f || t == 1.0f || sum == 0.0f)
+        return t;
+    if (sum > 1.0f) {
+        f32 k = 1.0f / sum;
+        a = k * a;
+        b = k * b;
+    }
+    f32 h = 1.0f / (2.0f - a - b);
+    if (a > t)
+        return h / a * t * t;
+    if (1.0f - b > t)
+        return (t * 2.0f - a) * h;
+    f32 u = 1.0f - t;
+    return 1.0f - h / b * u * u;
+}
+"""
+
+
+def test_function_under_test_with_xmm_arguments_and_result():
+    """A /GL function taking floats in XMM4/XMM2/XMM5 and returning XMM0 is tested from
+    the reconstruction's cdecl float version: the arguments go into the registers, XMM0
+    is compared with the reconstruction's ST0 (exactly that float)."""
+    spec = parse_spec("args={0|0x3F800000|0x3E800000|0x3F666666|0x7FC00000|0x3F333333|0x3DFBE76D},"
+                      "{0|0x3E800000|0x3F400000|0x3F800000|0x7FC00000|0x3EE66666|0x3F19999A},"
+                      "{0|0x3E800000|0x3F000000|0x3F99999A|0x3E99999A|0x3EE66666} ret=float seeds=256")
+    def run(body):
+        obj = compile_snippet(body)
+        symmap = SymbolMap([obj], ROOT)
+        path, _sec, symbol = symmap.functions()[0x000C5DDB]
+        diff = Differential(IMAGE, symmap, custom_conv={0x000C5DDB: ["xmm4", "xmm2", "xmm5"]},
+                            custom_ret={0x000C5DDB: "xmm0"})
+        return diff.run(0x000C5DDB, symmap.objects[path], symbol, spec)
+    res = run(EASE)
+    assert res.passed and res.coverage == 1.0, res.summary()
+    res = run(EASE.replace("1.0f - h / b * u * u", "1.0f - h * u * u / b"))
+    assert not res.passed and any("xmm0/st0" in d for f in res.failures for d in f["diffs"])
+    from emu.differential import x87_to_float_bits
+    assert x87_to_float_bits((0xC000000000000000, 0x3FFF)) == 0x3FC00000       # 1.5
+    assert x87_to_float_bits((0xC000000000000001, 0x3FFF)) is None             # not a float
+    assert x87_to_float_bits((0xC000000000000000, 0xFFFF)) == 0xFFC00000       # default NaN
+
+
+def test_callee_convention_override():
+    """config/callee_conventions corrects Ghidra's convention: std::_Sort 0x00169735 is
+    cdecl (its `push ecx` reserves locals), so ECX is not compared at calls to it."""
+    import struct
+    import validate
+    from emu.machine import RECON_BASE, Machine
+    image = Image(ROOT)
+    assert image.signatures[0x00169735]["conv"] == "thiscall"           # Ghidra
+    validate.make_differential(image, None)
+    assert image.signatures[0x00169735]["conv"] == "cdecl"
+    blob = b"\x6A\x01\x6A\x02\xE8" + struct.pack("<i", 0x00169735 - (RECON_BASE + 9)) + b"\x83\xC4\x08\xC3"
+    m = Machine(image, 1, extra=((RECON_BASE, blob),), signatures=image.signatures)
+    assert m.run(RECON_BASE, [(RECON_BASE, RECON_BASE + len(blob))], {}, []) == "returned"
+    assert m.calls[0][1] is None and m.calls[0][3][:2] == (2, 1)
+
+
+def test_ptr_in_a_value_list():
+    """{0|ptr}: NULL or a fresh block per argument / stub call (a fixed address in a list
+    would hand the same block to every call)."""
+    from emu.differential import make_value
+    from emu.machine import ARENA_BASE
+    seen = {make_value("{0|ptr}", seed, 305) for seed in range(16)}
+    assert seen == {0, ARENA_BASE + 305 * 0x100000 + 0x100}
+    assert make_value("{ptr}", 3, 301) != make_value("{ptr}", 3, 302)

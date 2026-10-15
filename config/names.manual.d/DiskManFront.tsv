@@ -72,5 +72,3 @@ address	name	kind
 0x000C9B2E	NP3Batch_Find_000C9B2E	function
 # evidence: returns one of two batch file names (0x0030B8B0 / 0x0030B868) and the entry's offset in it; descriptive
 0x000F596D	NP3Batch_GetLocation_000F596D	function
-# evidence: converts a name through 0x00156F9D with the table 0x00312260 before the disk manager uses it; descriptive
-0x00157013	NP3_ConvertPath_00157013	function

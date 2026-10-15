@@ -1,6 +1,6 @@
 # SG\SG_MeshDatabase.cpp (`0x00162EAC`–`0x0016529B`)
 
-Source: `src/SG/SG_MeshDatabase.{h,cpp}` (and `src/SG/SG_RenderElement.h` for the base class);
+Source: `src/SG/SG_MeshDatabase.{h,cpp}` (and `src/unknown/SG_RenderElement.h` for the base class);
 70 functions incl. the generated deleting destructors `0x00162FE8` (sgMesh) and `0x001640D0`
 (sgMeshDatabase), all VALIDATED. Config: `config/{names.manual,generated_functions,callee_types,
 function_overrides,not_functions,noreturn}.d/SG_MeshDatabase.tsv`. Kinds as in `docs/FINDINGS.md`.

@@ -11,10 +11,8 @@
 #include "unknown/RimTrace.h"
 
 // ---- other translation units -------------------------------------------------------------
-PON_REF(0x000E32B4, &CAudioManPlayState::operator=);
-PON_REF(0x000E3304, &CAudioManPlayState::operator==);
-PON_REF(0x000E331C, &CAudioManPlayState::setup);
-PON_REF(0x000E3347, &CAudioManPlayState::shutdown);
+// (The base class's members called here are defined in AudioManPlayState.cpp; taking the
+// address of a virtual member would bind a vcall thunk, not the member.)
 PON_REF(0x000CB5B9, &CSingleton<CAudioManFront>::create);
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
 PON_REF(0x000E9AC8, &CSingleton<CAudioManBankFront>::create);

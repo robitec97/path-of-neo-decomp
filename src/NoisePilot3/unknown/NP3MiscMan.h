@@ -9,27 +9,8 @@
 // class, a hypothesis).
 #pragma once
 #include "NoisePilot3/unknown/HeapBase.h"
+#include "NoisePilot3/unknown/NP3Slider.h"   // the gain slider (NP3Slider.cpp)
 #include "NoisePilot3/unknown/Singleton.h"
-
-// The gain slider (its class lies in a later file's range; a view): 0x20
-// bytes, current value / target fade.
-class CNP3Slider {
-public:
-    CNP3Slider();                                    // 0x000D821D
-    ~CNP3Slider();                                   // 0x000D8319
-    BOOL shutdown();                                 // 0x000D8253
-    BOOL setup(f32 value, s32 a2);                   // 0x000D8339
-    BOOL update(f32 dt);                             // 0x000D826C
-    x87 getValue();                                  // 0x000D82B6 (ST0)
-    BOOL start(f32 from, f32 to, f32 time, s32 mode);    // 0x000D83B0 (fade from -> to)
-
-    u8 m_00[8];
-    s32 m_mode;      // 0x08 (passed back to start())
-    u8 m_0C[0x18 - 0x0C];
-    f32 m_value;     // 0x18
-    f32 m_target;    // 0x1C
-};
-PON_SIZE(CNP3Slider, 0x20);
 
 // One sound mode's record in SoundModes.bin (5 words).
 struct NP3SoundModeRecord {

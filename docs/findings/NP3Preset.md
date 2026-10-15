@@ -3,8 +3,8 @@
 Sources and headers in `src/NoisePilot3/unknown/` (no `__FILE__` strings: file names
 follow the RTTI classes and are hypotheses). The CNP3Slider / CReverbMan /
 CAudioManBack units that follow (`0x000D821D`-`0x000DD4B4`) have their own findings.
-NP3.cpp keeps seeing these classes through its views (NP3Views.h, ChainInstances.h);
-the new headers are not included together with those views.
+NP3.cpp and ChainInstances.cpp include these headers (their first views were
+replaced in the naming pass, see NP3.md).
 
 ### Bounds (observed, from `.rdata` order)
 
@@ -91,19 +91,18 @@ the new headers are not included together with those views.
   "stop": sets 0x200) and `0x000EB872` (slot 26) are other files' kept copies; sample slot
   24 is `0x000187A3` (returns 0).
 
-### Names (notes for the coordinator)
+### Names (resolved in the naming pass, see NP3.md)
 
-- NP3.cpp binds `CNP3Preset::unloadData` to `0x000D353E` (NP3Views.h), but the message
-  "CNP3Preset::unloadData()" is in `0x000D372A`; to avoid a symbol conflict the source names
-  `0x000D353E` `unload()` and `0x000D372A` `releaseData()` (names.manual.d records the
-  evidence). Renaming NP3Views.h / NP3.cpp's binding would allow `unloadData` here.
-- CNP3Instance's slot 12 (`setPan` in NP3Instance.h) is "setReverbWetness" and slot 19
-  (`setReverbMix`) is "setDopplerFactor" by CNP3SampleInstance's messages; the overrides
-  keep the base names (C++ requires it), names.manual.d has the message names.
-- NP3Views.h names kept where there is no evidence (onAudioMan0-9, onPreset, onPreset2);
-  where messages exist the new names differ (requestUnload / requestUnloadAll /
-  setRequestCallback / requestLoad, onSampleInstancePlayingFailed / Stopped / Looped,
-  onPresetInstanceDone): both spellings bind the same addresses.
+- `0x000D372A` is `unloadData` (its message), `0x000D353E` `unload`, `0x000D3F1D`
+  `shutdown`; NP3.cpp uses these names.
+- CNP3Instance's slots 12 / 19 are `setReverbWetness` / `setDopplerFactor` in the base
+  and the overrides (CNP3SampleInstance's messages).
+- The first view's names stay where there is no evidence (onAudioMan0-9, onPreset,
+  onPreset2); NP3.cpp now calls the message-named members (requestUnload /
+  requestUnloadAll / setRequestCallback / requestLoad, onSampleInstance*,
+  onPresetInstanceDone) and `onSampleInstancePlaying` for the folded event 2.
+- CNP3SampleInstance `+0x7C` (the "capture kind" above) is the audio source index
+  (`m_source`: 2 for groups 10-13, 3 for 0x15, else 0; IMS uses 1).
 
 ### Original slips (observed)
 

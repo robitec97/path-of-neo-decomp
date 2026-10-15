@@ -1,0 +1,7 @@
+# Calling conventions of callees where Ghidra's signature is wrong (see also
+# config/callee_types.tsv for return kinds and narrow arguments, and
+# config/custom_conventions.tsv for /GL register conventions). conv: cdecl | stdcall |
+# thiscall | fastcall. ECX/EDX are compared at calls only for thiscall/fastcall callees.
+# Per-file additions: config/callee_conventions.d/<File>.tsv.
+address	conv	evidence
+0x00169735	cdecl	std::_Sort (SG_RenderList.cpp's std::sort 0x001699E5 calls it): `push ecx; push ecx` after `mov ebp, esp` reserve two locals (Ghidra took them for a thiscall ECX); it reads first, last, ideal and the predicate from [ebp+8..0x14] and never reads ECX

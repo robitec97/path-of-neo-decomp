@@ -49,8 +49,9 @@ public:
     // unloadsOnly: only waves that are to be unloaded run their update().
     BOOL updateWaves(BOOL unloadsOnly);                              // 0x000E66CF
     BOOL unloadAgedWaves();                                          // 0x000E7D22
-    BOOL sendBankCommand2();                                         // 0x000E641F
-    BOOL sendBankCommand3();                                         // 0x000E6453
+    // Bank commands 2 / 3: the back end's batchWaveLoadBegin / End (its messages).
+    BOOL batchWaveLoadBegin();                                       // 0x000E641F
+    BOOL batchWaveLoadEnd();                                         // 0x000E6453
     // The back end's notifications (through CAudioManFront::receivePackets).
     BOOL onWaveLoaded(s32 wave, s32 backHandle, u32 channels);       // 0x000E4198
     BOOL onWaveLoadingFailed(s32 wave);                              // 0x000E7DB8

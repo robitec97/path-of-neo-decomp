@@ -1,0 +1,4 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x00169D67	esi	sgSurface_SetBlurWeights(taps): reads ESI (lea eax, [esi - 1]; test esi, esi) without setting it; its only caller sgSurface_BlurGaussian (0x0016A2E6) loads the tap count into ESI (mov esi, [ebp + 0x14]) and pushes nothing
+0x0016A0FE	eax	sgSurface_BlurPass(src, vertical, taps, spread, dst): reads EAX (mov edi, eax) without setting it; its only caller sgSurface_BlurGaussian (0x0016A2E6) loads the source surface into EAX (mov eax, [ebp + 0xc]) and pushes the other four

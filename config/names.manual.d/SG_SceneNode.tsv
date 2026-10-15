@@ -1,0 +1,39 @@
+# Names of src/SG/SG_SceneNode.cpp. Class sgSceneNode from RTTI; method, data and helper names
+# descriptive (hypotheses) unless noted.
+address	name	kind
+# evidence: stores the sgSceneNode vftable 0x002AE728, clears +4..+0x10; called by sgCamera's constructor
+0x0016FAE9	sgSceneNode::sgSceneNode	function
+# evidence: walks +8 (first child) then +0xC (next sibling) `index` times
+0x0016FB00	sgSceneNode::GetChild	function
+# evidence: links a node into the +8/+0xC list: index 0 first, 0x7FFFFFFF last, else after GetChild(index - 1)
+0x0016FB14	sgSceneNode::InsertChild	function
+# evidence: unlinks a node from the +8/+0xC list and clears its +0xC
+0x0016FB60	sgSceneNode::RemoveChild	function
+# evidence: thiscall on 0x00366F18: ++top (+0x840), Mat4::operator= into +0x40 + top * 0x40
+0x0016FB88	sgMatrixStack::Push	function
+# evidence: product of the node's MatrixTransform and the top matrix, pushed for the children; slot 2 per node; recursion over the children
+0x0016FBA1	sgSceneNode::Recurse	function
+# evidence: RemoveChild on the old parent (+4), InsertChild on the new one
+0x0016FC3A	sgSceneNode::SetParent	function
+# evidence: vector constructor of 32 matrices at +0x40, top (+0x840) = -1; called by the dynamic initializer 0x0021A140 for 0x00366F18
+0x0016FC63	sgMatrixStack_Construct	function
+# evidence: RTTI slot 0 of sgSceneNode is its deleting destructor 0x0016FCD3, which calls this
+0x0016FC83	sgSceneNode::~sgSceneNode	function
+# evidence: top = -1, Push(view), Recurse(display); called by sgDisplay::DrawScene (0x0015F2A0)
+0x0016FCAC	sgSceneNode::Render	function
+# evidence: byte 0x00367768 | byte 0x00367769; callers skip updates when it is set (MG_DripText, DisplayEffects)
+0x0016FCEF	sgIsPaused	function
+# evidence: byte 0x002E1B14 and (0x00367768 | 0x00367769); SG_GraphicsDevice_Xbox applies 0x0016FD25 when it is set
+0x0016FD01	sgViewportJitter_IsOn	function
+# evidence: stores its byte argument at 0x002E1B14 (called by the render list)
+0x0016FD1B	sgViewportJitter_Enable	function
+# evidence: unless byte 0x0036775C, adds 0x00367760 / 0x00367764 to its third and fourth (float pointer) arguments
+0x0016FD25	sgViewportJitter_Apply	function
+# evidence: the matrix stack object (Push / Render pass it in ECX)
+0x00366F18	g_sgMatrixStack	data
+# evidence: added to the viewport offsets by sgViewportJitter_Apply; no code writes them
+0x00367760	g_sgJitter	data
+# evidence: or'ed by sgIsPaused; no code writes them
+0x00367768	g_sgPaused	data
+# evidence: read by sgViewportJitter_IsOn, written by sgViewportJitter_Enable (initially 1)
+0x002E1B14	g_sgJitterEnabled	data

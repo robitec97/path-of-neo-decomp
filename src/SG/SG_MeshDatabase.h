@@ -9,8 +9,8 @@
 #pragma once
 #include <pon/pon.h>
 
-#include "SG/SG_IndexBuffer.h"
-#include "SG/SG_RenderElement.h"
+#include "unknown/SG_IndexBuffer.h"
+#include "unknown/SG_RenderElement.h"
 #include "SU/SU_DataSet.h"   // DkAllocator, DkNonscalarPtrTag
 
 // ---- the vertex buffer, as the mesh code uses it (SG_VertexBuffer.cpp) ---------------------

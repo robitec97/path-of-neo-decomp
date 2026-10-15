@@ -1,0 +1,3 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001665C4	??_GsgParticleElement@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgParticleElement vftable (0x002ADD10): calls its destructor (the jump 0x001661CE), deletes when flag & 1

@@ -1,5 +1,8 @@
 # Functions to which the original compiler (whole-program optimisation, /GL) gave a
 # non-standard convention. The reconstruction uses a normal convention (cdecl);
 # the harness passes/compares the listed registers as the leading arguments.
+# registers: general registers, or xmm0-xmm7 for floats (an argument is the low 32
+# bits); `->xmm0` after them: the function returns a float in XMM0 (the reconstruction
+# returns it in ST0), e.g. `xmm4,xmm2,xmm5->xmm0`.
 address	registers	evidence
 0x00046BEE	edi	reads EDI without setting it; caller 0x00046C44 loads the size into EDI and pushes nothing

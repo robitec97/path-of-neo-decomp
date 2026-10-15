@@ -1,0 +1,29 @@
+# Names of src/SG/SG_Texture.cpp. Classes from RTTI (sgTexture, sgTextureProcedure,
+# mgTextureProcedure_SpecularFalloff); sgGetBitsPerPixel from its message; others descriptive.
+address	name	kind
+# evidence: maps D3D format codes (0x06/0x12, 0x3C/0x41, ...) to sg formats 0..10 and sets flag bit 0 for the swizzled codes; inverse of 0x0016FE6B
+0x0016FD57	sgTexture_FromD3DFormat	function
+# evidence: sg format + flag bit 0 to the swizzled / linear D3D code; the Xbox texture constructors pass its result to XGSetTextureHeader
+0x0016FE6B	sgTexture_ToD3DFormat	function
+# evidence: message "sgGetBitsPerPixel() - Unsupported pixel format %d"
+0x0016FF23	sgGetBitsPerPixel	function
+# evidence: width * bytes per texel (block formats: per 4 texels); stored as the texture's pitch (+0x10)
+0x0016FF95	sgTexture_GetPitch	function
+# evidence: new (0x3C, "Z:\M3\Code\SG\SG_Texture.cpp", 443) sgTexture_Xbox(w, h, levels, format, flags, NULL)
+0x0017000B	sgTexture_Create	function
+# evidence: stores the sgTexture vftable 0x002AE78C, clears the fields, +0x18 = 1; called by every texture constructor
+0x00170059	sgTexture::sgTexture	function
+# evidence: slot 0 of the sgTexture vftable: 0x000A8D68 then operator delete when flags & 1
+0x001700C8	sgTexture::`scalar deleting destructor'	function
+# evidence: slot 0 of the sgTextureProcedure vftable: vftable store, operator delete when flags & 1
+0x001700E4	sgTextureProcedure::`scalar deleting destructor'	function
+# evidence: stores the sgTextureProcedure vftable 0x002AE7B8; called by the falloff's deleting destructor 0x00170200
+0x00170080	mgTextureProcedure_SpecularFalloff::~mgTextureProcedure_SpecularFalloff	function
+# evidence: stores the mgTextureProcedure_SpecularFalloff vftable 0x002AE7C8, the texture, 8, 1, 1 and white
+0x00170087	mgTextureProcedure_SpecularFalloff::mgTextureProcedure_SpecularFalloff	function
+# evidence: slot 2 of sgTextureProcedure: level 0 data, slot 1 per texel, packed by format (Swizzler for swizzled textures)
+0x00170101	sgTextureProcedure::Generate	function
+# evidence: slot 0 of the mgTextureProcedure_SpecularFalloff vftable
+0x00170200	mgTextureProcedure_SpecularFalloff::`scalar deleting destructor'	function
+# evidence: slot 1 of mgTextureProcedure_SpecularFalloff: radial distance, SXPow, clamp, times the colour (returned by value)
+0x0017021C	mgTextureProcedure_SpecularFalloff::Evaluate	function

@@ -13,10 +13,12 @@
 #include "NoisePilot3/unknown/IMS.h"
 
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/Heap.h"
+#include "NoisePilot3/unknown/AudioManFront.h"
 #include "NoisePilot3/unknown/DiskManFront.h"
 #include "NoisePilot3/unknown/NP3.h"
 #include "NoisePilot3/unknown/NP3MixMan.h"
 #include "NoisePilot3/unknown/NP3Preset.h"
+#include "NoisePilot3/unknown/NP3SampleInstance.h"
 #include "unknown/RimTrace.h"
 
 extern "C" int sprintf(char* buffer, const char* format, ...);   // CRT 0x001FA2C8 (config/symbols.tsv)
@@ -91,10 +93,11 @@ PON_REF(0x000C7928, &CIMS_Ctor_000C7928);
 extern "C" void CIMS_Dtor_000C84E9();
 PON_REF(0x000C84E9, &CIMS_Dtor_000C84E9);
 
-// The audio manager's speaker check: TRUE for surround output with AC-3
-// (Dolby Digital) enabled (XC_AUDIO_FLAGS: low word 2, bit 16; name descriptive).
-BOOL NP3_IsSurroundAC3_000E39C8();
-PON_REF(0x000E39C8, &NP3_IsSurroundAC3_000E39C8);
+// The audio manager's speaker check (AudioManUtility.cpp): TRUE for surround
+// output with AC-3 (Dolby Digital) enabled (XC_AUDIO_FLAGS: low word 2, bit 16;
+// name descriptive).
+BOOL NP3_GetIsSurroundAC3_000E39C8();
+PON_REF(0x000E39C8, &NP3_GetIsSurroundAC3_000E39C8);
 
 // The batch ("WAD") file's directory (WadFile.cpp's g_wadDirectory, a view):
 // the entry count, the name hash's three parameters and the entries (16 bytes,
@@ -117,32 +120,14 @@ struct NP3BatchDirectory {
 extern NP3BatchDirectory* g_np3BatchDirectory_0030B860;
 PON_REF(0x0030B860, &g_np3BatchDirectory_0030B860);
 
-// The game's debug settings: the sound file source (0 = no sound, 3 = none
-// either for the music; see NP3.cpp).
-struct IMSDebugSettings {
-    u8 m_000[0x2E0];
-    s32 m_fileSource;   // 0x2E0
-};
-extern IMSDebugSettings* g_imsDebugSettings_002EF594;
-PON_REF(0x002EF594, &g_imsDebugSettings_002EF594);
+// The game's debug settings (NP3.h): the sound file source (0 = no sound, 3 =
+// none either for the music).
+PON_REF(0x002EF594, &g_np3DebugSettings_002EF594);
 
-// ---- views of classes of other files (only what the inline helpers emitted
-// here and CIMS use; their own files have the full declarations) ----------------------
+// ---- classes of other files -------------------------------------------------------------
 
-// RTTI CNP3SampleInstance (vftable 0x00290C2C, 0x94 bytes): a playing sample.
-class CNP3SampleInstance : public CNP3Instance {
-public:
-    BOOL getIsFailed();                    // 0x000C9A07: state 4 or 9 (emitted here; name descriptive)
-    BOOL getSampleQueued(s32* out);        // 0x000D6BD5 ("CNP3SampleInstance::getSampleQueued()")
-    BOOL setPriority(s32 priority);        // 0x000D6CD1 ("CNP3SampleInstance::setPriority()")
-
-    s32 m_state;          // 0x60
-    u8 m_64[0x78 - 0x64];
-    u32 m_offset;         // 0x78 the sample's offset in its source (descriptive)
-    u16 m_source;         // 0x7C the auxiliary source it streams from (descriptive)
-    u8 m_7E[0x94 - 0x7E];
-};
-PON_OFFSET(CNP3SampleInstance, m_offset, 0x78);
+// CNP3SampleInstance (NP3SampleInstance.h): getIsFailed is a header inline
+// emitted here.
 PON_REF(0x000D6BD5, &CNP3SampleInstance::getSampleQueued);
 PON_REF(0x000D6CD1, &CNP3SampleInstance::setPriority);
 
@@ -152,21 +137,8 @@ PON_REF(0x000D6CD1, &CNP3SampleInstance::setPriority);
 #define NP3_INSTANCE_FLAG_FASTER 0x004
 #define NP3_INSTANCE_FLAG_800 0x800
 
-// RTTI CAudioManConfig (base CHeapBase, 0xEC bytes): the audio manager's
-// configuration; its name setters are emitted here.
-class CAudioManConfig : public CHeapBase {
-public:
-    BOOL setDspImageName(const char* name);    // 0x000C9996 (refused when 0x60 chars or longer)
-    BOOL setSampleWadName(const char* name);   // 0x000C99C2
-
-    char m_dspImage[0x60];      // 0x04
-    u8 m_64[0x80 - 0x64];
-    char m_sampleWad[0x60];     // 0x80
-};
-
-// The CNP3MixMan header helper emitted here (a free thiscall function rather
-// than a declaration added to NP3MixMan.h).
-BOOL __thiscall CNP3MixMan_getGroupMixingGain(CNP3MixMan* self, u32 group, f32* out);
+// CAudioManConfig (AudioManFront.h): its name setters are header inlines
+// emitted here.
 
 // The folded "bit 1" flag setter (NP3.cpp declares the same).
 BOOL __thiscall NP3_SetFlag2_000C99F1(CNP3Instance* self, BOOL on);
@@ -264,10 +236,10 @@ PON_FUNC(0x000C78CC) BOOL CIMS::getIsPlaying() {
 // CNP3MixMan::getGroupMixingGain (a header inline the linker kept here).
 // PON_TEST: conv=thiscall args={0|0x16|0x5F|0x60|0x61|-1},ptr ret=int poke=0x4F000104:{0|1|1|1}
 // PON_TEST: poke=0x4F000108:{0|1|1}
-PON_FUNC(0x000C78E3) BOOL __thiscall CNP3MixMan_getGroupMixingGain(CNP3MixMan* self, u32 group, f32* out) {
-    if (!self->m_isSetup)
+PON_FUNC(0x000C78E3) BOOL CNP3MixMan::getGroupMixingGain(u32 group, f32* out) {
+    if (!m_isSetup)
         return FALSE;
-    if (!self->m_dataLoaded) {
+    if (!m_dataLoaded) {
         RimTrace("CNP3MixMan::getGroupMixingGain():  No data loaded!\n");
         return FALSE;
     }
@@ -275,7 +247,7 @@ PON_FUNC(0x000C78E3) BOOL __thiscall CNP3MixMan_getGroupMixingGain(CNP3MixMan* s
         RimTrace("CNP3MixMan::getGroupMixingGain():  Group ID %u is out of range!\n", group);
         return FALSE;
     }
-    *out = imsFld(self->m_groupGain[group]);
+    *out = imsFld(m_groupGain[group]);
     return TRUE;
 }
 
@@ -660,7 +632,7 @@ PON_FUNC(0x000C8018) BOOL CIMS::updateVolume() {
     groupGain = levelGain * groupGain;
     gain = groupGain * gain;
     f32 mixGain = 1.0f;
-    if (!CNP3MixMan_getGroupMixingGain(CSingleton<CNP3MixMan>::getInstance(), IMS_MUSIC_GROUP, &mixGain)) {
+    if (!CSingleton<CNP3MixMan>::getInstance()->getGroupMixingGain(IMS_MUSIC_GROUP, &mixGain)) {
         RimTrace("CIMS::updateVolume():  Failed to get Group's current mixing gain!\n");
         return FALSE;
     }
@@ -813,7 +785,7 @@ PON_FUNC(0x000C84E9) CIMS::~CIMS() {
 // PON_TEST: poke=0x002EA6D8:{0x40900100|0x40900100|0|0x40900100} poke=0x4F000104:{0|1|0|1|1}
 // PON_TEST: poke=0x4F000294:{7|5} execute=0x001FA1D0,0x001FA1E0
 PON_FUNC(0x000C8521) BOOL CIMS::setup(const char* name, const char* indexName, const char* wadName, s32 id) {
-    if (g_imsDebugSettings_002EF594->m_fileSource == 0 || g_imsDebugSettings_002EF594->m_fileSource == 3)
+    if (g_np3DebugSettings_002EF594->m_fileSource == 0 || g_np3DebugSettings_002EF594->m_fileSource == 3)
         return TRUE;
     if (CSingleton<CNP3>::s_instance == NULL)
         return FALSE;
@@ -1186,7 +1158,7 @@ static inline BOOL imsSetUpInstance(CNP3SampleInstance* instance, u32 offset, co
         return FALSE;
     }
     BOOL ok;
-    if (NP3_IsSurroundAC3_000E39C8() == TRUE)
+    if (NP3_GetIsSurroundAC3_000E39C8() == TRUE)
         ok = instance->setChannelGains(1.0f, 1.0f, NP3_MIN_GAIN, NP3_MIN_GAIN, 0.5f, 0.5f);
     else
         ok = instance->setChannelGains(1.0f, 1.0f, NP3_MIN_GAIN, NP3_MIN_GAIN, NP3_MIN_GAIN, NP3_MIN_GAIN);
@@ -1486,7 +1458,7 @@ PON_FUNC(0x000C976B) BOOL CIMS::statePlaying() {
     }
     if (m_capture != -1)
         return TRUE;
-    if (!instance->getSampleQueued(&queued)) {
+    if (!instance->getSampleQueued((u32*)&queued)) {
         RimTrace("CIMS::statePlaying():  Failed to get handle of queued Sample!\n");
         return FALSE;
     }

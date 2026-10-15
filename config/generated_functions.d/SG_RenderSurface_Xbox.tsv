@@ -1,0 +1,4 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x0016A94F	??_GsgRenderSurface_Xbox@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRenderSurface_Xbox vftable (0x002ADF0C): calls ~sgRenderSurface_Xbox (0x0016A3A9), deletes when flag & 1
+0x0016A9C4	??_GsgRemappedRenderSurface_Xbox@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRemappedRenderSurface_Xbox vftable (0x002ADF90): calls its destructor (0x0016A9A5), deletes when flag & 1

@@ -8,7 +8,7 @@ address	name	kind
 # evidence: messages "CNP3Sequence::setIndexLayerLast()" / "CNP3Sequence::operator=()"
 0x000D7644	CNP3Sequence::setIndexLayerLast	function
 0x000D7713	CNP3Sequence::operator=	function
-# evidence: descriptive (clear / set up from data / set from a WAD record; NP3Views.h's names for shutdown and set)
+# evidence: descriptive (clear / set up from data / set from a WAD record; names of the first NP3.cpp view for shutdown and set)
 0x000D762B	CNP3Sequence::shutdown	function
 0x000D76BD	CNP3Sequence::setup	function
 0x000D76EA	CNP3Sequence::set	function

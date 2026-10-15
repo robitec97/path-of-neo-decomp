@@ -8,7 +8,7 @@ address	name	kind
 0x000D3496	CNP3Preset::CNP3Preset	function
 # evidence: vftable slot 2 (compares the ids)
 0x000D352C	CNP3Preset::operator==	function
-# evidence: descriptive (sets the unload flag; NP3Views.h calls it unloadData)
+# evidence: descriptive (sets the unload request flag 2 when set up; NP3.cpp's first view called it unloadData, but that message is 0x000D372A's)
 0x000D353E	CNP3Preset::unload	function
 # evidence: descriptive (state handlers called by CNP3Preset::update's switch)
 0x000D3552	CNP3Preset::stateLoading	function
@@ -23,8 +23,8 @@ address	name	kind
 0x000D35BA	CNP3Preset::notify	function
 # evidence: message "CNP3Preset::loadAbort():  Abort attempted on Preset in state %i!"
 0x000D35D6	CNP3Preset::loadAbort	function
-# evidence: message "CNP3Preset::unloadData():  Failed to release Sample!" (named releaseData in the source: NP3.cpp binds unloadData to 0x000D353E)
-0x000D372A	CNP3Preset::releaseData	function
+# evidence: message "CNP3Preset::unloadData():  Failed to release Sample!" (pushed at 0x000D378D)
+0x000D372A	CNP3Preset::unloadData	function
 # evidence: messages "CNP3Preset::callbackLoaded()" / "CNP3Preset::callbackAudioMan()"
 0x000D37DB	CNP3Preset::callbackLoaded	function
 0x000D3885	CNP3Preset::callbackAudioMan	function

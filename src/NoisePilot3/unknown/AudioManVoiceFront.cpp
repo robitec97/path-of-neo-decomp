@@ -13,10 +13,8 @@
 #include "unknown/RimTrace.h"
 
 // ---- other translation units -------------------------------------------------------------
-PON_REF(0x000E3DD5, &CAudioManVoice::operator=);
-PON_REF(0x000E3E1F, &CAudioManVoice::operator==);
-PON_REF(0x000E3E48, &CAudioManVoice::setup);
-PON_REF(0x000E3E6F, &CAudioManVoice::shutdown);
+// (The base class's members called here are defined in AudioManVoice.cpp; taking the
+// address of a virtual member would bind a vcall thunk, not the member.)
 PON_REF(0x000CB5B9, &CSingleton<CAudioManFront>::create);
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
 PON_REF(0x000E58ED, &CSingleton<CAudioManPerformanceFront>::create);
@@ -46,10 +44,10 @@ PON_REF(0x002D551C, &g_np3Origin_002D551C);
 
 // CAudioManVector's constructor and destructor, passed to the eh vector
 // iterators by address.
-extern "C" void AudioManVoiceFront_VectorCtor_000E3B24();
-PON_REF(0x000E3B24, &AudioManVoiceFront_VectorCtor_000E3B24);
-extern "C" void AudioManVoiceFront_VectorDtor_000E3B6B();
-PON_REF(0x000E3B6B, &AudioManVoiceFront_VectorDtor_000E3B6B);
+extern "C" void CAudioManVector_Ctor_000E3B24();
+PON_REF(0x000E3B24, &CAudioManVector_Ctor_000E3B24);
+extern "C" void CAudioManVector_Dtor_000E3B6B();
+PON_REF(0x000E3B6B, &CAudioManVector_Dtor_000E3B6B);
 
 #define AUDIOMAN_MIN_GAIN 0.0001f
 #define AUDIOMAN_MIN_PITCH 0.25f
@@ -101,8 +99,8 @@ static inline __attribute__((always_inline)) s32 VoiceFront_Millibels(f32 scalar
 // PON_TEST: conv=thiscall ret=ptr use=vec poke=0x4F000104:{0|0x100|0x3FF|0xFFFF}
 PON_FUNC(0x000EBFC6) CAudioManVoiceFront::CAudioManVoiceFront() {
     eh_vector_constructor_iterator_001F93BA(m_steps, sizeof(CAudioManVector), 5,
-                                            (void*)&AudioManVoiceFront_VectorCtor_000E3B24,
-                                            (void*)&AudioManVoiceFront_VectorDtor_000E3B6B);
+                                            (void*)&CAudioManVector_Ctor_000E3B24,
+                                            (void*)&CAudioManVector_Dtor_000E3B6B);
     m_flags &= ~FLAG_FRONT_SETUP;
     m_dirty = 0;
     m_priority = 0;
@@ -244,7 +242,7 @@ PON_FUNC(0x000EC3F0) CAudioManVector operator-(const CAudioManVector& a, const C
 PON_FUNC(0x000EC43D) CAudioManVoiceFront::~CAudioManVoiceFront() {
     shutdown();
     eh_vector_destructor_iterator_001F92F8(m_steps, sizeof(CAudioManVector), 5,
-                                           (void*)&AudioManVoiceFront_VectorDtor_000E3B6B);
+                                           (void*)&CAudioManVector_Dtor_000E3B6B);
 }
 
 // The setters clamp the value and mark it to be sent when it changed (NaN

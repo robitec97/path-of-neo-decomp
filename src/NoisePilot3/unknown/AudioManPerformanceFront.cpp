@@ -3,8 +3,9 @@
 // (0x000EA6D9-0x000EB7AA, between CAudioManFront's file and
 // CAudioManPlayStateFront's); the file starts with the out-of-line copy of
 // CAudioManPlayStateFront::getIsPlaying(). See AudioManPerformanceFront.h.
-// Performance commands sent to the back end (type 2): 7 resume all, 8 pause
-// all, 9 (descriptive name), 10 master gain, 11 listener, 12 headphones.
+// Performance commands sent to the back end (type 2): 7 deactivate reverb, 8
+// activate reverb, 9 reverb type, 10 reverb wetness (the back end's messages),
+// 11 listener, 12 headphones.
 #include "NoisePilot3/unknown/AudioManPerformanceFront.h"
 
 #include "NoisePilot3/unknown/AudioManBankFront.h"
@@ -46,10 +47,10 @@ PON_REF(0x000E38D6, &NP3_ScalarToDb_000E38D6);
 // (0, 1, 0), (0, 0, 1); names descriptive).
 extern CAudioManVector g_np3Origin_002D551C;
 PON_REF(0x002D551C, &g_np3Origin_002D551C);
-extern CAudioManVector g_np3Up_002D552C;
-PON_REF(0x002D552C, &g_np3Up_002D552C);
-extern CAudioManVector g_np3Front_002D553C;
-PON_REF(0x002D553C, &g_np3Front_002D553C);
+extern CAudioManVector g_np3UnitY_002D552C;
+PON_REF(0x002D552C, &g_np3UnitY_002D552C);
+extern CAudioManVector g_np3UnitZ_002D553C;
+PON_REF(0x002D553C, &g_np3UnitZ_002D553C);
 
 // The out-of-line destructors the scalar deleting destructors call by address.
 void __thiscall CAudioManPlayStateThief_Dtor_000EA710(void* self);
@@ -556,50 +557,50 @@ PON_FUNC(0x000EAF4B) BOOL CAudioManPerformanceFront::enqueue(s32 playState, s32 
 }
 
 // PON_TEST: conv=thiscall ret=int use=perf use=front
-PON_FUNC(0x000EAFF9) BOOL CAudioManPerformanceFront::pauseAll() {
+PON_FUNC(0x000EAFF9) BOOL CAudioManPerformanceFront::activateReverb() {
     CCourier* courier = &CAudioManFront::getInstance()->m_courier;
     if (!m_isSetup)
         return FALSE;
-    if (m_paused != 1) {
+    if (m_reverbActive != 1) {
         courier->enqueuePacketBegin(AUDIOMAN_CMD_PERFORMANCE, 8);
         courier->enqueuePacketEnd();
-        m_paused = 1;
+        m_reverbActive = 1;
     }
     return TRUE;
 }
 
 // PON_TEST: conv=thiscall ret=int use=perf use=front
-PON_FUNC(0x000EB039) BOOL CAudioManPerformanceFront::resumeAll() {
+PON_FUNC(0x000EB039) BOOL CAudioManPerformanceFront::deactivateReverb() {
     CCourier* courier = &CAudioManFront::getInstance()->m_courier;
     if (!m_isSetup)
         return FALSE;
-    if (m_paused) {
+    if (m_reverbActive) {
         courier->enqueuePacketBegin(AUDIOMAN_CMD_PERFORMANCE, 7);
         courier->enqueuePacketEnd();
-        m_paused = 0;
+        m_reverbActive = 0;
     }
     return TRUE;
 }
 
 // PON_TEST: conv=thiscall args=int ret=int use=perf use=front
-PON_FUNC(0x000EB077) BOOL CAudioManPerformanceFront::sendPerformanceCommand9(u32 value) {
+PON_FUNC(0x000EB077) BOOL CAudioManPerformanceFront::setReverbType(u32 type) {
     CCourier* courier = &CAudioManFront::getInstance()->m_courier;
     if (!m_isSetup)
         return FALSE;
     courier->enqueuePacketBegin(AUDIOMAN_CMD_PERFORMANCE, 9);
-    courier->enqueuePacketDataU32(value);
+    courier->enqueuePacketDataU32(type);
     courier->enqueuePacketEnd();
     return TRUE;
 }
 
-// The master gain in hundredths of a decibel, -8000..0.
+// The reverb wetness in hundredths of a decibel, -8000..0.
 // PON_TEST: conv=thiscall args=float ret=int seeds=128 use=perf use=front
 // PON_TEST: stub=0x000E38D6:f{0|0.00868|-1|25|-79.995|-80.005|-100|nan|3e7}
-PON_FUNC(0x000EB0B8) BOOL CAudioManPerformanceFront::setGain(f32 gain) {
+PON_FUNC(0x000EB0B8) BOOL CAudioManPerformanceFront::setReverbWetness(f32 wetness) {
     CCourier* courier = &CAudioManFront::getInstance()->m_courier;
     if (!m_isSetup)
         return FALSE;
-    s32 value = PerformanceFront_Ftol(NP3_ScalarToDb_000E38D6(gain) * (x87)100.0f + (x87)0.5f);
+    s32 value = PerformanceFront_Ftol(NP3_ScalarToDb_000E38D6(wetness) * (x87)100.0f + (x87)0.5f);
     s32 millibels = AUDIOMAN_MIN_DB;
     if (value >= AUDIOMAN_MIN_DB) {
         millibels = value;
@@ -688,10 +689,10 @@ PON_FUNC(0x000EB2D5) BOOL CAudioManPerformanceFront::shutdown() {
     m_numSpaceGains = 0;
     m_playStates.shutdown();
     m_thieves.shutdown();
-    m_paused = 0;
+    m_reverbActive = 0;
     m_listenerPosition = g_np3Origin_002D551C;
-    m_listenerUp = g_np3Up_002D552C;
-    m_listenerFront = g_np3Front_002D553C;
+    m_listenerUp = g_np3UnitY_002D552C;
+    m_listenerFront = g_np3UnitZ_002D553C;
     m_isSetup = 0;
     return TRUE;
 }
@@ -762,11 +763,11 @@ PON_FUNC(0x000EB39F) BOOL CAudioManPerformanceFront::play(s32 wave, s32 voice,
 // PON_TEST: conv=thiscall ret=ptr execute=0x000F062B,0x000E3B24,0x000E3669
 PON_FUNC(0x000EB4E3) CAudioManPerformanceFront::CAudioManPerformanceFront() {
     m_isSetup = 0;
-    m_paused = 0;
+    m_reverbActive = 0;
     m_listenerDirty = 0;
     m_listenerPosition = g_np3Origin_002D551C;
-    m_listenerUp = g_np3Up_002D552C;
-    m_listenerFront = g_np3Front_002D553C;
+    m_listenerUp = g_np3UnitY_002D552C;
+    m_listenerFront = g_np3UnitZ_002D553C;
     m_spaceGains = NULL;
     m_numSpaceGains = 0;
 }
@@ -811,10 +812,10 @@ PON_FUNC(0x000EB646) BOOL CAudioManPerformanceFront::setup(u32 numPlayStates, co
                 m_spaceGains[i] = spaceGains[i];
             m_numSpaceGains = numSpaceGains;
         }
-        m_paused = 0;
+        m_reverbActive = 0;
         m_listenerPosition = g_np3Origin_002D551C;
-        m_listenerUp = g_np3Up_002D552C;
-        m_listenerFront = g_np3Front_002D553C;
+        m_listenerUp = g_np3UnitY_002D552C;
+        m_listenerFront = g_np3UnitZ_002D553C;
         m_isSetup = 1;
         result = TRUE;
         return result;

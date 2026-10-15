@@ -1,0 +1,41 @@
+# Names of src/SG/SG_VertexBuffer.cpp. Class sgVertexBuffer from RTTI; GetVertexAttributeOffset from
+# its message; other names descriptive.
+address	name	kind
+# evidence: strings "DummyWriteBlockSize: " and "DUMMY DATA"; returns the file's Tell before the bytes; called by the vertex, index buffer and actor model serialisers
+0x001707ED	SG_ReserveBlock	function
+# evidence: x87 products by 1023 / 511, truncated, packed 11:11:10; used by the background object and fast instance code for normals
+0x00170861	sgNormal_Pack	function
+# evidence: inverse of 0x00170861 (sign-extended fields times 1/1023, 1/511), result by hidden pointer
+0x001708AA	sgNormal_Unpack	function
+# evidence: returns three zero shorts by hidden pointer (positions of the packed format)
+0x0017091C	sgPackPosition	function
+# evidence: u, v times 65535 truncated to shorts, by hidden pointer
+0x00170940	sgPackTexCoord	function
+# evidence: bytes of one attribute bit (12 for 1, 16 for 2, ...); 0 for unknown bits
+0x00170979	sgVertexBuffer::GetAttributeSize	function
+# evidence: sum of 0x00170979 over the set bits; stored as the stride (+0xC)
+0x00170A50	sgVertexBuffer::GetVertexSize	function
+# evidence: message "sgVertexBuffer::GetVertexAttributeOffset() - attribute %d not found"
+0x00170A80	sgVertexBuffer::GetVertexAttributeOffset	function
+# evidence: new (0x38, "Z:\M3\Code\SG\SG_VertexBuffer.cpp", 424) sgVertexBuffer_Xbox(count, attributes, NULL)
+0x00170AC5	sgVertexBuffer::Create	function
+# evidence: stores the sgVertexBuffer vftable 0x002AE97C, count, attributes, stride; called by sgVertexBuffer_Xbox's constructor
+0x00170B0A	sgVertexBuffer::sgVertexBuffer	function
+# evidence: slot 1 of sgVertexBuffer: GetVertexAttributeOffset(+0x10, attribute)
+0x00170B35	sgVertexBuffer::GetAttributeOffset	function
+# evidence: block "sgVertexBuffer" with "Vertex Count: ", "Vertex Attributes: ", "Vertex Size", "VertexData Offset: "
+0x00170B47	sgVertexBuffer::Serialise	function
+# evidence: attribute test, slot 3 (lock), slot 1 (offset), slot 2 (data) into a (stride, data, count, 0) record; element per the attribute table
+0x00170C5B	sgVertexBuffer::LockPositions	function
+0x00170CA5	sgVertexBuffer::LockPositionsW	function
+0x00170CEF	sgVertexBuffer::LockNormals	function
+0x00170D39	sgVertexBuffer::LockPackedNormals	function
+0x00170D83	sgVertexBuffer::LockFloat4	function
+0x00170DCD	sgVertexBuffer::LockColours	function
+0x00170E17	sgVertexBuffer::LockColours2	function
+0x00170E61	sgVertexBuffer::LockTexCoords	function
+0x00170ECE	sgVertexBuffer::LockWeights	function
+0x00170F29	sgVertexBuffer::LockFrame	function
+0x00170F8E	sgVertexBuffer::LockPackedFrame	function
+0x00170FF3	sgVertexBuffer::LockPackedPositions	function
+0x0017103D	sgVertexBuffer::LockPackedTexCoords	function

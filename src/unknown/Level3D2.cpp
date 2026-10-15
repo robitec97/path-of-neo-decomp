@@ -4732,23 +4732,30 @@ struct LevelTrack {
     LevelKey* m_keys;             // 0x08
 };
 
-// 0x000C5DDB eases a parameter t (XMM4) with ease-in a (XMM2) and ease-out b
-// (XMM5), result in XMM0 (a /GL SSE register convention the harness cannot
-// pass, so it is not reconstructed here; see the findings): t unchanged at 0,
-// 1 or without easing; a, b scaled to sum 1 when larger; then a quadratic
-// start, linear middle and quadratic end. This is how its callers reach it.
-void Level_Ease_000C5DDB();
-PON_REF(0x000C5DDB, &Level_Ease_000C5DDB);
-static inline f32 Level_Ease(f32 a, f32 t, f32 b) {
-    register f32 xa __asm__("xmm2") = a;
-    register f32 xt __asm__("xmm4") = t;
-    register f32 xb __asm__("xmm5") = b;
-    register f32 r __asm__("xmm0");
-    __asm__ volatile("call %P[fn]"
-                     : "=x"(r), "+x"(xa), "+x"(xt), "+x"(xb)
-                     : [fn] "i"(&Level_Ease_000C5DDB)
-                     : "eax", "ecx", "edx", "xmm1", "xmm3", "xmm6", "xmm7", "memory", "cc");
-    return r;
+// 0x000C5DDB eases a parameter t with ease-in a and ease-out b: t unchanged at 0,
+// 1 or without easing; a, b scaled to sum 1 when larger; then a quadratic start,
+// linear middle and quadratic end. /GL passes t, a, b in XMM4 / XMM2 / XMM5 and
+// returns XMM0 (config/custom_conventions.d/Level3D2.tsv: xmm4,xmm2,xmm5->xmm0);
+// the reconstruction is a plain float function. (Added by the harness agent,
+// 2026-10-15; its callers used an inline-asm wrapper before.)
+// PON_TEST: args={0|0x3F800000|0x3E800000|0x3F000000|0x3F666666|0x3DCCCCCD|0x7FC00000|0x3F400000|0x3E99999A|0x3F333333|0x3DFBE76D},{0|0x3E800000|0x3F000000|0x3F400000|0x3F800000|0x7FC00000|0x3DCCCCCD|0x3EE66666|0x3F19999A|0x3EB33333},{0|0x3E800000|0x3F000000|0x3F400000|0x3F800000|0x3F99999A|0x3D4CCCCD|0x3E99999A|0x3EE66666|0x3F19999A}
+// PON_TEST: ret=float seeds=512
+PON_FUNC(0x000C5DDB) f32 Level_Ease(f32 t, f32 a, f32 b) {
+    f32 sum = a + b;
+    if (t == 0.0f || t == 1.0f || sum == 0.0f)
+        return t;
+    if (sum > 1.0f) {
+        f32 k = 1.0f / sum;
+        a = k * a;
+        b = k * b;
+    }
+    f32 h = 1.0f / (2.0f - a - b);
+    if (a > t)
+        return h / a * t * t;
+    if (1.0f - b > t)
+        return (t * 2.0f - a) * h;
+    f32 u = 1.0f - t;
+    return 1.0f - h / b * u * u;
 }
 
 // Interpolates between two keys (Hermite: values and the first key's out /
@@ -4762,7 +4769,7 @@ static inline f32 Level_Ease(f32 a, f32 t, f32 b) {
 // PON_TEST: ret=void seeds=256 use=ki
 PON_FUNC(0x000C5EAC) void Level_InterpolateKeys(const LevelKey* k1, const LevelKey* k2, f32 t, Vec3* out) {
     if (k1 != k2)
-        t = Level_Ease((f32)k1->m_easeOut * 0x1.0002p-15f, t, (f32)k2->m_easeIn * 0x1.0002p-15f);
+        t = Level_Ease(t, (f32)k1->m_easeOut * 0x1.0002p-15f, (f32)k2->m_easeIn * 0x1.0002p-15f);
     f32 t2 = t * t;
     f32 t3 = t2 * t;
     f32 a = t3 * 2.0f - t2 * 3.0f;
@@ -5220,7 +5227,7 @@ PON_FUNC(0x000C699D) void Level_QuatSquad(const Quat* q1, const Quat* q2, const 
 // PON_TEST: ret=void seeds=128 use=rk
 PON_FUNC(0x000C6A0A) void Level_InterpolateRotKeys(const u8* k1, const u8* k2, f32 t, Quat* out) {
     if (k1 != k2)
-        t = Level_Ease((f32) * (s16*)(k1 + 6) * 0x1.0002p-15f, t, (f32) * (s16*)(k2 + 4) * 0x1.0002p-15f);
+        t = Level_Ease(t, (f32) * (s16*)(k1 + 6) * 0x1.0002p-15f, (f32) * (s16*)(k2 + 4) * 0x1.0002p-15f);
     Quat q1((const s16*)(k1 + 8));
     Quat q2((const s16*)(k1 + 0x10));
     Quat q3((const s16*)(k2 + 0x18));

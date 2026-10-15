@@ -15,12 +15,22 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
   args     comma list: ptr int small bool float null <number>
   ret      void | int | ptr | bool | int16 | int64 | float | double
   seeds    number of seeds (default 64; modes cycle zero/small/pointers/random)
-  execute  callees (addresses) to run for real instead of stubbing; still recorded
+  execute  callees (addresses) to run for real instead of stubbing; still recorded (kernel
+           imports below them are stubbed; a /GL custom-convention callee gets its register
+           arguments from the reconstruction's stack words)
+  shallow  callees whose own body runs for real, their callees stubbed and recorded
   poke     addr:kind pairs written into the image before each run
-  out      callee:index[@offset][:kind]: the stub of that callee writes a value (of kind) through its
-           stack argument #index (plus a field offset)
+  out      callee:WHERE[@offset][:kind]: the stub of that callee writes a value (of kind) at WHERE:
+           argument #index, a register (ecx/edx; for a /GL custom-convention callee any of its
+           argument registers, e.g. `esi` for a result pointer passed in ESI: the original's
+           register, the reconstruction's stack word), *0xADDR or **0xADDR. A custom-convention
+           callee's indices count its register arguments first. Random kinds (float, int, ...)
+           draw per entry; {..|..} lists of one call share the draw (aligned tuples)
+  deref    callee:WHERE:bytes: compare memory at WHERE (as for out=) when the call is made
   stub     callee:kind: the stub of that callee returns values of this kind, e.g. {0|1|1|1};
-           kind `this` returns ECX (constructors; known ??0 symbols do this automatically)
+           kind `this` returns ECX (constructors; known ??0 symbols do this automatically);
+           f{...} the ST0 value of a float-returning callee. A transparent helper (fabs,
+           memcmp, ...) named here is stubbed (and recorded) in that test
   argmask  callee:index:mask: compare only these bits of that stack argument (bits the
            original leaves uninitialised, e.g. unassigned bit-fields)
   dead     A-B: original instructions that provably cannot run, excluded from coverage
@@ -29,7 +39,8 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
 Mutation experiments: run with --no-record so the shared results stay clean.
   use      name of a `// PON_FIXTURE name: ...` defined in the same file (spec text)
 
-A spec may continue over several `// PON_TEST:` lines.
+A spec may continue over several `// PON_TEST:` lines. Keys holding one value (conv, this,
+args, ret, seeds) may appear only once; the list keys above accumulate.
 
 Status: VALIDATED = every seed passes and every instruction of the original
 function was executed; PARTIAL = passes with incomplete coverage; FAILED.
@@ -48,7 +59,7 @@ ROOT = os.path.abspath(os.path.join(TOOLS, ".."))
 sys.path.insert(0, TOOLS)
 
 from build import build, sources as build_sources  # noqa: E402
-from emu.differential import Differential, parse_spec  # noqa: E402
+from emu.differential import Differential, SpecError as SpecValueError, parse_spec  # noqa: E402
 from emu.image import Image  # noqa: E402
 from emu.symbols import SymbolMap  # noqa: E402
 
@@ -118,7 +129,27 @@ def make_differential(image, symmap):
     """Differential harness configured from config/*.tsv (also used by tests/harness)."""
     transparent = load_tsv_addresses("transparent.tsv")
     stack_bytes = {a: int(v[0]) for a, v in load_tsv_addresses("stub_stack_bytes.tsv").items()}
-    custom = {a: v[0].split(",") for a, v in load_tsv_addresses("custom_conventions.tsv").items()}
+    # registers[->xmm0]: leading arguments in these registers, a float result in XMM0.
+    custom, custom_ret = {}, {}
+    for a, v in load_tsv_addresses("custom_conventions.tsv").items():
+        regs, _, ret = v[0].partition("->")
+        custom[a] = [r.strip() for r in regs.split(",") if r.strip()]
+        if ret.strip():
+            if ret.strip() != "xmm0":       # (a bad row must not stop every validation)
+                print(f"warning: config/custom_conventions: 0x{a:08X} returns in {ret}: only xmm0 is supported",
+                      file=sys.stderr)
+                continue
+            custom_ret[a] = "xmm0"
+            image.signatures.setdefault(a, {"conv": "cdecl", "stack_args": 0})["ret"] = "float"
+    # config/callee_conventions: Ghidra's calling convention corrected (e.g. a cdecl
+    # function whose prologue `push ecx` reserves a local looks like thiscall, and its
+    # callers' ECX would be compared).
+    for a, v in load_tsv_addresses("callee_conventions.tsv").items():
+        conv = v[0].strip()
+        if conv not in ("cdecl", "stdcall", "thiscall", "fastcall"):
+            print(f"warning: config/callee_conventions: 0x{a:08X}: unknown convention {conv!r}", file=sys.stderr)
+            continue
+        image.signatures.setdefault(a, {"conv": conv, "ret": "int", "stack_args": 0})["conv"] = conv
     callee_types = load_tsv_addresses("callee_types.tsv")
     arg_types = {a: v[1].split(",") for a, v in callee_types.items() if len(v) > 1 and v[1]}
     for a, v in callee_types.items():
@@ -130,7 +161,7 @@ def make_differential(image, symmap):
     for row in config.rows(ROOT, "deref.tsv"):
         deref.setdefault(int(row[0], 16), []).append((int(row[1]), int(row[2], 0)))
     return Differential(image, symmap, transparent=transparent, stub_stack_bytes=stack_bytes, custom_conv=custom,
-                        arg_types=arg_types, noreturn=noreturn, deref=deref)
+                        arg_types=arg_types, noreturn=noreturn, deref=deref, custom_ret=custom_ret)
 
 
 def main():
@@ -184,7 +215,12 @@ def main():
             print(f"{key} {name}: bad PON_TEST: {spec_text[6:]}")
             bad += 1
             continue
-        spec = parse_spec(spec_text)
+        try:
+            spec = parse_spec(spec_text)
+        except SpecValueError as e:
+            print(f"{key} {name}: bad PON_TEST in {src}:{line}: {e}")
+            bad += 1
+            continue
         try:
             res = diff.run(addr, symmap.objects[path], symbol, spec)
             summary = res.summary()

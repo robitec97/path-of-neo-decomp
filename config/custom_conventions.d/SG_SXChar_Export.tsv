@@ -1,0 +1,4 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x0016E374	edi	SG_DrawActorPatch(actor, patch): reads EDI (the actor) without setting it ([edi+0x4C8], pushes edi); callers 0x0016E413 / 0x0016E440 load the actor into EDI and push only the patch (pop ecx)
+0x0016E482	eax	SG_WeightUnits(count): switch on EAX (sub eax, 0 / dec eax); caller 0x0016E589 loads `mov eax, [edx+0x2C]` and pushes nothing; it keeps ECX / EDX across the call

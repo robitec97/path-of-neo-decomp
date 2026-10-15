@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/SG/SG_SXChar_Export.cpp
+address	symbol	spec	evidence
+0x0016E4E8	??_GsgActorElement@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgActorElement vftable (0x002AE4E0): ~sgActorElement (0x0016E504, the jump to ~sgMesh), operator delete when flags & 1
+0x0016E9D3	??_GsgRenderObject@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRenderObject vftable (0x002AE4FC): ~sgRenderObject (0x0016E993), operator delete when flags & 1

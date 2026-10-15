@@ -129,7 +129,27 @@ def make_differential(image, symmap):
     """Differential harness configured from config/*.tsv (also used by tests/harness)."""
     transparent = load_tsv_addresses("transparent.tsv")
     stack_bytes = {a: int(v[0]) for a, v in load_tsv_addresses("stub_stack_bytes.tsv").items()}
-    custom = {a: v[0].split(",") for a, v in load_tsv_addresses("custom_conventions.tsv").items()}
+    # registers[->xmm0]: leading arguments in these registers, a float result in XMM0.
+    custom, custom_ret = {}, {}
+    for a, v in load_tsv_addresses("custom_conventions.tsv").items():
+        regs, _, ret = v[0].partition("->")
+        custom[a] = [r.strip() for r in regs.split(",") if r.strip()]
+        if ret.strip():
+            if ret.strip() != "xmm0":       # (a bad row must not stop every validation)
+                print(f"warning: config/custom_conventions: 0x{a:08X} returns in {ret}: only xmm0 is supported",
+                      file=sys.stderr)
+                continue
+            custom_ret[a] = "xmm0"
+            image.signatures.setdefault(a, {"conv": "cdecl", "stack_args": 0})["ret"] = "float"
+    # config/callee_conventions: Ghidra's calling convention corrected (e.g. a cdecl
+    # function whose prologue `push ecx` reserves a local looks like thiscall, and its
+    # callers' ECX would be compared).
+    for a, v in load_tsv_addresses("callee_conventions.tsv").items():
+        conv = v[0].strip()
+        if conv not in ("cdecl", "stdcall", "thiscall", "fastcall"):
+            print(f"warning: config/callee_conventions: 0x{a:08X}: unknown convention {conv!r}", file=sys.stderr)
+            continue
+        image.signatures.setdefault(a, {"conv": conv, "ret": "int", "stack_args": 0})["conv"] = conv
     callee_types = load_tsv_addresses("callee_types.tsv")
     arg_types = {a: v[1].split(",") for a, v in callee_types.items() if len(v) > 1 and v[1]}
     for a, v in callee_types.items():
@@ -141,7 +161,7 @@ def make_differential(image, symmap):
     for row in config.rows(ROOT, "deref.tsv"):
         deref.setdefault(int(row[0], 16), []).append((int(row[1]), int(row[2], 0)))
     return Differential(image, symmap, transparent=transparent, stub_stack_bytes=stack_bytes, custom_conv=custom,
-                        arg_types=arg_types, noreturn=noreturn, deref=deref)
+                        arg_types=arg_types, noreturn=noreturn, deref=deref, custom_ret=custom_ret)
 
 
 def main():

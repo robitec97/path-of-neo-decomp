@@ -95,6 +95,9 @@ VALIDATED. `NP3Views.h` now includes `IMS.h` instead of its CIMS view (NP3.cpp's
   mutation is caught.
 - NP3New<CNP3Index / CNP3IndexEntry> call the array operator new through its
   thunk `0x000E408B` (`jmp 0x000E6242`), bound as NP3_ClassNewArray_000E408B.
-- CNP3SampleInstance and CAudioManConfig are declared locally (views with only
-  what this file uses), CNP3MixMan::getGroupMixingGain is a free `__thiscall`
-  function, so NP3Views.h / NP3MixMan.h needed no member additions.
+- CNP3SampleInstance and CAudioManConfig come from their headers (the first
+  local views were replaced in the naming pass; the view's `m_source` at +0x7C
+  is the sample instance's audio source index); `CNP3MixMan::getGroupMixingGain`
+  is a member declared in NP3MixMan.h; the debug settings are NP3.h's
+  `g_np3DebugSettings_002EF594`, the speaker check AudioManUtility.cpp's
+  `NP3_GetIsSurroundAC3_000E39C8`.

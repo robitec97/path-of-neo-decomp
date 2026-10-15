@@ -13,9 +13,14 @@
   world-to-listener matrix: inverse translation times the transposed rotation
   with rows up x front, up, front) and the listener space gains. Its NP3New,
   vector deleting destructor and `CSingleton::create` are in the bank's unit.
-- **observed** Performance commands to the back end (type 2): 7 resume all,
-  8 pause all, 9 (meaning unknown), 10 master gain (hundredths of a dB,
-  -8000..0), 11 listener, 12 headphones; ids 0-6 are sent by the play states.
+- **observed** Performance commands to the back end (type 2): 7 deactivate
+  reverb, 8 activate reverb, 9 reverb type, 10 reverb wetness (hundredths of a
+  dB, -8000..0; the back end's receivePackets messages "Failed to deactivate /
+  activate reverb!", "...set reverb type!", "...set reverb wetness!"), 11
+  listener, 12 headphones; ids 0-6 are sent by the play states. The methods
+  (`0x000EAFF9`, `0x000EB039`, `0x000EB077`, `0x000EB0B8`) and the flag +0x08
+  (`m_reverbActive`) are named accordingly (first named pauseAll / resumeAll /
+  sendPerformanceCommand9 / setGain / m_paused).
 - **observed** `rob()` takes a voice for a non-queueable wave from another play
   state: among those not being stopped with the same channel count and voice
   kind, the one with the lowest voice priority below `maxPriority` is stopped and
@@ -39,4 +44,4 @@
 
 ### Status
 - **complete** all 44 VALIDATED.
-- Open: meaning of performance command 9.
+- Resolved: performance command 9 sets the reverb type.

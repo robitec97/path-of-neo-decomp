@@ -1,0 +1,36 @@
+# Names of src/Matrix/xbox/Code/Graphics/SG_Texture_Xbox.cpp. Classes from RTTI (sgTexture_Xbox,
+# sgTextureCube_Xbox); method names descriptive.
+address	name	kind
+# evidence: slot 2 of sgTextureCube_Xbox: returns +0x24 (the faces' memory)
+0x00170337	sgTextureCube_Xbox::GetLevelData	function
+# evidence: called by sgTexture_Xbox's deleting destructor; vftable store, device UnbindTextures, 0x000A8D68
+0x0017033D	sgTexture_Xbox::~sgTexture_Xbox	function
+# evidence: slot 1: D3DDevice_SetTexture(stage, this + 0x24)
+0x0017037B	sgTexture_Xbox::Bind	function
+# evidence: D3DTexture_LockRect(this + 0x24, level, out, NULL, flags) under the device lock
+0x0017038B	sgTexture_Xbox::LockRect	function
+# evidence: only the device lock (D3D's UnlockRect is empty on Xbox); slot 4 jumps to it
+0x001703C8	sgTexture_Xbox::UnlockRect	function
+# evidence: slot 3: LockRect(level, &rect, 0), returns the bits
+0x001703ED	sgTexture_Xbox::Lock	function
+# evidence: slot 4: tail jump to 0x001703C8
+0x00170407	sgTexture_Xbox::Unlock	function
+# evidence: slot 1 of sgTextureCube_Xbox: D3DDevice_SetTexture(stage, this + 0x28)
+0x0017040C	sgTextureCube_Xbox::Bind	function
+# evidence: slots 10 and 11 of sgTextureCube_Xbox: +0x3C[face] (sgTexture_Xbox) and +0x54[face] (sgRenderSurface::Create results)
+0x0017041C	sgTextureCube_Xbox::GetFaceTexture	function
+0x00170427	sgTextureCube_Xbox::GetFaceSurface	function
+# evidence: (value + align - 1) rounded down to align, by division; used by the texture constructors and the sound code
+0x00170432	AlignUpU32	function
+# evidence: message "SG PERFORMANCE WARNING: sgTexture_Xbox() texture size"; stores the sgTexture_Xbox vftable 0x002AE7D8
+0x0017044B	sgTexture_Xbox::sgTexture_Xbox	function
+# evidence: slot 0 of the sgTexture_Xbox vftable
+0x001705B8	sgTexture_Xbox::`scalar deleting destructor'	function
+# evidence: slot 2 of sgTexture_Xbox: +0x20 for level 0
+0x001705D4	sgTexture_Xbox::GetLevelData	function
+# evidence: stores the sgTextureCube_Xbox vftable 0x002AE884; six sgTexture_Xbox with this file's __FILE__ (line 376)
+0x0017060F	sgTextureCube_Xbox::sgTextureCube_Xbox	function
+# evidence: slot 0 of the sgTextureCube_Xbox vftable
+0x001707CC	sgTextureCube_Xbox::`scalar deleting destructor'	function
+# evidence: called by the cube's deleting destructor; a jump to 0x000A8D68
+0x001707E8	sgTextureCube_Xbox::~sgTextureCube_Xbox	function

@@ -33,7 +33,7 @@ from unicorn.x86_const import (UC_X86_REG_CR0, UC_X86_REG_CR4, UC_X86_REG_CS, UC
                                UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI, UC_X86_REG_EDX,
                                UC_X86_REG_EIP, UC_X86_REG_ES, UC_X86_REG_ESI, UC_X86_REG_ESP, UC_X86_REG_FP0,
                                UC_X86_REG_FPCW, UC_X86_REG_FPSW, UC_X86_REG_FS, UC_X86_REG_GDTR, UC_X86_REG_GS,
-                               UC_X86_REG_MXCSR, UC_X86_REG_SS, UC_X86_INS_RDTSC)
+                               UC_X86_REG_MXCSR, UC_X86_REG_SS, UC_X86_REG_XMM0, UC_X86_INS_RDTSC)
 
 PAGE = 0x1000
 ARENA_BASE = 0x40000000
@@ -42,22 +42,26 @@ SENTINEL = 0x7D000000          # return address of the function under test
 STUB_PAGE = 0x7D001000         # float-return stub snippets
 ADAPTER_RET = STUB_PAGE + 0xFF0  # return address of an adapted custom-convention call (see _adapt_call)
 FLOAT_SLOT = 0x7D002000        # value loaded by float stubs
+XMM_TO_ST0 = STUB_PAGE + 0xFE0  # snippet: movss [FLOAT_SLOT + 8], xmm0; fld dword [FLOAT_SLOT + 8]; ret
 GDT_ADDR = 0x7D003000
 KPCR = 0x7E000000              # FS base, lazily filled
 STACK_BASE, STACK_SIZE = 0x7F000000, 0x100000
 STACK_TOP = STACK_BASE + STACK_SIZE
 INIT_ESP = STACK_TOP - 0x10000  # leaves room for the caller frame / arguments
-# Lazily mapped pages per run (8 MB). Unicorn's mem_map slows down with the number of
-# regions (8192 pages took ~4.5 minutes per run, 2048 ~5 s); a run that needs more is
-# a walk through lazily filled memory that never ends (inconclusive when both builds
-# reach it).
-MAX_LAZY_PAGES = 2048
+# Lazily mapped pages per run (32 MB). Legitimate runs use up to ~5400 (Louie's layer
+# render, 0x00141D69); reaching the limit in both builds (a walk through lazily filled
+# memory that never ends) is inconclusive. Unicorn's mem_map slows down with the number
+# of regions, so such a run takes minutes (2048 pages: ~5 s, 8192: ~4.5 minutes).
+MAX_LAZY_PAGES = 8192
 INSN_LIMIT = 2_000_000
 
 MODES = ("zero", "small", "pointers", "random")
 CALLEE_SAVED = (UC_X86_REG_EBX, UC_X86_REG_ESI, UC_X86_REG_EDI, UC_X86_REG_EBP)
 REGS = {"eax": UC_X86_REG_EAX, "ebx": UC_X86_REG_EBX, "ecx": UC_X86_REG_ECX, "edx": UC_X86_REG_EDX,
         "esi": UC_X86_REG_ESI, "edi": UC_X86_REG_EDI, "ebp": UC_X86_REG_EBP}
+# /GL also passes floats in SSE registers (config/custom_conventions, e.g. xmm4,xmm2,xmm5->xmm0):
+# an argument is the register's low 32 bits.
+REGS.update({f"xmm{i}": UC_X86_REG_XMM0 + i for i in range(8)})
 
 
 class Inconclusive(Exception):
@@ -103,6 +107,7 @@ class Machine:
         self.site_args = {}          # original run: {return address: pushed argument words}
         self.out_params = {}         # {callee: [(stack argument index, field offset, value fn or None)]}
         self.custom_conv = {}        # {callee: [registers carrying its leading arguments in the original]}
+        self.custom_ret = {}         # {callee: "xmm0"}: a /GL callee returning its float in XMM0
         self.stub_returns = {}       # {callee: f(call number) -> EAX} overriding the default stub values
         self.stub_float_returns = {}  # {callee: f(call number) -> ST0 value} of float/double-returning stubs
         self.shallow = set()         # callees whose own body runs; their callees are stubbed
@@ -134,6 +139,8 @@ class Machine:
         uc.mem_map(SENTINEL, 4 * PAGE)        # sentinel, STUB_PAGE, FLOAT_SLOT, GDT_ADDR
         uc.mem_write(SENTINEL, b"\xF4" * PAGE)
         uc.mem_write(ADAPTER_RET, b"\xCC")
+        slot = struct.pack("<I", FLOAT_SLOT + 8)
+        uc.mem_write(XMM_TO_ST0, b"\xF3\x0F\x11\x05" + slot + b"\xD9\x05" + slot + b"\xC3")
 
         # Flat segments plus FS -> fake KPCR (Xbox code reads fs:[...]).
         gdt = bytes(8) + gdt_entry(0, 0xFFFFF, 0x9A, 0xC) + gdt_entry(0, 0xFFFFF, 0x92, 0xC) \
@@ -235,10 +242,13 @@ class Machine:
                         return           # resumes at the caller's return address
                 if self._passthrough:
                     return               # back inside an outer executed/shallow callee
-            elif body is None and address in self.image.kernel_stub_bytes:
-                # A kernel import reached inside an executed callee: there is no
-                # kernel code to run; stubbed like a call, not recorded (calls below
-                # an executed callee are not), the same in both builds.
+            elif body is None and address in self.stub_returns and address in self.image.kernel_stub_bytes:
+                # A kernel import reached inside an executed callee has no code to run:
+                # the run stops there (the int3 trap page, alike in both builds) unless
+                # the spec names it in stub= (e.g. the critical sections of an executed
+                # allocator); then it is stubbed, not recorded (calls below an executed
+                # callee are not). Not by default: stubbed, the CRT's error paths run on
+                # past their first kernel call and write stack-dependent values.
                 self._external_call(address, record=False)
                 return
             elif body is None or STUB_PAGE <= address < STUB_PAGE + PAGE or \
@@ -328,6 +338,9 @@ class Machine:
         uc.reg_write(UC_X86_REG_EAX, rv)
         uc.reg_write(UC_X86_REG_EDX, self._stub_value())
         kind = self.signatures.get(canonical, {}).get("ret")
+        xmm_ret = self.custom_ret.get(canonical)
+        if xmm_ret:
+            kind = "float"
         if kind in ("float", "double"):
             # Per seed and call: exact small values, and values with more precision
             # than a float (a double stub exposes code that rounds an x87 result early).
@@ -339,6 +352,14 @@ class Machine:
                 v = self._rng.choice((0.0, 1.0, -1.0, 0.5, 100.0, self._rng.uniform(-1000, 1000),
                                       self._rng.uniform(-1, 1), self._rng.uniform(-1, 1)))
             uc.mem_write(FLOAT_SLOT, struct.pack("<f" if kind == "float" else "<d", v))
+            if xmm_ret:
+                # A /GL callee returning in XMM0: the original's caller reads XMM0; the
+                # reconstruction (a normal float return) reads ST0 as well.
+                uc.reg_write(REGS[xmm_ret], struct.unpack("<I", struct.pack("<f", v))[0])
+                if self.is_original:
+                    uc.reg_write(UC_X86_REG_ESP, esp + 4 + n)
+                    uc.reg_write(UC_X86_REG_EIP, ret)
+                    return
             uc.reg_write(UC_X86_REG_EIP, self._float_stub(kind, n))
             return
         uc.reg_write(UC_X86_REG_ESP, esp + 4 + n)
@@ -362,7 +383,7 @@ class Machine:
         edx = self.uc.reg_read(UC_X86_REG_EDX) if conv == "fastcall" and not custom else None
         if target in self.custom_conv and self.is_original:
             # Register arguments of a /GL custom convention, as leading arguments.
-            regs = tuple(self.uc.reg_read(REGS[r]) for r in self.custom_conv[target])
+            regs = tuple(self.reg_value(r) for r in self.custom_conv[target])
             window = (regs + window)[:16]
         ret = self.read_u32(esp)
         if target in self.custom_conv and self.is_original:
@@ -403,7 +424,7 @@ class Machine:
             uc.reg_write(REGS[r], self.read_u32(esp + 4 + 4 * i))
         new_esp = esp + 4 * k              # [new_esp] = return address, then stack arguments
         adapted = dict(esp=esp, ret=self.read_u32(esp), new_esp=new_esp, word=self.read_u32(new_esp),
-                       saved=saved)
+                       saved=saved, xmm_ret=self.custom_ret.get(target))
         self.write_u32(new_esp, ADAPTER_RET)
         uc.reg_write(UC_X86_REG_ESP, new_esp)
         return adapted
@@ -417,6 +438,13 @@ class Machine:
         self.write_u32(a["new_esp"], a["word"])
         for r, v in a["saved"].items():
             uc.reg_write(r, v)
+        if a["xmm_ret"]:
+            # The reconstruction reads a float result in ST0: XMM_TO_ST0 loads XMM0
+            # there and returns to the caller (its return address back on the stack).
+            self.write_u32(a["esp"] + popped, a["ret"])
+            uc.reg_write(UC_X86_REG_ESP, a["esp"] + popped)
+            uc.reg_write(UC_X86_REG_EIP, XMM_TO_ST0)
+            return
         uc.reg_write(UC_X86_REG_ESP, a["esp"] + 4 + popped)
         uc.reg_write(UC_X86_REG_EIP, a["ret"])
 
@@ -432,12 +460,16 @@ class Machine:
         if isinstance(where, int):
             if self.is_original and regs:
                 if where < len(regs):
-                    return self.uc.reg_read(REGS[regs[where]])
+                    return self.reg_value(regs[where])
                 where -= len(regs)
             return self.read_u32(esp + 4 + 4 * where)
         if where in regs and not self.is_original:
             return self.read_u32(esp + 4 + 4 * regs.index(where))
-        return self.uc.reg_read(REGS[where])
+        return self.reg_value(where)
+
+    def reg_value(self, name):
+        """A register as an argument word (an XMM register: its low 32 bits, a float)."""
+        return self.uc.reg_read(REGS[name]) & 0xFFFFFFFF
 
     def _stub_value(self):
         mode = mode_for(self.seed)
@@ -499,6 +531,7 @@ class Machine:
     def state(self, compare_regions):
         uc = self.uc
         regs = {r: uc.reg_read(r) for r in (UC_X86_REG_EAX, UC_X86_REG_EDX, UC_X86_REG_ESP, *CALLEE_SAVED)}
+        regs[UC_X86_REG_XMM0] = uc.reg_read(UC_X86_REG_XMM0) & 0xFFFFFFFF
         mem = {start: bytes(uc.mem_read(start, end - start)) for start, end in compare_regions}
         lazy = {p: bytes(uc.mem_read(p, PAGE)) for p in self.lazy_pages}
         stack = bytes(uc.mem_read(self.entry_esp + 4, STACK_TOP - self.entry_esp - 4))

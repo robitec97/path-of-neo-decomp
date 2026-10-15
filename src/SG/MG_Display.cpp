@@ -319,10 +319,11 @@ void sgDebugMessage_001604AE(int id, const char* name);   // the folded empty fu
 PON_REF(0x001604AE, &sgDebugMessage_001604AE);
 x87 mgEffectFade_0015E590();                             // unrounded ST0 (config/callee_types.d)
 PON_REF(0x0015E590, &mgEffectFade_0015E590);
-void sgSurface_Copy_00169C6F(mgRenderTarget* dst, mgRenderTarget* src, const f32* colour);
+void sgSurface_Copy_00169C6F(mgRenderTarget* dst, mgRenderTarget* src, const f32* colour);   // sgSurface_Copy (SG_RenderSurface.cpp)
 PON_REF(0x00169C6F, &sgSurface_Copy_00169C6F);
-void sgSurface_Fill_00169E11(mgRenderTarget* dst, u32 colour);
-PON_REF(0x00169E11, &sgSurface_Fill_00169E11);
+// sgSurface_CopyRemapped (SG_RenderSurface.cpp): copies one remapped surface into another.
+void sgSurface_CopyRemapped_00169E11(mgRenderTarget* dst, void* src);
+PON_REF(0x00169E11, &sgSurface_CopyRemapped_00169E11);
 class mgReflectionSource {               // mgReflectionScene (SG_Shader_Reflection.cpp)
 public:
     void* GetTexture_00162F13();
@@ -342,8 +343,8 @@ extern u32 g_sgShader_Screen_id;                         // 0x002E2308
 PON_REF(0x002E2308, &g_sgShader_Screen_id);
 extern u32 g_mgShader_002E2394;
 PON_REF(0x002E2394, &g_mgShader_002E2394);
-extern u32 g_mgFillColour_0032C53C;
-PON_REF(0x0032C53C, &g_mgFillColour_0032C53C);
+extern void* g_sgRemappedDepthBuffer_0032C53C;   // g_sgRemappedDepthBuffer (SG_GraphicsDevice_Xbox.cpp)
+PON_REF(0x0032C53C, &g_sgRemappedDepthBuffer_0032C53C);
 extern f32 g_mgNormalMapFade_002E1140;
 PON_REF(0x002E1140, &g_mgNormalMapFade_002E1140);
 extern u8 g_mgNormalMapPass2_002E109A;
@@ -474,7 +475,7 @@ PON_FUNC(0x0015802C) void mgDisplayGame::DownsampleFramebufferQuarter() {
     d->SetBlendMode(0);
     d->SetColourWriteMask(0xF);
     m_2AF60->Begin();
-    sgSurface_Fill_00169E11(m_2AF70, g_mgFillColour_0032C53C);
+    sgSurface_CopyRemapped_00169E11(m_2AF70, g_sgRemappedDepthBuffer_0032C53C);
     d->SetTextureFilter(0, 1);
     m_2AF60->End();
     g_mg_0036775C = 0;
@@ -1445,7 +1446,7 @@ struct mgFillTexture {
     u8 m_00[8];
     void* texture;                         // 0x08
 };
-extern mgFillTexture* g_mgFill_0032C53C;   // (the colour fill's texture, hypothesis)
+extern mgFillTexture* g_mgFill_0032C53C;   // g_sgRemappedDepthBuffer (SG_GraphicsDevice_Xbox.cpp): its texture
 PON_REF(0x0032C53C, &g_mgFill_0032C53C);
 u8 sgFn_0016FCEF();
 PON_REF(0x0016FCEF, &sgFn_0016FCEF);

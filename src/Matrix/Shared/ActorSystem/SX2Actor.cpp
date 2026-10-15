@@ -4945,7 +4945,7 @@ static __forceinline f32 Actor_Wrap180(f32 a) {
 // PON_FIXTURE hit: poke=0x4A500258:float poke=0x4A500260:float poke=0x4C000036:{6|0} stub=0x0009C2D5:{0|1}
 // PON_FIXTURE hit: poke=0x40100144:0x40800000 poke=0x4080016C:0x4D300000 poke=0x4D30005C:0x4E400000 poke=0x4C000068:{0|0x4A600000}
 // PON_FIXTURE hit: poke=0x4A6000C0:float poke=0x40200144:0x4B200000 poke=0x4B200028:{0x11|1} poke=0x40200178:{0|0x4C500000} poke=0x4C5005D4:{0|0x400000}
-// PON_TEST: args=0x40000000,int,{0|1|0} ret=u8 use=hit seeds=3072 deref=0x00047263:1:12 deref=0x00047263:0:12
+// PON_TEST: args=0x40000000,int,{0|1|0} ret=u8 use=hit seeds=4096 deref=0x00047263:1:12 deref=0x00047263:0:12
 // PON_TEST: deref=0x000AEC07:1:12 deref=0x000AEC07:2:12
 PON_FUNC(0x000B3285) u8 Bullet_HitActors(SX2Actor* b, u32 hitArg, s32 noInvulnerable) {
     f32 bulletRadius = b->m_header->m_54;

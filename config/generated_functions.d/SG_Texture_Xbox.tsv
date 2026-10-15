@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/Matrix/xbox/Code/Graphics/SG_Texture_Xbox.cpp
+address	symbol	spec	evidence
+0x001705B8	??_GsgTexture_Xbox@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgTexture_Xbox vftable (0x002AE7D8): ~sgTexture_Xbox (0x0017033D), operator delete when flags & 1
+0x001707CC	??_GsgTextureCube_Xbox@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgTextureCube_Xbox vftable (0x002AE884): ~sgTextureCube_Xbox (0x001707E8), operator delete when flags & 1

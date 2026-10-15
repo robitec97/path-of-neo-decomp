@@ -8,7 +8,7 @@
 // 0x00291980: vector deleting destructor 0x000CA7DE, operator= 0x000D7713,
 // operator== 0x000D760B). setIndexLayerLast and operator= have messages; the
 // other names are descriptive. NoisePilot3 packs its classes to 2 bytes: the
-// class is 0x1A bytes (NP3.cpp sees it through NP3Views.h).
+// class is 0x1A bytes.
 #pragma once
 #include "NoisePilot3/unknown/NP3Group.h"
 
@@ -19,6 +19,9 @@ public:
     virtual ~CNP3Sequence();                                        // slot 0 (0x000CA7DE); 0x000D7676
     virtual CNP3Sequence& operator=(const CNP3Sequence& other);     // slot 1, 0x000D7713
     virtual BOOL operator==(const CNP3Sequence& other);             // slot 2, 0x000D760B
+
+    // The compiler's vector deleting destructor (slot 0), emitted in NP3.cpp's range.
+    void* vectorDeletingDestructor(u32 flags);                      // 0x000CA7DE
 
     BOOL shutdown();                                                // 0x000D762B
     BOOL setIndexLayerLast(s16 index);                              // 0x000D7644

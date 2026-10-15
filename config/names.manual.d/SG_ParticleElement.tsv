@@ -1,0 +1,77 @@
+address	name	kind
+# evidence: copies this Vec4, multiplies the four components by the float, returns it by value; 0x00168031 scales the colour difference with it (descriptive name)
+0x0016616E	sgParticleVec4::Scaled	function
+# evidence: a jump to ~sgRenderElement (0x0016875A); called by sgParticleElement's deleting destructor 0x001665C4 (vftable 0x002ADD10, RTTI)
+0x001661CE	sgParticleElement::~sgParticleElement	function
+# evidence: marker text "sgUpdateParticles()" (sgGpu_Marker 0x50); calls particleEngineUpdate with the values the init hook stored; called by mgDisplayGame::UpdateEffects
+0x001661D3	sgUpdateParticles	function
+# evidence: DrawPrimitiveUP(5, 0x0033E078, count, 0) when more than 3 vertices are batched, count = 0 (descriptive name)
+0x00166215	sgParticle_Flush	function
+# evidence: (register, u, v) into the current batch vertex, the register (9: D3DVSDE_TEXCOORD0 on Xbox) unread; the shape of D3DDevice_SetVertexData2f (descriptive name)
+0x00166255	sgParticle_SetVertexData2f	function
+# evidence: (register, x, y, z, w) into the current batch vertex and count++, register 0 (D3DVSDE_VERTEX) and w unread; the shape of D3DDevice_SetVertexData4f (descriptive name)
+0x0016628C	sgParticle_SetVertexData4f	function
+# evidence: platform slot 0x002EF3A8 (XBRender.cpp); stores the textures at 0x0030F7E0 (g_pfxTextures) and 0x0032C6C0, resets the bullet trails; SX3ResourceManager passes the particle WAD's "_tex" library (descriptive name)
+0x001662DA	sgParticles_SetTextures	function
+# evidence: platform slot 0x002EF3A4: clears the bullet trails, returns 0 (descriptive name)
+0x00166302	sgParticles_Clear	function
+# evidence: platform slot 0x002EF398 (SX2Game.cpp calls it with (a, b, dt)): stores the arguments of particleEngineUpdate, clears the counters (descriptive name)
+0x00166310	sgParticles_Init	function
+# evidence: sets the 8 corner UVs 0x0032C6E8 from the particle's texture frame / the definition and the emitter flags; called first by 0x00166698 (descriptive name)
+0x00166349	sgParticle_SetUVs	function
+# evidence: sgRenderElement's constructor, +8 cleared, the sgParticleElement vftable 0x002ADD10 (RTTI)
+0x001665AE	sgParticleElement::sgParticleElement	function
+# evidence: slot 2 of the sgParticleElement vftable; its message "sgParticleElement::GetMaterial() - Particle effect has no particles!?!?!"
+0x001665E0	sgParticleElement::GetMaterial	function
+# evidence: slot 1 of the sgParticleElement vftable: PfxEmitter::Render, then the batch flush (descriptive name)
+0x0016664B	sgParticleElement::Draw	function
+# evidence: its message "sgSetParticleMaterial() - material index mismatch. Particle wad needs re-exporting."
+0x00166658	sgSetParticleMaterial	function
+# evidence: the UVs (0x00166349), then the particle shader 0x002E210C and the frame's material when either changed (descriptive name)
+0x00166698	sgParticle_SetMaterial	function
+# evidence: PfxEmitter::Render's default drawer: four corners by the inverse view matrix (sgShaderUtility +0x5C), 4 batch vertices (descriptive name)
+0x00166716	sgParticle_DrawBillboard	function
+# evidence: PfxEmitter::Render's drawer for flags124 0x08 emitters: corners spun/tilted (+0x74, +0x9C, +0xA0) and through the emitter matrix (descriptive name)
+0x00166B30	sgParticle_DrawOriented	function
+# evidence: PfxEmitter::Render's drawer between the particle's start position (+0x90) and position (descriptive name)
+0x001671C5	sgParticle_DrawStreak	function
+# evidence: slot 4 of the sgParticleElement vftable: sgRenderList::Add into display lists 0xD (and 0xF) with the view depth 0x0033EA48 (descriptive name)
+0x00167744	sgParticleElement::AddToRenderLists	function
+# evidence: the particle shader and material of a goo decal's frame (Pfx_FindDef 0x0012CEFC of the decal's particle id); called by 0x00167BAF (descriptive name)
+0x001677CA	sgGoo_SetMaterial	function
+# evidence: SX2Game.cpp's swoosh ribbons: quads between consecutive ring-buffer segments (descriptive name)
+0x00167840	sgSwoosh_Draw	function
+# evidence: Goo.cpp's sorted decals: a quad per decal in its surface plane (Mat4_FromDirectionTransposed) (descriptive name)
+0x00167BAF	sgGoo_Draw	function
+# evidence: ParticleEffect::vf04's per-emitter draw: an element of the 6000 at 0x0032C708 for an emitter with particles, then its slot 4 (descriptive name)
+0x00167FF7	sgParticles_AddEmitter	function
+# evidence: ParticleEffect.cpp's draw for emitters sharing particles (flags130 0x200000): Pfx_Rand placed particles drawn with 0x00166716 (descriptive name)
+0x00168031	sgParticles_DrawShared	function
+# evidence: the material index set last; -1 resets (descriptive name)
+0x002E173C	g_sgParticleMaterial	data
+# evidence: the texture library set by the textures hook; GetMaterial's library (descriptive name)
+0x0032C6C0	g_sgParticleTextures	data
+# evidence: set when the UVs hold the default quad (descriptive name)
+0x0032C6C4	g_sgParticleUVDefault	data
+# evidence: particleEngineUpdate's first argument, stored by the init hook (descriptive name)
+0x0032C6C8	g_sgParticleUpdate	data
+# evidence: particleEngineUpdate's second argument (descriptive name)
+0x0032C6CC	g_sgParticleRender	data
+# evidence: particleEngineUpdate's time step (descriptive name)
+0x0032C6D0	g_sgParticleDt	data
+# evidence: the count of elements filed (limit 6000) (descriptive name)
+0x0032C6D4	g_sgParticleElementCount	data
+# evidence: 1 around particleEngineUpdate in sgUpdateParticles (descriptive name)
+0x0032C6D8	g_sgParticlesUpdating	data
+# evidence: the vertex count of the batch 0x0033E078 (descriptive name)
+0x0032C6DC	g_sgParticleBatchCount	data
+# evidence: counted by the oriented, streak and ribbon drawers (descriptive name)
+0x0032C6E0	g_sgParticleQuadsDrawn	data
+# evidence: counted by the camera-facing drawer (descriptive name)
+0x0032C6E4	g_sgParticleBillboardsDrawn	data
+# evidence: the 4 corners' (u, v) the drawers read (descriptive name)
+0x0032C6E8	g_sgParticleUV	data
+# evidence: 6000 elements of 0xC bytes, the emitter at +8 (0x0032C710) (descriptive name)
+0x0032C708	g_sgParticleElements	data
+# evidence: 100 vertices of 0x18 bytes drawn by the flush (descriptive name)
+0x0033E078	g_sgParticleBatch	data

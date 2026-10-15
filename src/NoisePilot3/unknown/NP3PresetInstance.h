@@ -64,6 +64,9 @@ public:
     // A sample instance's events (CNP3::callbackNP3; the layer, the instance).
     BOOL onSampleInstanceCaptured(u32 layer, s32 sampleIndex);        // 0x000D4346 (event 0)
     BOOL onSampleInstanceCaptureFailed(u32 layer, s32 sampleIndex);   // 0x000D4356 (event 1)
+    // Event 2 only tests the set-up bit: one folded body with
+    // CNP3SequenceInstance::onPreset (0x000D782D, NP3SequenceInstance.cpp; NP3.cpp binds it).
+    BOOL onSampleInstancePlaying(u32 layer, s32 sampleIndex);         // 0x000D782D (event 2)
     BOOL onSampleInstanceDone(u32 layer, s32 sampleIndex);            // 0x000D4375 (event 9)
     BOOL stateCapturing();                                            // 0x000D4392
     BOOL stateCaptured();                                             // 0x000D43CF

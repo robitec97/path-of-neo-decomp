@@ -32,6 +32,11 @@ CXXFLAGS = [
     "-finline-hint-functions",
     "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-fno-stack-protector",
     "-fno-sized-deallocation",  # MSVC 7.1 has no sized operator delete
+    # The original never calls __chkstk (its frames over 4 KiB, e.g. 0x2970 bytes in
+    # LoadSaveManager, are a plain `sub esp`): no stack probes below 1 MiB. (Unlike
+    # -mno-stack-arg-probe, this changes no other code: an inalloca argument area is
+    # still reserved with `push eax; sub esp, N`.)
+    "-mstack-probe-size=1048576",
     "-ffreestanding", "-nostdinc", "-fno-builtin",
     "-Wall", "-Wno-section", "-Wno-invalid-offsetof", "-Wno-unused-private-field", "-Wno-unused-const-variable",
     "-I", os.path.join(ROOT, "include"), "-I", os.path.join(ROOT, "src"),

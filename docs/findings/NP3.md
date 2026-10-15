@@ -3,7 +3,8 @@
 Sources in `src/NoisePilot3/unknown/` (no `__FILE__` strings: file names follow
 the RTTI classes and are hypotheses); headers `NP3.h`, `NP3Chains.h`,
 `NP3Group.h`, `NP3Instance.h`, `NP3MiscMan.h`, `NP3MixMan.h`, `NP3Views.h`
-(minimal views of the classes of later files: presets, instances, sequences,
+(first minimal views of the classes of later files; since the naming pass of
+2026-10-15 it only includes their full headers: presets, instances, sequences,
 resource manager, audio manager front end, CIMS, reverb manager).
 
 ### Bounds (observed, from `.rdata` order)
@@ -110,3 +111,66 @@ resource manager, audio manager front end, CIMS, reverb manager).
 - The tail-jumping functions here (thunks 0x000CBDE0 / 0x000CBDE5, the
   out-of-line destructors) have known bodies, so the harness follows the jump
   for their `ret N`; no `stub_stack_bytes` rows were needed.
+
+### Naming consistency pass over `src/NoisePilot3/unknown/` (2026-10-15)
+
+Behaviour unchanged (all 1858 PON_FUNCs / generated functions re-validated);
+names chosen by evidence, recorded in `config/names.manual.d`.
+
+- **observed** `0x000D372A` holds "CNP3Preset::unloadData():  Failed to release
+  Sample!" (pushed at `0x000D378D`): it is `unloadData`; `0x000D353E` (sets
+  the unload request flag) is `unload`, `0x000D3F1D` `shutdown` (NP3.cpp's view
+  had `unloadData` / `unload_D3F1D`).
+- **observed** CNP3Instance slot 12 is `setReverbWetness` and slot 19
+  `setDopplerFactor` ("CNP3SampleInstance::setReverbWetness():  Failed to set
+  base!", "...::setDopplerFactor():  Failed to set base!"); the getters (13 /
+  20) and fields (`m_reverbWetness` +0x18, `m_dopplerFactor` +0x38) follow
+  (were setPan / getPan / m_pan, setReverbMix / getReverbMix / m_reverbMix).
+- **observed** The reverb manager's class is `CReverbMan` (RTTI); NP3.cpp's
+  view called it CNP3ReverbMan, and `0x000D8BD5` `setIsPaused` is the counted
+  `setIsEnabled` (pauseAll passes FALSE, resumeAll TRUE).
+- **observed** Front-end commands, by the back end's receivePackets messages:
+  bank 2 / 3 are `batchWaveLoadBegin` / `batchWaveLoadEnd`, performance 8 / 7 /
+  9 / 10 are `activateReverb` / `deactivateReverb` / `setReverbType` /
+  `setReverbWetness` (CAudioManFront `0x000E9C04`, `0x000E9C1D`, `0x000E9F80`,
+  `0x000E9F99`, `0x000E9FB2`, `0x000E9FCD`; CAudioManBankFront `0x000E641F`,
+  `0x000E6453`; CAudioManPerformanceFront `0x000EAFF9`, `0x000EB039`,
+  `0x000EB077`, `0x000EB0B8`; were sendBankCommand2/3, pauseAll / resumeAll,
+  sendPerformanceCommand9, setGain). CReverbMan's first enable activates the
+  reverb, so CNP3::pauseAll switches the reverb off while the game is paused.
+- **inferred** CNP3SampleInstance `+0x7C` is the audio source index (0 global
+  WAD, 1 IMS music, 2 / 3 the language WADs "Sound\NSD" / "Sound\NSF"; it is
+  CAudioManFront::captureWave's `file`): `m_source` (was `m_kind`; IMS.cpp's
+  view already said source).
+- Views replaced by the full headers (layouts and PON_SIZE agree): NP3Views.h
+  (CNP3Preset, the three instance classes, CNP3Sequence, CAudioManFront /
+  CAudioManConfig, CNP3ResourceMan(Request), CReverbMan), ChainInstances.h's
+  element classes, NP3MiscMan.h's CNP3Slider (its `m_value` / `m_target` at
+  +0x18 / +0x1C were CNP3Slider's time / duration: CNP3SoundMode::update tests
+  `getIsFading()`), IMS.cpp's CNP3SampleInstance / CAudioManConfig, the free
+  `__thiscall` aliases of CAudioManFront members (NP3SampleInstance.cpp,
+  NP3PresetInstance.cpp, NP3ResourceManRequest.cpp, ReverbMan.cpp) and
+  CAudioManPerformanceBack::activateReverb (AudioManBack.cpp).
+  `CNP3MixMan::getGroupMixingGain` (`0x000C78E3`, message) is a member now.
+  NP3.cpp calls the instances' slot 28 `play()` (the classes' messages; the view
+  said load) and binds CNP3PresetInstance's sample event 2 as
+  `onSampleInstancePlaying` (folded with CNP3SequenceInstance::onPreset).
+- Other duplicates: vcall-thunk PON_REFs (`&Base::virtualMember` binds
+  `??_9...`, not the member) removed from the three front-end files; one
+  alias per address in AudioManBankFront.cpp; `CTrainLink_Ctor_000E694E` /
+  `CChainLink_u16_Ctor_000CDF1E` / `g_np3UnitY` / `g_np3UnitZ` /
+  `CIMS::s_instance` / `CReverbMan::s_instance` / `g_np3DebugSettings_002EF594`
+  (NP3.h) used everywhere; the game's own names for its functions and globals
+  (XBFile.h `XBFile_FullPathNP3` / `XBFile_FullPathStatic(2)` / `XBFile_Exists`
+  / `XBFile_GetSize` / `XBFile_Incbin`, SXAlloc.h `g_pfnFree`) replace local
+  aliases; DiskManFront.tsv's row for `0x00157013` dropped (XBFile.tsv owns it).
+- Folds left with several names on purpose (one body, different classes): the
+  flag setters (`0x000C99F1`, `0x000D3454`..., `0x000E3EBC`), stateDone /
+  notify, NP3New / NP3Delete instances (and the raw `NP3_AllocBlock` /
+  `NP3_FreeBlock` views of NP3New<u8> / NP3Delete<u8> in Courier / DiskMan*),
+  the class-level `operator new[]` / `delete[]` (`0x000E408B`, `0x00011724`),
+  `0x000EB946` (PlayStateFront::stop / PlayStateBack::requestStop),
+  `0x000EC337` (VoiceFront::getIsFrontSetup / VoiceBack::getIsBackSetup),
+  CHeap::trackAlloc / trackFree; constructor / destructor aliases
+  (`Class_Ctor_ADDR`) stay where the eh vector iterators need an address.
+

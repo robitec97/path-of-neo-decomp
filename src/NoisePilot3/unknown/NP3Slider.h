@@ -6,9 +6,7 @@
 //
 // Class name and base from RTTI (.?AVCNP3Slider@@, base CHeapBase, vftable
 // 0x00292290 with one slot, the scalar deleting destructor 0x000D84F7). No
-// strings: member names are descriptive (NP3MiscMan.h has a minimal view of
-// this class; the member signatures here match it, so the names bound in
-// NP3MixMan.cpp are the same symbols).
+// strings: member names are descriptive.
 #pragma once
 #include "NoisePilot3/unknown/HeapBase.h"
 

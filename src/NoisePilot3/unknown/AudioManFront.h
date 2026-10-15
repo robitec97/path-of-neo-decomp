@@ -12,8 +12,7 @@
 // "::update()", "::setup()"); the forwarding methods are named after the bank
 // and performance methods they call, the rest is descriptive. Code:
 // AudioManFront.cpp (0x000E9737-0x000EA6D8; file name after the class, a
-// hypothesis). NP3.cpp sees this class through the view in NP3Views.h (its
-// names for the same addresses are descriptive; both map to the originals).
+// hypothesis).
 #pragma once
 #include "NoisePilot3/unknown/Courier.h"
 #include "NoisePilot3/unknown/Singleton.h"
@@ -29,8 +28,9 @@ class CAudioManPerformanceFront;
 // (descriptive; the back end's handlers are in the AudioManBack files).
 enum {
     AUDIOMAN_CMD_SYSTEM = 0,        // front -> back: 0 frame done, 1 source file name
-    AUDIOMAN_CMD_BANK = 1,          // front -> back: 0 load wave, 1 unload wave
-    AUDIOMAN_CMD_PERFORMANCE = 2,   // front -> back: play state requests (ids 0-12)
+    AUDIOMAN_CMD_BANK = 1,          // front -> back: 0 load wave, 1 unload wave, 2 / 3 batch begin / end, 4-13 voices
+    AUDIOMAN_CMD_PERFORMANCE = 2,   // front -> back: 0-6 play states, 7 / 8 reverb off / on, 9 reverb type,
+                                    // 10 reverb wetness, 11 listener, 12 headphones
     AUDIOMAN_CMD_NOTIFY = 3,        // back -> front: ids 0-10 (receivePackets)
 };
 
@@ -69,6 +69,9 @@ public:
     CAudioManFront();                                                // 0x000E9A06
     virtual ~CAudioManFront();                                       // 0x000EA45F
 
+    // The compiler's vector deleting destructor (slot 0), emitted in NP3.cpp's range.
+    void* vectorDeletingDestructor(u32 flags);                       // 0x000CAA85
+
     BOOL setup(const CAudioManConfig* config);                       // 0x000EA4B8
     BOOL shutdown();                                                 // 0x000EA349
     BOOL update(BOOL updateVoices, BOOL send);                       // 0x000EA3C2
@@ -84,8 +87,8 @@ public:
                      u32 user2, s32* outWave, s32* outCallback);     // 0x000E9BB0
     BOOL releaseWave(s32 wave, BOOL stopPlayStates);                 // 0x000E9BD0
     BOOL unloadAgedWaves();                                          // 0x000E9BEB
-    BOOL sendBankCommand2();                                         // 0x000E9C04
-    BOOL sendBankCommand3();                                         // 0x000E9C1D
+    BOOL batchWaveLoadBegin();                                       // 0x000E9C04
+    BOOL batchWaveLoadEnd();                                         // 0x000E9C1D
     BOOL removeWaveCallback(s32 wave, s32 callback);                 // 0x000E9C36
     BOOL setVoicePriority(s32 voice, u32 priority);                  // 0x000E9C51
     BOOL setVoiceGain(s32 voice, f32 gain);                          // 0x000E9C6C
@@ -111,10 +114,10 @@ public:
     BOOL enqueue(s32 playState, s32 wave);                           // 0x000E9F2F
     BOOL dequeue(s32 playState);                                     // 0x000E9F4A
     BOOL getQueuedWave(s32 playState, s32* out);                     // 0x000E9F65
-    BOOL pauseAll();                                                 // 0x000E9F80
-    BOOL resumeAll();                                                // 0x000E9F99
-    BOOL sendPerformanceCommand9(u32 value);                         // 0x000E9FB2
-    BOOL setGain(f32 gain);                                          // 0x000E9FCD
+    BOOL activateReverb();                                           // 0x000E9F80
+    BOOL deactivateReverb();                                         // 0x000E9F99
+    BOOL setReverbType(u32 type);                                    // 0x000E9FB2
+    BOOL setReverbWetness(f32 wetness);                              // 0x000E9FCD
     BOOL setIsUsingHeadphones(BOOL on);                              // 0x000E9FF2
 
     u32 m_isSetup;             // 0x04

@@ -1,0 +1,47 @@
+address	name	kind
+# evidence: (1 / slot 6, 1 / slot 7) of the surface (width, height); DrawTo scales texel shifts by it (descriptive name)
+0x00169B8A	sgRenderSurface::GetTexelSize	function
+# evidence: sets the texture's flag 4, news 0x2C bytes at __FILE__ "Z:\M3\Code\SG\SG_RenderSurface.cpp" line 0x33 and calls sgRenderSurface_Xbox's constructor; SG_GraphicsDevice_Xbox.cpp's render targets (descriptive name)
+0x00169BDD	sgRenderSurface::Create	function
+# evidence: slot 1 of the sgRenderSurface vftable 0x002ADECC (RTTI): (0, 0, texture width, texture height) (descriptive name)
+0x00169C26	sgRenderSurface::GetRect	function
+# evidence: Begin on the destination, the source as texture, a quad over (0, 0)-(1, 1) with the source's texture coordinates (slot 9), End (descriptive name)
+0x00169C6F	sgSurface_Copy	function
+# evidence: Gaussian (SXGaussian 0x00110045) samples into 0x0033EAB0, normalized to 0x002E1854; the blur's first step (descriptive name)
+0x00169D67	sgSurface_SetBlurWeights	function
+# evidence: D3DDevice_SetRenderTarget of one remapped surface's header, D3DDevice_SetTexture of another's, a white quad; MG_Display.cpp passes the remapped depth buffer 0x0032C53C (descriptive name)
+0x00169E11	sgSurface_CopyRemapped	function
+# evidence: Begin, the device's Clear(colour, depth, 7), End; the shadow list clears its buffer with it (descriptive name)
+0x00169EE2	sgSurface_Fill	function
+# evidence: stores the sgRenderSurface vftable 0x002ADECC, the texture, scales 1.0; called first by sgRenderSurface_Xbox's constructor
+0x00169F17	sgRenderSurface::sgRenderSurface	function
+# evidence: slot 3: the texture's +0x10 (bytes per row) (descriptive name)
+0x00169F3F	sgRenderSurface::GetPitch	function
+# evidence: slot 4: the texture's +0x14 (descriptive name)
+0x00169F46	sgRenderSurface::GetTexture14	function
+# evidence: slot 5: the texture's slot 2 with level 0 (its memory) (descriptive name)
+0x00169F4D	sgRenderSurface::GetData	function
+# evidence: slot 6: the texture's +4 (descriptive name)
+0x00169F58	sgRenderSurface::GetWidth	function
+# evidence: slot 8: the texture's +0x18 (descriptive name)
+0x00169F5F	sgRenderSurface::GetFormat	function
+# evidence: slot 13: +8 = argument; slot 12 (folded getter) returns it (descriptive name)
+0x00169F66	sgRenderSurface::SetDepthBuffer	function
+# evidence: a quad into the destination with texture coordinates from a half-texel-shifted start (static -0.5, guard 0x0033EBD0); the blur pass draws with it (descriptive name)
+0x00169F70	sgSurface_DrawTo	function
+# evidence: sets the filter shader (0x002E2340) weights and offsets (0x001761EC, 0x001761C8) per 4 taps and draws (descriptive name)
+0x0016A0FE	sgSurface_BlurPass	function
+# evidence: weights, then the vertical pass, a copy back and the horizontal pass; MG_Display.cpp's glow/loading screen/depth of field blur (descriptive name)
+0x0016A2E6	sgSurface_BlurGaussian	function
+# evidence: the blur's total weight, set by sgSurface_BlurGaussian, divides the weights (descriptive name)
+0x002E1854	g_sgBlurTotal	data
+# evidence: the Gaussian's argument range scale (2.5) in sgSurface_SetBlurWeights (descriptive name)
+0x002E1884	g_sgBlurSpread	data
+# evidence: the weights sgSurface_BlurPass hands to the filter shader (descriptive name)
+0x0033EAB0	g_sgBlurWeights	data
+# evidence: set to the tap count by sgSurface_SetBlurWeights (descriptive name)
+0x0033EBB4	g_sgBlurWeightCount	data
+# evidence: function-local static (-0.5, -0.5) of sgSurface_DrawTo, guard 0x0033EBD0 (descriptive name)
+0x0033EBC8	g_sgDrawToOffset	data
+# evidence: the initialisation guard of 0x0033EBC8 (bit 0)
+0x0033EBD0	g_sgDrawToOffsetGuard	data

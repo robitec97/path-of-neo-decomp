@@ -39,8 +39,8 @@ PON_REF(0x001F92F8, &eh_vector_destructor_iterator_001F92F8);
 PON_REF(0x000E8FEC, &CAudioManBankFront::captureWave);
 PON_REF(0x000E63DD, &CAudioManBankFront::releaseWave);
 PON_REF(0x000E7D22, &CAudioManBankFront::unloadAgedWaves);
-PON_REF(0x000E641F, &CAudioManBankFront::sendBankCommand2);
-PON_REF(0x000E6453, &CAudioManBankFront::sendBankCommand3);
+PON_REF(0x000E641F, &CAudioManBankFront::batchWaveLoadBegin);
+PON_REF(0x000E6453, &CAudioManBankFront::batchWaveLoadEnd);
 PON_REF(0x000E415E, &CAudioManBankFront::removeWaveCallback);
 PON_REF(0x000E4715, &CAudioManBankFront::setVoicePriority);
 PON_REF(0x000E475F, &CAudioManBankFront::setVoiceGain);
@@ -65,10 +65,10 @@ PON_REF(0x000EAD78, &CAudioManPerformanceFront::rob);
 PON_REF(0x000EAF4B, &CAudioManPerformanceFront::enqueue);
 PON_REF(0x000EA988, &CAudioManPerformanceFront::dequeue);
 PON_REF(0x000EA963, &CAudioManPerformanceFront::getQueuedWave);
-PON_REF(0x000EAFF9, &CAudioManPerformanceFront::pauseAll);
-PON_REF(0x000EB039, &CAudioManPerformanceFront::resumeAll);
-PON_REF(0x000EB077, &CAudioManPerformanceFront::sendPerformanceCommand9);
-PON_REF(0x000EB0B8, &CAudioManPerformanceFront::setGain);
+PON_REF(0x000EAFF9, &CAudioManPerformanceFront::activateReverb);
+PON_REF(0x000EB039, &CAudioManPerformanceFront::deactivateReverb);
+PON_REF(0x000EB077, &CAudioManPerformanceFront::setReverbType);
+PON_REF(0x000EB0B8, &CAudioManPerformanceFront::setReverbWetness);
 PON_REF(0x000EB126, &CAudioManPerformanceFront::setIsUsingHeadphones);
 PON_REF(0x000EA9BA, &CAudioManPerformanceFront::getIsSourceChangeAllowed);
 PON_REF(0x000EA9C5, &CAudioManPerformanceFront::onPlaying);
@@ -87,10 +87,10 @@ PON_REF(0x0030B6B8, &g_np3AudioStreaming_0030B6B8);
 
 // The bank's constructor and destructor, passed to the eh vector iterators
 // by address, and the out-of-line ~CSingleton<CAudioManFront>.
-extern "C" void AudioManBankFront_Ctor_000E84DB();
-PON_REF(0x000E84DB, &AudioManBankFront_Ctor_000E84DB);
-extern "C" void AudioManBankFront_Dtor_000E8540();
-PON_REF(0x000E8540, &AudioManBankFront_Dtor_000E8540);
+extern "C" void CAudioManBankFront_Ctor_000E84DB();
+PON_REF(0x000E84DB, &CAudioManBankFront_Ctor_000E84DB);
+extern "C" void CAudioManBankFront_Dtor_000E8540();
+PON_REF(0x000E8540, &CAudioManBankFront_Dtor_000E8540);
 void __thiscall CSingleton_AudioManFront_Dtor_000E98C7(void* self);
 PON_REF(0x000E98C7, &CSingleton_AudioManFront_Dtor_000E98C7);
 
@@ -201,7 +201,7 @@ template <> PON_FUNC(0x000E98D2) void* CSingleton<CAudioManFront>::scalarDeletin
 
 // PON_TEST: args=ptr,{0|0|1|4} ret=void stub=0x000F0253:{0|0x40800100|0x40800100} stub=0x000F02AD:{0|0x40800100}
 template <> PON_FUNC(0x000E98EE) void NP3New<CAudioManBankFront>(CAudioManBankFront*& p, u32 count) {
-    NP3ChainImpl::np3New(p, count, (void*)&AudioManBankFront_Ctor_000E84DB, (void*)&AudioManBankFront_Dtor_000E8540);
+    NP3ChainImpl::np3New(p, count, (void*)&CAudioManBankFront_Ctor_000E84DB, (void*)&CAudioManBankFront_Dtor_000E8540);
 }
 
 // Slot 0 of the CAudioManBankFront vftable: `delete[]` of a bank array
@@ -211,7 +211,7 @@ PON_FUNC(0x000E999C) void* CAudioManBankFront::vectorDeletingDestructor(u32 flag
     if (flags & 2) {
         u32* cookie = (u32*)this - 1;
         eh_vector_destructor_iterator_001F92F8(this, sizeof(CAudioManBankFront), *cookie,
-                                               (void*)&AudioManBankFront_Dtor_000E8540);
+                                               (void*)&CAudioManBankFront_Dtor_000E8540);
         if (flags & 1)
             CHeapBase::operator delete[](cookie);
         return cookie;
@@ -331,17 +331,17 @@ PON_FUNC(0x000E9BEB) BOOL CAudioManFront::unloadAgedWaves() {
 }
 
 // PON_TEST: conv=thiscall ret=int use=front
-PON_FUNC(0x000E9C04) BOOL CAudioManFront::sendBankCommand2() {
+PON_FUNC(0x000E9C04) BOOL CAudioManFront::batchWaveLoadBegin() {
     if (!m_isSetup)
         return FALSE;
-    return CAudioManBankFront::getInstance()->sendBankCommand2();
+    return CAudioManBankFront::getInstance()->batchWaveLoadBegin();
 }
 
 // PON_TEST: conv=thiscall ret=int use=front
-PON_FUNC(0x000E9C1D) BOOL CAudioManFront::sendBankCommand3() {
+PON_FUNC(0x000E9C1D) BOOL CAudioManFront::batchWaveLoadEnd() {
     if (!m_isSetup)
         return FALSE;
-    return CAudioManBankFront::getInstance()->sendBankCommand3();
+    return CAudioManBankFront::getInstance()->batchWaveLoadEnd();
 }
 
 // PON_TEST: conv=thiscall args=int,int ret=int use=front
@@ -512,31 +512,31 @@ PON_FUNC(0x000E9F65) BOOL CAudioManFront::getQueuedWave(s32 playState, s32* out)
 }
 
 // PON_TEST: conv=thiscall ret=int use=front
-PON_FUNC(0x000E9F80) BOOL CAudioManFront::pauseAll() {
+PON_FUNC(0x000E9F80) BOOL CAudioManFront::activateReverb() {
     if (!m_isSetup)
         return FALSE;
-    return CAudioManPerformanceFront::getInstance()->pauseAll();
+    return CAudioManPerformanceFront::getInstance()->activateReverb();
 }
 
 // PON_TEST: conv=thiscall ret=int use=front
-PON_FUNC(0x000E9F99) BOOL CAudioManFront::resumeAll() {
+PON_FUNC(0x000E9F99) BOOL CAudioManFront::deactivateReverb() {
     if (!m_isSetup)
         return FALSE;
-    return CAudioManPerformanceFront::getInstance()->resumeAll();
+    return CAudioManPerformanceFront::getInstance()->deactivateReverb();
 }
 
 // PON_TEST: conv=thiscall args=int ret=int use=front
-PON_FUNC(0x000E9FB2) BOOL CAudioManFront::sendPerformanceCommand9(u32 value) {
+PON_FUNC(0x000E9FB2) BOOL CAudioManFront::setReverbType(u32 type) {
     if (!m_isSetup)
         return FALSE;
-    return CAudioManPerformanceFront::getInstance()->sendPerformanceCommand9(value);
+    return CAudioManPerformanceFront::getInstance()->setReverbType(type);
 }
 
 // PON_TEST: conv=thiscall args=float ret=int use=front
-PON_FUNC(0x000E9FCD) BOOL CAudioManFront::setGain(f32 gain) {
+PON_FUNC(0x000E9FCD) BOOL CAudioManFront::setReverbWetness(f32 wetness) {
     if (!m_isSetup)
         return FALSE;
-    return CAudioManPerformanceFront::getInstance()->setGain(gain);
+    return CAudioManPerformanceFront::getInstance()->setReverbWetness(wetness);
 }
 
 // PON_TEST: conv=thiscall args=int ret=int use=front

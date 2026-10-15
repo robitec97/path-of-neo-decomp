@@ -18,7 +18,7 @@ import re
 import struct
 
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI,
-                               UC_X86_REG_EDX, UC_X86_REG_ESI, UC_X86_REG_ESP)
+                               UC_X86_REG_EDX, UC_X86_REG_ESI, UC_X86_REG_ESP, UC_X86_REG_XMM0)
 
 from . import coff
 from .machine import (ARENA_BASE, CALLEE_SAVED, INIT_ESP, KPCR, PAGE, RECON_BASE, REGS, STACK_BASE, Inconclusive,
@@ -130,7 +130,10 @@ def make_value(kind, seed, index, writes=None):
         return 0 if mode == "zero" else rng.randint(0, 16) if mode == "small" else \
             rng.choice((rng.getrandbits(32), rng.randint(-64, 64) & 0xFFFFFFFF))
     if kind.startswith("{") and kind.endswith("}"):  # {-1|0|1|4}: pick one of the listed values
-        return int(rng.choice(kind[1:-1].split("|")), 0) & 0xFFFFFFFF
+        choice = rng.choice(kind[1:-1].split("|"))
+        if choice == "ptr":     # {0|ptr}: NULL or a fresh block (one per argument / stub call)
+            return ARENA_BASE + index * 0x00100000 + 0x100
+        return int(choice, 0) & 0xFFFFFFFF
     if re.fullmatch(r"0x[0-9A-Fa-f]+|-?\d+", kind):
         return int(kind, 0) & 0xFFFFFFFF
     raise ValueError(f"unknown argument kind {kind!r}")
@@ -160,13 +163,16 @@ class Result:
 
 class Differential:
     def __init__(self, image, symmap, transparent=(), stub_stack_bytes=None, custom_conv=None, arg_types=None,
-                 noreturn=(), deref=None):
+                 noreturn=(), deref=None, custom_ret=None):
         self.image, self.symmap = image, symmap
         self.noreturn = set(noreturn)
         # {callee: [(argument index, bytes)]}: compare what a pointer argument points
         # to when the call is made (config/deref.tsv for every test; spec deref= adds).
         self.deref = {a: [e if len(e) == 3 else (e[0], 0, e[1]) for e in v] for a, v in (deref or {}).items()}
         self.custom_conv = custom_conv or {}
+        # {function: "xmm0"}: a /GL convention returning a float in XMM0 (the reconstruction
+        # returns it in ST0, as a normal float return).
+        self.custom_ret = custom_ret or {}
         # {callee: [mask per stack argument]}: a bool/u8/u16 argument is passed in a
         # full stack word whose upper bits are whatever the register held (MSVC
         # `setcc al; push eax`), so only its low bits carry the value.
@@ -248,6 +254,7 @@ class Differential:
                 m = Machine(self.image, seed, extra=extra, transparent=transparent, executed=executed,
                             signatures=self.image.signatures, stub_stack_bytes=dict(self.stub_stack_bytes))
                 m.custom_conv = self.custom_conv
+                m.custom_ret = self.custom_ret
                 m.returns_this = set(self.returns_this)
                 m.noreturn = self.noreturn
                 m.deref = deref
@@ -435,6 +442,12 @@ class Differential:
         elif ret == "int64":
             if (r1[UC_X86_REG_EAX], r1[UC_X86_REG_EDX]) != (r2[UC_X86_REG_EAX], r2[UC_X86_REG_EDX]):
                 diffs.append("edx:eax differs")
+        elif ret in ("float", "double") and res.address in self.custom_ret:
+            # The original returns the float in XMM0, the reconstruction in ST0 (which must
+            # hold exactly that float; the x87 stack depth differs by design).
+            want, got = r1[UC_X86_REG_XMM0], x87_to_float_bits(s2["fp"][0])
+            if want != got:
+                diffs.append(f"xmm0/st0: 0x{want:08X} / {'not a float' if got is None else f'0x{got:08X}'}")
         elif ret in ("float", "double"):
             if s1["fp"] != s2["fp"]:
                 diffs.append(f"st0/top: {s1['fp']} / {s2['fp']}")
@@ -510,6 +523,25 @@ class Differential:
                     if len(out) >= 8:
                         break
         return out
+
+
+def x87_to_float_bits(reg):
+    """Unicorn's 80-bit register (mantissa, sign|exponent) -> the float's bits, or None
+    when the value is not exactly a float."""
+    mantissa, se = reg
+    sign, exp = se >> 15, se & 0x7FFF
+    if exp == 0x7FFF:                       # inf / NaN: the fraction's top 23 bits
+        frac = (mantissa >> 40) & 0x7FFFFF
+        return (sign << 31) | (0xFF << 23) | frac
+    if mantissa == 0:
+        return sign << 31
+    if mantissa & ((1 << 40) - 1):
+        return None                         # more than 24 significant bits
+    value = mantissa * 2.0 ** (exp - 16383 - 63)
+    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+    if struct.unpack("<f", struct.pack("<I", bits))[0] != value:
+        return None                         # out of float range or below its denormals
+    return bits | (sign << 31)
 
 
 def fmt_call(c, k):

@@ -18,7 +18,7 @@ import re
 import struct
 
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI,
-                               UC_X86_REG_EDX, UC_X86_REG_ESI, UC_X86_REG_ESP)
+                               UC_X86_REG_EDX, UC_X86_REG_ESI, UC_X86_REG_ESP, UC_X86_REG_XMM0)
 
 from . import coff
 from .machine import (ARENA_BASE, CALLEE_SAVED, INIT_ESP, KPCR, PAGE, RECON_BASE, REGS, STACK_BASE, Inconclusive,
@@ -37,11 +37,30 @@ DEFAULT_SPEC = dict(conv="cdecl", this="ptr", args=[], ret="int", seeds=64, exec
                     argmask=[], dead=[], shallow=[])
 
 
+REPEATABLE = ("execute", "poke", "out", "stub", "argmask", "dead", "deref", "shallow", "use")
+
+
+class SpecError(ValueError):
+    pass
+
+
 def parse_spec(text):
-    """'conv=thiscall args=ptr,int ret=bool seeds=32' -> dict."""
+    """'conv=thiscall args=ptr,int ret=bool seeds=32' -> dict.
+
+    List keys (REPEATABLE) accumulate over repeats; a key that holds one value
+    (args, ret, conv, this, seeds, ...) given twice is an error: a second `args=`
+    on a continuation line used to replace the first silently."""
     spec = dict(DEFAULT_SPEC, execute=[], poke=[], out=[], stub=[], argmask=[], dead=[], deref=[], shallow=[])
+    seen = {}
     for key, val in re.findall(r"(\w+)=(\S+)", text):
-        if key in ("execute", "poke", "out", "stub", "argmask", "dead", "deref", "shallow"):   # may repeat
+        if key not in REPEATABLE:
+            if key in seen:
+                raise SpecError(f"{key}= given twice ({key}={seen[key]} and {key}={val}); "
+                                f"only {', '.join(REPEATABLE)} may repeat")
+            seen[key] = val
+        if key == "use":
+            continue                 # fixtures are expanded before parsing (validate.expand_fixtures)
+        if key in REPEATABLE:   # may repeat
             spec[key] = spec[key] + [v for v in val.split(",") if v]
         elif key == "args":
             spec[key] = [v for v in val.split(",") if v]
@@ -55,9 +74,10 @@ def parse_spec(text):
 def parse_deref(item):
     """deref=callee:WHERE:bytes -> (callee, (where, offset, bytes)).
 
-    WHERE is a stack argument index (the pointer it holds), `ecx` or `edx`
-    (the register at the call), each optionally `@offset` into the pointee,
-    or `*0xADDR`, a fixed address (e.g. a field of `this` = 0x4F000100 set
+    WHERE is a stack argument index (the pointer it holds), a register at the
+    call (`ecx`, `edx`; for a /GL custom-convention callee any of its argument
+    registers, e.g. `esi`), each optionally `@offset` into the pointee, or
+    `*0xADDR`, a fixed address (e.g. a field of `this` = 0x4F000100 set
     around the call)."""
     callee, where, size = item.split(":")
     offset = 0
@@ -66,8 +86,17 @@ def parse_deref(item):
     else:
         where, _, off = where.partition("@")
         offset = int(off or "0", 0)
-        where = where.lower() if where.lower() in ("ecx", "edx") else int(where)
+        where = where.lower() if where.lower() in REGS else int(where)
     return int(callee, 16), (where, offset, int(size, 0))
+
+
+def check_register_target(option, callee, where, custom_conv):
+    """A register other than ECX/EDX names an argument of a /GL custom-convention
+    callee (config/custom_conventions); anywhere else it would compare nothing
+    meaningful (the reconstruction passes no argument there)."""
+    if isinstance(where, str) and where not in ("ecx", "edx") and where not in custom_conv.get(callee, ()):
+        raise ValueError(f"{option}: 0x{callee:08X} takes no argument in {where} "
+                         f"(only ecx/edx, or a register listed in config/custom_conventions)")
 
 
 def deref_label(where, offset):
@@ -101,7 +130,10 @@ def make_value(kind, seed, index, writes=None):
         return 0 if mode == "zero" else rng.randint(0, 16) if mode == "small" else \
             rng.choice((rng.getrandbits(32), rng.randint(-64, 64) & 0xFFFFFFFF))
     if kind.startswith("{") and kind.endswith("}"):  # {-1|0|1|4}: pick one of the listed values
-        return int(rng.choice(kind[1:-1].split("|")), 0) & 0xFFFFFFFF
+        choice = rng.choice(kind[1:-1].split("|"))
+        if choice == "ptr":     # {0|ptr}: NULL or a fresh block (one per argument / stub call)
+            return ARENA_BASE + index * 0x00100000 + 0x100
+        return int(choice, 0) & 0xFFFFFFFF
     if re.fullmatch(r"0x[0-9A-Fa-f]+|-?\d+", kind):
         return int(kind, 0) & 0xFFFFFFFF
     raise ValueError(f"unknown argument kind {kind!r}")
@@ -131,13 +163,16 @@ class Result:
 
 class Differential:
     def __init__(self, image, symmap, transparent=(), stub_stack_bytes=None, custom_conv=None, arg_types=None,
-                 noreturn=(), deref=None):
+                 noreturn=(), deref=None, custom_ret=None):
         self.image, self.symmap = image, symmap
         self.noreturn = set(noreturn)
         # {callee: [(argument index, bytes)]}: compare what a pointer argument points
         # to when the call is made (config/deref.tsv for every test; spec deref= adds).
         self.deref = {a: [e if len(e) == 3 else (e[0], 0, e[1]) for e in v] for a, v in (deref or {}).items()}
         self.custom_conv = custom_conv or {}
+        # {function: "xmm0"}: a /GL convention returning a float in XMM0 (the reconstruction
+        # returns it in ST0, as a normal float return).
+        self.custom_ret = custom_ret or {}
         # {callee: [mask per stack argument]}: a bool/u8/u16 argument is passed in a
         # full stack word whose upper bits are whatever the register held (MSVC
         # `setcc al; push eax`), so only its low bits carry the value.
@@ -164,6 +199,10 @@ class Differential:
         # Words the callee never reads cannot matter (and are often register saves
         # the push count took for arguments).
         reads = self.image.callee_arg_reads(target)
+        if reads is not None and target in self.custom_conv:
+            # A /GL custom convention's register arguments lead the compared words
+            # (Machine._call_record); the body's reads count its stack words only.
+            reads += len(self.custom_conv[target])
         if target in self.noreturn and not words:
             # Nothing cleans up after a call that never returns: the callee's own
             # argument reads say how many words it takes.
@@ -189,10 +228,14 @@ class Differential:
         # shallow=callee: its own body runs for real, its callees are stubs again.
         shallow = {int(x, 16) for x in spec["shallow"]}
         site_args = self.image.push_counts(address)
+        # stub=callee:... on a transparent helper (fabs, memcmp, strcmp, ...) stubs it in
+        # this test (recorded like any stubbed call) instead of running it.
+        transparent = self.transparent - {int(item.split(":", 1)[0], 16) for item in spec["stub"]}
         deref = {a: list(v) for a, v in self.deref.items()}
         for item in spec["deref"]:
             # deref=callee:WHERE:bytes -> compare that many bytes at WHERE when the call is made
             callee, entry = parse_deref(item)
+            check_register_target(f"deref={item}", callee, entry[0], self.custom_conv)
             deref.setdefault(callee, []).append(entry)
         for seed in range(spec["seeds"]):
             res.seeds += 1
@@ -208,9 +251,10 @@ class Differential:
             for entry, allowed, extra, regs, stack in (
                     (address, self.image.body(address), ((RECON_BASE, blob),), orig_regs, orig_stack),
                     (recon_entry, code, ((RECON_BASE, blob),), regs, stack)):
-                m = Machine(self.image, seed, extra=extra, transparent=self.transparent, executed=executed,
+                m = Machine(self.image, seed, extra=extra, transparent=transparent, executed=executed,
                             signatures=self.image.signatures, stub_stack_bytes=dict(self.stub_stack_bytes))
                 m.custom_conv = self.custom_conv
+                m.custom_ret = self.custom_ret
                 m.returns_this = set(self.returns_this)
                 m.noreturn = self.noreturn
                 m.deref = deref
@@ -228,7 +272,10 @@ class Differential:
                 states.append((m, outcome))
             (m1, o1), (m2, o2) = states
             res.covered |= m1.covered
-            if "inconclusive" in o1 or "inconclusive" in o2 or o1 == o2 == "timeout":
+            # Both builds ran away (instruction limit, or the lazy-page limit: e.g. a
+            # walk through lazily filled memory that never ends): nothing to compare.
+            if "inconclusive" in o1 or "inconclusive" in o2 or o1 == o2 == "timeout" or \
+                    ("'lazy-limit'" in o1 and "'lazy-limit'" in o2):
                 res.inconclusive.append(o1 if "inconclusive" in o1 else o2)
                 continue
             diffs = self._compare(spec, seed, m1, o1, m2, o2, alias, res)
@@ -298,21 +345,31 @@ class Differential:
             m.write_bytes(addr, data)
         for item in spec["out"]:
             # out=callee:WHERE[:kind] -> the stub writes a value (default stub value, or of
-            # this kind) at WHERE: through stack argument #index, through ECX/EDX
-            # (`ecx@8`: a field of the callee's object), at a fixed address (`*0xADDR`)
-            # or through a pointer stored there (`**0xADDR@off`).
+            # this kind) at WHERE: through argument #index, through ECX/EDX (`ecx@8`: a
+            # field of the callee's object), through an argument register of a /GL custom
+            # convention (`esi`: the result pointer of 0x000BB581; the reconstruction
+            # passes it on the stack), at a fixed address (`*0xADDR`) or through a pointer
+            # stored there (`**0xADDR@off`). A custom-convention callee's arguments count
+            # register arguments first (as the call record and deref= do).
             callee, where, *kind = item.split(":", 2)
             where, _, offset = where.partition("@")
             if where.startswith("**"):
                 where = ("ptr", int(where[2:], 16))
             elif where.startswith("*"):
                 where = ("abs", int(where[1:], 16))
-            elif where.lower() in ("ecx", "edx"):
+            elif where.lower() in REGS:
                 where = where.lower()
+                check_register_target(f"out={item}", int(callee, 16), where, self.custom_conv)
             else:
                 where = int(where)
-            value = (lambda n, kind=kind[0]: make_value(kind, seed, 400 + n)) if kind else None
-            m.out_params.setdefault(int(callee, 16), []).append((where, int(offset or "0", 0), value))
+            entries = m.out_params.setdefault(int(callee, 16), [])
+            # Values are drawn per call. `{...}` lists of one call share the draw (lists
+            # of equal length give aligned tuples, e.g. an actor and its type); other
+            # kinds draw per entry, so the fields of one result (x, y, z of a Vec3,
+            # sine and cosine) differ (the first entry keeps the value it always had).
+            k = 0 if kind and kind[0].startswith("{") else len(entries)
+            value = (lambda n, kind=kind[0], k=k: make_value(kind, seed, 400 + n + 0x10000 * k)) if kind else None
+            entries.append((where, int(offset or "0", 0), value))
         for item in spec["stub"]:
             # stub=callee:kind -> that callee's stub returns values of this kind
             # (e.g. {0|1|1|1}), drawn per call so failure paths can be reached on purpose.
@@ -385,6 +442,12 @@ class Differential:
         elif ret == "int64":
             if (r1[UC_X86_REG_EAX], r1[UC_X86_REG_EDX]) != (r2[UC_X86_REG_EAX], r2[UC_X86_REG_EDX]):
                 diffs.append("edx:eax differs")
+        elif ret in ("float", "double") and res.address in self.custom_ret:
+            # The original returns the float in XMM0, the reconstruction in ST0 (which must
+            # hold exactly that float; the x87 stack depth differs by design).
+            want, got = r1[UC_X86_REG_XMM0], x87_to_float_bits(s2["fp"][0])
+            if want != got:
+                diffs.append(f"xmm0/st0: 0x{want:08X} / {'not a float' if got is None else f'0x{got:08X}'}")
         elif ret in ("float", "double"):
             if s1["fp"] != s2["fp"]:
                 diffs.append(f"st0/top: {s1['fp']} / {s2['fp']}")
@@ -460,6 +523,25 @@ class Differential:
                     if len(out) >= 8:
                         break
         return out
+
+
+def x87_to_float_bits(reg):
+    """Unicorn's 80-bit register (mantissa, sign|exponent) -> the float's bits, or None
+    when the value is not exactly a float."""
+    mantissa, se = reg
+    sign, exp = se >> 15, se & 0x7FFF
+    if exp == 0x7FFF:                       # inf / NaN: the fraction's top 23 bits
+        frac = (mantissa >> 40) & 0x7FFFFF
+        return (sign << 31) | (0xFF << 23) | frac
+    if mantissa == 0:
+        return sign << 31
+    if mantissa & ((1 << 40) - 1):
+        return None                         # more than 24 significant bits
+    value = mantissa * 2.0 ** (exp - 16383 - 63)
+    bits = struct.unpack("<I", struct.pack("<f", value))[0]
+    if struct.unpack("<f", struct.pack("<I", bits))[0] != value:
+        return None                         # out of float range or below its denormals
+    return bits | (sign << 31)
 
 
 def fmt_call(c, k):

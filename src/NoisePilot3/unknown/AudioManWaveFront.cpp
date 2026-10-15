@@ -9,9 +9,8 @@
 #include "unknown/RimTrace.h"
 
 // ---- other translation units -------------------------------------------------------------
-PON_REF(0x000E3F23, &CAudioManWave::operator=);
-PON_REF(0x000E3FB2, &CAudioManWave::setup);
-PON_REF(0x000E4034, &CAudioManWave::shutdown);
+// (The base class's members called here are defined in AudioManWave.cpp; taking the
+// address of a virtual member would bind a vcall thunk, not the member.)
 PON_REF(0x000CB5B9, &CSingleton<CAudioManFront>::create);
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
 PON_REF(0x000E9AC8, &CSingleton<CAudioManBankFront>::create);

@@ -9,6 +9,8 @@
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/ChainImpl.h"
 #include "NoisePilot3/unknown/NP3.h"
 #include "unknown/RimTrace.h"
+#include "unknown/SXAlloc.h"
+#include "unknown/XBFile.h"
 
 // ---- other translation units -------------------------------------------------------------
 PON_REF(0x002EA6D8, &CSingleton<CNP3>::s_instance);
@@ -29,17 +31,12 @@ PON_REF(0x000D826C, &CNP3Slider::update);
 PON_REF(0x000D82B6, &CNP3Slider::getValue);
 PON_REF(0x000D83B0, &CNP3Slider::start);
 
-// The game's file helpers (cdecl; the flag reads from the WAD).
-bool File_Exists_00157291(const char* name, bool inWad);
-PON_REF(0x00157291, &File_Exists_00157291);
-u32 File_GetSize_001572E0(const char* name, bool inWad);
-PON_REF(0x001572E0, &File_GetSize_001572E0);
-void* File_Incbin_001576CD(const char* name, bool inWad, bool a3);
-PON_REF(0x001576CD, &File_Incbin_001576CD);
+// The game's file helpers (XBFile.cpp; the flag reads from the WAD).
+PON_REF(0x00157291, &XBFile_Exists);
+PON_REF(0x001572E0, &XBFile_GetSize);
+PON_REF(0x001576CD, &XBFile_Incbin);
 
-// The platform interface's free callback (0x002EEC88 + 0xE84).
-extern void (*g_np3PlatformFree_002EFB0C)(void* p);
-PON_REF(0x002EFB0C, &g_np3PlatformFree_002EFB0C);
+// The platform interface's free callback (0x002EEC88 + 0xE84): g_pfnFree (SXAlloc.h).
 
 // The constructors / destructors the array forms pass by address.
 extern "C" void CNP3SoundMode_Ctor_000D223C();
@@ -121,22 +118,22 @@ PON_FUNC(0x000D22E3) BOOL CNP3SoundMode::stopPart(u32 part) {
     return TRUE;
 }
 
-// Runs the gain slider; while it rises the loop's gain follows it, once it fell
-// and the mode is inactive the loop stops.
+// Runs the gain slider; while it fades the loop's gain follows it, once the
+// fade is over and the mode is inactive the loop stops.
 // PON_TEST: conv=thiscall ret=int seeds=128 use=mode poke=0x4F000110:{-1|8} poke=0x4F000118:{0|1}
 // PON_TEST: poke=0x4F000134:{0x3F000000|0x3F800000} poke=0x4F000138:{0x3F800000|0x3F000000|0x7FC00000}
 // PON_TEST: stub=0x000D826C:{0|1|1|1} stub=0x000D82B6:f{0.25|0.7} stub=0x000D22E3:{1}
 PON_FUNC(0x000D2326) BOOL CNP3SoundMode::update() {
     if (!m_isSetup)
         return FALSE;
-    BOOL rising = m_gain.m_target > m_gain.m_value;
+    BOOL fading = m_gain.getIsFading();
     if (!m_gain.update(1.0f)) {
         RimTrace("CNP3SoundMode::update():  Failed to update gain slider!\n");
         return FALSE;
     }
     s32 loop = m_handles[1];
     if (loop != -1) {
-        if (rising == TRUE) {
+        if (fading == TRUE) {
             CSingleton<CNP3>::create();
             CNP3* np3 = CSingleton<CNP3>::s_instance;
             np3->setGain(loop, NP3_TYPE_SEQUENCE, (f32)m_gain.getValue());
@@ -348,7 +345,7 @@ PON_FUNC(0x000D27DA) BOOL CNP3MiscMan::shutdown() {
         m_soundModes[i].shutdown();
     NP3Delete(m_soundModes, TRUE);
     if (m_records) {
-        g_np3PlatformFree_002EFB0C(m_records);
+        g_pfnFree(m_records);
         m_records = NULL;
     }
     m_numSoundModes = 0;
@@ -418,9 +415,9 @@ PON_FUNC(0x000D29F9) BOOL CNP3MiscMan::setup() {
     if (!CSingleton<CNP3>::s_instance)
         return FALSE;
     const char* name = "common\\misc\\SoundModes.bin";
-    if (File_Exists_00157291(name, true)) {
-        m_numSoundModes = File_GetSize_001572E0(name, true) / sizeof(NP3SoundModeRecord);
-        m_records = (NP3SoundModeRecord*)File_Incbin_001576CD(name, true, false);
+    if (XBFile_Exists(name, true)) {
+        m_numSoundModes = XBFile_GetSize(name, true) / sizeof(NP3SoundModeRecord);
+        m_records = (NP3SoundModeRecord*)XBFile_Incbin(name, true, false);
         if (!m_records) {
             RimTrace("CNP3MiscMan::setup():  Failed to read %s!\n", name);
             shutdown();

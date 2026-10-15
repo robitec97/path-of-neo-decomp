@@ -9,7 +9,7 @@
 // operator== 0x000D352C). Method names come from the "CNP3Preset::<name>()"
 // messages where a method has one (loadAbort, unloadData, callbackLoaded,
 // callbackAudioMan, stateReady, update, setup, operator=); the others are
-// descriptive. NP3.cpp sees this class through NP3Views.h (a minimal view).
+// descriptive.
 #pragma once
 #include "NoisePilot3/unknown/NP3Group.h"
 
@@ -75,7 +75,7 @@ public:
     BOOL setFlag40(BOOL on);          // 0x000D346A
     BOOL setFlag80(BOOL on);          // 0x000D3480
 
-    BOOL unload();                    // 0x000D353E: requests the unload (NP3Views.h: "unloadData")
+    BOOL unload();                    // 0x000D353E: requests the unload (sets FLAG_UNLOAD; descriptive)
     BOOL stateLoading();              // 0x000D3552
     BOOL stateCapturing();            // 0x000D356D
     BOOL stateFailed();               // 0x000D3588
@@ -85,9 +85,7 @@ public:
     BOOL stateCaptured();             // 0x000D360E
     BOOL statePlayable();             // 0x000D36A5
     BOOL stateCaptureFailed();        // 0x000D36D5
-    // 0x000D372A: its message says "CNP3Preset::unloadData()"; NP3.cpp binds
-    // that name to 0x000D353E (NP3Views.h), so this one is releaseData.
-    BOOL releaseData();
+    BOOL unloadData();                // 0x000D372A: releases the samples and the data
     static void callbackLoaded(u32 bytesRead, u32 size, s32 index);              // 0x000D37DB
     static void callbackAudioMan(s32 event, u32 a2, s32 index, u32 layer);       // 0x000D3885
     BOOL load();                      // 0x000D38F5
@@ -95,7 +93,7 @@ public:
     BOOL stateLoaded();               // 0x000D3B0E
     BOOL stateUnloading();            // 0x000D3DD6
     BOOL update();                    // 0x000D3E01
-    BOOL shutdown();                  // 0x000D3F1D (NP3Views.h: "unload_D3F1D")
+    BOOL shutdown();                  // 0x000D3F1D
     BOOL setup(s32 index, u16 id, s32 fileOffset, BOOL flag08, BOOL flag40, BOOL flag80,
                NP3PresetCallback callback, u32 user);   // 0x000D3FE7
 

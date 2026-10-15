@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/SG/SG_SceneNode.cpp
+address	symbol	spec	evidence
+0x0016FCD3	??_GsgSceneNode@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr stub=0x0016FC83:{0}	slot 0 of the sgSceneNode vftable (0x002AE728): ~sgSceneNode (0x0016FC83), operator delete when flags & 1

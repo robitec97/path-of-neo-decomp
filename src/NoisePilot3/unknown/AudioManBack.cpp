@@ -91,11 +91,7 @@ PON_REF(0x000DF223, &CAudioManPerformanceBack::resumeAll);
 PON_REF(0x000DF6E5, &CAudioManPerformanceBack::update);
 PON_REF(0x000DFCE5, &CAudioManPerformanceBack::setup);
 
-// CAudioManPerformanceBack::activateReverb (0x000DEEDF) returns BOOL (0 when
-// not set up); called here by address so its return value is tested as the
-// original does.
-BOOL __thiscall NP3PerformanceBack_ActivateReverb_000DEEDF(CAudioManPerformanceBack* self);
-PON_REF(0x000DEEDF, &NP3PerformanceBack_ActivateReverb_000DEEDF);
+PON_REF(0x000DEEDF, &CAudioManPerformanceBack::activateReverb);   // BOOL (FALSE when not set up)
 
 // The listener stance's defaults (.data CAudioManVector globals, their vptrs
 // set by dynamic initializers): (0, 0, 0), (0, 1, 0), (0, 0, 1). Names descriptive.
@@ -759,7 +755,7 @@ PON_FUNC(0x000D96A3) BOOL CAudioManBack::receivePackets() {
                     RimTrace("CAudioManBack::receivePackets():  Failed to deactivate reverb!\n");
                 break;
             case 8:
-                if (!NP3PerformanceBack_ActivateReverb_000DEEDF(performance))
+                if (!performance->activateReverb())
                     RimTrace("CAudioManBack::receivePackets():  Failed to activate reverb!\n");
                 break;
             case 9: {

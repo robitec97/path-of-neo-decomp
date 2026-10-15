@@ -89,3 +89,30 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
   executes them (stubs clobber ECX / EDX).
 - Bytes pushed in dwords with stale upper bytes (Actor_PickUp, CreateRegion, AddBodiesInSphere)
   are typed in `config/callee_types.d/SX2AnimPlayerCallback.tsv`.
+- The handler's test runs one command per seed (weighted list, sub-commands in bits 8-15) on one
+  object graph (AI 0x41000000 with actor 0x43000000, other AIs 0x411-0x413xxxxx, items 0x47000000 /
+  0x47100000, zone 0x46000000 with five triggers and their planes, tables, game pointers ...) whose
+  fields take several values per seed. Page 0 is poked into a sane AI / actor so that a NULL AI (0x1D)
+  or a NULL actor (the -1 attacker ids) still leads to defined memory.
+- The AI's own handler pointer (+0x5F0) is a test address (0x7C500000): with 0x000B65AB itself the
+  original would run its own body recursively while the reconstruction's call is a stub.
+- clang drops NULL tests after a dereference of the same pointer (0x09's item, 0x11's right-hand
+  item, 0x1E's params); empty `asm` statements keep them. 0x1E's rumble length (2 x damage) wraps around
+  (the original's `lea`).
+
+## Addition: PARTIALs of other files (this pass)
+
+- `Actor_Free` `0x000B4160` (SX2Actor.cpp): VALIDATED. The held-item loop (`0x000B42D1`) runs with an
+  item in +0x3EC; the recursive Actor_Free(item) (the reconstruction calls its own copy) unlinks it
+  through Actor_SetOwner, whose stub clears the owner's +0x3EC (`out=0x000ABDDA:*0x400003EC:0`);
+  `0x000B4493` is excluded with `dead=` (the same aiheader slot +0x1F0 was cleared 0x33 bytes
+  earlier; only NULL is stored in between). The other aiheader's record count (+0xDC) is bounded,
+  which also removes the earlier timeouts.
+- `Bullet_HitActors` `0x000B3285` (SX2Actor.cpp): the missing `+= 360` (`0x000B3AE6`) needs a
+  heading difference below -360 (stubs of Vec2::HeadingDegreesUnit now include -300 / 300).
+- `SX3PostFX_Fan` `0x000A9A25` (SX3PostFX.cpp): the unsigned-to-float fix-up of `segments`
+  (`0x000A9AD9`) is reached with segments 0xCCCCCCD0 and rings 0 (the sine table count
+  segments + segments / 4 wraps to 4). The fix-up of `rings` (`0x000A9B4D`) needs rings >= 2^31, i.e.
+  2^31 iterations of the ring loop: beyond the harness's 2,000,000-instruction limit, so the function
+  stays PARTIAL (harness limitation; with rings >= 1 the huge segment count also times out: those
+  seeds are inconclusive).

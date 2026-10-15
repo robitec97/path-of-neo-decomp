@@ -29,7 +29,7 @@ static inline __attribute__((always_inline)) void np3InstanceDefaults(CNP3Instan
     self->m_maxDistance = NP3_MAX_DISTANCE;
     self->m_distanceMultiplier = 1.0f;
     self->m_minDistance = 1.0f;
-    self->m_reverbMix = 0.0f;
+    self->m_dopplerFactor = 0.0f;
     for (s32 i = 0; i < 6; i++)
         self->m_channelGains[i] = 1.0f;
 }
@@ -51,12 +51,12 @@ PON_FUNC(0x000D1B61) CNP3Instance::CNP3Instance() {
     m_user1 = 0;
     m_user2 = 0;
     m_pauseCount = 0;
-    m_pan = 0.0f;
+    m_reverbWetness = 0.0f;
     *np3Position(this) = g_np3Origin_002D551C;
     m_maxDistance = NP3_MAX_DISTANCE;
     m_distanceMultiplier = 1.0f;
     m_minDistance = 1.0f;
-    m_reverbMix = 0.0f;
+    m_dopplerFactor = 0.0f;
     for (s32 i = 0; i < 6; i++)
         m_channelGains[i] = 1.0f;
 }
@@ -75,12 +75,12 @@ PON_FUNC(0x000D1C28) CNP3Instance& CNP3Instance::operator=(const CNP3Instance& o
                 m_pauseCount = other.m_pauseCount;
                 m_gain = other.m_gain;
                 m_pitch = other.m_pitch;
-                m_pan = other.m_pan;
+                m_reverbWetness = other.m_reverbWetness;
                 *np3Position(this) = other.m_position;
                 m_distanceMultiplier = other.m_distanceMultiplier;
                 m_minDistance = other.m_minDistance;
                 m_maxDistance = other.m_maxDistance;
-                m_reverbMix = other.m_reverbMix;
+                m_dopplerFactor = other.m_dopplerFactor;
                 for (s32 i = 0; i < 6; i++)
                     m_channelGains[i] = other.m_channelGains[i];
             } else {
@@ -105,7 +105,7 @@ PON_FUNC(0x000D1CE6) BOOL CNP3Instance::setup(s32 index, u16 soundId, NP3Instanc
     m_user2 = user2;
     m_gain = 1.0f;
     m_pitch = 1.0f;
-    m_pan = 0.0f;
+    m_reverbWetness = 0.0f;
     *np3Position(this) = g_np3Origin_002D551C;
     m_flags |= 1;
     np3InstanceDefaults(this);
@@ -120,7 +120,7 @@ PON_FUNC(0x000D1D9B) BOOL CNP3Instance::shutdown() {
     m_pauseCount = 0;
     m_gain = 1.0f;
     m_pitch = 1.0f;
-    m_pan = 0.0f;
+    m_reverbWetness = 0.0f;
     *np3Position(this) = g_np3Origin_002D551C;
     m_flags &= ~1;
     np3InstanceDefaults(this);
@@ -179,10 +179,10 @@ PON_FUNC(0x000D1E8E) BOOL CNP3Instance::getPitch(f32* out) {
 
 // vftable slot 13.
 // PON_TEST: conv=thiscall args=ptr ret=int use=instance
-PON_FUNC(0x000D1EA6) BOOL CNP3Instance::getPan(f32* out) {
+PON_FUNC(0x000D1EA6) BOOL CNP3Instance::getReverbWetness(f32* out) {
     if (!(m_flags & 1))
         return FALSE;
-    *out = m_pan;
+    *out = m_reverbWetness;
     return TRUE;
 }
 
@@ -216,10 +216,10 @@ PON_FUNC(0x000D1EFF) BOOL CNP3Instance::getMinMaxDistance(f32* minDistance, f32*
 
 // vftable slot 20.
 // PON_TEST: conv=thiscall args=ptr ret=int use=instance
-PON_FUNC(0x000D1F20) BOOL CNP3Instance::getReverbMix(f32* out) {
+PON_FUNC(0x000D1F20) BOOL CNP3Instance::getDopplerFactor(f32* out) {
     if (!(m_flags & 1))
         return FALSE;
-    *out = m_reverbMix;
+    *out = m_dopplerFactor;
     return TRUE;
 }
 
@@ -280,18 +280,18 @@ PON_FUNC(0x000D2022) BOOL CNP3Instance::setPitch(f32 pitch) {
     return TRUE;
 }
 
-// vftable slot 12: clamped to [0, 1].
+// vftable slot 12 ("setReverbWetness", see NP3Instance.h): clamped to [0, 1].
 // PON_TEST: conv=thiscall ret=int seeds=128 use=instance
 // PON_TEST: args={0|0x80000000|0xBF800000|0x3F800000|0x3F800001|0x7FC00000|0x3F000000}
-PON_FUNC(0x000D2059) BOOL CNP3Instance::setPan(f32 pan) {
+PON_FUNC(0x000D2059) BOOL CNP3Instance::setReverbWetness(f32 wetness) {
     if (!(m_flags & 1))
         return FALSE;
-    f32 p = pan;
+    f32 p = wetness;
     if (0.0f > p)
         p = 0.0f;
     else if (p > 1.0f)
         p = 1.0f;
-    m_pan = p;
+    m_reverbWetness = p;
     return TRUE;
 }
 
@@ -329,18 +329,18 @@ PON_FUNC(0x000D20C2) BOOL CNP3Instance::setMinMaxDistance(f32 minDistance, f32 m
     return TRUE;
 }
 
-// vftable slot 19: clamped to [0, 10].
+// vftable slot 19 ("setDopplerFactor", see NP3Instance.h): clamped to [0, 10].
 // PON_TEST: conv=thiscall ret=int seeds=128 use=instance
 // PON_TEST: args={0|0x80000000|0xBF800000|0x41200000|0x41200001|0x7FC00000|0x3F000000}
-PON_FUNC(0x000D2122) BOOL CNP3Instance::setReverbMix(f32 mix) {
+PON_FUNC(0x000D2122) BOOL CNP3Instance::setDopplerFactor(f32 factor) {
     if (!(m_flags & 1))
         return FALSE;
-    f32 m = mix;
+    f32 m = factor;
     if (0.0f > m)
         m = 0.0f;
     else if (m > 10.0f)
         m = 10.0f;
-    m_reverbMix = m;
+    m_dopplerFactor = m;
     return TRUE;
 }
 

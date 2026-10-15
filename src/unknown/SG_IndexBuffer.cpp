@@ -9,7 +9,7 @@
 // .rdata 0x002AD99C-0x002AD9FF (the suSharedObject, sgIndexBuffer and
 // sgIndexBuffer_Xbox vftables, the serialiser labels). The functions are in
 // link order.
-#include "SG/SG_IndexBuffer.h"
+#include "unknown/SG_IndexBuffer.h"
 
 #include "SF_FileSystem/SF_Serialiser.h"
 

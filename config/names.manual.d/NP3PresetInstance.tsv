@@ -27,7 +27,7 @@ address	name	kind
 0x000D4FFB	CNP3PresetInstance::stateLoadedMaster	function
 0x000D5174	CNP3PresetInstance::statePlaying	function
 0x000D578D	CNP3PresetInstance::update	function
-# evidence: descriptive (CNP3::callbackPreset / callbackNP3 events; NP3Views.h calls them onPresetLoaded / onPresetFailed / onSample0 / onSample1 / onSample9)
+# evidence: descriptive (CNP3::callbackPreset / callbackNP3 events 0 / 1 / 9 of a sample instance; NP3.cpp now calls them by these names too; event 2 is the folded 0x000D782D, onSampleInstancePlaying in NP3PresetInstance.h)
 0x000D4314	CNP3PresetInstance::onPresetLoaded	function
 0x000D4325	CNP3PresetInstance::onPresetFailed	function
 0x000D4346	CNP3PresetInstance::onSampleInstanceCaptured	function

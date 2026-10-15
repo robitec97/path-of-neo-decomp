@@ -1,0 +1,6 @@
+# symbol	address	note: symbols of src/SG/SG_Texture.cpp and SG_Texture_Xbox.cpp that PON_REF cannot name
+symbol	address	note
+??1sgTexture@@UAE@XZ	0x000A8D68	sgTexture's implicit destructor is suNonCopyable's: its out-of-line copy (SX3Material.cpp's suNonCopyable_Destroy_000A8D68, a vftable store) is what the deleting destructor 0x001700C8 and ~sgTexture_Xbox (0x0017033D) call and ~sgTextureCube_Xbox (0x001707E8) jumps to
+_D3DTexture_LockRect@20	0x00221320	D3D8 D3DTexture_LockRect(texture, level, locked rect, rect, flags) (names.tsv xdk name; ret 0x14); sgTexture_Xbox::LockRect
+_D3DResource_AddRef@4	0x0021BE70	D3D8 D3DResource_AddRef(resource) (names.tsv xdk name; ret 4); the texture constructors
+_XGSetCubeTextureHeader@32	0x0022F38E	XGraphics cube texture header (edge length, levels, usage, format, pool, texture, data, pitch; ret 0x20); name a hypothesis from the arguments, next to XGSetTextureHeader (0x0022F364)

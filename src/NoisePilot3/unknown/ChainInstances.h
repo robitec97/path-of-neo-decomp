@@ -13,112 +13,23 @@
 // hypothesis of convenience: the instances were most likely emitted for the game
 // code that first used them (the first object of the link, a level script).
 //
-// The CNP3* element classes (NoisePilot3's preset/instance classes, code around
-// 0x000D1486-0x000D7C6B) are not reconstructed yet: the views below declare
-// only their size and the members these instances call. Class names and bases
-// from RTTI; member names are descriptive.
+// The CNP3* element classes are NoisePilot3's preset / instance classes (code
+// 0x000D1486-0x000D7C6B, their own files).
 #pragma once
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/Chain.h"
 #include "NoisePilot3/unknown/DiskManFront.h"
 #include "NoisePilot3/unknown/DiskManRequestFront.h"
 #include "NoisePilot3/unknown/HeapBase.h"
 
-// ---- element classes (minimal views) ---------------------------------------------------
-
-// RTTI: base CHeapBase, vftable 0x0028EEAC (scalar deleting destructor 0x000D40AC,
-// operator= 0x000D40C8, operator== 0x000D352C).
-class CNP3Preset : public CHeapBase {
-public:
-    CNP3Preset();                                                     // 0x000D3496
-    virtual ~CNP3Preset();                                            // 0x000D3F9D
-    virtual CNP3Preset& operator=(const CNP3Preset& other);           // slot 1
-    virtual BOOL operator==(const CNP3Preset& other);                 // slot 2
-
-    u8 m_body[0xC0 - 4];
-};
-PON_SIZE(CNP3Preset, 0xC0);
-
-// No vftable (not in RTTI). The key is the first halfword: operator== is inline
-// (CChain<CNP3PresetData>::find and operator== compare it directly).
-class CNP3PresetData {
-public:
-    CNP3PresetData();                                                 // 0x000D1486
-    ~CNP3PresetData();                                                // 0x000D18B8 (jmp 0x000D180F)
-    CNP3PresetData& operator=(const CNP3PresetData& other);           // 0x000D18BD
-    BOOL operator==(const CNP3PresetData& other) const { return m_id == other.m_id; }
-
-    u16 m_id;          // 0x00
-    u8 m_body[0x0E];   // 0x02
-};
-PON_SIZE(CNP3PresetData, 0x10);
-
-// RTTI: base CHeapBase, vftable 0x0028E804 with 25 slots (slot 24 is _purecall).
-// The derived instance classes append operator= (slot 25) and operator== (slot
-// 26, 0x000EB872, one folded body for all three).
-class CNP3Instance : public CHeapBase {
-public:
-    virtual ~CNP3Instance();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
-    virtual void vf04();
-    virtual void vf05();
-    virtual void vf06();
-    virtual void vf07();
-    virtual void vf08();
-    virtual void vf09();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
-    virtual void vf17();
-    virtual void vf18();
-    virtual void vf19();
-    virtual void vf20();
-    virtual void vf21();
-    virtual void vf22();
-    virtual void vf23();
-    virtual void vf24();
-};
-
-// RTTI: base CNP3Instance, vftable 0x00290C2C (33 slots).
-class CNP3SampleInstance : public CNP3Instance {
-public:
-    CNP3SampleInstance();                                                     // 0x000D6678
-    virtual ~CNP3SampleInstance();                                            // 0x000D73BC
-    virtual CNP3SampleInstance& operator=(const CNP3SampleInstance& other);   // slot 25 (0x000D66DE)
-    virtual BOOL operator==(const CNP3SampleInstance& other);                 // slot 26
-
-    u8 m_body[0x94 - 4];
-};
-PON_SIZE(CNP3SampleInstance, 0x94);
-
-// RTTI: base CNP3Instance, vftable 0x0028F194 (30 slots).
-class CNP3PresetInstance : public CNP3Instance {
-public:
-    CNP3PresetInstance();                                                     // 0x000D41F7
-    virtual ~CNP3PresetInstance();                                            // 0x000D4FC3
-    virtual CNP3PresetInstance& operator=(const CNP3PresetInstance& other);   // slot 25 (0x000D4244)
-    virtual BOOL operator==(const CNP3PresetInstance& other);                 // slot 26
-
-    u8 m_body[0xF4 - 4];
-};
-PON_SIZE(CNP3PresetInstance, 0xF4);
-
-// RTTI: base CNP3Instance, vftable 0x00291A0C (30 slots).
-class CNP3SequenceInstance : public CNP3Instance {
-public:
-    CNP3SequenceInstance();                                                       // 0x000D7760
-    virtual ~CNP3SequenceInstance();                                              // 0x000D7C6B
-    virtual CNP3SequenceInstance& operator=(const CNP3SequenceInstance& other);   // slot 25 (0x000D7793)
-    virtual BOOL operator==(const CNP3SequenceInstance& other);                   // slot 26
-
-    u8 m_body[0x88 - 4];
-};
-PON_SIZE(CNP3SequenceInstance, 0x88);
+// ---- element classes ---------------------------------------------------------------------
+// Their full declarations (NoisePilot3's preset / instance files). The instances
+// call only their constructors, destructors, operator= and operator== (vftable
+// slots 1 / 2 of CNP3Preset, 25 / 26 of the instance classes; CNP3PresetData's
+// operator== is inline and compares the id).
+#include "NoisePilot3/unknown/NP3Preset.h"
+#include "NoisePilot3/unknown/NP3PresetInstance.h"
+#include "NoisePilot3/unknown/NP3SampleInstance.h"
+#include "NoisePilot3/unknown/NP3SequenceInstance.h"
 
 // ---- the instances ------------------------------------------------------------------------
 // Every member these instances define is an explicit specialization (declared

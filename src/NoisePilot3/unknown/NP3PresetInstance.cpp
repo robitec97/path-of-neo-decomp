@@ -10,7 +10,9 @@
 // starts at 0x000D591D. File name after the class (a hypothesis).
 #include "NoisePilot3/unknown/NP3PresetInstance.h"
 
+#include "NoisePilot3/unknown/AudioManFront.h"
 #include "NoisePilot3/unknown/NP3.h"
+#include "NoisePilot3/unknown/NP3MixMan.h"
 #include "NoisePilot3/unknown/NP3Preset.h"
 #include "NoisePilot3/unknown/NP3SampleInstance.h"
 #include "NoisePilot3/unknown/Sleeper.h"
@@ -25,21 +27,15 @@ PON_REF(0x002EB6A4, &CSingleton<CSleeper>::s_instance);
 PON_REF(0x000F0405, &CSleeper::sleep);
 PON_REF(0x000F07DB, &NP3_RandomRange);
 
-// The audio manager's front end and the mix manager (other files): only what
-// is called here, as free __thiscall functions (names descriptive).
-class CAudioManFront;
-class CNP3MixMan;
+// The audio manager's front end and the mix manager (other files).
 PON_REF(0x000CB5B9, &CSingleton<CAudioManFront>::create);
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
 PON_REF(0x00022E2B, &CSingleton<CNP3MixMan>::create);
 PON_REF(0x002EA6DC, &CSingleton<CNP3MixMan>::s_instance);
 // The listener's position (out: a pointer to the audio manager's vector).
-BOOL __thiscall CAudioManFront_GetListener_000E9DAD(CAudioManFront* self, CAudioManVector** position, void* a2,
-                                                    void* a3);
-PON_REF(0x000E9DAD, &CAudioManFront_GetListener_000E9DAD);
+PON_REF(0x000E9DAD, &CAudioManFront::getListener);
 // "CNP3MixMan::getGroupMixingGain()" (emitted in CIMS's file).
-BOOL __thiscall CNP3MixMan_GetGroupMixingGain_000C78E3(CNP3MixMan* self, u32 category, f32* out);
-PON_REF(0x000C78E3, &CNP3MixMan_GetGroupMixingGain_000C78E3);
+PON_REF(0x000C78E3, &CNP3MixMan::getGroupMixingGain);
 
 // The audio manager's conversions (AudioManUtility.cpp; unrounded ST0).
 x87 NP3_SemitonesToScalar_000E3853(f32 semitones);
@@ -319,7 +315,7 @@ PON_FUNC(0x000D4409) BOOL CNP3PresetInstance::stateStopping() {
 
 // PON_TEST: conv=thiscall ret=int poke=0x4F000100:0x0028F194 stub=0x000D2059:{0|1}
 PON_FUNC(0x000D442C) BOOL CNP3PresetInstance::setInitialSettings() {
-    if (!setPan(1.0f)) {
+    if (!setReverbWetness(1.0f)) {
         RimTrace("CNP3PresetInstance::setInitialSettings():  Failed to set initial reverb wetness!\n");
         return FALSE;
     }
@@ -635,9 +631,9 @@ PON_FUNC(0x000D4AE5) BOOL CNP3PresetInstance::stateUnloading() {
 // gains (all ones with layer flag 0x80; LFE only with 0x04; else by group:
 // front only for 11, front pair for 0x1B / 0x1C, rears at half for the others
 // -- for the surround groups only on Dolby Digital output), looping settings,
-// a random start delay, the capture kind and fast / faster / 0x10000 flags,
-// reverb wetness, Doppler factor and (positional layers) position and
-// distances.
+// a random start delay, the audio source (2 for groups 10-13, 3 for 0x15,
+// else 0) and fast / faster / 0x10000 flags, reverb wetness, Doppler factor and
+// (positional layers) position and distances.
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=int seeds=1024 poke=0x40000100:0x00290C2C
 // PON_TEST: poke=0x40000104:{0x100|0x2100|0x2106} poke=0x4F000104:{0x100|0x102|0x104|0x106}
 // PON_TEST: poke=0x40100104:{0x000B0300|0x000C6000|0x000A6300|0x000D6400|0x00151000|0x00582000|0x0000FF00|0x00008000}
@@ -725,18 +721,18 @@ PON_FUNC(0x000D4B20) BOOL CNP3PresetInstance::setSampleInstanceInitialSettings(C
     u32 range = l->m_delayRange;
     s32 r = NP3_RandomRange(-(s32)range, range);
     instance->m_delay = (s32)(l->m_delay + r) < 0 ? 0 : r;
-    s32 kind;
+    s32 source;
     if (group == 0xB) {
         faster = TRUE;
-        kind = 2;
+        source = 2;
     } else if (group == 0xC || group == 0xA || group == 0xD) {
-        kind = 2;
+        source = 2;
     } else if (group == 0x15) {
         flag10000 = TRUE;
         faster = TRUE;
-        kind = 3;
+        source = 3;
     } else {
-        kind = 0;
+        source = 0;
         if (group == 0x58) {
             flag10000 = TRUE;
             faster = TRUE;
@@ -751,17 +747,17 @@ PON_FUNC(0x000D4B20) BOOL CNP3PresetInstance::setSampleInstanceInitialSettings(C
         fast = TRUE;
     if ((u8)(presetFlags & CNP3Preset::FLAG_80) == CNP3Preset::FLAG_80 || (u8)(m_flags & 4) == 4)
         faster = TRUE;
-    instance->m_kind = (u16)kind;
+    instance->m_source = (u16)source;
     instance->setFlag8000(fastLoad);
     if (faster == FALSE)
         NP3_SetFlag2_000C99F1(instance, fast);
     NP3_SetFlag4_000E3EBC(instance, faster);
     instance->setFlag10000(flag10000);
-    if (!instance->setPan((f32)((x87)(s32)l->m_reverb * (x87)0.01f * (x87)m_pan))) {
+    if (!instance->setReverbWetness((f32)((x87)(s32)l->m_reverb * (x87)0.01f * (x87)m_reverbWetness))) {
         RimTrace("CNP3PresetInstance::setSampleInstanceInitialSettings():  Failed to set reverb wetness!\n");
         return FALSE;
     }
-    if (!instance->setReverbMix((f32)((x87)m_reverbMix * (x87)data->m_08))) {
+    if (!instance->setDopplerFactor((f32)((x87)m_dopplerFactor * (x87)data->m_08))) {
         RimTrace("CNP3PresetInstance::setSampleInstanceInitialSettings():  Failed to set Doppler factor!\n");
         return FALSE;
     }
@@ -797,7 +793,7 @@ PON_FUNC(0x000D4F1E) BOOL CNP3PresetInstance::checkRange(CNP3SampleInstance* ins
     f32 distance = 0.0f;
     f32 minDistance = 0.0f;
     f32 maxDistance = 0.0f;
-    if (!CAudioManFront_GetListener_000E9DAD(CSingleton<CAudioManFront>::getInstance(), &listener, NULL, NULL)) {
+    if (!CSingleton<CAudioManFront>::getInstance()->getListener(&listener, NULL, NULL)) {
         RimTrace("CNP3PresetInstance::checkRange():  Failed to get Listener stance!\n");
         return FALSE;
     }
@@ -963,7 +959,7 @@ PON_FUNC(0x000D5174) BOOL CNP3PresetInstance::statePlaying(f32 dt, f32 pitch) {
         m_state = STATE_PRE_STOPPING;
         return TRUE;
     }
-    if (!CNP3MixMan_GetGroupMixingGain_000C78E3(mixMan, groupData->m_id, &mixGain)) {
+    if (!mixMan->getGroupMixingGain(groupData->m_id, &mixGain)) {
         RimTrace("CNP3PresetInstance::statePlaying():  Failed to get Group's current mixing gain!\n");
         m_state = STATE_PRE_STOPPING;
         return TRUE;

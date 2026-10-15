@@ -59,9 +59,9 @@
   specializations (declared up front in ChainInstances.h); the out-of-line
   ~CChain and CChainLink() are validated as generated functions from explicit
   instantiations. Chain.h gained `CChainLink::setData` (declaration only).
-  The CNP3 element classes are minimal views (size, constructor/destructor,
-  operator= / operator== in the right vftable slots; CNP3Instance declares 24
-  placeholder virtuals `vf01`..`vf24`).
+  The CNP3 element classes were minimal views at first; since the naming
+  pass ChainInstances.h includes their full headers (NP3Preset.h,
+  NP3SampleInstance.h, NP3PresetInstance.h, NP3SequenceInstance.h).
 - **harness** As in Heap.cpp, the original's register saves pushed right before
   a call (`push edi`) are counted as arguments of getCapacity (operator==),
   getFirst (operator=) and the link destructor (NP3Delete<link>): `argmask`

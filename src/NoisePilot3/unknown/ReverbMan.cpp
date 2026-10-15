@@ -10,6 +10,7 @@
 #include "NoisePilot3/unknown/ReverbMan.h"
 
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/ChainImpl.h"
+#include "NoisePilot3/unknown/AudioManFront.h"
 #include "NoisePilot3/unknown/Singleton.h"
 
 // ---- other translation units -------------------------------------------------------------
@@ -23,18 +24,14 @@ PON_REF(0x00170432, &AlignUpU32);
 class CNP3;
 PON_REF(0x002EA6D8, &CSingleton<CNP3>::s_instance);
 
-// The audio manager's front end (its own files; create() is in NP3.cpp's range).
-// Its reverb calls forward to the performance object; names descriptive.
-class CAudioManFront;
+// The audio manager's front end (AudioManFront.cpp; create() is in NP3.cpp's
+// range). Its reverb calls forward to the performance object (performance
+// commands 8 / 7 / 9 / 10 to the back end).
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
-BOOL __thiscall NP3Front_EnableReverb_000E9F80(CAudioManFront* self);
-PON_REF(0x000E9F80, &NP3Front_EnableReverb_000E9F80);
-BOOL __thiscall NP3Front_DisableReverb_000E9F99(CAudioManFront* self);
-PON_REF(0x000E9F99, &NP3Front_DisableReverb_000E9F99);
-BOOL __thiscall NP3Front_SetReverbType_000E9FB2(CAudioManFront* self, s32 type);
-PON_REF(0x000E9FB2, &NP3Front_SetReverbType_000E9FB2);
-BOOL __thiscall NP3Front_SetReverbLevel_000E9FCD(CAudioManFront* self, f32 level);
-PON_REF(0x000E9FCD, &NP3Front_SetReverbLevel_000E9FCD);
+PON_REF(0x000E9F80, &CAudioManFront::activateReverb);
+PON_REF(0x000E9F99, &CAudioManFront::deactivateReverb);
+PON_REF(0x000E9FB2, &CAudioManFront::setReverbType);
+PON_REF(0x000E9FCD, &CAudioManFront::setReverbWetness);
 
 // The constructor / destructor by address (the array form of NP3New passes them).
 extern "C" void CReverbMan_Ctor_000D8513();
@@ -111,11 +108,11 @@ PON_FUNC(0x000D85AF) BOOL CReverbMan::update() {
             m_level.update(1.0f);
             f32 level = reverbLevel(this);
             if (levelIsDown(this)) {
-                NP3Front_SetReverbType_000E9FB2(np3Front(), slot->m_type);
-                NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                np3Front()->setReverbType(slot->m_type);
+                np3Front()->setReverbWetness(level);
                 m_level.start((f32)m_level.getValue(), 1.0f, m_level.m_duration, CNP3Slider::MODE_FOURTH);
             } else {
-                NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                np3Front()->setReverbWetness(level);
             }
         }
     }
@@ -149,27 +146,27 @@ PON_FUNC(0x000D86CF) BOOL CReverbMan::start(s32 priority, s32 type, f32 wetness,
             if (wetness != m_slots[current].m_wetness) {
                 m_wetness.start((f32)m_wetness.getValue(), wetness, (f32)(u32)time, CNP3Slider::MODE_FOURTH);
                 f32 level = reverbLevel(this);
-                NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                np3Front()->setReverbWetness(level);
             }
         } else if (time == 0) {
             m_level.start((f32)m_level.getValue(), 1.0f, 0.0f, CNP3Slider::MODE_FOURTH);
             m_wetness.start((f32)m_wetness.getValue(), wetness, 0.0f, CNP3Slider::MODE_FOURTH);
             f32 level = reverbLevel(this);
-            NP3Front_SetReverbType_000E9FB2(np3Front(), type);
-            NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+            np3Front()->setReverbType(type);
+            np3Front()->setReverbWetness(level);
         } else {
             f32 fadeTime = (f32)(u32)time;
             m_wetness.start((f32)m_wetness.getValue(), wetness, fadeTime, CNP3Slider::MODE_FOURTH);
             if (levelIsDown(this)) {
                 m_level.start((f32)m_level.getValue(), 1.0f, fadeTime, CNP3Slider::MODE_FOURTH);
                 f32 level = reverbLevel(this);
-                NP3Front_SetReverbType_000E9FB2(np3Front(), type);
-                NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                np3Front()->setReverbType(type);
+                np3Front()->setReverbWetness(level);
             } else {
                 m_level.start((f32)m_level.getValue(), 0.0f, (f32)(u32)(AlignUpU32(time, 2) >> 1),
                               CNP3Slider::MODE_FOURTH);
                 f32 level = reverbLevel(this);
-                NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                np3Front()->setReverbWetness(level);
             }
         }
         m_current = priority;
@@ -214,19 +211,19 @@ PON_FUNC(0x000D899E) BOOL CReverbMan::stop(s32 priority) {
                     if (wetness != 0.0f) {
                         m_wetness.start((f32)m_wetness.getValue(), 0.0f, 15.0f, CNP3Slider::MODE_FOURTH);
                         f32 level = reverbLevel(this);
-                        NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                        np3Front()->setReverbWetness(level);
                     }
                 } else {
                     m_wetness.start((f32)m_wetness.getValue(), 0.0f, 15.0f, CNP3Slider::MODE_FOURTH);
                     if (levelIsDown(this)) {
                         m_level.start((f32)m_level.getValue(), 1.0f, 15.0f, CNP3Slider::MODE_FOURTH);
                         f32 level = reverbLevel(this);
-                        NP3Front_SetReverbType_000E9FB2(np3Front(), 0);
-                        NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                        np3Front()->setReverbType(0);
+                        np3Front()->setReverbWetness(level);
                     } else {
                         m_level.start((f32)m_level.getValue(), 0.0f, 8.0f, CNP3Slider::MODE_FOURTH);
                         f32 level = reverbLevel(this);
-                        NP3Front_SetReverbLevel_000E9FCD(np3Front(), level);
+                        np3Front()->setReverbWetness(level);
                     }
                 }
                 m_current = 0;
@@ -255,7 +252,7 @@ PON_FUNC(0x000D8BD5) BOOL CReverbMan::setIsEnabled(BOOL enabled, BOOL reset) {
         if (m_enableCount != -1)
             m_enableCount++;
         if (m_enableCount == 1) {
-            NP3Front_EnableReverb_000E9F80(np3Front());
+            np3Front()->activateReverb();
             m_state = STATE_ENABLED;
             if (m_current != -1) {
                 s32 current = m_current;
@@ -270,7 +267,7 @@ PON_FUNC(0x000D8BD5) BOOL CReverbMan::setIsEnabled(BOOL enabled, BOOL reset) {
         if (m_enableCount != 0)
             m_enableCount--;
         if (m_enableCount == 0) {
-            NP3Front_DisableReverb_000E9F99(np3Front());
+            np3Front()->deactivateReverb();
             m_state = STATE_DISABLED;
         }
     }

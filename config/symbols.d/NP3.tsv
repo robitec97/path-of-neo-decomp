@@ -39,7 +39,6 @@ symbol	address	note
 ??1CAudioManConfig@@UAE@XZ	0x000E9785	CAudioManConfig destructor (audio manager front end)
 ??1CNP3GroupData@@QAE@XZ	0x00023ECD	CNP3GroupData destructor: empty, out of line, folded with every other empty function (~CNP3Group 0x000D1A3E calls it)
 ??0CNP3Slider@@QAE@XZ	0x000D821D	CNP3Slider constructor (its file): CNP3SoundMode() 0x000D223C, CNP3MixMan() 0x000D314B
-??1CNP3Slider@@QAE@XZ	0x000D8319	CNP3Slider destructor (its file): ~CNP3SoundMode 0x000D282A
 ??$NP3Delete@VCNP3SoundMode@@@@YAXAAPAVCNP3SoundMode@@H@Z	0x000D8EED	NP3Delete<CNP3SoundMode>: one folded body for every class with a virtual destructor (CNP3MiscMan::shutdown 0x000D27DA)
 ?getFirst@?$CChain@G@@QBEHXZ	0x00013833	CChain<unsigned short>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)
 ?getFirst@?$CChain@VCNP3ResourceManRequest@@@@QBEHXZ	0x00013833	CChain<CNP3ResourceManRequest>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)

@@ -11,7 +11,8 @@
 // NP3MixMan.cpp (0x000D2ABB-0x000D3453; file name after the class, a hypothesis).
 #pragma once
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/Chain.h"
-#include "NoisePilot3/unknown/NP3MiscMan.h"   // CNP3Slider
+#include "NoisePilot3/unknown/NP3MiscMan.h"
+#include "NoisePilot3/unknown/NP3Slider.h"
 
 #define NP3_MIXMAN_PROGRAMS 0x60
 #define NP3_MIXMAN_BUSES 0x20
@@ -70,6 +71,9 @@ public:
     BOOL shutdown();                                                // 0x000D31F0
     BOOL loadData(s32 fade);                                        // 0x000D32B6
     BOOL setup();                                                   // 0x000D33C4
+    // A header inline ("CNP3MixMan::getGroupMixingGain()"); the linker kept the
+    // copy emitted in CIMS's file (IMS.cpp).
+    BOOL getGroupMixingGain(u32 group, f32* out);                   // 0x000C78E3
 
     // The member arrays are constructed / destroyed with MSVC's eh vector
     // iterators (written out in the constructor and destructor), so they are

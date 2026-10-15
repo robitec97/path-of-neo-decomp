@@ -39,6 +39,15 @@ public:
     u8 m_d3d[0x3C - 0x24]; // 0x24: the D3D texture header
 };
 PON_SIZE(sgSurfaceTexture, 0x3C);
+PON_OFFSET(sgSurfaceTexture, m_flags, 0x1C);
+
+// sgTexture_Xbox's constructor over given memory (SG_Texture.cpp, 0x0017044B,
+// mapped in config/symbols.d/SG_RenderSurface_Xbox.tsv): width, height, levels,
+// format, format flags, texel memory.
+class sgSurfaceTextureXbox : public sgSurfaceTexture {
+public:
+    sgSurfaceTextureXbox(s32 width, s32 height, s32 levels, s32 format, u32 flags, u32 data);
+};
 
 // A 2-vector of the texture coordinate helpers.
 struct sgSurfaceVec2 {
@@ -48,8 +57,11 @@ struct sgSurfaceVec2 {
 class sgRenderSurface : public suNonCopyable {
 public:
     sgRenderSurface(sgSurfaceTexture* texture);          // 0x00169F17
-    // 0: the deleting destructor is the folded 0x001700C8 (an implicit
-    // destructor: suNonCopyable's, out of line 0x000A8D68).
+    // 0: the deleting destructor is the folded 0x001700C8. The destructor is
+    // implicit in the original (suNonCopyable's, whose out-of-line copy
+    // 0x000A8D68 ~sgRenderSurface_Xbox calls); declared here and mapped to that
+    // copy (config/symbols.d/SG_RenderSurface.tsv) so that clang calls it too.
+    virtual ~sgRenderSurface();
     virtual sgRect* GetRect(sgRect* out);                // 1: 0x00169C26: (0, 0, width, height)
     virtual sgSurfaceTexture* GetTexture();              // 2: 0x00162EFA (folded getter, +4)
     virtual s32 GetPitch();                              // 3: 0x00169F3F
@@ -58,10 +70,10 @@ public:
     virtual s32 GetWidth();                              // 6: 0x00169F58
     virtual s32 GetHeight();                             // 7: 0x00154E95 (folded)
     virtual s32 GetFormat();                             // 8: 0x00169F5F
-    // 9-11 are pure: texture coordinates of a point, begin and end drawing into it.
-    virtual sgSurfaceVec2* ToTexCoord(sgSurfaceVec2* out, const sgSurfaceVec2* in);   // 9
-    virtual void Begin();                                // 10
-    virtual void End();                                  // 11
+    // 9-11 are pure (_purecall): texture coordinates of a point, begin and end drawing into it.
+    virtual sgSurfaceVec2* ToTexCoord(sgSurfaceVec2* out, const sgSurfaceVec2* in) = 0;   // 9
+    virtual void Begin() = 0;                            // 10
+    virtual void End() = 0;                              // 11
     virtual sgRenderSurface* GetDepthBuffer();           // 12: 0x00162F17 (folded getter, +8)
     virtual void SetDepthBuffer(sgRenderSurface* depth); // 13: 0x00169F66
     virtual void GenerateMipmaps();                      // 14: 0x00023ECD (empty)
@@ -69,6 +81,8 @@ public:
     // Non-virtual (SG_RenderSurface.cpp).
     sgSurfaceVec2* GetTexelSize(sgSurfaceVec2* out);     // 0x00169B8A: (1 / width, 1 / height)
     static sgRenderSurface* Create(sgSurfaceTexture* texture);   // 0x00169BDD
+    // SG_RenderSurface_Xbox.cpp: slot 12 through a jump (SG_GraphicsDevice_Xbox.cpp's caller).
+    sgRenderSurface* QueryDepthBuffer();                 // 0x0016A9A0
 
     sgSurfaceTexture* m_texture;     // 0x04
     sgRenderSurface* m_depthBuffer;  // 0x08
@@ -98,10 +112,10 @@ public:
 
     sgSurfaceTexture* m_xboxTexture;     // 0x14: the texture (deleted with the surface)
     void* m_d3dTexture;                  // 0x18: its D3D header (+0x24)
-    sgD3DSurface** m_levelSurfaces;      // 0x1C: one D3D surface per level
-    sgRenderSurface_Xbox** m_levels;     // 0x20: a surface per level (mipmapped textures)
+    sgD3DSurface** m_levelSurfaces;      // 0x1C: one D3D surface header per level
+    sgRenderSurface_Xbox** m_levels;     // 0x20: a surface per level (mipmapped textures; not deleted)
     sgRenderSurface* m_previousTarget;   // 0x24: restored by End
-    u8 m_28;                             // 0x28: cleared by the constructor
+    u8 m_28;                             // 0x28: cleared by the constructor (not read here)
     u8 m_29[3];
 };
 PON_SIZE(sgRenderSurface_Xbox, 0x2C);
@@ -114,16 +128,31 @@ public:
     sgRemappedRenderSurface_Xbox(sgRenderSurface* surface, s32 format);   // 0x0016A635
     virtual ~sgRemappedRenderSurface_Xbox();             // 0: 0x0016A9A5 (deleting 0x0016A9C4)
 
-    sgD3DSurface* m_surface;             // 0x04
-    sgD3DTexture* m_texture;             // 0x08
+    sgD3DSurface* m_surface;             // 0x04: a surface header over the source's memory
+    sgD3DTexture* m_texture;             // 0x08: a texture header over it
     sgRenderSurface* m_source;           // 0x0C
 };
 PON_SIZE(sgRemappedRenderSurface_Xbox, 0x10);
 
+// Deletes an array and clears the pointer (template instances folded into
+// 0x0016A70A, SG_RenderSurface_Xbox.cpp; also sgRenderList's index array).
+template <class T> void suSafeDeleteArray(T*& p);
+
 // ---- the drawing helpers (SG_RenderSurface.cpp, cdecl) ------------------------------------------
 // Draws `src` over all of `dst` with a colour (texture coordinates from src's slot 9).
 void sgSurface_Copy(sgRenderSurface* dst, sgRenderSurface* src, const ColourF* colour);   // 0x00169C6F
+// The blur's Gaussian weights for `taps` (/GL: `taps` in ESI).
+void sgSurface_SetBlurWeights(s32 taps);                                                 // 0x00169D67
+// Draws a remapped surface's texture over another remapped surface's memory.
+void sgSurface_CopyRemapped(sgRemappedRenderSurface_Xbox* dst, sgRemappedRenderSurface_Xbox* src);   // 0x00169E11
 // Clears a surface to a colour and depth (colour by value).
 void sgSurface_Fill(sgRenderSurface* surface, ColourF colour, f32 depth);               // 0x00169EE2
-// The blur: Gaussian weights for `taps` (custom convention) and the passes.
-void sgSurface_SetBlurWeights(s32 taps);                                                 // 0x00169D67
+// Draws `src` into `dst` over (0, 0)-corner, texture coordinates from a texel
+// shift and a size (in texels).
+void sgSurface_DrawTo(sgRenderSurface* dst, sgRenderSurface* src, const sgSurfaceVec2* corner,
+                      const sgSurfaceVec2* texel, const ColourF* colour, const sgSurfaceVec2* size);   // 0x00169F70
+// One direction of the blur (/GL: `src` in EAX).
+void sgSurface_BlurPass(sgRenderSurface* src, s32 vertical, s32 taps, f32 spread, sgRenderSurface* dst);   // 0x0016A0FE
+// The separable Gaussian blur (mode 0 horizontal, 1 vertical, else both).
+void sgSurface_BlurGaussian(sgRenderSurface* dst, sgRenderSurface* src, const sgSurfaceVec2* scale, s32 taps,
+                            s32 mode, f32 total);                                        // 0x0016A2E6

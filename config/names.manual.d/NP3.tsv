@@ -162,10 +162,10 @@ address	name	kind
 0x000CB6BA	CChainLink<unsigned_short>::vectorDeletingDestructor	function
 # evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
 0x000CB6FE	CChainLink<CNP3ResourceManRequest>::vectorDeletingDestructor	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000CB74C	>	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000CB77B	>	function
+# evidence: the template instance NP3.cpp defines here (NP3Delete<CChainLink<u16> >); the row had lost its name
+0x000CB74C	NP3Delete<CChainLink<u16> >	function
+# evidence: the template instance NP3.cpp defines here (NP3Delete<CChainLink<CNP3ResourceManRequest> >); the row had lost its name
+0x000CB77B	NP3Delete<CChainLink<CNP3ResourceManRequest> >	function
 # evidence: message "CNP3::play()"
 0x000CB7B3	CNP3::play	function
 # evidence: message "CNP3::stopGlobal()"
@@ -284,8 +284,8 @@ address	name	kind
 0x000CDDF2	CChain<unsigned_short>::getNext	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CDE25	CChain<unsigned_short>::allocateLinks	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000CDE87	>	function
+# evidence: the template instance NP3.cpp defines here (NP3New<CChainLink<u16> >); the row had lost its name
+0x000CDE87	NP3New<CChainLink<u16> >	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CDF37	CChain<CNP3ResourceManRequest>::get	function
 # evidence: descriptive (behaviour; see NP3.cpp)
@@ -308,8 +308,8 @@ address	name	kind
 0x000CE4F9	CChain<CNP3ResourceManRequest>::getNext	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CE52C	CChain<CNP3ResourceManRequest>::allocateLinks	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000CE591	>	function
+# evidence: the template instance NP3.cpp defines here (NP3New<CChainLink<CNP3ResourceManRequest> >); the row had lost its name
+0x000CE591	NP3New<CChainLink<CNP3ResourceManRequest> >	function
 # evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
 0x000CE665	CChain<unsigned_short>::vectorDeletingDestructor	function
 # evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete
@@ -326,24 +326,24 @@ address	name	kind
 0x000CF7C1	CChain<unsigned_short>::add	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CF8E4	CChain<unsigned_short>::grow	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000CF9DA	>	function
+# evidence: the template instance NP3.cpp defines here (NP3New<CChain<u16> >); the row had lost its name
+0x000CF9DA	NP3New<CChain<u16> >	function
 # evidence: constructor / destructor of the RTTI class (vptr store)
 0x000CFA79	CChain<unsigned_short>::CChain	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CFAA8	CChain<CNP3ResourceManRequest>::add	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CFBC3	CChain<CNP3ResourceManRequest>::grow	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000CFCC2	>	function
+# evidence: the template instance NP3.cpp defines here (NP3New<CChain<CNP3ResourceManRequest> >); the row had lost its name
+0x000CFCC2	NP3New<CChain<CNP3ResourceManRequest> >	function
 # evidence: constructor / destructor of the RTTI class (vptr store)
 0x000CFD61	CChain<CNP3ResourceManRequest>::CChain	function
 # evidence: constructor / destructor of the RTTI class (vptr store)
 0x000CD26F	CTrain<CNP3Preset>::CTrain	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CD292	CTrain<CNP3Preset>::allocateLinks	function
-# evidence: descriptive (behaviour; see NP3.cpp)
-0x000CD300	>	function
+# evidence: the template instance NP3.cpp defines here (NP3New<CTrainLink<CNP3Preset> >); the row had lost its name
+0x000CD300	NP3New<CTrainLink<CNP3Preset> >	function
 # evidence: descriptive (behaviour; see NP3.cpp)
 0x000CD399	CTrain<CNP3Preset>::shutdown	function
 # evidence: descriptive (behaviour; see NP3.cpp)

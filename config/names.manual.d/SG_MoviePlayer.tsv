@@ -1,0 +1,53 @@
+address	name	kind
+# evidence: CRIMovie (RTTI, vftable of sgMovie_CRI's base): calls Movie2's constructor and stores CRIMovie's vftable; called first by sgMovie_CRI's constructor
+0x0016529C	CRIMovie::CRIMovie	function
+# evidence: rounds the size up to 16 KB, takes it from GPU region 4 (0x001602A6) at the offset 0x0032C6B8 and clears it; the exclusive movie's work buffer (descriptive name)
+0x001652C4	sgMovie_TakeGpuMemory	function
+# evidence: registered with the CRI library as its error callback by sgMoviePlayer_CRI's constructor; prints through the CRI error format (descriptive name)
+0x001652FE	sgMoviePlayer_CRI_ErrorCallback	function
+# evidence: locks every level of an sgTexture_Xbox and clears its rows (descriptive name)
+0x0016530F	sgTexture_Movie::Clear	function
+# evidence: slot 1 of the sgTexture_Movie vftable 0x002ADBB0 (RTTI): binds the texture not being filled (descriptive name)
+0x0016535C	sgTexture_Movie::Bind	function
+# evidence: slot 6: D3DDevice_InsertFence for the shown texture (descriptive name)
+0x0016536A	sgTexture_Movie::InsertFence	function
+# evidence: slot 2: the texels through Lock (descriptive name)
+0x0016537B	sgTexture_Movie::GetLevel	function
+# evidence: slot 3: D3DDevice_BlockOnFence, then the texture to fill locked (descriptive name)
+0x00165380	sgTexture_Movie::Lock	function
+# evidence: slot 4: unlocks the filled texture and swaps the two (descriptive name)
+0x001653AD	sgTexture_Movie::Unlock	function
+# evidence: slot 5 of the sgTexture_Movie vftable (descriptive name)
+0x001653D0	sgTexture_Movie::vf05	function
+# evidence: stores the sgMovie_CRI vftable 0x002ADB74 (RTTI) after CRIMovie's constructor; the CRI player, work buffer and frame buffer (__FILE__ "Z:\M3\Code\SG\SG_MoviePlayer.cpp")
+0x001653DC	sgMovie_CRI::sgMovie_CRI	function
+# evidence: stores the sgMovie_CRI vftable, destroys the CRI player, frees the buffers, rebuilds the normalization cube map; called by the deleting destructor 0x001658F3
+0x00165565	sgMovie_CRI::~sgMovie_CRI	function
+# evidence: CRIMoviePlayer's inline destructor out of line: a tail call of ~MoviePlayer; referenced by sgMoviePlayer_CRI's constructor's unwind data
+0x0016561B	CRIMoviePlayer_Destruct	function
+# evidence: stores the sgMoviePlayer_CRI vftable (RTTI), shuts the CRI library down, then ~MoviePlayer; called by the deleting destructor 0x001659BD
+0x00165620	sgMoviePlayer_CRI::~sgMoviePlayer_CRI	function
+# evidence: new list node {prev, next, value} (SU_LinkList<Movie2*>, folded with other pointer lists)
+0x0016563B	SU_LinkList<Movie2*>::NewNode	function
+# evidence: stores the sgTexture_Movie vftable 0x002ADBB0 (RTTI) after sgTexture's constructor; two sgTexture_Xbox over GPU or heap memory
+0x00165666	sgTexture_Movie::sgTexture_Movie	function
+# evidence: stores the vftable, deletes both textures and their memory, then suNonCopyable's out-of-line destructor 0x000A8D68; called by the deleting destructor 0x00165A7D
+0x00165886	sgTexture_Movie::~sgTexture_Movie	function
+# evidence: stores the sgMoviePlayer_CRI vftable (RTTI); CRI path "d:\Movies", error callback, init parameters (50 or 59.94 fps)
+0x0016590F	sgMoviePlayer_CRI::sgMoviePlayer_CRI	function
+# evidence: slot 3 of the sgMoviePlayer_CRI vftable: deletes every movie of the list, empties it (MoviePlayer.cpp's slot name)
+0x001659D9	sgMoviePlayer_CRI::StopAll	function
+# evidence: news an sgTexture_Movie of the texture frame's size and puts it into the frame (descriptive name)
+0x00165A00	sgMovie_CRI_CreateTexture	function
+# evidence: slot 2 of the sgMoviePlayer_CRI vftable: each movie's CRI status, frame copies into the movie textures; returns 1 (MoviePlayer.cpp's slot name Update)
+0x00165A99	sgMoviePlayer_CRI::UpdateMovies	function
+# evidence: slot 1 of the sgMoviePlayer_CRI vftable: finds or makes the movie of that name and starts it (MoviePlayer.cpp's slot name)
+0x00165CAE	sgMoviePlayer_CRI::Play	function
+# evidence: the frame width of the last movie made (descriptive name)
+0x0032C6AC	g_sgMovieWidth	data
+# evidence: the frame height of the last movie made (descriptive name)
+0x0032C6B0	g_sgMovieHeight	data
+# evidence: the used part of GPU region 4 (exclusive movies' work buffers) (descriptive name)
+0x0032C6B8	g_sgMovieGpuOffset	data
+# evidence: Play's limit on library runs before the movie plays (240) (descriptive name)
+0x002E16F0	g_sgMovieStartTries	data

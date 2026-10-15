@@ -6,7 +6,7 @@
 // Class name and base from RTTI (.?AVCNP3SequenceInstance@@, base
 // CNP3Instance, vftable 0x00291A0C with 30 slots). Method names from the
 // "CNP3SequenceInstance::<name>()" messages where a method has one; the others
-// are descriptive (onPreset / onPreset2 are NP3Views.h's names).
+// are descriptive (onPreset / onPreset2 are the first NP3.cpp view's names).
 #pragma once
 #include "NoisePilot3/unknown/NP3Instance.h"
 

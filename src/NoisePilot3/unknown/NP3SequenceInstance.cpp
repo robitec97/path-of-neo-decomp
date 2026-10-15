@@ -135,7 +135,7 @@ PON_FUNC(0x000D786B) BOOL CNP3SequenceInstance::stateReady() {
 
 // PON_TEST: conv=thiscall ret=int poke=0x4F000100:0x00291A0C stub=0x000D2059:{0|1}
 PON_FUNC(0x000D788C) BOOL CNP3SequenceInstance::setInitialSettings() {
-    if (!setPan(1.0f)) {
+    if (!setReverbWetness(1.0f)) {
         RimTrace("CNP3SequenceInstance::setInitialSettings():  Failed to set initial reverb wetness!\n");
         return FALSE;
     }

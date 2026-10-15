@@ -45,6 +45,14 @@ class SymbolMap:
         from . import config
         for row in config.rows(root, "symbols.tsv"):
             self._add(row[0], int(row[1], 16), "config/symbols.tsv")
+        # Compiler-generated functions with a known original address (deleting
+        # destructors, ...) are reconstructed functions like PON_FUNCs: calls and
+        # jumps to them go to the original (e.g. an adjustor thunk's `jmp ??_G...`
+        # is a call there, as in the original); the one under test is bound to its
+        # loaded copy (coff.load). A name already mapped keeps its mapping.
+        for row in config.rows(root, "generated_functions.tsv"):
+            if row[1] not in self.addr:
+                self._add(row[1], int(row[0], 16), "config/generated_functions.tsv")
 
     def _add(self, name, addr, origin):
         if name in self.addr and self.addr[name] != addr:

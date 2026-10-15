@@ -21,14 +21,14 @@ address	name	kind
 # evidence: messages "CNP3SampleInstance::setGain()" / "::setPitch()" (vftable slots 31 / 32; the base class has its own setGain / setPitch)
 0x000D6D4A	CNP3SampleInstance::setSampleGain	function
 0x000D6DD0	CNP3SampleInstance::setSamplePitch	function
-# evidence: messages "CNP3SampleInstance::setReverbWetness()" / "::setDopplerFactor()" (overrides of CNP3Instance slots 12 / 19, whose names in NP3Instance.h are setPan / setReverbMix)
+# evidence: messages "CNP3SampleInstance::setReverbWetness()" / "::setDopplerFactor()" (overrides of CNP3Instance slots 12 / 19, named after them too)
 0x000D6E56	CNP3SampleInstance::setReverbWetness	function
 0x000D6F9A	CNP3SampleInstance::setDopplerFactor	function
 # evidence: messages "CNP3SampleInstance::setPosition()" / "::setMinMaxDistance()" / "::setChannelGains()"
 0x000D6EB4	CNP3SampleInstance::setPosition	function
 0x000D6F11	CNP3SampleInstance::setMinMaxDistance	function
 0x000D6FFF	CNP3SampleInstance::setChannelGains	function
-# evidence: descriptive (the audio manager's events 0-9 via CNP3::callbackAudioMan; NP3Views.h's names)
+# evidence: descriptive (the audio manager's events 0-9 via CNP3::callbackAudioMan; names of the first NP3.cpp view)
 0x000D70AD	CNP3SampleInstance::onAudioMan0	function
 0x000D70EF	CNP3SampleInstance::onAudioMan1	function
 0x000D68DD	CNP3SampleInstance::onAudioMan2	function

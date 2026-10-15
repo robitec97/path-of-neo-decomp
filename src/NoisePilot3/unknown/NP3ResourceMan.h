@@ -7,9 +7,7 @@
 // Class names and bases from RTTI (CNP3ResourceMan: base
 // CSingleton<CNP3ResourceMan>, vftable 0x002906B8; CSingleton<CNP3ResourceMan>:
 // vftable 0x002905B4). Method names from the "CNP3ResourceMan::<name>()"
-// messages; NP3Views.h (NP3.cpp's view) calls requestUnload "unload",
-// requestUnloadAll "release", setRequestCallback "setCallback" and requestLoad
-// "load" (both spellings bind the same addresses).
+// messages.
 #pragma once
 #include "NoisePilot3/unknown/NP3ResourceManRequest.h"
 #include "NoisePilot3/unknown/Singleton.h"
@@ -18,6 +16,9 @@ class CNP3ResourceMan : public CSingleton<CNP3ResourceMan> {
 public:
     CNP3ResourceMan();               // 0x000D5BD5
     virtual ~CNP3ResourceMan();      // 0x000D5BF7
+
+    // The compiler's vector deleting destructor (slot 0), emitted in NP3.cpp's range.
+    void* vectorDeletingDestructor(u32 flags);   // 0x000CAB1E
 
     BOOL requestUnload(s32 handle);                                            // 0x000D591D
     BOOL setRequestCallback(s32 handle, NP3ResourceCallback callback, u32 user1, u32 user2);   // 0x000D596C

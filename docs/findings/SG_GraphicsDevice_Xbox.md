@@ -85,6 +85,19 @@ generated_functions}.d/SG_GraphicsDevice_Xbox.tsv`. Kinds as in `docs/FINDINGS.m
 - `SwapBackBuffer` PARTIAL: the vertical-blank wait loop ends only when the interrupt
   callback advances `0x00328328`; seeds that are not paused time out alike in both builds
   (inconclusive) and the loop's exit tests `0x00161271`–`0x0016127B` stay uncovered.
+  Re-examined 2026-10-15 (**observed**): the wait loop (`0x00161265`–`0x0016127B`) makes no
+  call; it re-reads the global `0x00328328`, and its first read always equals the value read
+  just before it (`elapsed`, `0x0016124E`), so it ends only when another thread (the
+  vertical-blank interrupt, `sgVBlankCallback` `0x001613BD`) changes that memory. No spec
+  option can do that during a run: `poke=` acts before it, `out=` only at a call, and the
+  three calls before the loop (`sgGpu_Marker`, `KickPushBuffer`, `BlockUntilIdle`) come
+  before both reads. `dead=` does not apply (the code runs in the game), and the unpaused
+  seeds must stay (their inconclusive runs cover the loop body). Needed in the harness: an
+  asynchronous writer, e.g. `poll=0xADDR:v1,v2,...` (successive reads of ADDR by the function
+  under test return successive values; both builds read the counter once before the loop and
+  once per iteration, the reconstruction's `g_sgVBlankCount` is `volatile`). With `last` =
+  `0x0032C534`, reads `last, last, last+1, last+3, last+4` leave the loop through every test
+  (equal to `elapsed`, below 2, equal to 3, exit).
 - `sgSwapCallback` failed only on the time stamps while the emulated rdtsc read the host
   clock; the harness now returns a per-seed counter (2026-10-15) and it validates (a mutant
   dividing by 2201 fails).

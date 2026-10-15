@@ -1,0 +1,43 @@
+# Names of src/SG/SG_SXChar_Export.cpp. Classes from RTTI (sgActorElement, sgRenderObject);
+# other names descriptive.
+address	name	kind
+# evidence: deletes actor data +0x4C (virtual deleting destructor, flag 1) and clears it
+0x0016E2DA	SG_DeleteActorModel	function
+# evidence: picks actor +0x144's lod 2 / lod 1 / base patch model (+0x40), forced lod 0x0034B1F0 / 0x0034B1F4
+0x0016E2F2	SG_GetActorPatch	function
+# evidence: g_resourceManager->IsActorLoaded(actor +0x144 +0x48)
+0x0016E35B	SG_IsActorModelLoaded	function
+# evidence: patch renderer slot 3 with the actor, key 0x0034B1E8; debug second draw with its own matrix
+0x0016E374	SG_DrawActorPatch	function
+0x0016E413	SG_SubmitActor	function
+0x0016E440	SG_SubmitActorBase	function
+# evidence: (n + 50) / 3 as float (bone matrix registers start at 50, 3 per bone)
+0x0016E46B	sgBoneMatrixIndex	function
+0x0016E482	SG_WeightUnits	function
+# evidence: skinned vertex buffer (positions w = bone register, normals, uv, two weight streams)
+0x0016E589	SG_BuildActorVertices	function
+# evidence: calls sgMesh's constructor, stores the sgActorElement vftable 0x002AE4E0
+0x0016E4A6	sgActorElement::sgActorElement	function
+0x0016E4E8	sgActorElement::`scalar deleting destructor'	function
+0x0016E504	sgActorElement::~sgActorElement	function
+0x0016E509	sgRenderObject::UnregisterVertexData	function
+# evidence: "Vertex Start End" / "Vertex Data End", Register(this, ..., 1)
+0x0016E516	sgRenderObject::SerialiseVertexData	function
+# evidence: sgRenderObject vftable 0x002AE4FC slots 2, 3, 0
+0x0016E8BA	sgRenderObject::Draw	function
+0x0016E8F4	sgRenderObject::DrawSkinned	function
+0x0016E993	sgRenderObject::~sgRenderObject	function
+0x0016E9D3	sgRenderObject::`scalar deleting destructor'	function
+# evidence: VC7.1 vector<T*>::reserve (max_size 0x3FFFFFFF, catch block 0x0016EA7B rethrows)
+0x0016E9EF	sgChPtrVector::reserve	function
+# evidence: "sgRenderObject", "Version: ", "Vertex Buffer Count: ", "ElementCount: "; vftable slot 1
+0x0016EA8E	sgRenderObject::Serialise	function
+0x0016ECC7	sgRenderObject::sgRenderObject	function
+0x0016ECFB	sgRenderObject::AddElement	function
+# evidence: new sgRenderObject at SG_SXChar_Export.cpp line 0x257, elements at lines 0x2E3 / 0x2F0 / 0x300; "eye", "teeth", "tongue", "mouth"
+0x0016ED0B	SG_ProcessCharacter	function
+0x0016F090	sgRenderObject_Load	function
+0x0016F0F0	SG_ProcessCharacterDefault	function
+0x0034B1E8	g_sgActorMatrixKey	data
+0x0034B1F8	g_sgRenderObjectBuffers	data
+0x0034B2F8	g_sgRenderObjectBufferCount	data

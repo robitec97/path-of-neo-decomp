@@ -216,6 +216,15 @@ public:
     u32 m_sourceOffset[4];                              // 0x420 offset of each audio source in its batch file
 };
 PON_SIZE(CNP3, 0x430);
+
+// The game's debug settings (a view of the game's global at 0x002EF594): the
+// sound file source (0 = no sound; 2 = the second path conversion; 3 = no
+// interactive music). NP3.cpp and IMS.cpp bind it.
+struct NP3DebugSettings {
+    u8 m_000[0x2E0];
+    s32 m_fileSource;   // 0x2E0
+};
+extern NP3DebugSettings* g_np3DebugSettings_002EF594;
 PON_OFFSET(CNP3, m_presets, 0x44);
 PON_OFFSET(CNP3, m_graveyard, 0x90);
 PON_OFFSET(CNP3, m_sampleInstances, 0xE4);

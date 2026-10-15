@@ -78,4 +78,7 @@ Courier.cpp (each has its own findings file).
 
 ### Status
 - **complete** all 196 VALIDATED (see the final report of the 2026-10-15 run).
-- Open: meaning of bank commands 2 and 3 (`sendBankCommand2/3`, descriptive).
+- Resolved: bank commands 2 and 3 are the back end's `batchWaveLoadBegin` /
+  `batchWaveLoadEnd` (its receivePackets calls them; their own messages name them):
+  `0x000E641F` / `0x000E6453` and CAudioManFront's `0x000E9C04` / `0x000E9C1D` are named
+  so (were sendBankCommand2/3).

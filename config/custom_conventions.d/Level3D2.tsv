@@ -6,3 +6,4 @@ address	registers	evidence
 0x000C568F	ecx,edi	Level_SoundAdopt(level, entry, owner): reads ECX (mov eax, [ecx+0x9c]) and EDI (mov ax, [edi+2]) without setting them; 0x000C57AE sets ECX from its stack argument and keeps the entry in EDI
 0x000C57AE	eax,ecx,edx	Level_SoundStart(entry, active, obj, level, play): reads EAX (the entry), ECX (mov ecx, [ecx]: the sector's flags) and EDX (mov ebx, edx: the object); 0x000C594C loads all three before pushing the level and the flag
 0x000C594C	edi	Level_UpdateSoundObjects(level): reads EDI (mov eax, [edi+0x9c]) without setting it; 0x000C5BFF loads it from its stack argument
+0x000C5DDB	xmm4,xmm2,xmm5->xmm0	Level_Ease(t, a, b): ucomiss xmm4 (t) with 0 and 1, adds xmm2 + xmm5 (ease in + out) without setting them and returns movaps xmm0 (t, or the eased value); callers 0x000C5EAC and 0x000C6A0A load XMM2/XMM4/XMM5 and read XMM0 after the call (harness agent, 2026-10-15)

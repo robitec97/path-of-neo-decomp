@@ -24,6 +24,7 @@
 #include "NoisePilot3/unknown/NP3Views.h"
 #include "NoisePilot3/unknown/Sleeper.h"
 #include "unknown/RimTrace.h"
+#include "unknown/XBFile.h"
 #include "unknown/VectorMath.h"
 
 template <> CChainLink<CNP3ResourceManRequest>::~CChainLink();
@@ -78,8 +79,8 @@ PON_REF(0x000CAA7D, &CChainLink_ResourceManRequest_Dtor_000CAA7D);
 PON_REF(0x000C87EE, &CIMS::getInstance);
 PON_REF(0x000C7F94, &CIMS::pause);
 PON_REF(0x000C7FD3, &CIMS::resume);
-PON_REF(0x000D8EA9, &CNP3ReverbMan::getInstance);
-PON_REF(0x000D8BD5, &CNP3ReverbMan::setIsPaused);
+PON_REF(0x000D8EA9, &CReverbMan::getInstance);
+PON_REF(0x000D8BD5, &CReverbMan::setIsEnabled);
 
 // The batch ("WAD") file's table of contents (see DiskManFront.cpp) and the
 // game's path conversion (cdecl).
@@ -95,8 +96,7 @@ SNP3BatchEntry_000C9B2E* NP3Batch_Find_000C9B2E(u32 hash);
 PON_REF(0x000C9B2E, &NP3Batch_Find_000C9B2E);
 const char* NP3Batch_GetLocation_000F596D(SNP3BatchEntry_000C9B2E* entry, u32* offset, u32* size);
 PON_REF(0x000F596D, &NP3Batch_GetLocation_000F596D);
-const char* NP3_ConvertPath_00157013(const char* name);
-PON_REF(0x00157013, &NP3_ConvertPath_00157013);
+PON_REF(0x00157013, &XBFile_FullPathNP3);   // XBFile.cpp
 
 // The game's pointer block (a view): the game state word and the player actor,
 // whose +0x178 object's byte +0x5D5 bit 0 CNP3 copies each frame.
@@ -118,10 +118,8 @@ extern NP3GamePointers* g_np3GamePointers_002EEC54;
 PON_REF(0x002EEC54, &g_np3GamePointers_002EEC54);
 
 // Instance pointers of the reverb manager and the interactive music (their files).
-extern CNP3ReverbMan* g_np3ReverbMan_0030ACC0;
-PON_REF(0x0030ACC0, &g_np3ReverbMan_0030ACC0);
-extern CIMS* g_np3IMS_0030AC38;
-PON_REF(0x0030AC38, &g_np3IMS_0030AC38);
+PON_REF(0x0030ACC0, &CReverbMan::s_instance);
+PON_REF(0x0030AC38, &CIMS::s_instance);
 
 // The audio manager's static tables, released by CNP3::shutdown() (names descriptive).
 void NP3_ShutdownTables_000E3AA2();
@@ -183,40 +181,40 @@ PON_REF(0x000C9C22, &CNP3::getIsGroupPaused);
 PON_REF(0x000C9C43, &CNP3::getIsCategoryPaused);
 
 // The preset, sequence, resource manager and audio manager files.
-PON_REF(0x000D3F1D, &CNP3Preset::unload_D3F1D);
+PON_REF(0x000D3F1D, &CNP3Preset::shutdown);
 PON_REF(0x000D3E01, &CNP3Preset::update);
 PON_REF(0x000D3FE7, &CNP3Preset::setup);
-PON_REF(0x000D353E, &CNP3Preset::unloadData);
+PON_REF(0x000D353E, &CNP3Preset::unload);
 PON_REF(0x000D35D6, &CNP3Preset::loadAbort);
 PON_REF(0x000D38F5, &CNP3Preset::load);
 PON_REF(0x000C9A07, &CNP3SampleInstance::getIsFailed);
 PON_REF(0x000E9BB0, &CAudioManFront::captureWave);
 PON_REF(0x000E9BEB, &CAudioManFront::unloadAgedWaves);
 PON_REF(0x000EA3C2, &CAudioManFront::update);
-PON_REF(0x000D5AA1, &CNP3ResourceMan::release);
+PON_REF(0x000D5AA1, &CNP3ResourceMan::requestUnloadAll);
 PON_REF(0x000D5B59, &CNP3ResourceMan::update);
 PON_REF(0x000C7A25, &CIMS::destroy);
 PON_REF(0x000C87C7, &CIMS::create);
 PON_REF(0x000C9996, &CAudioManConfig::setDspImageName);
 PON_REF(0x000C99C2, &CAudioManConfig::setSampleWadName);
 PON_REF(0x000EA4B8, &CAudioManFront::setup);
-PON_REF(0x000E9DE3, &CAudioManFront::getAreVoicesFree);
-PON_REF(0x000E9F0F, &CAudioManFront::queuePlayState);
-PON_REF(0x000E9DFE, &CAudioManFront::playPlayState);
+PON_REF(0x000E9DE3, &CAudioManFront::getIsEnoughVoicesFree);
+PON_REF(0x000E9F0F, &CAudioManFront::rob);
+PON_REF(0x000E9DFE, &CAudioManFront::play);
 PON_REF(0x000D5C4A, &CNP3ResourceMan::setup);
-PON_REF(0x000D8D0F, &CNP3ReverbMan::setup);
+PON_REF(0x000D8D0F, &CReverbMan::setup);
 PON_REF(0x000D4314, &CNP3PresetInstance::onPresetLoaded);
 PON_REF(0x000D4325, &CNP3PresetInstance::onPresetFailed);
-PON_REF(0x000D4346, &CNP3PresetInstance::onSample0);
-PON_REF(0x000D4356, &CNP3PresetInstance::onSample1);
-PON_REF(0x000D782D, &CNP3PresetInstance::onSample2);
-PON_REF(0x000D47C0, &CNP3PresetInstance::onSample3);
-PON_REF(0x000D4837, &CNP3PresetInstance::onSample7);
-PON_REF(0x000D48AE, &CNP3PresetInstance::onSample8);
-PON_REF(0x000D4375, &CNP3PresetInstance::onSample9);
+PON_REF(0x000D4346, &CNP3PresetInstance::onSampleInstanceCaptured);
+PON_REF(0x000D4356, &CNP3PresetInstance::onSampleInstanceCaptureFailed);
+PON_REF(0x000D782D, &CNP3PresetInstance::onSampleInstancePlaying);   // folded with CNP3SequenceInstance::onPreset
+PON_REF(0x000D47C0, &CNP3PresetInstance::onSampleInstancePlayingFailed);
+PON_REF(0x000D4837, &CNP3PresetInstance::onSampleInstanceStopped);
+PON_REF(0x000D48AE, &CNP3PresetInstance::onSampleInstanceLooped);
+PON_REF(0x000D4375, &CNP3PresetInstance::onSampleInstanceDone);
 PON_REF(0x000D782D, &CNP3SequenceInstance::onPreset);
 PON_REF(0x000D7839, &CNP3SequenceInstance::onPreset2);
-PON_REF(0x000D7A8E, &CNP3SequenceInstance::onPreset9);
+PON_REF(0x000D7A8E, &CNP3SequenceInstance::onPresetInstanceDone);
 PON_REF(0x000D70AD, &CNP3SampleInstance::onAudioMan0);
 PON_REF(0x000D70EF, &CNP3SampleInstance::onAudioMan1);
 PON_REF(0x000D68DD, &CNP3SampleInstance::onAudioMan2);
@@ -228,21 +226,21 @@ PON_REF(0x000D6945, &CNP3SampleInstance::onAudioMan7);
 PON_REF(0x000D696F, &CNP3SampleInstance::onAudioMan8);
 PON_REF(0x000D6983, &CNP3SampleInstance::onAudioMan9);
 PON_REF(0x000C9840, &CIMS::update);
-PON_REF(0x000D8594, &CNP3ReverbMan::destroy);
-PON_REF(0x000D85AF, &CNP3ReverbMan::update);
+PON_REF(0x000D8594, &CReverbMan::destroy);
+PON_REF(0x000D85AF, &CReverbMan::update);
 PON_REF(0x0002BEFB, &CSingleton<CSleeper>::create);
 PON_REF(0x002EB6A4, &CSingleton<CSleeper>::s_instance);
 PON_REF(0x000F0405, &CSleeper::sleep);
 PON_REF(0x000D762B, &CNP3Sequence::shutdown);
 PON_REF(0x000D76EA, &CNP3Sequence::set);
-PON_REF(0x000D5CE3, &CNP3ResourceMan::load);
-PON_REF(0x000D591D, &CNP3ResourceMan::unload);
-PON_REF(0x000D596C, &CNP3ResourceMan::setCallback);
-PON_REF(0x000E9AE3, &CAudioManFront::setSourceFilename);
+PON_REF(0x000D5CE3, &CNP3ResourceMan::requestLoad);
+PON_REF(0x000D591D, &CNP3ResourceMan::requestUnload);
+PON_REF(0x000D596C, &CNP3ResourceMan::setRequestCallback);
+PON_REF(0x000E9AE3, &CAudioManFront::setFilenameSource);
 PON_REF(0x000E9BD0, &CAudioManFront::releaseWave);
-PON_REF(0x000E9C36, &CAudioManFront::removeSampleCallback);
+PON_REF(0x000E9C36, &CAudioManFront::removeWaveCallback);
 PON_REF(0x000E9DC8, &CAudioManFront::setListener);
-PON_REF(0x000E9EBE, &CAudioManFront::releasePlayState);
+PON_REF(0x000E9EBE, &CAudioManFront::stop);
 PON_REF(0x000E9FF2, &CAudioManFront::setIsUsingHeadphones);
 PON_REF(0x000C8342, &CIMS::stop);
 
@@ -266,16 +264,10 @@ PON_REF(0x002D4EA4, &g_np3LanguageSuffix_002D4EA4);
 
 // The game's path conversion: two identical functions (one is a jump to the
 // other) chosen by the debug settings' file source (2 = the second).
-const char* File_FullPath_00156FFD(const char* name);
-PON_REF(0x00156FFD, &File_FullPath_00156FFD);
-const char* File_FullPathAlt_0015700E(const char* name);
-PON_REF(0x0015700E, &File_FullPathAlt_0015700E);
+PON_REF(0x00156FFD, &XBFile_FullPathStatic);    // XBFile.cpp
+PON_REF(0x0015700E, &XBFile_FullPathStatic2);   // XBFile.cpp
 
-struct NP3DebugSettings {
-    u8 m_000[0x2E0];
-    s32 m_fileSource;   // 0x2E0 2 = the second path conversion; 0 = no sound
-};
-extern NP3DebugSettings* g_np3DebugSettings_002EF594;
+// The game's debug settings (NP3.h).
 PON_REF(0x002EF594, &g_np3DebugSettings_002EF594);
 
 // ---- test fixtures ---------------------------------------------------------------------------
@@ -385,8 +377,8 @@ PON_FUNC(0x000C9D63) const char* CNP3::figureFilename(const char* name, const ch
         sprintf(buffer, "%s.%s", name, ext);
     }
     if (g_np3DebugSettings_002EF594->m_fileSource == 2)
-        return File_FullPathAlt_0015700E(buffer);
-    return File_FullPath_00156FFD(buffer);
+        return XBFile_FullPathStatic2(buffer);
+    return XBFile_FullPathStatic(buffer);
 }
 
 // PON_TEST: conv=thiscall args={0|3} ret=int use=np3 stub=0x00012B9D:{0|0x40500100}
@@ -673,7 +665,7 @@ PON_FUNC(0x000CA2F4) BOOL CNP3::addPresetInstance(u16 soundId, NP3InstanceCallba
     CNP3PresetInstance* instance = instances->getElement(index);
     if (!instance->setup(index, soundId, callback, user1, user2)) {
         RimTrace("CNP3::addPresetInstance():  Failed to setup new Preset instance!\n");
-    } else if (!instance->load()) {
+    } else if (!instance->play()) {
         RimTrace("CNP3::addPresetInstance():  Failed to load new Preset instance!\n");
     } else {
         *outIndex = index;
@@ -735,7 +727,7 @@ PON_FUNC(0x000CA4A2) BOOL CNP3::addSequenceInstance(u16 soundId, NP3InstanceCall
     CNP3SequenceInstance* instance = instances->getElement(index);
     if (!instance->setup(index, soundId, callback, user1, user2)) {
         RimTrace("CNP3::addSequenceInstance():  Failed to setup new Sequence instance!\n");
-    } else if (!instance->load()) {
+    } else if (!instance->play()) {
         RimTrace("CNP3::addSequenceInstance():  Failed to load new Sequence instance!\n");
     } else {
         *outIndex = index;
@@ -1434,7 +1426,7 @@ PON_FUNC(0x000CB43F) BOOL CNP3::removePreset(s32 index) {
     CChain<CNP3Preset>* presets = NP3_PRESETS();
     CNP3Preset* preset = (*presets)[index];
     setIsPresetListed((u16)preset->m_id, FALSE);
-    preset->unload_D3F1D();
+    preset->shutdown();
     if (!presets->remove(index, NULL)) {
         RimTrace("CNP3::removePreset():  Failed to remove Preset from list!\n");
         return FALSE;
@@ -1793,7 +1785,7 @@ PON_FUNC(0x000CBB4A) BOOL CNP3::resumeGlobal(u32 group, BOOL all) {
 PON_FUNC(0x000CBD16) BOOL CNP3::pauseAll() {
     if (!m_isSetup)
         return FALSE;
-    CNP3ReverbMan::getInstance()->setIsPaused(FALSE, FALSE);
+    CReverbMan::getInstance()->setIsEnabled(FALSE, FALSE);
     pauseGlobal(0);
     pauseGlobal(1);
     pauseGlobal(2);
@@ -1815,7 +1807,7 @@ PON_FUNC(0x000CBD77) BOOL CNP3::resumeAll() {
     resumeGlobal(4, FALSE);
     resumeGlobal(5, FALSE);
     resumeGlobal(6, FALSE);
-    CNP3ReverbMan::getInstance()->setIsPaused(TRUE, FALSE);
+    CReverbMan::getInstance()->setIsEnabled(TRUE, FALSE);
     return TRUE;
 }
 
@@ -2048,7 +2040,7 @@ PON_FUNC(0x000CC2C6) BOOL CNP3::loadWADLocal(const char* name, u32 a2, u32 a3, u
     if (!m_isSetup || g_np3DebugSettings_002EF594->m_fileSource == 0)
         return FALSE;
     CSingleton<CNP3ResourceMan>::create();
-    if (!CSingleton<CNP3ResourceMan>::s_instance->load(name, a2, a3, a4, outHandle)) {
+    if (!CSingleton<CNP3ResourceMan>::s_instance->requestLoad(name, (NP3ResourceCallback)a2, a3, a4, outHandle)) {
         RimTrace("CNP3::loadWADLocal():  Failed to request load!\n");
         return FALSE;
     }
@@ -2061,7 +2053,7 @@ PON_FUNC(0x000CC316) BOOL CNP3::unloadWADLocal(s32 handle) {
     if (!m_isSetup || g_np3DebugSettings_002EF594->m_fileSource == 0)
         return FALSE;
     CSingleton<CNP3ResourceMan>::create();
-    if (!CSingleton<CNP3ResourceMan>::s_instance->unload(handle)) {
+    if (!CSingleton<CNP3ResourceMan>::s_instance->requestUnload(handle)) {
         RimTrace("CNP3::unloadWADLocal():  Failed to request unload!\n");
         return FALSE;
     }
@@ -2073,7 +2065,7 @@ PON_FUNC(0x000CC357) BOOL CNP3::setWADLocalCallback(u32 a1, u32 a2, u32 a3, u32 
     if (!m_isSetup)
         return FALSE;
     CSingleton<CNP3ResourceMan>::create();
-    if (!CSingleton<CNP3ResourceMan>::s_instance->setCallback(a1, a2, a3, a4)) {
+    if (!CSingleton<CNP3ResourceMan>::s_instance->setRequestCallback(a1, (NP3ResourceCallback)a2, a3, a4)) {
         RimTrace("CNP3::setWADLocalCallback():  Failed to set callback params!\n");
         return FALSE;
     }
@@ -2223,7 +2215,7 @@ PON_FUNC(0x000CC592) BOOL CNP3::loadLipsyncData(s32 handle, u8 priority, void* b
 // PON_TEST: out=0x000F525B:1:{-1|0x1000} stub=0x000F4AFE:{0|1} deref=0x000F525B:0:0x60
 PON_FUNC(0x000CC65A) BOOL CNP3::figureFilenameWADSampleGlobal() {
     char* name = m_sampleWadName;
-    strcpy(name, NP3_ConvertPath_00157013(figureFilename("Sound\\NS", "WAD", 1, NP3_LANGUAGE_GLOBAL)));
+    strcpy(name, XBFile_FullPathNP3(figureFilename("Sound\\NS", "WAD", 1, NP3_LANGUAGE_GLOBAL)));
     char utility[0x60] = {0};
     u32 size = 0xFFFFFFFF;
     sprintf(utility, "Z:\\%s", strrchr(name, '\\') + 1);
@@ -2365,7 +2357,7 @@ PON_FUNC(0x000CCA2E) BOOL CNP3::removeSampleCallback(u32 a1, u32 a2) {
     if (!m_isSetup)
         return FALSE;
     CSingleton<CAudioManFront>::create();
-    if (!CSingleton<CAudioManFront>::s_instance->removeSampleCallback(a1, a2)) {
+    if (!CSingleton<CAudioManFront>::s_instance->removeWaveCallback(a1, a2)) {
         RimTrace("CNP3::removeSampleCallback():  Failed to remove Sample callback!\n");
         return FALSE;
     }
@@ -2377,7 +2369,7 @@ PON_FUNC(0x000CCA65) BOOL CNP3::releasePlayState(u32 playState) {
     if (!m_isSetup)
         return FALSE;
     CSingleton<CAudioManFront>::create();
-    if (!CSingleton<CAudioManFront>::s_instance->releasePlayState(playState)) {
+    if (!CSingleton<CAudioManFront>::s_instance->stop(playState)) {
         RimTrace("CNP3::releasePlayState():  Failed to stop PlayState!\n");
         return FALSE;
     }
@@ -2433,9 +2425,9 @@ PON_FUNC(0x000CCB52) BOOL CNP3::setFilenameSource(u32 index, const char* name, s
     CSingleton<CAudioManFront>::create();
     BOOL ok;
     if (file)
-        ok = CSingleton<CAudioManFront>::s_instance->setSourceFilename(index, NP3_ConvertPath_00157013(file), source);
+        ok = CSingleton<CAudioManFront>::s_instance->setFilenameSource(index, XBFile_FullPathNP3(file), source);
     else
-        ok = CSingleton<CAudioManFront>::s_instance->setSourceFilename(index, m_sampleWadName, source);
+        ok = CSingleton<CAudioManFront>::s_instance->setFilenameSource(index, m_sampleWadName, source);
     if (!ok) {
         RimTrace("CNP3::setFilenameSource():  Failed to set source filename!\n");
         return FALSE;
@@ -3468,7 +3460,7 @@ PON_FUNC(0x000CE707) BOOL CNP3::unloadAgedPresets(BOOL all) {
             break;
         CNP3Preset* preset = (*presets)[i];
         if (preset->getIsLoaded() == TRUE && preset->m_refCount == 0) {
-            preset->unloadData();
+            preset->unload();
             unloaded++;
         }
     }
@@ -3516,20 +3508,20 @@ PON_FUNC(0x000CE7EF) BOOL CNP3::captureSample(u32 sampleId, s32 kind, u32 offset
         position = m_sourceOffset[1] + offset;
     }
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a4, a5, a6, a7, a8, a9, a10, a11,
-                                                            a12, a13, a14, a15))
+    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a4, a5, a6, a7, a8, a9, a10, (void*)a11,
+                                                            a12, a13, (s32*)a14, (s32*)a15))
         return TRUE;
     RimTrace("CNP3::captureSample():  Unloading aged Presets due to Sample capture failure!\n");
     unloadAgedPresets(FALSE);
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a4, a5, a6, a7, a8, a9, a10, a11,
-                                                            a12, a13, a14, a15))
+    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a4, a5, a6, a7, a8, a9, a10, (void*)a11,
+                                                            a12, a13, (s32*)a14, (s32*)a15))
         return TRUE;
     RimTrace("CNP3::captureSample():  Unloading ALL aged Presets due to Sample capture failure!\n");
     unloadAgedPresets(TRUE);
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a4, a5, a6, a7, a8, a9, a10, a11,
-                                                            a12, a13, a14, a15))
+    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a4, a5, a6, a7, a8, a9, a10, (void*)a11,
+                                                            a12, a13, (s32*)a14, (s32*)a15))
         return TRUE;
     RimTrace("CNP3::captureSample():  Failed to capture Wave for Sample %i!\n", (u32)(u16)sampleId);
     return FALSE;
@@ -3574,7 +3566,7 @@ PON_FUNC(0x000CE9A7) BOOL CNP3::handleSampleInstancesPlayingFailed() {
             if (instance->m_retries >= 2) {
                 RimTrace("CNP3::handleSampleInstancesPlayingFailed():  Sample I couldn't be loaded/played after max retries (Master ID %i)\n",
                          (u32)instance->m_soundId);
-                instance->giveUp();
+                instance->playAbort();
             } else {
                 retried = TRUE;
                 instance->play();
@@ -3607,7 +3599,7 @@ PON_FUNC(0x000CEA52) BOOL CNP3::handlePresetsLoadingFailed() {
         do {
             preset = (*presets)[i];
             if (preset->m_state == 8) {
-                if (preset->m_loadRetries >= 8) {
+                if (preset->m_loadCount >= 8) {
                     RimTrace("CNP3::handlePresetsLoadingFailed():  Preset could not be loaded, even after max retries (ID %i)\n",
                              (u32)(u16)preset->m_id);
                     preset->loadAbort();
@@ -3717,9 +3709,9 @@ PON_FUNC(0x000CEFF0) BOOL CNP3::update(f32 dt, f32 a2) {
         CSingleton<CNP3MixMan>::create();
         CSingleton<CNP3MixMan>::s_instance->update(dt);
     }
-    if (g_np3ReverbMan_0030ACC0)
-        CNP3ReverbMan::getInstance()->update();
-    if (g_np3IMS_0030AC38)
+    if (CReverbMan::s_instance)
+        CReverbMan::getInstance()->update();
+    if (CIMS::s_instance)
         CIMS::getInstance()->update(dt);
     if (!updateListener()) {
         RimTrace("CNP3::update():  Failed to update Listener!\n");
@@ -3778,7 +3770,7 @@ PON_FUNC(0x000CF1EC) BOOL CNP3::stopAllAndUnload() {
     stopGlobal(5);
     stopGlobal(6);
     CSingleton<CNP3ResourceMan>::create();
-    CSingleton<CNP3ResourceMan>::s_instance->release(m_localWad);
+    CSingleton<CNP3ResourceMan>::s_instance->requestUnloadAll(m_localWad);
     update(1.0f, 1.0f);
     unloadAgedPresets(TRUE);
     update(1.0f, 1.0f);
@@ -3882,7 +3874,7 @@ PON_FUNC(0x000CFD90) BOOL CNP3::shutdown() {
     CSingleton<CNP3MixMan>::destroy();
     CSingleton<CNP3MiscMan>::destroy();
     CSingleton<CNP3ResourceMan>::destroy();
-    CNP3ReverbMan::destroy();
+    CReverbMan::destroy();
     CIMS::destroy();
     CChain<CNP3SequenceInstance>* sequences = NP3_SEQUENCE_INSTANCES();
     for (s32 i = sequences->getFirst(); i != -1; i = sequences->getNext(i))
@@ -4011,7 +4003,7 @@ PON_FUNC(0x000D00CE) BOOL CNP3::capturePreset(u16 id, u32 a2, u32 a3, u32 a4, u3
         RimTrace("CNP3::capturePreset():  Unloading aged Presets due to Preset list being full!\n");
         unloadAgedPresets(FALSE);
     }
-    if (!preset.setup(CChain_NP3Preset_GetFreeIndex_000CF513(presets), id, entry->m_value, a2, a3, a4, a5, a6)) {
+    if (!preset.setup(CChain_NP3Preset_GetFreeIndex_000CF513(presets), id, entry->m_value, a2, a3, a4, (NP3PresetCallback)a5, a6)) {
         RimTrace("CNP3::capturePreset():  Failed to setup new Preset!\n");
         return FALSE;
     }
@@ -4114,14 +4106,14 @@ PON_FUNC(0x000D02FF) BOOL CNP3::setup(f32 distanceScale, u32 language) {
         {
             CAudioManConfig config;
             u8 spaceFactors[0x90];
-            config.setDspImageName(NP3_ConvertPath_00157013(figureFilename("Sound\\DSPImage", "BIN", 0, NP3_LANGUAGE_GLOBAL)));
-            config.m_64 = 0x3800;
-            config.m_68 = 0x2EE;
-            config.m_6C = 0x40;
-            config.m_70 = 8;
-            config.m_74 = 6;
-            config.m_78 = 0;
-            config.m_7C = 0x5E;
+            config.setDspImageName(XBFile_FullPathNP3(figureFilename("Sound\\DSPImage", "BIN", 0, NP3_LANGUAGE_GLOBAL)));
+            config.m_courierSize = 0x3800;
+            config.m_numWaves = 0x2EE;
+            config.m_num3DVoices = 0x40;
+            config.m_num2DMonoVoices = 8;
+            config.m_num2DStereoVoices = 6;
+            config.m_num2DSurroundVoices = 0;
+            config.m_numPlayStates = 0x5E;
             config.setSampleWadName(m_sampleWadName);
             config.m_E0 = 30.0f;
             CSingleton<CDiskManFront>::create();
@@ -4131,8 +4123,8 @@ PON_FUNC(0x000D02FF) BOOL CNP3::setup(f32 distanceScale, u32 language) {
                                       spaceFactors, 0x90, 1, NULL, NULL, 0, NULL, TRUE, 0)) {
                 failure = "CNP3::setup():  Failed to load Listener space factors!\n";
             } else {
-                config.m_spaceFactors = spaceFactors;
-                config.m_numSpaceFactors = 0x24;
+                config.m_spaceGains = (f32*)spaceFactors;
+                config.m_numSpaceGains = 0x24;
                 CSingleton<CAudioManFront>::create();
                 if (!CSingleton<CAudioManFront>::s_instance->setup(&config)) {
                     failure = "CNP3::setup():  Failed to setup AudioMan!\n";
@@ -4158,7 +4150,7 @@ PON_FUNC(0x000D02FF) BOOL CNP3::setup(f32 distanceScale, u32 language) {
                             failure = "CNP3::setup():  Failed to setup Preset instance list!\n";
                         else if (!m_sequenceInstances.setup(0xC8, 0, NULL, NULL))
                             failure = "CNP3::setup():  Failed to setup Sequence instance list!\n";
-                        else if (!CNP3ReverbMan::getInstance()->setup())
+                        else if (!CReverbMan::getInstance()->setup())
                             failure = "CNP3::setup():  Failed to setup ReverbMan!\n";
                         else if (!CIMS::create())
                             failure = "CNP3::setup():  Failed to create IMS!\n";
@@ -4286,14 +4278,14 @@ PON_FUNC(0x000D095D) void CNP3::callbackNP3(s32 event, s32 type, s32 index, u32 
     case NP3_TYPE_SAMPLE: {
         CChain<CNP3PresetInstance>* owners = &np3->m_presetInstances;
         switch (event) {
-        case 0: (*owners)[user1]->onSample0(user2, index); return;
-        case 1: (*owners)[user1]->onSample1(user2, index); return;
-        case 2: (*owners)[user1]->onSample2(user2, index); return;
-        case 3: (*owners)[user1]->onSample3(user2, index); return;
+        case 0: (*owners)[user1]->onSampleInstanceCaptured(user2, index); return;
+        case 1: (*owners)[user1]->onSampleInstanceCaptureFailed(user2, index); return;
+        case 2: (*owners)[user1]->onSampleInstancePlaying(user2, index); return;
+        case 3: (*owners)[user1]->onSampleInstancePlayingFailed(user2, index); return;
         case 4: case 5: case 6: return;
-        case 7: (*owners)[user1]->onSample7(user2, index); return;
-        case 8: (*owners)[user1]->onSample8(user2, index); return;
-        case 9: (*owners)[user1]->onSample9(user2, index); return;
+        case 7: (*owners)[user1]->onSampleInstanceStopped(user2, index); return;
+        case 8: (*owners)[user1]->onSampleInstanceLooped(user2, index); return;
+        case 9: (*owners)[user1]->onSampleInstanceDone(user2, index); return;
         }
         break;
     }
@@ -4306,7 +4298,7 @@ PON_FUNC(0x000D095D) void CNP3::callbackNP3(s32 event, s32 type, s32 index, u32 
         case 3: (*owners)[user1]->onPreset(user2, index); return;
         case 7: (*owners)[user1]->onPreset(user2, index); return;
         case 8: (*owners)[user1]->onPreset(user2, index); return;
-        case 9: (*owners)[user1]->onPreset9(user2, index); return;
+        case 9: (*owners)[user1]->onPresetInstanceDone(user2, index); return;
         }
         break;
     }
@@ -4408,20 +4400,20 @@ PON_FUNC(0x000D0E37) BOOL CNP3::captureSampleForSampleInstance(s32 index, u32 sa
     }
     u32 callback = (u32)&callbackAudioMan;
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a5, a6, a7, a8, a9, a10, a11, callback,
-                                                            index, 0, a12, a13))
+    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a5, a6, a7, a8, a9, a10, a11, (void*)callback,
+                                                            index, 0, (s32*)a12, (s32*)a13))
         return TRUE;
     RimTrace("CNP3::captureSampleForSampleInstance():  Unloading aged Presets due to Sample capture failure!\n");
     unloadAgedPresets(FALSE);
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a5, a6, a7, a8, a9, a10, a11, callback,
-                                                            index, 0, a12, a13))
+    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a5, a6, a7, a8, a9, a10, a11, (void*)callback,
+                                                            index, 0, (s32*)a12, (s32*)a13))
         return TRUE;
     RimTrace("CNP3::captureSampleForSampleInstance():  Unloading ALL aged Presets due to Sample capture failure!\n");
     unloadAgedPresets(TRUE);
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a5, a6, a7, a8, a9, a10, a11, callback,
-                                                            index, 0, a12, a13))
+    if (CSingleton<CAudioManFront>::s_instance->captureWave(sampleId, kind, position, a5, a6, a7, a8, a9, a10, a11, (void*)callback,
+                                                            index, 0, (s32*)a12, (s32*)a13))
         return TRUE;
     RimTrace("CNP3::captureSampleForSampleInstance():  Failed to capture Wave for Sample %i!\n", (u32)(u16)sampleId);
     return FALSE;
@@ -4437,7 +4429,7 @@ PON_FUNC(0x000D0F98) BOOL CNP3::capturePlayState(s32 index, u32 a2, u32 a3, u32 
     if (!m_isSetup)
         return FALSE;
     CSingleton<CAudioManFront>::create();
-    if (!CSingleton<CAudioManFront>::s_instance->getAreVoicesFree(a2, a3, &enough)) {
+    if (!CSingleton<CAudioManFront>::s_instance->getIsEnoughVoicesFree(a2, a3, &enough)) {
         RimTrace("CNP3::capturePlayState():  Failed to determine if enough Voices are free to play!\n");
         return FALSE;
     }
@@ -4446,22 +4438,22 @@ PON_FUNC(0x000D0F98) BOOL CNP3::capturePlayState(s32 index, u32 a2, u32 a3, u32 
         *outHandle1 = -1;
         *outHandle2 = -1;
         CSingleton<CAudioManFront>::create();
-        if (CSingleton<CAudioManFront>::s_instance->queuePlayState(a2, a3, a4, callback, index, 0))
+        if (CSingleton<CAudioManFront>::s_instance->rob(a2, a3, a4, (CAudioManPlayStateFront_Callback)callback, index, 0))
             return TRUE;
         return FALSE;
     }
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->playPlayState(a2, a3, callback, index, 0, outHandle1, outHandle2))
+    if (CSingleton<CAudioManFront>::s_instance->play(a2, a3, (CAudioManPlayStateFront_Callback)callback, index, 0, outHandle1, outHandle2))
         return TRUE;
     RimTrace("CNP3::capturePlayState():  Unloading aged Presets due to Preset play failure!\n");
     unloadAgedPresets(FALSE);
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->playPlayState(a2, a3, callback, index, 0, outHandle1, outHandle2))
+    if (CSingleton<CAudioManFront>::s_instance->play(a2, a3, (CAudioManPlayStateFront_Callback)callback, index, 0, outHandle1, outHandle2))
         return TRUE;
     RimTrace("CNP3::capturePlayState():  Unloading ALL aged Presets due to Preset play failure!\n");
     unloadAgedPresets(TRUE);
     CSingleton<CAudioManFront>::create();
-    if (CSingleton<CAudioManFront>::s_instance->playPlayState(a2, a3, callback, index, 0, outHandle1, outHandle2))
+    if (CSingleton<CAudioManFront>::s_instance->play(a2, a3, (CAudioManPlayStateFront_Callback)callback, index, 0, outHandle1, outHandle2))
         return TRUE;
     RimTrace("CNP3::capturePlayState():  Failed to play PlayState!\n");
     return FALSE;
@@ -4499,7 +4491,7 @@ PON_FUNC(0x000D10D6) BOOL CNP3::capturePresetForPresetInstance(s32 instanceIndex
         unloadAgedPresets(FALSE);
     }
     if (!preset.setup(CChain_NP3Preset_GetFreeIndex_000CF513(presets), id, entry->m_value, a3, a4, a5,
-                      (u32)&callbackPreset, i)) {
+                      &callbackPreset, i)) {
         RimTrace("CNP3::capturePresetForPresetInstance():  Failed to setup new Preset!\n");
         return FALSE;
     }

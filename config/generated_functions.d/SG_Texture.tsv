@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/SG/SG_Texture.cpp
+address	symbol	spec	evidence
+0x00170200	??_GmgTextureProcedure_SpecularFalloff@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the mgTextureProcedure_SpecularFalloff vftable (0x002AE7C8): its destructor (0x00170080), operator delete when flags & 1

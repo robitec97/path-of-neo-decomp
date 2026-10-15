@@ -50,19 +50,18 @@ PON_REF(0x000E3987, &Get2DVoiceTypeForChannelCount);
 
 // Constructors and destructors the array forms pass to the runtime iterators,
 // by address.
-extern "C" void AudioManBankFront_PerformanceCtor_000EB4E3();
-PON_REF(0x000EB4E3, &AudioManBankFront_PerformanceCtor_000EB4E3);
-extern "C" void AudioManBankFront_PerformanceDtor_000EB5A8();
-PON_REF(0x000EB5A8, &AudioManBankFront_PerformanceDtor_000EB5A8);
-extern "C" void AudioManBankFront_VoiceListCtor_000E4343();
-PON_REF(0x000E4343, &AudioManBankFront_VoiceListCtor_000E4343);
-extern "C" void AudioManBankFront_VoiceListDtor_000E7F1D();
-PON_REF(0x000E7F1D, &AudioManBankFront_VoiceListDtor_000E7F1D);
+extern "C" void CAudioManPerformanceFront_Ctor_000EB4E3();
+PON_REF(0x000EB4E3, &CAudioManPerformanceFront_Ctor_000EB4E3);
+extern "C" void CAudioManPerformanceFront_Dtor_000EB5A8();
+PON_REF(0x000EB5A8, &CAudioManPerformanceFront_Dtor_000EB5A8);
+// (The voice lists' constructor / destructor: AudioManBankFront_ChainCtorVoiceFront_000E4343 /
+// AudioManBankFront_ChainDtorVoiceFront_000E7F1D below.)
 // CChain<CAudioManWaveFrontCallback>'s constructor, called on the raw storage.
 void __thiscall AudioManBankFront_CallbacksCtor_000E4372(void* self);
 PON_REF(0x000E4372, &AudioManBankFront_CallbacksCtor_000E4372);
-extern "C" void AudioManBankFront_TrainLinkCtor_000E694E();
-PON_REF(0x000E694E, &AudioManBankFront_TrainLinkCtor_000E694E);
+// Every CTrainLink<T>'s constructor (folded; NP3.cpp and Heap.cpp use the same name).
+extern "C" void CTrainLink_Ctor_000E694E();
+PON_REF(0x000E694E, &CTrainLink_Ctor_000E694E);
 // The out-of-line ~CSingleton<CAudioManBankFront>, called by address as its
 // scalar deleting destructor does.
 void __thiscall CSingleton_AudioManBankFront_Dtor_000E4338(void* self);
@@ -420,8 +419,8 @@ PON_FUNC(0x000E6242) void* NP3_ClassNew_000E6242(u32 size) {
 
 // PON_TEST: args=ptr,{0|0|1|4} ret=void stub=0x000F0253:{0|0x40800100|0x40800100} stub=0x000F02AD:{0|0x40800100}
 template <> PON_FUNC(0x000E44D6) void NP3New<CAudioManPerformanceFront>(CAudioManPerformanceFront*& p, u32 count) {
-    NP3ChainImpl::np3New(p, count, (void*)&AudioManBankFront_PerformanceCtor_000EB4E3,
-                         (void*)&AudioManBankFront_PerformanceDtor_000EB5A8);
+    NP3ChainImpl::np3New(p, count, (void*)&CAudioManPerformanceFront_Ctor_000EB4E3,
+                         (void*)&CAudioManPerformanceFront_Dtor_000EB5A8);
 }
 
 // Slot 0 of the CAudioManPerformanceFront vftable: `delete[]` of an array
@@ -431,7 +430,7 @@ PON_FUNC(0x000E4594) void* CAudioManPerformanceFront::vectorDeletingDestructor(u
     if (flags & 2) {
         u32* cookie = (u32*)this - 1;
         eh_vector_destructor_iterator_001F92F8(this, sizeof(CAudioManPerformanceFront), *cookie,
-                                               (void*)&AudioManBankFront_PerformanceDtor_000EB5A8);
+                                               (void*)&CAudioManPerformanceFront_Dtor_000EB5A8);
         if (flags & 1)
             CHeapBase::operator delete[](cookie);
         return cookie;
@@ -757,7 +756,7 @@ PON_FUNC(0x000E63DD) BOOL CAudioManBankFront::releaseWave(s32 wave, BOOL stopPla
 }
 
 // PON_TEST: conv=thiscall ret=int use=bank use=front
-PON_FUNC(0x000E641F) BOOL CAudioManBankFront::sendBankCommand2() {
+PON_FUNC(0x000E641F) BOOL CAudioManBankFront::batchWaveLoadBegin() {
     CCourier* courier = &CAudioManFront::getInstance()->m_courier;
     if (!m_isSetup)
         return FALSE;
@@ -767,7 +766,7 @@ PON_FUNC(0x000E641F) BOOL CAudioManBankFront::sendBankCommand2() {
 }
 
 // PON_TEST: conv=thiscall ret=int use=bank use=front
-PON_FUNC(0x000E6453) BOOL CAudioManBankFront::sendBankCommand3() {
+PON_FUNC(0x000E6453) BOOL CAudioManBankFront::batchWaveLoadEnd() {
     CCourier* courier = &CAudioManFront::getInstance()->m_courier;
     if (!m_isSetup)
         return FALSE;
@@ -993,8 +992,8 @@ PON_FUNC(0x000E7DB8) BOOL CAudioManBankFront::onWaveLoadingFailed(s32 wave) {
 // PON_TEST: conv=thiscall ret=ptr
 PON_FUNC(0x000E84DB) CAudioManBankFront::CAudioManBankFront() {
     eh_vector_constructor_iterator_001F93BA(m_voiceLists, sizeof(CChain<CAudioManVoiceFront>), NUM_VOICE_TYPES,
-                                            (void*)&AudioManBankFront_VoiceListCtor_000E4343,
-                                            (void*)&AudioManBankFront_VoiceListDtor_000E7F1D);
+                                            (void*)&AudioManBankFront_ChainCtorVoiceFront_000E4343,
+                                            (void*)&AudioManBankFront_ChainDtorVoiceFront_000E7F1D);
     AudioManBankFront_CallbacksCtor_000E4372(m_callbacks);
     m_isSetup = 0;
     m_wavesAged = 0;
@@ -1005,7 +1004,7 @@ PON_FUNC(0x000E8540) CAudioManBankFront::~CAudioManBankFront() {
     shutdown();
     getCallbacks()->CChain<CAudioManWaveFrontCallback>::~CChain();
     eh_vector_destructor_iterator_001F92F8(m_voiceLists, sizeof(CChain<CAudioManVoiceFront>), NUM_VOICE_TYPES,
-                                           (void*)&AudioManBankFront_VoiceListDtor_000E7F1D);
+                                           (void*)&AudioManBankFront_ChainDtorVoiceFront_000E7F1D);
 }
 
 // vftable slot 1: the wave list and callbacks (as many as waves, growing by as
@@ -2220,7 +2219,7 @@ template <> PON_FUNC(0x000E6847) BOOL CTrain<CAudioManWaveFront>::allocateLinks(
 // PON_TEST: args=ptr,{0|0|1|4} ret=void stub=0x000E6242:{0|0x40800100|0x40800100} argmask=0x000E6242:1:0
 template <> PON_FUNC(0x000E68B5) void NP3New<CTrainLink<CAudioManWaveFront> >(CTrainLink<CAudioManWaveFront>*& p,
                                                                                u32 count) {
-    NP3ChainImpl::np3New(p, count, (void*)&AudioManBankFront_TrainLinkCtor_000E694E, (void*)&NP3_NameAllocation_00023ECD);
+    NP3ChainImpl::np3New(p, count, (void*)&CTrainLink_Ctor_000E694E, (void*)&NP3_NameAllocation_00023ECD);
 }
 
 // PON_TEST: conv=thiscall ret=int use=trainWF

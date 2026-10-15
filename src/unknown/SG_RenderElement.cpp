@@ -6,7 +6,7 @@
 // SG_RenderList.cpp, whose first function 0x001687B0 uses that file's .bss).
 // .rdata: the sgRenderElement vftable 0x002ADDD4 (between the particle
 // messages and sgRenderList's vftable). See docs/findings/SG_RenderElement.md.
-#include "SG/SG_RenderElement.h"
+#include "unknown/SG_RenderElement.h"
 
 void operator delete(void* p);   // 0x0004697B (SXAlloc.cpp)
 

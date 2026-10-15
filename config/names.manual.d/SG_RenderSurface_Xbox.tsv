@@ -1,0 +1,29 @@
+address	name	kind
+# evidence: stores the sgRenderSurface_Xbox vftable 0x002ADF0C (RTTI), frees the level headers, deletes the texture, calls 0x000A8D68; called by the deleting destructor 0x0016A94F
+0x0016A3A9	sgRenderSurface_Xbox::~sgRenderSurface_Xbox	function
+# evidence: slot 9 of the sgRenderSurface_Xbox vftable (pure in sgRenderSurface's): point * texture coordinate scale + half texel (static 0.5, guard 0x0033EBDC) (descriptive name)
+0x0016A420	sgRenderSurface_Xbox::ToTexCoord	function
+# evidence: slot 10: keeps the device's render target (slot 55) at +0x24, sets itself (slot 54) (descriptive name)
+0x0016A4F8	sgRenderSurface_Xbox::Begin	function
+# evidence: slot 14: each mip level's surface drawn from the one above (sgSurface_Copy), the last with the shade 0x002E18CC (descriptive name)
+0x0016A51D	sgRenderSurface_Xbox::GenerateMipmaps	function
+# evidence: slot 11: restores the render target kept at +0x24 (descriptive name)
+0x0016A61B	sgRenderSurface_Xbox::End	function
+# evidence: stores the sgRemappedRenderSurface_Xbox vftable 0x002ADF90 (RTTI); XGSetSurfaceHeader/XGSetTextureHeader over the surface's memory at __FILE__ "Z:\M3\Code\Matrix\xbox\Code\Graphics\SG_RenderSurface_Xbox.cpp" lines 0x106/0x10A
+0x0016A635	sgRemappedRenderSurface_Xbox::sgRemappedRenderSurface_Xbox	function
+# evidence: if (p) { operator delete(p); p = 0; }; called on both headers of the remapped surface and sgRenderList's index array (descriptive name)
+0x0016A70A	suSafeDeleteArray	function
+# evidence: stores the sgRenderSurface_Xbox vftable after sgRenderSurface's constructor; D3D surface headers per level (lines 0x41, 0x43), level surfaces (0x5A, 0x61)
+0x0016A721	sgRenderSurface_Xbox::sgRenderSurface_Xbox	function
+# evidence: slot 15: point * (rectangle width, height) (descriptive name)
+0x0016A96B	sgRenderSurface_Xbox::ScaleToSize	function
+# evidence: jumps to slot 12 (the depth buffer getter); SG_GraphicsDevice_Xbox.cpp calls it (descriptive name)
+0x0016A9A0	sgRenderSurface::QueryDepthBuffer	function
+# evidence: stores the vftable, frees the surface and texture headers (0x0016A70A); called by the deleting destructor 0x0016A9C4
+0x0016A9A5	sgRemappedRenderSurface_Xbox::~sgRemappedRenderSurface_Xbox	function
+# evidence: GenerateMipmaps' grey (0.6) for the last level (descriptive name)
+0x002E18CC	g_sgMipmapLastShade	data
+# evidence: function-local static (0.5, 0.5) of ToTexCoord, guard 0x0033EBDC (descriptive name)
+0x0033EBD4	g_sgTexCoordHalf	data
+# evidence: the initialisation guard of 0x0033EBD4 (bit 0)
+0x0033EBDC	g_sgTexCoordHalfGuard	data

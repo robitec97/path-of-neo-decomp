@@ -10,6 +10,7 @@
 #include "NoisePilot3/unknown/DiskManBack.h"
 #include "NoisePilot3/unknown/Sleeper.h"
 #include "unknown/RimTrace.h"
+#include "unknown/XBFile.h"
 
 extern "C" char* strcpy(char* dst, const char* src);   // CRT 0x001FA1D0 (config/symbols.d/DiskManFile.tsv)
 
@@ -64,8 +65,8 @@ PON_REF(0x000C9B2E, &NP3Batch_Find_000C9B2E);
 // entry's offset inside it.
 const char* NP3Batch_GetLocation_000F596D(SNP3BatchEntry_000C9B2E* entry, u32* offset, u32* size);
 PON_REF(0x000F596D, &NP3Batch_GetLocation_000F596D);
-const char* NP3_ConvertPath_00157013(const char* name);
-PON_REF(0x00157013, &NP3_ConvertPath_00157013);
+// The game's path conversion into its NoisePilot3 buffer (XBFile.cpp).
+PON_REF(0x00157013, &XBFile_FullPathNP3);
 
 // The out-of-line ~CSingleton<CDiskManFront> (below), called by address as the
 // original's scalar deleting destructor does.
@@ -488,7 +489,7 @@ PON_FUNC(0x000F4AFE) BOOL CDiskManFront::captureFileBatch(const char* name, u32 
                     *offset = batchOffset;
             }
         }
-        const char* path = NP3_ConvertPath_00157013(name);
+        const char* path = XBFile_FullPathNP3(name);
         if (strlen(path) + 1 > DISKMAN_MAX_FILENAME)
             RimTrace("CDiskManFront::captureFileBatch():  Filename %s is greater than %i characters long!\n", path,
                      DISKMAN_MAX_FILENAME);
@@ -766,7 +767,7 @@ PON_FUNC(0x000F5044) BOOL CDiskManFront::requestRead(u8 priority, const char* na
             }
         }
     }
-    const char* path = NP3_ConvertPath_00157013(name);
+    const char* path = XBFile_FullPathNP3(name);
     if (strlen(path) + 1 > DISKMAN_MAX_FILENAME) {
         RimTrace("CDiskManFront::requestRead():  Filename %s is greater than %i characters long!\n", path,
                  DISKMAN_MAX_FILENAME);
@@ -840,7 +841,7 @@ PON_FUNC(0x000F525B) BOOL CDiskManFront::getFileSize(const char* name, u32* size
         *size = entry->m_size;
         return TRUE;
     }
-    const char* path = NP3_ConvertPath_00157013(name);
+    const char* path = XBFile_FullPathNP3(name);
     if (strlen(path) + 1 > DISKMAN_MAX_FILENAME) {
         RimTrace("CDiskManFront::getFileSize():  Filename %s is greater than %i characters long!\n", path,
                  DISKMAN_MAX_FILENAME);

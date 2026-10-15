@@ -9,8 +9,7 @@
 // Class name and base from RTTI (.?AVCReverbMan@@, base CHeapBase, vftable
 // 0x00292298 with one slot, the vector deleting destructor 0x000D8E34). Not a
 // CSingleton, but with the same create / getInstance / destroy statics. No
-// strings: member names are descriptive. NP3.cpp sees this class through a
-// view named CNP3ReverbMan (NP3Views.h).
+// strings: member names are descriptive.
 #pragma once
 #include "NoisePilot3/unknown/NP3Slider.h"
 
@@ -45,7 +44,7 @@ public:
     BOOL update();                                           // 0x000D85AF
     BOOL start(s32 priority, s32 type, f32 wetness, s32 time);   // 0x000D86CF
     BOOL stop(s32 priority);                                 // 0x000D899E
-    BOOL setIsEnabled(BOOL enabled, BOOL reset);             // 0x000D8BD5 (counted; NP3Views.h: setIsPaused)
+    BOOL setIsEnabled(BOOL enabled, BOOL reset);             // 0x000D8BD5 (counted; CNP3::pauseAll disables, resumeAll enables)
     BOOL shutdown();                                         // 0x000D8C87
     BOOL setup();                                            // 0x000D8D0F
 

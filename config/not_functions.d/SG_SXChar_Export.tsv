@@ -1,0 +1,3 @@
+# Not functions of their own (SG_SXChar_Export.cpp)
+address	kind	parent	evidence
+0x0016EA7B	eh_catch	0x0016E9EF	catch block of vector<T*>::reserve: frees the new array (operator delete [ebp+8]) and rethrows (_CxxThrowException(0, 0) at 0x0016EA88, int3)

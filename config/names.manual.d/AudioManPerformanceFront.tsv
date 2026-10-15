@@ -14,7 +14,7 @@ address	name	kind
 0x000EA76E	CAudioManPerformanceFront::getListener	function
 # evidence: returns &+0xA8 (the listener matrix); called by CAudioManVoiceFront::commit3D (message "Failed to retrieve Listener transform!")
 0x000EA7AB	CAudioManPerformanceFront::getListenerTransform	function
-# evidence: stores the listener vectors and builds the matrix; CAudioManFront::setListener (NP3Views.h) forwards to it
+# evidence: stores the listener vectors and builds the matrix; CAudioManFront::setListener forwards to it
 0x000EA7C7	CAudioManPerformanceFront::setListener	function
 # evidence: message "CAudioManPerformanceFront::stop():  Failed to stop target PlayState!"
 0x000EA8C9	CAudioManPerformanceFront::stop	function
@@ -60,15 +60,15 @@ address	name	kind
 0x000EAD78	CAudioManPerformanceFront::rob	function
 # evidence: message "CAudioManPerformanceFront::enqueue():  ..."
 0x000EAF4B	CAudioManPerformanceFront::enqueue	function
-# evidence: performance command 8 once, sets +0x08 (descriptive)
-0x000EAFF9	CAudioManPerformanceFront::pauseAll	function
-# evidence: performance command 7 when +0x08 is set, clears it (descriptive)
-0x000EB039	CAudioManPerformanceFront::resumeAll	function
-# evidence: performance command 9 with one word (descriptive)
-0x000EB077	CAudioManPerformanceFront::sendPerformanceCommand9	function
-# evidence: performance command 10 with a gain in hundredths of a dB (descriptive)
-0x000EB0B8	CAudioManPerformanceFront::setGain	function
-# evidence: performance command 12; CAudioManFront::setIsUsingHeadphones (NP3Views.h) forwards to it
+# evidence: sends performance command 8 once (sets +0x08); the back end runs performance command 8 with the message "CAudioManBack::receivePackets():  Failed to activate reverb!" (CAudioManPerformanceBack::activateReverb)
+0x000EAFF9	CAudioManPerformanceFront::activateReverb	function
+# evidence: sends performance command 7 when +0x08 is set (clears it); the back end runs performance command 7 with the message "CAudioManBack::receivePackets():  Failed to deactivate reverb!"
+0x000EB039	CAudioManPerformanceFront::deactivateReverb	function
+# evidence: sends performance command 9 with one word; the back end runs performance command 9 with the message "CAudioManBack::receivePackets():  Failed to set reverb type!"
+0x000EB077	CAudioManPerformanceFront::setReverbType	function
+# evidence: sends performance command 10 with hundredths of a dB (-8000..0); the back end runs performance command 10 with the message "CAudioManBack::receivePackets():  Failed to set reverb wetness!"
+0x000EB0B8	CAudioManPerformanceFront::setReverbWetness	function
+# evidence: performance command 12; CAudioManFront::setIsUsingHeadphones forwards to it
 0x000EB126	CAudioManPerformanceFront::setIsUsingHeadphones	function
 # evidence: message "CAudioManPerformanceFront::onPlayingFailed():  PlayState could not be played, even after max retries"
 0x000EB167	CAudioManPerformanceFront::onPlayingFailed	function

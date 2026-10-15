@@ -1,6 +1,6 @@
 # Names of src/NoisePilot3/unknown/AudioManFront.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, the forwarding methods after the methods they call, otherwise descriptive.
 address	name	kind
-# evidence: stores the CAudioManConfig vftable 0x00298BE8 (RTTI); fields as NP3Views.h
+# evidence: stores the CAudioManConfig vftable 0x00298BE8 (RTTI); field names in AudioManFront.h
 0x000E9737	CAudioManConfig::CAudioManConfig	function
 # evidence: vftable store, ~CHeapBase (tail call)
 0x000E9785	CAudioManConfig::~CAudioManConfig	function
@@ -38,10 +38,10 @@ address	name	kind
 0x000E9BD0	CAudioManFront::releaseWave	function
 # evidence: forwards to CAudioManBankFront::unloadAgedWaves when set up (named after it)
 0x000E9BEB	CAudioManFront::unloadAgedWaves	function
-# evidence: forwards to CAudioManBankFront::sendBankCommand2 when set up (named after it)
-0x000E9C04	CAudioManFront::sendBankCommand2	function
-# evidence: forwards to CAudioManBankFront::sendBankCommand3 when set up (named after it)
-0x000E9C1D	CAudioManFront::sendBankCommand3	function
+# evidence: forwards to CAudioManBankFront::batchWaveLoadBegin when set up (bank command 2, the back end's batchWaveLoadBegin)
+0x000E9C04	CAudioManFront::batchWaveLoadBegin	function
+# evidence: forwards to CAudioManBankFront::batchWaveLoadEnd when set up (bank command 3, the back end's batchWaveLoadEnd)
+0x000E9C1D	CAudioManFront::batchWaveLoadEnd	function
 # evidence: forwards to CAudioManBankFront::removeWaveCallback when set up (named after it)
 0x000E9C36	CAudioManFront::removeWaveCallback	function
 # evidence: forwards to CAudioManBankFront::setVoicePriority when set up (named after it)
@@ -82,14 +82,14 @@ address	name	kind
 0x000E9F4A	CAudioManFront::dequeue	function
 # evidence: forwards to CAudioManPerformanceFront::getQueuedWave when set up (named after it)
 0x000E9F65	CAudioManFront::getQueuedWave	function
-# evidence: forwards to CAudioManPerformanceFront::pauseAll when set up (named after it)
-0x000E9F80	CAudioManFront::pauseAll	function
-# evidence: forwards to CAudioManPerformanceFront::resumeAll when set up (named after it)
-0x000E9F99	CAudioManFront::resumeAll	function
-# evidence: forwards to CAudioManPerformanceFront::sendPerformanceCommand9 when set up (named after it)
-0x000E9FB2	CAudioManFront::sendPerformanceCommand9	function
-# evidence: forwards to CAudioManPerformanceFront::setGain when set up (named after it)
-0x000E9FCD	CAudioManFront::setGain	function
+# evidence: forwards to CAudioManPerformanceFront::activateReverb when set up (performance command 8: "Failed to activate reverb!" in the back end); CReverbMan::setIsEnabled calls it on the first enable
+0x000E9F80	CAudioManFront::activateReverb	function
+# evidence: forwards to CAudioManPerformanceFront::deactivateReverb when set up (performance command 7: "Failed to deactivate reverb!")
+0x000E9F99	CAudioManFront::deactivateReverb	function
+# evidence: forwards to CAudioManPerformanceFront::setReverbType when set up (performance command 9: "Failed to set reverb type!")
+0x000E9FB2	CAudioManFront::setReverbType	function
+# evidence: forwards to CAudioManPerformanceFront::setReverbWetness when set up (performance command 10: "Failed to set reverb wetness!")
+0x000E9FCD	CAudioManFront::setReverbWetness	function
 # evidence: forwards to CAudioManPerformanceFront::setIsUsingHeadphones when set up (named after it)
 0x000E9FF2	CAudioManFront::setIsUsingHeadphones	function
 # evidence: message "CAudioManFront::receivePackets():  ..."

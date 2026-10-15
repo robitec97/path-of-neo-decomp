@@ -18,7 +18,7 @@ address	name	kind
 0x000D7C02	CNP3SequenceInstance::callbackPreset	function
 0x000D7CA3	CNP3SequenceInstance::statePlaying	function
 0x000D812A	CNP3SequenceInstance::update	function
-# evidence: descriptive (CNP3::callbackNP3 preset instance events; NP3Views.h's names; 0x000D782D is also CNP3PresetInstance's sample event 2)
+# evidence: descriptive (CNP3::callbackNP3 preset instance events; the first NP3.cpp view's names; 0x000D782D is also CNP3PresetInstance::onSampleInstancePlaying, its sample event 2)
 0x000D782D	CNP3SequenceInstance::onPreset	function
 0x000D7839	CNP3SequenceInstance::onPreset2	function
 # evidence: vftable slot 23 of CNP3SequenceInstance and CNP3PresetInstance: jmp CNP3Instance::notify

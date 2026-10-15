@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: the texel colour of the cube face in EAX: direction from the centre through (x, y), normalized, packed 0xFFrrggbb; only caller the build loop (descriptive name)
+0x00165EB6	sgNcm_Texel	function
+# evidence: stores the sgNormalizationCubeMap vftable 0x002ADCC8 (RTTI), deletes the cube (suSafeDelete 0x00114D44); called by the deleting destructor 0x00166152
+0x00166000	sgNormalizationCubeMap::~sgNormalizationCubeMap	function
+# evidence: locks each of the six faces of the cube and writes every texel through the swizzler (0x00157864); mgDisplayGame rebuilds it after a movie (descriptive name)
+0x00166011	sgNormalizationCubeMap::Build	function
+# evidence: stores the vftable; news an sgTextureCube_Xbox (0x70 bytes, __FILE__ "Z:\M3\Code\SG\SG_NormalizationCubeMap.cpp" line 0x19, GPU label "NormalizationCubeMap"), then Build
+0x001660ED	sgNormalizationCubeMap::sgNormalizationCubeMap	function
+# evidence: 1 / (face width - 1), set per face by Build and read by the texel helper (descriptive name)
+0x0032C6BC	g_sgNcmTexelScale	data
+# evidence: 0.5 subtracted from the texel coordinates by the texel helper (descriptive name)
+0x002E1710	g_sgNcmCentre	data

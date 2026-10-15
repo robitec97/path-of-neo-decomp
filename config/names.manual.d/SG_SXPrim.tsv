@@ -1,0 +1,46 @@
+# Names of src/SG/SG_SXPrim.cpp. Classes from RTTI (SX3Primitive, SG_SXPrim); Vertex and UnFreeze
+# from messages; other names descriptive.
+address	name	kind
+# evidence: stores the SX3Primitive vftable 0x002AE5D4 (unwind use only)
+0x0016F101	SX3Primitive_Destroy	function
+# evidence: empty bodies `ret 0xC` / `ret 4` / `ret 0x10` / `ret 8` in SX3Primitive's and many other vftables
+0x0016F108	SX3Primitive::Empty12	function
+0x0016F10B	SX3Primitive::Empty4	function
+0x0016F10E	SX3Primitive::Empty16	function
+0x0016F111	SX3Primitive::Empty8	function
+0x0016F114	SX3Primitive::`scalar deleting destructor'	function
+# evidence: Critter_SinCos of 0x0034B328 degrees, rotation about 0x00353B44
+0x0016F131	SGPrim_RotatePoint	function
+# evidence: stores the SG_SXPrim vftables 0x002AE634 / 0x002AE61C
+0x0016F1B0	SG_SXPrim::SG_SXPrim	function
+0x0016F230	SG_SXPrim::SetUseMatrix	function
+0x0016F23A	SG_SXPrim::SetAlpha	function
+0x0016F247	SG_SXPrim::GetAlpha	function
+0x0016F24E	SG_SXPrim::SetDepth	function
+0x0016F25F	SG_SXPrim::Submit	function
+0x0016F2A9	SG_SXPrim::ElementDraw	function
+0x0016F2C2	SG_SXPrim::SetMaterial	function
+0x0016F2CF	SG_SXPrim::SetMatrix	function
+0x0016F2D7	SG_SXPrim::Begin	function
+0x0016F304	SG_SXPrim::End	function
+# evidence: messages "SG_SXPrim::Vertex() - No verts in buffer\n" / "No room in buffer\n"
+0x0016F319	SG_SXPrim::Vertex	function
+0x0016F4AE	SG_SXPrim::TexCoord	function
+0x0016F4DD	SG_SXPrim::Normal	function
+0x0016F51A	SG_SXPrim::Freeze	function
+# evidence: message "SG_SXPrim::UnFreeze() - Append mode not supported on UnFreeze()\n"
+0x0016F588	SG_SXPrim::UnFreeze	function
+# evidence: qsort comparator of the quad list (by -depth)
+0x0016F5A3	SGPrim_CompareQuads	function
+0x0016F5D1	SGPrim_AddQuad	function
+0x0016F7E7	SGPrim_GetQuadCount	function
+0x0016F7ED	SGPrim_ClearQuads	function
+0x0016F7F5	SG_SXPrim::ElementDeletingDestructor	function
+0x0016F7FD	SG_SXPrim::~SG_SXPrim	function
+0x0016F852	SG_SXPrim::Colour	function
+# evidence: sorts and draws the quad list (DrawPrimitiveUP, 4 vertices); MG_Display.cpp's user interface pass
+0x0016F8C2	SGPrim_DrawQuads	function
+0x0016FACD	SG_SXPrim::`scalar deleting destructor'	function
+0x0034B300	g_sgPrimVertices	data
+0x00352B08	g_sgPrimQuadList	data
+0x00353B50	g_sgPrimQuads	data

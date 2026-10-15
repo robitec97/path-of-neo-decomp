@@ -880,9 +880,10 @@ template <> void NP3New<SlotChain>(SlotChain*& p, u32 count);
 void NP3_NameAllocation_00023ECD(const void* p, const char* name);
 PON_REF(0x00023ECD, &NP3_NameAllocation_00023ECD);
 // The out-of-line CChainLink constructor the array form passes (folded with
-// another instance's identical one).
-extern "C" void CChainLink_Ctor_000CDF1E();
-PON_REF(0x000CDF1E, &CChainLink_Ctor_000CDF1E);
+// the identical one of CChainLink<u16>, whose copy NP3.cpp's range keeps; same
+// name there).
+extern "C" void CChainLink_u16_Ctor_000CDF1E();
+PON_REF(0x000CDF1E, &CChainLink_u16_Ctor_000CDF1E);
 // The out-of-line ~CChain<CDiskManCacheSlot*> (0x000F18BD, generated from the
 // explicit instantiation at the end of this file) and the constructor, by address.
 extern "C" void SlotChain_Dtor_000F18BD();
@@ -1192,7 +1193,7 @@ template <> PON_FUNC(0x000F1F0C) void NP3New<SlotLink>(SlotLink*& p, u32 count) 
         if (block) {
             *block = count;
             array = (SlotLink*)(block + 1);
-            eh_vector_constructor_iterator_001F93BA(array, sizeof(SlotLink), count, (void*)&CChainLink_Ctor_000CDF1E,
+            eh_vector_constructor_iterator_001F93BA(array, sizeof(SlotLink), count, (void*)&CChainLink_u16_Ctor_000CDF1E,
                                                     (void*)&NP3_NameAllocation_00023ECD);
         }
         p = array;

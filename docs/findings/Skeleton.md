@@ -115,5 +115,36 @@ Reconstructed in address order; every function of the file is VALIDATED
   objects; `0x002FBE00` and the AI pointers poked); inconsistent random
   chain links (`+0x680`/`+0x684`) can loop forever, which shows as a few
   inconclusive timeouts.
+- SkAI_RunEvents completed 2026-10-15 (was PARTIAL 99.78%, 11 timeouts).
+  The spec holds eight generations of the generated fixture: a poke's random
+  choice is seeded by its position (`make_value(kind, seed, 200 + index)`) and
+  coverage is heavy-tailed (38 instructions were reached by one seed of 16384),
+  so regenerating or removing a generation re-draws every seed and loses
+  coverage. The additions therefore replace one element of a list by another
+  (same length: only seeds that drew that element change) or append pokes at
+  new positions, and were checked by re-running just the seeds whose inputs
+  change, against per-seed coverage bitmaps of all 16384 seeds. Added: attacker
+  O3 (`0x4B400000`, one of `+0x674`'s choices: no chain links, animation at
+  frame 8 of a hit at frame 10 with hit angle -180) for the counter timing's
+  ratio in (0, 1) (`0x0007D542`) and the block's angle below -180
+  (`0x0007EBB5`); `+0x7F4` may be 10 (hit effect point 0xC, `0x0007D679`);
+  FModF may return a negative remainder (phase below 0, `0x0007E57F`); ACT2's
+  program calls an action more often (15 nested calls, `0x0007FBEB`);
+  `out=` on SkAI_UpdateAnim may change the target `+0x660` (it runs the new
+  animation's events; `0x0007F990`); program word 5's else markers became
+  angles (action 0x64 took 1e15 as its turn and wrapped it forever: 5
+  timeouts). Mutants in each of these places fail.
+- Still inconclusive (6 seeds, timeouts alike in both builds): the target's
+  chain parent `+0x684` is this AI while this AI has no chain child (action
+  0x0E walks the parents forever; replacing that choice loses the consistent
+  case `0x0007C0C0`), the second animation is the list head while its `+0x20C`
+  names the first (the fade cap walks a self-loop; this seed is the only one
+  reaching `0x0007E354`–`0x0007E360`, so that unlink store is covered but never
+  compared), and a program that jumped into random memory.
+- The pending harness change that gives each `out=` entry of one callee its
+  own values (`tools_dev_harness/emu/differential.py`) re-draws the second and
+  third outputs of `0x0006B3C7` and `0x000692AC` in this fixture; re-running
+  the 392 seeds that call them under that copy still reaches every
+  instruction (checked 2026-10-15), but re-validate when it lands.
 - callee types added: `0x0006913B` (FModF, ST0), `0x0006DC70` (SkAI_Chain's
   flag is a byte; the event runner passes `(w >> 15) & 0xFFFFFF01`).

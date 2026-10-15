@@ -1,0 +1,171 @@
+address	name	kind
+# evidence: returns .bss 0x0033EA3C, which DrawEntry sets to the entry's element (descriptive name)
+0x001687B0	sgRenderList::GetCurrentElement	function
+# evidence: stores its argument at 0x0033EA3C (descriptive name)
+0x001687B6	sgRenderList::SetCurrentElement	function
+# evidence: stores the sgRenderList vftable 0x002ADDE8 (RTTI) after suNonCopyable's; allocates capacity * 2 bytes at __FILE__ "Z:\M3\Code\SG\SG_RenderList.cpp" line 0x30
+0x001687C0	sgRenderList::sgRenderList	function
+# evidence: display entry of the list's 16-bit index (sgDisplay::GetEntry 0x0015F365) (descriptive name)
+0x0016880E	sgRenderList::GetEntry	function
+# evidence: slot 7 of the list vftables: files {element, key, object} with sgDisplay::AddEntry (0x0015F2D4) and keeps the index while count < capacity (descriptive name)
+0x00168829	sgRenderList::Add	function
+# evidence: slot 8: count = 0 (descriptive name)
+0x0016886F	sgRenderList::Reset	function
+# evidence: sets the entry's matrix on the device (slot 51) when it changed, runs the element's material passes (material slots 3 and 1), draws the element (slot 1) unless the material did (descriptive name)
+0x00168874	sgRenderList::DrawEntry	function
+# evidence: DrawEntry for every index until a missing entry (descriptive name)
+0x00168911	sgRenderList::DrawEntries	function
+# evidence: slot 3 of MG_Display.cpp's character list vftable (sgRenderList_Character): draws when slot 5 (count) > 0
+0x0016895F	sgRenderList_Character::Draw	function
+# evidence: slot 3 of MG_Display.cpp's background list vftable (sgRenderList_Background): fill mode 1 around DrawEntries when 0x0033EA50 is set
+0x00168985	sgRenderList_Background::Draw	function
+# evidence: returns 0x0033EA60, set to `this` by the sgRenderList_ProjectedShadow constructor (descriptive name)
+0x001689CE	sgRenderList_ProjectedShadow::GetInstance	function
+# evidence: +0x20[light] = value; mgBuildShadowRenderList passes the light material's texture (descriptive name)
+0x001689D4	sgRenderList_ProjectedShadow::SetLightValue	function
+# evidence: +0x60[light] = value (descriptive name)
+0x001689E3	sgRenderList_ProjectedShadow::SetLightFloat	function
+# evidence: +0x14 = surface; MG_Display.cpp passes its shadow buffer (descriptive name)
+0x001689F6	sgRenderList_ProjectedShadow::SetShadowBuffer	function
+# evidence: +0x18 = surface (descriptive name)
+0x00168A00	sgRenderList_ProjectedShadow::SetTempBuffer	function
+# evidence: Draw's command 3: draws the light's texture into the temporary surface and the shadow buffer over it (descriptive name)
+0x00168A0A	sgRenderList_ProjectedShadow::CombineLightTexture	function
+# evidence: device z, z-write and blending off (descriptive name)
+0x00168B93	sgRenderList_ProjectedShadow::ResetStates	function
+# evidence: Add(0, 0, 0): Draw's command 0 clears the shadow buffer and sets the light direction; called first per light by mgBuildShadowRenderList (descriptive name)
+0x00168BB7	sgRenderList_ProjectedShadow::BeginLight	function
+# evidence: Add(0, 0, 1): command 1 advances the light; called last per light (descriptive name)
+0x00168BC2	sgRenderList_ProjectedShadow::EndLight	function
+# evidence: copies the matrix to +0xA0[count++] and files command 2 (descriptive name)
+0x00168BCE	sgRenderList_ProjectedShadow::PushMatrix	function
+# evidence: Add(0, 0, 3): command 3 leaves the shadow buffer before the receivers (descriptive name)
+0x00168C01	sgRenderList_ProjectedShadow::BeginReceivers	function
+# evidence: Add(0, 0, 4): command 4 enters the shadow buffer before the casters (descriptive name)
+0x00168C0D	sgRenderList_ProjectedShadow::BeginCasters	function
+# evidence: matrix count 0, 0x0033EA58 = -1, the 16 light values cleared (descriptive name)
+0x00168C19	sgRenderList_ProjectedShadow::Clear	function
+# evidence: when +0x1C is set: the shadow buffer's End (slot 11), +0x1C cleared, the display's viewport (descriptive name)
+0x00168C3C	sgRenderList_ProjectedShadow::EndShadowTarget	function
+# evidence: returns 0x0033EA5C, the light record Draw's command 0 sets (descriptive name)
+0x00168C68	sgRenderList_ProjectedShadow::GetLightRecord	function
+# evidence: &+0xA0[0x0033EA58] (descriptive name)
+0x00168C6E	sgRenderList_ProjectedShadow::GetMatrix	function
+# evidence: +0x20[0x0033EA54] (descriptive name)
+0x00168C7E	sgRenderList_ProjectedShadow::GetLightValue	function
+# evidence: the shadow buffer, or the temporary surface when the current light has a texture (descriptive name)
+0x00168C88	sgRenderList_ProjectedShadow::GetSurface	function
+# evidence: +0x1C == 0 (descriptive name)
+0x00168C9C	sgRenderList_ProjectedShadow::IsIdle	function
+# evidence: slot 8 of the sgRenderList_Sorted<float> vftable 0x002ADE58 (RTTI): both counts 0
+0x00168CA5	sgRenderList_Sorted<float>::Reset	function
+# evidence: (last - first) / 8 or 0; Dinkumware vector<T>::size of 8-byte entries (identical code: SU_DataSet.cpp's)
+0x00168CAE	sgSortEntryVector::size	function
+# evidence: (end - first) / 8 or 0; vector<T>::capacity
+0x00168CC1	sgSortEntryVector::capacity	function
+# evidence: element-wise copy loop returning dest; std::_Copy_opt instance
+0x00168CD4	sgSort_Copy_opt	function
+# evidence: copies 8 bytes when the pointer is not NULL; std::_Construct instance
+0x00168CF6	sgSort_Construct	function
+# evidence: swaps two 8-byte entries; std::iter_swap instance
+0x00168D0D	sgSort_iter_swap	function
+# evidence: stores the sgRenderList vftable, frees the index array (0x0016A70A), then suNonCopyable's vftable; called by the deleting destructor 0x00168FE2
+0x00168D2E	sgRenderList::~sgRenderList	function
+# evidence: slot 3 of the sgRenderList vftable 0x002ADDE8
+0x00168D49	sgRenderList::Draw	function
+# evidence: stores the sgRenderList_ProjectedShadow vftable 0x002ADE30 (RTTI) after sgRenderList's constructor, 0x202 matrices, registers at 0x0033EA60
+0x00168D60	sgRenderList_ProjectedShadow::sgRenderList_ProjectedShadow	function
+# evidence: stores the vftable, clears 0x0033EA60, jumps to ~sgRenderList; called by the deleting destructor 0x00168FFE
+0x00168DCB	sgRenderList_ProjectedShadow::~sgRenderList_ProjectedShadow	function
+# evidence: fld +0x60[0x0033EA54] (descriptive name)
+0x00168DDD	sgRenderList_ProjectedShadow::GetLightFloat	function
+# evidence: unless +0x1C == 1: the shadow buffer's Begin (slot 10), +0x1C = 1, viewport = its rectangle shrunk by one (descriptive name)
+0x00168DE7	sgRenderList_ProjectedShadow::BeginShadowTarget	function
+# evidence: forwards to 0x00168CD4 with an uninitialised tag argument; std::copy instance
+0x00168E6B	sgSort_copy	function
+# evidence: forwards to SU_DataSet.cpp's _Copy_backward_opt (0x00114D7C); std::copy_backward instance
+0x00168E85	sgSort_copy_backward	function
+# evidence: three compare-and-swaps of the keys at +4 (first/mid/last); std::_Med3 instance
+0x00168E9F	sgSort_Med3	function
+# evidence: moves the hole up while the parent's key is less than the value's; std::_Push_heap instance
+0x00168EEC	sgSort_Push_heap	function
+# evidence: gcd of the two lengths, then the cycle moves; std::_Rotate (random access) instance
+0x00168F34	sgSort_Rotate	function
+# evidence: slot 3 of the sgRenderList_ProjectedShadow vftable: commands 0-4 filed as entries without element (descriptive name)
+0x0016901A	sgRenderList_ProjectedShadow::Draw	function
+# evidence: constructs count copies (0x00168CF6); std::_Uninit_fill_n instance (also SU_DataSet.cpp's)
+0x001691BE	sgSort_Uninit_fill_n	function
+# evidence: _Med3 of three, or of nine above 40 entries; std::_Median instance
+0x001691E0	sgSort_Median	function
+# evidence: moves the hole to a leaf, then _Push_heap; std::_Adjust_heap instance
+0x00169276	sgSort_Adjust_heap	function
+# evidence: forwards to 0x00168F34 with two NULL type pointers; std::_Rotate (category) instance
+0x001692E4	sgSort_Rotate_cat	function
+# evidence: *dest = *first, then _Adjust_heap from 0; std::_Pop_heap instance
+0x001692FD	sgSort_Pop_heap	function
+# evidence: slot 7 of the sgRenderList_Sorted<float> vftable: sgRenderList::Add, then {position, key 0x0033EAA8} in the vector at +0x14
+0x0016932F	sgRenderList_Sorted<float>::Add	function
+# evidence: median, equal run around the pivot, partition; returns the run through a hidden pointer; std::_Unguarded_partition instance
+0x00169378	sgSort_Unguarded_partition	function
+# evidence: _Adjust_heap for every inner node; std::_Make_heap instance
+0x001694D5	sgSort_Make_heap	function
+# evidence: _Rotate unless one range is empty; std::rotate instance
+0x00169518	sgSort_rotate	function
+# evidence: _Pop_heap(first, last - 1, last - 1, *(last - 1)); std::_Pop_heap_0 instance
+0x0016953C	sgSort_Pop_heap_0	function
+# evidence: slot 7 of the sgRenderList_DepthSorted vftable 0x002ADE80 (RTTI): sort key from the depth or SX3Material::GetSortKey, then the base slot
+0x0016955D	sgRenderList_DepthSorted::Add	function
+# evidence: copies the tail down (0x00168E6B) and returns the iterator; vector<T>::erase
+0x001695F8	sgSortEntryVector::erase	function
+# evidence: _Make_heap for more than one entry; std::make_heap instance
+0x00169624	sgSort_make_heap	function
+# evidence: rotates each entry into place (0x00169518); std::_Insertion_sort instance
+0x0016964C	sgSort_Insertion_sort	function
+# evidence: _Pop_heap_0 for more than one entry; std::pop_heap instance
+0x001696A4	sgSort_pop_heap	function
+# evidence: pop_heap while more than one entry; std::sort_heap instance
+0x001696CA	sgSort_sort_heap	function
+# evidence: throws length_error("vector<T> too long") (0x002A02E4)
+0x001696F5	sgSortEntryVector::_Xlen	function
+# evidence: quicksort above 32 entries while the budget lasts, heap sort, insertion sort; std::_Sort instance
+0x00169735	sgSort_Sort	function
+# evidence: the vector's _Tidy (0x0011608C) then a jump to ~sgRenderList; called by the deleting destructor 0x00169804 and ~sgRenderList_DepthSorted
+0x001697F1	sgRenderList_Sorted<float>::~sgRenderList_Sorted	function
+# evidence: Dinkumware vector<T>::_Insert_n (grow by half, catch block 0x0016992B)
+0x00169820	sgSortEntryVector::_Insert_n	function
+# evidence: _Sort(first, last, last - first); std::sort instance
+0x001699E5	sgSort_sort	function
+# evidence: slot 3 of the sgRenderList_Sorted<float> vftable: sorts the positions by key and draws them; resets 0x0033EA44
+0x00169A05	sgRenderList_Sorted<float>::Draw	function
+# evidence: _Insert_n at the end or erase of the tail; vector<T>::resize(n, value)
+0x00169A81	sgSortEntryVector::resize	function
+# evidence: resize(n, T()) with a zeroed entry; vector<T>::resize(n)
+0x00169AD6	sgSortEntryVector::resize	function
+# evidence: stores the sgRenderList_Sorted<float> vftable after sgRenderList's constructor; vector resized to the capacity
+0x00169AF6	sgRenderList_Sorted<float>::sgRenderList_Sorted	function
+# evidence: stores the sgRenderList_DepthSorted vftable 0x002ADE80 and +0x2C after the sorted list's constructor; MG_Display.cpp makes them
+0x00169B4A	sgRenderList_DepthSorted::sgRenderList_DepthSorted	function
+# evidence: a jump to ~sgRenderList_Sorted<float>; called by the deleting destructor 0x00169B69
+0x00169B85	sgRenderList_DepthSorted::~sgRenderList_DepthSorted	function
+# evidence: DrawEntry's store of the entry's element (descriptive name)
+0x0033EA3C	g_sgRenderElement	data
+# evidence: the material DrawEntry ran last; cleared before each list (descriptive name)
+0x0033EA40	g_sgRenderMaterial	data
+# evidence: incremented per depth-sorted entry keyed by filing order, reset by the sorted lists' Draw (descriptive name)
+0x0033EA44	g_sgRenderSortCounter	data
+# evidence: the depth key read by sgRenderList_DepthSorted::Add, set by the callers (descriptive name)
+0x0033EA48	g_sgRenderDepth	data
+# evidence: the background list's wireframe switch (fill mode 1) (descriptive name)
+0x0033EA50	g_sgRenderWireframe	data
+# evidence: the light index the shadow list's Draw advances with command 1 (descriptive name)
+0x0033EA54	g_sgShadowLight	data
+# evidence: the matrix index advanced with command 2, -1 after Clear (descriptive name)
+0x0033EA58	g_sgShadowMatrix	data
+# evidence: the light record set by command 0 (gamepointers +0x1B8, +0x1E8 + light * 0x214) (descriptive name)
+0x0033EA5C	g_sgShadowLightRecord	data
+# evidence: the sgRenderList_ProjectedShadow instance (its constructor/destructor set/clear it)
+0x0033EA60	g_sgProjectedShadowList	data
+# evidence: the key sgRenderList_Sorted<float>::Add records (descriptive name)
+0x0033EAA8	g_sgRenderSortKey	data
+# evidence: the matrix index DrawEntry last set on the device; -1 resets (descriptive name)
+0x002E179C	g_sgRenderMatrixKey	data

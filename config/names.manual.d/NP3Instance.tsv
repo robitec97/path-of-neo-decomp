@@ -18,16 +18,16 @@ address	name	kind
 0x000D1E76	CNP3Instance::getGain	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D1E8E	CNP3Instance::getPitch	function
-# evidence: descriptive (behaviour; see NP3Instance.cpp)
-0x000D1EA6	CNP3Instance::getPan	function
+# evidence: slot 13, the getter of slot 12 (setReverbWetness: messages of CNP3SampleInstance's override, "CNP3SampleInstance::setReverbWetness():  Failed to set base!")
+0x000D1EA6	CNP3Instance::getReverbWetness	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D1EBE	CNP3Instance::setPosition	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D1EDD	CNP3Instance::getPosition	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D1EFF	CNP3Instance::getMinMaxDistance	function
-# evidence: descriptive (behaviour; see NP3Instance.cpp)
-0x000D1F20	CNP3Instance::getReverbMix	function
+# evidence: slot 20, the getter of slot 19 (setDopplerFactor: "CNP3SampleInstance::setDopplerFactor():  Failed to set base!")
+0x000D1F20	CNP3Instance::getDopplerFactor	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D1F38	CNP3Instance::getChannelGains	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
@@ -38,14 +38,14 @@ address	name	kind
 0x000D1FEB	CNP3Instance::setGain	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D2022	CNP3Instance::setPitch	function
-# evidence: descriptive (behaviour; see NP3Instance.cpp)
-0x000D2059	CNP3Instance::setPan	function
+# evidence: slot 12; the override's messages "CNP3SampleInstance::setReverbWetness():  Failed to set base!" / "...Failed to set Voice reverb wetness!"
+0x000D2059	CNP3Instance::setReverbWetness	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D208B	CNP3Instance::setMinMaxDistanceMultiplier	function
 # evidence: message "CNP3Instance::setMinMaxDistance()"
 0x000D20C2	CNP3Instance::setMinMaxDistance	function
-# evidence: descriptive (behaviour; see NP3Instance.cpp)
-0x000D2122	CNP3Instance::setReverbMix	function
+# evidence: slot 19; the override's messages "CNP3SampleInstance::setDopplerFactor():  Failed to set base!" / "...Failed to set Voice Doppler factor!"
+0x000D2122	CNP3Instance::setDopplerFactor	function
 # evidence: descriptive (behaviour; see NP3Instance.cpp)
 0x000D2154	CNP3Instance::setChannelGains	function
 # evidence: vftable slot 0 (compiler-generated deleting destructor); calls the destructor and the class operator delete

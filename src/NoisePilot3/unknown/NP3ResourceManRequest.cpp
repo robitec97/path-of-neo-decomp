@@ -12,6 +12,7 @@
 #include "NoisePilot3/unknown/NP3ResourceManRequest.h"
 
 #include "NoisePilot3/Engine/Extras/Common/Source/Heap/Heap.h"
+#include "NoisePilot3/unknown/AudioManFront.h"
 #include "NoisePilot3/unknown/DiskManFront.h"
 #include "NoisePilot3/unknown/NP3.h"
 #include "NoisePilot3/unknown/Sleeper.h"
@@ -31,17 +32,13 @@ PON_REF(0x000F0405, &CSleeper::sleep);
 u32 AlignUpU32(u32 value, u32 align);
 PON_REF(0x00170432, &AlignUpU32);
 
-// The audio manager's front end (its own files): two calls without
-// arguments around the presets' capture (hypothesis: the wave-batching
-// begin / end of CAudioManBankBack's "batchWaveLoadBegin" /
-// "batchWaveLoadEnd" messages).
-class CAudioManFront;
+// The audio manager's front end (AudioManFront.cpp): the wave-batching begin /
+// end around the presets' capture (bank commands 2 / 3, the back end's
+// batchWaveLoadBegin / batchWaveLoadEnd).
 PON_REF(0x000CB5B9, &CSingleton<CAudioManFront>::create);
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
-BOOL __thiscall CAudioManFront_BatchWaveLoadBegin_000E9C04(CAudioManFront* self);
-PON_REF(0x000E9C04, &CAudioManFront_BatchWaveLoadBegin_000E9C04);
-BOOL __thiscall CAudioManFront_BatchWaveLoadEnd_000E9C1D(CAudioManFront* self);
-PON_REF(0x000E9C1D, &CAudioManFront_BatchWaveLoadEnd_000E9C1D);
+PON_REF(0x000E9C04, &CAudioManFront::batchWaveLoadBegin);
+PON_REF(0x000E9C1D, &CAudioManFront::batchWaveLoadEnd);
 
 // Presets with FLAG_10 whose data load is under way (NP3Preset.cpp).
 extern s32 g_np3PresetsLoading_0030ACB4;
@@ -198,7 +195,7 @@ PON_FUNC(0x000D5EC7) BOOL CNP3ResourceManRequest::stateReady() {
 PON_FUNC(0x000D5FB9) BOOL CNP3ResourceManRequest::stateWaiting() {
     if (g_np3PresetsLoading_0030ACB4 == 0) {
         if (m_ids.m_isSetup == TRUE)
-            CAudioManFront_BatchWaveLoadEnd_000E9C1D(CSingleton<CAudioManFront>::getInstance());
+            CSingleton<CAudioManFront>::getInstance()->batchWaveLoadEnd();
         m_startTime = g_np3Ticker_0030ACE4.getTime();
         m_waitFrames = 0;
         m_state = STATE_CAPTURING;
@@ -321,7 +318,7 @@ PON_FUNC(0x000D6205) BOOL CNP3ResourceManRequest::stateLoaded() {
             engine->unloadAgedPresets(TRUE);
             return TRUE;
         }
-        CAudioManFront_BatchWaveLoadBegin_000E9C04(CSingleton<CAudioManFront>::getInstance());
+        CSingleton<CAudioManFront>::getInstance()->batchWaveLoadBegin();
         u32 offset = 4;
         RimTrace("CNP3ResourceRequest::stateLoaded():  Capturing %s...\n", m_name);
         for (u32 n = count; n != 0; n--) {

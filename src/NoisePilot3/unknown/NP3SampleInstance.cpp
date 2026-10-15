@@ -11,6 +11,7 @@
 // hypothesis).
 #include "NoisePilot3/unknown/NP3SampleInstance.h"
 
+#include "NoisePilot3/unknown/AudioManFront.h"
 #include "NoisePilot3/unknown/NP3.h"
 #include "NoisePilot3/unknown/Sleeper.h"
 #include "unknown/RimTrace.h"
@@ -22,41 +23,22 @@ PON_REF(0x0002BEFB, &CSingleton<CSleeper>::create);
 PON_REF(0x002EB6A4, &CSingleton<CSleeper>::s_instance);
 PON_REF(0x000F0405, &CSleeper::sleep);
 
-// The audio manager's front end (its own files): only what is called here, as
-// free __thiscall functions (names descriptive, after the messages of the
-// callers).
-class CAudioManFront;
+// The audio manager's front end (AudioManFront.cpp).
 PON_REF(0x000CB5B9, &CSingleton<CAudioManFront>::create);
 PON_REF(0x0030ACA8, &CSingleton<CAudioManFront>::s_instance);
-BOOL __thiscall CAudioManFront_SetVoicePriority_000E9C51(CAudioManFront* self, s32 voice, s32 priority);
-PON_REF(0x000E9C51, &CAudioManFront_SetVoicePriority_000E9C51);
-BOOL __thiscall CAudioManFront_SetVoiceGain_000E9C6C(CAudioManFront* self, s32 voice, f32 gain);
-PON_REF(0x000E9C6C, &CAudioManFront_SetVoiceGain_000E9C6C);
-BOOL __thiscall CAudioManFront_SetVoicePitch_000E9C95(CAudioManFront* self, s32 voice, f32 pitch);
-PON_REF(0x000E9C95, &CAudioManFront_SetVoicePitch_000E9C95);
-BOOL __thiscall CAudioManFront_SetVoiceReverbWetness_000E9CBE(CAudioManFront* self, s32 voice, f32 wetness);
-PON_REF(0x000E9CBE, &CAudioManFront_SetVoiceReverbWetness_000E9CBE);
-BOOL __thiscall CAudioManFront_SetVoicePosition_000E9CE7(CAudioManFront* self, s32 voice,
-                                                         const CAudioManVector* position);
-PON_REF(0x000E9CE7, &CAudioManFront_SetVoicePosition_000E9CE7);
-BOOL __thiscall CAudioManFront_SetVoiceMinMaxDistance_000E9D02(CAudioManFront* self, s32 voice, f32 minDistance,
-                                                               f32 maxDistance);
-PON_REF(0x000E9D02, &CAudioManFront_SetVoiceMinMaxDistance_000E9D02);
-BOOL __thiscall CAudioManFront_SetVoiceDopplerFactor_000E9D34(CAudioManFront* self, s32 voice, f32 doppler);
-PON_REF(0x000E9D34, &CAudioManFront_SetVoiceDopplerFactor_000E9D34);
-BOOL __thiscall CAudioManFront_SetVoiceChannelGains_000E9D5D(CAudioManFront* self, s32 voice, f32 g0, f32 g1, f32 g2,
-                                                             f32 g3, f32 g4, f32 g5);
-PON_REF(0x000E9D5D, &CAudioManFront_SetVoiceChannelGains_000E9D5D);
-BOOL __thiscall CAudioManFront_PausePlayState_000E9ED9(CAudioManFront* self, s32 playState);
-PON_REF(0x000E9ED9, &CAudioManFront_PausePlayState_000E9ED9);
-BOOL __thiscall CAudioManFront_ResumePlayState_000E9EF4(CAudioManFront* self, s32 playState, BOOL all);
-PON_REF(0x000E9EF4, &CAudioManFront_ResumePlayState_000E9EF4);
-BOOL __thiscall CAudioManFront_EnqueueSample_000E9F2F(CAudioManFront* self, s32 playState, u32 sample);
-PON_REF(0x000E9F2F, &CAudioManFront_EnqueueSample_000E9F2F);
-BOOL __thiscall CAudioManFront_DequeueSample_000E9F4A(CAudioManFront* self, s32 playState);
-PON_REF(0x000E9F4A, &CAudioManFront_DequeueSample_000E9F4A);
-BOOL __thiscall CAudioManFront_GetSampleQueued_000E9F65(CAudioManFront* self, s32 playState, u32* out);
-PON_REF(0x000E9F65, &CAudioManFront_GetSampleQueued_000E9F65);
+PON_REF(0x000E9C51, &CAudioManFront::setVoicePriority);
+PON_REF(0x000E9C6C, &CAudioManFront::setVoiceGain);
+PON_REF(0x000E9C95, &CAudioManFront::setVoicePitch);
+PON_REF(0x000E9CBE, &CAudioManFront::setVoiceReverbWetness);
+PON_REF(0x000E9CE7, &CAudioManFront::setVoicePosition);
+PON_REF(0x000E9D02, &CAudioManFront::setVoiceMinMaxDistance);
+PON_REF(0x000E9D34, &CAudioManFront::setVoiceDopplerFactor);
+PON_REF(0x000E9D5D, &CAudioManFront::setVoiceChannelGains);
+PON_REF(0x000E9ED9, &CAudioManFront::pause);
+PON_REF(0x000E9EF4, &CAudioManFront::resume);
+PON_REF(0x000E9F2F, &CAudioManFront::enqueue);
+PON_REF(0x000E9F4A, &CAudioManFront::dequeue);
+PON_REF(0x000E9F65, &CAudioManFront::getQueuedWave);
 
 #define NP3_MIN_GAIN 0.0001f
 #define NP3_MIN_PITCH 0.25f
@@ -87,7 +69,7 @@ PON_FUNC(0x000D6678) CNP3SampleInstance::CNP3SampleInstance() {
     m_offset = -1;
     m_state = STATE_NONE;
     m_priority = 0;
-    m_kind = 0;
+    m_source = 0;
     m_retries = 0;
     m_nativeGain = 1.0f;
     m_auxGain = 1.0f;
@@ -113,7 +95,7 @@ PON_FUNC(0x000D66DE) CNP3SampleInstance& CNP3SampleInstance::operator=(const CNP
                 m_playState = other.m_playState;
                 m_priority = other.m_priority;
                 m_offset = other.m_offset;
-                m_kind = other.m_kind;
+                m_source = other.m_source;
                 m_retries = other.m_retries;
                 m_nativeGain = other.m_nativeGain;
                 m_auxGain = other.m_auxGain;
@@ -145,7 +127,7 @@ PON_FUNC(0x000D67AE) BOOL CNP3SampleInstance::setup(s32 index, u16 soundId, NP3I
         u32 flags = m_flags;
         m_state = STATE_NONE;
         m_priority = 0;
-        m_kind = 0;
+        m_source = 0;
         m_retries = 0;
         m_nativeGain = 1.0f;
         m_auxGain = 1.0f;
@@ -372,7 +354,7 @@ PON_FUNC(0x000D6ABC) BOOL CNP3SampleInstance::shutdown() {
     m_playState = -1;
     m_offset = -1;
     m_state = STATE_NONE;
-    m_kind = 0;
+    m_source = 0;
     m_retries = 0;
     m_delay = 0;
     m_nativeGain = 1.0f;
@@ -392,7 +374,7 @@ PON_FUNC(0x000D6B46) BOOL CNP3SampleInstance::enqueue(u32 sample) {
         RimTrace("CNP3SampleInstance::enqueue():  Sample instance isn't playing yet -- can't enqueue this early!\n");
         return FALSE;
     }
-    if (!CAudioManFront_EnqueueSample_000E9F2F(audioMan(), m_playState, sample)) {
+    if (!audioMan()->enqueue(m_playState, sample)) {
         RimTrace("CNP3SampleInstance::enqueue():  Failed to enqueue Sample!\n");
         return FALSE;
     }
@@ -409,7 +391,7 @@ PON_FUNC(0x000D6B8D) BOOL CNP3SampleInstance::dequeue() {
         RimTrace("CNP3SampleInstance::dequeue():  Sample instance isn't playing yet -- can't dequeue this early!\n");
         return FALSE;
     }
-    if (!CAudioManFront_DequeueSample_000E9F4A(audioMan(), m_playState)) {
+    if (!audioMan()->dequeue(m_playState)) {
         RimTrace("CNP3SampleInstance::dequeue():  Failed to dequeue Sample!\n");
         return FALSE;
     }
@@ -425,7 +407,7 @@ PON_FUNC(0x000D6BD5) BOOL CNP3SampleInstance::getSampleQueued(u32* out) {
                  "early!\n");
         return FALSE;
     }
-    if (!CAudioManFront_GetSampleQueued_000E9F65(audioMan(), m_playState, out)) {
+    if (!audioMan()->getQueuedWave(m_playState, (s32*)out)) {
         RimTrace("CNP3SampleInstance::getSampleQueued():  Failed to get PlayState's currently-queued Sample!\n");
         return FALSE;
     }
@@ -439,7 +421,7 @@ PON_FUNC(0x000D6C1C) BOOL CNP3SampleInstance::pause() {
     if (!(m_flags & FLAG_SETUP))
         return FALSE;
     if (m_pauseCount == 0 && m_playState != -1) {
-        if (!CAudioManFront_PausePlayState_000E9ED9(audioMan(), m_playState)) {
+        if (!audioMan()->pause(m_playState)) {
             RimTrace("CNP3SampleInstance::pause():  Failed to pause PlayState!\n");
             return FALSE;
         }
@@ -464,7 +446,7 @@ PON_FUNC(0x000D6C6F) BOOL CNP3SampleInstance::resume(BOOL all) {
         return FALSE;
     }
     if (m_pauseCount == 0 && m_playState != -1) {
-        if (!CAudioManFront_ResumePlayState_000E9EF4(audioMan(), m_playState, all)) {
+        if (!audioMan()->resume(m_playState, all)) {
             RimTrace("CNP3SampleInstance::resume():  Failed to resume PlayState!\n");
             return FALSE;
         }
@@ -485,7 +467,7 @@ PON_FUNC(0x000D6CD1) BOOL CNP3SampleInstance::setPriority(s32 priority) {
         return FALSE;
     }
     if (m_playVoice != -1) {
-        if (!CAudioManFront_SetVoicePriority_000E9C51(audioMan(), m_playVoice, priority)) {
+        if (!audioMan()->setVoicePriority(m_playVoice, priority)) {
             RimTrace("CNP3SampleInstance::setPriority():  Failed to set Voice priority!\n");
             return FALSE;
         }
@@ -506,7 +488,7 @@ PON_FUNC(0x000D6D4A) BOOL CNP3SampleInstance::setSampleGain(f32 gain, BOOL aux) 
         return FALSE;
     if (m_playVoice != -1) {
         f32 scale = aux == TRUE ? m_auxGain : m_nativeGain;
-        if (!CAudioManFront_SetVoiceGain_000E9C6C(audioMan(), m_playVoice, scale * gain)) {
+        if (!audioMan()->setVoiceGain(m_playVoice, scale * gain)) {
             RimTrace("CNP3SampleInstance::setGain():  Failed to set Voice gain!\n");
             return FALSE;
         }
@@ -526,7 +508,7 @@ PON_FUNC(0x000D6DD0) BOOL CNP3SampleInstance::setSamplePitch(f32 pitch, BOOL aux
         return FALSE;
     if (m_playVoice != -1) {
         f32 scale = aux == TRUE ? m_auxPitch : m_nativePitch;
-        if (!CAudioManFront_SetVoicePitch_000E9C95(audioMan(), m_playVoice, scale * pitch)) {
+        if (!audioMan()->setVoicePitch(m_playVoice, scale * pitch)) {
             RimTrace("CNP3SampleInstance::setPitch():  Failed to set Voice pitch!\n");
             return FALSE;
         }
@@ -538,18 +520,18 @@ PON_FUNC(0x000D6DD0) BOOL CNP3SampleInstance::setSamplePitch(f32 pitch, BOOL aux
     return TRUE;
 }
 
-// vftable slot 12 ("setReverbWetness").
+// vftable slot 12.
 // PON_TEST: conv=thiscall args=float ret=int seeds=128 use=si stub=0x000E9CBE:{0|1|1} stub=0x000D2059:{0|1|1}
-PON_FUNC(0x000D6E56) BOOL CNP3SampleInstance::setPan(f32 wetness) {
+PON_FUNC(0x000D6E56) BOOL CNP3SampleInstance::setReverbWetness(f32 wetness) {
     if (!(m_flags & FLAG_SETUP))
         return FALSE;
     if (m_playVoice != -1) {
-        if (!CAudioManFront_SetVoiceReverbWetness_000E9CBE(audioMan(), m_playVoice, wetness)) {
+        if (!audioMan()->setVoiceReverbWetness(m_playVoice, wetness)) {
             RimTrace("CNP3SampleInstance::setReverbWetness():  Failed to set Voice reverb wetness!\n");
             return FALSE;
         }
     }
-    if (!CNP3Instance::setPan(wetness)) {
+    if (!CNP3Instance::setReverbWetness(wetness)) {
         RimTrace("CNP3SampleInstance::setReverbWetness():  Failed to set base!\n");
         return FALSE;
     }
@@ -565,7 +547,7 @@ PON_FUNC(0x000D6EB4) BOOL CNP3SampleInstance::setPosition(const CAudioManVector*
     if (!(flags & FLAG_POSITIONAL))
         return TRUE;
     if (m_playVoice != -1) {
-        if (!CAudioManFront_SetVoicePosition_000E9CE7(audioMan(), m_playVoice, position)) {
+        if (!audioMan()->setVoicePosition(m_playVoice, position)) {
             RimTrace("CNP3SampleInstance::setPosition():  Failed to set Voice position!\n");
             return FALSE;
         }
@@ -588,7 +570,7 @@ PON_FUNC(0x000D6F11) BOOL CNP3SampleInstance::setMinMaxDistance(f32 minDistance,
     if (!(flags & FLAG_POSITIONAL))
         return TRUE;
     if (m_playVoice != -1) {
-        if (!CAudioManFront_SetVoiceMinMaxDistance_000E9D02(audioMan(), m_playVoice, m_distanceMultiplier * minDistance,
+        if (!audioMan()->setVoiceMinMaxDistance(m_playVoice, m_distanceMultiplier * minDistance,
                                                             m_distanceMultiplier * maxDistance)) {
             RimTrace("CNP3SampleInstance::setMinMaxDistance():  Failed to set Voice min/max distance!\n");
             return FALSE;
@@ -601,21 +583,21 @@ PON_FUNC(0x000D6F11) BOOL CNP3SampleInstance::setMinMaxDistance(f32 minDistance,
     return TRUE;
 }
 
-// vftable slot 19 ("setDopplerFactor"): positional instances only.
+// vftable slot 19: positional instances only.
 // PON_TEST: conv=thiscall args=float ret=int seeds=128 use=si stub=0x000E9D34:{0|1|1} stub=0x000D2122:{0|1|1}
-PON_FUNC(0x000D6F9A) BOOL CNP3SampleInstance::setReverbMix(f32 doppler) {
+PON_FUNC(0x000D6F9A) BOOL CNP3SampleInstance::setDopplerFactor(f32 doppler) {
     u32 flags = m_flags;
     if (!(flags & FLAG_SETUP))
         return FALSE;
     if (!(flags & FLAG_POSITIONAL))
         return TRUE;
     if (m_playVoice != -1) {
-        if (!CAudioManFront_SetVoiceDopplerFactor_000E9D34(audioMan(), m_playVoice, doppler)) {
+        if (!audioMan()->setVoiceDopplerFactor(m_playVoice, doppler)) {
             RimTrace("CNP3SampleInstance::setDopplerFactor():  Failed to set Voice Doppler factor!\n");
             return FALSE;
         }
     }
-    if (!CNP3Instance::setReverbMix(doppler)) {
+    if (!CNP3Instance::setDopplerFactor(doppler)) {
         RimTrace("CNP3SampleInstance::setDopplerFactor():  Failed to set base!\n");
         return FALSE;
     }
@@ -630,7 +612,7 @@ PON_FUNC(0x000D6FFF) BOOL CNP3SampleInstance::setChannelGains(f32 g0, f32 g1, f3
     if (!(m_flags & FLAG_SETUP))
         return FALSE;
     if (m_playVoice != -1) {
-        if (!CAudioManFront_SetVoiceChannelGains_000E9D5D(audioMan(), m_playVoice, m_channelGains[0], m_channelGains[1],
+        if (!audioMan()->setVoiceChannelGains(m_playVoice, m_channelGains[0], m_channelGains[1],
                                                           m_channelGains[2], m_channelGains[3], m_channelGains[4],
                                                           m_channelGains[5])) {
             RimTrace("CNP3SampleInstance::setChannelGains():  Failed to set Voice channel gains!\n");
@@ -699,7 +681,7 @@ PON_FUNC(0x000D7162) BOOL CNP3SampleInstance::stateReady() {
     m_state = STATE_LOADING;
     CNP3* engine = np3();
     u32 flags = m_flags;
-    if (!engine->captureSampleForSampleInstance(m_index, m_soundId, m_kind, m_offset, (flags >> 11) & 1,
+    if (!engine->captureSampleForSampleInstance(m_index, m_soundId, m_source, m_offset, (flags >> 11) & 1,
                                                 (flags >> 12) & 1, (flags >> 14) & 1, (flags >> 15) & 1,
                                                 (flags >> 1) & 1, (flags >> 2) & 1, (flags >> 16) & 1, (u32)&m_sample,
                                                 (u32)&m_voice)) {
@@ -762,7 +744,7 @@ PON_FUNC(0x000D72A7) BOOL CNP3SampleInstance::setInitialSettings() {
         RimTrace("CNP3SampleInstance::setInitialSettings():  Failed to set initial pitch!\n");
         return FALSE;
     }
-    if (!setPan(m_pan)) {
+    if (!setReverbWetness(m_reverbWetness)) {
         RimTrace("CNP3SampleInstance::setInitialSettings():  Failed to set initial reverb wetness!\n");
         return FALSE;
     }
@@ -780,7 +762,7 @@ PON_FUNC(0x000D72A7) BOOL CNP3SampleInstance::setInitialSettings() {
             RimTrace("CNP3SampleInstance::setInitialSettings():  Failed to set initial min/max distance!\n");
             return FALSE;
         }
-        if (!setReverbMix(m_reverbMix)) {
+        if (!setDopplerFactor(m_dopplerFactor)) {
             RimTrace("CNP3SampleInstance::setInitialSettings():  Failed to set initial Doppler factor!\n");
             return FALSE;
         }

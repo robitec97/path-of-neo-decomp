@@ -75,9 +75,9 @@ PON_REF(0x000FA33B, &EmptyCtor_000FA33B);
 extern const ColourF g_colourWhite_002D6F40;
 PON_REF(0x002D6F40, &g_colourWhite_002D6F40);
 
-// SU_DataSet.cpp's array delete (identical code; SG_RenderSurface_Xbox.cpp's 0x0016A70A).
-void sgListDeleteArray_0016A70A(s16*& p);
-PON_REF(0x0016A70A, &sgListDeleteArray_0016A70A);
+// The array delete of SG_RenderSurface_Xbox.cpp (0x0016A70A; identical code folded).
+template <> void suSafeDeleteArray<s16>(s16*& p);
+PON_REF(0x0016A70A, &suSafeDeleteArray<s16>);
 
 PON_REF(0x0011608C, &sgSortEntryVector::_Tidy);
 PON_REF(0x00115FFC, &sgSortEntryVector::_Ufill);
@@ -500,7 +500,7 @@ PON_FUNC(0x00168D0D) void sgSort_iter_swap(sgSortEntry* a, sgSortEntry* b) {
 // Frees the index array; suNonCopyable's inline destructor stores its vftable last.
 // PON_TEST: conv=thiscall ret=void
 PON_FUNC(0x00168D2E) sgRenderList::~sgRenderList() {
-    sgListDeleteArray_0016A70A(m_entries);
+    suSafeDeleteArray(m_entries);
 }
 
 // Slot 3.

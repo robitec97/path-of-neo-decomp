@@ -231,7 +231,7 @@ PON_FUNC(0x000D36D5) BOOL CNP3Preset::stateCaptureFailed() {
 // Releases the captured samples (and their callbacks), the data and the load
 // buffer.
 // PON_TEST: conv=thiscall ret=int seeds=128 use=preset poke=0x002EA6D8:0x40800100 stub=0x000CC9F9:{0|1}
-PON_FUNC(0x000D372A) BOOL CNP3Preset::releaseData() {
+PON_FUNC(0x000D372A) BOOL CNP3Preset::unloadData() {
     CNP3* engine = np3();
     for (u16 i = 0; i < m_data.m_numLayers; i++) {
         u16* sample = &m_samples[i];
@@ -313,7 +313,7 @@ PON_FUNC(0x000D38F5) BOOL CNP3Preset::load() {
     if (!getIsLoaded()) {
         if (m_state == STATE_NONE || m_state == STATE_FAILED) {
             if (m_state == STATE_FAILED)
-                releaseData();
+                unloadData();
             m_state = STATE_READY;
         }
         if ((u8)(m_flags & FLAG_08) == FLAG_08)
@@ -504,7 +504,7 @@ PON_FUNC(0x000D3B0E) BOOL CNP3Preset::stateLoaded() {
 // STATE_UNLOADING.
 // PON_TEST: conv=thiscall ret=int poke=0x4F00010C:{0x1234|0x10077} poke=0x002EA6D8:0x40800100
 PON_FUNC(0x000D3DD6) BOOL CNP3Preset::stateUnloading() {
-    releaseData();
+    unloadData();
     m_state = STATE_UNLOADED;
     np3()->setIsPresetLoaded((u16)m_id, FALSE);
     return TRUE;

@@ -1,0 +1,13 @@
+# Names of src/Matrix/xbox/Code/Graphics/SG_VertexBuffer_Xbox.cpp. Class sgVertexBuffer_Xbox from RTTI;
+# method names descriptive.
+address	name	kind
+# evidence: stores the sgVertexBuffer_Xbox vftable 0x002AEA2C; allocates with this file's __FILE__ (line 45); XBBufferAllocator::InitVertexBuffer
+0x00171087	sgVertexBuffer_Xbox::sgVertexBuffer_Xbox	function
+# evidence: slots 3-5 of sgVertexBuffer_Xbox: +0x34 = 1 and +0x2C / +0x34 = 0 / +0x34
+0x0017117D	sgVertexBuffer_Xbox::Lock	function
+0x00171185	sgVertexBuffer_Xbox::Unlock	function
+0x0017118A	sgVertexBuffer_Xbox::IsLocked	function
+# evidence: called by the deleting destructor 0x001711C2: vftable store, device lock, ~suSharedObject
+0x0017118E	sgVertexBuffer_Xbox::~sgVertexBuffer_Xbox	function
+# evidence: slot 0 of the sgVertexBuffer_Xbox vftable
+0x001711C2	sgVertexBuffer_Xbox::`scalar deleting destructor'	function

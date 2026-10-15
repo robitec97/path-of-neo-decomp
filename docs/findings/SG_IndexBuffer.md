@@ -1,6 +1,6 @@
 # SG index buffers (`0x00162CCB`–`0x00162EAB`)
 
-Source: `src/SG/SG_IndexBuffer.{h,cpp}`; 10 functions incl. the generated deleting destructor
+Source: `src/unknown/SG_IndexBuffer.{h,cpp}`; 10 functions incl. the generated deleting destructor
 `0x00162E90`, all VALIDATED. Config: `config/{names.manual,generated_functions}.d/SG_IndexBuffer.tsv`.
 Kinds as in `docs/FINDINGS.md`.
 

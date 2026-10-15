@@ -7,11 +7,9 @@
 // Class name and base from RTTI (.?AVCNP3SampleInstance@@, base CNP3Instance,
 // vftable 0x00290C2C with 33 slots). Method names from the
 // "CNP3SampleInstance::<name>()" messages where a method has one; others are
-// descriptive (the onAudioMan* names are NP3Views.h's, kept so that both
-// spellings bind the same addresses). Two base slots carry names that the
-// messages contradict: slot 12 (CNP3Instance::setPan) is "setReverbWetness",
-// slot 19 (CNP3Instance::setReverbMix) is "setDopplerFactor"; the overrides
-// keep the base names (NP3Instance.h).
+// descriptive (the onAudioMan* names are the first NP3.cpp view's). The
+// messages of slots 12 / 19 ("setReverbWetness", "setDopplerFactor") name
+// these virtuals of CNP3Instance too (NP3Instance.h).
 #pragma once
 #include "NoisePilot3/unknown/NP3Instance.h"
 
@@ -56,10 +54,10 @@ public:
     virtual BOOL shutdown();                                                      // slot 4
     virtual BOOL pause();                                                         // slot 5
     virtual BOOL resume(BOOL all);                                                // slot 6
-    virtual BOOL setPan(f32 wetness);                                             // slot 12 ("setReverbWetness")
+    virtual BOOL setReverbWetness(f32 wetness);                                   // slot 12
     virtual BOOL setPosition(const CAudioManVector* position);                    // slot 14
     virtual BOOL setMinMaxDistance(f32 minDistance, f32 maxDistance);             // slot 17
-    virtual BOOL setReverbMix(f32 doppler);                                       // slot 19 ("setDopplerFactor")
+    virtual BOOL setDopplerFactor(f32 doppler);                                   // slot 19
     virtual BOOL setChannelGains(f32 g0, f32 g1, f32 g2, f32 g3, f32 g4, f32 g5);  // slot 21
     virtual s32 getType();                                                        // slot 24 (0x000187A3: 0)
     virtual CNP3SampleInstance& operator=(const CNP3SampleInstance& other);       // slot 25
@@ -76,7 +74,7 @@ public:
     BOOL setFlag10000(BOOL on);          // 0x000D41E2
     BOOL getIsFailed();                  // 0x000C9A07 (CIMS's file): state 4 or 9
 
-    // The audio manager's events 0-9 (CNP3::callbackAudioMan; NP3Views.h's names).
+    // The audio manager's events 0-9 (CNP3::callbackAudioMan; names descriptive).
     BOOL onAudioMan0();                  // 0x000D70AD: sample captured
     BOOL onAudioMan1();                  // 0x000D70EF: sample capture failed
     BOOL onAudioMan2();                  // 0x000D68DD: voice started
@@ -112,8 +110,8 @@ public:
     s32 m_playVoice;      // 0x6C the play state's voice, -1 = none
     s32 m_playState;      // 0x70 the play state, -1 = none
     s32 m_priority;       // 0x74 0..100 (CNP3 keeps the instances sorted by it)
-    s32 m_offset;         // 0x78 capture argument (-1)
-    u16 m_kind;           // 0x7C capture kind (set by the preset instance)
+    s32 m_offset;         // 0x78 offset of the sample in its source (-1 = by the sample index)
+    u16 m_source;         // 0x7C audio source of the sample (CNP3 source index: 0 global WAD, 1 IMS music, 2 / 3 language WADs)
     u16 m_retries;        // 0x7E
     f32 m_nativeGain;     // 0x80
     f32 m_auxGain;        // 0x84
@@ -123,5 +121,5 @@ public:
 };
 PON_SIZE(CNP3SampleInstance, 0x94);
 PON_OFFSET(CNP3SampleInstance, m_state, 0x60);
-PON_OFFSET(CNP3SampleInstance, m_kind, 0x7C);
+PON_OFFSET(CNP3SampleInstance, m_source, 0x7C);
 PON_OFFSET(CNP3SampleInstance, m_delay, 0x90);

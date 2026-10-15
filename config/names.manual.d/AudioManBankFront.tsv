@@ -200,10 +200,10 @@ address	name	kind
 0x000E639B	CChain<CAudioManPlayStateThief>::shutdown	function
 # evidence: drops a user of the wave (removeUser) and with the flag stops the performance's play states (CAudioManPerformanceFront::stopAll); counterpart of captureWave; descriptive
 0x000E63DD	CAudioManBankFront::releaseWave	function
-# evidence: sends bank command 2 (type 1) through the front end's courier; meaning unknown, descriptive
-0x000E641F	CAudioManBankFront::sendBankCommand2	function
-# evidence: sends bank command 3 (type 1) through the front end's courier; meaning unknown, descriptive
-0x000E6453	CAudioManBankFront::sendBankCommand3	function
+# evidence: sends bank command 2 (type 1); the back end's CAudioManBack::receivePackets() runs bank command 2 as CAudioManBankBack::batchWaveLoadBegin (message "CAudioManBankBack::batchWaveLoadBegin():  ...")
+0x000E641F	CAudioManBankFront::batchWaveLoadBegin	function
+# evidence: sends bank command 3 (type 1); the back end's CAudioManBack::receivePackets() runs bank command 3 as CAudioManBankBack::batchWaveLoadEnd (message "CAudioManBankBack::batchWaveLoadEnd():  ...")
+0x000E6453	CAudioManBankFront::batchWaveLoadEnd	function
 # evidence: RIMTRACE message names it ("CAudioManBankFront::captureVoice()")
 0x000E6487	CAudioManBankFront::captureVoice	function
 # evidence: RIMTRACE message names it ("CAudioManBankFront::releaseVoice()")

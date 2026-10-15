@@ -1,0 +1,23 @@
+# Names of src/SG/SG_WeatherSystem.cpp. Class sgWeatherSystem from RTTI; Draw from its message;
+# other names descriptive.
+address	name	kind
+# evidence: stores the sgWeatherSystem vftable 0x00289004 and jumps to ~SX3WeatherSystem (0x000AB70B)
+0x001711DE	sgWeatherSystem::~sgWeatherSystem	function
+# evidence: box centre within (diagonal + radius) of the camera (+0x27C of 0x002EEC5C), then 8 corners against the 6 frustum planes (+0x114): 0, 1 or 2
+0x001711E9	sgWeatherSystem::ClassifyBox	function
+# evidence: slot 0 of sgWeatherSystem: new boxes with "Z:\M3\Code\SG\SG_WeatherSystem.cpp" line 48, 2000 / 20000, SetDepthRange
+0x0017149E	sgWeatherSystem::Start	function
+# evidence: message "sgWeatherSystem::Draw()" (sgGpu_Marker)
+0x00171570	sgWeatherSystem::Draw	function
+# evidence: .data read by Start / Draw (3000, 0.23, 0.12, 0.8, 10, 3.2, enable byte)
+0x002E1C88	g_sgWeatherFar	data
+0x002E1C8C	g_sgWeatherC16Scale	data
+0x002E1C90	g_sgWeatherBrightness	data
+0x002E1C94	g_sgWeatherDensity	data
+0x002E1C98	g_sgWeatherVolumeSize	data
+0x002E1C9C	g_sgWeatherLineWidth	data
+0x002E1CA0	g_sgWeatherEnabled	data
+# evidence: Draw's once-initialised (guard bit 0 of 0x00367884) velocity (0, -11.76, 0) and accumulated time
+0x00367878	g_sgWeatherVelocity	data
+0x00367884	g_sgWeatherVelocityGuard	data
+0x00367888	g_sgWeatherTime	data

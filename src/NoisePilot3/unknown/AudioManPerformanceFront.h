@@ -45,10 +45,13 @@ public:
     BOOL addPlayState(const CAudioManPlayStateFront* playState, s32* outIndex);   // 0x000EB286
     BOOL removePlayState(s32 playState);                             // 0x000EAC83
     BOOL updatePlayStates();                                         // 0x000EAD10
-    BOOL pauseAll();                                                 // 0x000EAFF9
-    BOOL resumeAll();                                                // 0x000EB039
-    BOOL sendPerformanceCommand9(u32 value);                         // 0x000EB077
-    BOOL setGain(f32 gain);                                          // 0x000EB0B8
+    // Performance commands 8 / 7 / 9 / 10: the back end's reverb (its messages
+    // "Failed to activate reverb!", "...deactivate reverb!", "...set reverb
+    // type!", "...set reverb wetness!" in CAudioManBack::receivePackets()).
+    BOOL activateReverb();                                           // 0x000EAFF9
+    BOOL deactivateReverb();                                         // 0x000EB039
+    BOOL setReverbType(u32 type);                                    // 0x000EB077
+    BOOL setReverbWetness(f32 wetness);                              // 0x000EB0B8: hundredths of a dB, -8000..0
     BOOL setIsUsingHeadphones(BOOL on);                              // 0x000EB126
     // TRUE when set up (asked before a source file name changes).
     BOOL getIsSourceChangeAllowed(u32 source);                       // 0x000EA9BA
@@ -74,7 +77,7 @@ public:
     void* vectorDeletingDestructor(u32 flags);                       // 0x000E4594
 
     u32 m_isSetup;                                     // 0x04
-    u32 m_paused;                                      // 0x08 pauseAll() / resumeAll()
+    u32 m_reverbActive;                                // 0x08 activateReverb() / deactivateReverb()
     u32 m_listenerDirty;                               // 0x0C
     CChain<CAudioManPlayStateFront> m_playStates;      // 0x10
     CChain<CAudioManPlayStateThief> m_thieves;         // 0x44

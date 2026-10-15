@@ -936,6 +936,28 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   XBMemory,XBResource,XBFile,MG_Display,MG_DripText,ShadowRenderList,
   DisplayEffects,SG_Display,SG_FastInstanceDraw,SG_GraphicsDevice,
   SG_GraphicsDevice_Xbox}.md`
+- **SG mesh database, movie player, render lists and surfaces**
+  (`0x00162CCB`–`0x0016A9DF`, 247 functions; 2026-10-15):
+  `src/SG/{SG_MeshDatabase,SG_MoviePlayer,SG_NormalizationCubeMap,
+  SG_RenderList,SG_RenderSurface}.cpp`,
+  `src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp`, and (no
+  `__FILE__`, names guessed) `src/unknown/{SG_IndexBuffer,SG_RenderElement,
+  SG_ParticleElement}.cpp`. 245 VALIDATED; std::sort `0x001699E5` FAILS only
+  on ECX at its call to `_Sort` `0x00169735` (Ghidra takes `push ecx`, a
+  local reservation, for a register argument; harness request: per-callee
+  convention override); the sgRenderSurface_Xbox constructor `0x0016A721` is
+  PARTIAL 99% (NULL texture/surface branches). Catch blocks `0x00163E4C`,
+  `0x00164010`, `0x0016992B` are in `not_functions.d`. `MoviePlayer.h`: the
+  `sgMoviePlayer_CRI` stub became `CRIMoviePlayer` (0x18 bytes) +
+  `sgMoviePlayer_CRI`. Findings: `0x00169E11` copies one remapped surface into
+  another (MG_Display.cpp renamed accordingly by the coordinator; its source
+  is the remapped depth buffer `0x0032C53C`); a full particle batch writes its
+  colour into slot 100 of the 100-vertex array `0x0033E9E4`;
+  sgRenderSurface_Xbox never deletes its per-level surfaces; the stripper's
+  index-buffer factory is a `return 0` stub in this build.
+  Findings: `docs/findings/{SG_MeshDatabase,SG_MoviePlayer,
+  SG_NormalizationCubeMap,SG_RenderList,SG_RenderSurface,SG_RenderSurface_Xbox,
+  SG_IndexBuffer,SG_RenderElement,SG_ParticleElement}.md`
 
 ## Harness (`tools/emu/`)
 
@@ -1089,12 +1111,18 @@ through a pointer field of a stubbed callee's argument is not compared
 (`deref=` reads one level); transparent CRT functions (`fabs`) ignore
 `stub=` and run the CRT error path on NaN.
 
-Naming fix-ups found by the NP3 part-2 agent (NP3.cpp, part 1): NP3.cpp
-binds `CNP3Preset::unloadData` to `0x000D353E` but the "unloadData()"
-message is in `0x000D372A` (part 2 named them `unload` / `releaseData`);
-CNP3Instance slot 12 (`setPan`) logs "setReverbWetness" and slot 19
-(`setReverbMix`) "setDopplerFactor"; `0x000D8BD5` (`setIsPaused` in part 1)
-is a counted enable (`setIsEnabled`).
+NoisePilot3 naming pass (done 2026-10-15, all 1858 NP3 functions
+re-validated): `0x000D372A` is `CNP3Preset::unloadData` (`0x000D353E`
+`unload`, `0x000D3F1D` `shutdown`); CNP3Instance slots 12/19 are
+`setReverbWetness`/`setDopplerFactor`; `CNP3ReverbMan` was a slip for
+`CReverbMan`, whose `setIsPaused` is the counted `setIsEnabled`; bank
+commands 2/3 are `batchWaveLoadBegin`/`End`; performance commands
+8/7/9/10 are `activateReverb`/`deactivateReverb`/`setReverbType`/
+`setReverbWetness` (so `CNP3::pauseAll` switches the reverb off while
+paused); sample instance `+0x7C` is the source index. View classes in
+`NP3Views.h`, `ChainInstances.h`, `NP3MiscMan.h` and `IMS.cpp` replaced by
+the real headers; free-function aliases of members and 11 PON_REFs that
+bound vcall thunks removed. [NP3](findings/NP3.md)
 
 Next ranges (approximate splits at file anchors; one agent each, ~8 at a
 time):

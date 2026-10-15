@@ -30,8 +30,8 @@ the RTTI classes and are hypotheses); headers `NP3Slider.h`, `ReverbMan.h`,
   than 0.0001 apart. The rate of the sqrt modes is computed on the x87 stack
   from the unrounded `sqrt` result and the rounded start value.
 - The destructor inlines shutdown()'s body; MixMan / MiscMan / ReverbMan call
-  the out-of-line copies. Member signatures match NP3MiscMan.h's view (same
-  mangled names as NP3MixMan.cpp's PON_REFs).
+  the out-of-line copies. NP3MiscMan.h and NP3MixMan.h include NP3Slider.h (the
+  first view in NP3MiscMan.h is gone).
 
 ### CReverbMan (observed)
 
@@ -51,8 +51,11 @@ the RTTI classes and are hypotheses); headers `NP3Slider.h`, `ReverbMan.h`,
   0, faded over 15; a type change fades the level out over 8 first).
 - setIsEnabled(enabled, reset) is counted (first enable turns the front end's
   reverb on and restarts the current slot; last disable turns it off).
-  NP3.cpp's view calls it setIsPaused: CNP3::pauseAll passes FALSE (disable),
-  resumeAll TRUE. shutdown() calls setIsEnabled(TRUE, TRUE) before clearing.
+  CNP3::pauseAll passes FALSE (disable), resumeAll TRUE (NP3.cpp's first view
+  called it setIsPaused). The front end's calls are CAudioManFront's
+  activateReverb / deactivateReverb / setReverbType / setReverbWetness
+  (performance commands 8 / 7 / 9 / 10, named after the back end's messages).
+  shutdown() calls setIsEnabled(TRUE, TRUE) before clearing.
 - `dead=`: start()'s unsigned fix-up `fadd 2^32` after converting
   `AlignUpU32(time, 2) >> 1` (the shift clears the sign bit).
 
@@ -114,7 +117,7 @@ the RTTI classes and are hypotheses); headers `NP3Slider.h`, `ReverbMan.h`,
   singletons' slot-0 vector deleting destructors are free `__thiscall`
   functions (their classes' headers are not this unit's).
   CAudioManPerformanceBack::activateReverb (`0x000DEEDF`) returns BOOL (0 when
-  not set up): called by address here.
+  not set up).
 
 ### Harness notes
 

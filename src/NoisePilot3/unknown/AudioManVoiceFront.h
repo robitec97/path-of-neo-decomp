@@ -18,7 +18,7 @@ class CAudioManVoiceFront : public CAudioManVoice {
 public:
     enum {
         FLAG_FRONT_SETUP = 0x100,
-        FLAG_200 = 0x200,
+        FLAG_FORCE_3D = 0x200,   // set by setup(): commit() recomputes the 3D settings at once
     };
     // m_dirty: what commit() still has to send.
     enum {
@@ -61,6 +61,8 @@ public:
     BOOL commitReverbWetness(BOOL a1);                               // 0x000ED156
     BOOL commitChannelGains(BOOL a1);                                // 0x000ED1BD
 
+    CAudioManVector* getSteps() { return (CAudioManVector*)m_steps; }
+
     u32 m_dirty;                    // 0x14 DIRTY_*
     f32 m_gain;                     // 0x18
     f32 m_panLeft;                  // 0x1C
@@ -69,9 +71,12 @@ public:
     CAudioManVector m_position;     // 0x28
     f32 m_minDistance;              // 0x38
     f32 m_maxDistance;              // 0x3C
-    CAudioManVector m_40;           // 0x40
-    CAudioManVector m_50[5];        // 0x50
-    f32 m_A0;                       // 0xA0
+    CAudioManVector m_lastPosition; // 0x40 the position at the last commit3D()
+    // 0x50 CAudioManVector[5]: the last five position steps (the velocity is
+    // their mean with the newest one). Raw storage, so that the constructor
+    // and destructor can run MSVC's eh vector iterators over it, as the original does.
+    u32 m_steps[5 * 4];
+    f32 m_gain3D;                   // 0xA0 the gain with distance and direction applied (3D voices)
     f32 m_channelGains[6];          // 0xA4
     f32 m_reverbWetness;            // 0xBC
     f32 m_dopplerFactor;            // 0xC0

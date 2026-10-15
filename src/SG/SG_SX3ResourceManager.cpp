@@ -889,7 +889,7 @@ PON_FUNC(0x0016B580) void SG_SX3ResourceManager::MarkLoadedZones(SGResourceReque
 // "geo": geometry pointers (0x40100000) with masters / instances; the geometry's groups at
 // 0x40300000 and zones at 0x40400000.
 // PON_FIXTURE geo: poke=0x4010BB80:{0|1|2} poke=0x4010BB84:{0|1|2} poke=0x40100000:0x40110000 poke=0x40100004:0x40120000
-// PON_FIXTURE geo: poke=0x4011001C:{0|1} poke=0x4012001C:1 poke=0x40111F40:0x40130000 poke=0x40111F44:0x40140000
+// PON_FIXTURE geo: poke=0x4011001C:{0|1} poke=0x4012001C:1 poke=0x40101F40:0x40130000 poke=0x40101F44:0x40140000
 // PON_FIXTURE geo: poke=0x40130008:0x00010002 poke=0x40140008:0x00000001
 // PON_FIXTURE geo: poke=0x402000A4:0x40300000 poke=0x4020009C:0x40400000
 // PON_FIXTURE geo: poke=0x403000B4:{0|1|2} poke=0x403000B8:0x40310000 poke=0x40310004:{0|0x40320000}
@@ -1009,7 +1009,7 @@ PON_FUNC(0x0016B7C0) void SG_SX3ResourceManager::WorkerThread_LoadClusterGeometr
 // PON_FIXTURE act: poke=0x4F000100:0x002AE174 poke=0x0030FDE8:0x40500000 stub=0x0016AC5D:{0x40600000}
 // PON_FIXTURE act: stub=0x0016ABAF:{0x40300000} poke=0x403000B4:{0|0x40310000} poke=0x40310000:{0|0x40320000}
 // PON_FIXTURE act: poke=0x40310008:0x40330000 poke=0x40320000:0 poke=0x40320008:0x40340000
-// PON_FIXTURE act: stub=0x0016F090:{0x40800000} poke=0x40800008:0x40810000 poke=0x40810000:0x40820000
+// PON_FIXTURE act: stub=0x0016F090:{0x40800000} poke=0x40800008:0x40810000 poke=0x4080000C:0x40810008 poke=0x40810000:0x40820000
 // PON_FIXTURE act: poke=0x40810004:0x40830000 poke=0x40820000:0x002AE4E0 poke=0x40830000:0x002AE4E0
 // PON_FIXTURE act: execute=0x0015E4FC stub=0x000A8DD9:{0x40900000} stub=0x000A9277:{0x40A00000} poke=0x40A00000:0x00288DEC
 // PON_TEST: conv=thiscall args=0x40000100 ret=void seeds=128 use=act poke=0x4F000170:{0|0x40200000|0x40200000}
@@ -1259,10 +1259,11 @@ PON_FUNC(0x0016C2BB) void SGRequestDeque::_Xlen() const {
     SGResThrow<std::length_error>("deque<T> too long", &g_throwInfo_length_error);
 }
 
-// Grows the map of blocks by at least `count` (by half, at least 8).
+// Grows the map of blocks by at least `count` (by half, at least 8). The copies and
+// fills are stubbed (their arguments are compared) so that a map near max_size
+// (the _Xlen path; _Xlen's stub returns) costs nothing.
 // PON_TEST: conv=thiscall args={1|2|9} ret=void seeds=64 poke=0x4F000104:{0|0x40100000|0x40100000}
-// PON_TEST: poke=0x4F000108:{0|4|8|20|0x1D41D40} poke=0x4F00010C:{0|1|3|7|19} stub=0x00046D72:{0x40200000}
-// PON_TEST: execute=0x0016D56B,0x00150D11
+// PON_TEST: poke=0x4F000108:{0|4|8|20|0x1D41D40|0x1D41D41} poke=0x4F00010C:{0|1|3|7|19} stub=0x00046D72:{0x40200000}
 PON_FUNC(0x0016C2FB) void SGRequestDeque::_Growmap(u32 count) {
     if (max_size() - m_mapSize < count)
         _Xlen();

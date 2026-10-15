@@ -2,3 +2,4 @@
 address	name	evidence
 0x0016AF83	SG_SX3ResourceManager::LoadingScreenThread	loops until the quit flag is set, then ExitThread(0) (no ret; the next function starts after `pop esi` at 0x0016AFA6); only caller is the thread start routine 0x0016AFF7 (call, int3)
 0x0016C1DE	SG_SX3ResourceManager::WorkerThread	endless request loop that leaves through ExitThread(0) (no ret); only caller is the thread start routine 0x0016C20C (call, int3)
+0x0016C2BB	SGRequestDeque::_Xlen	deque<T>::_Xlen: builds length_error("deque<T> too long") and calls _CxxThrowException, int3 after it; _Growmap (0x0016C2FB) goes on with EAX after the call

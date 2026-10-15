@@ -229,7 +229,7 @@ PON_FUNC(0x000E2254) BOOL CAudioManVoiceFrame::load(u32* position) {
                 m_wave = m_queuedWave;
                 m_queuedWave = -1;
                 m_other->m_wave = m_other->m_queuedWave;
-                ;
+                m_other->m_queuedWave = -1;
             } else {
                 memset(m_data - remaining + m_size, 0, remaining);
                 m_flags |= FLAG_ENDED;

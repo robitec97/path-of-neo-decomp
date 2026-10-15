@@ -1,0 +1,42 @@
+# Names of src/NoisePilot3/unknown/AudioManVoiceFrame.cpp. Class name from RTTI; names with a RIMTRACE message ("CAudioManVoiceFrame::<name>()") are noted; the others descriptive (behaviour).
+address	name	kind
+# evidence: constructor (vptr store 0x0029700C)
+0x000E2073	CAudioManVoiceFrame::CAudioManVoiceFrame	function
+# evidence: message "CAudioManVoiceFrame::fill():  Frame is not in none state!"
+0x000E20B3	CAudioManVoiceFrame::fill	function
+# evidence: descriptive: cursor inside [m_data, m_data + m_size) (update(): "Failed to determine if play cursor is inside Frame buffer!")
+0x000E20D3	CAudioManVoiceFrame::getIsCursorInside	function
+# evidence: descriptive: update() state 2
+0x000E20F6	CAudioManVoiceFrame::stateLoading	function
+# evidence: descriptive: update() state 4
+0x000E2125	CAudioManVoiceFrame::stateProcessing	function
+# evidence: descriptive: update() state 5
+0x000E2154	CAudioManVoiceFrame::stateReady	function
+# evidence: descriptive: update() state 7
+0x000E217F	CAudioManVoiceFrame::stateFailed	function
+# evidence: descriptive: update() state 8
+0x000E2194	CAudioManVoiceFrame::statePlaying	function
+# evidence: message "CAudioManVoiceFrame::callbackLoaded():  Frame only loaded %i/%i bytes!"
+0x000E21B2	CAudioManVoiceFrame::callbackLoaded	function
+# evidence: descriptive: called by the destructor; clears the frame
+0x000E21E3	CAudioManVoiceFrame::shutdown	function
+# evidence: message "CAudioManVoiceFrame::load():  Failed to grab source Wave!"
+0x000E2254	CAudioManVoiceFrame::load	function
+# evidence: message "CAudioManVoiceFrame::lock():  Failed to lock Buffer!"
+0x000E2488	CAudioManVoiceFrame::lock	function
+# evidence: message "CAudioManVoiceFrame::unlock():  Failed to unlock Buffer!"
+0x000E2509	CAudioManVoiceFrame::unlock	function
+# evidence: destructor (vptr store, shutdown, ~CHeapBase)
+0x000E2574	CAudioManVoiceFrame::~CAudioManVoiceFrame	function
+# evidence: message "CAudioManVoiceFrame::setup():  Failed to get Voice Buffer!"
+0x000E25AC	CAudioManVoiceFrame::setup	function
+# evidence: message "CAudioManVoiceFrame::stateEmpty():  Failed to lock!"
+0x000E265F	CAudioManVoiceFrame::stateEmpty	function
+# evidence: message "CAudioManVoiceFrame::statePreProcessing():  Failed to unlock!"
+0x000E26AE	CAudioManVoiceFrame::statePreProcessing	function
+# evidence: message "CAudioManVoiceFrame::stateLoadingFailed():  Failed to unlock!"
+0x000E26FB	CAudioManVoiceFrame::stateLoadingFailed	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E272C	CAudioManVoiceFrame::scalarDeletingDestructor	function
+# evidence: message "CAudioManVoiceFrame::update():  Failed to update state!"
+0x000E2748	CAudioManVoiceFrame::update	function

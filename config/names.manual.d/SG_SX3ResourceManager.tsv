@@ -1,0 +1,82 @@
+# Names of src/SG/SG_SX3ResourceManager.cpp. Class from RTTI (SG_SX3ResourceManager, base
+# SX3ResourceManager, vftable 0x002AE174); method names from messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: table walk over 0x200 16-byte records at 0x0033ED98 returning +4 for a key
+0x0016A9E0	SGPlatformObject_Find	function
+# evidence: XBMem_ToPhysical / ToVirtual, aligns a block start and size to the alignment argument
+0x0016AA02	SGResource_AlignBlock	function
+# evidence: entries of the chunk handler table 0x002E1920 ("SX3ACTOR", "_HEADER_", "PATCHOBJ")
+0x0016AA57	SGActorChunk_Skip	function
+0x0016AA5C	SGActorChunk_PatchObject	function
+0x0016AA6A	SGActorChunk_Header	function
+# evidence: Nav_LoadBlock + NavChunks_Process with the actor chunk table, returns the PATCHOBJ chunk
+0x0016AA7A	SGActor_LoadChunks	function
+# evidence: flag 0x0033EBEC under the critical section +0x178; callers bracket the loading screen
+0x0016AACE	SG_SX3ResourceManager::TryLock	function
+0x0016AB06	SG_SX3ResourceManager::Unlock	function
+# evidence: sets +0x170, the flag both thread loops end on
+0x0016AB2E	SG_SX3ResourceManager::Quit	function
+# evidence: vftable 0x002AE174 slots 10, 1, 0 (base FindActor / AddActor / DetachActorData under the lock)
+0x0016AB58	SG_SX3ResourceManager::ReleaseActorEntryData	function
+0x0016AB67	SG_SX3ResourceManager::AddActorLocked	function
+0x0016ABAF	SG_SX3ResourceManager::FindActorLocked	function
+# evidence: FindActor(Hash_String(name)) and the data's ready bit +0x42
+0x0016ABFA	SG_SX3ResourceManager::IsActorLoaded	function
+# evidence: the level file path, or sprintf "%s_%s.clt_%d" + "Loading %s\n"
+0x0016AC5D	SG_SX3ResourceManager::GetClusterPath	function
+# evidence: fill / clear of the 0x0033ED98 table (type 1 = SetPhysicalWriteCombine, type 0 = platform free)
+0x0016AC9B	SG_SX3ResourceManager::Register	function
+0x0016AD22	SG_SX3ResourceManager::Unregister	function
+0x0016ADA9	SG_SX3ResourceManager::TakeObject	function
+0x0016ADB6	SG_SX3ResourceManager::ReleaseObject	function
+# evidence: VC7.1 deque<T> members (map of one-element blocks, element 0x8C bytes; "deque<T> too long")
+0x0016ADE7	SGRequestDequeIter::operator*	function
+0x0016AE08	SGRequest_Construct	function
+0x0016AFD5	SGRequestDeque::pop_front	function
+0x0016B4C6	SGRequestDeque::front	function
+0x0016C2BB	SGRequestDeque::_Xlen	function
+0x0016C2FB	SGRequestDeque::_Growmap	function
+0x0016C400	SGRequestDeque::push_back	function
+# evidence: mgDisplayGame::RenderLoadingScreen between device BeginScene / Clear / EndScene, SleepEx(26)
+0x0016AE1E	SG_UpdateLoadingScreen	function
+# evidence: disk read callback (passed with the texture entry) that makes an sgTexture of the pixels
+0x0016AEA9	SG_TextureLoaded	function
+# evidence: loops calling 0x0016AE1E until +0x170, ExitThread; start routine 0x0016AFF7 given to CreateThread
+0x0016AF83	SG_SX3ResourceManager::LoadingScreenThread	function
+0x0016AFF7	SG_LoadingScreenThreadProc	function
+0x0016AFA7	SG_SX3ResourceManager::HasRequests	function
+# evidence: request type 1 ("MaterialBlock", "SX3LayerMaterial", "BGTextures")
+0x0016B001	SG_SX3ResourceManager::WorkerThread_LoadMaterials	function
+# evidence: message "SG_SX3ResourceManager::LoadLevelFileMaterialLibrary() - %s not in lvl file\n"
+0x0016B321	SG_SX3ResourceManager::LoadLevelFileMaterialLibrary	function
+# evidence: sets material flag 0x800 for property type 0x24 and the object / group flags
+0x0016B4DE	SG_MarkZoneSections	function
+0x0016B580	SG_SX3ResourceManager::MarkLoadedZones	function
+# evidence: links ClusterGeometryPointers masters / instances into the level groups / sector objects
+0x0016B607	SG_SX3ResourceManager::SetupClusterGeometry	function
+# evidence: message "WorkerThread_LoadClusterGeometry() - Loaded %s\n"
+0x0016B7C0	SG_SX3ResourceManager::WorkerThread_LoadClusterGeometry	function
+# evidence: message "WorkerThread_LoadActor() - Loaded %s\n"
+0x0016BA27	SG_SX3ResourceManager::WorkerThread_LoadActor	function
+# evidence: member destructors of SX3ResourceManager in reverse order; tail-called by 0x0016C0DD
+0x0016C00B	SX3ResourceManager_DestroyMembers	function
+0x0016C0DD	SG_SX3ResourceManager::Destruct	function
+0x0016C0FE	SG_SX3ResourceManager::PopRequest	function
+0x0016C145	SG_SX3ResourceManager::ProcessRequest	function
+# evidence: ProcessRequest loop, SleepEx(1), ExitThread on +0x170; start routine 0x0016C20C given to CreateThread
+0x0016C1DE	SG_SX3ResourceManager::WorkerThread	function
+0x0016C20C	SG_WorkerThreadProc	function
+# evidence: calls SX3ResourceManager's constructor and stores the vftable 0x002AE174
+0x0016C216	SG_SX3ResourceManager::SG_SX3ResourceManager	function
+0x0016C29F	SG_SX3ResourceManager::DeletingDestructor	function
+0x0016C45B	SG_SX3ResourceManager::AddRequest	function
+# evidence: vftable slots 9, 6, 7 (request types 2, 0, 1; "RESMAN: storing writeback %x for %x\n")
+0x0016C4BF	SG_SX3ResourceManager::LoadActor	function
+0x0016C58D	SG_SX3ResourceManager::LoadClusterGeometry	function
+0x0016C60A	SG_SX3ResourceManager::LoadClusterMaterials	function
+0x0016C673	SG_SX3ResourceManager::QueueClearFlag	function
+# evidence: the static object constructed by the dynamic initialiser 0x0021A09C (ecx = 0x0033EC00)
+0x0033EC00	g_sgResourceManager	data
+0x0033ED98	g_sgPlatformObjects	data
+0x00340D98	g_sgClusterPath	data
+0x002E1920	g_sgActorChunkHandlers	data

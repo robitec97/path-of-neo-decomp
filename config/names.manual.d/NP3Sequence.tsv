@@ -1,0 +1,14 @@
+# Names of src/NoisePilot3/unknown/NP3Sequence.cpp. Class name from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: constructor / destructor of the RTTI class (vptr 0x00291980 stores)
+0x000D75CB	CNP3Sequence::CNP3Sequence	function
+0x000D7676	CNP3Sequence::~CNP3Sequence	function
+# evidence: vftable slot 2 (compares the ids and set-up flags)
+0x000D760B	CNP3Sequence::operator==	function
+# evidence: messages "CNP3Sequence::setIndexLayerLast()" / "CNP3Sequence::operator=()"
+0x000D7644	CNP3Sequence::setIndexLayerLast	function
+0x000D7713	CNP3Sequence::operator=	function
+# evidence: descriptive (clear / set up from data / set from a WAD record; NP3Views.h's names for shutdown and set)
+0x000D762B	CNP3Sequence::shutdown	function
+0x000D76BD	CNP3Sequence::setup	function
+0x000D76EA	CNP3Sequence::set	function

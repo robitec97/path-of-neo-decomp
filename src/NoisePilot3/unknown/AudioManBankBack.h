@@ -93,9 +93,9 @@ public:
 
     BOOL getWave(s32 handle, CAudioManWaveBack** out);                // 0x000DD4C8
     BOOL getVoiceBuffer(u32 voice, CAudioManVoiceBuffer** out);       // 0x000DD4FE
-    static BOOL setupFormatMono(u32 rate, NP3WaveFormat* format);     // 0x000DD536
-    static BOOL setupFormatStereo(u32 rate, NP3WaveFormat* format);   // 0x000DD585
-    static BOOL setupFormatSurround(u32 rate, NP3WaveFormatExtensible* format);   // 0x000DD5D4
+    BOOL setupFormatMono(u32 rate, NP3WaveFormat* format);            // 0x000DD536
+    BOOL setupFormatStereo(u32 rate, NP3WaveFormat* format);          // 0x000DD585
+    BOOL setupFormatSurround(u32 rate, NP3WaveFormatExtensible* format);   // 0x000DD5D4
     BOOL unloadWave(s32 handle);                                      // 0x000DD636
     BOOL getIsWaveLoaded(s32 handle, BOOL* loaded);                   // 0x000DD683
     BOOL batchWaveLoadBegin();                                        // 0x000DD6CA

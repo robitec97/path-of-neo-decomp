@@ -1,0 +1,29 @@
+symbol	address	note
+_IDirectSound_Release@4	0x00257ACB	XDK IDirectSound_Release (ret 4): CAudioManBack::shutdown
+_DirectSoundCreate@12	0x0025A154	XDK DirectSoundCreate (ret 0xC): CAudioManBack::setup
+_DirectSoundUseFullHRTF@0	0x00257AFC	XDK DirectSoundUseFullHRTF: CAudioManBack::setup
+_DirectSoundDoWork@0	0x00258974	XDK DirectSoundDoWork: CAudioManBack::update
+_IDirectSound_DownloadEffectsImage@20	0x002587D5	XDK IDirectSound_DownloadEffectsImage (ret 0x14): CAudioManBack::downloadDSPImage
+_IDirectSound_SetI3DL2Listener@12	0x00259F8E	XDK IDirectSound_SetI3DL2Listener (ret 0xC): CAudioManBack::downloadDSPImage
+?getFirst@?$CChain@VCAudioManWaveBack@@@@QBEHXZ	0x00013833	CChain<CAudioManWaveBack>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)
+?allocLink@?$CChain@VCAudioManWaveBack@@@@QAEHPAPAV?$CChainLink@VCAudioManWaveBack@@@@@Z	0x00015BAC	CChain<CAudioManWaveBack>::allocLink: one folded body for every CChain instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManWaveBack@@@@@@YAXAAPAV?$CChain@VCAudioManWaveBack@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManWaveBack> >: the folded body for classes with a virtual destructor (defined as NP3Delete<CAudioManBankBack> in AudioManBack.cpp)
+?getFirst@?$CChain@VCAudioManVoiceBack@@@@QBEHXZ	0x00013833	CChain<CAudioManVoiceBack>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)
+?allocLink@?$CChain@VCAudioManVoiceBack@@@@QAEHPAPAV?$CChainLink@VCAudioManVoiceBack@@@@@Z	0x00015BAC	CChain<CAudioManVoiceBack>::allocLink: one folded body for every CChain instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManVoiceBack@@@@@@YAXAAPAV?$CChain@VCAudioManVoiceBack@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManVoiceBack> >: the folded body for classes with a virtual destructor (defined as NP3Delete<CAudioManBankBack> in AudioManBack.cpp)
+?getFirst@?$CChain@VCAudioManPlayStateBack@@@@QBEHXZ	0x00013833	CChain<CAudioManPlayStateBack>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)
+?allocLink@?$CChain@VCAudioManPlayStateBack@@@@QAEHPAPAV?$CChainLink@VCAudioManPlayStateBack@@@@@Z	0x00015BAC	CChain<CAudioManPlayStateBack>::allocLink: one folded body for every CChain instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCAudioManPlayStateBack@@@@@@YAXAAPAV?$CChain@VCAudioManPlayStateBack@@@@H@Z	0x000D8EED	NP3Delete<CChain<CAudioManPlayStateBack> >: the folded body for classes with a virtual destructor (defined as NP3Delete<CAudioManBankBack> in AudioManBack.cpp)
+?getFirst@?$CChain@VCDiskManRequestBack@@@@QBEHXZ	0x00013833	CChain<CDiskManRequestBack>::getFirst: one folded body for every CChain instance (ChainInstances.cpp)
+?allocLink@?$CChain@VCDiskManRequestBack@@@@QAEHPAPAV?$CChainLink@VCDiskManRequestBack@@@@@Z	0x00015BAC	CChain<CDiskManRequestBack>::allocLink: one folded body for every CChain instance (ChainInstances.cpp)
+??$NP3Delete@V?$CChain@VCDiskManRequestBack@@@@@@YAXAAPAV?$CChain@VCDiskManRequestBack@@@@H@Z	0x000D8EED	NP3Delete<CChain<CDiskManRequestBack> >: the folded body for classes with a virtual destructor (defined as NP3Delete<CAudioManBankBack> in AudioManBack.cpp)
+?setData@?$CChainLink@VCAudioManVoiceBack@@@@QAEHABVCAudioManVoiceBack@@@Z	0x000DCDD8	CChainLink<CAudioManVoiceBack>::setData: folded with the CAudioManPlayStateBack instance (operator= / operator== in slots 5 / 6; defined in AudioManBack.cpp)
+??$NP3Delete@VCAudioManPerformanceBack@@@@YAXAAPAVCAudioManPerformanceBack@@H@Z	0x000D8EED	NP3Delete<CAudioManPerformanceBack>: the folded body for classes with a virtual destructor (CSingleton<CAudioManPerformanceBack>::destroy)
+??0CAudioManWaveBack@@QAE@XZ	0x000E288C	CAudioManWaveBack constructor (AudioManWaveBack.cpp): CChainLink<CAudioManWaveBack>() and NP3New<CChainLink> call it
+??1CAudioManWaveBack@@UAE@XZ	0x000E3020	CAudioManWaveBack destructor (AudioManWaveBack.cpp): ~CChainLink<CAudioManWaveBack> 0x000D8FD5 tail-calls it
+??0CAudioManVoiceBack@@QAE@XZ	0x000E0556	CAudioManVoiceBack constructor (its file): CChainLink<CAudioManVoiceBack>() calls it
+??1CAudioManVoiceBack@@UAE@XZ	0x000E090A	CAudioManVoiceBack destructor: ~CChainLink<CAudioManVoiceBack> 0x000D8FDD tail-calls it
+??0CAudioManPlayStateBack@@QAE@XZ	0x000DFEEA	CAudioManPlayStateBack constructor (its file): CChainLink<CAudioManPlayStateBack>() calls it
+??1CAudioManPlayStateBack@@UAE@XZ	0x000E03D3	CAudioManPlayStateBack destructor: ~CChainLink<CAudioManPlayStateBack> 0x000D9093 tail-calls it
+??0CAudioManBankBack@@QAE@XZ	0x000DE914	CAudioManBankBack constructor (AudioManBankBack.cpp): NP3New<CAudioManBankBack> 0x000D8F27
+??0CAudioManPerformanceBack@@QAE@XZ	0x000DF7B7	CAudioManPerformanceBack constructor (its file): NP3New<CAudioManPerformanceBack> 0x000D8FE5

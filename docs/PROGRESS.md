@@ -6,17 +6,17 @@ Scope: 8408 game functions, 1,469,867 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 7248 |
-| PARTIAL | 10 |
-| RECONSTRUCTED | 73 |
-| NAMED | 300 |
-| UNKNOWN | 777 |
+| VALIDATED | 7404 |
+| PARTIAL | 11 |
+| RECONSTRUCTED | 236 |
+| NAMED | 204 |
+| UNKNOWN | 553 |
 
-Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
+Validated code: 1,293,186 of 1,469,867 bytes (87.98%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 190/192 validated
+### `(compiler-generated)` — 194/210 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -71,9 +71,22 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000D2E8A` | 29 | VALIDATED | `CNP3MixManProgram::`scalar_deleting_destructor'` |
 | `0x000D40AC` | 28 | VALIDATED | `CNP3Preset::`scalar_deleting_destructor'` |
 | `0x000D5771` | 28 | VALIDATED | `CNP3PresetInstance::`scalar_deleting_destructor'` |
+| `0x000D5A04` | 11 | VALIDATED | `CSingleton<CNP3ResourceMan>::~CSingleton` |
+| `0x000D65D3` | 28 | VALIDATED | `CNP3ResourceManRequest::`scalar_deleting_destructor'` |
 | `0x000D7478` | 28 | VALIDATED | `CNP3SampleInstance::`scalar_deleting_destructor'` |
+| `0x000D810E` | 28 | RECONSTRUCTED | `CNP3SequenceInstance::vf00` |
 | `0x000D84F7` | 28 | VALIDATED | `CNP3Slider::`scalar_deleting_destructor'` |
-| `0x000E272C` | 28 | VALIDATED | `CAudioManVoiceFrame::`scalar_deleting_destructor'` |
+| `0x000D8EC6` | 11 | RECONSTRUCTED | `CSingleton<CAudioManBack>::~CSingleton` |
+| `0x000DA2CE` | 11 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::~CChain` |
+| `0x000DA9E4` | 26 | RECONSTRUCTED | `CChainLink<CAudioManWaveBack>::CChainLink` |
+| `0x000DA9FE` | 11 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::~CChain` |
+| `0x000DB12C` | 26 | RECONSTRUCTED | `CChainLink<CAudioManVoiceBack>::CChainLink` |
+| `0x000DB146` | 11 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::~CChain` |
+| `0x000DB85C` | 26 | RECONSTRUCTED | `CChainLink<CAudioManPlayStateBack>::CChainLink` |
+| `0x000DB876` | 11 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::~CChain` |
+| `0x000DBF8C` | 26 | RECONSTRUCTED | `CChainLink<CDiskManRequestBack>::CChainLink` |
+| `0x000E0976` | 28 | VALIDATED | `CAudioManVoiceBack::`scalar_deleting_destructor'` |
+| `0x000E272C` | 28 | VALIDATED | `CAudioManVoiceFrame::scalarDeletingDestructor` |
 | `0x000E314E` | 28 | VALIDATED | `CAudioManWaveBack::scalarDeletingDestructor` |
 | `0x000E336E` | 28 | VALIDATED | `CAudioManPlayState::scalarDeletingDestructor` |
 | `0x000E338A` | 7 | VALIDATED | `CAudioManMatrix::~CAudioManMatrix` |
@@ -83,6 +96,7 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000E3EA0` | 28 | VALIDATED | `CAudioManVoice::scalarDeletingDestructor` |
 | `0x000E405B` | 28 | VALIDATED | `CAudioManWave::scalarDeletingDestructor` |
 | `0x000EBFAA` | 28 | VALIDATED | `CAudioManPlayStateFront::scalarDeletingDestructor` |
+| `0x000EC98F` | 28 | VALIDATED | `CAudioManVoiceFront::scalarDeletingDestructor` |
 | `0x000ED88C` | 28 | VALIDATED | `CAudioManWaveFront::scalarDeletingDestructor` |
 | `0x000EDB6F` | 28 | VALIDATED | `CCourier::scalarDeletingDestructor` |
 | `0x000EE50B` | 28 | VALIDATED | `CHeap::`scalar_deleting_destructor'` |
@@ -204,6 +218,10 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x00162E90` | 28 | VALIDATED | `sgIndexBuffer_Xbox::`scalar_deleting_destructor'` |
 | `0x00162FE8` | 28 | RECONSTRUCTED | `sgMesh::vf00` |
 | `0x001640D0` | 28 | VALIDATED | `sgMeshDatabase::`scalar_deleting_destructor'` |
+| `0x001658F3` | 28 | RECONSTRUCTED | `sgMovie_CRI::vf00` |
+| `0x001659BD` | 28 | RECONSTRUCTED | `sgMoviePlayer_CRI::vf00` |
+| `0x00165A7D` | 28 | RECONSTRUCTED | `sgTexture_Movie::vf00` |
+| `0x00166152` | 28 | RECONSTRUCTED | `sgNormalizationCubeMap::vf00` |
 | `0x00168794` | 28 | RECONSTRUCTED | `sgRenderElement::vf00` |
 | `0x00171A88` | 28 | VALIDATED | `sgPixelShaderOverride::`scalar_deleting_destructor'` |
 | `0x00172987` | 28 | VALIDATED | `sgShaderManager::`scalar_deleting_destructor'` |
@@ -592,7 +610,7 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x0007AE65` | 96 | VALIDATED | `SkAI_AddSound` |
 | `0x0007AEC5` | 49 | VALIDATED | `SkAI_StopSoundById` |
 | `0x0007AEF6` | 31 | VALIDATED | `Sk_SoundEvent` |
-| `0x0007AF15` | 20090 | RECONSTRUCTED | `SkAI_RunEvents` |
+| `0x0007AF15` | 20090 | PARTIAL | `SkAI_RunEvents` |
 | `0x0008000B` | 353 | VALIDATED | `SkAI_SetAction` |
 | `0x0008016C` | 444 | VALIDATED | `SkAI_StartAction` |
 | `0x00080328` | 155 | VALIDATED | `SkAI_HitReaction` |
@@ -3370,11 +3388,11 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x0010F891` | 669 | VALIDATED | `SX2Physics::CreateBoxWarpPhantom` |
 | `0x0010FB2E` | 655 | VALIDATED | `SX2Physics::CreateSphereWarpPhantom` |
 
-### `src/Matrix/xbox/Code/General/XBResource.cpp` — 3/4 validated
+### `src/Matrix/xbox/Code/General/XBResource.cpp` — 4/4 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x00156D4B` | 17 | RECONSTRUCTED | `XBPackedResource::XBPackedResource` |
+| `0x00156D4B` | 17 | VALIDATED | `XBPackedResource::XBPackedResource` |
 | `0x00156D5C` | 256 | VALIDATED | `XBPackedResource::Create` |
 | `0x00156E5C` | 48 | VALIDATED | `XBPackedResource::Destroy` |
 | `0x00156E8C` | 5 | VALIDATED | `XBPackedResource::~XBPackedResource` |
@@ -3569,6 +3587,134 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000F0170` | 78 | VALIDATED | `CTrain<...>::operator=` |
 | `0x000F01BE` | 133 | VALIDATED | `CTrain<...>::add` |
 
+### `src/NoisePilot3/unknown/AudioManBack.cpp` — 0/123 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D8EB4` | 18 | RECONSTRUCTED | `CSingleton<CAudioManBack>::CSingleton` |
+| `0x000D8ED1` | 28 | RECONSTRUCTED | `CSingleton<CAudioManBack>::`scalar_deleting_destructor'` |
+| `0x000D8EED` | 58 | RECONSTRUCTED | `NP3Delete<CAudioManBankBack>` |
+| `0x000D8F27` | 174 | RECONSTRUCTED | `NP3New<CAudioManBankBack>` |
+| `0x000D8FD5` | 8 | RECONSTRUCTED | `CChainLink<CAudioManWaveBack>::~CChainLink` |
+| `0x000D8FDD` | 8 | RECONSTRUCTED | `CChainLink<CAudioManVoiceBack>::~CChainLink` |
+| `0x000D8FE5` | 174 | RECONSTRUCTED | `NP3New<CAudioManPerformanceBack>` |
+| `0x000D9093` | 8 | RECONSTRUCTED | `CChainLink<CAudioManPlayStateBack>::~CChainLink` |
+| `0x000D909B` | 174 | RECONSTRUCTED | `NP3New<CDiskManBack>` |
+| `0x000D9149` | 8 | RECONSTRUCTED | `CChainLink<CDiskManRequestBack>::~CChainLink` |
+| `0x000D9151` | 78 | RECONSTRUCTED | `CAudioManBankBack::`vector_deleting_destructor'` |
+| `0x000D919F` | 78 | RECONSTRUCTED | `CAudioManPerformanceBack::`vector_deleting_destructor'` |
+| `0x000D91ED` | 78 | RECONSTRUCTED | `CDiskManBack::`vector_deleting_destructor'` |
+| `0x000D923B` | 70 | RECONSTRUCTED | `CAudioManBack::CAudioManBack` |
+| `0x000D9281` | 27 | RECONSTRUCTED | `CSingleton<CAudioManBankBack>::destroy` |
+| `0x000D929C` | 27 | RECONSTRUCTED | `CSingleton<CAudioManPerformanceBack>::destroy` |
+| `0x000D92B7` | 27 | RECONSTRUCTED | `CSingleton<CAudioManBankBack>::create` |
+| `0x000D92D2` | 27 | RECONSTRUCTED | `CSingleton<CAudioManPerformanceBack>::create` |
+| `0x000D92ED` | 27 | RECONSTRUCTED | `CSingleton<CDiskManBack>::create` |
+| `0x000D9308` | 75 | RECONSTRUCTED | `CChainLink<CAudioManWaveBack>::`vector_deleting_destructor'` |
+| `0x000D9353` | 78 | RECONSTRUCTED | `CChainLink<CAudioManVoiceBack>::`vector_deleting_destructor'` |
+| `0x000D93A1` | 75 | RECONSTRUCTED | `CChainLink<CAudioManPlayStateBack>::`vector_deleting_destructor'` |
+| `0x000D93EC` | 75 | RECONSTRUCTED | `CChainLink<CDiskManRequestBack>::`vector_deleting_destructor'` |
+| `0x000D9437` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CAudioManWaveBack>_>` |
+| `0x000D946F` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CAudioManVoiceBack>_>` |
+| `0x000D94A7` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CAudioManPlayStateBack>_>` |
+| `0x000D94DF` | 56 | RECONSTRUCTED | `NP3Delete<CChainLink<CDiskManRequestBack>_>` |
+| `0x000D9517` | 55 | RECONSTRUCTED | `CAudioManBack::shutdown` |
+| `0x000D954E` | 66 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::shutdown` |
+| `0x000D9590` | 66 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::shutdown` |
+| `0x000D95D2` | 66 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::shutdown` |
+| `0x000D9614` | 66 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::shutdown` |
+| `0x000D9656` | 77 | RECONSTRUCTED | `CAudioManBack::~CAudioManBack` |
+| `0x000D96A3` | 2599 | RECONSTRUCTED | `CAudioManBack::receivePackets` |
+| `0x000DA136` | 338 | RECONSTRUCTED | `CAudioManBack::downloadDSPImage` |
+| `0x000DA288` | 36 | RECONSTRUCTED | `CAudioManBack::setIdle` |
+| `0x000DA2AC` | 34 | RECONSTRUCTED | `CAudioManBack::clearIdle` |
+| `0x000DA2D9` | 52 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::get` |
+| `0x000DA30D` | 56 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::getLink` |
+| `0x000DA345` | 15 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::getElement` |
+| `0x000DA354` | 35 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::getLinkFast` |
+| `0x000DA377` | 306 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::remove` |
+| `0x000DA4A9` | 326 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::move` |
+| `0x000DA5EF` | 295 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::swap` |
+| `0x000DA716` | 153 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::find` |
+| `0x000DA7AF` | 220 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::operator==` |
+| `0x000DA88B` | 25 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::getCapacity` |
+| `0x000DA8A4` | 51 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::getNext` |
+| `0x000DA8D7` | 98 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::allocateLinks` |
+| `0x000DA939` | 171 | RECONSTRUCTED | `NP3New<CChainLink<CAudioManWaveBack>_>` |
+| `0x000DAA09` | 52 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::get` |
+| `0x000DAA3D` | 59 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::getLink` |
+| `0x000DAA78` | 15 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::getElement` |
+| `0x000DAA87` | 38 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::getLinkFast` |
+| `0x000DAAAD` | 306 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::remove` |
+| `0x000DABDF` | 326 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::move` |
+| `0x000DAD25` | 295 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::swap` |
+| `0x000DAE4C` | 153 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::find` |
+| `0x000DAEE5` | 220 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::operator==` |
+| `0x000DAFC1` | 25 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::getCapacity` |
+| `0x000DAFDA` | 51 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::getNext` |
+| `0x000DB00D` | 101 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::allocateLinks` |
+| `0x000DB072` | 186 | RECONSTRUCTED | `NP3New<CChainLink<CAudioManVoiceBack>_>` |
+| `0x000DB151` | 52 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::get` |
+| `0x000DB185` | 56 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::getLink` |
+| `0x000DB1BD` | 15 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::getElement` |
+| `0x000DB1CC` | 35 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::getLinkFast` |
+| `0x000DB1EF` | 306 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::remove` |
+| `0x000DB321` | 326 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::move` |
+| `0x000DB467` | 295 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::swap` |
+| `0x000DB58E` | 153 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::find` |
+| `0x000DB627` | 220 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::operator==` |
+| `0x000DB703` | 25 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::getCapacity` |
+| `0x000DB71C` | 51 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::getNext` |
+| `0x000DB74F` | 98 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::allocateLinks` |
+| `0x000DB7B1` | 171 | RECONSTRUCTED | `NP3New<CChainLink<CAudioManPlayStateBack>_>` |
+| `0x000DB881` | 52 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::get` |
+| `0x000DB8B5` | 56 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::getLink` |
+| `0x000DB8ED` | 15 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::getElement` |
+| `0x000DB8FC` | 35 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::getLinkFast` |
+| `0x000DB91F` | 306 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::remove` |
+| `0x000DBA51` | 326 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::move` |
+| `0x000DBB97` | 295 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::swap` |
+| `0x000DBCBE` | 153 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::find` |
+| `0x000DBD57` | 220 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::operator==` |
+| `0x000DBE33` | 25 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::getCapacity` |
+| `0x000DBE4C` | 51 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::getNext` |
+| `0x000DBE7F` | 98 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::allocateLinks` |
+| `0x000DBEE1` | 171 | RECONSTRUCTED | `NP3New<CChainLink<CDiskManRequestBack>_>` |
+| `0x000DBFA6` | 81 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::`vector_deleting_destructor'` |
+| `0x000DBFF7` | 81 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::`vector_deleting_destructor'` |
+| `0x000DC048` | 81 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::`vector_deleting_destructor'` |
+| `0x000DC099` | 81 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::`vector_deleting_destructor'` |
+| `0x000DC0EA` | 137 | RECONSTRUCTED | `CAudioManBack::updateCourier` |
+| `0x000DC173` | 122 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::operator=` |
+| `0x000DC1ED` | 189 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::setup` |
+| `0x000DC2AA` | 122 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::operator=` |
+| `0x000DC324` | 198 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::setup` |
+| `0x000DC3EA` | 122 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::operator=` |
+| `0x000DC464` | 189 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::setup` |
+| `0x000DC521` | 122 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::operator=` |
+| `0x000DC59B` | 189 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::setup` |
+| `0x000DC658` | 128 | RECONSTRUCTED | `CAudioManBack::update` |
+| `0x000DC6D8` | 283 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::add` |
+| `0x000DC7F3` | 30 | RECONSTRUCTED | `CChainLink<CAudioManWaveBack>::setData` |
+| `0x000DC811` | 246 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::grow` |
+| `0x000DC907` | 159 | RECONSTRUCTED | `NP3New<CChain<CAudioManWaveBack>_>` |
+| `0x000DC9A6` | 47 | RECONSTRUCTED | `CChain<CAudioManWaveBack>::CChain` |
+| `0x000DC9D5` | 283 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::add` |
+| `0x000DCAF0` | 255 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::grow` |
+| `0x000DCBEF` | 159 | RECONSTRUCTED | `NP3New<CChain<CAudioManVoiceBack>_>` |
+| `0x000DCC8E` | 47 | RECONSTRUCTED | `CChain<CAudioManVoiceBack>::CChain` |
+| `0x000DCCBD` | 283 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::add` |
+| `0x000DCDD8` | 30 | RECONSTRUCTED | `CChainLink<CAudioManPlayStateBack>::setData` |
+| `0x000DCDF6` | 246 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::grow` |
+| `0x000DCEEC` | 159 | RECONSTRUCTED | `NP3New<CChain<CAudioManPlayStateBack>_>` |
+| `0x000DCF8B` | 47 | RECONSTRUCTED | `CChain<CAudioManPlayStateBack>::CChain` |
+| `0x000DCFBA` | 283 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::add` |
+| `0x000DD0D5` | 30 | RECONSTRUCTED | `CChainLink<CDiskManRequestBack>::setData` |
+| `0x000DD0F3` | 246 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::grow` |
+| `0x000DD1E9` | 159 | RECONSTRUCTED | `NP3New<CChain<CDiskManRequestBack>_>` |
+| `0x000DD288` | 47 | RECONSTRUCTED | `CChain<CDiskManRequestBack>::CChain` |
+| `0x000DD2B7` | 510 | RECONSTRUCTED | `CAudioManBack::setup` |
+
 ### `src/NoisePilot3/unknown/AudioManMatrix.cpp` — 11/11 validated
 
 | Address | Size | Status | Name |
@@ -3667,6 +3813,72 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000E3E6F` | 19 | VALIDATED | `CAudioManVoice::shutdown` |
 | `0x000E3E82` | 30 | VALIDATED | `CAudioManVoice::~CAudioManVoice` |
 
+### `src/NoisePilot3/unknown/AudioManVoiceBack.cpp` — 44/44 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000E0504` | 41 | VALIDATED | `NP3_DSBufferSetPosition_000E0504` |
+| `0x000E052D` | 41 | VALIDATED | `NP3_DSBufferSetVelocity_000E052D` |
+| `0x000E0556` | 221 | VALIDATED | `CAudioManVoiceBack::CAudioManVoiceBack` |
+| `0x000E0633` | 222 | VALIDATED | `CAudioManVoiceBack::operator=` |
+| `0x000E0711` | 68 | VALIDATED | `CAudioManVoiceBack::operator?8` |
+| `0x000E0755` | 51 | VALIDATED | `CAudioManVoiceBack::stop` |
+| `0x000E0788` | 12 | VALIDATED | `CAudioManVoiceBack::setPan` |
+| `0x000E0794` | 23 | VALIDATED | `CAudioManVoiceBack::setReverbWetness` |
+| `0x000E07AB` | 17 | VALIDATED | `CAudioManVoiceBack::startPlaying` |
+| `0x000E07BC` | 14 | VALIDATED | `CAudioManVoiceBack::clearPlayCommand` |
+| `0x000E07CA` | 17 | VALIDATED | `CAudioManVoiceBack::startStopping` |
+| `0x000E07DB` | 14 | VALIDATED | `CAudioManVoiceBack::clearStopCommand` |
+| `0x000E07E9` | 21 | VALIDATED | `CAudioManVoiceBack::startFinishing` |
+| `0x000E07FE` | 45 | VALIDATED | `CAudioManVoiceBack::stateDone` |
+| `0x000E082B` | 38 | VALIDATED | `CAudioManVoiceBack::shutdownFrames` |
+| `0x000E0851` | 185 | VALIDATED | `CAudioManVoiceBack::shutdown` |
+| `0x000E090A` | 108 | VALIDATED | `CAudioManVoiceBack::~CAudioManVoiceBack` |
+| `0x000E0992` | 284 | VALIDATED | `CAudioManVoiceBack::enqueue` |
+| `0x000E0AAE` | 127 | VALIDATED | `CAudioManVoiceBack::dequeue` |
+| `0x000E0B2D` | 104 | VALIDATED | `CAudioManVoiceBack::setGain` |
+| `0x000E0B95` | 176 | VALIDATED | `CAudioManVoiceBack::setPitch` |
+| `0x000E0C45` | 158 | VALIDATED | `CAudioManVoiceBack::setPosition` |
+| `0x000E0CE3` | 205 | VALIDATED | `CAudioManVoiceBack::setMinMaxDistance` |
+| `0x000E0DB0` | 158 | VALIDATED | `CAudioManVoiceBack::setVelocity` |
+| `0x000E0E4E` | 175 | VALIDATED | `CAudioManVoiceBack::setChannelGains` |
+| `0x000E0EFD` | 120 | VALIDATED | `CAudioManVoiceBack::stateFinishing` |
+| `0x000E0F75` | 94 | VALIDATED | `CAudioManVoiceBack::reset` |
+| `0x000E0FD3` | 87 | VALIDATED | `CAudioManVoiceBack::playInternal` |
+| `0x000E102A` | 118 | VALIDATED | `CAudioManVoiceBack::stopInternal` |
+| `0x000E10A0` | 199 | VALIDATED | `CAudioManVoiceBack::getPlayCursor` |
+| `0x000E1167` | 409 | VALIDATED | `CAudioManVoiceBack::setupBuffer` |
+| `0x000E1300` | 245 | VALIDATED | `CAudioManVoiceBack::setup` |
+| `0x000E13F5` | 139 | VALIDATED | `CAudioManVoiceBack::play` |
+| `0x000E1480` | 14 | VALIDATED | `CAudioManVoiceBack::startBuffer` |
+| `0x000E148E` | 14 | VALIDATED | `CAudioManVoiceBack::stopBuffer` |
+| `0x000E149C` | 210 | VALIDATED | `CAudioManVoiceBack::getIsPlaybackDone` |
+| `0x000E156E` | 27 | VALIDATED | `CAudioManVoiceBack::pauseInternal` |
+| `0x000E1589` | 27 | VALIDATED | `CAudioManVoiceBack::resumeInternal` |
+| `0x000E15A4` | 53 | VALIDATED | `CAudioManVoiceBack::pause` |
+| `0x000E15D9` | 52 | VALIDATED | `CAudioManVoiceBack::resume` |
+| `0x000E160D` | 57 | VALIDATED | `CAudioManVoiceBack::stateStopping` |
+| `0x000E1646` | 214 | VALIDATED | `CAudioManVoiceBack::handleStarvation` |
+| `0x000E171C` | 452 | VALIDATED | `CAudioManVoiceBack::statePlaying` |
+| `0x000E18E0` | 156 | VALIDATED | `CAudioManVoiceBack::update` |
+
+### `src/NoisePilot3/unknown/AudioManVoiceBuffer.cpp` — 12/12 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000E19A0` | 42 | VALIDATED | `CAudioManVoiceBuffer::CAudioManVoiceBuffer` |
+| `0x000E19CA` | 117 | VALIDATED | `CAudioManVoiceBuffer::clear` |
+| `0x000E1A3F` | 39 | VALIDATED | `CAudioManVoiceBuffer::rewind` |
+| `0x000E1A66` | 242 | VALIDATED | `CAudioManVoiceBuffer::setGainSurround` |
+| `0x000E1B58` | 93 | VALIDATED | `CAudioManVoiceBuffer::setGainLFE` |
+| `0x000E1BB5` | 83 | VALIDATED | `CAudioManVoiceBuffer::setGainReverb` |
+| `0x000E1C08` | 346 | VALIDATED | `CAudioManVoiceBuffer::setMixBins` |
+| `0x000E1D62` | 57 | VALIDATED | `CAudioManVoiceBuffer::shutdown` |
+| `0x000E1D9B` | 100 | VALIDATED | `CAudioManVoiceBuffer::reset` |
+| `0x000E1DFF` | 56 | VALIDATED | `CAudioManVoiceBuffer::~CAudioManVoiceBuffer` |
+| `0x000E1E37` | 382 | VALIDATED | `CAudioManVoiceBuffer::setup` |
+| `0x000E1FB5` | 190 | VALIDATED | `CAudioManVoiceBuffer::setSampleRate` |
+
 ### `src/NoisePilot3/unknown/AudioManVoiceFrame.cpp` — 19/19 validated
 
 | Address | Size | Status | Name |
@@ -3690,6 +3902,38 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000E26AE` | 77 | VALIDATED | `CAudioManVoiceFrame::statePreProcessing` |
 | `0x000E26FB` | 49 | VALIDATED | `CAudioManVoiceFrame::stateLoadingFailed` |
 | `0x000E2748` | 276 | VALIDATED | `CAudioManVoiceFrame::update` |
+
+### `src/NoisePilot3/unknown/AudioManVoiceFront.cpp` — 27/27 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000EBFC6` | 309 | VALIDATED | `CAudioManVoiceFront::CAudioManVoiceFront` |
+| `0x000EC0FB` | 313 | VALIDATED | `CAudioManVoiceFront::operator=` |
+| `0x000EC234` | 42 | VALIDATED | `CAudioManVoiceFront::operator==` |
+| `0x000EC25E` | 217 | VALIDATED | `CAudioManVoiceFront::shutdown` |
+| `0x000EC337` | 10 | VALIDATED | `CAudioManVoiceFront::getIsFrontSetup` |
+| `0x000EC341` | 26 | VALIDATED | `CAudioManVoiceFront::setPriority` |
+| `0x000EC35B` | 72 | VALIDATED | `CAudioManVoiceFront::setPosition` |
+| `0x000EC3A3` | 77 | VALIDATED | `operator+` |
+| `0x000EC3F0` | 77 | VALIDATED | `operator-` |
+| `0x000EC43D` | 105 | VALIDATED | `CAudioManVoiceFront::~CAudioManVoiceFront` |
+| `0x000EC4A6` | 78 | VALIDATED | `CAudioManVoiceFront::setGain` |
+| `0x000EC4F4` | 74 | VALIDATED | `CAudioManVoiceFront::setPitch` |
+| `0x000EC53E` | 123 | VALIDATED | `CAudioManVoiceFront::setPan` |
+| `0x000EC5B9` | 73 | VALIDATED | `CAudioManVoiceFront::setReverbWetness` |
+| `0x000EC602` | 165 | VALIDATED | `CAudioManVoiceFront::setMinMaxDistance` |
+| `0x000EC6A7` | 90 | VALIDATED | `CAudioManVoiceFront::setDopplerFactor` |
+| `0x000EC701` | 340 | VALIDATED | `CAudioManVoiceFront::setChannelGains` |
+| `0x000EC855` | 314 | VALIDATED | `CAudioManVoiceFront::setDefaults` |
+| `0x000EC9AB` | 289 | VALIDATED | `CAudioManVoiceFront::setup` |
+| `0x000ECACC` | 1304 | VALIDATED | `CAudioManVoiceFront::commit3D` |
+| `0x000ECFE4` | 129 | VALIDATED | `CAudioManVoiceFront::commitGain` |
+| `0x000ED065` | 100 | VALIDATED | `CAudioManVoiceFront::commitPitch` |
+| `0x000ED0C9` | 141 | VALIDATED | `CAudioManVoiceFront::commitPan` |
+| `0x000ED156` | 103 | VALIDATED | `CAudioManVoiceFront::commitReverbWetness` |
+| `0x000ED1BD` | 294 | VALIDATED | `CAudioManVoiceFront::commitChannelGains` |
+| `0x000ED2E3` | 241 | VALIDATED | `CAudioManVoiceFront::commit` |
+| `0x000ED3D4` | 40 | VALIDATED | `CAudioManVoiceFront::update` |
 
 ### `src/NoisePilot3/unknown/AudioManWave.cpp` — 8/8 validated
 
@@ -4675,6 +4919,52 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000D5174` | 1533 | VALIDATED | `CNP3PresetInstance::statePlaying` |
 | `0x000D578D` | 336 | VALIDATED | `CNP3PresetInstance::update` |
 
+### `src/NoisePilot3/unknown/NP3ResourceMan.cpp` — 16/16 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D591D` | 79 | VALIDATED | `CNP3ResourceMan::requestUnload` |
+| `0x000D596C` | 73 | VALIDATED | `CNP3ResourceMan::setRequestCallback` |
+| `0x000D59B5` | 61 | VALIDATED | `CNP3ResourceMan::removeRequest` |
+| `0x000D59F2` | 18 | VALIDATED | `CSingleton<CNP3ResourceMan>::CSingleton` |
+| `0x000D5A0F` | 28 | VALIDATED | `CSingleton<CNP3ResourceMan>::`scalar_deleting_destructor'` |
+| `0x000D5A2B` | 79 | VALIDATED | `CNP3ResourceMan::addRequest` |
+| `0x000D5A7A` | 39 | VALIDATED | `CChain<CNP3ResourceManRequest>::isFull` |
+| `0x000D5AA1` | 80 | VALIDATED | `CNP3ResourceMan::requestUnloadAll` |
+| `0x000D5AF1` | 104 | VALIDATED | `CNP3ResourceMan::updateRequests` |
+| `0x000D5B59` | 33 | VALIDATED | `CNP3ResourceMan::update` |
+| `0x000D5B7A` | 91 | VALIDATED | `CNP3ResourceMan::shutdown` |
+| `0x000D5BD5` | 34 | VALIDATED | `CNP3ResourceMan::CNP3ResourceMan` |
+| `0x000D5BF7` | 83 | VALIDATED | `CNP3ResourceMan::~CNP3ResourceMan` |
+| `0x000D5C4A` | 76 | VALIDATED | `CNP3ResourceMan::setup` |
+| `0x000D5C96` | 77 | VALIDATED | `CChain<CNP3ResourceManRequest>::getFreeIndex` |
+| `0x000D5CE3` | 228 | VALIDATED | `CNP3ResourceMan::requestLoad` |
+
+### `src/NoisePilot3/unknown/NP3ResourceManRequest.cpp` — 20/20 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D5DC7` | 34 | VALIDATED | `CNP3ResourceManRequest::load` |
+| `0x000D5DE9` | 12 | VALIDATED | `CNP3ResourceManRequest::unload` |
+| `0x000D5DF5` | 37 | VALIDATED | `CNP3ResourceManRequest::setCallback` |
+| `0x000D5E1A` | 31 | VALIDATED | `CNP3ResourceManRequest::stateLoading` |
+| `0x000D5E39` | 16 | VALIDATED | `CNP3ResourceManRequest::stateCaptured` |
+| `0x000D5E49` | 31 | VALIDATED | `CNP3ResourceManRequest::notify` |
+| `0x000D5E68` | 80 | VALIDATED | `CNP3ResourceManRequest::callbackDiskMan` |
+| `0x000D5EB8` | 15 | VALIDATED | `CNP3ResourceManRequest::stateDone` |
+| `0x000D5EC7` | 242 | VALIDATED | `CNP3ResourceManRequest::stateReady` |
+| `0x000D5FB9` | 69 | VALIDATED | `CNP3ResourceManRequest::stateWaiting` |
+| `0x000D5FFE` | 321 | VALIDATED | `CNP3ResourceManRequest::stateCapturing` |
+| `0x000D613F` | 78 | VALIDATED | `CNP3ResourceManRequest::stateUnloading` |
+| `0x000D618D` | 40 | VALIDATED | `CNP3ResourceManRequest::stateReleasing` |
+| `0x000D61B5` | 80 | VALIDATED | `CNP3ResourceManRequest::CNP3ResourceManRequest` |
+| `0x000D6205` | 332 | VALIDATED | `CNP3ResourceManRequest::stateLoaded` |
+| `0x000D6351` | 243 | VALIDATED | `CNP3ResourceManRequest::update` |
+| `0x000D6478` | 122 | VALIDATED | `CNP3ResourceManRequest::shutdown` |
+| `0x000D64F2` | 77 | VALIDATED | `CNP3ResourceManRequest::~CNP3ResourceManRequest` |
+| `0x000D653F` | 148 | VALIDATED | `CNP3ResourceManRequest::setup` |
+| `0x000D65EF` | 137 | VALIDATED | `CNP3ResourceManRequest::operator=` |
+
 ### `src/NoisePilot3/unknown/NP3SampleInstance.cpp` — 44/44 validated
 
 | Address | Size | Status | Name |
@@ -4723,6 +5013,44 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000D73BC` | 56 | VALIDATED | `CNP3SampleInstance::~CNP3SampleInstance` |
 | `0x000D73F4` | 132 | VALIDATED | `CNP3SampleInstance::stateLoaded` |
 | `0x000D7494` | 243 | VALIDATED | `CNP3SampleInstance::update` |
+
+### `src/NoisePilot3/unknown/NP3Sequence.cpp` — 8/8 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D75CB` | 64 | VALIDATED | `CNP3Sequence::CNP3Sequence` |
+| `0x000D760B` | 32 | VALIDATED | `CNP3Sequence::operator==` |
+| `0x000D762B` | 25 | VALIDATED | `CNP3Sequence::shutdown` |
+| `0x000D7644` | 50 | VALIDATED | `CNP3Sequence::setIndexLayerLast` |
+| `0x000D7676` | 71 | VALIDATED | `CNP3Sequence::~CNP3Sequence` |
+| `0x000D76BD` | 45 | VALIDATED | `CNP3Sequence::setup` |
+| `0x000D76EA` | 41 | VALIDATED | `CNP3Sequence::set` |
+| `0x000D7713` | 77 | VALIDATED | `CNP3Sequence::operator=` |
+
+### `src/NoisePilot3/unknown/NP3SequenceInstance.cpp` — 0/20 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x000D7760` | 47 | RECONSTRUCTED | `FUN_000d7760` |
+| `0x000D778F` | 4 | RECONSTRUCTED | `FUN_000d778f` |
+| `0x000D7793` | 121 | RECONSTRUCTED | `CNP3SequenceInstance::vf19` |
+| `0x000D780C` | 33 | RECONSTRUCTED | `CNP3SequenceInstance::vf1C` |
+| `0x000D782D` | 12 | RECONSTRUCTED | `FUN_000d782d` |
+| `0x000D7839` | 45 | RECONSTRUCTED | `FUN_000d7839` |
+| `0x000D7866` | 5 | RECONSTRUCTED | `sub_000D7866` |
+| `0x000D786B` | 33 | RECONSTRUCTED | `FUN_000d786b` |
+| `0x000D788C` | 33 | RECONSTRUCTED | `FUN_000d788c` |
+| `0x000D78AD` | 120 | RECONSTRUCTED | `CNP3SequenceInstance::vf03` |
+| `0x000D7925` | 95 | RECONSTRUCTED | `CNP3SequenceInstance::vf04` |
+| `0x000D7984` | 129 | RECONSTRUCTED | `CNP3SequenceInstance::vf05` |
+| `0x000D7A05` | 137 | RECONSTRUCTED | `CNP3SequenceInstance::vf06` |
+| `0x000D7A8E` | 135 | RECONSTRUCTED | `FUN_000d7a8e` |
+| `0x000D7B15` | 115 | RECONSTRUCTED | `FUN_000d7b15` |
+| `0x000D7B88` | 122 | RECONSTRUCTED | `FUN_000d7b88` |
+| `0x000D7C02` | 105 | RECONSTRUCTED | `FUN_000d7c02` |
+| `0x000D7C6B` | 56 | RECONSTRUCTED | `FUN_000d7c6b` |
+| `0x000D7CA3` | 1131 | RECONSTRUCTED | `FUN_000d7ca3` |
+| `0x000D812A` | 207 | RECONSTRUCTED | `CNP3SequenceInstance::vf1B` |
 
 ### `src/NoisePilot3/unknown/NP3Slider.cpp` — 7/7 validated
 
@@ -5235,6 +5563,42 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x001643AC` | 549 | RECONSTRUCTED | `FUN_001643ac` |
 | `0x001645D1` | 3275 | PARTIAL | `sgMesh_BuildTangentFrames` |
 
+### `src/SG/SG_MoviePlayer.cpp` — 0/22 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x0016529C` | 40 | RECONSTRUCTED | `FUN_0016529c` |
+| `0x001652C4` | 58 | RECONSTRUCTED | `FUN_001652c4` |
+| `0x001652FE` | 17 | RECONSTRUCTED | `sub_001652FE` |
+| `0x0016530F` | 77 | RECONSTRUCTED | `FUN_0016530f` |
+| `0x0016535C` | 14 | RECONSTRUCTED | `sgTexture_Movie::vf01` |
+| `0x0016536A` | 17 | RECONSTRUCTED | `sgTexture_Movie::vf06` |
+| `0x0016537B` | 5 | RECONSTRUCTED | `sgTexture_Movie::vf02` |
+| `0x00165380` | 45 | RECONSTRUCTED | `sgTexture_Movie::vf03` |
+| `0x001653AD` | 35 | RECONSTRUCTED | `sgTexture_Movie::vf04` |
+| `0x001653D0` | 12 | RECONSTRUCTED | `sgTexture_Movie::vf05` |
+| `0x001653DC` | 393 | RECONSTRUCTED | `FUN_001653dc` |
+| `0x00165565` | 182 | RECONSTRUCTED | `FUN_00165565` |
+| `0x0016561B` | 5 | RECONSTRUCTED | `sub_0016561B` |
+| `0x00165620` | 27 | RECONSTRUCTED | `FUN_00165620` |
+| `0x0016563B` | 43 | RECONSTRUCTED | `FUN_0016563b` |
+| `0x00165666` | 544 | RECONSTRUCTED | `FUN_00165666` |
+| `0x00165886` | 109 | RECONSTRUCTED | `FUN_00165886` |
+| `0x0016590F` | 174 | RECONSTRUCTED | `FUN_0016590f` |
+| `0x001659D9` | 39 | RECONSTRUCTED | `sgMoviePlayer_CRI::vf03` |
+| `0x00165A00` | 125 | RECONSTRUCTED | `FUN_00165a00` |
+| `0x00165A99` | 533 | RECONSTRUCTED | `sgMoviePlayer_CRI::vf02` |
+| `0x00165CAE` | 520 | RECONSTRUCTED | `sgMoviePlayer_CRI::vf01` |
+
+### `src/SG/SG_NormalizationCubeMap.cpp` — 0/4 validated
+
+| Address | Size | Status | Name |
+|---|---|---|---|
+| `0x00165EB6` | 330 | RECONSTRUCTED | `FUN_00165eb6` |
+| `0x00166000` | 17 | RECONSTRUCTED | `FUN_00166000` |
+| `0x00166011` | 220 | RECONSTRUCTED | `FUN_00166011` |
+| `0x001660ED` | 101 | RECONSTRUCTED | `FUN_001660ed` |
+
 ### `src/SG/SG_RenderElement.cpp` — 0/3 validated
 
 | Address | Size | Status | Name |
@@ -5243,7 +5607,7 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x00168741` | 25 | RECONSTRUCTED | `FUN_00168741` |
 | `0x0016875A` | 58 | RECONSTRUCTED | `FUN_0016875a` |
 
-### `src/SG/SG_SX3ResourceManager.cpp` — 34/49 validated
+### `src/SG/SG_SX3ResourceManager.cpp` — 49/49 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -5265,7 +5629,7 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x0016AD22` | 135 | VALIDATED | `SG_SX3ResourceManager::Unregister` |
 | `0x0016ADA9` | 13 | VALIDATED | `SG_SX3ResourceManager::TakeObject` |
 | `0x0016ADB6` | 49 | VALIDATED | `SG_SX3ResourceManager::ReleaseObject` |
-| `0x0016ADE7` | 33 | VALIDATED | `SGRequestDequeIter::operator?D` |
+| `0x0016ADE7` | 33 | VALIDATED | `SGRequestDequeIter::operator*` |
 | `0x0016AE08` | 22 | VALIDATED | `SGRequest_Construct` |
 | `0x0016AE1E` | 139 | VALIDATED | `SG_UpdateLoadingScreen` |
 | `0x0016AEA9` | 218 | VALIDATED | `SG_TextureLoaded` |
@@ -5278,24 +5642,24 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x0016B4C6` | 24 | VALIDATED | `SGRequestDeque::front` |
 | `0x0016B4DE` | 162 | VALIDATED | `SG_MarkZoneSections` |
 | `0x0016B580` | 135 | VALIDATED | `SG_SX3ResourceManager::MarkLoadedZones` |
-| `0x0016B607` | 441 | RECONSTRUCTED | `FUN_0016b607` |
+| `0x0016B607` | 441 | VALIDATED | `SG_SX3ResourceManager::SetupClusterGeometry` |
 | `0x0016B7C0` | 615 | VALIDATED | `SG_SX3ResourceManager::WorkerThread_LoadClusterGeometry` |
-| `0x0016BA27` | 1508 | RECONSTRUCTED | `FUN_0016ba27` |
+| `0x0016BA27` | 1508 | VALIDATED | `SG_SX3ResourceManager::WorkerThread_LoadActor` |
 | `0x0016C00B` | 210 | VALIDATED | `SX3ResourceManager_DestroyMembers` |
-| `0x0016C0DD` | 33 | RECONSTRUCTED | `FUN_0016c0dd` |
+| `0x0016C0DD` | 33 | VALIDATED | `SG_SX3ResourceManager::Destruct` |
 | `0x0016C0FE` | 71 | VALIDATED | `SG_SX3ResourceManager::PopRequest` |
-| `0x0016C145` | 153 | RECONSTRUCTED | `FUN_0016c145` |
-| `0x0016C1DE` | 46 | RECONSTRUCTED | `FUN_0016c1de` |
-| `0x0016C216` | 137 | RECONSTRUCTED | `FUN_0016c216` |
-| `0x0016C29F` | 28 | RECONSTRUCTED | `SG_SX3ResourceManager::vf0C` |
-| `0x0016C2BB` | 64 | RECONSTRUCTED | `FUN_0016c2bb` |
-| `0x0016C2FB` | 261 | RECONSTRUCTED | `FUN_0016c2fb` |
-| `0x0016C400` | 91 | RECONSTRUCTED | `FUN_0016c400` |
-| `0x0016C45B` | 100 | RECONSTRUCTED | `FUN_0016c45b` |
-| `0x0016C4BF` | 206 | RECONSTRUCTED | `SG_SX3ResourceManager::vf09` |
-| `0x0016C58D` | 125 | RECONSTRUCTED | `SG_SX3ResourceManager::vf06` |
-| `0x0016C60A` | 105 | RECONSTRUCTED | `SG_SX3ResourceManager::vf07` |
-| `0x0016C673` | 51 | RECONSTRUCTED | `FUN_0016c673` |
+| `0x0016C145` | 153 | VALIDATED | `SG_SX3ResourceManager::ProcessRequest` |
+| `0x0016C1DE` | 46 | VALIDATED | `SG_SX3ResourceManager::WorkerThread` |
+| `0x0016C216` | 137 | VALIDATED | `SG_SX3ResourceManager::SG_SX3ResourceManager` |
+| `0x0016C29F` | 28 | VALIDATED | `SG_SX3ResourceManager::DeletingDestructor` |
+| `0x0016C2BB` | 64 | VALIDATED | `SGRequestDeque::_Xlen` |
+| `0x0016C2FB` | 261 | VALIDATED | `SGRequestDeque::_Growmap` |
+| `0x0016C400` | 91 | VALIDATED | `SGRequestDeque::push_back` |
+| `0x0016C45B` | 100 | VALIDATED | `SG_SX3ResourceManager::AddRequest` |
+| `0x0016C4BF` | 206 | VALIDATED | `SG_SX3ResourceManager::LoadActor` |
+| `0x0016C58D` | 125 | VALIDATED | `SG_SX3ResourceManager::LoadClusterGeometry` |
+| `0x0016C60A` | 105 | VALIDATED | `SG_SX3ResourceManager::LoadClusterMaterials` |
+| `0x0016C673` | 51 | VALIDATED | `SG_SX3ResourceManager::QueueClearFlag` |
 
 ### `src/SG/Shaders/SG_Shader.cpp` — 45/45 validated
 
@@ -6231,7 +6595,7 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x0003B3B4` | 284 | VALIDATED | `Inventory::AddItem` |
 | `0x0003B4D0` | 446 | VALIDATED | `Inventory::RemoveItem` |
 
-### `src/unknown/Level3D2.cpp` — 56/59 validated
+### `src/unknown/Level3D2.cpp` — 64/65 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -6278,7 +6642,7 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000C2918` | 203 | VALIDATED | `Level_SphereTouchesTrigger` |
 | `0x000C29E3` | 477 | VALIDATED | `Level_ClampToTrigger` |
 | `0x000C2BC0` | 358 | VALIDATED | `Level_DistanceOutsideTrigger` |
-| `0x000C2D26` | 316 | RECONSTRUCTED | `Level_LinkSpaceWarps` |
+| `0x000C2D26` | 316 | VALIDATED | `Level_LinkSpaceWarps` |
 | `0x000C2E62` | 129 | VALIDATED | `Level_LinkEmitters` |
 | `0x000C2EE3` | 259 | VALIDATED | `Level_LinkObjects` |
 | `0x000C2FE6` | 125 | VALIDATED | `Level_LinkHierarchy` |
@@ -6293,7 +6657,13 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x000C3509` | 21 | VALIDATED | `Level_SectorActivated` |
 | `0x000C351E` | 15 | VALIDATED | `Level_SectorDeactivated` |
 | `0x000C352D` | 28 | VALIDATED | `Level_ObjectChanged` |
-| `0x000C3549` | 503 | RECONSTRUCTED | `FUN_000c3549` |
+| `0x000C3549` | 503 | VALIDATED | `Level_DamageObjects` |
+| `0x000C3740` | 730 | VALIDATED | `Level_Explode` |
+| `0x000C3A1A` | 207 | VALIDATED | `Level_DrawSectors` |
+| `0x000C3F10` | 408 | VALIDATED | `Level_LinkAnimations` |
+| `0x000C40A8` | 211 | VALIDATED | `Level_LinkPathNodes` |
+| `0x000C417B` | 395 | VALIDATED | `Level_SetupLightShadow` |
+| `0x000C4306` | 218 | VALIDATED | `Level_SetupLights` |
 
 ### `src/unknown/LevelLoadGate.cpp` — 1/1 validated
 
@@ -7725,11 +8095,11 @@ Validated code: 1,270,896 of 1,469,867 bytes (86.46%).
 | `0x00177C2D` | 82 | VALIDATED | `XBFont::Destroy` |
 | `0x00177C7F` | 5 | VALIDATED | `XBFont::~XBFont` |
 
-### `src/unknown/XBInput.cpp` — 15/16 validated
+### `src/unknown/XBInput.cpp` — 16/16 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
-| `0x00155A94` | 3 | RECONSTRUCTED | `XB_ReadTimeStamp` |
+| `0x00155A94` | 3 | VALIDATED | `XB_ReadTimeStamp` |
 | `0x00155A97` | 90 | VALIDATED | `Controller_SetState` |
 | `0x00155AF1` | 192 | VALIDATED | `XBInput_Init` |
 | `0x00155BB1` | 131 | VALIDATED | `XBInput_ApplyDeadZone` |

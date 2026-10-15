@@ -1,0 +1,26 @@
+# Names of src/NoisePilot3/unknown/AudioManVoiceBuffer.cpp. Class name from RTTI; names with a RIMTRACE message ("CAudioManVoiceBuffer::<name>()") are noted; the others descriptive.
+address	name	kind
+# evidence: constructor (vptr store 0x00296B10)
+0x000E19A0	CAudioManVoiceBuffer::CAudioManVoiceBuffer	function
+# evidence: message "CAudioManVoiceBuffer::clear():  Failed to lock Buffer!"
+0x000E19CA	CAudioManVoiceBuffer::clear	function
+# evidence: message "CAudioManVoiceBuffer::rewind():  Failed to rewind!"
+0x000E1A3F	CAudioManVoiceBuffer::rewind	function
+# evidence: message "CAudioManVoiceBuffer::setGainSurround():  Failed to set surround gain!"
+0x000E1A66	CAudioManVoiceBuffer::setGainSurround	function
+# evidence: message "CAudioManVoiceBuffer::setGainLFE():  Failed to set LFE gain!"
+0x000E1B58	CAudioManVoiceBuffer::setGainLFE	function
+# evidence: message "CAudioManVoiceBuffer::setGainReverb():  Failed to set reverb gain!"
+0x000E1BB5	CAudioManVoiceBuffer::setGainReverb	function
+# evidence: message "CAudioManVoiceBuffer::setMixBins():  Failed to set mixbins on buffer!"
+0x000E1C08	CAudioManVoiceBuffer::setMixBins	function
+# evidence: descriptive: releases the DirectSound buffer and the data (called by the destructor and setup's failures)
+0x000E1D62	CAudioManVoiceBuffer::shutdown	function
+# evidence: message "CAudioManVoiceBuffer::reset():  Failed to clear!"
+0x000E1D9B	CAudioManVoiceBuffer::reset	function
+# evidence: destructor (vptr store, shutdown, ~CHeapBase)
+0x000E1DFF	CAudioManVoiceBuffer::~CAudioManVoiceBuffer	function
+# evidence: message "CAudioManVoiceBuffer::setup():  Failed to create buffer!"
+0x000E1E37	CAudioManVoiceBuffer::setup	function
+# evidence: message "CAudioManVoiceBuffer::setSampleRate():  Failed to set format!"
+0x000E1FB5	CAudioManVoiceBuffer::setSampleRate	function

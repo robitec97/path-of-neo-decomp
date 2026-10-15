@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000D7644		u16	CNP3Sequence::setIndexLayerLast: reads word ptr [esp+4] (a signed halfword); CNP3SequenceInstance::statePlaying pushes its whole dword

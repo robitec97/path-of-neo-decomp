@@ -134,11 +134,27 @@ public:
 PON_SIZE(MoviePlayer, 0x18);
 PON_OFFSET(MoviePlayer, m_movies, 0x08);
 
-// The CRI implementation (SG\SG_MoviePlayer.cpp, 0x18 bytes). Only its
-// constructor is used here.
-class sgMoviePlayer_CRI : public MoviePlayer {
+// The CRI implementation (SG\SG_MoviePlayer.cpp, 0x18 bytes; RTTI
+// sgMoviePlayer_CRI : CRIMoviePlayer : MoviePlayer). Only its constructor is
+// used here; the overrides are SG_MoviePlayer.cpp's.
+class CRIMoviePlayer : public MoviePlayer {
+public:
+    // Inline (empty): its out-of-line copy 0x0016561B (jmp ~MoviePlayer) is only
+    // referenced by the unwind data of sgMoviePlayer_CRI's constructor
+    // (SG_MoviePlayer.cpp writes it as a free function).
+    ~CRIMoviePlayer() {}
+};
+PON_SIZE(CRIMoviePlayer, 0x18);
+
+class sgMoviePlayer_CRI : public CRIMoviePlayer {
 public:
     sgMoviePlayer_CRI();                           // 0x0016590F (config/symbols.d)
+    virtual ~sgMoviePlayer_CRI();                  // 0: 0x00165620 (deleting 0x001659BD)
+    virtual Movie2* Play(const MovieString& name, s32 exclusive, MovieTextureFrame* frame, s32 a4);   // 1: 0x00165CAE
+    // Slot 2 (0x00165A99) returns 1; it is written as the non-virtual UpdateMovies.
+    virtual void Update();
+    virtual void StopAll();                        // 3: 0x001659D9
+    s32 UpdateMovies();                            // 0x00165A99 (slot 2)
 };
 PON_SIZE(sgMoviePlayer_CRI, 0x18);
 

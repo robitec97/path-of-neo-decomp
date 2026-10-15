@@ -1,0 +1,7 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/SG_MoviePlayer.cpp that PON_REF cannot name (constructors, destructors) and XDK functions
+symbol	address	note
+??0sgMovieTextureBase@@QAE@XZ	0x00170059	sgTexture's constructor (SG_Texture.cpp; stores the sgTexture vftable 0x002AE78C, clears the fields, +0x18 = 1) through SG_MoviePlayer.cpp's sgMovieTextureBase view; sgTexture_Movie's constructor calls it
+??1sgMovieTextureBase@@UAE@XZ	0x000A8D68	sgTexture's implicit destructor is suNonCopyable's: its out-of-line copy (SX3Material.cpp's suNonCopyable_Destroy_000A8D68, a vftable store) is what ~sgTexture_Movie calls last
+??0sgMovieTextureXbox@@QAE@HHHHHI@Z	0x0017044B	sgTexture_Xbox's constructor (width, height, levels, a4, a5, memory) (SG_Texture.cpp) through the sgMovieTextureXbox view; sgTexture_Movie news two (0x3C bytes)
+_D3DDevice_InsertFence@0	0x0021C410	D3D8 (XbSymbolDatabase): returns the fence; ret
+_D3DDevice_BlockOnFence@4	0x0021C290	D3D8 (XbSymbolDatabase): fence; ret 4

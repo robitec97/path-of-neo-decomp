@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000DEC6E		int,u16,u16,int,int,int,int,int,int,int,int	CAudioManBankBack::loadWave: the sample and file numbers are u16 (CAudioManBack::receivePackets pushes the whole dequeued words)

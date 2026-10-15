@@ -1,0 +1,3 @@
+symbol	address	note
+?stateDone@CNP3SequenceInstance@@QAEHXZ	0x000D69C1	CNP3SequenceInstance's states 7/8 (update 0x000D812A calls it): one folded body with CNP3SampleInstance::stateDone (state 0, notify(9))
+?notify@CNP3PresetInstance@@UAEHH@Z	0x000D7866	CNP3PresetInstance vftable slot 23: one folded body with CNP3SequenceInstance::notify (jmp CNP3Instance::notify)

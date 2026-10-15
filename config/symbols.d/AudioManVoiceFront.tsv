@@ -1,0 +1,2 @@
+symbol	address	note
+??4CAudioManVector@@UAEAAV0@ABV0@@Z	0x000F062B	CAudioManVector::operator= (vftable 0x0028A95C slot 1): folded with CTicker::operator= (Ticker.cpp); called directly where clang devirtualizes the original's virtual calls on CAudioManVector members and locals

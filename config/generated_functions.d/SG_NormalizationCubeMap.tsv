@@ -1,0 +1,3 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00166152	??_GsgNormalizationCubeMap@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgNormalizationCubeMap vftable (0x002ADCC8): calls ~sgNormalizationCubeMap (0x00166000), deletes when flag & 1

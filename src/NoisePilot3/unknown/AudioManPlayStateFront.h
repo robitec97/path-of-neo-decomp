@@ -104,6 +104,9 @@ public:
     virtual ~CAudioManPlayStateThief();                                       // 0x000EA710 (slot 0: 0x000EAB33)
     virtual CAudioManPlayStateThief& operator=(const CAudioManPlayStateThief& other);   // slot 1, 0x000EA71B
     virtual BOOL operator==(const CAudioManPlayStateThief& other);            // slot 2, 0x000EA740
+    // Slot 0, the compiler's scalar deleting destructor, written out: it calls
+    // the out-of-line destructor, which rob() inlines.
+    void* scalarDeletingDestructor(u32 flags);                                // 0x000EAB33
 
     CAudioManPlayStateFront::Callback m_callback;   // 0x04
     u32 m_user1;                                    // 0x08

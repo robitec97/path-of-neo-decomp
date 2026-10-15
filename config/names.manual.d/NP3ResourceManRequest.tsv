@@ -1,0 +1,29 @@
+# Names of src/NoisePilot3/unknown/NP3ResourceManRequest.cpp. Class name from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: message "CNP3ResourceMan::load():  Cannot load Request in state %u!" in a request method (state 0 -> 1)
+0x000D5DC7	CNP3ResourceManRequest::load	function
+# evidence: messages "CNP3ResourceManRequest::callbackDiskMan()", "::stateReady()", "::stateCapturing()", "::stateLoaded()", "::update()", "::operator=()"; setup's message says "CNP3ResourceManFront::setup()"
+0x000D5E68	CNP3ResourceManRequest::callbackDiskMan	function
+0x000D5EC7	CNP3ResourceManRequest::stateReady	function
+0x000D5FFE	CNP3ResourceManRequest::stateCapturing	function
+0x000D6205	CNP3ResourceManRequest::stateLoaded	function
+0x000D6351	CNP3ResourceManRequest::update	function
+0x000D653F	CNP3ResourceManRequest::setup	function
+0x000D65EF	CNP3ResourceManRequest::operator=	function
+# evidence: descriptive (unload flag, callback words, the owner callback, state handlers of update's switch)
+0x000D5DE9	CNP3ResourceManRequest::unload	function
+0x000D5DF5	CNP3ResourceManRequest::setCallback	function
+0x000D5E1A	CNP3ResourceManRequest::stateLoading	function
+0x000D5E39	CNP3ResourceManRequest::stateCaptured	function
+0x000D5E49	CNP3ResourceManRequest::notify	function
+0x000D5EB8	CNP3ResourceManRequest::stateDone	function
+0x000D5FB9	CNP3ResourceManRequest::stateWaiting	function
+0x000D613F	CNP3ResourceManRequest::stateUnloading	function
+0x000D618D	CNP3ResourceManRequest::stateReleasing	function
+0x000D6478	CNP3ResourceManRequest::shutdown	function
+# evidence: constructor / destructor of the RTTI class (vptr 0x00290A10 stores); slot 0 of its vftable
+0x000D61B5	CNP3ResourceManRequest::CNP3ResourceManRequest	function
+0x000D64F2	CNP3ResourceManRequest::~CNP3ResourceManRequest	function
+0x000D65D3	CNP3ResourceManRequest::`scalar deleting destructor'	function
+# evidence: descriptive (requests whose id list load / capture is under way; at most 16)
+0x0030ACBC	g_np3RequestsLoading_0030ACBC	data

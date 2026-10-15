@@ -1,0 +1,3 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x00165EB6	eax	sgNcm_Texel(face, x, y): switches on EAX (sub eax, 0; dec eax ...) without setting it; its only caller sgNormalizationCubeMap::Build (0x00166011) loads the face into EAX and pushes x and y (pop ecx; pop ecx)

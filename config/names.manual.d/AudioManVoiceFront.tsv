@@ -1,0 +1,58 @@
+# Names of src/NoisePilot3/unknown/AudioManVoiceFront.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: CAudioManVoice() then stores the CAudioManVoiceFront vftable 0x0029A4E0 (RTTI)
+0x000EBFC6	CAudioManVoiceFront::CAudioManVoiceFront	function
+# evidence: vftable slot 5; message "CAudioManVoiceFront::operator=():  Failed to setup this Voice!"
+0x000EC0FB	CAudioManVoiceFront::operator=	function
+# evidence: vftable slot 6: CAudioManVoice::operator== and equal flag 0x100
+0x000EC234	CAudioManVoiceFront::operator==	function
+# evidence: vftable slot 4: CAudioManVoice::shutdown, every setting to its initial value (descriptive)
+0x000EC25E	CAudioManVoiceFront::shutdown	function
+# evidence: returns flag bit 8 (descriptive)
+0x000EC337	CAudioManVoiceFront::getIsFrontSetup	function
+# evidence: stores +0xC4; called by CAudioManBankFront::setVoicePriority
+0x000EC341	CAudioManVoiceFront::setPriority	function
+# evidence: message "CAudioManVoiceFront::setPosition():  Voice is not 3D!"
+0x000EC35B	CAudioManVoiceFront::setPosition	function
+# evidence: CAudioManVector sum through the hidden result pointer (calls CAudioManVector(x, y, z) 0x000E3B3F)
+0x000EC3A3	operator+	function
+# evidence: CAudioManVector difference through the hidden result pointer
+0x000EC3F0	operator-	function
+# evidence: vftable store, shutdown(), eh vector destructor over the five steps, member destructors, ~CAudioManVoice
+0x000EC43D	CAudioManVoiceFront::~CAudioManVoiceFront	function
+# evidence: clamps to 0.0001..1, dirty bit 1; called by CAudioManBankFront::setVoiceGain
+0x000EC4A6	CAudioManVoiceFront::setGain	function
+# evidence: clamps to 0.25..4, dirty bit 2; called by CAudioManBankFront::setVoicePitch
+0x000EC4F4	CAudioManVoiceFront::setPitch	function
+# evidence: two values clamped to 0.0001..1, dirty bit 4 (descriptive)
+0x000EC53E	CAudioManVoiceFront::setPan	function
+# evidence: clamps to 0..1, dirty bit 8; called by CAudioManBankFront::setVoiceReverbWetness
+0x000EC5B9	CAudioManVoiceFront::setReverbWetness	function
+# evidence: message "CAudioManVoiceFront::setMinMaxDistance():  ..."
+0x000EC602	CAudioManVoiceFront::setMinMaxDistance	function
+# evidence: message "CAudioManVoiceFront::setDopplerFactor():  Voice is not 3D!"
+0x000EC6A7	CAudioManVoiceFront::setDopplerFactor	function
+# evidence: six values clamped to 0.0001..1, dirty bit 0x80; called by CAudioManBankFront::setVoiceChannelGains
+0x000EC701	CAudioManVoiceFront::setChannelGains	function
+# evidence: calls every setter with its default after changing the stored value (descriptive)
+0x000EC855	CAudioManVoiceFront::setDefaults	function
+# evidence: vftable slot 0 (RTTI)
+0x000EC98F	CAudioManVoiceFront::scalarDeletingDestructor	function
+# evidence: vftable slot 3; message "CAudioManVoiceFront::setup():  Failed to setup base!"
+0x000EC9AB	CAudioManVoiceFront::setup	function
+# evidence: message "CAudioManVoiceFront::commit3D():  ..."
+0x000ECACC	CAudioManVoiceFront::commit3D	function
+# evidence: bank command 6 (gain in hundredths of a dB); called by commit() for dirty bit 1 (message "commit():  Failed to commit gain!")
+0x000ECFE4	CAudioManVoiceFront::commitGain	function
+# evidence: bank command 7; called by commit() for dirty bit 2
+0x000ED065	CAudioManVoiceFront::commitPitch	function
+# evidence: bank command 8; called by commit() for dirty bit 4
+0x000ED0C9	CAudioManVoiceFront::commitPan	function
+# evidence: bank command 9; called by commit() for dirty bit 8
+0x000ED156	CAudioManVoiceFront::commitReverbWetness	function
+# evidence: bank command 13; called by commit() for dirty bit 0x80
+0x000ED1BD	CAudioManVoiceFront::commitChannelGains	function
+# evidence: message "CAudioManVoiceFront::commit():  Failed to commit ..."
+0x000ED2E3	CAudioManVoiceFront::commit	function
+# evidence: vftable slot 7; message "CAudioManVoiceFront::update():  Failed to commit Voice!"
+0x000ED3D4	CAudioManVoiceFront::update	function

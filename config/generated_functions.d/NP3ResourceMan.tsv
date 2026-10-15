@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000D5A04	??1?$CSingleton@VCNP3ResourceMan@@@@UAE@XZ	conv=thiscall ret=void	out-of-line ~CSingleton<CNP3ResourceMan> (vptr = 0x002905B4, then a tail call to ~CHeapBase), called by its scalar deleting destructor 0x000D5A0F; inlined into ~CNP3ResourceMan (0x000D5BF7)

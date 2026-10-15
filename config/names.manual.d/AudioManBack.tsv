@@ -1,0 +1,139 @@
+# Names of src/NoisePilot3/unknown/AudioManBack.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive (CChain members as in Chain.h).
+address	name	kind
+# evidence: RTTI CChain<T> instances whose vftables (0x00292C14..0x00292CD4) lie in this unit's .rdata; member names as in Chain.h (descriptive except compare)
+0x000D8FD5	CChainLink<CAudioManWaveBack>::~CChainLink	function
+0x000D8FDD	CChainLink<CAudioManVoiceBack>::~CChainLink	function
+0x000D9093	CChainLink<CAudioManPlayStateBack>::~CChainLink	function
+0x000D9149	CChainLink<CDiskManRequestBack>::~CChainLink	function
+0x000D9308	CChainLink<CAudioManWaveBack>::`vector deleting destructor'	function
+0x000D9353	CChainLink<CAudioManVoiceBack>::`vector deleting destructor'	function
+0x000D93A1	CChainLink<CAudioManPlayStateBack>::`vector deleting destructor'	function
+0x000D93EC	CChainLink<CDiskManRequestBack>::`vector deleting destructor'	function
+0x000D9437	NP3Delete<CChainLink<CAudioManWaveBack> >	function
+0x000D946F	NP3Delete<CChainLink<CAudioManVoiceBack> >	function
+0x000D94A7	NP3Delete<CChainLink<CAudioManPlayStateBack> >	function
+0x000D94DF	NP3Delete<CChainLink<CDiskManRequestBack> >	function
+0x000D954E	CChain<CAudioManWaveBack>::shutdown	function
+0x000D9590	CChain<CAudioManVoiceBack>::shutdown	function
+0x000D95D2	CChain<CAudioManPlayStateBack>::shutdown	function
+0x000D9614	CChain<CDiskManRequestBack>::shutdown	function
+0x000DA2CE	CChain<CAudioManWaveBack>::~CChain	function
+0x000DA2D9	CChain<CAudioManWaveBack>::get	function
+0x000DA30D	CChain<CAudioManWaveBack>::getLink	function
+0x000DA345	CChain<CAudioManWaveBack>::getElement	function
+0x000DA354	CChain<CAudioManWaveBack>::getLinkFast	function
+0x000DA377	CChain<CAudioManWaveBack>::remove	function
+0x000DA4A9	CChain<CAudioManWaveBack>::move	function
+0x000DA5EF	CChain<CAudioManWaveBack>::swap	function
+0x000DA716	CChain<CAudioManWaveBack>::find	function
+0x000DA7AF	CChain<CAudioManWaveBack>::operator==	function
+0x000DA88B	CChain<CAudioManWaveBack>::getCapacity	function
+0x000DA8A4	CChain<CAudioManWaveBack>::getNext	function
+0x000DA8D7	CChain<CAudioManWaveBack>::allocateLinks	function
+0x000DA939	NP3New<CChainLink<CAudioManWaveBack> >	function
+0x000DA9E4	CChainLink<CAudioManWaveBack>::CChainLink	function
+0x000DA9FE	CChain<CAudioManVoiceBack>::~CChain	function
+0x000DAA09	CChain<CAudioManVoiceBack>::get	function
+0x000DAA3D	CChain<CAudioManVoiceBack>::getLink	function
+0x000DAA78	CChain<CAudioManVoiceBack>::getElement	function
+0x000DAA87	CChain<CAudioManVoiceBack>::getLinkFast	function
+0x000DAAAD	CChain<CAudioManVoiceBack>::remove	function
+0x000DABDF	CChain<CAudioManVoiceBack>::move	function
+0x000DAD25	CChain<CAudioManVoiceBack>::swap	function
+0x000DAE4C	CChain<CAudioManVoiceBack>::find	function
+0x000DAEE5	CChain<CAudioManVoiceBack>::operator==	function
+0x000DAFC1	CChain<CAudioManVoiceBack>::getCapacity	function
+0x000DAFDA	CChain<CAudioManVoiceBack>::getNext	function
+0x000DB00D	CChain<CAudioManVoiceBack>::allocateLinks	function
+0x000DB072	NP3New<CChainLink<CAudioManVoiceBack> >	function
+0x000DB12C	CChainLink<CAudioManVoiceBack>::CChainLink	function
+0x000DB146	CChain<CAudioManPlayStateBack>::~CChain	function
+0x000DB151	CChain<CAudioManPlayStateBack>::get	function
+0x000DB185	CChain<CAudioManPlayStateBack>::getLink	function
+0x000DB1BD	CChain<CAudioManPlayStateBack>::getElement	function
+0x000DB1CC	CChain<CAudioManPlayStateBack>::getLinkFast	function
+0x000DB1EF	CChain<CAudioManPlayStateBack>::remove	function
+0x000DB321	CChain<CAudioManPlayStateBack>::move	function
+0x000DB467	CChain<CAudioManPlayStateBack>::swap	function
+0x000DB58E	CChain<CAudioManPlayStateBack>::find	function
+0x000DB627	CChain<CAudioManPlayStateBack>::operator==	function
+0x000DB703	CChain<CAudioManPlayStateBack>::getCapacity	function
+0x000DB71C	CChain<CAudioManPlayStateBack>::getNext	function
+0x000DB74F	CChain<CAudioManPlayStateBack>::allocateLinks	function
+0x000DB7B1	NP3New<CChainLink<CAudioManPlayStateBack> >	function
+0x000DB85C	CChainLink<CAudioManPlayStateBack>::CChainLink	function
+0x000DB876	CChain<CDiskManRequestBack>::~CChain	function
+0x000DB881	CChain<CDiskManRequestBack>::get	function
+0x000DB8B5	CChain<CDiskManRequestBack>::getLink	function
+0x000DB8ED	CChain<CDiskManRequestBack>::getElement	function
+0x000DB8FC	CChain<CDiskManRequestBack>::getLinkFast	function
+0x000DB91F	CChain<CDiskManRequestBack>::remove	function
+0x000DBA51	CChain<CDiskManRequestBack>::move	function
+0x000DBB97	CChain<CDiskManRequestBack>::swap	function
+0x000DBCBE	CChain<CDiskManRequestBack>::find	function
+0x000DBD57	CChain<CDiskManRequestBack>::operator==	function
+0x000DBE33	CChain<CDiskManRequestBack>::getCapacity	function
+0x000DBE4C	CChain<CDiskManRequestBack>::getNext	function
+0x000DBE7F	CChain<CDiskManRequestBack>::allocateLinks	function
+0x000DBEE1	NP3New<CChainLink<CDiskManRequestBack> >	function
+0x000DBF8C	CChainLink<CDiskManRequestBack>::CChainLink	function
+0x000DBFA6	CChain<CAudioManWaveBack>::`vector deleting destructor'	function
+0x000DBFF7	CChain<CAudioManVoiceBack>::`vector deleting destructor'	function
+0x000DC048	CChain<CAudioManPlayStateBack>::`vector deleting destructor'	function
+0x000DC099	CChain<CDiskManRequestBack>::`vector deleting destructor'	function
+0x000DC173	CChain<CAudioManWaveBack>::operator=	function
+0x000DC1ED	CChain<CAudioManWaveBack>::setup	function
+0x000DC2AA	CChain<CAudioManVoiceBack>::operator=	function
+0x000DC324	CChain<CAudioManVoiceBack>::setup	function
+0x000DC3EA	CChain<CAudioManPlayStateBack>::operator=	function
+0x000DC464	CChain<CAudioManPlayStateBack>::setup	function
+0x000DC521	CChain<CDiskManRequestBack>::operator=	function
+0x000DC59B	CChain<CDiskManRequestBack>::setup	function
+0x000DC6D8	CChain<CAudioManWaveBack>::add	function
+0x000DC7F3	CChainLink<CAudioManWaveBack>::setData	function
+0x000DC811	CChain<CAudioManWaveBack>::grow	function
+0x000DC907	NP3New<CChain<CAudioManWaveBack> >	function
+0x000DC9A6	CChain<CAudioManWaveBack>::CChain	function
+0x000DC9D5	CChain<CAudioManVoiceBack>::add	function
+0x000DCAF0	CChain<CAudioManVoiceBack>::grow	function
+0x000DCBEF	NP3New<CChain<CAudioManVoiceBack> >	function
+0x000DCC8E	CChain<CAudioManVoiceBack>::CChain	function
+0x000DCCBD	CChain<CAudioManPlayStateBack>::add	function
+0x000DCDD8	CChainLink<CAudioManPlayStateBack>::setData	function
+0x000DCDF6	CChain<CAudioManPlayStateBack>::grow	function
+0x000DCEEC	NP3New<CChain<CAudioManPlayStateBack> >	function
+0x000DCF8B	CChain<CAudioManPlayStateBack>::CChain	function
+0x000DCFBA	CChain<CDiskManRequestBack>::add	function
+0x000DD0D5	CChainLink<CDiskManRequestBack>::setData	function
+0x000DD0F3	CChain<CDiskManRequestBack>::grow	function
+0x000DD1E9	NP3New<CChain<CDiskManRequestBack> >	function
+0x000DD288	CChain<CDiskManRequestBack>::CChain	function
+# evidence: messages "CAudioManBack::receivePackets()", "downloadDSPImage()", "updateCourier()", "update()", "setup()"; the other names descriptive (constructors / destructors / NP3New / vftable slot 0 of the RTTI classes, CSingleton statics as in Singleton.h, setIdle / clearIdle as CDiskManBack's); the globals are copied into the listener stance by receivePackets (0,0,0 / 0,1,0 / 0,0,1)
+0x000D8EB4	CSingleton<CAudioManBack>::CSingleton	function
+0x000D8EC6	CSingleton<CAudioManBack>::~CSingleton	function
+0x000D8ED1	CSingleton<CAudioManBack>::`scalar deleting destructor'	function
+0x000D8EED	NP3Delete<CAudioManBankBack>	function
+0x000D8F27	NP3New<CAudioManBankBack>	function
+0x000D8FE5	NP3New<CAudioManPerformanceBack>	function
+0x000D909B	NP3New<CDiskManBack>	function
+0x000D9151	CAudioManBankBack::`vector deleting destructor'	function
+0x000D919F	CAudioManPerformanceBack::`vector deleting destructor'	function
+0x000D91ED	CDiskManBack::`vector deleting destructor'	function
+0x000D923B	CAudioManBack::CAudioManBack	function
+0x000D9281	CSingleton<CAudioManBankBack>::destroy	function
+0x000D929C	CSingleton<CAudioManPerformanceBack>::destroy	function
+0x000D92B7	CSingleton<CAudioManBankBack>::create	function
+0x000D92D2	CSingleton<CAudioManPerformanceBack>::create	function
+0x000D92ED	CSingleton<CDiskManBack>::create	function
+0x000D9517	CAudioManBack::shutdown	function
+0x000D9656	CAudioManBack::~CAudioManBack	function
+0x000D96A3	CAudioManBack::receivePackets	function
+0x000DA136	CAudioManBack::downloadDSPImage	function
+0x000DA288	CAudioManBack::setIdle	function
+0x000DA2AC	CAudioManBack::clearIdle	function
+0x000DC0EA	CAudioManBack::updateCourier	function
+0x000DC658	CAudioManBack::update	function
+0x000DD2B7	CAudioManBack::setup	function
+0x002D552C	g_np3UnitY_002D552C	data
+0x002D553C	g_np3UnitZ_002D553C	data
+0x0030ACD0	CSingleton<CAudioManBack>::s_instance	data

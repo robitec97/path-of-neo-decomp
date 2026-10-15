@@ -21,6 +21,18 @@
 #include "NoisePilot3/unknown/AudioManVoiceBack.h"
 #include "NoisePilot3/unknown/AudioManWaveBack.h"
 #include "NoisePilot3/unknown/DiskManRequestBack.h"
+#include "NoisePilot3/unknown/Singleton.h"
+
+// The singletons' members this file defines (declared before the classes'
+// headers bind them by address).
+class CAudioManBankBack;
+class CAudioManPerformanceBack;
+class CDiskManBack;
+template <> BOOL CSingleton<CAudioManBankBack>::create();          // 0x000D92B7
+template <> BOOL CSingleton<CAudioManBankBack>::destroy();         // 0x000D9281
+template <> BOOL CSingleton<CAudioManPerformanceBack>::create();   // 0x000D92D2
+template <> BOOL CSingleton<CAudioManPerformanceBack>::destroy();  // 0x000D929C
+template <> BOOL CSingleton<CDiskManBack>::create();               // 0x000D92ED
 
 #define NP3_BACK_CHAIN_DECLARATIONS(T)                                                       \
     template <> CChainLink<T>::~CChainLink();                                                \
@@ -62,5 +74,4 @@ NP3_BACK_CHAIN_DECLARATIONS(CDiskManRequestBack);
 // for every such class; the kept copy lies in this file and is defined for
 // CAudioManBankBack, the others are mapped in config/symbols.d (this file's and
 // the other units').
-class CAudioManBankBack;
 template <> void NP3Delete<CAudioManBankBack>(CAudioManBankBack*& p, BOOL array);   // 0x000D8EED

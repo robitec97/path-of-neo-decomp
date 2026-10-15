@@ -1,0 +1,4 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001653DC		int,u8,int,int	sgMovie_CRI(player, exclusive, frame, a4): stores and tests only the low byte of `exclusive` (mov al, [ebp+0xc] / cmp byte ptr [ebp+0xc]); Play passes its whole s32 argument
+0x0003DCE6		int,u8,int,int	Movie2(a1, counted, a3, a4) (MoviePlayer.cpp): stores and tests only the low byte of `counted`; CRIMovie's constructor passes its whole argument word through

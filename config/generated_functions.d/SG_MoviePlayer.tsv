@@ -1,0 +1,5 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001658F3	??_GsgMovie_CRI@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgMovie_CRI vftable (0x002ADB74): calls ~sgMovie_CRI (0x00165565), deletes when flag & 1
+0x001659BD	??_GsgMoviePlayer_CRI@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgMoviePlayer_CRI vftable (0x002ADB7C): calls ~sgMoviePlayer_CRI (0x00165620), deletes when flag & 1
+0x00165A7D	??_GsgTexture_Movie@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgTexture_Movie vftable (0x002ADBB0): calls ~sgTexture_Movie (0x00165886), deletes when flag & 1

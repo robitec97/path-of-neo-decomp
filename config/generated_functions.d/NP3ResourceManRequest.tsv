@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000D65D3	??_GCNP3ResourceManRequest@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CNP3ResourceManRequest vftable (0x00290A10): ~CNP3ResourceManRequest (0x000D64F2), then the class operator delete (CHeapBase, 0x000F02B2) when flag & 1

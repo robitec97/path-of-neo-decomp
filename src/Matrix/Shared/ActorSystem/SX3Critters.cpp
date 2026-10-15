@@ -2006,12 +2006,11 @@ PON_FUNC(0x000BE353) SX3Critter_Smithling::SX3Critter_Smithling(SX3CritterFlock*
 // A Smithling sitting on a hardpoint follows it; one moving there (m_moveTime)
 // slides its offset towards the goal; one that arrived records its offset in
 // the hardpoint's frame.
-// The first block (on a hardpoint before the update) copies the local result of
-// Critter_HardpointToWorld, which no stub can write (ESI result pointer, see
-// docs/findings/SX3Critters.md): the test starts with m_brp = -1 and lets the
-// stubbed SX3Critter::Update set it.
-// PON_FIXTURE sl: poke=0x4F000100:0x00289634 stub=0x000BDEEA:{0} poke=0x4F00018C:0x4E000000 poke=0x4F000224:-1
+// Critter_HardpointToWorld returns the point through its ESI result pointer
+// (/GL custom convention): out=...:esi writes it (docs/findings/SX3Critters.md).
+// PON_FIXTURE sl: poke=0x4F000100:0x00289634 stub=0x000BDEEA:{0} poke=0x4F00018C:0x4E000000 poke=0x4F000224:{-1|0|3}
 // PON_FIXTURE sl: out=0x000BDEEA:ecx@0x124:{-1|0|3}
+// PON_FIXTURE sl: out=0x000BB581:esi@0:float out=0x000BB581:esi@4:float out=0x000BB581:esi@8:float
 // PON_FIXTURE sl: poke=0x4F00022C:{0|0x40400000} poke=0x4F000168:0x4D000000 poke=0x4D000000:0x40500000
 // PON_FIXTURE sl: poke=0x4F000228:{0|0x3F800000|0x41200000|0xBF800000} poke=0x4F000230:float poke=0x4F000234:float poke=0x4F000238:float
 // PON_FIXTURE sl: poke=0x4F00023C:float poke=0x4F000240:float poke=0x4F000244:float
@@ -2569,11 +2568,14 @@ pick:
 // world-to-hardpoint matrix of the old hardpoint before placing it on the new one.
 // PON_FIXTURE su: poke=0x4F000100:0x00289634 poke=0x4F00022C:{0|0|0x40500000} poke=0x4F000224:{-1|0|3}
 // PON_FIXTURE su: poke=0x4F000168:{0|0x4D000000|0x4D000020} stub=0x000BED25:{0} out=0x000BED25:ecx@0x68:{0|0x4D000000|0x4D000020|0x4D000040}
-// The drop-off path copies the local result of Critter_HardpointToWorld, which
-// no stub can write (ESI result pointer): every target is a hardpoint target so
-// that path is not taken (PARTIAL).
-// PON_FIXTURE su: poke=0x4D000018:4 poke=0x4D000038:4 poke=0x4D000058:4 poke=0x4D000010:{3|5} poke=0x4D000030:7 poke=0x4D000050:9
+// The hardpoint transforms return their point through the ESI result pointer
+// (/GL custom convention): out=...:esi writes it, deref=...:3 compares the point
+// passed in (a local copy, or the first transform's result).
+// PON_FIXTURE su: poke=0x4D000018:4 poke=0x4D000038:{4|4|1} poke=0x4D000058:{4|2} poke=0x4D000010:{3|5} poke=0x4D000030:7 poke=0x4D000050:9
 // PON_FIXTURE su: poke=0x00000018:4 stub=0x000BB5D5:{0x4C800000} stub=0x000BB581:{0x4C900000} poke=0x4C900000:float poke=0x4C900008:float
+// PON_FIXTURE su: out=0x000BB581:esi@0:float out=0x000BB581:esi@4:float out=0x000BB581:esi@8:float
+// PON_FIXTURE su: out=0x000BB5D5:esi@0:float out=0x000BB5D5:esi@4:float out=0x000BB5D5:esi@8:float
+// PON_FIXTURE su: deref=0x000BB581:3:12 deref=0x000BB5D5:3:12
 // PON_TEST: conv=thiscall ret=void seeds=256 use=su
 PON_FUNC(0x000BF273) void SX3Critter_Smithling::UpdateTarget() {
     if (m_actor != NULL)
@@ -2679,10 +2681,11 @@ PON_FUNC(0x000BF3B3) bool SX3CritterFlock::Spawn(s32 kind, s32 count, Vec3 pos, 
 // Spawns Smithlings (or other kinds) on an actor: each slides from the
 // hardpoint to a random offset within `spread` of `offset` over 140 updates.
 // PON_FIXTURE soa: stub=0x000BF3B3:{0|1|1} poke=0x4F000188:0x4D000000 poke=0x4D000000:0x4C000000 poke=0x4D000004:0x4C100000
-// The loop copies the local result of Critter_HardpointToWorld, which no stub
-// can write (ESI result pointer): only spawns of no critters are tested (PARTIAL).
-// PON_FIXTURE soa: stub=0x00047C7D:f{0|-3.5|7.25}
-// PON_TEST: conv=thiscall args={5|4},{0|-1},ptr,{3|-1},float,float,float,float ret=bool seeds=96 use=soa
+// Critter_HardpointToWorld returns the hardpoint's position through its ESI
+// result pointer (/GL custom convention): out=...:esi writes it.
+// PON_FIXTURE soa: stub=0x00047C7D:f{0|-3.5|7.25} deref=0x000BB581:3:12
+// PON_FIXTURE soa: out=0x000BB581:esi@0:float out=0x000BB581:esi@4:float out=0x000BB581:esi@8:float
+// PON_TEST: conv=thiscall args={5|4},{0|-1|1|2|2},ptr,{3|-1},float,float,float,float ret=bool seeds=96 use=soa
 PON_FUNC(0x000BF672) bool SX3CritterFlock::SpawnOnActor(s32 kind, s32 count, CritterActor* actor, s32 brp, f32 spread, Vec3 offset) {
     if (!Spawn(kind, count, g_critterVec3Zero_0030BFC0, 0.0f, NULL, 1.0f))
         return false;

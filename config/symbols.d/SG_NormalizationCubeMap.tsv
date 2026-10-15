@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/SG/SG_NormalizationCubeMap.cpp that PON_REF cannot name (constructors)
+symbol	address	note
+??0sgTextureCube_Xbox@@QAE@IHH@Z	0x0017060F	constructor of the cube texture (SG_Texture.cpp; stores the sgTextureCube_Xbox vftable 0x002AE884); the normalization cube map news it (0x70 bytes, line 0x19)

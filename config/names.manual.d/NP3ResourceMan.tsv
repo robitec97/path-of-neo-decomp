@@ -1,0 +1,24 @@
+# Names of src/NoisePilot3/unknown/NP3ResourceMan.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: messages "CNP3ResourceMan::requestUnload()", "::setRequestCallback()", "::removeRequest()", "::addRequest()", "::requestUnloadAll()", "::updateRequests()", "::update()", "::setup()", "::requestLoad()"
+0x000D591D	CNP3ResourceMan::requestUnload	function
+0x000D596C	CNP3ResourceMan::setRequestCallback	function
+0x000D59B5	CNP3ResourceMan::removeRequest	function
+0x000D5A2B	CNP3ResourceMan::addRequest	function
+0x000D5AA1	CNP3ResourceMan::requestUnloadAll	function
+0x000D5AF1	CNP3ResourceMan::updateRequests	function
+0x000D5B59	CNP3ResourceMan::update	function
+0x000D5C4A	CNP3ResourceMan::setup	function
+0x000D5CE3	CNP3ResourceMan::requestLoad	function
+# evidence: constructor of CSingleton<CNP3ResourceMan> (vptr 0x002905B4); its inline destructor's out-of-line copy; slot 0 of its vftable
+0x000D59F2	CSingleton<CNP3ResourceMan>::CSingleton	function
+0x000D5A04	CSingleton<CNP3ResourceMan>::~CSingleton	function
+0x000D5A0F	CSingleton<CNP3ResourceMan>::`scalar deleting destructor'	function
+# evidence: CChain<CNP3ResourceManRequest> members emitted here (isFull as Chain.h names it; the next free index, descriptive, cf. 0x000CF513)
+0x000D5A7A	CChain<CNP3ResourceManRequest>::isFull	function
+0x000D5C96	CChain<CNP3ResourceManRequest>::getFreeIndex	function
+# evidence: descriptive (unload all, update, remove every request, reset; the destructor calls it)
+0x000D5B7A	CNP3ResourceMan::shutdown	function
+# evidence: constructor / destructor of the RTTI class (vptr 0x002906B8 stores)
+0x000D5BD5	CNP3ResourceMan::CNP3ResourceMan	function
+0x000D5BF7	CNP3ResourceMan::~CNP3ResourceMan	function

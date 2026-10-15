@@ -1047,7 +1047,7 @@ PON_FUNC(0x000B65AB) x87 SX2AnimPlayerCallback(u32 cmd, SX2APCAI* ai, f32* param
                     ai->m_24C = 0.0f;
                     if (o->m_lastShotFrame != g_apcGamePointers_002EEC54->m_frame) {
                         r->m_message(1, r, 0);
-                        ai->m_actor->m_fireLeft = 0;
+                        ai->m_actor->m_fireLeft = 1;
                         fired = 1;
                     }
                 }
@@ -2064,7 +2064,7 @@ PON_FUNC(0x000B65AB) x87 SX2AnimPlayerCallback(u32 cmd, SX2APCAI* ai, f32* param
             dir.y = fw.y * minus1;
             dir.z = fw.z * minus1;
             e.x = c.x + dir.x * 200.0f;
-            e.y = dir.y * 200.0f + (c.y + 200.0f);
+            e.y = dir.y * 200.0f + c.y + 200.0f;
             e.z = dir.z * 200.0f + c.z;
             u8 any = 0;
             f32 start;

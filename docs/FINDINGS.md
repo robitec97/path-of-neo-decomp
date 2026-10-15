@@ -958,6 +958,25 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   Findings: `docs/findings/{SG_MeshDatabase,SG_MoviePlayer,
   SG_NormalizationCubeMap,SG_RenderList,SG_RenderSurface,SG_RenderSurface_Xbox,
   SG_IndexBuffer,SG_RenderElement,SG_ParticleElement}.md`
+- **SG resource manager, backgrounds, textures, vertex buffers, weather**
+  (`0x0016A9E0`–`0x00171942`, 226 functions + 9 generated; 2026-10-15):
+  `src/SG/{SG_SX3ResourceManager,SG_SXBackground,SG_SXBackgroundObject,
+  SG_SXChar_Export,SG_SXPrim,SG_SceneNode,SG_Texture,SG_VertexBuffer,
+  SG_WeatherSystem}.cpp`, `src/Matrix/xbox/Code/Graphics/{SG_Texture_Xbox,
+  SG_VertexBuffer_Xbox}.cpp` (SG_SceneNode and SG_ReserveBlock's placement
+  in SG_VertexBuffer.cpp are guesses). All VALIDATED. `sgSceneNode` and
+  `SX3WeatherSystem` are declared locally with the same layouts (the
+  coordinator was re-validating `unknown/SG_Camera.h`'s range; to be unified).
+  Original bugs: `sgTexture_Xbox::GetLevelData` loops forever for levels
+  other than 0; the texture, cube and vertex-buffer destructors free nothing;
+  the Xbox vertex data starts one byte into its allocation; `sgPackPosition`
+  always packs zeros; `sgTexture_ToD3DFormat` returns its flags argument for
+  unknown formats (the uninitialised result shares its stack slot). The pause
+  bytes `0x00367768/9` and jitter offsets `0x00367760/4` are never written.
+  `0x00170080` is both `~mgTextureProcedure_SpecularFalloff` and the
+  out-of-line `~sgTextureProcedure` (folded). Clang emits a trap for an
+  abstract class's deleting destructor, so `0x001700C8`/`0x001700E4` are
+  written out by hand.
 
 ## Harness (`tools/emu/`)
 

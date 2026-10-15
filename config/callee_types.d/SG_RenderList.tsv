@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x0016880E		s16	sgRenderList::GetEntry(index): reads its argument with movsx word (0x0016880E); DrawEntries and the shadow list's Draw push their whole int counters
+0x00168829		u16,int,int	sgRenderList::Add(key, value, object) (slot 7): stores only the low word of the key (0x00168836); the sorted lists' Add push their whole argument word
+0x0016932F		u16,int,int	sgRenderList_Sorted<float>::Add (slot 7): passes its key word on to sgRenderList::Add, which stores only the low word; sgRenderList_DepthSorted::Add pushes its whole argument word

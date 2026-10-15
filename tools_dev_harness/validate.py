@@ -39,7 +39,8 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
 Mutation experiments: run with --no-record so the shared results stay clean.
   use      name of a `// PON_FIXTURE name: ...` defined in the same file (spec text)
 
-A spec may continue over several `// PON_TEST:` lines.
+A spec may continue over several `// PON_TEST:` lines. Keys holding one value (conv, this,
+args, ret, seeds) may appear only once; the list keys above accumulate.
 
 Status: VALIDATED = every seed passes and every instruction of the original
 function was executed; PARTIAL = passes with incomplete coverage; FAILED.
@@ -58,7 +59,7 @@ ROOT = os.path.abspath(os.path.join(TOOLS, ".."))
 sys.path.insert(0, TOOLS)
 
 from build import build, sources as build_sources  # noqa: E402
-from emu.differential import Differential, parse_spec  # noqa: E402
+from emu.differential import Differential, SpecError as SpecValueError, parse_spec  # noqa: E402
 from emu.image import Image  # noqa: E402
 from emu.symbols import SymbolMap  # noqa: E402
 
@@ -194,7 +195,12 @@ def main():
             print(f"{key} {name}: bad PON_TEST: {spec_text[6:]}")
             bad += 1
             continue
-        spec = parse_spec(spec_text)
+        try:
+            spec = parse_spec(spec_text)
+        except SpecValueError as e:
+            print(f"{key} {name}: bad PON_TEST in {src}:{line}: {e}")
+            bad += 1
+            continue
         try:
             res = diff.run(addr, symmap.objects[path], symbol, spec)
             summary = res.summary()

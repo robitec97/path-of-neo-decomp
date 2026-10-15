@@ -5474,10 +5474,11 @@ static __forceinline void Actor_ForgetPtr(void* slot, void* who) {
 // PON_FIXTURE free: poke=0x4AD00008:{0|0x4AE00000} poke=0x4AE00008:0 poke=0x40000164:{0|0x4AF00000}
 // PON_FIXTURE free: poke=0x002EF34C:{0|0x7C300000} poke=0x002EFB0C:0x7C400000
 // Held items are freed first, recursively, while +0x3EC is set: the item 0x40800000 (owner 0x40000000)
-// leaves the owner's list in Actor_SetOwner, which runs shallow= for that.
-// PON_FIXTURE free: shallow=0x000ABDDA poke=0x408003F4:0x40000000 poke=0x40800080:0 poke=0x40800084:0
+// leaves the owner's list in Actor_SetOwner, whose stub clears the owner's +0x3EC for that.
+// PON_FIXTURE free: out=0x000ABDDA:*0x400003EC:0 poke=0x408003F4:0x40000000 poke=0x40800080:0 poke=0x40800084:0
 // PON_FIXTURE free: poke=0x408003EC:0 poke=0x40800178:0 poke=0x40800144:0x4B100000 poke=0x4080016C:0
 // PON_FIXTURE free: poke=0x408004A8:0 poke=0x40800470:0 poke=0x40800440:0 poke=0x40800168:0 poke=0x40800164:0
+// PON_FIXTURE free: poke=0x4D0000DC:{0|1}
 // 0x000B4493 cannot run: 0x000B4451-0x000B4460 already cleared the aiheader's +0x1F0 when it held the
 // freed (non-NULL) actor, and the stores in between write NULL to its +0x30C / +0x310 only.
 // PON_TEST: args=0x40000000 ret=void use=free seeds=1024 dead=0xB4493-0xB4493

@@ -362,7 +362,7 @@ PON_FUNC(0x0016D63C) void sgBackgroundObject::Draw(void* object, f32 depth, s32 
             ((SGBgoRenderList*)current->GetRenderList(0x12))->Add(matrix, element, object);
         } else if ((((u8*)object)[0x50] & 0x20) && !Codevision_IsStrong_0015EB76()) {
             ((SGBgoRenderList*)current->GetRenderList(0xE))->Add(matrix, element, object);
-            ((SGBgoRenderList*)current->GetRenderList(0xC))->Add(matrix, element, object);
+            ((SGBgoRenderList*)current->GetRenderList(0xD))->Add(matrix, element, object);
         } else {
             material->AddToRenderLists((s16)matrix, element, object, depth);
         }
@@ -545,8 +545,8 @@ PON_FUNC(0x0016DAE6) void sgBackgroundObject::Serialise(sfSerialiser* s) {
 // PON_FIXTURE grp: poke=0x40100090:0x40130000 poke=0x401000A0:0x40200000 poke=0x401000B0:0x40140000
 // PON_FIXTURE grp: poke=0x401000B4:{0|1|2} poke=0x401000B8:0x40150000 poke=0x40150018:{0|1|2} poke=0x4015003C:1
 // PON_FIXTURE grp: poke=0x40200000:0x00000001 poke=0x40200004:0x00020001 poke=0x40200008:0x00030001
-// PON_FIXTURE grp: poke=0x4020000C:0x00010004 poke=0x40200010:0x00010005 poke=0x40200014:0x00080007
-// PON_FIXTURE grp: poke=0x40200018:0x00090001 poke=0x4020001C:0x0002000A
+// PON_FIXTURE grp: poke=0x4020000C:0x00050004 poke=0x40200010:0x00060001 poke=0x40200014:0x00080007
+// PON_FIXTURE grp: poke=0x40200018:0x00090001 poke=0x4020001C:0x000B000A
 // PON_FIXTURE grp: poke=0x40110000:0x3F800000 poke=0x40110004:0x40000000 poke=0x40110008:0xC0400000
 // PON_FIXTURE grp: poke=0x40120000:0x3F000000 poke=0x40130000:0x3E800000 poke=0x40130004:0xBF800000
 // PON_FIXTURE grp: stub=0x00170AC5:{0x40300000} poke=0x40300000:0x002AEA2C
@@ -558,7 +558,9 @@ PON_FUNC(0x0016DAE6) void sgBackgroundObject::Serialise(sfSerialiser* s) {
 // PON_FIXTURE grp: stub=0x0017091C:{0x40560000} stub=0x00170940:{0x40570000} stub=0x00170861:{0x12345678}
 // PON_FIXTURE grp: stub=0x000187A3:{0x40400000} poke=0x40400000:0x002AD9EC stub=0x00162E74:{0x40580000}
 // PON_FIXTURE grp: stub=0x000A8DD9:{0x40600000} stub=0x00046D5B:{0|0x40700000|0x40700000} stub=0x0016D94F:this
-// PON_FIXTURE grp: poke=0x40700014:0x40710000 stub=0x00162EAC:this stub=0x0016DC6F:{0x40800000}
+// PON_FIXTURE grp: poke=0x40700014:0x40710000 stub=0x00162EAC:this
+// The lod (a recursive call, which runs for real) is a group without vertices.
+// PON_FIXTURE grp: poke=0x4014000C:0x40180000 poke=0x40180028:0
 // PON_TEST: args=0x40100000,ptr ret=ptr seeds=128 use=grp
 PON_FUNC(0x0016DC6F) sgBackgroundObject* sgProcessMasterObject(SGBgoGroup* group, SGBgoLibrary* library) {
     group->m_object = NULL;
@@ -656,7 +658,7 @@ PON_FUNC(0x0016DC6F) sgBackgroundObject* sgProcessMasterObject(SGBgoGroup* group
                 count += 4;
             }
             u16* end = strip + length;
-            last = end[-1];
+            last = end[-2];
             memcpy(&g_sgStripIndices[count], strip, length * 2);
             strip = end;
             count += length;
@@ -698,7 +700,7 @@ PON_FUNC(0x0016E162) void SG_LoadClusterBackground(sfSerialiser* s, SGBgoGeometr
     s->Serialise(&instanceCount, "Instance Count: ");
     pointers->m_masterCount = masterCount;
     pointers->m_instanceCount = instanceCount;
-    if (masterCount >= 2000)
+    if (masterCount > 2000)
         SGBgo_Name_00023ECD("Not enough entries in the fixed cluster master array", NULL);
     if (instanceCount >= 10000)
         SGBgo_Name_00023ECD("Not enough entries in the fixed cluster instance array", NULL);

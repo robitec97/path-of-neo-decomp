@@ -43,3 +43,183 @@ address	name	kind
 0x002D4E4D	g_levelFadeOutStep	data
 # evidence: fade steps / minimum alpha read by Level_FadeObjects (0x000C12C0)
 0x002D4E4E	g_levelFadeMinAlpha	data
+# evidence: RIMTRACE "RIM ERROR: unable to find %s, handle %x for type %d in %s" and the "lowmemptrlist" allocation; resolves a script's object handles
+0x000C1F98	Level_BindRim	function
+# evidence: RIMTRACE "Skipping %s" / "warning! Failed to load rim: %s" around Rim_Load (0x0012C744)
+0x000C25AE	Level_LoadRims	function
+# evidence: RIMTRACE "BGExplo hit object %s, new health=%d, ..."
+0x000C3740	Level_Explode	function
+# evidence: calls Level_Load3D2File ("Loading 3D2-File %s"); allocates "BGConnectedTriggers", "exlightptr", "BGsecclipplanes"; loads "<name>.rmp_5"
+0x000C43E0	Level_Load	function
+# evidence: XB_DebugPrintf "Freeing 3D2-File %s" / "Freeing NULL level"
+0x000C5124	Level_Free	function
+# evidence: RIMTRACE "PlayDoorSound():  Invalid type %u!" / "Invalid action %u!"
+0x000C5C10	Level_PlayDoorSound	function
+# evidence: XBDebug_Printf "HidePos: %6.1f,%6.1f,%6.1f"
+0x000C6620	Level_PlacePathNode	function
+# evidence: allocation names "activeobjstr", "activevisobj", "activecolobj"
+0x000C192E	Level_AllocActiveLists	function
+# evidence: allocation name "BGobjexheader"
+0x000C1F4D	Level_CreateObjectHeader	function
+# evidence: allocation name "BGkfpathnode"
+0x000C40A8	Level_LinkPathNodes	function
+# evidence: XBDebug_Printf "DynamicFarDistance: %6.1f,%6.1f" and the clip statistics formats
+0x000C3AE9	Level_UpdateVisibility	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1549	Level_ClassifySphere	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C165C	Level_FadeGroup	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1814	Level_FadeObject	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C19C5	Level_BuildActiveLists	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1AA1	Level_FreeActiveLists	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1B01	Level_FreeAllActiveLists	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1B2F	Level_LayoutTables	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1B91	Level_TriggerTouches	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1CD0	Level_ResetLights	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1D0C	Level_LayoutLightTables	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1D76	Level_LayoutPaths	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1E53	Level_FindStartTrigger	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C1F73	Level_FindSectorById	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C272F	Level_LinkSounds	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C27AA	Level_FindSectorTrigger	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C27CC	Level_FindTrigger	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C2810	Level_LinkTriggers	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C2918	Level_SphereTouchesTrigger	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C29E3	Level_ClampToTrigger	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C2BC0	Level_DistanceOutsideTrigger	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C2D26	Level_LinkSpaceWarps	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C2E62	Level_LinkEmitters	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C2EE3	Level_LinkObjects	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C2FE6	Level_LinkHierarchy	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3063	LevelPathKeys::operator=	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3167	Level_HitProjectiles	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3260	Level_WakeObject	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3295	Level_SleepObject	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C32B1	Level_DoorSoundEvent	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C32C0	Level_DisplayCall	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C32D9	Level_GatherObjectLights	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C337A	Level_RelocateModels	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3509	Level_SectorActivated	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C351E	Level_SectorDeactivated	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C352D	Level_ObjectChanged	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3549	Level_DamageObjects	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3A1A	Level_DrawSectors	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C3F10	Level_LinkAnimations	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C417B	Level_SetupLightShadow	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C4306	Level_SetupLights	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C5469	Level_SoundFade	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C568F	Level_SoundAdopt	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C57AE	Level_SoundStart	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C594C	Level_UpdateSoundObjects	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C5BFF	Level_UpdateSounds	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C5DDB	Level_Ease_000C5DDB	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C5EAC	Level_InterpolateKeys	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C5FDE	Level_TrackValue	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C6118	Level_ScaleMatrix	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C61D8	Level_AnimTurn	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C63E8	Level_ResetTrackHints	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C6460	Level_TriggerAnimations	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C6587	Level_NodeEdgePlane	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C66DE	Level_SetObjectState	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C6744	Level_StopObject	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C675E	Level_SetObjectAnimation	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C67E3	Level_QuatSlerp	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C699D	Level_QuatSquad	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C6A0A	Level_InterpolateRotKeys	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C6AA1	Level_TrackRotation	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C6C6A	Level_AnimateObject	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C71F4	Level_UpdateLightShadow	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C7375	Level_AnimateLight	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C754B	Level_UpdateAnimation	function
+# evidence: behaviour (see src/unknown/Level3D2.cpp); names descriptive
+0x000C77DD	Level_UpdateAnimations	function
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E1C	g_levelObjectFadeDepthScale	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E20	g_levelObjectFadeMinAlpha	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E21	g_levelObjectFadeOutStep	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E22	g_levelObjectFadeInStep	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E23	g_levelGroupFadeMinAlpha	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E24	g_levelGroupFadeOutStep	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E25	g_levelGroupFadeInStep	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E28	g_levelGroupFadeDistance	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E2C	g_levelDoorSound	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E50	g_levelExplosionImpulse	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E54	g_levelAllObjectsLit	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x002D4E58	g_levelMirrorAnimations	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x0030AB8C	g_levelExtraCursor	data
+# evidence: read / written only by this file's code (see src/unknown/Level3D2.cpp); names descriptive
+0x0030AB90	g_levelMaterials	data

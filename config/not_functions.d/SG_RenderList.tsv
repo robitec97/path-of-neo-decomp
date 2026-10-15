@@ -1,0 +1,3 @@
+# Ghidra "functions" inside src/SG/SG_RenderList.cpp that are EH catch funclets (see config/not_functions.tsv)
+address	kind	parent	evidence
+0x0016992B	eh_catch	0x00169820	catch block of vector<sgSortEntry>::_Insert_n: operator delete(newVec), rethrow (_CxxThrowException(0, 0)); 0x0016993D-0x001699E4 is _Insert_n's own body (function_overrides.d/SG_RenderList.tsv)

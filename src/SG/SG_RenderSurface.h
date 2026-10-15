@@ -16,9 +16,8 @@
 #pragma once
 #include <pon/pon.h>
 
+#include "SG/SG_GraphicsDevice.h"   // ColourF, sgRect
 #include "SG/Shaders/SG_Shader.h"   // suNonCopyable
-
-struct ColourF;
 
 // A texture as the surfaces use it (sgTexture_Xbox, SG_Texture.cpp; 0x3C bytes).
 class sgSurfaceTexture {
@@ -45,17 +44,13 @@ PON_SIZE(sgSurfaceTexture, 0x3C);
 struct sgSurfaceVec2 {
     f32 x, y;
 };
-// A rectangle (left, top, right, bottom).
-struct sgSurfaceRect {
-    f32 left, top, right, bottom;
-};
 
 class sgRenderSurface : public suNonCopyable {
 public:
     sgRenderSurface(sgSurfaceTexture* texture);          // 0x00169F17
     // 0: the deleting destructor is the folded 0x001700C8 (an implicit
     // destructor: suNonCopyable's, out of line 0x000A8D68).
-    virtual sgSurfaceRect* GetRect(sgSurfaceRect* out);  // 1: 0x00169C26: (0, 0, width, height)
+    virtual sgRect* GetRect(sgRect* out);                // 1: 0x00169C26: (0, 0, width, height)
     virtual sgSurfaceTexture* GetTexture();              // 2: 0x00162EFA (folded getter, +4)
     virtual s32 GetPitch();                              // 3: 0x00169F3F
     virtual s32 GetTexture14();                          // 4: 0x00169F46

@@ -1,0 +1,3 @@
+# Corrections to Ghidra's function boundaries for src/SG/SG_RenderList.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00169820	0x00169820-0x0016992A,0x0016993D-0x001699E4	vector<sgSortEntry>::_Insert_n: 0x00169879 jae 0x0016993D; 0x0016992B-0x0016993C is its catch block (delete new array, rethrow), which Ghidra took as the start of a function "0x0016992B" holding the rest of the body

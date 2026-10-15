@@ -1,3 +1,4 @@
 # Corrections to the callee signatures (see config/callee_types.tsv).
 address	ret	args	evidence
 0x000C06D8		ptr,bool,ptr	Level_Load3D2File(name, required, data): tests byte ptr [ebp+0xC]; Level_Load (0x000C43E0) passes its own argument word on
+0x000C0792		float,u16,ptr,int,ptr	Level_PickEntry(maxDist2, minKey, entries, count, obj): cmp word ptr [ebp+0xC]; Level_UpdateVisibility (0x000C3AE9) pushes the zero-extended word +0x70

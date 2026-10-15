@@ -1,0 +1,6 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00168FE2	??_GsgRenderList@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRenderList vftable (0x002ADDE8): calls ~sgRenderList (0x00168D2E), deletes when flag & 1
+0x00168FFE	??_GsgRenderList_ProjectedShadow@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRenderList_ProjectedShadow vftable (0x002ADE30): calls its destructor (0x00168DCB), deletes when flag & 1
+0x00169804	??_G?$sgRenderList_Sorted@M@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRenderList_Sorted<float> vftable (0x002ADE58): calls its destructor (0x001697F1), deletes when flag & 1
+0x00169B69	??_GsgRenderList_DepthSorted@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRenderList_DepthSorted vftable (0x002ADE80): calls its destructor (0x00169B85), deletes when flag & 1

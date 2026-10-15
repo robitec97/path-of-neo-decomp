@@ -25,12 +25,16 @@
 class sgRenderSurface;   // SG_RenderSurface.cpp
 
 // A material as the lists drive it (sgMaterial_SX3LayerMaterial's slots, SG_Material.cpp).
+struct sgListSX3Material;   // SX3Material (SX3Material.cpp)
 class sgListMaterial {
 public:
     virtual void vf00();
     virtual void Apply(void* object, int pass);      // 1
     virtual void AddToRenderLists(u32 key, u32 value, void* object);   // 2
     virtual int CountPasses();                       // 3 (CountOpaqueLayers)
+
+    s32 m_refCount;                  // 0x04 (suSharedObject)
+    sgListSX3Material* m_material;   // 0x08: its SX3 material (the sort key)
 };
 
 class sgRenderList : public suNonCopyable {
@@ -77,8 +81,11 @@ public:
 
 // The projected shadow list (one instance, 0x0033EA60): commands filed by
 // mgBuildShadowRenderList (ShadowRenderList.cpp) as entries without an element
-// (value 0): 0 begin a light, 1 next light, 2 next matrix, 3 end (blur), 4 end
-// (copy); the shadow and temporary surfaces; per light a flag and a float.
+// (value 0): 0 begin a light (clear the shadow buffer, the light direction),
+// 1 end it (next light), 2 next projection matrix, 3 casters done (leave the
+// shadow buffer, combine it with the light's texture), 4 casters follow (draw
+// into the shadow buffer); the shadow and temporary surfaces; per light a
+// texture (or 0) and a float.
 class sgRenderList_ProjectedShadow : public sgRenderList {
 public:
     sgRenderList_ProjectedShadow(s32 capacity);      // 0x00168D60
@@ -90,13 +97,13 @@ public:
     void SetLightFloat(s32 light, f32 value);        // 0x001689E3
     void SetShadowBuffer(sgRenderSurface* surface);  // 0x001689F6
     void SetTempBuffer(sgRenderSurface* surface);    // 0x00168A00
-    void EndLightBlur();                             // 0x00168A0A
+    void CombineLightTexture();                      // 0x00168A0A
     void ResetStates();                              // 0x00168B93 (`this` unused)
-    void Begin();                                    // 0x00168BB7: Add(0, 0, 0)
-    void End();                                      // 0x00168BC2: Add(0, 0, 1)
+    void BeginLight();                               // 0x00168BB7: Add(0, 0, 0)
+    void EndLight();                                 // 0x00168BC2: Add(0, 0, 1)
     void PushMatrix(const Mat4* m);                  // 0x00168BCE: Add(0, 0, 2)
-    void Command3();                                 // 0x00168C01: Add(0, 0, 3)
-    void Command4();                                 // 0x00168C0D: Add(0, 0, 4)
+    void BeginReceivers();                           // 0x00168C01: Add(0, 0, 3)
+    void BeginCasters();                             // 0x00168C0D: Add(0, 0, 4)
     void Clear();                                    // 0x00168C19
     void EndShadowTarget();                          // 0x00168C3C
     static void* GetLightRecord();                   // 0x00168C68
@@ -128,11 +135,23 @@ struct sgSortEntry {
     f32 key;
 };
 PON_SIZE(sgSortEntry, 8);
-// The sort order (an empty function object passed by value).
+// The sort order: std::less on the keys (an empty function object passed by
+// value). Declared with a 4-byte member so that clang copies the argument
+// word like MSVC does (MSVC pushes the whole word, of which only the first
+// byte is ever initialised); it is never read.
 struct sgSortLess {
-    u8 m_00;
+    u32 m_00;
     bool operator()(const sgSortEntry& a, const sgSortEntry& b) const { return a.key < b.key; }
 };
+// The two ends of the middle run (std::pair, returned through a hidden pointer:
+// the user-provided constructor keeps clang from returning it in EDX:EAX).
+struct sgSortEntryRange {
+    sgSortEntry* first;
+    sgSortEntry* second;
+    sgSortEntryRange(sgSortEntry* a, sgSortEntry* b) : first(a), second(b) {}
+};
+// std::random_access_iterator_tag (empty, passed by value, never read).
+struct sgRandomAccessTag {};
 
 // std::vector<sgSortEntry> (Dinkumware VC7.1 layout). Its size, capacity and
 // algorithms are the instances SU_DataSet.cpp's vector of 8-byte entries shares
@@ -161,7 +180,9 @@ template <class T>
 class sgRenderList_Sorted : public sgRenderList {
 public:
     sgRenderList_Sorted(s32 capacity);               // 0x00169AF6
-    virtual ~sgRenderList_Sorted();                  // 0: 0x001697F1 (deleting 0x00169804)
+    // 0: 0x001697F1 (deleting 0x00169804); defined as the free function
+    // sgRenderList_Sorted_Destruct (config/symbols.d/SG_RenderList.tsv).
+    virtual ~sgRenderList_Sorted();
     virtual void Draw(sgDisplay* display);           // 3: 0x00169A05: sorted by key
     virtual void Add(u16 key, u32 value, void* object);   // 7: 0x0016932F: key g_sgRenderSortKey
     virtual void Reset();                            // 8: 0x00168CA5
@@ -171,6 +192,7 @@ public:
     s32 m_sortCount;              // 0x28
 };
 PON_SIZE(sgRenderList_Sorted<float>, 0x2C);
+void __thiscall sgRenderList_Sorted_Destruct(sgRenderList_Sorted<float>* self);   // 0x001697F1
 
 class sgRenderList_DepthSorted : public sgRenderList_Sorted<float> {
 public:

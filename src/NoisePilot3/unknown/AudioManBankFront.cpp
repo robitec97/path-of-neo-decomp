@@ -464,7 +464,7 @@ PON_FUNC(0x000E45E2) BOOL CAudioManBankFront::getVoice(s32 voice, CAudioManVoice
     u32 type = 0;
     CChain<CAudioManVoiceFront>* list = getVoiceList(0);
     do {
-        u32 capacity = list->getCapacity();
+        u32 capacity = list->m_isSetup == 1 ? list->getCapacity() : 0;
         if (index < capacity)
             break;
         index -= capacity;
@@ -484,7 +484,8 @@ PON_FUNC(0x000E45E2) BOOL CAudioManBankFront::getVoice(s32 voice, CAudioManVoice
 // (dead: the inlined getCount() tests m_isSetup again right after the test
 // above it, with no write in between, so its "not set up" arm cannot run.)
 // PON_TEST: conv=thiscall args=int,{0|1|1},ptr ret=int seeds=128 use=bank use=wave
-// PON_TEST: execute=0x000E42CD,0x000E3987 poke=0x4F000168:{0|1|2|4} dead=0x000E46F4-0x000E46F6
+// PON_TEST: execute=0x000E42CD,0x000E3987 dead=0x000E46F4-0x000E46F6 poke=0x4F000164:{0|1|3|4}
+// PON_TEST: poke=0x4F000198:{0|1|3|4} poke=0x4F0001CC:{0|1|3|4} poke=0x4F000200:{0|1|3|4}
 PON_FUNC(0x000E4656) BOOL CAudioManBankFront::getIsEnoughVoicesFree(s32 wave, s32 is3D, BOOL* out) {
     *out = FALSE;
     if (!m_isSetup)

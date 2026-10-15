@@ -700,3 +700,18 @@ PON_FUNC(0x00011000) void Big() { u8 buf[0x3000]; Use(buf); }
     o = CoffObject(obj)
     names = {o.symbols[si].name for sec in o.sections for _off, si, _t in sec.relocs}
     assert not any("chkstk" in n or "alloca_probe" in n for n in names), names
+
+
+def test_single_valued_spec_keys_must_not_repeat():
+    """A second `args=` on a continuation line replaced the first silently (captureWave
+    compared 5 of its 15 arguments); list keys accumulate."""
+    from emu.differential import SpecError
+    for text in ("args=ptr,int ret=int args=int", "seeds=64 conv=thiscall seeds=128", "ret=void ret=void",
+                 "this=ptr conv=thiscall this=null"):
+        with pytest.raises(SpecError, match="given twice"):
+            parse_spec(text)
+    spec = parse_spec("args=ptr stub=0x1:{0} poke=0x2:1 stub=0x3:this poke=0x4:2 out=0x5:0 out=0x6:1 "
+                      "execute=0x7 execute=0x8 deref=0x9:0:4 deref=0xA:1:4 dead=1-2 dead=3 shallow=0xB shallow=0xC")
+    assert spec["args"] == ["ptr"] and spec["stub"] == ["0x1:{0}", "0x3:this"]
+    assert len(spec["poke"]) == len(spec["out"]) == len(spec["execute"]) == len(spec["deref"]) == 2
+    assert len(spec["dead"]) == len(spec["shallow"]) == 2

@@ -37,11 +37,30 @@ DEFAULT_SPEC = dict(conv="cdecl", this="ptr", args=[], ret="int", seeds=64, exec
                     argmask=[], dead=[], shallow=[])
 
 
+REPEATABLE = ("execute", "poke", "out", "stub", "argmask", "dead", "deref", "shallow", "use")
+
+
+class SpecError(ValueError):
+    pass
+
+
 def parse_spec(text):
-    """'conv=thiscall args=ptr,int ret=bool seeds=32' -> dict."""
+    """'conv=thiscall args=ptr,int ret=bool seeds=32' -> dict.
+
+    List keys (REPEATABLE) accumulate over repeats; a key that holds one value
+    (args, ret, conv, this, seeds, ...) given twice is an error: a second `args=`
+    on a continuation line used to replace the first silently."""
     spec = dict(DEFAULT_SPEC, execute=[], poke=[], out=[], stub=[], argmask=[], dead=[], deref=[], shallow=[])
+    seen = {}
     for key, val in re.findall(r"(\w+)=(\S+)", text):
-        if key in ("execute", "poke", "out", "stub", "argmask", "dead", "deref", "shallow"):   # may repeat
+        if key not in REPEATABLE:
+            if key in seen:
+                raise SpecError(f"{key}= given twice ({key}={seen[key]} and {key}={val}); "
+                                f"only {', '.join(REPEATABLE)} may repeat")
+            seen[key] = val
+        if key == "use":
+            continue                 # fixtures are expanded before parsing (validate.expand_fixtures)
+        if key in REPEATABLE:   # may repeat
             spec[key] = spec[key] + [v for v in val.split(",") if v]
         elif key == "args":
             spec[key] = [v for v in val.split(",") if v]

@@ -1,0 +1,16 @@
+# Names of src/NoisePilot3/unknown/AudioManVoice.cpp. Class name from RTTI; operator= from its RIMTRACE message; the others descriptive.
+address	name	kind
+# evidence: constructor of the RTTI class (vptr store 0x002978C0)
+0x000E3DB0	CAudioManVoice::CAudioManVoice	function
+# evidence: message "CAudioManVoice::operator=():  Failed to setup this Voice!"; vftable slot 1
+0x000E3DD5	CAudioManVoice::operator=	function
+# evidence: vftable slot 2 (compares set-up bit, type and wave)
+0x000E3E1F	CAudioManVoice::operator==	function
+# evidence: vftable slot 3; CAudioManVoiceBack::setup calls it as its base (descriptive)
+0x000E3E48	CAudioManVoice::setup	function
+# evidence: vftable slot 4 (descriptive)
+0x000E3E6F	CAudioManVoice::shutdown	function
+# evidence: destructor of the RTTI class (vptr store, then ~CHeapBase)
+0x000E3E82	CAudioManVoice::~CAudioManVoice	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E3EA0	CAudioManVoice::scalarDeletingDestructor	function

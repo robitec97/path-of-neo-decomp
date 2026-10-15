@@ -248,22 +248,10 @@ public:
 };
 PON_SIZE(CAudioManConfig, 0xEC);
 
-// The interactive music system (RTTI CIMS; its file precedes NP3.cpp). Only
-// what CNP3 calls: the out-of-line getInstance (0x000C87EE), the set-up flag,
-// pause and resume.
-class CIMS {
-public:
-    static CIMS* getInstance();      // 0x000C87EE (create, then the instance)
-    static BOOL destroy();           // 0x000C7A25
-    BOOL update(f32 dt);             // 0x000C9840
-    static BOOL create();            // 0x000C87C7
-    BOOL pause();                    // 0x000C7F94
-    BOOL resume(BOOL all);           // 0x000C7FD3
-    BOOL stop(BOOL a1);              // 0x000C8342 (name descriptive)
-
-    void* m_vptr;     // 0x00
-    u32 m_isSetup;    // 0x04
-};
+// The interactive music system (RTTI CIMS; its file precedes NP3.cpp): the full
+// declaration (IMS.cpp). CNP3 calls getInstance, create, destroy, update,
+// pause, resume, stop and reads m_isSetup.
+#include "NoisePilot3/unknown/IMS.h"
 
 // The reverb manager (name from "CNP3::setup():  Failed to setup ReverbMan!";
 // its file follows NP3.cpp's neighbours). getInstance is out of line

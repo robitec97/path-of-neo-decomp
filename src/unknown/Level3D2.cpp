@@ -987,3 +987,1946 @@ PON_FUNC(0x000C1513) u8* Level_GetInfo(u8* level, s32 list, s32 index) {
     }
     return NULL;
 }
+
+// =================================================================================================
+// Sector visibility: objects, object groups and active-object lists
+// =================================================================================================
+
+PON_DATA(0x002D4E1C) f32 g_levelObjectFadeDepthScale = -1.0f;   // multiplies an object's view z (0x000C1814)
+PON_DATA(0x002D4E20) u8 g_levelObjectFadeMinAlpha = 0x20;       // objects behind the player fade out to this
+PON_DATA(0x002D4E21) u8 g_levelObjectFadeOutStep = 0x10;
+PON_DATA(0x002D4E22) u8 g_levelObjectFadeInStep = 0x10;
+PON_DATA(0x002D4E23) u8 g_levelGroupFadeMinAlpha = 0x20;        // the same for object groups (0x000C165C)
+PON_DATA(0x002D4E24) u8 g_levelGroupFadeOutStep = 0x10;
+PON_DATA(0x002D4E25) u8 g_levelGroupFadeInStep = 0x10;
+PON_DATA(0x002D4E28) f32 g_levelGroupFadeDistance = 20.0f;     // an object this close to the camera-player line hides its group
+
+x87 Level_PlaneDistance_00023EAD(const Vec3* p, const Plane* plane);   // n . p + d, unrounded
+PON_REF(0x00023EAD, &Level_PlaneDistance_00023EAD);
+x87 __thiscall Level_Vec3DistanceSq_0006918E(const Vec3* a, const Vec3* b);
+PON_REF(0x0006918E, &Level_Vec3DistanceSq_0006918E);
+// The shared empty function (`ret`), here called as a debug sphere drawer.
+void Level_DebugDrawSphere_00023ECD(s32 kind, s32 a2, const Vec3* center, f32 radius, f32 a5, f32 a6, s32 a7, s32 a8,
+                                    f32 size);
+PON_REF(0x00023ECD, &Level_DebugDrawSphere_00023ECD);
+
+struct LevelObjectGroup;
+// A sector object (0x90 bytes) as the visibility code reads it.
+struct LevelObject {
+    u8 m_00[0x30];
+    Vec3 m_center;                // 0x30
+    u8 m_3C[4];
+    Vec3 m_sphere;                // 0x40: bounding sphere centre
+    f32 m_radius;                 // 0x4C
+    u32 m_flags;                  // 0x50: 0x80 never drawn, 0x400000 hides the player, 0x20000 visible
+    s32 m_mesh;                   // 0x54
+    u8 m_58[4];
+    f32 m_depth;                  // 0x5C
+    LevelObjectGroup* m_group;    // 0x60
+    u8 m_64[0x6C - 0x64];
+    u8* m_model;                  // 0x6C
+    u16 m_70;
+    s16 m_lod;                    // 0x72
+    u8 m_74;
+    u8 m_alpha;                   // 0x75
+    u8 m_alphaTarget;             // 0x76
+    u8 m_alphaSteps;              // 0x77
+    u8 m_78[0x90 - 0x78];
+};
+PON_SIZE(LevelObject, 0x90);
+// A group of objects (0x78 bytes, sector +0x9C).
+struct LevelObjectGroup {
+    u8 m_00[0x28];
+    Vec3 m_pos;                   // 0x28
+    u8 m_34[4];
+    s16 m_count;                  // 0x38
+    u8 m_3A[0x4C - 0x3A];
+    u32 m_flags;                  // 0x4C: 2 skipped, 8 fades, 0x10 transparent
+    u8 m_50[4];
+    u8 m_alpha;                   // 0x54
+    u8 m_55[3];
+    LevelObject** m_objects;      // 0x58
+    u8 m_5C[0x78 - 0x5C];
+};
+PON_SIZE(LevelObjectGroup, 0x78);
+// The active-object lists of a sector (sector +0xB0, flag 0x20000).
+struct LevelActiveLists {
+    s32 m_size;                   // 0x00: bytes allocated
+    s32 m_visCount;               // 0x04
+    s32 m_colCount;               // 0x08
+    LevelObject** m_vis;          // 0x0C
+    LevelObject** m_col;          // 0x10
+};
+// The sector as the code below reads it (LevelSector with names for its other fields).
+struct LevelSectorEx {
+    u32 m_flags;                  // 0x00: 0x20000 active lists allocated, 0x1C0000 rebuild them
+    u8 m_04[0x30 - 0x04];
+    u32 m_objectCount;            // 0x30
+    u8 m_34[0x60 - 0x34];
+    s32 m_groupCount;             // 0x60
+    Plane* m_planes;              // 0x64: six clip planes
+    LevelObject* m_objects;       // 0x68
+    u8 m_6C[0x9C - 0x6C];
+    LevelObjectGroup* m_groups;   // 0x9C
+    u8 m_A0[0xB0 - 0xA0];
+    LevelActiveLists* m_active;   // 0xB0
+    u8 m_B4[0xF0 - 0xB4];
+};
+PON_SIZE(LevelSectorEx, 0xF0);
+struct LevelPlayer {
+    u8 m_000[0xFC];
+    Vec3 m_eye;                   // 0x0FC
+    u8 m_108[0x1AC - 0x108];
+    f32 m_fadeDepth;              // 0x1AC
+};
+struct LevelDebugSettingsVis {
+    u8 m_000[0x1A8];
+    s32 m_fade;                   // 0x1A8
+    u8 m_1AC[0x1B4 - 0x1AC];
+    s32 m_drawSpheres;            // 0x1B4
+};
+struct LevelCameraEx {
+    u8 m_00[0xA8];
+    Vec3 m_pos;                   // 0xA8
+};
+
+// Classifies a sphere {centre, radius} against six clip planes (0: outside
+// one of them; the distance to plane 4 is stored in *depth) and then against
+// four more: 1 inside all of them by the radius, else -1.
+// PON_FIXTURE cs: poke=0x4020010C:{0x41200000|0|0xC1200000|0x41200000}
+// PON_FIXTURE cs: stub=0x00023EAD:f{20|20|20|5|-5|-20|nan|10|1e30}
+// PON_TEST: args=0x40000100,0x40100100,0x40200100,0x40300100 ret=int seeds=256 use=cs
+PON_FUNC(0x000C1549) s32 Level_ClassifySphere(const Plane* planes, const Plane* clip, const f32* sphere, f32* depth) {
+    f32 r = -sphere[3];
+    const Vec3* c = (const Vec3*)sphere;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &planes[0]))
+        return 0;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &planes[1]))
+        return 0;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &planes[2]))
+        return 0;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &planes[3]))
+        return 0;
+    x87 d = Level_PlaneDistance_00023EAD(c, &planes[4]);
+    *depth = (f32)d;
+    if ((x87)r > d)
+        return 0;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &planes[5]))
+        return 0;
+    r = sphere[3];
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &clip[0]))
+        return -1;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &clip[1]))
+        return -1;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &clip[2]))
+        return -1;
+    if ((x87)r > Level_PlaneDistance_00023EAD(c, &clip[3]))
+        return -1;
+    return 1;
+}
+
+// Fades an object group (flag 8) that stands between the camera and the
+// player: when its centre (at the height between its own and the player's eye)
+// is nearer than the player (less the player's +0x1AC), any of its objects
+// with flag 0x400000 (not 0x80) whose sphere comes within 20 of the camera or
+// of the camera-player segment fades it out; otherwise it fades back in.
+// Below full alpha (0x80) it gets flag 0x10.
+// PON_FIXTURE gf: poke=0x002EEC5C:0x40700000 poke=0x407002AC:0x40800000 poke=0x002EEC54:0x40900000 poke=0x40900144:0x40A00000
+// PON_FIXTURE gf: poke=0x40A001AC:{0|0x41200000|0xC1200000} poke=0x40300100:{0|0x42C80000|0xC2C80000}
+// PON_FIXTURE gf: poke=0x4000014C:{0|8|0x18|0x1A} poke=0x40000154:{0|0x10|0x20|0x80|0x78|0x90|0xFF} poke=0x40000138:{0|1|2|0xFFFF}
+// PON_FIXTURE gf: poke=0x40000158:0x4C000000 poke=0x4C000000:0x4D000000 poke=0x4C000004:0x4D000100
+// PON_FIXTURE gf: poke=0x4D000050:{0|0x400000|0x400080|0x400000} poke=0x4D000150:{0x400000|0x400001}
+// PON_FIXTURE gf: poke=0x4D00004C:{0|0x41200000|0x42C80000} poke=0x4D00014C:{0x40A00000|0}
+// PON_FIXTURE gf: poke=0x002EF594:0x40B00000 poke=0x40B001B4:{0|1}
+// PON_FIXTURE gf: stub=0x00038AF6:{0x40C00000} poke=0x40C00008:{0|0x41200000|0xC1200000|0x42C80000}
+// PON_FIXTURE gf: stub=0x0006918E:f{0|100|399|401|1e6|nan} stub=0x00113397:f{0|100|1000|1e6}
+// PON_TEST: args=0x40000100,0x40100100,0x40200100,0x40300100 ret=void seeds=256 use=gf
+PON_FUNC(0x000C165C) void Level_FadeGroup(LevelObjectGroup* g, const Vec3* eye, const LevelMat4* view, const f32* depth) {
+    if (!(g->m_flags & 8))
+        return;
+    g->m_flags &= ~0x10u;
+    LevelCameraEx* cam = (LevelCameraEx*)g_levelViewport_002EEC5C->m_camera;
+    Vec3 c;
+    c.x = g->m_pos.x;
+    c.y = (g->m_pos.y + eye->y) * 0.5f;
+    c.z = g->m_pos.z;
+    Vec3 t;
+    f32 z = 0.0f - view->Transform_00038AF6(&t, &c)->z;
+    LevelPlayer* player = (LevelPlayer*)g_levelGamePointers_002EEC54->m_player;
+    if (*depth - player->m_fadeDepth > z) {
+        LevelObject** objects = g->m_objects;
+        for (s32 n = g->m_count; n > 0; n--) {
+            LevelObject* o = *objects++;
+            u32 flags = o->m_flags;
+            if (!(flags & 0x400000) || (s8)flags < 0)
+                continue;
+            f32 d = (f32)Level_Vec3DistanceSq_0006918E(&cam->m_pos, &o->m_sphere);
+            f32 r2 = o->m_radius * o->m_radius;
+            if (d - r2 > g_levelGroupFadeDistance * g_levelGroupFadeDistance)
+                d = (f32)Vec3_SegmentDistanceSq(&o->m_sphere, &cam->m_pos, eye);
+            if (g_levelGroupFadeDistance * g_levelGroupFadeDistance > d - r2) {
+                if (((LevelDebugSettingsVis*)g_levelDebugSettings_002EF594)->m_drawSpheres != 0)
+                    Level_DebugDrawSphere_00023ECD(1, 0, &o->m_sphere, o->m_radius, 0.0f, 0.0f, 0, 0, 5.0f);
+                if (g->m_alpha > g_levelGroupFadeMinAlpha)
+                    g->m_alpha -= g_levelGroupFadeOutStep;
+                goto done;
+            }
+        }
+    }
+    g->m_alpha += g_levelGroupFadeInStep;
+    if (g->m_alpha > 0x80)
+        g->m_alpha = 0x80;
+done:
+    if (g->m_alpha < 0x80)
+        g->m_flags |= 0x10;
+}
+
+// Fades an object (when fading is on): one with flag 0x400000 takes the alpha
+// of its group when that fades (8), else fades out while it is nearer than the
+// player and back in otherwise; any other object approaches its alpha target
+// (+0x76) over +0x77 steps.
+// PON_FIXTURE of: poke=0x002EEC54:0x40700000 poke=0x40700001:{0|2|0} poke=0x002EF594:0x40900000 poke=0x409001A8:{0|1|1}
+// PON_FIXTURE of: poke=0x40000150:{0|0x400000|0x400000} poke=0x40000160:{0|0x4C000000} poke=0x4C00004C:{0|8} poke=0x4C000054:{0x30|0x80}
+// PON_FIXTURE of: poke=0x40000175:{0x10|0x20|0x21|0x40|0x80|0x7F80|0x3080} poke=0x40000177:{0|1|3}
+// PON_FIXTURE of: stub=0x00038AF6:{0x40C00000} poke=0x40C00008:{0|0x41200000|0xC1200000|0x42C80000} poke=0x40300100:{0|0x41200000|0xC1200000}
+// The step is (target - alpha) / steps with target != alpha and 1 <= steps <= 255,
+// never 0: the "step == 0" store cannot run (dead=).
+// PON_TEST: args=0x40000100,0x40100100,0x40200100,0x40300100 ret=void seeds=256 use=of dead=0x000C1918-0x000C191B
+PON_FUNC(0x000C1814) void Level_FadeObject(LevelObject* o, const Vec3*, const LevelMat4* view, const f32* depth) {
+    if (((u8*)g_levelGamePointers_002EEC54)[1] & 2)
+        return;
+    if (((LevelDebugSettingsVis*)g_levelDebugSettings_002EF594)->m_fade == 0)
+        return;
+    if (((u8*)&o->m_flags)[2] & 0x40) {
+        LevelObjectGroup* g = o->m_group;
+        if (g != NULL && (g->m_flags & 8)) {
+            o->m_alpha = g->m_alpha;
+            return;
+        }
+        Vec3 c = o->m_center;
+        Vec3 t;
+        if (*depth > view->Transform_00038AF6(&t, &c)->z * g_levelObjectFadeDepthScale) {
+            u8 a = o->m_alpha;
+            if (a > g_levelObjectFadeMinAlpha)
+                o->m_alpha = a - g_levelObjectFadeOutStep;
+        } else {
+            o->m_alpha += g_levelObjectFadeInStep;
+            if (o->m_alpha > 0x80)
+                o->m_alpha = 0x80;
+        }
+        return;
+    }
+    u8 target = o->m_alphaTarget;
+    u8 alpha = o->m_alpha;
+    if (target == alpha)
+        return;
+    if (!(o->m_alphaSteps > 0))
+        o->m_alphaSteps = 1;
+    u8 steps = o->m_alphaSteps;
+    f32 step = (f32)((s32)target - (s32)alpha) / (f32)steps;
+    o->m_alphaSteps = steps - 1;
+    if (step == 0.0f)
+        o->m_alpha = target;
+    else
+        o->m_alpha = (u8)((s32)step + alpha);
+}
+
+// Allocates a sector's active-object lists (flag 0x20000): the 0x14-byte
+// header and two pointer arrays (visible, colliding) of the sector's object
+// count; the bytes are added to gamepointers +0x9E0.
+// PON_TEST: args=0x40000100 ret=void poke=0x40000100:{0|0x20000|0x10000} poke=0x40000130:{0|3|7}
+// PON_TEST: poke=0x002EEC54:0x40700000 stub=0x002EFB00:{0x4C000000|0x4D000000} poke=0x002EFB00:0x0004696D
+PON_FUNC(0x000C192E) void Level_AllocActiveLists(LevelSectorEx* sector) {
+    if (sector->m_flags & 0x20000)
+        return;
+    sector->m_active = (LevelActiveLists*)g_levelAlloc_002EFB00(0x14, "activeobjstr");
+    sector->m_active->m_visCount = 0;
+    sector->m_active->m_colCount = 0;
+    sector->m_active->m_vis = (LevelObject**)g_levelAlloc_002EFB00(sector->m_objectCount * 4, "activevisobj");
+    sector->m_active->m_col = (LevelObject**)g_levelAlloc_002EFB00(sector->m_objectCount * 4, "activecolobj");
+    sector->m_active->m_size = sector->m_objectCount * 8 + 0x14;
+    sector->m_flags |= 0x20000;
+    *(s32*)((u8*)g_levelGamePointers_002EEC54 + 0x9E0) += sector->m_active->m_size;
+}
+
+// Rebuilds a sector's active-object lists for the flags given (0x80000 the
+// visible list: objects without 0x80 whose group is not skipped; 0x100000 the
+// colliding list: objects without 0x1000; 0x40000 both) and clears the
+// rebuild flags (0x1C0000). Allocates the lists first unless 0x20000 is given.
+// PON_FIXTURE al: poke=0x40000130:{0|1|2|3} poke=0x40000168:0x4C000000 poke=0x400001B0:0x4D000000
+// PON_FIXTURE al: poke=0x4D00000C:0x4E000000 poke=0x4D000010:0x4E100000
+// PON_FIXTURE al: poke=0x4C000050:{0|0x80|0x1000|0x1080} poke=0x4C000060:{0|0x4E200000} poke=0x4E20004C:{0|2}
+// PON_FIXTURE al: poke=0x4C0000E0:{0|0x80|0x1000|0x1080} poke=0x4C0000F0:{0|0x4E200000} poke=0x4C000170:{0|0x1080}
+// PON_TEST: args=0x40000100,{0x20000|0x60000|0xA0000|0x120000|0x1A0000|0|0x80000} ret=void seeds=192 use=al
+PON_FUNC(0x000C19C5) void Level_BuildActiveLists(LevelSectorEx* sector, u32 flags) {
+    LevelObject* o = sector->m_objects;
+    if (!(flags & 0x20000))
+        Level_AllocActiveLists(sector);
+    if (!(flags & 0x1C0000))
+        return;
+    if (flags & 0x40000)
+        flags |= 0x180000;
+    u32 n = sector->m_objectCount;
+    s32 visCount = 0;
+    s32 colCount = 0;
+    LevelObject** vis = sector->m_active->m_vis;
+    LevelObject** col = sector->m_active->m_col;
+    u32 wantCol = flags & 0x100000;
+    u32 wantVis = flags & 0x80000;
+    for (; n != 0; n--, o++) {
+        if (wantVis && !(o->m_flags & 0x80) && (o->m_group == NULL || !(o->m_group->m_flags & 2))) {
+            *vis++ = o;
+            visCount++;
+        }
+        if (wantCol && !(((u8*)&o->m_flags)[1] & 0x10)) {
+            *col++ = o;
+            colCount++;
+        }
+    }
+    if (wantVis)
+        sector->m_active->m_visCount = visCount;
+    if (wantCol)
+        sector->m_active->m_colCount = colCount;
+    ((u8*)&sector->m_flags)[2] &= 0xE3;
+}
+
+// Frees a sector's active-object lists.
+// PON_TEST: args=0x40000100 ret=void poke=0x400001B0:{0|0x4C000000} poke=0x4C000000:int poke=0x4C00000C:{0|0x4D000000}
+// PON_TEST: poke=0x4C000010:{0|0x4E000000} poke=0x002EEC54:0x40700000 poke=0x002EFB0C:0x0004696D
+PON_FUNC(0x000C1AA1) void Level_FreeActiveLists(LevelSectorEx* sector) {
+    if (sector->m_active != NULL) {
+        *(s32*)((u8*)g_levelGamePointers_002EEC54 + 0x9E0) -= sector->m_active->m_size;
+        if (sector->m_active->m_vis != NULL)
+            g_levelFree_002EFB0C(sector->m_active->m_vis);
+        if (sector->m_active->m_col != NULL)
+            g_levelFree_002EFB0C(sector->m_active->m_col);
+        g_levelFree_002EFB0C(sector->m_active);
+    }
+    sector->m_active = NULL;
+    ((u8*)&sector->m_flags)[2] &= 0xFD;
+}
+
+// Frees the active-object lists of every sector that has them.
+// PON_TEST: args=0x40000100 ret=void poke=0x4000014C:{0|1|2|3} poke=0x4000019C:0x4C000000
+// PON_TEST: poke=0x4C000000:{0|0x20000} poke=0x4C0000F0:{0|0x20000} poke=0x4C0001E0:{0x20000|0}
+PON_FUNC(0x000C1B01) void Level_FreeAllActiveLists(LevelData* level) {
+    LevelSectorEx* sector = (LevelSectorEx*)level->m_sectors;
+    for (u32 n = level->m_sectorCount; n != 0; n--, sector++) {
+        if (((u8*)&sector->m_flags)[2] & 2)
+            Level_FreeActiveLists(sector);
+    }
+}
+
+// Lays out three variable-size tables of a level block after its 0x20-byte
+// header: each present table (+0x10: 0x2C-byte entries, +0x14: 0x20-byte,
+// +0x18: 0x2C-byte) gets a 0xC-byte header {s16 count, ?, entries}; returns the end.
+struct LevelTableHeader {
+    s16 m_count;
+    u8 m_02[6];
+    u8* m_entries;                // 0x08
+};
+// PON_TEST: args=0x40000100,0x40100100 ret=ptr seeds=96 poke=0x40100110:{0|1} poke=0x40100114:{0|1} poke=0x40100118:{0|1}
+// PON_TEST: poke=0x40000120:{0|1|2|0xFFFF} poke=0x4000012C:{0|1|3} poke=0x40000138:{0|2} poke=0x4000014C:{0|1} poke=0x40000158:{0|1}
+PON_FUNC(0x000C1B2F) u8* Level_LayoutTables(u8* base, u8* rec) {
+    LevelTableHeader** h = (LevelTableHeader**)(rec + 0x10);
+    u8* p = base + 0x20;
+    if (*h != NULL) {
+        *h = (LevelTableHeader*)p;
+        p += 0xC;
+        (*h)->m_entries = p;
+        p += (*h)->m_count * 0x2C;
+    }
+    h = (LevelTableHeader**)(rec + 0x14);
+    if (*h != NULL) {
+        *h = (LevelTableHeader*)p;
+        p += 0xC;
+        (*h)->m_entries = p;
+        p += (*h)->m_count * 0x20;
+    }
+    h = (LevelTableHeader**)(rec + 0x18);
+    if (*h != NULL) {
+        *h = (LevelTableHeader*)p;
+        p += 0xC;
+        (*h)->m_entries = p;
+        p += (*h)->m_count * 0x2C;
+    }
+    return p;
+}
+
+// =================================================================================================
+// Triggers, lights and the level's path data
+// =================================================================================================
+
+// Whether trigger b (a sphere: shape 1 in the low nibble of +0x30) touches
+// trigger a: a sphere (centres within the sum of the radii), a box (six planes
+// +0x5C) or a plane quad (the plane at +0x38 within the radius on either side,
+// four edge planes +0x5C). Other shapes never touch.
+struct LevelTriggerShape {
+    u8 m_00[0x30];
+    u32 m_flags;                  // 0x30: low nibble the shape
+    u8 m_34[4];
+    Vec3 m_pos;                   // 0x38: centre (shape 4: the plane normal, distance at 0x44)
+    u8 m_44[0x54 - 0x44];
+    f32 m_radius;                 // 0x54
+    u8 m_58[4];
+    Plane* m_planes;              // 0x5C
+};
+// PON_FIXTURE tov: poke=0x40100130:{1|1|1|0x11|2} poke=0x40000130:{1|2|4|3|0x14|0x12} poke=0x40100154:{0x41200000|0x42C80000|0}
+// PON_FIXTURE tov: poke=0x40000154:{0x41200000|0} poke=0x4000015C:0x4C000000 stub=0x0011319D:{0}
+// PON_FIXTURE tov: out=0x0011319D:0:float out=0x0011319D:0@4:float out=0x0011319D:0@8:float
+// PON_FIXTURE tov: stub=0x00023EAD:f{0|5|-5|20|-20|nan|100}
+// PON_TEST: args=0x40000100,0x40100100 ret=bool seeds=256 use=tov
+PON_FUNC(0x000C1B91) bool Level_TriggerTouches(LevelTriggerShape* a, LevelTriggerShape* b) {
+    if ((u8)(b->m_flags & 0xF) != 1)
+        return false;
+    switch (a->m_flags & 0xF) {
+    case 1: {
+        Vec3 d;
+        Vec3_SubTo(&d, &b->m_pos, &a->m_pos);
+        f32 r = a->m_radius + b->m_radius;
+        if (r * r > d.z * d.z + d.y * d.y + d.x * d.x)
+            return true;
+        return false;
+    }
+    case 2: {
+        f32 r = b->m_radius;
+        Plane* plane = a->m_planes;
+        s32 i = 6;
+        do {
+            if (Level_PlaneDistance_00023EAD(&b->m_pos, plane) > (x87)r)
+                return false;
+            plane++;
+        } while (--i > 0);
+        return true;
+    }
+    case 4: {
+        f32 r = b->m_radius;
+        const Plane* face = (const Plane*)&a->m_pos;
+        f32 d = (f32)Level_PlaneDistance_00023EAD(&b->m_pos, face);
+        if (!(r > d))
+            return false;
+        if (!(d > 0.0f - r))
+            return false;
+        if (!((x87)r > Level_PlaneDistance_00023EAD(&b->m_pos, face)))
+            return false;
+        Plane* plane = a->m_planes;
+        s32 i = 4;
+        do {
+            if (Level_PlaneDistance_00023EAD(&b->m_pos, plane) > (x87)r)
+                return false;
+            plane++;
+        } while (--i > 0);
+        return true;
+    }
+    }
+    return false;
+}
+
+// Resets the lights (0x1DC bytes, sector +0x70, count +0x44) of a sector:
+// flag 8 clears 0x10 / 0x1000 / 0x4000; a light with 4 but not 0x2000 loses 0x4000.
+// PON_TEST: args=0x40000100 ret=void poke=0x40000144:{0|1|2} poke=0x40000170:0x4C000000
+// PON_TEST: poke=0x4C000000:{0|8|0x5018|0x4004|0x6004|0xFFFFFFFF|0x500C} poke=0x4C0001DC:{0x5018|0x4004}
+PON_FUNC(0x000C1CD0) void Level_ResetLights(LevelSectorEx* sector) {
+    u32* light = *(u32**)((u8*)sector + 0x70);
+    for (u32 n = *(u32*)((u8*)sector + 0x44); n != 0; n--) {
+        u32 f = *light;
+        if (f & 8)
+            *light = f & 0xFFFFAFEF;
+        f = *light;
+        if ((f & 4) && !(f & 0x2000))
+            *light = f & ~0x4000u;
+        light += 0x1DC / 4;
+    }
+}
+
+// Lays out the two tables (+0x1D0, +0x1D8: 0xC-byte header and 0x2C-byte
+// entries) of each light of a sector that has flag 0x80; returns the end.
+// PON_TEST: args=0x40000100,0x40100100 ret=ptr seeds=96 poke=0x40100144:{0|1|2|-1} poke=0x40100170:0x4C000000
+// PON_TEST: poke=0x4C000000:{0|0x80} poke=0x4C0001D0:{0|1} poke=0x4C0001D8:{0|1} poke=0x4C0001DC:{0x80|0} poke=0x4C0003AC:{0|1}
+// PON_TEST: poke=0x4C0003B4:{1|0} poke=0x40000100:{0|1|3} poke=0x4000010C:{1|2} poke=0x40000118:{0|2} poke=0x40000124:{0|5}
+PON_FUNC(0x000C1D0C) u8* Level_LayoutLightTables(u8* p, LevelSectorEx* sector) {
+    u8* light = *(u8**)((u8*)sector + 0x70);
+    s32 n = *(s32*)((u8*)sector + 0x44);
+    if (n <= 0)
+        return p;
+    do {
+        if (light[0] & 0x80) {
+            LevelTableHeader** h = (LevelTableHeader**)(light + 0x1D0);
+            if (*h != NULL) {
+                *h = (LevelTableHeader*)p;
+                p += 0xC;
+                (*h)->m_entries = p;
+                p += (*h)->m_count * 0x2C;
+            }
+            h = (LevelTableHeader**)(light + 0x1D8);
+            if (*h != NULL) {
+                *h = (LevelTableHeader*)p;
+                p += 0xC;
+                (*h)->m_entries = p;
+                p += (*h)->m_count * 0x2C;
+            }
+        }
+        light += 0x1DC;
+    } while (--n != 0);
+    return p;
+}
+
+// Lays out the level's path data at `data`: +0x50 records of 0x18 bytes, then
+// +0x54 nodes (0x3C bytes: flag 1 gets a 0xD0-byte block at +0x38, a word
+// count at +0x1A an even-sized word array at the same +0x38), then +0x58
+// edges (0x7C bytes) whose node indices (+8, +0xC) become pointers; an edge
+// longer than 300 (not flag 0x10) gets flag 8. Returns the end.
+struct LevelPathNode {
+    u8 m_flags;                   // 0x00
+    u8 m_01[3];
+    Vec3 m_pos;                   // 0x04
+    u8 m_10[0x1A - 0x10];
+    u16 m_wordCount;              // 0x1A
+    u8 m_1C[0x38 - 0x1C];
+    u8* m_data;                   // 0x38
+};
+struct LevelPathEdge {
+    u8 m_flags;                   // 0x00: 0x10 short, 8 long
+    u8 m_01[7];
+    LevelPathNode* m_from;        // 0x08: an index in the file
+    LevelPathNode* m_to;          // 0x0C
+};
+struct LevelPaths {
+    u8 m_00[0x50];
+    s32 m_count50;                // 0x50
+    s32 m_nodeCount;              // 0x54
+    s32 m_edgeCount;              // 0x58
+    u8 m_5C[0x80 - 0x5C];
+    u8* m_data;                   // 0x80
+    u8* m_nodes;                  // 0x84
+    u8* m_edges;                  // 0x88
+};
+// PON_FIXTURE lp: poke=0x40000150:{0|1|2} poke=0x40000154:{0|1|2|3} poke=0x40000158:{0|1|2}
+// PON_FIXTURE lp: poke=0x40100100:{0|1|0x11} poke=0x4010011A:{0|1|2|0xFFFF} poke=0x40100118:{0|1} poke=0x40100132:{0|1}
+// PON_FIXTURE lp: poke=0x40100154:{1|0} poke=0x40100156:{0|3} poke=0x40100190:{0|1}
+// PON_FIXTURE lp: poke=0x40100118:{0|0x10} poke=0x40100120:{0|1} poke=0x40100124:{0|1} poke=0x40100130:{0|0x10} poke=0x40100138:{0|1} poke=0x4010013C:{1|0}
+// PON_FIXTURE lp: poke=0x401001A0:{0|0x10} poke=0x401001A8:{0|1} poke=0x401001AC:{1|0}
+// PON_FIXTURE lp: stub=0x001132E8:f{0|90000|90000.01|1e6|nan}
+// PON_TEST: args=0x40000100,0x40100100 ret=ptr seeds=256 use=lp
+PON_FUNC(0x000C1D76) u8* Level_LayoutPaths(LevelPaths* level, u8* data) {
+    u8* nodes = data + level->m_count50 * 0x18;
+    s32 n = level->m_nodeCount;
+    u8* edges = nodes + n * 0x3C;
+    u8* p = edges + level->m_edgeCount * 0x7C;
+    level->m_data = data;
+    level->m_nodes = nodes;
+    level->m_edges = edges;
+    LevelPathNode* node = (LevelPathNode*)nodes;
+    for (; n > 0; n--) {
+        if (node->m_flags & 1) {
+            node->m_data = p;
+            p += 0xD0;
+        }
+        node = (LevelPathNode*)((u8*)node + 0x3C);
+    }
+    n = level->m_nodeCount;
+    node = (LevelPathNode*)level->m_nodes;
+    for (; n > 0; n--) {
+        u16 count = node->m_wordCount;
+        if (count != 0) {
+            node->m_data = p;
+            p += ((count + 1) & ~1) * 2;
+        }
+        node = (LevelPathNode*)((u8*)node + 0x3C);
+    }
+    u8* base = level->m_nodes;
+    LevelPathEdge* e = (LevelPathEdge*)edges;
+    for (s32 m = level->m_edgeCount; m > 0; m--) {
+        LevelPathNode* from = (LevelPathNode*)(base + (s32)e->m_from * 0x3C);
+        LevelPathNode* to = (LevelPathNode*)(base + (s32)e->m_to * 0x3C);
+        e->m_from = from;
+        e->m_to = to;
+        if (!(e->m_flags & 0x10) && Vec3_DistanceSq(&from->m_pos, &to->m_pos) > (x87)90000.0f)
+            e->m_flags |= 8;
+        else
+            e->m_flags &= ~8;
+        e = (LevelPathEdge*)((u8*)e + 0x7C);
+    }
+    return p;
+}
+
+// Finds the level's start trigger (flag 0x80): without a player spawn id
+// (player +0x4C) first in the start sector (+0x64), else the first one of any
+// sector with that id at +0x34 (the sector becomes the start sector). Its
+// position becomes the start position (+0x68) and its direction the start
+// heading (+0x80, degrees + 180). Returns the trigger or NULL.
+x87 Level_Atan2_00027528(f32 y, f32 x);
+PON_REF(0x00027528, &Level_Atan2_00027528);
+extern u8* g_levelPlayer_002CF220;   // the player object (SX3Player.h's g_pPlayer)
+PON_REF(0x002CF220, &g_levelPlayer_002CF220);
+struct LevelStart {
+    u8 m_00[0x4C];
+    s32 m_sectorCount;            // 0x4C
+    u8 m_50[0x64 - 0x50];
+    s32 m_startSector;            // 0x64
+    Vec3 m_startPos;              // 0x68
+    u8 m_74[0x80 - 0x74];
+    f32 m_startHeading;           // 0x80
+    u8 m_84[0x9C - 0x84];
+    u8* m_sectors;                // 0x9C
+};
+// PON_FIXTURE fs: poke=0x002CF220:0x40700000 poke=0x4070004C:{0|0|7}
+// PON_FIXTURE fs: poke=0x4000014C:{0|1|2} poke=0x40000164:{-1|0|1} poke=0x4000019C:0x4C000000
+// PON_FIXTURE fs: poke=0x4C000034:{0|1|2} poke=0x4C00006C:0x4D000000 poke=0x4C000124:{0|1|2} poke=0x4C00015C:0x4D100000
+// PON_FIXTURE fs: poke=0x4D000030:{0|0x80} poke=0x4D000034:{7|8} poke=0x4D0000B8:{0x80|0} poke=0x4D0000BC:{7|8}
+// PON_FIXTURE fs: poke=0x4D100030:{0x80|0} poke=0x4D100034:{7|8} poke=0x4D1000B8:{0x80|0} poke=0x4D1000BC:{7|8}
+// PON_FIXTURE fs: stub=0x00027528:f{0|1|-3.14159|0.5}
+// PON_TEST: args=0x40000100 ret=ptr seeds=256 use=fs
+PON_FUNC(0x000C1E53) u8* Level_FindStartTrigger(LevelStart* level) {
+    s32 spawn = *(s32*)(g_levelPlayer_002CF220 + 0x4C);
+    s32 i = 0;
+    u8* t;
+    if (spawn == 0 && level->m_startSector >= 0) {
+        u8* sector = level->m_sectors + level->m_startSector * 0xF0;
+        t = *(u8**)(sector + 0x6C);
+        for (s32 n = *(s32*)(sector + 0x34); n > 0; n--) {
+            if (t[0x30] & 0x80)
+                goto found;
+            t += 0x88;
+        }
+    }
+    {
+        u8* sector = level->m_sectors;
+        for (; i < level->m_sectorCount; i++, sector += 0xF0) {
+            s32 n = *(s32*)(sector + 0x34);
+            if (n == 0)
+                continue;
+            t = *(u8**)(sector + 0x6C);
+            for (; n > 0; n--) {
+                if ((t[0x30] & 0x80) && (spawn == 0 || *(s32*)(t + 0x34) == spawn)) {
+                    level->m_startPos = *(Vec3*)(t + 0x38);
+                    x87 a = Level_Atan2_00027528(*(f32*)(t + 0x48), *(f32*)(t + 0x50));
+                    level->m_startSector = i;
+                    level->m_startHeading = (f32)(a * (x87)57.295776f + (x87)180.0f);
+                    return t;
+                }
+                t += 0x88;
+            }
+        }
+    }
+    return NULL;
+found:
+    level->m_startPos = *(Vec3*)(t + 0x38);
+    level->m_startHeading =
+        (f32)(Level_Atan2_00027528(*(f32*)(t + 0x48), *(f32*)(t + 0x50)) * (x87)57.295776f + (x87)180.0f);
+    return t;
+}
+
+// Gives a RIM (+0x64) its 0x54-byte, cleared "BGobjexheader".
+// PON_TEST: args=0x40000100 ret=void stub=0x002EFB00:{0x4C000000} poke=0x002EFB00:0x0004696D
+PON_FUNC(0x000C1F4D) void Level_CreateObjectHeader(u8* rim) {
+    void* h = g_levelAlloc_002EFB00(0x54, "BGobjexheader");
+    memset(h, 0, 0x54);
+    *(void**)(rim + 0x64) = h;
+}
+
+// The sector with id `id` (+0xC), or NULL.
+// PON_TEST: args=0x40000100,{0|5|7|-1} ret=ptr poke=0x4000014C:{0|1|2|3} poke=0x4000019C:0x4C000000
+// PON_TEST: poke=0x4C00000C:{5|7} poke=0x4C0000FC:{7|-1} poke=0x4C0001EC:{0|5}
+PON_FUNC(0x000C1F73) u8* Level_FindSectorById(LevelData* level, s32 id) {
+    u8* sector = (u8*)level->m_sectors;
+    for (s32 n = level->m_sectorCount; n > 0; n--) {
+        if (*(s32*)(sector + 0xC) == id)
+            return sector;
+        sector += 0xF0;
+    }
+    return NULL;
+}
+
+// =================================================================================================
+// RIM scripts: binding a script's object references
+// =================================================================================================
+
+s32 Game_LowMemoryMode_000F5967();
+PON_REF(0x000F5967, &Game_LowMemoryMode_000F5967);
+u8* Level_CamPathFixup_0004F4C2(u8* data, u8* path);   // AnimEd/Camera.h's CamPath_Fixup
+PON_REF(0x0004F4C2, &Level_CamPathFixup_0004F4C2);
+struct LevelRimExecute {          // gamepointers +0x410 (RimExecute.h's CRimExecute)
+    bool Start(void* rim);        // 0x0012BF73
+};
+PON_REF(0x0012BF73, &LevelRimExecute::Start);
+
+// An object reference of a script (0x28 bytes): name, the id of its sector
+// (0: level-wide), its handle (type in bits 18-22) and the object found.
+struct LevelRimRef {
+    char m_name[0x18];
+    s32 m_sector;                 // 0x18
+    u32 m_handle;                 // 0x1C
+    u8* m_object;                 // 0x20: the object (low memory: its index in the header's list)
+    u8 m_24[4];
+};
+PON_SIZE(LevelRimRef, 0x28);
+struct LevelRimParam {
+    s32 m_type;
+    s32 m_value;
+};
+struct LevelRimCommand {          // RimTypes.h's RimCommand
+    u8 m_00[4];
+    u8 m_flags;                   // 0x04: 8 its parameters 3-5 are command indices (jumps)
+    u8 m_05[3];
+    LevelRimParam* m_params;      // 0x08
+    u8 m_0C[4];
+};
+struct LevelRimFrame {            // RimTypes.h's RimFrame
+    u16 m_frame;
+    u16 m_count;
+    LevelRimCommand* m_commands;
+};
+struct LevelRim {                 // RimTypes.h's CRim
+    u8 m_00[4];
+    u8 m_flags04;                 // 0x04: 0x40 its references are in the sector given, 4 not started
+    u8 m_flags05;                 // 0x05: 4 low-memory reference list, 8 jumps already bound
+    u8 m_06[0x12 - 0x06];
+    u16 m_12;
+    u16 m_refCount;               // 0x14
+    u16 m_frameCount;             // 0x16
+    LevelRimRef* m_refs;          // 0x18
+    LevelRimFrame* m_frames;      // 0x1C
+};
+// A script header (RimTypes.h's RimHeader).
+struct LevelRimHeader {
+    char m_name[0x40];
+    u32 m_flags;                  // 0x40: 4 not started
+    LevelRim* m_rim;              // 0x44
+    u8 m_48[0x68 - 0x48];
+    s32 m_id;                     // 0x68
+    u8* m_locals;                 // 0x6C: the group the script belongs to (gameRimExeGroup.h's RimGroup)
+    u8 m_70[4];
+    u8* m_data;                   // 0x74: objects of a script loaded without a level / the low-memory list
+};
+// The level as the binder searches it.
+struct LevelBind {
+    u8 m_00[0x4C];
+    s32 m_sectorCount;            // 0x4C
+    s32 m_camPathCount;           // 0x50
+    s32 m_count54;                // 0x54
+    u8 m_58[0x60 - 0x58];
+    s32 m_markerCount;            // 0x60
+    u8 m_64[0x9C - 0x64];
+    u8* m_sectors;                // 0x9C
+    u8* m_camPaths;               // 0xA0: 0xE0 bytes, handle +0x1C
+    u8 m_A4[0xB0 - 0xA4];
+    u8* m_markers;                // 0xB0: 0x94 bytes, handle +0x7C
+    u8* m_B4;                     // 0xB4: 0x7C bytes, handle +0x68
+};
+
+// Searches `count` records of `size` bytes (or, from a script group, `count`
+// pointers) for the handle at `offset`.
+#define LEVEL_FIND(list, count, size, offset)                                  \
+    for (s32 n_ = (count); n_ > 0; n_--) {                                     \
+        if (*(u32*)((list) + (offset)) == handle) {                           \
+            obj = (list);                                                      \
+            goto check;                                                        \
+        }                                                                      \
+        (list) += (size);                                                      \
+    }                                                                          \
+    goto missing;
+#define LEVEL_FIND_PTR(table, count, offset)                                   \
+    {                                                                          \
+        u8** p_ = (u8**)(table);                                               \
+        for (s32 n_ = (count); n_ > 0; n_--) {                                 \
+            u8* o_ = *p_++;                                                    \
+            if (*(u32*)(o_ + (offset)) == handle) {                           \
+                obj = o_;                                                      \
+                goto check;                                                    \
+            }                                                                  \
+        }                                                                      \
+        goto missing;                                                          \
+    }
+
+// Binds a script's object references: without a level the objects follow in
+// the script's own data (+0x74: lights with their tables, camera paths,
+// emitters, space warps); otherwise each handle is looked up by type in the
+// script's group, its sector (by id, or the sector given when the script says
+// so) or the level (lights and camera paths of handle sector 0, markers, ...).
+// Missing handles are reported. In low-memory mode the references hold
+// indices into a list of the objects. Then the jump parameters of the
+// commands become command pointers (once), the script is started unless its
+// header says not, and the script of the player's spawn point is started.
+// PON_FIXTURE rb: poke=0x40000140:{0|4} poke=0x40000144:{0x4C000000|0x4C000000|0x4C000000|0} poke=0x40000168:{0|7}
+// PON_FIXTURE rb: poke=0x4000016C:{0|0|0x4D000000} poke=0x40000174:0x4E000000
+// PON_FIXTURE rb: poke=0x4C000004:{0|0x40|0x44|0x800|0x840|0x400|0x8040} poke=0x4C000010:{0|0x10000|0x30000} poke=0x4C000014:{0|1|2|3|0x10002|0x20001|0x20003|0x10003}
+// PON_FIXTURE rb: poke=0x4C000018:0x4C100000 poke=0x4C00001C:0x4C200000
+// PON_FIXTURE rb: poke=0x4C100018:{0|7|0} poke=0x4C10001C:{0|0x40005|0x80005|0xC0005|0x140005|0x180005|0x1C0005|0x2C0005|0x300005|0x340005|0x380005|0x400005|0x440005}
+// PON_FIXTURE rb: poke=0x4C100040:{0|7|0} poke=0x4C100044:{0|0x40005|0x80005|0xC0005|0x140005|0x180005|0x1C0005|0x2C0005|0x300005|0x340005|0x380005|0x400005|0x440005}
+// PON_FIXTURE rb: poke=0x4C100068:{0|7|0} poke=0x4C10006C:{0|0x40005|0x80005|0xC0005|0x140005|0x180005|0x1C0005|0x2C0005|0x300005|0x340005|0x380005|0x400005|0x440005}
+// PON_FIXTURE rb: poke=0x4C200000:{0|0x10000|0x20000} poke=0x4C200004:0x4C300000 poke=0x4C200008:{0x10000|0x20000} poke=0x4C20000C:0x4C300000
+// PON_FIXTURE rb: poke=0x4C300004:{0|8|0xF7|0xFF} poke=0x4C300008:0x4C400000 poke=0x4C300014:{8|0} poke=0x4C300018:0x4C400000
+// PON_FIXTURE rb: poke=0x4C40001C:{0|1|2} poke=0x4C400024:{0|3} poke=0x4C40002C:{1|5}
+// PON_FIXTURE rb: stub=0x000F5967:{0|0|1} stub=0x002EFB00:{0x4F000000} poke=0x002EFB00:0x0004696D
+// PON_FIXTURE rb: stub=0x000C1F73:{0x4D100000|0x4D100000|0} stub=0x0004F4C2:{0x4E000800}
+// PON_FIXTURE rb: poke=0x4E000000:{0|0x80} poke=0x4E0001D0:{0|1} poke=0x4E0001D8:{0|1} poke=0x4E0001DC:{1|2}
+// PON_FIXTURE rb: poke=0x002EEC54:0x40700000 poke=0x40700410:{0|0x40800000|0x40800000} poke=0x002CF220:0x40900000 poke=0x40900050:{0|7}
+// The level: sectors, camera paths, the 0x7C-byte records, markers.
+// PON_FIXTURE rb: poke=0x4010014C:{0|1|2} poke=0x4010019C:0x4D100000 poke=0x40100150:{0|1|2} poke=0x401001A0:0x4D200000
+// PON_FIXTURE rb: poke=0x40100154:{0|1|2} poke=0x401001B4:0x4D300000 poke=0x40100160:{0|1|2} poke=0x401001B0:0x4D400000
+// PON_FIXTURE rb: poke=0x4D20001C:{0x7FFFFFFF|0x2C0005} poke=0x4D2000FC:0x2C0005 poke=0x4D300068:{0x7FFFFFFF|0x7FFFFFFF|0x380005} poke=0x4D3000E4:0x380005 poke=0x4D40007C:{0x7FFFFFFF|0x180005} poke=0x4D400110:0x180005
+// The sector 0x4D100000 (and the lights of the next one, 0x4D1000F0).
+// PON_FIXTURE rb: poke=0x4D100030:{0|1|2} poke=0x4D100068:0x4E100000 poke=0x4D100034:{0|1|2} poke=0x4D10006C:0x4E200000
+// PON_FIXTURE rb: poke=0x4D100038:{0|1|2} poke=0x4D10008C:0x4E300000 poke=0x4D10003C:{0|1|2} poke=0x4D100090:0x4E400000
+// PON_FIXTURE rb: poke=0x4D100040:{0|1|2} poke=0x4D100094:0x4E500000 poke=0x4D100044:{0|1|2} poke=0x4D100070:0x4E600000
+// PON_FIXTURE rb: poke=0x4D100054:{0|1|2} poke=0x4D100084:0x4E700000 poke=0x4D10005C:{0|1|2} poke=0x4D100098:0x4E800000
+// PON_FIXTURE rb: poke=0x4D100060:{0|1|2} poke=0x4D10009C:0x4E900000
+// PON_FIXTURE rb: poke=0x4D100134:{0|1|2} poke=0x4D100160:0x4E600000
+// PON_FIXTURE rb: poke=0x4E100058:{0x7FFFFFFF|0x80005} poke=0x4E1000E8:0x80005 poke=0x4E200034:{0x7FFFFFFF|0x140005} poke=0x4E2000BC:0x140005
+// PON_FIXTURE rb: poke=0x4E300004:{0x7FFFFFFF|0x340005} poke=0x4E30002C:0x340005 poke=0x4E400004:{0x7FFFFFFF|0x300005} poke=0x4E40005C:0x300005
+// PON_FIXTURE rb: poke=0x4E500008:{0x7FFFFFFF|0x400005} poke=0x4E50006C:0x400005 poke=0x4E600004:{0x7FFFFFFF|0xC0005} poke=0x4E6001E0:0xC0005
+// PON_FIXTURE rb: poke=0x4E700020:{0x7FFFFFFF|0x1C0005} poke=0x4E70005C:0x1C0005 poke=0x4E800068:{0x7FFFFFFF|0x380005} poke=0x4E8000E4:0x380005
+// PON_FIXTURE rb: poke=0x4E900024:{0x7FFFFFFF|0x440005} poke=0x4E90009C:0x440005
+// The script's group: pointer lists to the same records.
+// PON_FIXTURE rb: poke=0x4D000038:{0|0x10001|0x20002|0x10002} poke=0x4D00003C:{0|0x10001|0x20002|0x20001}
+// PON_FIXTURE rb: poke=0x4D000040:{0|1|2|2} poke=0x4D000044:{0|0x10001|0x20002|0x10002}
+// PON_FIXTURE rb: poke=0x4D000058:0x4D500000 poke=0x4D00005C:0x4D500100 poke=0x4D000060:0x4D500200 poke=0x4D000064:0x4D500300
+// PON_FIXTURE rb: poke=0x4D000068:0x4D500400 poke=0x4D00006C:0x4D500500 poke=0x4D000070:0x4D500600 poke=0x4D000074:0x4D500700
+// PON_FIXTURE rb: poke=0x4D500000:0x4E100000 poke=0x4D500004:0x4E100090 poke=0x4D500100:0x4E200000 poke=0x4D500104:0x4E200088
+// PON_FIXTURE rb: poke=0x4D500200:0x4E800000 poke=0x4D500204:0x4E80007C poke=0x4D500300:0x4E400000 poke=0x4D500304:0x4E400058
+// PON_FIXTURE rb: poke=0x4D500400:0x4E500000 poke=0x4D500404:0x4E500064 poke=0x4D500500:0x4E600000 poke=0x4D500504:0x4E6001DC
+// PON_FIXTURE rb: poke=0x4D500600:0x4E300000 poke=0x4D500604:0x4E300028 poke=0x4D500700:0x4E700000 poke=0x4D500704:0x4E70003C
+// PON_TEST: args=0x40000100,{0|0x40100100|0x40100100},{0|0x4D100000} ret=void seeds=768 use=rb
+PON_FUNC(0x000C1F98) void Level_BindRim(LevelRimHeader* h, LevelBind* level, u8* sector) {
+    LevelRim* rim = h->m_rim;
+    if (rim == NULL)
+        return;
+    u8* data = h->m_data;
+    u8 sameSector = (rim->m_flags04 >> 6) & 1;
+    rim->m_12 &= 1;
+    u8 lowMem = 0;
+    if (h->m_locals != NULL) {
+        lowMem = Game_LowMemoryMode_000F5967() != 0;
+        if (lowMem) {
+            rim->m_flags05 |= 4;
+            h->m_data = (u8*)g_levelAlloc_002EFB00(rim->m_refCount * 4, "lowmemptrlist");
+        }
+    }
+    LevelRimRef* ref = rim->m_refs;
+    for (s32 i = 0; i < (s32)rim->m_refCount; i++, ref++) {
+        u32 handle = ref->m_handle;
+        u8* obj = NULL;
+        u32 type = (handle >> 18) & 0x1F;
+        if (level == NULL) {
+            switch (type) {
+            case 3: {
+                obj = data;
+                data += 0x1DC;
+                if (obj[0] & 0x80) {
+                    LevelTableHeader** t = (LevelTableHeader**)(obj + 0x1D0);
+                    if (*t != NULL) {
+                        *t = (LevelTableHeader*)data;
+                        data += 0xC;
+                        (*t)->m_entries = data;
+                        data += (*t)->m_count * 0x2C;
+                    }
+                    t = (LevelTableHeader**)(obj + 0x1D8);
+                    if (*t != NULL) {
+                        *t = (LevelTableHeader*)data;
+                        data += 0xC;
+                        (*t)->m_entries = data;
+                        data += (*t)->m_count * 0x2C;
+                    }
+                }
+                goto check;
+            }
+            case 0xB:
+                obj = data;
+                data = Level_CamPathFixup_0004F4C2(data + 0xE0, data);
+                *(u32*)(obj + 0x28) = 0;
+                *(u32*)(obj + 0x2C) = 0;
+                goto check;
+            case 0xC:
+                obj = data;
+                data += 0x58;
+                goto check;
+            case 0x10:
+                obj = data;
+                data += 0x64;
+                goto check;
+            }
+            goto missing;
+        }
+        if (ref->m_sector == 0) {
+            if (type == 3) {
+                u8* s = level->m_sectors;
+                s32 count = level->m_sectorCount;
+                for (s32 j = 0; j < count; j++, s += 0xF0) {
+                    s32 lights = *(s32*)(s + 0x44);
+                    u8* light = *(u8**)(s + 0x70);
+                    for (s32 k = 0; k < lights; k++, light += 0x1DC) {
+                        if (*(u32*)(light + 4) == handle) {
+                            obj = light;
+                            j = count;
+                            break;
+                        }
+                    }
+                }
+                goto check;
+            }
+            if (type == 0xB) {
+                u8* p = level->m_camPaths;
+                LEVEL_FIND(p, level->m_camPathCount, 0xE0, 0x1C)
+            }
+            goto missing;
+        }
+        if (sector == NULL || !sameSector)
+            sector = Level_FindSectorById((LevelData*)level, ref->m_sector);
+        if (sector == NULL)
+            goto missing;
+        switch (type) {
+        case 2: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x58), *(s16*)(g + 0x38), 0x58)
+            u8* p = *(u8**)(sector + 0x68);
+            LEVEL_FIND(p, *(s32*)(sector + 0x30), 0x90, 0x58)
+        }
+        case 3: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x6C), *(s16*)(g + 0x38), 4)
+            u8* p = *(u8**)(sector + 0x70);
+            LEVEL_FIND(p, *(s32*)(sector + 0x44), 0x1DC, 4)
+        }
+        case 5: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x5C), *(s16*)(g + 0x3A), 0x34)
+            u8* p = *(u8**)(sector + 0x6C);
+            LEVEL_FIND(p, *(s32*)(sector + 0x34), 0x88, 0x34)
+        }
+        case 6: {
+            u8* p = level->m_markers;
+            LEVEL_FIND(p, level->m_markerCount, 0x94, 0x7C)
+        }
+        case 7: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x74), *(s16*)(g + 0x46), 0x20)
+            u8* p = *(u8**)(sector + 0x84);
+            LEVEL_FIND(p, *(s32*)(sector + 0x54), 0x3C, 0x20)
+        }
+        case 0xC: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x64), *(s16*)(g + 0x3E), 4)
+            u8* p = *(u8**)(sector + 0x90);
+            LEVEL_FIND(p, *(s32*)(sector + 0x3C), 0x58, 4)
+        }
+        case 0xD: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x70), *(s16*)(g + 0x44), 4)
+            u8* p = *(u8**)(sector + 0x8C);
+            LEVEL_FIND(p, *(s32*)(sector + 0x38), 0x28, 4)
+        }
+        case 0xE: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x60), *(s16*)(g + 0x3C), 0x68)
+            u8* p = level->m_B4;
+            for (s32 n = level->m_count54; n > 0; n--) {
+                if (*(u32*)(p + 0x68) == handle) {
+                    obj = p;
+                    goto store;
+                }
+                p += 0x7C;
+            }
+            p = *(u8**)(sector + 0x98);
+            LEVEL_FIND(p, *(s32*)(sector + 0x5C), 0x7C, 0x68)
+        }
+        case 0x10: {
+            u8* g = h->m_locals;
+            if (g != NULL)
+                LEVEL_FIND_PTR(*(u8**)(g + 0x68), *(s16*)(g + 0x40), 8)
+            u8* p = *(u8**)(sector + 0x94);
+            LEVEL_FIND(p, *(s32*)(sector + 0x40), 0x64, 8)
+        }
+        case 0x11: {
+            u8* p = *(u8**)(sector + 0x9C);
+            LEVEL_FIND(p, *(s32*)(sector + 0x60), 0x78, 0x24)
+        }
+        }
+        goto missing;
+    check:
+        if (obj != NULL)
+            goto store;
+    missing:
+        if (ref->m_handle != 0)
+            RimTrace("RIM ERROR: unable to find %s, handle %x for type %d in %s\n", ref, handle, type, h);
+    store:
+        if (lowMem) {
+            ((u8**)h->m_data)[i] = obj;
+            obj = (u8*)i;
+        }
+        ref->m_object = obj;
+    }
+    if (!(rim->m_flags05 & 8)) {
+        LevelRimFrame* frame = rim->m_frames;
+        for (s32 n = rim->m_frameCount; n > 0; n--, frame++) {
+            LevelRimCommand* base = frame->m_commands;
+            s32 count = frame->m_count;
+            if (count <= 0)
+                continue;
+            LevelRimCommand* c = base;
+            do {
+                if ((c->m_flags >> 3) & 1) {
+                    c->m_params[3].m_value = c->m_params[3].m_value * 0x10 + (s32)base;
+                    c->m_params[4].m_value = c->m_params[4].m_value * 0x10 + (s32)base;
+                    c->m_params[5].m_value = c->m_params[5].m_value * 0x10 + (s32)base;
+                }
+                c++;
+            } while (--count != 0);
+        }
+    }
+    LevelRimExecute* exec = *(LevelRimExecute**)((u8*)g_levelGamePointers_002EEC54 + 0x410);
+    if (exec != NULL && !(h->m_flags & 4))
+        exec->Start(rim);
+    if (*(LevelRimExecute**)((u8*)g_levelGamePointers_002EEC54 + 0x410) != NULL &&
+        *(s32*)(g_levelPlayer_002CF220 + 0x50) == h->m_id) {
+        h->m_flags &= ~4u;
+        rim->m_flags04 &= ~4;
+        (*(LevelRimExecute**)((u8*)g_levelGamePointers_002EEC54 + 0x410))->Start(rim);
+    }
+}
+#undef LEVEL_FIND
+#undef LEVEL_FIND_PTR
+
+// Loads and binds the level's scripts: first the level-wide ones (+0xB4,
+// count +0x54), then per sector its scripts (+0x98, count +0x5C), which are
+// first added to their object group (+0x6C: an index into the sector's groups,
+// -1 none). The debug setting +0x2EC can restrict loading to scripts with
+// (2, 5) or without (3, 6) flag 0x100.
+bool Level_RimLoad_0012C744(LevelRimHeader* h, u8 reload, u8 inPlace);   // rimRunTime.h's Rim_Load
+PON_REF(0x0012C744, &Level_RimLoad_0012C744);
+struct LevelDebugSettingsRim {
+    u8 m_000[0x2EC];
+    s32 m_rimFilter;              // 0x2EC
+};
+// PON_FIXTURE lr: poke=0x002EF594:0x40700000 poke=0x407002EC:{0|2|3|5|6|1}
+// PON_FIXTURE lr: poke=0x40000154:{0|1|2} poke=0x400001B4:0x4C000000 poke=0x4C000040:{0|0x100} poke=0x4C0000BC:{0x100|0}
+// PON_FIXTURE lr: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE lr: poke=0x4D00005C:{0|1|2|-1} poke=0x4D000098:0x4E000000 poke=0x4D00009C:0x4E100000
+// PON_FIXTURE lr: poke=0x4D00014C:{2|0} poke=0x4D000188:0x4E000000 poke=0x4D00018C:0x4E100000
+// PON_FIXTURE lr: poke=0x4E000040:{0|0x100} poke=0x4E00006C:{-1|0|1} poke=0x4E0000BC:{0x100|0} poke=0x4E0000E8:{1|-1}
+// PON_FIXTURE lr: poke=0x4E10003C:{0|1} poke=0x4E100060:0x4E200000 poke=0x4E1000B4:{0|2} poke=0x4E1000D8:0x4E300000
+// PON_FIXTURE lr: stub=0x0012C744:{0|1|1}
+// PON_TEST: args=0x40000100 ret=void seeds=256 use=lr
+PON_FUNC(0x000C25AE) void Level_LoadRims(LevelBind* level) {
+    s32 mode = ((LevelDebugSettingsRim*)g_levelDebugSettings_002EF594)->m_rimFilter;
+    u32 want = 0;
+    u8 filter = 0;
+    if (mode == 3 || mode == 6) {
+        want = 0;
+        filter = 1;
+    } else if (mode == 2 || mode == 5) {
+        want = 0x100;
+        filter = 1;
+    }
+    LevelRimHeader* h = (LevelRimHeader*)level->m_B4;
+    for (s32 n = level->m_count54; n > 0; n--) {
+        if (filter && (h->m_flags & 0x100) != want)
+            RimTrace("Skipping %s\n", h);
+        else if (!Level_RimLoad_0012C744(h, 0, 0))
+            RimTrace("warning! Failed to load rim: %s\n", h);
+        else
+            Level_BindRim(h, level, NULL);
+        h = (LevelRimHeader*)((u8*)h + 0x7C);
+    }
+    u8* sector = level->m_sectors;
+    for (s32 s = level->m_sectorCount; s > 0; s--, sector += 0xF0) {
+        s32 count = *(s32*)(sector + 0x5C);
+        if (count == 0)
+            continue;
+        h = *(LevelRimHeader**)(sector + 0x98);
+        for (s32 n = count; n > 0; n--) {
+            if (!filter || (h->m_flags & 0x100) == want) {
+                s32 index = (s32)h->m_locals;
+                if (index < 0) {
+                    h->m_locals = NULL;
+                } else {
+                    u8* group = *(u8**)(sector + 0x9C) + index * 0x78;
+                    h->m_locals = group;
+                    (*(LevelRimHeader***)(group + 0x60))[*(s16*)(group + 0x3C)] = h;
+                    (*(s16*)(h->m_locals + 0x3C))++;
+                }
+            }
+            h = (LevelRimHeader*)((u8*)h + 0x7C);
+        }
+        h = *(LevelRimHeader**)(sector + 0x98);
+        for (s32 n = *(s32*)(sector + 0x5C); n > 0; n--) {
+            if (filter && (h->m_flags & 0x100) != want)
+                RimTrace("Skipping %s\n", h);
+            else if (!Level_RimLoad_0012C744(h, 0, 0))
+                RimTrace("warning! Failed to load rim: %s\n", h);
+            else
+                Level_BindRim(h, level, sector);
+            h = (LevelRimHeader*)((u8*)h + 0x7C);
+        }
+    }
+}
+
+// Links the level's sound objects (0x28 bytes, sector +0x8C, count +0x38):
+// +0x1C an object index (the object's matrix), +0x24 a group index (the sound
+// is added to the group's list +0x70, count +0x44); -1 means none.
+// PON_FIXTURE ls: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE ls: poke=0x4D000038:{0|1|2|-1} poke=0x4D00008C:0x4E000000 poke=0x4D000068:0x4E100000 poke=0x4D00009C:0x4E200000
+// PON_FIXTURE ls: poke=0x4D000128:{2|0} poke=0x4D00017C:0x4E000000 poke=0x4D000158:0x4E100000 poke=0x4D00018C:0x4E200000
+// PON_FIXTURE ls: poke=0x4E00001C:{-1|0|2} poke=0x4E000024:{-1|0|1} poke=0x4E000044:{1|-1} poke=0x4E00004C:{1|-1}
+// PON_FIXTURE ls: poke=0x4E200044:{0|1} poke=0x4E200070:0x4E300000 poke=0x4E2000BC:{0|2} poke=0x4E2000E8:0x4E400000
+// PON_TEST: args=0x40000100 ret=void seeds=128 use=ls
+PON_FUNC(0x000C272F) void Level_LinkSounds(LevelBind* level) {
+    u8* sector = level->m_sectors;
+    for (s32 s = level->m_sectorCount; s > 0; s--, sector += 0xF0) {
+        s32 n = *(s32*)(sector + 0x38);
+        if (n == 0 || n <= 0)
+            continue;
+        u8* snd = *(u8**)(sector + 0x8C);
+        do {
+            s32 object = *(s32*)(snd + 0x1C);
+            if (object < 0)
+                *(u8**)(snd + 0x1C) = NULL;
+            else
+                *(u8**)(snd + 0x1C) = *(u8**)(sector + 0x68) + object * 0x90;
+            s32 index = *(s32*)(snd + 0x24);
+            if (index < 0) {
+                *(u8**)(snd + 0x24) = NULL;
+            } else {
+                u8* group = *(u8**)(sector + 0x9C) + index * 0x78;
+                *(u8**)(snd + 0x24) = group;
+                (*(u8***)(group + 0x70))[*(s16*)(group + 0x44)] = snd;
+                (*(s16*)(*(u8**)(snd + 0x24) + 0x44))++;
+            }
+            snd += 0x28;
+        } while (--n != 0);
+    }
+}
+
+// The trigger of a sector with the id `id` (+0x34), or NULL.
+// PON_TEST: args={0|5|7},0x40000100 ret=ptr poke=0x40000134:{0|1|2|3} poke=0x4000016C:0x4C000000
+// PON_TEST: poke=0x4C000034:{5|7} poke=0x4C0000BC:{7|0} poke=0x4C000144:{0|5}
+PON_FUNC(0x000C27AA) u8* Level_FindSectorTrigger(s32 id, u8* sector) {
+    u8* t = *(u8**)(sector + 0x6C);
+    for (s32 n = *(s32*)(sector + 0x34); n > 0; n--) {
+        if (*(s32*)(t + 0x34) == id)
+            return t;
+        t += 0x88;
+    }
+    return NULL;
+}
+
+// The trigger of any sector with the id `id`, or NULL.
+// PON_TEST: args={0|5|7},0x40000100 ret=ptr poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_TEST: poke=0x4D000034:{0|1|2} poke=0x4D00006C:0x4C000000 poke=0x4D000124:{0|2} poke=0x4D00015C:0x4C100000
+// PON_TEST: poke=0x4C000034:{5|1} poke=0x4C0000BC:{3|0} poke=0x4C100034:{7|1} poke=0x4C1000BC:{5|7}
+PON_FUNC(0x000C27CC) u8* Level_FindTrigger(s32 id, LevelBind* level) {
+    u8* sector = level->m_sectors;
+    s32 s = level->m_sectorCount;
+    if (s <= 0)
+        return NULL;
+    do {
+        s32 n = *(s32*)(sector + 0x34);
+        if (n != 0) {
+            u8* t = *(u8**)(sector + 0x6C);
+            for (; n > 0; n--) {
+                if (*(s32*)(t + 0x34) == id)
+                    return t;
+                t += 0x88;
+            }
+        }
+        sector += 0xF0;
+    } while (--s > 0);
+    return NULL;
+}
+
+// Links the level's triggers: +0x58 a group index (the trigger is added to
+// the group's list +0x5C, count +0x3A), +0x68 / +0x6C the ids of linked
+// triggers (looked up in the sector, then in the level), +0x84 an attachment
+// whose object index becomes the object's matrix, placing the trigger.
+// PON_FIXTURE lt: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE lt: poke=0x4D000034:{0|1|2|-1} poke=0x4D00006C:0x4E000000 poke=0x4D000068:0x4E100000 poke=0x4D00009C:0x4E200000
+// PON_FIXTURE lt: poke=0x4D000124:{2|0} poke=0x4D00015C:0x4E000000 poke=0x4D000158:0x4E100000 poke=0x4D00018C:0x4E200000
+// PON_FIXTURE lt: poke=0x4E000058:{-1|0|1} poke=0x4E000068:{0|5} poke=0x4E00006C:{0|7} poke=0x4E000084:{0|0x4E500000}
+// PON_FIXTURE lt: poke=0x4E0000E0:{1|-1} poke=0x4E0000F0:{5|0} poke=0x4E0000F4:{9|0} poke=0x4E00010C:{0x4E500100|0}
+// PON_FIXTURE lt: poke=0x4E500000:{0|1|2} poke=0x4E500100:{1|0}
+// PON_FIXTURE lt: poke=0x4E20003A:{0|1} poke=0x4E20005C:0x4E300000 poke=0x4E2000B2:{0|2} poke=0x4E2000D4:0x4E400000
+// PON_FIXTURE lt: stub=0x000C27AA:{0|0x4E000000} stub=0x000C27CC:{0|0x4E000088}
+// PON_TEST: args=0x40000100 ret=void seeds=192 use=lt
+PON_FUNC(0x000C2810) void Level_LinkTriggers(LevelBind* level) {
+    u8* sector = level->m_sectors;
+    for (s32 s = level->m_sectorCount; s > 0; s--, sector += 0xF0) {
+        s32 n = *(s32*)(sector + 0x34);
+        if (n == 0 || n <= 0)
+            continue;
+        u8* t = *(u8**)(sector + 0x6C);
+        do {
+            s32 index = *(s32*)(t + 0x58);
+            if (index < 0) {
+                *(u8**)(t + 0x58) = NULL;
+            } else {
+                u8* group = *(u8**)(sector + 0x9C) + index * 0x78;
+                *(u8**)(t + 0x58) = group;
+                (*(u8***)(group + 0x5C))[*(s16*)(group + 0x3A)] = t;
+                (*(s16*)(*(u8**)(t + 0x58) + 0x3A))++;
+            }
+            s32 id = *(s32*)(t + 0x68);
+            if (id != 0) {
+                u8* other = Level_FindSectorTrigger(id, sector);
+                *(u8**)(t + 0x68) = other;
+                if (other == NULL)
+                    *(u8**)(t + 0x68) = Level_FindTrigger(id, level);
+            }
+            id = *(s32*)(t + 0x6C);
+            if (id != 0) {
+                u8* other = Level_FindSectorTrigger(id, sector);
+                *(u8**)(t + 0x6C) = other;
+                if (other == NULL)
+                    *(u8**)(t + 0x6C) = Level_FindTrigger(id, level);
+            }
+            LevelTriggerAttach* attach = *(LevelTriggerAttach**)(t + 0x84);
+            if (attach != NULL) {
+                Mat4* m = (Mat4*)(*(u8**)(sector + 0x68) + (s32)attach->m_matrix * 0x90);
+                attach->m_matrix = m;
+                Mat4_TransformPoint(&attach->m_pos, (Vec3*)(t + 0x38), m);
+                Mat4_RotateVector(&attach->m_dir, (Vec3*)(t + 0x48), attach->m_matrix);
+            }
+            t += 0x88;
+        } while (--n != 0);
+    }
+}
+
+// Whether a sphere (centre p, radius) touches a sphere (1) or box (2) trigger.
+// PON_FIXTURE st2: poke=0x40100130:{1|2|4|0x11|0x12} poke=0x40100154:{0x41200000|0|0x42C80000} poke=0x4010015C:0x4C000000
+// PON_FIXTURE st2: stub=0x0011319D:{0} out=0x0011319D:0:float out=0x0011319D:0@4:float out=0x0011319D:0@8:float
+// PON_FIXTURE st2: poke=0x4C000000:{0|0x3F800000} poke=0x4C00000C:{0xC2C80000|0x42C80000|0} poke=0x4C00001C:{0xC2C80000|0}
+// PON_FIXTURE st2: poke=0x4C00002C:{0xC2C80000|0x3F800000} poke=0x4C00003C:0xC2C80000 poke=0x4C00004C:{0xC2C80000|0x3F800000} poke=0x4C00005C:0xC2C80000
+// PON_FIXTURE st2: poke=0x40000100:float poke=0x40000104:float poke=0x40000108:float
+// PON_TEST: args=0x40000100,0x40100100,{0x41200000|0|0x42C80000|0x7FC00000} ret=bool seeds=256 use=st2
+PON_FUNC(0x000C2918) bool Level_SphereTouchesTrigger(const Vec3* p, LevelTriggerShape* t, f32 radius) {
+    Vec3 c = *p;
+    switch (t->m_flags & 0xF) {
+    case 1: {
+        Vec3 d;
+        Vec3_SubTo(&d, &c, &t->m_pos);
+        f32 r = t->m_radius + radius;
+        if (r * r > d.z * d.z + d.y * d.y + d.x * d.x)
+            return true;
+        return false;
+    }
+    case 2: {
+        const Plane* plane = t->m_planes;
+        s32 i = 6;
+        do {
+            if (plane->n.z * c.z + plane->n.y * c.y + plane->n.x * c.x + plane->d > radius)
+                return false;
+            plane++;
+        } while (--i > 0);
+        return true;
+    }
+    }
+    return false;
+}
+
+// The x87 copy of a float (fld/fstp: a signalling NaN comes out quiet).
+static inline f32 Level_X87Copy(f32 v) {
+    x87 x = v;
+    __asm__("" : "+t"(x));
+    return (f32)x;
+}
+
+// Clamps a point into a sphere (1: onto its surface when outside) or box (2:
+// pushed back along every plane it lies outside of; all planes test the
+// original point) trigger; other shapes leave it.
+// PON_FIXTURE ct: poke=0x40100130:{1|2|4|0x11|0x12} poke=0x40100154:{0x41200000|0|0x42C80000} poke=0x4010015C:0x4C000000
+// PON_FIXTURE ct: poke=0x40100138:float poke=0x4010013C:float poke=0x40100140:float
+// PON_FIXTURE ct: stub=0x0011319D:{0} out=0x0011319D:0:float out=0x0011319D:0@4:float out=0x0011319D:0@8:float
+// PON_FIXTURE ct: poke=0x4C000000:{0|0x3F800000} poke=0x4C00000C:{0xC2C80000|0x42C80000|0} poke=0x4C000014:{0x3F800000|0}
+// PON_FIXTURE ct: poke=0x4C00001C:{0xC2C80000|0x3F800000} poke=0x4C000028:{0x3F800000|0x3F000000} poke=0x4C00002C:0xC2C80000
+// PON_FIXTURE ct: poke=0x4C00003C:{0xC2C80000|0x3F800000} poke=0x4C00004C:0xC2C80000 poke=0x4C00005C:{0x3F800000|0xC2C80000}
+// PON_FIXTURE ct: poke=0x40000100:float poke=0x40000104:float poke=0x40000108:float
+// PON_TEST: args=0x40200100,0x40000100,0x40100100 ret=void seeds=256 use=ct execute=0x001F91A8
+PON_FUNC(0x000C29E3) void Level_ClampToTrigger(Vec3* out, const Vec3* p, LevelTriggerShape* t) {
+    Vec3 r = *p;
+    Vec3 c = *p;
+    switch (t->m_flags & 0xF) {
+    case 1: {
+        Vec3 d;
+        Vec3_SubTo(&d, &c, &t->m_pos);
+        f32 d2 = d.z * d.z + d.y * d.y + d.x * d.x;
+        f32 radius = t->m_radius;
+        if (radius * radius > d2)
+            break;
+        f64 s = sqrt((f64)d2);
+        f32 len = (f32)s;
+        if (0.0 >= s) {
+            out->x = Level_X87Copy(p->x);
+            out->y = p->y;
+            out->z = p->z;
+            return;
+        }
+        f32 k = radius / len;
+        f32 x = k * d.x;
+        f32 z = k * d.z;
+        f32 y = k * d.y;
+        r.x = t->m_pos.x + x;
+        r.y = t->m_pos.y + y;
+        r.z = t->m_pos.z + z;
+        break;
+    }
+    case 2: {
+        const Plane* plane = t->m_planes;
+        s32 i = 6;
+        do {
+            f32 dist = plane->n.x * c.x + c.z * plane->n.z + c.y * plane->n.y + plane->d;
+            if (dist > 0.0f) {
+                r.x = r.x - plane->n.x * dist;
+                r.y = r.y - dist * plane->n.y;
+                r.z = r.z - dist * plane->n.z;
+            }
+            plane++;
+        } while (--i != 0);
+        break;
+    }
+    }
+    *out = r;
+}
+
+// How far a point lies outside a sphere (1: the L1 length of the radius
+// vector towards it, a quirk) or box (2: the sum of the positive plane
+// distances) trigger; 0 inside or for other shapes.
+// PON_TEST: args=0x40000100,0x40100100 ret=float seeds=256 use=ct execute=0x001F91A8
+PON_FUNC(0x000C2BC0) f32 Level_DistanceOutsideTrigger(const Vec3* p, LevelTriggerShape* t) {
+    Vec3 c = *p;
+    f32 sum = 0.0f;
+    switch (t->m_flags & 0xF) {
+    case 1: {
+        Vec3 d;
+        Vec3_SubTo(&d, &c, &t->m_pos);
+        f32 d2 = d.z * d.z + d.y * d.y + d.x * d.x;
+        f32 radius = t->m_radius;
+        if (radius * radius > d2)
+            break;
+        f64 s = sqrt((f64)d2);
+        f32 len = (f32)s;
+        if (0.0 >= s)
+            return 0.0f;
+        f32 k = radius / len;
+        f32 x = k * d.x;
+        f32 z = k * d.z;
+        f32 y = k * d.y;
+        f32 ax = 0.0f > x ? 0.0f - x : x;
+        f32 ay = 0.0f > y ? 0.0f - y : y;
+        f32 xy = ay + ax;
+        f32 az = 0.0f > z ? 0.0f - z : z;
+        sum = az + xy;
+        break;
+    }
+    case 2: {
+        const Plane* plane = t->m_planes;
+        s32 i = 6;
+        do {
+            f32 dist = plane->n.z * c.z + plane->n.y * c.y + c.x * plane->n.x + plane->d;
+            if (dist > 0.0f)
+                sum = dist + sum;
+            plane++;
+        } while (--i != 0);
+        break;
+    }
+    }
+    return sum;
+}
+
+// Links the level's space warps (sector +0x94, count +0x40): parent object
+// (+0x10, an index: its matrix), group (+0x1C: added to the group's list
+// +0x68, count +0x40) and the handles of the objects it affects (+0x18,
+// count +0x14: objects (type 2, from the group when it has one) and emitters
+// (type 0xC) become pointers).
+// PON_FIXTURE lw: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE lw: poke=0x4D000040:{0|1|2|-1} poke=0x4D000094:0x4E000000 poke=0x4D000068:0x4E100000 poke=0x4D00009C:{0x4E200000|0x4E200000|0}
+// PON_FIXTURE lw: poke=0x4D000030:{0|1|2} poke=0x4D00003C:{0|1|2} poke=0x4D000090:0x4E600000
+// PON_FIXTURE lw: poke=0x4D000130:{2|0} poke=0x4D000184:0x4E000000 poke=0x4D000158:0x4E100000 poke=0x4D00018C:0x4E200000 poke=0x4D000120:1
+// PON_FIXTURE lw: poke=0x4D00012C:{0|1} poke=0x4D000180:0x4E600000 poke=0x4E2000B0:{0|1} poke=0x4E2000D0:0x4E800000
+// PON_FIXTURE lw: poke=0x4E000010:{-1|0|2} poke=0x4E00001C:{-1|0|1|0} poke=0x4E000074:{1|-1} poke=0x4E000080:{-1|1}
+// PON_FIXTURE lw: poke=0x4E000014:{0|1|2|3} poke=0x4E000018:0x4E700000 poke=0x4E000078:{2|0} poke=0x4E00007C:0x4E700010
+// PON_FIXTURE lw: poke=0x4E700000:{0x80005|0x300005|0x80006|0x40005} poke=0x4E700004:{0x80005|0x300005|0x300006} poke=0x4E700008:{0x80006|0x80005}
+// PON_FIXTURE lw: poke=0x4E700010:{0x80005|0x300005} poke=0x4E700014:{0x300005|0x80005}
+// PON_FIXTURE lw: poke=0x4E100058:{0x80005|0} poke=0x4E1000E8:{0x80006|0x80005} poke=0x4E600004:{0x300005|0} poke=0x4E60005C:{0x300006|0x300005}
+// PON_FIXTURE lw: poke=0x4E200038:{0|1|2} poke=0x4E200058:0x4E800000 poke=0x4E800000:0x4E100000 poke=0x4E800004:0x4E100090
+// PON_FIXTURE lw: poke=0x4E200040:{0|1} poke=0x4E200068:{0x4E300000|0} poke=0x4E2000B8:{0|2} poke=0x4E2000E0:0x4E400000
+// PON_TEST: args=0x40000100 ret=void seeds=256 use=lw
+PON_FUNC(0x000C2D26) void Level_LinkSpaceWarps(LevelBind* level) {
+    u8* sector = level->m_sectors;
+    for (s32 s = level->m_sectorCount; s > 0; s--, sector += 0xF0) {
+        s32 n = *(s32*)(sector + 0x40);
+        if (n == 0 || n <= 0)
+            continue;
+        u8* w = *(u8**)(sector + 0x94);
+        do {
+            s32 parent = *(s32*)(w + 0x10);
+            if (parent < 0)
+                *(u8**)(w + 0x10) = NULL;
+            else
+                *(u8**)(w + 0x10) = *(u8**)(sector + 0x68) + parent * 0x90;
+            s32 index = *(s32*)(w + 0x1C);
+            if (index < 0) {
+                *(u8**)(w + 0x1C) = NULL;
+            } else {
+                u8* group = *(u8**)(sector + 0x9C) + index * 0x78;
+                *(u8**)(w + 0x1C) = group;
+                if (group != NULL && *(u8***)(group + 0x68) != NULL) {
+                    (*(u8***)(group + 0x68))[*(s16*)(group + 0x40)] = w;
+                    (*(s16*)(*(u8**)(w + 0x1C) + 0x40))++;
+                }
+            }
+            if (*(s32*)(w + 0x14) != 0) {
+                u8** list = *(u8***)(w + 0x18);
+                for (s32 j = 0; j < *(s32*)(w + 0x14); j++, list++) {
+                    s32 handle = *(s32*)list;
+                    u32 type = (handle >> 18) & 0x1F;
+                    if (type == 2) {
+                        u8* group = *(u8**)(w + 0x1C);
+                        if (group != NULL) {
+                            u8** objs = *(u8***)(group + 0x58);
+                            for (s32 k = *(s16*)(group + 0x38); k > 0; k--) {
+                                u8* o = *objs++;
+                                if (*(s32*)(o + 0x58) == handle) {
+                                    *list = o;
+                                    break;
+                                }
+                            }
+                        } else {
+                            u8* o = *(u8**)(sector + 0x68);
+                            for (s32 k = *(s32*)(sector + 0x30); k > 0; k--) {
+                                if (*(s32*)(o + 0x58) == handle) {
+                                    *list = o;
+                                    break;
+                                }
+                                o += 0x90;
+                            }
+                        }
+                    } else if (type == 0xC) {
+                        u8* e = *(u8**)(sector + 0x90);
+                        for (s32 k = *(s32*)(sector + 0x3C); k > 0; k--) {
+                            if (*(s32*)(e + 4) == handle) {
+                                *list = e;
+                                break;
+                            }
+                            e += 0x58;
+                        }
+                    }
+                }
+            }
+            w += 0x64;
+        } while (--n != 0);
+    }
+}
+
+// Links the level's particle emitters (sector +0x90, count +0x3C): parent
+// object (+0xC, an index: its matrix) and group (+0x14: added to the group's
+// list +0x64, count +0x3E).
+// PON_FIXTURE le: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE le: poke=0x4D00003C:{0|1|2|-1} poke=0x4D000090:0x4E000000 poke=0x4D000068:0x4E100000 poke=0x4D00009C:{0x4E200000|0x4E200000|0}
+// PON_FIXTURE le: poke=0x4D00012C:{2|0} poke=0x4D000180:0x4E000000 poke=0x4D000158:0x4E100000 poke=0x4D00018C:0x4E200000
+// PON_FIXTURE le: poke=0x4E00000C:{-1|0|2} poke=0x4E000014:{-1|0|1|0} poke=0x4E000064:{1|-1} poke=0x4E00006C:{-1|1}
+// PON_FIXTURE le: poke=0x4E20003E:{0|1} poke=0x4E200064:{0x4E300000|0} poke=0x4E2000B6:{0|2} poke=0x4E2000DC:0x4E400000
+// PON_TEST: args=0x40000100 ret=void seeds=192 use=le
+PON_FUNC(0x000C2E62) void Level_LinkEmitters(LevelBind* level) {
+    u8* sector = level->m_sectors;
+    for (s32 s = level->m_sectorCount; s > 0; s--, sector += 0xF0) {
+        s32 n = *(s32*)(sector + 0x3C);
+        if (n == 0 || n <= 0)
+            continue;
+        u8* e = *(u8**)(sector + 0x90);
+        do {
+            s32 parent = *(s32*)(e + 0xC);
+            if (parent < 0)
+                *(u8**)(e + 0xC) = NULL;
+            else
+                *(u8**)(e + 0xC) = *(u8**)(sector + 0x68) + parent * 0x90;
+            s32 index = *(s32*)(e + 0x14);
+            if (index < 0) {
+                *(u8**)(e + 0x14) = NULL;
+            } else {
+                u8* group = *(u8**)(sector + 0x9C) + index * 0x78;
+                *(u8**)(e + 0x14) = group;
+                if (group != NULL && *(u8***)(group + 0x64) != NULL) {
+                    (*(u8***)(group + 0x64))[*(s16*)(group + 0x3E)] = e;
+                    (*(s16*)(*(u8**)(e + 0x14) + 0x3E))++;
+                }
+            }
+            e += 0x58;
+        } while (--n != 0);
+    }
+}
+
+// Links the level's objects: the physics record's two object indices
+// (+0x80 -> +0x28 / +0x2C) and the parent object (+0x68; out of range:
+// reported when too large, then none). An animated object (+0x64, not flag
+// 0x10, animation +0x44 clear) keeps its local matrix packed in the animation
+// (+0x24) and gets its world matrix: local * parent.
+// PON_FIXTURE lo: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE lo: poke=0x4D000030:{0|1|2|3} poke=0x4D000068:0x4E000000 poke=0x4D000120:{1|0} poke=0x4D000158:0x4E000090
+// PON_FIXTURE lo: poke=0x4E000080:{0|0x4E500000} poke=0x4E500028:{-1|0|1} poke=0x4E50002C:{1|-1}
+// PON_FIXTURE lo: poke=0x4E000068:{-1|0|1|2|5} poke=0x4E000064:{0|0x4E600000} poke=0x4E000050:{0|0x10} poke=0x4E600044:{0|1}
+// PON_FIXTURE lo: poke=0x4E00006C:0x4E700000 poke=0x4E000058:int
+// PON_FIXTURE lo: poke=0x4E0000F8:{0|1|3} poke=0x4E0000F4:{0x4E600000|0} poke=0x4E000110:0x4E500100 poke=0x4E0000FC:0x4E700000
+// PON_FIXTURE lo: deref=0x00110F9A:0:64
+// PON_TEST: args=0x40000100 ret=void seeds=192 use=lo
+PON_FUNC(0x000C2EE3) void Level_LinkObjects(LevelBind* level) {
+    u8* sector = level->m_sectors;
+    for (s32 s = level->m_sectorCount; s > 0; s--, sector += 0xF0) {
+        u8* o = *(u8**)(sector + 0x68);
+        for (s32 i = 0; i < *(s32*)(sector + 0x30); i++, o += 0x90) {
+            u8* phys = *(u8**)(o + 0x80);
+            if (phys != NULL) {
+                s32 a = *(s32*)(phys + 0x28);
+                *(u8**)(phys + 0x28) = a < 0 ? NULL : *(u8**)(sector + 0x68) + a * 0x90;
+                s32 b = *(s32*)(phys + 0x2C);
+                *(u8**)(phys + 0x2C) = b < 0 ? NULL : *(u8**)(sector + 0x68) + b * 0x90;
+            }
+            s32 parent = *(s32*)(o + 0x68);
+            if (parent >= *(s32*)(sector + 0x30))
+                RimTrace("WARNING: object %s is out of bound. Handle: 0x%x\n", *(u8**)(o + 0x6C) + 4, *(u32*)(o + 0x58));
+            if (parent < 0 || parent >= *(s32*)(sector + 0x30)) {
+                *(u8**)(o + 0x68) = NULL;
+                continue;
+            }
+            *(u8**)(o + 0x68) = *(u8**)(sector + 0x68) + *(s32*)(o + 0x68) * 0x90;
+            u8* anim = *(u8**)(o + 0x64);
+            if (anim != NULL && !(o[0x50] & 0x10) && *(s32*)(anim + 0x44) == 0) {
+                ((Mat4Packed*)(anim + 0x24))->Set((Mat4*)o);
+                Mat4 local(*(Mat4*)o);
+                Mat4_Multiply(&local, *(Mat4**)(o + 0x68), (Mat4*)o);
+            }
+        }
+    }
+}
+
+
+// Links the level's 0xC0-byte records (+0xA4, count +0x58): each record's
+// child table (+0xB0, 0x10-byte entries, count +0x5C) turns child indices
+// (+0xC) into pointers; a child gets its slot + 1 (+0x5E) and flag 0x20 (+2).
+// A record with children that is itself a child gets slot 0.
+// PON_FIXTURE lc: poke=0x40000158:{0|1|2|3} poke=0x400001A4:0x4D000000
+// PON_FIXTURE lc: poke=0x4D0000B0:{0|0x4E000000} poke=0x4D00005C:{0|1|2} poke=0x4D000000:{0|0x200000}
+// PON_FIXTURE lc: poke=0x4D000170:{0x4E100000|0} poke=0x4D00011C:{1|0|0x10000} poke=0x4D0000C0:{0x200000|0}
+// PON_FIXTURE lc: poke=0x4D000230:{0|0x4E000000} poke=0x4D0001DC:{2|1} poke=0x4D0002F0:0
+// PON_FIXTURE lc: poke=0x4E00000C:{-1|1|2} poke=0x4E00001C:{2|-1|0} poke=0x4E10000C:{2|-1}
+// PON_TEST: args=0x40000100 ret=void seeds=128 use=lc
+PON_FUNC(0x000C2FE6) void Level_LinkHierarchy(u8* level) {
+    u8* r = *(u8**)(level + 0xA4);
+    for (s32 n = *(s32*)(level + 0x58); n > 0; n--, r += 0xC0) {
+        u8* table = *(u8**)(r + 0xB0);
+        if (table == NULL)
+            continue;
+        if (*(u16*)(r + 0x5C) != 0) {
+            u8** child = (u8**)(table + 0xC);
+            s32 i = 0;
+            do {
+                s32 index = *(s32*)child;
+                if (index < 0) {
+                    *child = NULL;
+                } else {
+                    u8* c = *(u8**)(level + 0xA4) + index * 0xC0;
+                    *child = c;
+                    *(s16*)(c + 0x5E) = (s16)(i + 1);
+                    (*child)[2] |= 0x20;
+                }
+                child += 4;
+                i++;
+            } while (i < (s32)*(u16*)(r + 0x5C));
+        }
+        if (r[2] & 0x20)
+            *(s16*)(r + 0x5E) = 0;
+    }
+}
+
+// The 0xD0-byte path-node data ("BGkfpathnode", a node's +0x38 block):
+// four keys of {int, float, int} twice, two float quadruples, four keys of
+// {int, float, int, int} and a tail. 0x000C3063 is its assignment (by the
+// member-wise copy loops and the x87 float copies, presumably the implicit
+// operator=; written out here because clang's would copy the floats bitwise).
+struct LevelKey3 {
+    s32 a;
+    f32 b;
+    s32 c;
+};
+struct LevelKey4 {
+    s32 a;
+    f32 b;
+    s32 c;
+    s32 d;
+};
+struct LevelPathKeys {
+    LevelKey3 m_00[4];
+    LevelKey3 m_30[4];
+    f32 m_60[4];
+    f32 m_70[4];
+    LevelKey4 m_80[4];
+    s32 m_C0;
+    u8 m_C4;
+    u8 m_C5;
+    u16 m_C6;
+    s32 m_C8;
+    s32 m_CC;
+
+    LevelPathKeys& operator=(const LevelPathKeys& o);
+};
+PON_SIZE(LevelPathKeys, 0xD0);
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr seeds=64
+// PON_TEST: poke=0x40000104:{0x7F800001|0x3F800000} poke=0x40000164:{0xFF812345|0} poke=0x40000184:{0x7FA00000|1}
+PON_FUNC(0x000C3063) LevelPathKeys& LevelPathKeys::operator=(const LevelPathKeys& o) {
+    for (s32 i = 0; i < 4; i++) {
+        m_00[i].a = o.m_00[i].a;
+        m_00[i].b = Level_X87Copy(o.m_00[i].b);
+        m_00[i].c = o.m_00[i].c;
+    }
+    for (s32 i = 0; i < 4; i++) {
+        m_30[i].a = o.m_30[i].a;
+        m_30[i].b = Level_X87Copy(o.m_30[i].b);
+        m_30[i].c = o.m_30[i].c;
+    }
+    for (s32 i = 0; i < 4; i++)
+        m_60[i] = Level_X87Copy(o.m_60[i]);
+    for (s32 i = 0; i < 4; i++)
+        m_70[i] = Level_X87Copy(o.m_70[i]);
+    for (s32 i = 0; i < 4; i++) {
+        m_80[i].a = o.m_80[i].a;
+        m_80[i].b = Level_X87Copy(o.m_80[i].b);
+        m_80[i].c = o.m_80[i].c;
+        m_80[i].d = o.m_80[i].d;
+    }
+    m_C0 = o.m_C0;
+    m_C4 = o.m_C4;
+    m_C5 = o.m_C5;
+    m_C6 = o.m_C6;
+    m_C8 = o.m_C8;
+    m_CC = o.m_CC;
+    return *this;
+}
+
+// Projectiles near an object: in a multiplayer game (gamepointers +4 > 1),
+// for an object without flag 0x1000, every actor (list gamepointers +0x14C,
+// next +0x80) without +0x46C carrying a projectile weapon (+0x144 -> +0x2C)
+// whose sphere (+0xCC, radius +0x12C) touches the object's is registered.
+bool Level_WeaponIsType4A_0004968E(s32 type);
+bool Level_WeaponIsWeapon_0004996A(s32 type);
+bool Level_WeaponIsTypeA8_00049697(s32 type);
+bool Level_WeaponIsTypeAE_000496B6(s32 type);
+void Level_ProjectileRegister_00049BDA(u8* actor, s32 type);
+PON_REF(0x0004968E, &Level_WeaponIsType4A_0004968E);
+PON_REF(0x0004996A, &Level_WeaponIsWeapon_0004996A);
+PON_REF(0x00049697, &Level_WeaponIsTypeA8_00049697);
+PON_REF(0x000496B6, &Level_WeaponIsTypeAE_000496B6);
+PON_REF(0x00049BDA, &Level_ProjectileRegister_00049BDA);
+// PON_FIXTURE pj: poke=0x002EEC54:0x40700000 poke=0x40700004:{0|1|2|3} poke=0x4070014C:{0|0x4C000000}
+// PON_FIXTURE pj: poke=0x40000150:{0|0x1000} poke=0x4000014C:{0x41200000|0|0x42C80000} poke=0x40000140:float poke=0x40000144:float poke=0x40000148:float
+// PON_FIXTURE pj: poke=0x4C00046C:{0|1|0} poke=0x4C000144:0x4C800000 poke=0x4C80002C:int poke=0x4C00012C:{0x41200000|0x3F800000}
+// PON_FIXTURE pj: poke=0x4C000080:{0|0x4D000000} poke=0x4D00046C:0 poke=0x4D000144:0x4C800000 poke=0x4D00012C:0x41A00000
+// PON_FIXTURE pj: stub=0x0004968E:{0|0|1} stub=0x0004996A:{0|1} stub=0x00049697:{0|1} stub=0x000496B6:{0|1}
+// PON_FIXTURE pj: stub=0x0006918E:f{0|100|400|401|1e6|nan}
+// PON_TEST: args=ptr,0x40000100 ret=void seeds=256 use=pj
+PON_FUNC(0x000C3167) void Level_HitProjectiles(void*, LevelObject* o) {
+    if (*(s32*)((u8*)g_levelGamePointers_002EEC54 + 4) <= 1)
+        return;
+    if (((u8*)&o->m_flags)[1] & 0x10)
+        return;
+    f32 radius = o->m_radius;
+    Vec3 c = o->m_sphere;
+    for (u8* a = *(u8**)((u8*)g_levelGamePointers_002EEC54 + 0x14C); a != NULL; a = *(u8**)(a + 0x80)) {
+        if (*(s32*)(a + 0x46C) != 0)
+            continue;
+        if (!Level_WeaponIsType4A_0004968E(*(s32*)(*(u8**)(a + 0x144) + 0x2C)) &&
+            !Level_WeaponIsWeapon_0004996A(*(s32*)(*(u8**)(a + 0x144) + 0x2C)) &&
+            !Level_WeaponIsTypeA8_00049697(*(s32*)(*(u8**)(a + 0x144) + 0x2C)) &&
+            !Level_WeaponIsTypeAE_000496B6(*(s32*)(*(u8**)(a + 0x144) + 0x2C)))
+            continue;
+        f32 r = (f32)((x87)radius + (x87)*(f32*)(a + 0x12C));
+        if ((x87)r * (x87)r > Level_Vec3DistanceSq_0006918E((Vec3*)(a + 0xCC), &c))
+            Level_ProjectileRegister_00049BDA(a, *(s32*)(*(u8**)(a + 0x144) + 0x2C));
+    }
+}
+
+// The physics world (gamepointers +0x1BC) as this file calls it.
+struct LevelPhysics {
+    void SetObjectFrozen(LevelObject* o, u8 frozen);   // 0x001036DC
+};
+PON_REF(0x001036DC, &LevelPhysics::SetObjectFrozen);
+
+// Wakes an object (+0x52 bit 4): its sector gets flag 0x80, the physics
+// world unfreezes it and nearby projectiles are registered.
+// PON_TEST: args=0x40000100 ret=void stub=0x000C089E:{0x4C000000} poke=0x4C000000:{0|0x80|1} poke=0x40000152:{0|4|0xFB}
+// PON_TEST: poke=0x002EEC54:0x40700000 poke=0x407001BC:int
+PON_FUNC(0x000C3260) void Level_WakeObject(LevelObject* o) {
+    ((u8*)&o->m_flags)[2] |= 4;
+    u8* sector = (u8*)Level_FindObjectSector((u32)o);
+    sector[0] |= 0x80;
+    (*(LevelPhysics**)((u8*)g_levelGamePointers_002EEC54 + 0x1BC))->SetObjectFrozen(o, 0);
+    Level_HitProjectiles(sector, o);
+}
+
+// Puts an object back to sleep: clears +0x52 bit 4 and freezes it.
+// PON_TEST: args=0x40000100 ret=void poke=0x40000152:{0|4|0xFF} poke=0x002EEC54:0x40700000 poke=0x407001BC:int
+PON_FUNC(0x000C3295) void Level_SleepObject(LevelObject* o) {
+    ((u8*)&o->m_flags)[2] &= 0xFB;
+    (*(LevelPhysics**)((u8*)g_levelGamePointers_002EEC54 + 0x1BC))->SetObjectFrozen(o, 1);
+}
+
+// The last door sound played (PlayDoorSound, 0x000C5C10); -1 none.
+PON_DATA(0x002D4E2C) s32 g_levelDoorSound = -1;
+
+// An event callback: event 9 forgets the last door sound.
+// PON_TEST: args={9|0|8|10},int,int ret=void poke=0x002D4E2C:{0|5|-1}
+PON_FUNC(0x000C32B1) void Level_DoorSoundEvent(s32 event) {
+    if (event == 9)
+        g_levelDoorSound = -1;
+}
+
+// Forwards (on != 0, a2) to a display method (0x003126A8 slot; the shared
+// empty `ret 8` body 0x0016F111 in this build).
+struct LevelDisplay {
+    void Fn_0016F111(u8 on, s32 a2);
+};
+PON_REF(0x0016F111, &LevelDisplay::Fn_0016F111);
+extern LevelDisplay* g_levelDisplay_003126A8;
+PON_REF(0x003126A8, &g_levelDisplay_003126A8);
+// PON_TEST: args={0|1|5},int ret=void poke=0x003126A8:int
+PON_FUNC(0x000C32C0) void Level_DisplayCall(s32 on, s32 a2) {
+    g_levelDisplay_003126A8->Fn_0016F111(on != 0, a2);
+}
+
+// Gathers the lights of every object with flag 0x4000 (+0x51 bit 0x40) and
+// calls the light callback (0x002EF320) after each.
+s32 Level_LightGather_000AD412(u8* sector, const Vec3* center, f32 radius, s32 a4, s32 a5, u32 a6, u8* a7, u8 a8,
+                               u8 a9, u8 a10);   // SX2Light_Gather
+PON_REF(0x000AD412, &Level_LightGather_000AD412);
+typedef void (*Level_LightFn)(LevelViewport* vp, u8* level, u8* sector);
+extern Level_LightFn g_levelLightCallback_002EF320;
+PON_REF(0x002EF320, &g_levelLightCallback_002EF320);
+// PON_FIXTURE lg: poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4D000000
+// PON_FIXTURE lg: poke=0x4D000030:{0|1|2} poke=0x4D000068:0x4E000000 poke=0x4D000120:{1|0} poke=0x4D000158:0x4E000090
+// PON_FIXTURE lg: poke=0x4E000050:{0|0x400000|0x4000} poke=0x4E0000E0:{0x4000|0} poke=0x4E00004C:float poke=0x4E0000DC:float
+// PON_FIXTURE lg: poke=0x4E000064:0x4E500000 poke=0x4E0000F4:0x4E500000 poke=0x4E500050:int
+// PON_FIXTURE lg: poke=0x002EF320:{0|0x00023ECD} poke=0x002EEC5C:int
+// PON_TEST: args=0x40000100 ret=void seeds=128 use=lg
+PON_FUNC(0x000C32D9) void Level_GatherObjectLights(u8* level) {
+    for (u32 s = 0; s < *(u32*)(level + 0x4C); s++) {
+        u8* sector = *(u8**)(level + 0x9C) + s * 0xF0;
+        for (u32 i = 0; i < *(u32*)(sector + 0x30); i++) {
+            LevelObject* o = (LevelObject*)(*(u8**)(sector + 0x68) + i * 0x90);
+            if (!(((u8*)&o->m_flags)[1] & 0x40))
+                continue;
+            Level_LightGather_000AD412(sector, &o->m_sphere, o->m_radius, *(s32*)(*(u8**)((u8*)o + 0x64) + 0x50), 4,
+                                       0x20000, NULL, 0, 0, 0);
+            if (g_levelLightCallback_002EF320 != NULL)
+                g_levelLightCallback_002EF320(g_levelViewport_002EEC5C, level, sector);
+        }
+    }
+}
+
+// Relocates a level block loaded in place (+0xE8: offset of a table: the
+// sector array, then each sector's object array) and lays out the arrays that
+// follow the 0xF0-byte header: markers (+0xB0, 0x94 bytes, count +0x60) and
+// models (+0xA4, 0xC0 bytes, count +0x58) and, after them, each model's data
+// (16-byte aligned to the block): flag 0x20 two arrays (+0xA8 / +0x98, 4 and
+// 6 bytes per +0x94 entry), flag 8 a table block (+0xAC), +0x5C child
+// entries (+0xB0, 16 bytes), +0xB4 records of 0x24 bytes (+0xB8, their +4
+// cleared); +0x40 becomes the model's index. Every object's model index
+// (+0x54) becomes its model pointer (+0x6C). Returns the block, or NULL
+// without a table.
+// PON_FIXTURE rl: poke=0x400001E8:{0|0x2000|0x2000} poke=0x40002100:{0x3000|0x3004} poke=0x40002104:0x4000 poke=0x40002108:0x5000
+// PON_FIXTURE rl: poke=0x4000014C:{0|1|2} poke=0x40000160:{0|0x11} poke=0x40000158:{0|1|2|3}
+// PON_FIXTURE rl: poke=0x40003130:{0|1|2} poke=0x40003134:{0|1|2} poke=0x40003220:{0|1} poke=0x40003224:{0|2}
+// PON_FIXTURE rl: poke=0x40004154:{0|1|2} poke=0x400041E4:{1|0} poke=0x40005154:{2|0} poke=0x400051E4:{0|3}
+// PON_FIXTURE rl: poke=0x400001F0:{0|0x20|8|0x28} poke=0x40000284:{0|1|3} poke=0x40000298:{0|1} poke=0x4000024C:{0|2} poke=0x400002A4:{0|1|2} poke=0x400002A8:{0|1}
+// PON_FIXTURE rl: poke=0x400002B0:{0|0x20|8|0x28} poke=0x40000344:{0|1|3} poke=0x40000358:{0|1} poke=0x4000030C:{0|2} poke=0x40000364:{0|1|2} poke=0x40000368:{0|1}
+// PON_FIXTURE rl: poke=0x40000370:{0|0x20|8|0x28} poke=0x40000404:{0|1|3} poke=0x40000418:{0|1} poke=0x400003CC:{0|2} poke=0x40000424:{0|1|2} poke=0x40000428:{0|1}
+// PON_FIXTURE rl: poke=0x40000BD0:{0|0x20|8|0x28} poke=0x40000C64:{0|1|3} poke=0x40000C78:{0|1} poke=0x40000C2C:{0|2} poke=0x40000C84:{0|1|2} poke=0x40000C88:{0|1}
+// PON_FIXTURE rl: poke=0x40000C90:{0|0x20|8|0x28} poke=0x40000D24:{0|1|3} poke=0x40000D38:{0|1} poke=0x40000CEC:{0|2} poke=0x40000D44:{0|1|2} poke=0x40000D48:{0|1}
+// PON_FIXTURE rl: poke=0x40000D50:{0|0x20|8|0x28} poke=0x40000DE4:{0|1|3} poke=0x40000DF8:{0|1} poke=0x40000DAC:{0|2} poke=0x40000E04:{0|1|2} poke=0x40000E08:{0|1}
+// PON_TEST: args=0x40000100 ret=ptr seeds=256 use=rl
+PON_FUNC(0x000C337A) u8* Level_RelocateModels(u8* level) {
+    s32 table = *(s32*)(level + 0xE8);
+    if (table == 0)
+        return NULL;
+    s32* t = (s32*)(level + table);
+    u8* sectors = level + *t++;
+    *(u8**)(level + 0x9C) = sectors;
+    for (s32 i = 0; i < *(s32*)(level + 0x4C); i++)
+        *(u8**)(sectors + i * 0xF0 + 0x68) = level + *t++;
+    u8* p = level + 0xF0;
+    s32 markers = *(s32*)(level + 0x60);
+    if (markers != 0) {
+        *(u8**)(level + 0xB0) = p;
+        p += markers * 0x94;
+        u32 mis = (u32)(p - level) & 0xF;
+        if (mis != 0)
+            p += 0x10 - mis;
+    }
+    u8* model = p;
+    *(u8**)(level + 0xA4) = p;
+    p += *(s32*)(level + 0x58) * 0xC0;
+    for (s32 i = 0; i < *(s32*)(level + 0x58); i++, model += 0xC0) {
+        u32 flags = *(u32*)model;
+        if ((flags & 0x20) && *(u8**)(model + 0xA8) != NULL) {
+            *(u8**)(model + 0xA8) = p;
+            s32 n = *(s32*)(model + 0x94);
+            p += n * 4;
+            *(u8**)(model + 0x98) = p;
+            p += n * 6;
+            u32 mis = (u32)(p - level) & 0xF;
+            if (mis != 0)
+                p += 0x10 - mis;
+        }
+        if (flags & 8) {
+            *(u8**)(model + 0xAC) = p;
+            p = Level_LayoutTables(p, p);
+        }
+        u16 children = *(u16*)(model + 0x5C);
+        if (children != 0) {
+            *(u8**)(model + 0xB0) = p;
+            p += children * 16;
+        }
+        if (*(u8**)(model + 0xB8) != NULL) {
+            *(u8**)(model + 0xB8) = p;
+            p += *(u32*)(model + 0xB4) * 0x24;
+            for (u32 j = 0; j < *(u32*)(model + 0xB4); j++)
+                *(u32*)(*(u8**)(model + 0xB8) + j * 0x24 + 4) = 0;
+        }
+        *(s32*)(model + 0x40) = i;
+    }
+    u8* sector = *(u8**)(level + 0x9C);
+    for (s32 s = 0; s < *(s32*)(level + 0x4C); s++, sector += 0xF0) {
+        u8* o = *(u8**)(sector + 0x68);
+        for (s32 i = 0; i < *(s32*)(sector + 0x30); i++, o += 0x90)
+            *(u8**)(o + 0x6C) = *(u8**)(level + 0xA4) + *(s32*)(o + 0x54) * 0xC0;
+    }
+    return level;
+}
+
+// Sector callbacks: a sector that becomes active (flag 2) builds its active
+// lists, one that becomes inactive frees them; an object change rebuilds its
+// sector's visible list.
+// PON_TEST: args=int,0x40000100 ret=void poke=0x40000100:{0|2|0x20000|0x20002}
+PON_FUNC(0x000C3509) void Level_SectorActivated(s32, LevelSectorEx* sector) {
+    sector->m_flags |= 2;
+    Level_BuildActiveLists(sector, 0x1C0000);
+}
+
+// PON_TEST: args=int,0x40000100 ret=void poke=0x40000100:{0|2|0x20000|0xFFFFFFFF}
+PON_FUNC(0x000C351E) void Level_SectorDeactivated(s32, LevelSectorEx* sector) {
+    sector->m_flags &= ~2u;
+    Level_FreeActiveLists(sector);
+}
+
+// PON_TEST: args=int ret=void stub=0x000C089E:{0|0x4C000000}
+PON_FUNC(0x000C352D) void Level_ObjectChanged(u32 object) {
+    LevelSector* sector = Level_FindObjectSector(object);
+    if (sector != NULL)
+        Level_BuildActiveLists((LevelSectorEx*)sector, 0x80000);
+}
+
+// ---- explosions ----------------------------------------------------------------------------------
+struct LevelPlayerFlags {
+    bool IsFlag94Set(u8 flag);    // 0x00047DAB (CSX3Player)
+};
+PON_REF(0x00047DAB, &LevelPlayerFlags::IsFlag94Set);
+struct LevelContactHandler {
+    void AddTouchedBody(void* body);   // 0x00100DFD (SX2ContactEventHandler)
+};
+PON_REF(0x00100DFD, &LevelContactHandler::AddTouchedBody);
+struct LevelPhysicsEx {
+    void ApplyImpulse(LevelObject* o, const Vec3* pos, const Vec3* impulse);   // 0x00103D7E (SX2Physics)
+};
+PON_REF(0x00103D7E, &LevelPhysicsEx::ApplyImpulse);
+class LevelBody {
+public:
+    virtual void vf00();
+    virtual void vf01();
+    virtual void vf02();
+    virtual void vf03();
+    virtual void vf04();
+    virtual void vf05();
+    virtual void vf06();
+    virtual void vf07();
+    virtual bool CanPush(s32 a1, f32 force);   // 8
+};
+PON_DATA(0x002D4E50) f32 g_levelExplosionImpulse = 0.01f;   // impulse per damage and force
+
+void Level_SetObjectAnimation(LevelObject* o, f32 frame, f32 speed, f32 a4);   // 0x000C675E
+void Level_SetObjectState(LevelObject* o, u32 state);                       // 0x000C66DE
+
+// Damages the objects an explosion hit (a NULL entry ends the list): an
+// object the player holds while player flag 0x2E is set is spared; a
+// breakable one (animation +0x4C -> +0xC flag 0x40000, at frame 0 when 0x80000)
+// without 0x40000 is woken and starts breaking; health (+0x70) drops by a
+// quarter of the damage; a pushable physics body is pushed away from the
+// explosion.
+// PON_FIXTURE ex: poke=0x40000100:0x4C000000 poke=0x40000104:{0x4C000100|0} poke=0x40000108:{0|0x4C000200}
+// PON_FIXTURE ex: poke=0x002EEC54:0x40700000 poke=0x40700144:{0|0x40800000} poke=0x408004C4:{0|0x4C000000|0x4C000100}
+// PON_FIXTURE ex: poke=0x002CF220:0x40900000 stub=0x00047DAB:{0|1}
+// PON_FIXTURE ex: poke=0x4C000064:{0|0x4D000000} poke=0x4D00004C:{0|0x4D100000} poke=0x4D10000C:{0|0x40000|0xC0000|0x80000}
+// PON_FIXTURE ex: poke=0x4D100000:{0|0x3F800000} poke=0x4C000050:{0|0x40000}
+// PON_FIXTURE ex: poke=0x4C000070:{0|5|100|0xFFFF} poke=0x4C000080:{0|0x4D200000} poke=0x4D200000:{0|-1|-2|0x4D300000}
+// PON_FIXTURE ex: poke=0x4D300004:{0|0x4D400000} poke=0x4D400000:0x4D500000 poke=0x4D500020:0x0016F111 stub=0x0016F111:{0|1}
+// PON_FIXTURE ex: poke=0x4C000164:0x4D000000 poke=0x4C000170:{3|50} poke=0x4C000180:0x4D200000
+// PON_FIXTURE ex: poke=0x407001BC:0x40A00000 poke=0x40A00020:int
+// PON_FIXTURE ex: poke=0x40100100:float poke=0x40100104:float poke=0x40100108:float
+// PON_FIXTURE ex: stub=0x00023E46:f{1} out=0x00023E46:ecx:float out=0x00023E46:ecx@8:float
+// PON_TEST: args=int,0x40000100,{0|1|2|3},{0|0x41200000|0x42C80000|0x47000000},0x40100100,{0|0x3F800000|0x40000000},int,int ret=void
+// PON_TEST: seeds=256 use=ex
+PON_FUNC(0x000C3549) void Level_DamageObjects(void*, LevelObject** objects, s32 count, f32 damage, const Vec3* pos,
+                                             f32 force, s32, s32) {
+    damage = damage * 0.25f;
+    for (s32 i = 0; i < count; i++) {
+        LevelObject* o = objects[i];
+        if (o == NULL)
+            return;
+        u8* holder = *(u8**)((u8*)g_levelGamePointers_002EEC54 + 0x144);
+        if (holder != NULL && *(LevelObject**)(holder + 0x4C4) != NULL && *(LevelObject**)(holder + 0x4C4) == o &&
+            ((LevelPlayerFlags*)g_levelPlayer_002CF220)->IsFlag94Set(0x2E))
+            continue;
+        u8* anim = *(u8**)((u8*)o + 0x64);
+        if (anim != NULL) {
+            f32* state = *(f32**)(anim + 0x4C);
+            if (state != NULL) {
+                u32 f = *(u32*)((u8*)state + 0xC);
+                if ((f & 0x40000) && !(o->m_flags & 0x40000) && (!(f & 0x80000) || *(*(f32**)(anim + 0x4C)) == 0.0f)) {
+                    Level_WakeObject(o);
+                    Level_SetObjectAnimation(o, 0.0f, -1.0f, 1.0f);
+                    Level_SetObjectState(o, 2);
+                }
+            }
+        }
+        s16* health = (s16*)((u8*)o + 0x70);
+        *health -= (s16)(s32)damage;
+        if (*health < 0)
+            *health = 0;
+        u8** phys = *(u8***)((u8*)o + 0x80);
+        if (phys == NULL)
+            continue;
+        u8* rec = *phys;
+        if (rec == NULL || rec == (u8*)-1 || rec == (u8*)-2)
+            continue;
+        LevelBody* body = *(LevelBody**)(rec + 4);
+        if (body == NULL)
+            continue;
+        if (!body->CanPush(0, Level_X87Copy(force)))
+            continue;
+        u8* physics = *(u8**)((u8*)g_levelGamePointers_002EEC54 + 0x1BC);
+        (*(LevelContactHandler**)(physics + 0x20))->AddTouchedBody(body);
+        f32 k = g_levelExplosionImpulse * damage * force;
+        Vec3 d;
+        d.x = pos->x - o->m_sphere.x;
+        d.y = pos->y - o->m_sphere.y;
+        d.z = pos->z - o->m_sphere.z;
+        d.Normalize_00023E46();
+        Vec3 impulse;
+        impulse.x = d.x * k * 2.0f;
+        impulse.y = k;
+        impulse.z = d.z * k * 2.0f;
+        (*(LevelPhysicsEx**)((u8*)g_levelGamePointers_002EEC54 + 0x1BC))->ApplyImpulse(o, pos, &impulse);
+    }
+}

@@ -1,0 +1,4 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00162FE8	??_GsgMesh@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgMesh vftable (0x002ADA00): calls ~sgMesh (0x00162F08), deletes when flag & 1
+0x001640D0	??_GsgMeshDatabase@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgMeshDatabase vftable (0x002ADA1C): calls ~sgMeshDatabase (0x00163D29), deletes when flag & 1

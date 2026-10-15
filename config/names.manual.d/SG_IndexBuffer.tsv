@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: stores the sgIndexBuffer vftable 0x002AD9A8 (RTTI), clears +4, sets count and type; called by sgIndexBuffer_Xbox's constructor
+0x00162CE8	sgIndexBuffer::sgIndexBuffer	function
+# evidence: stores only the suSharedObject vftable; tail of every derived destructor (sgIndexBuffer_Xbox, the materials)
+0x00162D05	suSharedObject::~suSharedObject	function
+# evidence: serialiser block "sgIndexBuffer" with "Version: ", "Index Count: ", "PrimitiveType: "; builds an sgIndexBuffer_Xbox in the resource block (descriptive name)
+0x00162D0C	sgIndexBuffer::Serialise	function
+# evidence: stores the sgIndexBuffer_Xbox vftable 0x002AD9EC after calling sgIndexBuffer's constructor
+0x00162E1A	sgIndexBuffer_Xbox::sgIndexBuffer_Xbox	function
+# evidence: slot 1 of sgIndexBuffer_Xbox: sets the byte +0x20, returns the index data +0x1C (descriptive name)
+0x00162E74	sgIndexBuffer_Xbox::Lock	function
+# evidence: slot 2 of sgIndexBuffer_Xbox: clears the byte +0x20 (descriptive name)
+0x00162E7C	sgIndexBuffer_Xbox::Unlock	function
+# evidence: slot 3 of sgIndexBuffer_Xbox: returns the byte +0x20 (descriptive name)
+0x00162E81	sgIndexBuffer_Xbox::IsLocked	function
+# evidence: stores the sgIndexBuffer_Xbox vftable, jumps to ~suSharedObject; called by the deleting destructor 0x00162E90
+0x00162E85	sgIndexBuffer_Xbox::~sgIndexBuffer_Xbox	function

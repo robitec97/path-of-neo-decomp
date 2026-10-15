@@ -1,0 +1,2 @@
+symbol	address	note
+??0CAudioManVector@@QAE@MMM@Z	0x000E3B3F	CAudioManVector(x, y, z): out-of-line copy (AudioManVector.cpp defines it inline; other units call this copy)

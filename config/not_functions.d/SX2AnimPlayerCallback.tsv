@@ -1,0 +1,3 @@
+# Not functions of their own (src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp; same columns as config/not_functions.tsv)
+address	kind	parent	evidence
+0x000BB35C	jump_table	0x000BB300	the group switch of Hardpoints_GroupEntry: jmp dword ptr [eax*4 + 0xbb35c], six case addresses 0x000BB310-0x000BB34C, then int3 padding before 0x000BB380

@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000D5771	??_GCNP3PresetInstance@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CNP3PresetInstance vftable (0x0028F194): ~CNP3PresetInstance (0x000D4FC3), then the class operator delete (CHeapBase, 0x000F02B2) when flag & 1

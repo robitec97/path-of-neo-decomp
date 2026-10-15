@@ -1,0 +1,7 @@
+# Callee types for src/NoisePilot3/unknown/AudioManUtility.cpp (columns as config/callee_types.tsv)
+address	ret	args	evidence
+0x001FB1E0	double		CRT log (thunk 0x001FB1E0 -> 0x001FB1FA: fldln2, fyl2x): result in ST0
+0x001FB2BC	double		CRT log10 (thunk 0x001FB2BC -> 0x001FB2D6: fldlg2, fyl2x): result in ST0
+0x000E380C	double		pitch ratio to semitones: log's ST0 times two float constants, returned unrounded
+0x000E3853	double		semitones to pitch ratio: table float or PowF's ST0 (0x000E3A40 stores it with fstp dword)
+0x000E38D6	double		gain scalar to decibels: log10's ST0 times 20, returned unrounded

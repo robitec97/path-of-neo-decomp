@@ -119,8 +119,8 @@ PON_DATA(0x00310188) Pad* g_xbPads[4];
 PON_DATA(0x0031019C) u8 g_xbInputDisabled;
 
 // =====================================================================================
-// Not validated: the emulated rdtsc reads the host clock, so the two runs return
-// different counters (no PON_TEST; see docs/findings/XBInput.md).
+// The harness's rdtsc reads a per-seed counter, so both runs read the same values.
+// PON_TEST: conv=cdecl ret=int64
 PON_FUNC(0x00155A94) u64 XB_ReadTimeStamp() {
     return __builtin_ia32_rdtsc();
 }

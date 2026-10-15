@@ -16,18 +16,24 @@ Calls
   transparent run for real and are not recorded; callees listed as
   executed run for real and are recorded; shallow callees run their own
   body for real while their callees are stubbed (and recorded) again.
+
+Time stamp counter
+  `rdtsc` reads a per-seed counter (a seeded start value plus a seeded step
+  per read) instead of the host clock, so both builds read the same values.
 """
 import random
 import struct
 
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
-from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_INTR, UC_HOOK_MEM_FETCH_UNMAPPED,
+from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_INSN, UC_HOOK_INTR, UC_HOOK_MEM_FETCH_UNMAPPED,
                      UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_MODE_32, Uc, UcError)
+from unicorn.unicorn_py3.arch.intel import HOOK_INSN_CPUID_CFUNC
+from unicorn.unicorn_py3.unicorn import uccallback
 from unicorn.x86_const import (UC_X86_REG_CR0, UC_X86_REG_CR4, UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_EAX,
                                UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI, UC_X86_REG_EDX,
                                UC_X86_REG_EIP, UC_X86_REG_ES, UC_X86_REG_ESI, UC_X86_REG_ESP, UC_X86_REG_FP0,
                                UC_X86_REG_FPCW, UC_X86_REG_FPSW, UC_X86_REG_FS, UC_X86_REG_GDTR, UC_X86_REG_GS,
-                               UC_X86_REG_MXCSR, UC_X86_REG_SS)
+                               UC_X86_REG_MXCSR, UC_X86_REG_SS, UC_X86_INS_RDTSC)
 
 PAGE = 0x1000
 ARENA_BASE = 0x40000000
@@ -149,6 +155,19 @@ class Machine:
         self._blocks = []            # (start, size) of blocks entered inside the allowed code
         uc.hook_add(UC_HOOK_INTR, self._on_intr)
         self._stub_snippets = {}
+        # The core can hook rdtsc (Unicorn >= 2.1) but the Python binding only
+        # wraps IN/OUT/SYSCALL/CPUID hooks; rdtsc's callback has CPUID's
+        # signature (returning 1 skips the instruction's own semantics).
+        tsc_rng = random.Random(seed * 0x2545F491 + 3)
+        self._tsc, self._tsc_step = tsc_rng.getrandbits(48), tsc_rng.randrange(1, 1 << 20)
+        self._rdtsc_cb = uccallback(uc, HOOK_INSN_CPUID_CFUNC)(self._on_rdtsc)
+        uc._Uc__do_hook_add(UC_HOOK_INSN, self._rdtsc_cb, 1, 0, UC_X86_INS_RDTSC)
+
+    def _on_rdtsc(self, uc, _key):
+        self._tsc = (self._tsc + self._tsc_step) & 0xFFFFFFFFFFFFFFFF
+        uc.reg_write(UC_X86_REG_EAX, self._tsc & 0xFFFFFFFF)
+        uc.reg_write(UC_X86_REG_EDX, self._tsc >> 32)
+        return 1
 
     # ---- memory -------------------------------------------------------------
     def _map_lazy(self, page, content):

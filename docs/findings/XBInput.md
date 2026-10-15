@@ -1,8 +1,8 @@
 # XBInput.cpp (hypothesis), `0x00155A94`–`0x001563F7`
 
 Source: `src/unknown/XBInput.{h,cpp}` (file name and directory unknown; probably
-`Matrix\xbox\Code\General`). 15 of 16 functions VALIDATED; `XB_ReadTimeStamp` (`0x00155A94`,
-`rdtsc; ret`) is reconstructed without a test (see harness notes).
+`Matrix\xbox\Code\General`). All 16 functions VALIDATED; `XB_ReadTimeStamp` (`0x00155A94`,
+`rdtsc; ret`) since the harness's deterministic rdtsc (2026-10-15).
 
 ## Bounds
 
@@ -35,8 +35,9 @@ Source: `src/unknown/XBInput.{h,cpp}` (file name and directory unknown; probably
 
 ## Harness notes
 
-- `rdtsc` in Unicorn reads the host clock, so the original and the reconstruction return
-  different counters: `0x00155A94` cannot be validated (no PON_TEST).
+- `rdtsc` in Unicorn read the host clock, so the original and the reconstruction returned
+  different counters; since 2026-10-15 the harness returns a per-seed counter and
+  `0x00155A94` validates.
 - `out=`/`stub=` values of one call draw from one random state: lists of equal length pick the same
   index. `XBInput_PollSecondPad`'s test uses that to build five aligned combinations, each failing
   one condition at its boundary (independent lists hid `>=` mutations).

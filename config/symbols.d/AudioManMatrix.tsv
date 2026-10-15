@@ -1,0 +1,2 @@
+symbol	address	note
+??1CAudioManMatrix@@UAE@XZ	0x000E338A	out-of-line ~CAudioManMatrix (AudioManMatrix.cpp defines it inline; the front end calls this copy)

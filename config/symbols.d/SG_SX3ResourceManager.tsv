@@ -1,0 +1,2 @@
+symbol	address	note
+_SleepEx@8	0x0017C079	XAPI SleepEx(ms, alertable) (Sleep 0x0017C0DD pushes 0 and calls it); the SG resource threads call it directly: SleepEx(25 / 26 / 1, FALSE)

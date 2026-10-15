@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for src/SG/SG_MeshDatabase.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00163D43	0x00163D43-0x00163E4B,0x00163E5E-0x00163F00	vector<sgMeshEdge>::_Insert_n: 0x00163D96 jae 0x00163E5E; 0x00163E4C-0x00163E5D is its catch block (delete new array, rethrow), which Ghidra took as the start of a function "0x00163E4C" holding the rest of the body
+0x00163F01	0x00163F01-0x0016400F,0x00164022-0x001640CF	vector<sgMeshFace>::_Insert_n: 0x00163F57 jae 0x00164022; 0x00164010-0x00164021 is its catch block (Ghidra "0x00164010" holds the rest of the body)

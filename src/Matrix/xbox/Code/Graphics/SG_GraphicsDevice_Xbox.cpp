@@ -365,7 +365,6 @@ PON_FUNC(0x001608D5) u8 XBMem_IsVirtual(u32 address) {
 
 // D3D's swap callback: the time stamp in microseconds (733 MHz / 3 * 2200 ...
 // rdtsc * 3 / 2200) of the last two swaps, and their distance.
-// Not validated: the emulated rdtsc reads the host clock, so the two runs differ.
 // PON_TEST: args=ptr ret=void
 PON_FUNC(0x001608DF) void sgSwapCallback(void* data) {
     g_sgSwapTimes[g_sgSwapTimeIndex] = (s64)__builtin_ia32_rdtsc() * 3 / 2200;

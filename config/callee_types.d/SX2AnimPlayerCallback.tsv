@@ -1,0 +1,4 @@
+# Callee types for src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp (same columns as config/callee_types.tsv)
+0x000B5B63		ptr,ptr,u8,u8,int	Actor_PickUp: tests byte ptr [ebp+0x10] (equip) and [ebp+0x14] (useSpare); 0x000B65AB pushes them as dwords with stale upper bytes
+0x001029EC		ptr,float,u8,u8,ptr,float	SX2LevitateLaunchController::CreateRegion(center, radius, includeHeld, useCone, dir, angle): 0x000B65AB pushes includeHeld in a dword whose upper bytes are a pointer's
+0x0010267E		ptr,float,u8,u8,ptr,float	SX2LevitateSystemController::AddBodiesInSphere: cmp byte ptr [ebp+0x10] / [ebp+0x14]; 0x000B65AB sets only the low byte of the includeHeld slot

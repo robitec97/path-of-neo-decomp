@@ -1,0 +1,60 @@
+# Names of src/NoisePilot3/unknown/AudioManWaveBack.cpp. Class name from RTTI; names with a RIMTRACE message ("CAudioManWaveBack::<name>()") are noted; the others descriptive (behaviour).
+address	name	kind
+# evidence: constructor (CAudioManWave(), vptr store 0x00297450)
+0x000E288C	CAudioManWaveBack::CAudioManWaveBack	function
+# evidence: CAudioManWave vftable slot 2 (file/sample and flags compared), emitted here
+0x000E28B9	CAudioManWave::operator==	function
+# evidence: message "CAudioManWaveBack::operator=():  Failed to setup this Wave!"
+0x000E28DC	CAudioManWaveBack::operator=	function
+# evidence: message "CAudioManWaveBack::setup():  Failed to setup base!"
+0x000E299D	CAudioManWaveBack::setup	function
+# evidence: message "CAudioManWaveBack::load():  Wave is not in the none state!"
+0x000E2A2F	CAudioManWaveBack::load	function
+# evidence: descriptive: sets the unload bit (CAudioManBankBack::unloadWave "Failed to unload Wave!"); one body with the NP3 instances' slot 30
+0x000E2A50	CAudioManWaveBack::unload	function
+# evidence: descriptive: header offset + 8
+0x000E2A67	CAudioManWaveBack::getBodyOffset	function
+# evidence: descriptive: update() state 2
+0x000E2A6E	CAudioManWaveBack::stateLoadingHeader	function
+# evidence: descriptive: update() state 4
+0x000E2A83	CAudioManWaveBack::stateLoadingBody	function
+# evidence: descriptive: update() state 7
+0x000E2A98	CAudioManWaveBack::stateLoaded	function
+# evidence: message "CAudioManWaveBack::checkWaveHeader():  Wave is empty!"
+0x000E2AA9	CAudioManWaveBack::checkWaveHeader	function
+# evidence: message "CAudioManWaveBack::callbackLoaded():  Wave only loaded %i/%i bytes!"
+0x000E2AE4	CAudioManWaveBack::callbackLoaded	function
+# evidence: descriptive: channels * per-channel frame bytes (the voice buffers' frame sizes)
+0x000E2B15	CAudioManWaveBack::getFrameSize	function
+# evidence: descriptive: update() state 5
+0x000E2B3F	CAudioManWaveBack::stateLoadedBody	function
+# evidence: descriptive: frees (or forgets the shared) header
+0x000E2B63	CAudioManWaveBack::releaseHeader	function
+# evidence: vftable slot 4; called by the destructor (descriptive)
+0x000E2B80	CAudioManWaveBack::shutdown	function
+# evidence: descriptive: update() state 6, notifies the front end
+0x000E2BD4	CAudioManWaveBack::stateNotifyLoaded	function
+# evidence: descriptive: update() state 8, notifies the front end
+0x000E2C51	CAudioManWaveBack::stateFailed	function
+# evidence: message "CAudioManWaveBack::loadHeader():  Failed to request load of Wave header!"
+0x000E2C8C	CAudioManWaveBack::loadHeader	function
+# evidence: message "CAudioManWaveBack::loadBodyStatic():  Failed to request load of Wave body!"
+0x000E2D95	CAudioManWaveBack::loadBodyStatic	function
+# evidence: message "CAudioManWaveBack::loadBodyStreaming():  Failed to request load of Wave body!"
+0x000E2E90	CAudioManWaveBack::loadBodyStreaming	function
+# evidence: descriptive: static or streaming body
+0x000E2F99	CAudioManWaveBack::loadBody	function
+# evidence: descriptive: frees the body, updates the bank's memory total
+0x000E2FC8	CAudioManWaveBack::releaseBody	function
+# evidence: destructor (vptr store, shutdown, ~CAudioManWave)
+0x000E3020	CAudioManWaveBack::~CAudioManWaveBack	function
+# evidence: descriptive: update() state 1
+0x000E3058	CAudioManWaveBack::stateReady	function
+# evidence: message "CAudioManWaveBack::stateLoadedHeader():  Wave header failed checks!"
+0x000E3091	CAudioManWaveBack::stateLoadedHeader	function
+# evidence: descriptive: update() state 9
+0x000E30F8	CAudioManWaveBack::stateUnloading	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E314E	CAudioManWaveBack::scalarDeletingDestructor	function
+# evidence: message "CAudioManWaveBack::update():  Failed to update state!"; vftable slot 7
+0x000E316A	CAudioManWaveBack::update	function

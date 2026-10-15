@@ -1,0 +1,16 @@
+# Names of src/NoisePilot3/unknown/AudioManPlayState.cpp. Class name from RTTI; operator= from its RIMTRACE message; the others descriptive.
+address	name	kind
+# evidence: constructor of the RTTI class (vptr store 0x002977D0)
+0x000E328F	CAudioManPlayState::CAudioManPlayState	function
+# evidence: message "CAudioManPlayState::operator=():  Failed to setup this PlayState!"; vftable slot 1
+0x000E32B4	CAudioManPlayState::operator=	function
+# evidence: vftable slot 2 (compares the set-up bits; one body with CNP3Instance's slot 2)
+0x000E3304	CAudioManPlayState::operator==	function
+# evidence: vftable slot 3; CAudioManPlayStateBack::setup calls it as its base (descriptive)
+0x000E331C	CAudioManPlayState::setup	function
+# evidence: vftable slot 4; called by the destructor (descriptive)
+0x000E3347	CAudioManPlayState::shutdown	function
+# evidence: destructor of the RTTI class (vptr store, then ~CHeapBase)
+0x000E335E	CAudioManPlayState::~CAudioManPlayState	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E336E	CAudioManPlayState::scalarDeletingDestructor	function

@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for SG_SX3ResourceManager.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0016C1DE	0x0016C1DE-0x0016C20B	SG_SX3ResourceManager::WorkerThread: ends with call ExitThread / pop esi (no ret); Ghidra ran on into the next function
+0x0016C20C	0x0016C20C-0x0016C215	the worker thread start routine (mov ecx, [esp+4] / call 0x0016C1DE / int3), CreateThread's argument at 0x0016C258; Ghidra merged it into 0x0016C1DE

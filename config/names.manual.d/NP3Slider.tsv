@@ -1,0 +1,17 @@
+# Names of src/NoisePilot3/unknown/NP3Slider.cpp. Class name from RTTI; method names descriptive (no strings), matching the NP3MiscMan.h view.
+address	name	kind
+# evidence: constructor / destructor of the RTTI class (vptr 0x00292290 stores)
+0x000D821D	CNP3Slider::CNP3Slider	function
+0x000D8319	CNP3Slider::~CNP3Slider	function
+# evidence: descriptive (clears the set-up flag, mode and fade)
+0x000D8253	CNP3Slider::shutdown	function
+# evidence: descriptive (advances the fade by its float argument)
+0x000D826C	CNP3Slider::update	function
+# evidence: descriptive (returns v, v^2 or v^4 in ST0)
+0x000D82B6	CNP3Slider::getValue	function
+# evidence: descriptive (sets the value in the mode's space: sqrt / sqrt(sqrt))
+0x000D8339	CNP3Slider::setup	function
+# evidence: descriptive (fade from -> to over a time)
+0x000D83B0	CNP3Slider::start	function
+# evidence: vftable slot 0 of CNP3Slider
+0x000D84F7	CNP3Slider::`scalar deleting destructor'	function

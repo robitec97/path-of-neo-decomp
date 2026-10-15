@@ -1,0 +1,2 @@
+symbol	address	note
+?stateDone@CNP3PresetInstance@@QAEHXZ	0x000D69C1	CNP3PresetInstance's states 14/15 (update 0x000D578D calls it): one folded body with CNP3SampleInstance::stateDone (state 0, notify(9))

@@ -1,0 +1,4 @@
+# Ghidra "functions" inside src/SG/SG_MeshDatabase.cpp that are EH catch funclets (see config/not_functions.tsv)
+address	kind	parent	evidence
+0x00163E4C	eh_catch	0x00163D43	catch block of vector<sgMeshEdge>::_Insert_n: operator delete(newVec), rethrow (_CxxThrowException(0, 0)); 0x00163E5E-0x00163F00 is _Insert_n's own body (function_overrides.d/SG_MeshDatabase.tsv)
+0x00164010	eh_catch	0x00163F01	catch block of vector<sgMeshFace>::_Insert_n: operator delete(newVec), rethrow; 0x00164022-0x001640CF is _Insert_n's own body

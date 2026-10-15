@@ -1,0 +1,50 @@
+# Names of src/NoisePilot3/unknown/Courier.cpp (CCourier). Class name from RTTI (.?AVCCourier@@, vftable 0x0029AB18); method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: stores the CCourier vftable after CHeapBase() (RTTI)
+0x000ED8A8	CCourier::CCourier	function
+# evidence: ((a << 2 | b) << 4 | c) << 10 | d into *out; the inverse of unpackHeader; called by sendMessage (descriptive)
+0x000ED8EE	CCourier::packHeader	function
+# evidence: splits a packet header word into size (10 bits), id (4), type (2), length (16); "Command type is larger than 3" / "Command ID is larger than 15" (descriptive)
+0x000ED910	CCourier::unpackHeader	function
+# evidence: distance from the receive read position to the write position in the ring (descriptive)
+0x000ED95A	CCourier::getReceivedSize	function
+# evidence: frees both rings, resets every member; called by ~CCourier and CDiskManBack::shutdown (descriptive)
+0x000ED974	CCourier::shutdown	function
+# evidence: message "CCourier::enqueuePacketEnd():  Cannot end packet without first beginning a new packet!"
+0x000ED9C2	CCourier::enqueuePacketEnd	function
+# evidence: stores the CCourier vftable, shutdown(), ~CHeapBase; called by the scalar deleting destructor (slot 0)
+0x000EDA5B	CCourier::~CCourier	function
+# evidence: message "CCourier::setup():  Buffer size larger than %u!"
+0x000EDA93	CCourier::setup	function
+# evidence: slot 0 of the CCourier vftable (RTTI)
+0x000EDB6F	CCourier::scalarDeletingDestructor	function
+# evidence: copies into the receive ring, sleeping while it is full; called by receiveMessage (descriptive)
+0x000EDB8B	CCourier::writeReceived	function
+# evidence: copies out of the receive ring, sleeping while it is empty; called by dequeuePacketData (descriptive)
+0x000EDC32	CCourier::readReceived	function
+# evidence: writeReceived if set up; sendMessage calls it on the partner courier (descriptive)
+0x000EDCDA	CCourier::receiveMessage	function
+# evidence: reads and splits the next packet header for the disk manager's and audio manager's receive loops (descriptive)
+0x000EDCF7	CCourier::receivePacket	function
+# evidence: message "CCourier::dequeuePacketData():  Attempted to retrieve too much data ..."
+0x000EDDC4	CCourier::dequeuePacketData	function
+# evidence: message "CCourier::dequeuePacketDataU32():  Failed to dequeue packet data!"
+0x000EDE03	CCourier::dequeuePacketDataU32	function
+# evidence: message "CCourier::dequeuePacketDataU32s():  Failed to dequeue packet param %i!"
+0x000EDE2D	CCourier::dequeuePacketDataU32s	function
+# evidence: message "CCourier::dequeuePacketDataF32():  Failed to dequeue packet data!"
+0x000EDE79	CCourier::dequeuePacketDataF32	function
+# evidence: message "CCourier::sendMessage():  Back-end courier failed to accept message!"
+0x000EDEA3	CCourier::sendMessage	function
+# evidence: reports pending received data and sends when asked; called by CDiskManBack::updateCourier (descriptive)
+0x000EDFBA	CCourier::update	function
+# evidence: messages "CCourier::enqueuePacketBegin():  ..."
+0x000EDFE7	CCourier::enqueuePacketBegin	function
+# evidence: messages "CCourier::enqueuePacketData():  ..."
+0x000EE0E9	CCourier::enqueuePacketData	function
+# evidence: message "CCourier::enqueuePacketDataU32():  Failed to enqueue packet data!"
+0x000EE1EC	CCourier::enqueuePacketDataU32	function
+# evidence: message "CCourier::enqueuePacketDataU32s():  Failed to enqueue packet param %i!"
+0x000EE217	CCourier::enqueuePacketDataU32s	function
+# evidence: message "CCourier::enqueuePacketDataF32():  Failed to enqueue packet data!"
+0x000EE263	CCourier::enqueuePacketDataF32	function

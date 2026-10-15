@@ -1,0 +1,31 @@
+# Names of src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp. Names are descriptive (hypotheses) from what the code does unless an evidence line says more.
+address	name	kind
+# evidence: the file's __FILE__ (its two `new SX2LevitateLaunchController`); stored as the actor AI's message handler (+0x5F0) by Actor_Create 0x000B1110; defers unknown commands to SkAI_ScriptCommand
+0x000B65AB	SX2AnimPlayerCallback	function
+# evidence: stored at actor +0x418 by Actor_Create 0x000B1110; commands 0-3 test / set the item's fire and reload flags
+0x000BADBB	SX2Item_Message	function
+0x000BAED0	SX2APCVec4::Set	function
+# evidence: one of the 32 records at 0x00307130 that RimBg_AttachToActorPart / RimBg_AttachToHeldPart fill (0x000BB380)
+0x000BAF00	SX2Attachment::Update	function
+0x000BB020	SX2Attachments_Update	function
+0x000BB050	SX2Attachments_Release	function
+0x000BB180	SX2Attachments_Drop	function
+0x000BB200	SX2Attachments_Move	function
+0x000BB230	SX2ActorPart::Detach	function
+# evidence: the only caller is SX3CritterFlock::SetTargetBRPGroup (BRP = the hardpoints critters sit on)
+0x000BB2B0	Hardpoints_GroupCount	function
+0x000BB300	Hardpoints_GroupEntry	function
+0x000BB380	SX2ActorPart::Attach	function
+0x00307130	g_attachments	data
+0x002D4B40	g_brpGroup0	data
+0x002D4B70	g_brpGroup0Count	data
+0x002D4B74	g_brpGroup1	data
+0x002D4BA4	g_brpGroup1Count	data
+0x002D4BA8	g_brpGroup3	data
+0x002D4BD8	g_brpGroup3Count	data
+0x002D4BDC	g_brpGroup2	data
+0x002D4C0C	g_brpGroup2Count	data
+0x002D4C10	g_brpGroup4	data
+0x002D4C2C	g_brpGroup4Count	data
+0x002D4C30	g_brpGroup5	data
+0x002D4C4C	g_brpGroup5Count	data

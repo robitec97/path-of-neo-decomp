@@ -1,0 +1,3 @@
+address	symbol	spec	evidence
+0x000E3B3F	??0CAudioManVector@@QAE@MMM@Z	conv=thiscall args=float,float,float ret=ptr	out-of-line copy of the (x, y, z) constructor that AudioManVector.cpp inlines (scale, cross); the front end calls it (0x000EC3A3, 0x000EC3F0)
+0x000E3B6B	??1CAudioManVector@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CAudioManVector (vptr = 0x0028A95C); the matrix code, CNP3 and the front end call it

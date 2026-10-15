@@ -1,0 +1,48 @@
+# Names of src/NoisePilot3/unknown/NP3PresetInstance.cpp. Class name from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: descriptive (set / clear bit 0x8000 / 0x10000 of a sample instance's flags; only CNP3PresetInstance::setSampleInstanceInitialSettings calls them)
+0x000D41CC	CNP3SampleInstance::setFlag8000	function
+0x000D41E2	CNP3SampleInstance::setFlag10000	function
+# evidence: constructor of the RTTI class (vptr 0x0028F194 store)
+0x000D41F7	CNP3PresetInstance::CNP3PresetInstance	function
+# evidence: vftable slot 24 (returns 1, the preset sound type)
+0x000D4240	CNP3PresetInstance::getType	function
+# evidence: messages "CNP3PresetInstance::operator=()", "::play()", "::setInitialSettings()", "::setup()", "::setSampleInstanceLoopingSettings()", "::pause()", "::resume()", "::onSampleInstancePlayingFailed()", "::onSampleInstanceStopped()", "::onSampleInstanceLooped()", "::stateReady()", "::stateLoaded()", "::statePreStopping()", "::stateUnloading()", "::setSampleInstanceInitialSettings()", "::checkRange()", "::stateLoadedMaster()", "::statePlaying()", "::update()"
+0x000D4244	CNP3PresetInstance::operator=	function
+0x000D42F3	CNP3PresetInstance::play	function
+0x000D442C	CNP3PresetInstance::setInitialSettings	function
+0x000D444D	CNP3PresetInstance::setup	function
+0x000D44E8	CNP3PresetInstance::setSampleInstanceLoopingSettings	function
+0x000D46B5	CNP3PresetInstance::pause	function
+0x000D4731	CNP3PresetInstance::resume	function
+0x000D47C0	CNP3PresetInstance::onSampleInstancePlayingFailed	function
+0x000D4837	CNP3PresetInstance::onSampleInstanceStopped	function
+0x000D48AE	CNP3PresetInstance::onSampleInstanceLooped	function
+0x000D4948	CNP3PresetInstance::stateReady	function
+0x000D49BF	CNP3PresetInstance::stateLoaded	function
+0x000D4A93	CNP3PresetInstance::statePreStopping	function
+0x000D4AE5	CNP3PresetInstance::stateUnloading	function
+0x000D4B20	CNP3PresetInstance::setSampleInstanceInitialSettings	function
+0x000D4F1E	CNP3PresetInstance::checkRange	function
+0x000D4FFB	CNP3PresetInstance::stateLoadedMaster	function
+0x000D5174	CNP3PresetInstance::statePlaying	function
+0x000D578D	CNP3PresetInstance::update	function
+# evidence: descriptive (CNP3::callbackPreset / callbackNP3 events; NP3Views.h calls them onPresetLoaded / onPresetFailed / onSample0 / onSample1 / onSample9)
+0x000D4314	CNP3PresetInstance::onPresetLoaded	function
+0x000D4325	CNP3PresetInstance::onPresetFailed	function
+0x000D4346	CNP3PresetInstance::onSampleInstanceCaptured	function
+0x000D4356	CNP3PresetInstance::onSampleInstanceCaptureFailed	function
+0x000D4375	CNP3PresetInstance::onSampleInstanceDone	function
+# evidence: descriptive (state handlers called by update's switch)
+0x000D4392	CNP3PresetInstance::stateCapturing	function
+0x000D43CF	CNP3PresetInstance::stateCaptured	function
+0x000D43E7	CNP3PresetInstance::statePrePlaying	function
+0x000D4409	CNP3PresetInstance::stateStopping	function
+# evidence: vftable slot 4 (stop, update until state 0, reset; the destructor calls it)
+0x000D4638	CNP3PresetInstance::shutdown	function
+# evidence: destructor (vptr store, shutdown, ~CNP3Instance); slot 0 calls it
+0x000D4FC3	CNP3PresetInstance::~CNP3PresetInstance	function
+# evidence: vftable slot 0 of CNP3PresetInstance (scalar deleting destructor)
+0x000D5771	CNP3PresetInstance::`scalar deleting destructor'	function
+# evidence: descriptive (counter of preset instances whose master preset is being captured)
+0x0030ACB8	g_np3PresetInstancesLoading_0030ACB8	data

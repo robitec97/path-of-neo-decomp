@@ -1,0 +1,22 @@
+# Names of src/NoisePilot3/unknown/AudioManVector.cpp. Class name from RTTI (CAudioManVector); normalize from its RIMTRACE message; the others descriptive.
+address	name	kind
+# evidence: constructor (vptr store 0x0028A95C, zero components)
+0x000E3B24	CAudioManVector::CAudioManVector	function
+# evidence: constructor (vptr store, components from the three float arguments)
+0x000E3B3F	CAudioManVector::CAudioManVector(x,y,z)	function
+# evidence: destructor (vptr store only)
+0x000E3B6B	CAudioManVector::~CAudioManVector	function
+# evidence: descriptive: *out = this * s
+0x000E3B72	CAudioManVector::scale	function
+# evidence: descriptive: scale(-1, this)
+0x000E3BD4	CAudioManVector::negate	function
+# evidence: descriptive: sqrt of the squared components; called by normalize ("Failed to get length")
+0x000E3BE5	CAudioManVector::getLength	function
+# evidence: descriptive: squared distance to another vector
+0x000E3C35	CAudioManVector::getDistanceSquared	function
+# evidence: message "CAudioManVector::normalize():  Failed to get length!"
+0x000E3C82	CAudioManVector::normalize	function
+# evidence: descriptive: cross product into *out
+0x000E3CEA	CAudioManVector::cross	function
+# evidence: descriptive: sqrt of getDistanceSquared
+0x000E3D79	CAudioManVector::getDistance	function

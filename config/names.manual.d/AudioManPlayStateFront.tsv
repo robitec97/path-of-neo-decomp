@@ -1,0 +1,54 @@
+# Names of src/NoisePilot3/unknown/AudioManPlayStateFront.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: sets/clears flag 0x200; called by operator= with the other's bit 9 (descriptive)
+0x000EB7AB	CAudioManPlayStateFront::setIsPausePending	function
+# evidence: CAudioManPlayState() then stores the CAudioManPlayStateFront vftable 0x0029A108 (RTTI)
+0x000EB7C1	CAudioManPlayStateFront::CAudioManPlayStateFront	function
+# evidence: vftable slot 5; message "CAudioManPlayStateFront::operator=():  Failed to setup this PlayState!"
+0x000EB7F2	CAudioManPlayStateFront::operator=	function
+# evidence: vftable slot 6: CAudioManPlayState::operator== and equal flag 0x100 (folded with the CNP3*Instance slot 26)
+0x000EB872	CAudioManPlayStateFront::operator==	function
+# evidence: vftable slot 7; message "CAudioManPlayStateFront::setup():  Failed to setup base!"
+0x000EB89C	CAudioManPlayStateFront::setup	function
+# evidence: play attempts + 1 and state 1 unless playing; called by CAudioManPerformanceFront::play/onPlayingFailed (descriptive)
+0x000EB921	CAudioManPlayStateFront::play	function
+# evidence: sets FLAG_STOP; called by CAudioManPerformanceFront::stop (message "::stop():  Failed to stop target PlayState!")
+0x000EB946	CAudioManPlayStateFront::stop	function
+# evidence: update() handler of state 3 (descriptive)
+0x000EB95B	CAudioManPlayStateFront::statePlaying	function
+# evidence: calls the play state's callback (event, handle, user1, user2) (descriptive)
+0x000EB970	CAudioManPlayStateFront::notify	function
+# evidence: state 7, event 3; called by CAudioManPerformanceFront::onPlayingFailed after the retries (descriptive)
+0x000EB98F	CAudioManPlayStateFront::onFailed	function
+# evidence: state 6, event 7; called by CAudioManPerformanceFront::onStopped
+0x000EB9B4	CAudioManPlayStateFront::onStopped	function
+# evidence: loop count + 1, event 8; called by CAudioManPerformanceFront::onLooped
+0x000EB9CF	CAudioManPlayStateFront::onLooped	function
+# evidence: message "CAudioManPlayStateFront::onEnqueueFailed():  ..."
+0x000EB9E6	CAudioManPlayStateFront::onEnqueueFailed	function
+# evidence: queued wave -1, event 4; called by CAudioManPerformanceFront::onPlayingQueued
+0x000EBA18	CAudioManPlayStateFront::onPlayingQueued	function
+# evidence: message "CAudioManPlayStateFront::onDequeued():  ..."
+0x000EBA30	CAudioManPlayStateFront::onDequeued	function
+# evidence: vftable slot 4: stop, poll update(), release request, voice back to the bank (descriptive)
+0x000EBA5B	CAudioManPlayStateFront::shutdown	function
+# evidence: performance command 3; called by CAudioManPerformanceFront::pause
+0x000EBB0E	CAudioManPlayStateFront::pause	function
+# evidence: performance command 4; called by CAudioManPerformanceFront::resume
+0x000EBB79	CAudioManPlayStateFront::resume	function
+# evidence: messages "CAudioManPlayStateFront::enqueue():  ..."
+0x000EBBFC	CAudioManPlayStateFront::enqueue	function
+# evidence: messages "CAudioManPlayStateFront::dequeue():  ..."
+0x000EBC9E	CAudioManPlayStateFront::dequeue	function
+# evidence: message "CAudioManPlayStateFront::onPlaying():  Failed to get queued Wave!"
+0x000EBCFA	CAudioManPlayStateFront::onPlaying	function
+# evidence: message "CAudioManPlayStateFront::stateReady():  Failed to get target Wave!"
+0x000EBDD6	CAudioManPlayStateFront::stateReady	function
+# evidence: update() handler of state 4: performance command 1 (descriptive)
+0x000EBE5C	CAudioManPlayStateFront::stateStop	function
+# evidence: vftable store, shutdown(), ~CAudioManPlayState
+0x000EBE97	CAudioManPlayStateFront::~CAudioManPlayStateFront	function
+# evidence: vftable slot 8; messages "CAudioManPlayStateFront::update():  ..."
+0x000EBECF	CAudioManPlayStateFront::update	function
+# evidence: vftable slot 0 (RTTI)
+0x000EBFAA	CAudioManPlayStateFront::scalarDeletingDestructor	function

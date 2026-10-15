@@ -27,6 +27,15 @@ public:
     virtual BOOL operator==(const CAudioManVector& other);               // slot 2, 0x000C9CAA
     // *out = *this * s (TRUE). Name descriptive.
     BOOL scale(f32 s, CAudioManVector* out);                             // 0x000E3B72
+    // Added for AudioManVector.cpp (0x000E3B24-0x000E3DAF; names descriptive
+    // except normalize(), which has a message):
+    CAudioManVector(f32 x, f32 y, f32 z);                                // 0x000E3B3F
+    BOOL negate();                                                       // 0x000E3BD4: scale(-1, this)
+    BOOL getLength(f32* out);                                            // 0x000E3BE5
+    BOOL getDistanceSquared(const CAudioManVector* other, f32* out);     // 0x000E3C35
+    BOOL normalize();                                                    // 0x000E3C82
+    BOOL cross(const CAudioManVector* other, CAudioManVector* out);      // 0x000E3CEA: *out = this x other
+    BOOL getDistance(const CAudioManVector* other, f32* out);            // 0x000E3D79
 
     // `delete` of a vector (vftable slot 0; compiler-generated, NP3.cpp's range).
     void* scalarDeletingDestructor(u32 flags);                           // 0x000C9CE5

@@ -1,0 +1,2 @@
+symbol	address	note
+??1CNP3PresetHeaderLocal@@QAE@XZ	0x00023ECD	the preset header local's destructor in CNP3Preset::stateLoaded (0x000D3B0E): the folded empty function, called out of line at the end of the local's life (EH state -1 before the call)

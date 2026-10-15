@@ -1,0 +1,3 @@
+address	symbol	spec	evidence
+0x000E338A	??1CAudioManMatrix@@UAE@XZ	conv=thiscall ret=void	out-of-line copy of the inline ~CAudioManMatrix (vptr = 0x00297830); the audio manager's front end calls it (0x000EA7C7, 0x000EB5A8), the scalar deleting destructor 0x000E33EF inlines it
+0x000E33EF	??_GCAudioManMatrix@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CAudioManMatrix vftable (0x00297830): the destructor inlined (its vptr store), then the class operator delete (0x000E449A) when flag & 1

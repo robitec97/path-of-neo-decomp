@@ -1,0 +1,32 @@
+# Names of src/NoisePilot3/unknown/AudioManUtility.cpp. Only Get2DVoiceTypeForChannelCount has a message; the NP3_* names are descriptive (as NP3.cpp / NP3MixMan.cpp already used them).
+address	name	kind
+# evidence: descriptive: ln(ratio) * log2(e) * 12, clamped to +-24 semitones
+0x000E380C	NP3_ScalarToSemitones_000E380C	function
+# evidence: descriptive: table or pow(2, s / 12), clamped to ratios 0.25..4
+0x000E3853	NP3_SemitonesToScalar_000E3853	function
+# evidence: descriptive: log10(g) * 20, clamped to -80..0 dB
+0x000E38D6	NP3_ScalarToDb_000E38D6	function
+# evidence: descriptive: table or pow(10, db / 20), clamped to 1e-4..1
+0x000E3917	NP3_DbToScalar_000E3917	function
+# evidence: message "Get2DVoiceTypeForChannelCount():  Invalid channel count (%u)!"
+0x000E3987	Get2DVoiceTypeForChannelCount	function
+# evidence: descriptive: XGetAudioFlags() is surround with the AC-3 bit
+0x000E39C8	NP3_GetIsSurroundAC3_000E39C8	function
+# evidence: descriptive: NoisePilot3 heap array of 4-byte elements (count or 1), reported to CHeap::trackAlloc
+0x000E39E8	NP3New<float>	function
+# evidence: descriptive: frees a plain heap array, clears the pointer (NP3.cpp's NP3Delete<u8>)
+0x000E3A19	NP3Delete<float>	function
+# evidence: descriptive: builds the 481-entry semitone table (CNP3::setup)
+0x000E3A40	NP3_SetupSemitoneTable_000E3A40	function
+# evidence: descriptive: frees the semitone table (CNP3::shutdown)
+0x000E3AA2	NP3_ShutdownTables_000E3AA2	function
+# evidence: descriptive: builds the 801-entry decibel table (CNP3::setup)
+0x000E3AB4	NP3_SetupDecibelTable_000E3AB4	function
+# evidence: descriptive: frees the decibel table (CNP3::shutdown)
+0x000E3B12	NP3_ShutdownTables_000E3B12	function
+# evidence: descriptive: semitone lookup table, built by 0x000E3A40, read by 0x000E3853
+0x0030ACD4	g_np3SemitoneTable_0030ACD4	data
+# evidence: descriptive: decibel lookup table, built by 0x000E3AB4, read by 0x000E3917
+0x0030ACD8	g_np3DecibelTable_0030ACD8	data
+# evidence: XAPI: ExQueryNonVolatileSetting(9 = XC_AUDIO_FLAGS), AV pack adjustments (XDK XGetAudioFlags)
+0x0017C7FB	XGetAudioFlags	function

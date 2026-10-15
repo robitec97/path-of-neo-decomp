@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000EBFAA	??_GCAudioManPlayStateFront@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0030ACF4:0 poke=0x4F000100:0x0029A108 poke=0x4F000104:0 poke=0x4F000118:0 poke=0x4F00011C:0xFFFFFFFF poke=0x4F000110:0xFFFFFFFF	slot 0 of the CAudioManPlayStateFront vftable (0x0029A108): ~CAudioManPlayStateFront (0x000EBE97), then CHeapBase::operator delete (0x000F02B2) when flag & 1

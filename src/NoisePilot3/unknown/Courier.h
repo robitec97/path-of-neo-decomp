@@ -2,15 +2,13 @@
 // thread) and a back end (worker thread): packets of a command type and id plus
 // data, written into one ring buffer and handed to the partner courier.
 //
-// Declarations only: Courier.cpp (0x000ED8A8-0x000EE28D, before Heap.cpp) is not
-// reconstructed; the methods are bound to their original addresses with PON_REF
-// in the files that call them (DiskManBack.cpp, DiskManFront.cpp). Class name
-// and base from RTTI (.?AVCCourier@@, base CHeapBase, vftable 0x0029AB18: scalar
-// deleting destructor 0x000EDB6F); method names from its messages (setup,
-// sendMessage, enqueuePacketBegin/Data/DataU32/DataU32s/End,
-// dequeuePacketData/DataU32/DataU32s). update, receivePacket and shutdown are
-// descriptive, as are the members (only the size and the set-up flag matter to
-// the disk manager, which embeds couriers).
+// Reconstructed in Courier.cpp (0x000ED8A8-0x000EE28D, before Heap.cpp; see
+// docs/findings/Courier.md). Class name and base from RTTI (.?AVCCourier@@, base
+// CHeapBase, vftable 0x0029AB18: scalar deleting destructor 0x000EDB6F); method
+// names from its messages (setup, sendMessage,
+// enqueuePacketBegin/Data/DataU32/DataU32s/DataF32/End,
+// dequeuePacketData/DataU32/DataU32s/DataF32). update, receivePacket, shutdown,
+// the ring-buffer helpers and the members are descriptive.
 #pragma once
 #include "NoisePilot3/unknown/HeapBase.h"
 
@@ -42,6 +40,21 @@ public:
     BOOL enqueuePacketDataU32(u32 value);                      // 0x000EE1EC
     BOOL enqueuePacketDataU32s(u32 count, ...);                // 0x000EE217: u32 each (cdecl)
     BOOL enqueuePacketEnd();                                   // 0x000ED9C2
+    BOOL dequeuePacketDataF32(f32* value);                     // 0x000EDE79
+    BOOL enqueuePacketDataF32(f32 value);                      // 0x000EE263
+
+    // Packet header word: bits 0-9 data size, 10-13 command id, 14-15 command
+    // type, 16-31 the length of the message it starts (set by sendMessage).
+    static BOOL packHeader(u32 length, u32 type, u32 id, u32 size, u32* header);      // 0x000ED8EE
+    static BOOL unpackHeader(u32 header, u32* length, u32* type, u32* id, u32* size); // 0x000ED910: NULL skips
+    // Bytes waiting in the receive ring.
+    u32 getReceivedSize();                                     // 0x000ED95A
+    // Copies into the receive ring (the partner's sendMessage), waiting for room.
+    BOOL writeReceived(const void* data, u32 size);            // 0x000EDB8B
+    // Copies out of the receive ring (data NULL skips), waiting for data.
+    BOOL readReceived(void* data, u32 size);                   // 0x000EDC32
+    // writeReceived() if set up (called on the partner).
+    BOOL receiveMessage(const void* data, u32 size);           // 0x000EDCDA
 
     u32 m_isSetup;         // 0x04
     u32 m_mode;            // 0x08 setup()'s first argument (-1 when shut down)
@@ -50,13 +63,24 @@ public:
     void* m_sendAlloc;     // 0x14
     u8* m_receiveBuffer;   // 0x18
     void* m_receiveAlloc;  // 0x1C
-    u32 m_state[8];        // 0x20 ring buffer positions (not used by the disk manager)
+    // Send ring: packets are built at m_writePos (m_packetSize bytes so far,
+    // header included); sendMessage hands m_sendPos..m_writePos (or ..m_sendEnd
+    // when the writer has wrapped) to the partner as one message.
+    u32 m_inFlight;        // 0x20 offset of the message being handed over, -1 when none
+    u32 m_inFlightSize;    // 0x24 its size rounded up to 64
+    u32 m_sendPos;         // 0x28 start of the data not sent yet
+    u32 m_writePos;        // 0x2C end of the finished packets
+    u32 m_packetSize;      // 0x30 0 when no packet is open
+    u32 m_sendEnd;         // 0x34 end of the data before the writer wrapped
+    // Receive ring.
+    u32 m_receiveWrite;    // 0x38
+    u32 m_receiveRead;     // 0x3C
     CCourier* m_partner;   // 0x40
 };
 PON_SIZE(CCourier, 0x44);
 
-// Original addresses (the constructor and destructor, which cannot be named
-// here, are in config/symbols.d/DiskManBack.tsv).
+// Original addresses (also defined in Courier.cpp; the constructor and
+// destructor, which cannot be named here, are in config/symbols.d/DiskManBack.tsv).
 PON_REF(0x000EDA93, &CCourier::setup);
 PON_REF(0x000ED974, &CCourier::shutdown);
 PON_REF(0x000EDFBA, &CCourier::update);
@@ -70,3 +94,5 @@ PON_REF(0x000EE0E9, &CCourier::enqueuePacketData);
 PON_REF(0x000EE1EC, &CCourier::enqueuePacketDataU32);
 PON_REF(0x000EE217, &CCourier::enqueuePacketDataU32s);
 PON_REF(0x000ED9C2, &CCourier::enqueuePacketEnd);
+PON_REF(0x000EDE79, &CCourier::dequeuePacketDataF32);
+PON_REF(0x000EE263, &CCourier::enqueuePacketDataF32);

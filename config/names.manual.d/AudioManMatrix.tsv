@@ -1,0 +1,28 @@
+# Names of src/NoisePilot3/unknown/AudioManMatrix.cpp. Class name from RTTI; no messages, method names descriptive (behaviour).
+address	name	kind
+# evidence: out-of-line copy of the inline destructor (vptr store 0x00297830)
+0x000E338A	CAudioManMatrix::~CAudioManMatrix	function
+# evidence: vftable slot 1 (copies the sixteen floats)
+0x000E3391	CAudioManMatrix::operator=	function
+# evidence: descriptive: row = (v, row == 3 ? 1 : 0)
+0x000E33B3	CAudioManMatrix::setRow	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E33EF	CAudioManMatrix::scalarDeletingDestructor	function
+# evidence: descriptive: identity
+0x000E340C	CAudioManMatrix::setIdentity	function
+# evidence: descriptive: all zero
+0x000E346B	CAudioManMatrix::setZero	function
+# evidence: descriptive: row-vector point transform
+0x000E34C2	CAudioManMatrix::transformPoint	function
+# evidence: descriptive: setRow 0..3
+0x000E359B	CAudioManMatrix::setRows	function
+# evidence: descriptive: identity, row 3 = t
+0x000E35EA	CAudioManMatrix::setTranslation	function
+# evidence: descriptive: setTranslation(-t)
+0x000E3607	CAudioManMatrix::setInverseTranslation	function
+# evidence: constructor of the RTTI class (vptr store, setZero)
+0x000E3669	CAudioManMatrix::CAudioManMatrix	function
+# evidence: descriptive: *this = transpose
+0x000E3677	CAudioManMatrix::transpose	function
+# evidence: descriptive: *out = this * other
+0x000E3729	CAudioManMatrix::multiply	function

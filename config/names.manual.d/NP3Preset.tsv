@@ -1,0 +1,47 @@
+# Names of src/NoisePilot3/unknown/NP3Preset.cpp. Class name from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: descriptive (sets / clears bit 0x08 / 0x40 / 0x80 of the preset's flags; CNP3Preset::setup calls them; bodies shared with other classes' setters)
+0x000D3454	CNP3Preset::setFlag08	function
+0x000D346A	CNP3Preset::setFlag40	function
+0x000D3480	CNP3Preset::setFlag80	function
+# evidence: constructor of the RTTI class (vptr 0x0028EEAC store)
+0x000D3496	CNP3Preset::CNP3Preset	function
+# evidence: vftable slot 2 (compares the ids)
+0x000D352C	CNP3Preset::operator==	function
+# evidence: descriptive (sets the unload flag; NP3Views.h calls it unloadData)
+0x000D353E	CNP3Preset::unload	function
+# evidence: descriptive (state handlers called by CNP3Preset::update's switch)
+0x000D3552	CNP3Preset::stateLoading	function
+0x000D356D	CNP3Preset::stateCapturing	function
+0x000D3588	CNP3Preset::stateFailed	function
+0x000D359D	CNP3Preset::stateUnloaded	function
+0x000D360E	CNP3Preset::stateCaptured	function
+0x000D36A5	CNP3Preset::statePlayable	function
+0x000D36D5	CNP3Preset::stateCaptureFailed	function
+0x000D3DD6	CNP3Preset::stateUnloading	function
+# evidence: descriptive (calls the owner callback at +0x10 with event, index, user)
+0x000D35BA	CNP3Preset::notify	function
+# evidence: message "CNP3Preset::loadAbort():  Abort attempted on Preset in state %i!"
+0x000D35D6	CNP3Preset::loadAbort	function
+# evidence: message "CNP3Preset::unloadData():  Failed to release Sample!" (named releaseData in the source: NP3.cpp binds unloadData to 0x000D353E)
+0x000D372A	CNP3Preset::releaseData	function
+# evidence: messages "CNP3Preset::callbackLoaded()" / "CNP3Preset::callbackAudioMan()"
+0x000D37DB	CNP3Preset::callbackLoaded	function
+0x000D3885	CNP3Preset::callbackAudioMan	function
+# evidence: descriptive (starts a load: state 1)
+0x000D38F5	CNP3Preset::load	function
+# evidence: messages "CNP3Preset::stateReady()", "CNP3Preset::update()", "CNP3Preset::setup()", "CNP3Preset::operator=()"
+0x000D393C	CNP3Preset::stateReady	function
+0x000D3E01	CNP3Preset::update	function
+0x000D3FE7	CNP3Preset::setup	function
+0x000D40C8	CNP3Preset::operator=	function
+# evidence: descriptive (state 3: parses the data, captures the samples)
+0x000D3B0E	CNP3Preset::stateLoaded	function
+# evidence: descriptive (unload, update until state 0, reset; called by the destructor and operator=)
+0x000D3F1D	CNP3Preset::shutdown	function
+# evidence: destructor (vptr store, shutdown, member / base destructors); slot 0 calls it
+0x000D3F9D	CNP3Preset::~CNP3Preset	function
+# evidence: vftable slot 0 of CNP3Preset (scalar deleting destructor)
+0x000D40AC	CNP3Preset::`scalar deleting destructor'	function
+# evidence: descriptive (counter of FLAG_10 presets whose data load is under way; CNP3ResourceManRequest waits for 0)
+0x0030ACB4	g_np3PresetsLoading_0030ACB4	data

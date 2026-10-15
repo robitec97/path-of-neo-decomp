@@ -1,0 +1,34 @@
+# Names of src/NoisePilot3/unknown/AudioManWaveFront.cpp. Class names from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: copies the four words; called by CChain<CAudioManWaveFrontCallback>::remove/add (class name from RTTI CChain<CAudioManWaveFrontCallback>)
+0x000ED3FC	CAudioManWaveFrontCallback::operator=	function
+# evidence: compares the four words; called by CChain<CAudioManWaveFrontCallback>::find/add
+0x000ED41F	CAudioManWaveFrontCallback::operator==	function
+# evidence: CAudioManWave() then stores the CAudioManWaveFront vftable 0x0029A9A0 (RTTI)
+0x000ED44B	CAudioManWaveFront::CAudioManWaveFront	function
+# evidence: vftable slot 5; message "CAudioManWaveFront::operator=():  Failed to setup this Wave!"
+0x000ED476	CAudioManWaveFront::operator=	function
+# evidence: vftable slot 3; message "CAudioManWaveFront::setup():  Failed to setup base!"
+0x000ED530	CAudioManWaveFront::setup	function
+# evidence: load attempts + 1, back to STATE_LOAD; called by CAudioManBankFront::onWaveLoadingFailed (descriptive)
+0x000ED5B4	CAudioManWaveFront::retryLoad	function
+# evidence: message "CAudioManWaveFront::unload():  Unloading non-aged Wave!"
+0x000ED5D6	CAudioManWaveFront::unload	function
+# evidence: update() handler of state 5 (descriptive)
+0x000ED607	CAudioManWaveFront::stateUnloading	function
+# evidence: vftable slot 4: unload, poll update() until state 0, CAudioManWave::shutdown (descriptive)
+0x000ED61D	CAudioManWaveFront::shutdown	function
+# evidence: state 6, tells the bank's callbacks (failed = 1); called by CAudioManBankFront::onWaveLoadingFailed (descriptive)
+0x000ED66F	CAudioManWaveFront::onLoadFailed	function
+# evidence: stores the back end's handle, state 3, tells the bank's callbacks; called by CAudioManBankFront::onWaveLoaded (descriptive)
+0x000ED6A1	CAudioManWaveFront::onLoaded	function
+# evidence: update() handler of state 1: bank command 0 with handle, sample, file, offset, flags (descriptive)
+0x000ED6EC	CAudioManWaveFront::stateLoad	function
+# evidence: update() handler of state 4: bank command 1 with the back-end handle (descriptive)
+0x000ED74B	CAudioManWaveFront::stateUnload	function
+# evidence: vftable store, shutdown(), ~CAudioManWave; called by the scalar deleting destructor
+0x000ED786	CAudioManWaveFront::~CAudioManWaveFront	function
+# evidence: vftable slot 6; messages "CAudioManWaveFront::update():  ..."
+0x000ED7BE	CAudioManWaveFront::update	function
+# evidence: vftable slot 0 (RTTI)
+0x000ED88C	CAudioManWaveFront::scalarDeletingDestructor	function

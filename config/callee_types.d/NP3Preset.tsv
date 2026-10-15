@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000CE7EF		u16,int,int,int,int,int,int,int,int,int,int,int,int,int,int	CNP3::captureSample: the sample id is a u16 (`movzx eax, di`; forwarded whole to captureWave); CNP3Preset::stateLoaded pushes edx after `mov dx, word ptr [eax]`

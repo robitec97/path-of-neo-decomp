@@ -1,0 +1,3 @@
+# address	symbol	spec	evidence (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00168794	??_GsgRenderElement@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgRenderElement vftable (0x002ADDD4): calls ~sgRenderElement (0x0016875A), deletes when flag & 1

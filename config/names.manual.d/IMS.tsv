@@ -1,0 +1,138 @@
+# Names of src/NoisePilot3/unknown/IMS.cpp (CIMS, the interactive music system, and the header helpers kept in its file). Class names from RTTI; method names from the "CIMS::<name>()" / "CNP3MixMan::<name>()" messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: descriptive (m_state 0x10 or 0x11; start() returns early when it is TRUE)
+0x000C78CC	CIMS::getIsPlaying	function
+# evidence: messages "CNP3MixMan::getGroupMixingGain():  No data loaded!" / "Group ID %u is out of range!"
+0x000C78E3	CNP3MixMan::getGroupMixingGain	function
+# evidence: stores the CIMS vftable (RTTI .?AVCIMS@@, 0x00289BCC) after CHeapBase(); NP3New<CIMS> calls it
+0x000C7928	CIMS::CIMS	function
+# evidence: descriptive (deletes the instance 0x0030AC38 through vftable slot 0; CNP3::shutdown calls it)
+0x000C7A25	CIMS::destroy	function
+# evidence: descriptive (index of the song whose style matches; "No song available for style %i")
+0x000C7A40	CIMS::findSong	function
+# evidence: descriptive (update() state 2: the version read is done)
+0x000C7A8B	CIMS::stateLoadingVersion	function
+# evidence: descriptive (update() state 4)
+0x000C7AA9	CIMS::stateLoadingIndexHeader	function
+# evidence: descriptive (update() state 6)
+0x000C7AC7	CIMS::stateLoadingIndexBody	function
+# evidence: descriptive (update() state 9)
+0x000C7AE5	CIMS::stateLoadingDataHeader	function
+# evidence: descriptive (update() state 11)
+0x000C7B03	CIMS::stateLoadingData	function
+# evidence: descriptive (update() state 12: fixes up the loaded data's pointers)
+0x000C7B21	CIMS::stateLoadedData	function
+# evidence: descriptive (update() state 14: sets the loaded flag, goes to state 15 "stopped")
+0x000C7C4A	CIMS::stateLoaded	function
+# evidence: descriptive (the current song's style; start()'s "old style")
+0x000C7C6B	CIMS::getCurrentStyle	function
+# evidence: NoisePilot3's `new T` / `new T[n]` pattern (NP3New) with the folded CNP3Index constructor 0x0002C194 and ~CNP3Index 0x000D1801
+0x000C7C94	NP3New<CNP3Index>	function
+# evidence: NP3_HeapNew(count, 0, 0, 0, 0) + CHeap::trackAlloc; NP3MixMan.cpp / NP3.cpp bind NP3New<u8> here
+0x000C7D32	NP3New<u8>	function
+# evidence: NP3New pattern with CNP3IndexEntry() 0x000D1290
+0x000C7D5C	NP3New<CNP3IndexEntry>	function
+# evidence: compiler-generated vector deleting destructor (eh vector destructor iterator with ~CNP3Index, size 8)
+0x000C7DFA	CNP3Index::vectorDeletingDestructor	function
+# evidence: compiler-generated vector deleting destructor (eh vector destructor iterator with the empty ~CNP3IndexEntry, size 4)
+0x000C7E45	CNP3IndexEntry::vectorDeletingDestructor	function
+# evidence: NoisePilot3's NP3Delete pattern (delete / vector deleting destructor(3), CHeap::trackFree, p = NULL)
+0x000C7E90	NP3Delete<CNP3Index>	function
+# evidence: messages "CIMS::start():  Could not start with old style -- ..."
+0x000C7EC8	CIMS::start	function
+# evidence: message "CIMS::pause():  Failed to pause Sample instance!"
+0x000C7F94	CIMS::pause	function
+# evidence: message "CIMS::resume():  Failed to resume Sample instance!"
+0x000C7FD3	CIMS::resume	function
+# evidence: messages "CIMS::updateVolume():" / "CIMS::udpateVolume():"
+0x000C8018	CIMS::updateVolume	function
+# evidence: message "CIMS::stateLoadedIndexBody():  Not enough memory for index entries!"
+0x000C81B9	CIMS::stateLoadedIndexBody	function
+# evidence: descriptive (updateVolume(), then the start segment is cleared; called when a regular segment starts)
+0x000C8275	CIMS::onSegmentStarted	function
+# evidence: descriptive (releases the queued / playing samples, clears the loop counts, state 15 "stopped")
+0x000C8289	CIMS::reset	function
+# evidence: message "CIMS::enqueueSample():  Enqueue failed!"
+0x000C8302	CIMS::enqueueSample	function
+# evidence: descriptive (0: stop now, -1: at the segment's end, else fade out; NP3.cpp's view called it stop too)
+0x000C8342	CIMS::stop	function
+# evidence: descriptive (stop(0), frees the buffers and the index, clears the set-up flag; the destructor calls it)
+0x000C842C	CIMS::shutdown	function
+# evidence: stores the CIMS vftable, calls shutdown() and ~CHeapBase; the eh vector iterators get it with CIMS()
+0x000C84E9	CIMS::~CIMS	function
+# evidence: descriptive (names the data files: "VersionV3", WAD name padding; sets the set-up flag)
+0x000C8521	CIMS::setup	function
+# evidence: NP3New pattern with CHeapBase::operator new / new[], CIMS() 0x000C7928 and ~CIMS 0x000C84E9, size 0x350
+0x000C86CB	NP3New<CIMS>	function
+# evidence: CIMS vftable slot 0 (RTTI 0x00289BCC): compiler-generated vector deleting destructor
+0x000C8779	CIMS::vectorDeletingDestructor	function
+# evidence: descriptive (NP3New the instance 0x0030AC38 unless it exists; CNP3::setup calls it)
+0x000C87C7	CIMS::create	function
+# evidence: descriptive (create(), then the instance; out of line)
+0x000C87EE	CIMS::getInstance	function
+# evidence: messages "CIMS::callbackNP3():"
+0x000C87F9	CIMS::callbackNP3	function
+# evidence: messages "CIMS::callbackAudioMan():"
+0x000C8985	CIMS::callbackAudioMan	function
+# evidence: message "CIMS::callbackDiskMan():  only read %u/%u bytes!"
+0x000C8A4F	CIMS::callbackDiskMan	function
+# evidence: message "CIMS::stateReady():  Failed to request read of IMS version!"
+0x000C8A88	CIMS::stateReady	function
+# evidence: messages "CIMS::stateLoadedVersion():"
+0x000C8B12	CIMS::stateLoadedVersion	function
+# evidence: messages "CIMS::stateLoadedIndexHeader():"
+0x000C8C44	CIMS::stateLoadedIndexHeader	function
+# evidence: message "CIMS::stateLoadedIndex():  Failed to request read of IMS data file size!"
+0x000C8D63	CIMS::stateLoadedIndex	function
+# evidence: messages "CIMS::stateLoadedDataHeader():" (its out-of-memory message says "CIMS::stateLoadedHeader()")
+0x000C8DED	CIMS::stateLoadedDataHeader	function
+# evidence: messages "CIMS::playRegularSegment():"
+0x000C8EED	CIMS::playRegularSegment	function
+# evidence: messages "CIMS::playBeginning():"
+0x000C9080	CIMS::playBeginning	function
+# evidence: message "CIMS::playEnd():  Failed to capture Sample!"
+0x000C91BE	CIMS::playEnd	function
+# evidence: message "CIMS::playTransition():  Failed to capture Sample!"
+0x000C9227	CIMS::playTransition	function
+# evidence: messages "CIMS::stateStopped():"
+0x000C9291	CIMS::stateStopped	function
+# evidence: messages "CIMS::statePlayingRegular():"
+0x000C940B	CIMS::statePlayingRegular	function
+# evidence: message "CIMS::statePlayingBeginning():  Failed to play regular segment!"
+0x000C96BC	CIMS::statePlayingBeginning	function
+# evidence: message "CIMS::statePlayingTransition():  Failed to play regular segment!"
+0x000C9710	CIMS::statePlayingTransition	function
+# evidence: messages "CIMS::statePlaying():"
+0x000C976B	CIMS::statePlaying	function
+# evidence: message "CIMS::update():  Invalid state %i!"
+0x000C9840	CIMS::update	function
+# evidence: descriptive (strcpy to CAudioManConfig +0x04 unless 0x60 chars or longer; NP3.cpp's view)
+0x000C9996	CAudioManConfig::setDspImageName	function
+# evidence: descriptive (strcpy to CAudioManConfig +0x80; NP3.cpp's view)
+0x000C99C2	CAudioManConfig::setSampleWadName	function
+# evidence: descriptive (sets / clears bit 1 of an instance's flags; CNP3::setIsFastLoaded calls it); NP3.cpp's name
+0x000C99F1	NP3_SetFlag2_000C99F1	function
+# evidence: descriptive (sample instance state 4 or 9); NP3.cpp's view
+0x000C9A07	CNP3SampleInstance::getIsFailed	function
+# evidence: descriptive (++ the u16 at +0xA0 unless 0xFFFF); NP3Preset.h
+0x000C9A1B	CNP3Preset::addRef	function
+# evidence: descriptive (-- the u16 at +0xA0 unless 0); NP3Preset.h
+0x000C9A36	CNP3Preset::release	function
+# evidence: descriptive (state 6 and flag 2 clear); NP3Preset.h
+0x000C9A4F	CNP3Preset::getIsLoaded	function
+# evidence: descriptive (the name hash's loop, called by NP3Batch_Hash_000C9ABF with the batch directory's three parameters)
+0x000C9A65	NP3Batch_HashString_000C9A65	function
+# evidence: reads m_isSetup and CNP3 +0x318 (the group gains, NP3.h); CIMS::updateVolume asks for the music group's gain
+0x000C9B93	CNP3::getGroupGain	function
+# evidence: ++ CNP3 +0x334 (group mute counts); MoviePlayer mutes the game's sound with it
+0x000C9BB4	CNP3::muteGroup	function
+# evidence: -- / clears CNP3 +0x334
+0x000C9BD1	CNP3::unmuteGroup	function
+# evidence: CNP3 +0x334 != 0; CIMS::updateVolume's "Failed to get global mute flag!"
+0x000C9C01	CNP3::getIsGroupMuted	function
+# evidence: CNP3 +0x350 != 0 (group pause counts)
+0x000C9C22	CNP3::getIsGroupPaused	function
+# evidence: getIsGroupPaused of the category's global group (the switch of CNP3's group functions)
+0x000C9C43	CNP3::getIsCategoryPaused	function
+# evidence: the CIMS instance pointer: create() / destroy() / getInstance() (NP3.cpp's g_np3IMS_0030AC38)
+0x0030AC38	CIMS::s_instance	data

@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000D84F7	??_GCNP3Slider@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CNP3Slider vftable (0x00292290): ~CNP3Slider (0x000D8319), then CHeapBase's operator delete (0x000F02B2) when flag & 1

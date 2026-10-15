@@ -1,0 +1,26 @@
+# Names of src/NoisePilot3/unknown/ReverbMan.cpp. Class name from RTTI (CReverbMan); "ReverbMan" also in "CNP3::setup():  Failed to setup ReverbMan!"; method names descriptive (no strings).
+address	name	kind
+# evidence: constructor / destructor of the RTTI class (vptr 0x00292298 stores)
+0x000D8513	CReverbMan::CReverbMan	function
+0x000D8CB6	CReverbMan::~CReverbMan	function
+# evidence: descriptive (deletes the instance 0x0030ACC0 through slot 0; CNP3::shutdown calls it)
+0x000D8594	CReverbMan::destroy	function
+# evidence: descriptive (CNP3::update calls it each frame; advances the two sliders)
+0x000D85AF	CReverbMan::update	function
+# evidence: descriptive (the level scripts start a reverb slot: priority, type 0..6, wetness, time)
+0x000D86CF	CReverbMan::start	function
+# evidence: descriptive (the level scripts stop a slot)
+0x000D899E	CReverbMan::stop	function
+# evidence: descriptive (CNP3::pauseAll passes FALSE, resumeAll TRUE; counted)
+0x000D8BD5	CReverbMan::setIsEnabled	function
+0x000D8C87	CReverbMan::shutdown	function
+0x000D8D0F	CReverbMan::setup	function
+# evidence: NP3New of the class (operator new 0xD4 / new[] with ctor 0x000D8513, dtor 0x000D8CB6)
+0x000D8D86	NP3New<CReverbMan>	function
+# evidence: vftable slot 0 of CReverbMan
+0x000D8E34	CReverbMan::`vector deleting destructor'	function
+# evidence: create-on-first-use of 0x0030ACC0 / create then the instance (game callers use the returned pointer)
+0x000D8E82	CReverbMan::create	function
+0x000D8EA9	CReverbMan::getInstance	function
+# evidence: the instance pointer create() fills
+0x0030ACC0	CReverbMan::s_instance	data

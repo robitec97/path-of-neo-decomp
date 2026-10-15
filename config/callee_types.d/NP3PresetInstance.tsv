@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x000E3853	double		semitones to a pitch scalar (audio manager's table / PowF): returns ST0 unrounded (callers fstp it to a float, or CNP3PresetInstance::statePlaying multiplies it on the x87 stack)

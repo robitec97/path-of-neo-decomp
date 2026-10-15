@@ -1,0 +1,58 @@
+# Names of src/NoisePilot3/unknown/NP3SampleInstance.cpp. Class name from RTTI; method names from the RIMTRACE messages where noted, otherwise descriptive.
+address	name	kind
+# evidence: constructor of the RTTI class (vptr 0x00290C2C store)
+0x000D6678	CNP3SampleInstance::CNP3SampleInstance	function
+# evidence: messages "CNP3SampleInstance::operator=()", "::setup()", "::play()", "::playAbort()", "::enqueue()", "::dequeue()", "::getSampleQueued()", "::pause()", "::resume()", "::setPriority()", "::stateReady()", "::statePreStopping()", "::stateUnloading()", "::setInitialSettings()", "::update()"
+0x000D66DE	CNP3SampleInstance::operator=	function
+0x000D67AE	CNP3SampleInstance::setup	function
+0x000D6868	CNP3SampleInstance::play	function
+0x000D68A1	CNP3SampleInstance::playAbort	function
+0x000D6B46	CNP3SampleInstance::enqueue	function
+0x000D6B8D	CNP3SampleInstance::dequeue	function
+0x000D6BD5	CNP3SampleInstance::getSampleQueued	function
+0x000D6C1C	CNP3SampleInstance::pause	function
+0x000D6C6F	CNP3SampleInstance::resume	function
+0x000D6CD1	CNP3SampleInstance::setPriority	function
+0x000D7162	CNP3SampleInstance::stateReady	function
+0x000D7207	CNP3SampleInstance::statePreStopping	function
+0x000D726C	CNP3SampleInstance::stateUnloading	function
+0x000D72A7	CNP3SampleInstance::setInitialSettings	function
+0x000D7494	CNP3SampleInstance::update	function
+# evidence: messages "CNP3SampleInstance::setGain()" / "::setPitch()" (vftable slots 31 / 32; the base class has its own setGain / setPitch)
+0x000D6D4A	CNP3SampleInstance::setSampleGain	function
+0x000D6DD0	CNP3SampleInstance::setSamplePitch	function
+# evidence: messages "CNP3SampleInstance::setReverbWetness()" / "::setDopplerFactor()" (overrides of CNP3Instance slots 12 / 19, whose names in NP3Instance.h are setPan / setReverbMix)
+0x000D6E56	CNP3SampleInstance::setReverbWetness	function
+0x000D6F9A	CNP3SampleInstance::setDopplerFactor	function
+# evidence: messages "CNP3SampleInstance::setPosition()" / "::setMinMaxDistance()" / "::setChannelGains()"
+0x000D6EB4	CNP3SampleInstance::setPosition	function
+0x000D6F11	CNP3SampleInstance::setMinMaxDistance	function
+0x000D6FFF	CNP3SampleInstance::setChannelGains	function
+# evidence: descriptive (the audio manager's events 0-9 via CNP3::callbackAudioMan; NP3Views.h's names)
+0x000D70AD	CNP3SampleInstance::onAudioMan0	function
+0x000D70EF	CNP3SampleInstance::onAudioMan1	function
+0x000D68DD	CNP3SampleInstance::onAudioMan2	function
+0x000D7131	CNP3SampleInstance::onAudioMan3	function
+0x000D6909	CNP3SampleInstance::onAudioMan4	function
+0x000D691D	CNP3SampleInstance::onAudioMan5	function
+0x000D6931	CNP3SampleInstance::onAudioMan6	function
+0x000D6945	CNP3SampleInstance::onAudioMan7	function
+0x000D696F	CNP3SampleInstance::onAudioMan8	function
+0x000D6983	CNP3SampleInstance::onAudioMan9	function
+# evidence: descriptive (state handlers called by update's switch; 0x000D69C1 is also the preset / sequence instances' last state)
+0x000D698E	CNP3SampleInstance::stateLoadFailed	function
+0x000D699F	CNP3SampleInstance::statePlaying	function
+0x000D69B0	CNP3SampleInstance::stateStartFailed	function
+0x000D69C1	CNP3SampleInstance::stateDone	function
+0x000D73F4	CNP3SampleInstance::stateLoaded	function
+# evidence: descriptive (clamp to [0.0001, 1] / [0.25, 4] into +0x80 / +0x84 / +0x88 / +0x8C; CNP3PresetInstance's messages "Failed to set native gain / aux gain / native pitch / aux pitch")
+0x000D69D0	CNP3SampleInstance::setNativeGain	function
+0x000D6A0B	CNP3SampleInstance::setAuxGain	function
+0x000D6A46	CNP3SampleInstance::setNativePitch	function
+0x000D6A81	CNP3SampleInstance::setAuxPitch	function
+# evidence: vftable slot 4 (stop, update until state 0, reset; the destructor calls it)
+0x000D6ABC	CNP3SampleInstance::shutdown	function
+# evidence: destructor (vptr store, shutdown, ~CNP3Instance); slot 0 calls it
+0x000D73BC	CNP3SampleInstance::~CNP3SampleInstance	function
+# evidence: vftable slot 0 of CNP3SampleInstance (scalar deleting destructor)
+0x000D7478	CNP3SampleInstance::`scalar deleting destructor'	function

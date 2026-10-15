@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x000E3EA0	??_GCAudioManVoice@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the CAudioManVoice vftable (0x002978C0): ~CAudioManVoice (0x000E3E82), then CHeapBase::operator delete (0x000F02B2) when flag & 1

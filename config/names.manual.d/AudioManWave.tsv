@@ -1,0 +1,20 @@
+# Names of src/NoisePilot3/unknown/AudioManWave.cpp. Class name from RTTI; operator= from its RIMTRACE message; the others descriptive (flag meanings from the back end's use, see docs/findings/AudioManBack.md).
+address	name	kind
+# evidence: sets/clears bit 2 of the wave flags (CAudioManWave::setup's second attribute); looping from CAudioManVoiceFrame::load / CAudioManVoiceBack::statePlaying
+0x000E3EBC	CAudioManWave::setIsLooping	function
+# evidence: sets/clears bit 4 (setup's fourth attribute); the bit adds the body to the bank's memory total (CAudioManWaveBack::loadBodyStatic)
+0x000E3ED2	CAudioManWave::setIsBudgeted	function
+# evidence: sets/clears bit 5 (setup's fifth attribute); the bit selects disc priority 9 (CAudioManWaveBack::loadHeader)
+0x000E3EE8	CAudioManWave::setIsPriority9	function
+# evidence: constructor of the RTTI class (vptr store 0x00297914)
+0x000E3EFE	CAudioManWave::CAudioManWave	function
+# evidence: message "CAudioManWave::operator=():  Failed to setup this Wave!"; vftable slot 1
+0x000E3F23	CAudioManWave::operator=	function
+# evidence: vftable slot 3; CAudioManWaveBack::setup calls it as its base (descriptive)
+0x000E3FB2	CAudioManWave::setup	function
+# evidence: vftable slot 4 (descriptive)
+0x000E4034	CAudioManWave::shutdown	function
+# evidence: destructor of the RTTI class (vptr store, then ~CHeapBase)
+0x000E4044	CAudioManWave::~CAudioManWave	function
+# evidence: vftable slot 0 (compiler-generated scalar deleting destructor)
+0x000E405B	CAudioManWave::scalarDeletingDestructor	function

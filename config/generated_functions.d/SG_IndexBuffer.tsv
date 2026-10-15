@@ -1,0 +1,2 @@
+address	symbol	spec	evidence
+0x00162E90	??_GsgIndexBuffer_Xbox@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 0 of the sgIndexBuffer_Xbox vftable (0x002AD9EC): calls ~sgIndexBuffer_Xbox (0x00162E85), deletes when flag & 1

@@ -1,0 +1,6 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00163C10		u16,u16,int	sgMeshDatabase::AddEdgeFace(a, b, face): compares and stores only the low words of a and b (via FindOrAddEdge); AddTriangle passes its own whole argument words
+0x00163C5A		u16,u16	sgMeshDatabase::FindEdge(a, b): reads only si/di (16-bit compares); FindOrAddEdge passes the whole (possibly swapped) argument registers
+0x00164222		u16,u16	sgMeshDatabase::FindOrAddEdge(a, b) (slot 8): 16-bit compares and stores only
+0x00164280		u16,u16,u16	sgMeshDatabase::AddTriangle(a, b, c) (slot 5): 16-bit compares and stores only; the strip/fan/list adders push zero-extended words

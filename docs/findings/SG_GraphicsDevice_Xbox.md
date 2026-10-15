@@ -3,7 +3,7 @@
 Source: `src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp`, classes in
 `src/SG/SG_GraphicsDevice.h`; 90 functions incl. the generated deleting destructor `0x0016287F`:
 88 VALIDATED, `SwapBackBuffer` (`0x00161208`) PARTIAL (97%), `sgSwapCallback` (`0x001608DF`)
-FAILED only on its rdtsc time stamps (not validatable). `0x00162AE1` is reserve's catch block (`config/not_functions.d`).
+VALIDATED since the harness's deterministic rdtsc (2026-10-15). `0x00162AE1` is reserve's catch block (`config/not_functions.d`).
 Config: `config/{names.manual,symbols,custom_conventions,stub_stack_bytes,not_functions,
 generated_functions}.d/SG_GraphicsDevice_Xbox.tsv`. Kinds as in `docs/FINDINGS.md`.
 
@@ -85,7 +85,8 @@ generated_functions}.d/SG_GraphicsDevice_Xbox.tsv`. Kinds as in `docs/FINDINGS.m
 - `SwapBackBuffer` PARTIAL: the vertical-blank wait loop ends only when the interrupt
   callback advances `0x00328328`; seeds that are not paused time out alike in both builds
   (inconclusive) and the loop's exit tests `0x00161271`–`0x0016127B` stay uncovered.
-- `sgSwapCallback` FAILS only on the time stamps: the emulated rdtsc reads the host clock, so
-  the two runs differ (as XBInput.cpp's rdtsc function). Harness request: a deterministic rdtsc.
+- `sgSwapCallback` failed only on the time stamps while the emulated rdtsc read the host
+  clock; the harness now returns a per-seed counter (2026-10-15) and it validates (a mutant
+  dividing by 2201 fails).
 - `0x0016A635` is mapped by name in both MG_Display.tsv (mgSurfaceWrapper) and this file's
   symbols (sgRemappedRenderSurface_Xbox: the RTTI vftable it stores).

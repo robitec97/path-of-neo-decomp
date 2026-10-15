@@ -100,6 +100,14 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
   item, 0x1E's params); empty `asm` statements keep them. 0x1E's rumble length (2 x damage) wraps around
   (the original's `lea`).
 
+- Float fields take "awkward" values (0.1, pi, -123.456, 999, ...) so that sums and products round;
+  the trigger planes get unit-axis / 0.6-0.8 normals and offsets around the tests' limits.
+- Mutation checks (`--no-record`, on the seeds of the command concerned): wrong flag constants,
+  swapped sound / hand / blend arguments, a dropped float compare, `-a` for `0 - a`, re-associated
+  sums (0x47, 0xF1), truncation changes and the small functions' mutants all fail. Surviving: a limit of
+  a rarely chosen trigger test moved by 10 (160 -> 150; random geometry seldom lands that close) and
+  an x87 subtraction done in SSE in 0x26 (differs only in double-rounding cases).
+
 ## Addition: PARTIALs of other files (this pass)
 
 - `Actor_Free` `0x000B4160` (SX2Actor.cpp): VALIDATED. The held-item loop (`0x000B42D1`) runs with an

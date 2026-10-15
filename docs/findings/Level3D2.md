@@ -106,14 +106,16 @@ the ease curve `0x000C5DDB` (harness limitation, below).
 ## Harness notes (second part)
 
 - `0x000C5DDB` (ease curve) takes t, ease-in and ease-out in XMM4 / XMM2 / XMM5 and returns XMM0
-  (a /GL SSE register convention). `config/custom_conventions` only knows general registers, so
-  it is not reconstructed. Its callers (`0x000C5EAC`, `0x000C6A0A`) run it with `execute=` and
-  call it through an inline-asm wrapper (`Level_Ease`) that loads those registers; they validate.
-  Needed: XMM registers in custom conventions (arguments and return).
+  (a /GL SSE register convention). Since 2026-10-15 (harness agent) custom conventions take XMM
+  registers (`xmm4,xmm2,xmm5->xmm0`): `Level_Ease` is reconstructed as a plain float function
+  and VALIDATED, and its callers (`0x000C5EAC`, `0x000C6A0A`) call it directly instead of the
+  former inline-asm wrapper (they still run it with `execute=`; both validate).
 - An executed callee with a /GL register convention cannot be called from a reconstruction (the
   harness passes its stack arguments, not the registers): `Level_SoundFade`'s test stubs
   `Level_SoundCurve`, so the curve value stays 0 (a NaN gain covers the clamp's second test, but
-  the `> 1` boundary is untested).
+  the `> 1` boundary is untested). (2026-10-15: the harness now moves the reconstruction's
+  leading stack words into the callee's registers for `execute=`/`shallow=`, so
+  `execute=0x000C0A94` is possible.)
 - Register conventions: `0x000C5469` eax,ebx; `0x000C568F` ecx,edi; `0x000C57AE` eax,ecx,edx;
   `0x000C594C` edi (`config/custom_conventions.d/Level3D2.tsv`).
 - `0x000C3063` (the 0xD0-byte path keys' assignment) is presumably the implicit operator= (member

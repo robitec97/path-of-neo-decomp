@@ -4706,7 +4706,7 @@ address	name
 0x0010B3C0	SX2BlendAnimationJoint::~SX2BlendAnimationJoint
 0x0010B3D2	SX2RagDollJointCinfo::SX2RagDollJointCinfo
 0x0010B5F7	SX2RagDollJoint::SX2RagDollJoint
-0x0010B653	sub_0010B653
+0x0010B653	SX2RagDollJoint::`vector_deleting_destructor'
 0x0010B686	SX2RagDollJoint::~SX2RagDollJoint
 0x0010B698	SX2CharacterRagdoll::Deactivate_0010B698
 0x0010B6AB	SX2RagdollNode::DriveBody

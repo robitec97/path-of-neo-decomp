@@ -318,7 +318,10 @@ PON_FUNC(0x000680F1) void __thiscall Mat4_RotateRowsY(Mat4* self, f32 degrees) {
     }
 }
 
-// Rotates the rows about x, then y, then z (degrees).
+// Rotates the rows about x, then y, then z (degrees). The y and z steps use the
+// sine and cosine the other way round from the x step (as the original does;
+// fixed 2026-10-15 by the harness agent: with sin = cos in every stub the old
+// harness could not tell).
 // PON_TEST: conv=thiscall args=float,float,float ret=void use=sincos,mats seeds=96
 PON_FUNC(0x00068156) void __thiscall Mat4_RotateRowsXYZ(Mat4* self, f32 x, f32 y, f32 z) {
     f32 sx, cx, sy, cy, sz, cz;
@@ -330,12 +333,12 @@ PON_FUNC(0x00068156) void __thiscall Mat4_RotateRowsXYZ(Mat4* self, f32 x, f32 y
         f32 r2 = m[4] * cx - m[0] * sx;
         m[0] = m[4] * sx + m[0] * cx;
         m[4] = r2;
-        f32 t2 = m[-4] * cy + r2 * sy;
-        f32 t0 = m[-4] * sy - m[4] * cy;
+        f32 t2 = m[-4] * sy + r2 * cy;
+        f32 t0 = m[-4] * cy - m[4] * sy;
         m[4] = t2;
         m[-4] = t0;
-        f32 u1 = t0 * cz + m[0] * sz;
-        f32 u0 = m[-4] * sz - m[0] * cz;
+        f32 u1 = t0 * sz + m[0] * cz;
+        f32 u0 = m[-4] * cz - m[0] * sz;
         m[-4] = u0;
         m[0] = u1;
     }
@@ -365,7 +368,8 @@ PON_FUNC(0x00068257) void __thiscall Mat4_SetIdentity_00068257(Mat4* self) {
         self->m[i] = identity.m[i];
 }
 
-// Rotates the columns about x, then y, then z (degrees).
+// Rotates the columns about x, then y, then z (degrees); the y and z steps use
+// sine and cosine like Mat4_RotateRowsXYZ (fixed 2026-10-15).
 // PON_TEST: conv=thiscall args=float,float,float ret=void use=sincos,mats seeds=96
 PON_FUNC(0x000682C8) void __thiscall Mat4_RotateColumnsXYZ(Mat4* self, f32 x, f32 y, f32 z) {
     f32 sx, cx, sy, cy, sz, cz;
@@ -377,12 +381,12 @@ PON_FUNC(0x000682C8) void __thiscall Mat4_RotateColumnsXYZ(Mat4* self, f32 x, f3
         f32 r2 = m[1] * cx - m[0] * sx;
         m[0] = m[1] * sx + m[0] * cx;
         m[1] = r2;
-        f32 t2 = m[-1] * cy + r2 * sy;
-        f32 t0 = m[-1] * sy - m[1] * cy;
+        f32 t2 = m[-1] * sy + r2 * cy;
+        f32 t0 = m[-1] * cy - m[1] * sy;
         m[1] = t2;
         m[-1] = t0;
-        f32 u1 = t0 * cz + m[0] * sz;
-        f32 u0 = m[-1] * sz - m[0] * cz;
+        f32 u1 = t0 * sz + m[0] * cz;
+        f32 u0 = m[-1] * cz - m[0] * sz;
         m[-1] = u0;
         m[0] = u1;
     }

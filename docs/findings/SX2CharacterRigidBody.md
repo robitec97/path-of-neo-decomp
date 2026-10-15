@@ -2,8 +2,9 @@
 
 Source: `src/Matrix/Shared/havok/SX2CharacterRigidBody.cpp` / `.h`. 43 functions: 38 written and 3
 compiler-generated deleting destructors VALIDATED; the two adjustor thunks `0x0010B38D` /
-`0x0010B653` (`this -= 8; jmp` to the joints' deleting destructors) are not validated (harness
-limitation, below). Class names from RTTI: SX2CharacterRigidBody, SX2BlendAnimationJoint,
+`0x0010B653` (`this -= 8; jmp` to the joints' deleting destructors, slot 0 of the joints'
+hkEntityListener vftables `0x0029F9D8` / `0x0029FA1C`) are VALIDATED as generated functions
+(clang's `??_E...@@W7AEPAXI@Z`; added 2026-10-15 by the harness agent). Class names from RTTI: SX2CharacterRigidBody, SX2BlendAnimationJoint,
 SX2RagDollJoint (+ hkBallAndSocketConstraint). SX2CharacterRagdoll / SX2RagdollNode / SX2JointLimits
 and all method names are descriptive.
 
@@ -47,7 +48,10 @@ and all method names are descriptive.
 
 ## Harness limitations
 
-- Adjustor thunks: the original's `jmp` to the deleting destructor is recorded as a call, while the
-  reconstruction's thunk jumps into its own `??_G` body, which the harness runs inline.
+- Adjustor thunks (fixed 2026-10-15): generated functions with a known address are now bound to
+  the original, so both thunks' `jmp` to the deleting destructor is a call; `stub=...:this` makes
+  the stub return the adjusted ECX, compared through EAX.
+- Frames over 4 KiB no longer get a `__chkstk` probe (`tools/build.py`, 2026-10-15): `Reset`
+  could use the original's 4 KiB local array again.
 - Quaternion helpers run with `execute=`; the CRT `acos` / `sqrt` then run for real (three seeds of
   `0x0010B6AB` time out there; the function is VALIDATED on the rest).

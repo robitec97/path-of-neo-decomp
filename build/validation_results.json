@@ -22921,7 +22921,7 @@
   "passed": true,
   "relaxed": 576,
   "seeds": 96,
-  "source": "src/AnimEd/Skeleton.cpp:323",
+  "source": "src/AnimEd/Skeleton.cpp:326",
   "spec": "conv=thiscall args=float,float,float ret=void out=0x000677A5:1:float out=0x000677A5:2:float poke=0x4F000100:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000104:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000108:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F00010C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000110:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000}  poke=0x4F000114:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000118:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F00011C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000120:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000}  poke=0x40000100:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000104:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000108:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4000010C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000110:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000}  poke=0x40000114:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000118:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4000011C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000120:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} seeds=96",
   "status": "VALIDATED",
   "symbol": "?Mat4_RotateRowsXYZ@@YEXPAUMat4@@MMM@Z",
@@ -22943,156 +22943,15 @@
  },
  "0x000682C8": {
   "coverage": 1.0,
-  "failures": [
-   {
-    "diffs": [
-     "mem 0x4F000100: 0x4C3EBC20 / 0x4CBEBC20",
-     "mem 0x4F000104: 0xCC3EBC20 / 0xCCBEBC20",
-     "mem 0x4F000108: 0xCCBEBC20 / 0x4C3EBC20",
-     "mem 0x4F000110: 0x00000000 / 0x4C8F0D18",
-     "mem 0x4F000114: 0xCCBEBC20 / 0x4BBEBC20",
-     "mem 0x4F000118: 0x4BBEBC20 / 0xCC3EBC20",
-     "mem 0x4F000120: 0xBF000000 / 0xBF800000",
-     "mem 0x4F000124: 0x3F000000 / 0x3F800000"
-    ],
-    "mode": "small",
-    "seed": 1
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0x5A8C7DC0 / 0xDA20CCCD",
-     "mem 0x4F000104: 0x5A8932DA / 0xDA245A25",
-     "mem 0x4F000108: 0xD5AFEF09 / 0x5615BFEE",
-     "mem 0x4F000110: 0x5A65A48E / 0xDA02760C",
-     "mem 0x4F000114: 0x5A5EC8AE / 0xDA06DAE2",
-     "mem 0x4F000118: 0xD58ED565 / 0x55F38F7D",
-     "mem 0x4F000120: 0x557E625E / 0xD5D33FB3",
-     "mem 0x4F000124: 0x5577C4D3 / 0xD5D8E39D"
-    ],
-    "mode": "pointers",
-    "seed": 2
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0x59DF058A / 0x599CC9F6",
-     "mem 0x4F000104: 0xD98D29D3 / 0xD9F78CA7",
-     "mem 0x4F000108: 0xD556778D / 0x55412E77",
-     "mem 0x4F000110: 0x59DF058A / 0x599CC9F6",
-     "mem 0x4F000114: 0xD98D29D3 / 0xD9F78CA7",
-     "mem 0x4F000118: 0xD556778D / 0x55412E77",
-     "mem 0x4F000120: 0x77A719F9 / 0x776D719E",
-     "mem 0x4F000124: 0xF755F3AA / 0xF7B98A19"
-    ],
-    "mode": "random",
-    "seed": 3
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0xCC0F0D18 / 0x4C8F0D18",
-     "mem 0x4F000104: 0xCCA6E49C / 0x4BBEBC20",
-     "mem 0x4F000108: 0x00000000 / 0xCC8F0D18",
-     "mem 0x4F000110: 0x4C0F0D18 / 0x00000000",
-     "mem 0x4F000114: 0xCB3EBC20 / 0xCC3EBC20",
-     "mem 0x4F000118: 0x4C3EBC20 / 0xCBBEBC20",
-     "mem 0x4F000120: 0x3F000000 / 0xBE800000",
-     "mem 0x4F000124: 0x3F000000 / 0xBE800000"
-    ],
-    "mode": "small",
-    "seed": 5
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0xCCBF1FC3 / 0xCCE192AA",
-     "mem 0x4F000104: 0x4C0195E1 / 0x4DA5FC5F",
-     "mem 0x4F000108: 0x493CE126 / 0xC859133F",
-     "mem 0x4F000110: 0x59405291 / 0x59615CFA",
-     "mem 0x4F000114: 0xD88279FF / 0xDA25CDBE",
-     "mem 0x4F000118: 0xD5BC6C3E / 0x54D6F021",
-     "mem 0x4F000120: 0x4B876739 / 0x4BA7BEEC",
-     "mem 0x4F000124: 0xCACE105C / 0xCC6E9AD3"
-    ],
-    "mode": "pointers",
-    "seed": 6
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0x4A43C8B6 / 0x4E00E91E",
-     "mem 0x4F000104: 0x4DF4A52A / 0x49895105",
-     "mem 0x4F000108: 0xC9629F09 / 0xC95716B3",
-     "mem 0x4F000110: 0xD547A210 / 0x5A21716B",
-     "mem 0x4F000114: 0x5A193135 / 0x56BE8B04",
-     "mem 0x4F000118: 0xD58E11AA / 0xD586D8F8",
-     "mem 0x4F000120: 0xDD94FE3F / 0xE1444121",
-     "mem 0x4F000124: 0xE13A3E93 / 0xDCD13F0F"
-    ],
-    "mode": "random",
-    "seed": 7
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0xCC6E6B28 / 0xCC8F0D18",
-     "mem 0x4F000104: 0x00000000 / 0x4BBEBC20",
-     "mem 0x4F000108: 0x4C3EBC20 / 0x4BBEBC20",
-     "mem 0x4F000110: 0x4C8F0D18 / 0x4D0F0D18",
-     "mem 0x4F000114: 0x4D0F0D18 / 0x4C8F0D18",
-     "mem 0x4F000118: 0xCC3EBC20 / 0x4C3EBC20",
-     "mem 0x4F000124: 0x3DCCCCCD / 0x3CCCCCCD",
-     "mem 0x4F000128: 0x3D4CCCCD / 0x3DCCCCCD"
-    ],
-    "mode": "small",
-    "seed": 9
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0x4DCD1AE5 / 0x4D69CF5E",
-     "mem 0x4F000104: 0xCD4F8983 / 0xCDE7267B",
-     "mem 0x4F000108: 0x4923DB03 / 0xC91164D7",
-     "mem 0x4F000110: 0x5B170D4D / 0x5AABB54D",
-     "mem 0x4F000114: 0xDA985DBA / 0xDB2A39FB",
-     "mem 0x4F000118: 0x567141EA / 0xD65614ED",
-     "mem 0x4F000120: 0xCE976D06 / 0xCE2D370A",
-     "mem 0x4F000124: 0x4E19BE75 / 0x4EAABA6B"
-    ],
-    "mode": "pointers",
-    "seed": 10
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0x4C0B2AE7 / 0xCE83602B",
-     "mem 0x4F000104: 0x4E86D8DC / 0xCC078FCC",
-     "mem 0x4F000108: 0x49AF8793 / 0xC9B427E4",
-     "mem 0x4F000110: 0xC6B20FE2 / 0x492FF283",
-     "mem 0x4F000114: 0xC92B6C64 / 0x46B6C2DB",
-     "mem 0x4F000118: 0x446AC75E / 0xC464BE0B",
-     "mem 0x4F000120: 0x7A28A58D / 0xFC9F6477",
-     "mem 0x4F000124: 0x7CA39948 / 0xFA244708"
-    ],
-    "mode": "random",
-    "seed": 11
-   },
-   {
-    "diffs": [
-     "mem 0x4F000100: 0xB1800000 / 0xBD99999B",
-     "mem 0x4F000104: 0x3DCCCCCE / 0x3CCCCCCB",
-     "mem 0x4F000108: 0x3CCCCCC7 / 0xBD4CCCCB",
-     "mem 0x4F000110: 0xC0400000 / 0xBF799999",
-     "mem 0x4F000114: 0x3E999998 / 0x4014CCCD",
-     "mem 0x4F000118: 0xBF2CCCCD / 0x3FACCCCD",
-     "mem 0x4F000120: 0x4C3EBC20 / 0xCCBEBC20",
-     "mem 0x4F000124: 0x4C3EBC20 / 0xCCBEBC20"
-    ],
-    "mode": "small",
-    "seed": 13
-   }
-  ],
+  "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
-  "passed": false,
+  "passed": true,
   "relaxed": 576,
   "seeds": 96,
-  "source": "src/AnimEd/Skeleton.cpp:370",
+  "source": "src/AnimEd/Skeleton.cpp:374",
   "spec": "conv=thiscall args=float,float,float ret=void out=0x000677A5:1:float out=0x000677A5:2:float poke=0x4F000100:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000104:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000108:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F00010C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000110:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000}  poke=0x4F000114:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000118:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F00011C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4F000120:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000}  poke=0x40000100:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000104:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000108:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4000010C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000110:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000}  poke=0x40000114:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000118:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x4000011C:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} poke=0x40000120:{0x3DCCCCCD|0x4CBEBC20|0xCCBEBC20|0x3E99999A|0x40400000|0x322BCC77|0xBF800000} seeds=96",
-  "status": "FAILED",
+  "status": "VALIDATED",
   "symbol": "?Mat4_RotateColumnsXYZ@@YEXPAUMat4@@MMM@Z",
   "uncovered": []
  },
@@ -37055,37 +36914,18 @@
   "uncovered": []
  },
  "0x000BE3B3": {
-  "coverage": 0.8846,
+  "coverage": 1.0,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
-  "relaxed": 178,
+  "relaxed": 337,
   "seeds": 256,
-  "source": "src/Matrix/Shared/ActorSystem/SX3Critters.cpp:2021",
-  "spec": "conv=thiscall ret=void seeds=256 poke=0x4F000100:0x00289634 stub=0x000BDEEA:{0} poke=0x4F00018C:0x4E000000 poke=0x4F000224:-1  out=0x000BDEEA:ecx@0x124:{-1|0|3}  poke=0x4F00022C:{0|0x40400000} poke=0x4F000168:0x4D000000 poke=0x4D000000:0x40500000  poke=0x4F000228:{0|0x3F800000|0x41200000|0xBF800000} poke=0x4F000230:float poke=0x4F000234:float poke=0x4F000238:float  poke=0x4F00023C:float poke=0x4F000240:float poke=0x4F000244:float  poke=0x002EEC5C:0x4C800000 poke=0x4C8002B0:{0x3F800000|0x41200000|0x3E800000|0x7FC00000} poke=0x002EECA4:{0x3F800000|0x40000000}  poke=0x4E00003C:float poke=0x4E000040:float poke=0x4F000128:float poke=0x4F00012C:float poke=0x4F000130:float  stub=0x000BB5D5:{0x4C800000} poke=0x4C800000:float poke=0x4C800004:float poke=0x4C800008:float  stub=0x00011030:f{0|10|25.5} deref=0x00023E46:ecx:12",
-  "status": "PARTIAL",
+  "source": "src/Matrix/Shared/ActorSystem/SX3Critters.cpp:2022",
+  "spec": "conv=thiscall ret=void seeds=256 poke=0x4F000100:0x00289634 stub=0x000BDEEA:{0} poke=0x4F00018C:0x4E000000 poke=0x4F000224:{-1|0|3}  out=0x000BDEEA:ecx@0x124:{-1|0|3}  out=0x000BB581:esi@0:float out=0x000BB581:esi@4:float out=0x000BB581:esi@8:float  poke=0x4F00022C:{0|0x40400000} poke=0x4F000168:0x4D000000 poke=0x4D000000:0x40500000  poke=0x4F000228:{0|0x3F800000|0x41200000|0xBF800000} poke=0x4F000230:float poke=0x4F000234:float poke=0x4F000238:float  poke=0x4F00023C:float poke=0x4F000240:float poke=0x4F000244:float  poke=0x002EEC5C:0x4C800000 poke=0x4C8002B0:{0x3F800000|0x41200000|0x3E800000|0x7FC00000} poke=0x002EECA4:{0x3F800000|0x40000000}  poke=0x4E00003C:float poke=0x4E000040:float poke=0x4F000128:float poke=0x4F00012C:float poke=0x4F000130:float  stub=0x000BB5D5:{0x4C800000} poke=0x4C800000:float poke=0x4C800004:float poke=0x4C800008:float  stub=0x00011030:f{0|10|25.5} deref=0x00023E46:ecx:12",
+  "status": "VALIDATED",
   "symbol": "?Update@SX3Critter_Smithling@@UAEXXZ",
-  "uncovered": [
-   "0x000BE3C7",
-   "0x000BE3CD",
-   "0x000BE3CF",
-   "0x000BE3D1",
-   "0x000BE3D4",
-   "0x000BE3D6",
-   "0x000BE3DC",
-   "0x000BE3DD",
-   "0x000BE3DE",
-   "0x000BE3DF",
-   "0x000BE3E2",
-   "0x000BE3E7",
-   "0x000BE3EC",
-   "0x000BE3F1",
-   "0x000BE3F6",
-   "0x000BE3FB",
-   "0x000BE400",
-   "0x000BE403"
-  ]
+  "uncovered": []
  },
  "0x000BE5F2": {
   "coverage": 1.0,
@@ -37536,83 +37376,18 @@
   "uncovered": []
  },
  "0x000BF672": {
-  "coverage": 0.3246,
+  "coverage": 1.0,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
-  "relaxed": 0,
+  "relaxed": 166,
   "seeds": 96,
-  "source": "src/Matrix/Shared/ActorSystem/SX3Critters.cpp:2684",
-  "spec": "conv=thiscall args={5|4},{0|-1},ptr,{3|-1},float,float,float,float ret=bool seeds=96 stub=0x000BF3B3:{0|1|1} poke=0x4F000188:0x4D000000 poke=0x4D000000:0x4C000000 poke=0x4D000004:0x4C100000  stub=0x00047C7D:f{0|-3.5|7.25}",
-  "status": "PARTIAL",
+  "source": "src/Matrix/Shared/ActorSystem/SX3Critters.cpp:2689",
+  "spec": "conv=thiscall args={5|4},{0|-1|1|2|2},ptr,{3|-1},float,float,float,float ret=bool seeds=96 stub=0x000BF3B3:{0|1|1} poke=0x4F000188:0x4D000000 poke=0x4D000000:0x4C000000 poke=0x4D000004:0x4C100000  stub=0x00047C7D:f{0|-3.5|7.25} deref=0x000BB581:3:12  out=0x000BB581:esi@0:float out=0x000BB581:esi@4:float out=0x000BB581:esi@8:float",
+  "status": "VALIDATED",
   "symbol": "?SpawnOnActor@SX3CritterFlock@@QAE_NHHPAUCritterActor@@HMUVec3@@@Z",
-  "uncovered": [
-   "0x000BF6D6",
-   "0x000BF6D9",
-   "0x000BF6DE",
-   "0x000BF6E3",
-   "0x000BF6E6",
-   "0x000BF6E7",
-   "0x000BF6E8",
-   "0x000BF6EC",
-   "0x000BF6EF",
-   "0x000BF6F2",
-   "0x000BF6F4",
-   "0x000BF6F7",
-   "0x000BF6FC",
-   "0x000BF6FF",
-   "0x000BF700",
-   "0x000BF701",
-   "0x000BF703",
-   "0x000BF706",
-   "0x000BF709",
-   "0x000BF70D",
-   "0x000BF710",
-   "0x000BF713",
-   "0x000BF718",
-   "0x000BF71B",
-   "0x000BF71C",
-   "0x000BF71D",
-   "0x000BF71F",
-   "0x000BF722",
-   "0x000BF725",
-   "0x000BF729",
-   "0x000BF72C",
-   "0x000BF72F",
-   "0x000BF734",
-   "0x000BF737",
-   "0x000BF73A",
-   "0x000BF73D",
-   "0x000BF73E",
-   "0x000BF741",
-   "0x000BF744",
-   "0x000BF747",
-   "0x000BF74A",
-   "0x000BF74F",
-   "0x000BF754",
-   "0x000BF759",
-   "0x000BF75E",
-   "0x000BF764",
-   "0x000BF767",
-   "0x000BF76C",
-   "0x000BF76F",
-   "0x000BF772",
-   "0x000BF776",
-   "0x000BF77B",
-   "0x000BF780",
-   "0x000BF785",
-   "0x000BF78A",
-   "0x000BF790",
-   "0x000BF793",
-   "0x000BF798",
-   "0x000BF79E",
-   "0x000BF7A2",
-   "0x000BF7A7",
-   "0x000BF7AC",
-   "0x000BF7AF",
-   "0x000BF7B2"
-  ]
+  "uncovered": []
  },
  "0x000BF7FE": {
   "coverage": 1.0,
@@ -38924,7 +38699,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 256,
-  "source": "src/unknown/Level3D2.cpp:4763",
+  "source": "src/unknown/Level3D2.cpp:4770",
   "spec": "args=0x40000100,{0x40100100|0x40100100|0x40000100},{0|0x3F800000|0x3F000000|0x3E800000|0x3F400000|0x3DCCCCCD},0x40200100 ret=void seeds=256 poke=0x40000104:{0|0x7FFF0000|0x40001000|0x10004000} poke=0x40100104:{0|0x7FFF|0x4000|0x2000}  poke=0x40000108:float poke=0x4000010C:float poke=0x40000110:float poke=0x40000120:float poke=0x40000124:float poke=0x40000128:float  poke=0x40100108:float poke=0x4010010C:float poke=0x40100110:float poke=0x40100114:float poke=0x40100118:float poke=0x4010011C:float  execute=0x000C5DDB",
   "status": "VALIDATED",
   "symbol": "?Level_InterpolateKeys@@YAXPBULevelKey@@0MPAUVec3@@@Z",
@@ -70934,6 +70709,20 @@
   "symbol": "??0SX2RagDollJoint@@QAE@PAVSX2CharacterRigidBody@@PAVhkRigidBody@@ABUhkVector4@@@Z",
   "uncovered": []
  },
+ "0x0010B653": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "build/obj/Matrix/Shared/havok/SX2CharacterRigidBody.obj:0",
+  "spec": "conv=thiscall args={0|1} ret=ptr stub=0x0010B65B:this",
+  "status": "VALIDATED",
+  "symbol": "??_ESX2RagDollJoint@@W7AEPAXI@Z",
+  "uncovered": []
+ },
  "0x0010B65B": {
   "coverage": 1.0,
   "failures": [],
@@ -98548,7 +98337,7 @@
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
-  "relaxed": 133,
+  "relaxed": 152,
   "seeds": 64,
   "source": "src/Matrix/Shared/Streaming/SX3ResourceManager.cpp:1026",
   "spec": "conv=thiscall args={-1|0|1|2|5} ret=bool poke=0x002EEC54:0x40100000 poke=0x40100110:{3|2} poke=0x40100154:0x40200000 poke=0x40200048:{0x40300000|0} poke=0x402000AC:0x40300100 poke=0x40300000:0x6D2E6F6E poke=0x40300004:0x6C6564 poke=0x40300100:0x612E6278 poke=0x40300104:0x62632E poke=0x4F000100:0x002AE174 stub=0x0014AC8D:{0|0x40400000} stub=0x001FA320:{0x40500000}",
@@ -99427,12 +99216,12 @@
  "0x0014BC92": {
   "coverage": 1.0,
   "failures": [],
-  "inconclusive": 12,
+  "inconclusive": 13,
   "inconclusive_reasons": [
    "timeout"
   ],
   "passed": true,
-  "relaxed": 58463,
+  "relaxed": 58476,
   "seeds": 96,
   "source": "src/Matrix/Shared/Streaming/SX3ResourceManager.cpp:1630",
   "spec": "conv=thiscall args=str:levels\\a.lvl|levels\\b|x.y,0x40400000 ret=ptr seeds=96 execute=0x001FA1D0,0x001FA1E0 poke=0x4F000114:{0|0x40100000} poke=0x40100000:{0|0x40100200} poke=0x40100200:0 poke=0x40100008:0x6576656C poke=0x4010000C:0x625C736C poke=0x40100010:0 stub=0x001FC68A:{1|0|1} stub=0x00157291:{0|1|1} stub=0x0014B7B0:{0x40500000} stub=0x001576CD:{0x40600000} poke=0x40600000:{1|0|2} poke=0x40600004:{2|1|0} poke=0x4060002C:{1|0} poke=0x4060002E:{0|1} poke=0x40600030:{2|0} poke=0x40600032:{0|1} poke=0x40600034:{1|0} poke=0x40600036:{0|2} poke=0x40600038:{2|1} poke=0x4060003A:{0|1} poke=0x4060003C:{1|0} poke=0x4060003E:{2|0} poke=0x406000A0:0 poke=0x406000A4:0 poke=0x406000A8:0 poke=0x406000AC:0 poke=0x406000B0:0 poke=0x40600114:0 poke=0x40600118:0 poke=0x4060011C:0 poke=0x40600120:0 poke=0x40600124:0 poke=0x40600188:{2|0|1} poke=0x4060018A:{1|0|2} poke=0x4060019C:{2|0|1} poke=0x406001DC:{0|1} poke=0x406001DE:{1|0} poke=0x406001F0:{0|1} poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x40700000|0x40710000|0x40720000|0x40730000} stub=0x0014A25F:{0x40800000|0|0x40800100}",

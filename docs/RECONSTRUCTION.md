@@ -51,6 +51,11 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
 - Argument kinds: `ptr` (fresh lazily-filled object), `int`, `small` (0–7), `bool`,
   `float`, `null`, a number, or `{a|b|c}` (one of the listed values).
 - `execute`: callees run for real (still recorded); `poke`: globals set before each run.
+  A kernel import reached below an executed callee stops the run there (alike in
+  both builds) unless the spec names it in `stub=` (e.g. the critical sections of
+  an executed allocator); then it is stubbed, not recorded. A /GL
+  custom-convention callee (`config/custom_conventions`) called by the reconstruction
+  gets its leading stack words in its registers, as the original passes them.
   Pokes may target arena memory too: `this` is `0x4F000100`, so a structure
   for a method can be built field by field (see `src/unknown/SX3Heap.cpp`).
 - `stub=callee:kind`: that callee's stub returns values of `kind` (e.g.
@@ -60,6 +65,8 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
   float/double (Ghidra's signature or a `config/callee_types.d` row),
   `stub=callee:f{0|0.5|-1|nan}` chooses the ST0 value per call instead of
   the harness's own choice (a callee not known to return float is an error).
+  A transparent helper (`fabs`, `memcmp`, `strcmp`, ...) named in `stub=` is
+  stubbed in that test (and recorded) instead of running.
 - `shallow=callee`: the callee's own body runs for real (like `execute=`) but
   every call it makes is stubbed and recorded again, so a callee whose effect
   matters can run without its whole call tree (`execute=` runs everything
@@ -75,14 +82,22 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
   a bit-field struct passed by value): the reconstruction sets only what the
   original assigns and must not imitate stale stack contents.
 - `out=callee:WHERE[@offset][:kind]`: the stub writes a value (of `kind`, else a
-  stub value) at a field offset through the callee's stack argument `index`,
+  stub value) at a field offset through the callee's argument `index`,
   through `ecx`/`edx` (a field of the callee's object: `ecx@0x10`), through a
   pointer stored at a fixed address (`**0xADDR@offset`), or at a fixed
-  address (`*0xADDR`).
+  address (`*0xADDR`). For a /GL custom-convention callee, WHERE may name one
+  of its argument registers: `out=0x000BB581:esi@4:float` writes through the
+  result pointer the original passes in ESI (the reconstruction, using a
+  normal convention, passes it as its first stack word); its argument indices
+  count the register arguments first, as the compared call does. Random kinds
+  (`float`, `int`, ...) are drawn per entry (the x, y, z of one result differ);
+  `{a|b}` lists of one call share the draw, so lists of equal length give
+  aligned tuples.
 - `deref=callee:WHERE:bytes`: compare `bytes` of memory at WHERE as they are
   when a call to that callee is made. WHERE is a stack argument index (the
   pointer it holds), `ecx` or `edx` (the register at the call), each with an
-  optional `@offset` into the pointee (`2@0x10`, `ecx@8`), or `*0xADDR`, a
+  optional `@offset` into the pointee (`2@0x10`, `ecx@8`; a custom-convention
+  callee's argument register as for `out=`, e.g. `esi@0`), or `*0xADDR`, a
   fixed address. Use it for objects and buffers built in the function's own
   frame and passed by address to a stubbed callee (otherwise only the pointer
   is compared, and pointers into the frame are relaxed), and for fields that
@@ -91,7 +106,10 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
   the function itself writes: other bytes are stale stack and differ between
   the builds. `config/deref.tsv` applies entries to every test (e.g. the
   thrown object's vftable of `_CxxThrowException`).
-- A spec may continue over several `// PON_TEST:` lines. Reusable spec text is
+- A spec may continue over several `// PON_TEST:` lines. Keys that hold one
+  value (`conv`, `this`, `args`, `ret`, `seeds`) may appear only once (a
+  repeat is an error); `execute`, `shallow`, `poke`, `out`, `stub`, `deref`,
+  `argmask`, `dead` and `use` accumulate. Reusable spec text is
   defined once per file with `// PON_FIXTURE name: ...` (repeated lines
   append) and included with `use=name`.
 
@@ -106,6 +124,7 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
 | `-fno-builtin` | calls to CRT functions stay calls |
 | `-fno-exceptions` | no exception is thrown; the original's `__EH_prolog` frames are plumbing (helper is transparent) |
 | `-fno-sized-deallocation` | MSVC 7.1 has no sized `operator delete` |
+| `-mstack-probe-size=1048576` | the original never calls `__chkstk` (frames over 4 KiB are a plain `sub esp`, e.g. LoadSaveManager's 0x2970 bytes); unlike `-mno-stack-arg-probe` it changes no other code |
 | `PON_FUNC` is `weak` | stops callers specialising on a reconstructed body (clang otherwise skips storing an argument the reconstruction ignores, though the original callee may read it) |
 | `PON_DATA` is `used` | other, not yet reconstructed code reads/writes these globals, so stores must not be dropped or loads folded |
 
@@ -132,9 +151,24 @@ from identical state, with the original image mapped at its real addresses.
 - **Transparent helpers** (`config/transparent.tsv`: `__EH_prolog`, `memset`,
   `memcpy`, `strlen`, 64-bit arithmetic, ...) execute for real and are not
   recorded; their effects are still compared.
+- **Compiler-generated functions** listed in `config/generated_functions` are
+  bound to their original addresses like `PON_FUNC`s: a call or jump to one
+  from other reconstructed code goes to the original (e.g. an adjustor thunk's
+  `jmp` to the deleting destructor is a call in both builds).
+- **/GL register conventions** (`config/custom_conventions`: address, then
+  `registers[->xmm0]`): the listed registers carry the leading arguments in
+  the original (general registers, or `xmm0`-`xmm7` for floats, their low 32
+  bits); `->xmm0` marks a float result in XMM0. The reconstruction uses a
+  normal convention (cdecl, float results in ST0). The harness loads a tested
+  function's registers from those leading arguments, compares an XMM0 result
+  with the reconstruction's ST0 (which must hold exactly that float), compares
+  a call's register arguments as its leading words, returns a stub's float in
+  XMM0 (and ST0 for the reconstruction), and translates the reconstruction's
+  calls of such a callee under `execute=`/`shallow=`.
 - **Compared:** outcome, return value (by `ret`), ESP after return,
   callee-saved registers, every byte of the image and lazily mapped memory,
-  the caller's stack frame, and the ordered call list. Argument counts for a
+  the caller's stack frame, and the ordered call list (a /GL custom-convention callee's register
+  arguments are compared as its leading arguments). Argument counts for a
   call come from the callee's `ret N`, else the caller's cleanup after the
   call combined with the pushes before it in the original, else the
   signature, capped by the number of argument words the callee's own body
@@ -157,6 +191,13 @@ from identical state, with the original image mapped at its real addresses.
 
 - Callees are stubs: behaviour that depends on what a callee does to memory is
   only covered when the callee is listed in `execute`.
+- At most 2048 pages (8 MB) are mapped lazily per run; a seed that reaches the
+  limit in both builds (a walk through lazily filled memory that never ends)
+  is inconclusive, like a timeout in both.
+- `execute=` runs everything below the callee; with random memory that can
+  include calls through garbage pointers into lazily filled data, which then
+  runs as code. Prefer `shallow=` for callees with deep call trees
+  (allocators, containers).
 - Globals start from the image's static values; use `poke` to reach paths
   that need other global state.
 - Floating-point results are compared bit-exactly. Float-returning stubs

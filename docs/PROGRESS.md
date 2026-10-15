@@ -6,17 +6,17 @@ Scope: 8405 game functions, 1,469,740 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 8383 |
-| PARTIAL | 7 |
-| RECONSTRUCTED | 15 |
+| VALIDATED | 8387 |
+| PARTIAL | 5 |
+| RECONSTRUCTED | 13 |
 | NAMED | 0 |
 | UNKNOWN | 0 |
 
-Validated code: 1,425,036 of 1,469,740 bytes (96.96%).
+Validated code: 1,426,272 of 1,469,740 bytes (97.04%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 246/247 validated
+### `(compiler-generated)` — 247/247 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -197,7 +197,7 @@ Validated code: 1,425,036 of 1,469,740 bytes (96.96%).
 | `0x0010B24F` | 43 | VALIDATED | `SX2CharacterRigidBody::`scalar_deleting_destructor'` |
 | `0x0010B38D` | 8 | VALIDATED | `SX2BlendAnimationJoint::`vector_deleting_destructor'` |
 | `0x0010B395` | 43 | VALIDATED | `SX2BlendAnimationJoint::`scalar_deleting_destructor'` |
-| `0x0010B653` | 8 | RECONSTRUCTED | `sub_0010B653` |
+| `0x0010B653` | 8 | VALIDATED | `SX2RagDollJoint::`vector_deleting_destructor'` |
 | `0x0010B65B` | 43 | VALIDATED | `SX2RagDollJoint::`scalar_deleting_destructor'` |
 | `0x0010D02E` | 40 | VALIDATED | `SX2WorldBackground::`scalar_deleting_destructor'` |
 | `0x0010D760` | 40 | VALIDATED | `SX2ObjHeaderBody::`scalar_deleting_destructor'` |
@@ -502,7 +502,7 @@ Validated code: 1,425,036 of 1,469,740 bytes (96.96%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 145/147 validated
+### `src/AnimEd/Skeleton.cpp` — 146/147 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -524,7 +524,7 @@ Validated code: 1,425,036 of 1,469,740 bytes (96.96%).
 | `0x000680F1` | 101 | VALIDATED | `Mat4_RotateRowsY` |
 | `0x00068156` | 257 | VALIDATED | `Mat4_RotateRowsXYZ` |
 | `0x00068257` | 113 | VALIDATED | `Mat4_SetIdentity_00068257` |
-| `0x000682C8` | 257 | RECONSTRUCTED | `Mat4_RotateColumnsXYZ` |
+| `0x000682C8` | 257 | VALIDATED | `Mat4_RotateColumnsXYZ` |
 | `0x000683C9` | 101 | VALIDATED | `Vec3_RotateYApprox` |
 | `0x0006842E` | 101 | VALIDATED | `Mat4_RotateColumnsY` |
 | `0x00068493` | 88 | VALIDATED | `Mat4_InvertRigidApprox` |
@@ -2171,7 +2171,7 @@ Validated code: 1,425,036 of 1,469,740 bytes (96.96%).
 | `0x000BB300` | 91 | RECONSTRUCTED | `Hardpoints_GroupEntry` |
 | `0x000BB380` | 288 | RECONSTRUCTED | `SX2ActorPart::Attach` |
 
-### `src/Matrix/Shared/ActorSystem/SX3Critters.cpp` — 130/132 validated
+### `src/Matrix/Shared/ActorSystem/SX3Critters.cpp` — 132/132 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -2264,7 +2264,7 @@ Validated code: 1,425,036 of 1,469,740 bytes (96.96%).
 | `0x000BE07B` | 70 | VALIDATED | `SX3Critter_Smith::SX3Critter_Smith` |
 | `0x000BE0C1` | 658 | VALIDATED | `SX3Critter_Smith::Update` |
 | `0x000BE353` | 96 | VALIDATED | `SX3Critter_Smithling::SX3Critter_Smithling` |
-| `0x000BE3B3` | 575 | PARTIAL | `SX3Critter_Smithling::Update` |
+| `0x000BE3B3` | 575 | VALIDATED | `SX3Critter_Smithling::Update` |
 | `0x000BE5F2` | 345 | VALIDATED | `SX3CritterFlock::SX3CritterFlock` |
 | `0x000BE74B` | 109 | VALIDATED | `SX3CritterFlock::~SX3CritterFlock` |
 | `0x000BE7B8` | 42 | VALIDATED | `SX3CritterFlock::AddTarget` |
@@ -2297,7 +2297,7 @@ Validated code: 1,425,036 of 1,469,740 bytes (96.96%).
 | `0x000BF273` | 292 | VALIDATED | `SX3Critter_Smithling::UpdateTarget` |
 | `0x000BF397` | 28 | VALIDATED | `SX3CritterFlock_ScalarDeletingDtor` |
 | `0x000BF3B3` | 703 | VALIDATED | `SX3CritterFlock::Spawn` |
-| `0x000BF672` | 396 | PARTIAL | `SX3CritterFlock::SpawnOnActor` |
+| `0x000BF672` | 396 | VALIDATED | `SX3CritterFlock::SpawnOnActor` |
 | `0x000BF7FE` | 186 | VALIDATED | `SX3CritterFlockManager_CreateFlock` |
 | `0x000BF8B8` | 188 | VALIDATED | `SX3CritterFlockManager_CreateSmithlings` |
 | `0x000BF974` | 508 | VALIDATED | `SX3CritterFlockManager::UpdateAudio` |

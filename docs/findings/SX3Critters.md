@@ -6,11 +6,11 @@ Sources: `src/Matrix/Shared/ActorSystem/SX3Critters.cpp` / `.h` (132 functions,
 
 ## Status
 
-SX3HeightMap.cpp: 9/9 VALIDATED. SX3Critters.cpp: 129 VALIDATED, 3 PARTIAL because of a harness
-limitation (below): `SX3Critter_Smithling::Update` `0x000BE3B3` (88%: the first block),
-`SX3Critter_Smithling::UpdateTarget` `0x000BF273` (83%: the drop-off path) and
-`SX3CritterFlock::SpawnOnActor` `0x000BF672` (32%: the placement loop) copy a local Vec3 that
-`Critter_HardpointToWorld` / `Critter_WorldToHardpoint` return through ESI; no stub can write it.
+SX3HeightMap.cpp: 9/9 VALIDATED. SX3Critters.cpp: 132/132 VALIDATED. (2026-10-15, harness
+agent: `SX3Critter_Smithling::Update` `0x000BE3B3`, `::UpdateTarget` `0x000BF273` and
+`SX3CritterFlock::SpawnOnActor` `0x000BF672`, PARTIAL before, copy a local Vec3 that
+`Critter_HardpointToWorld` / `Critter_WorldToHardpoint` return through ESI; their tests now write
+it with `out=...:esi` and validate.)
 
 ## Bounds
 
@@ -108,9 +108,9 @@ limitation (below): `SX3Critter_Smithling::Update` `0x000BE3B3` (88%: the first 
 ## Harness notes
 
 - /GL gave `Critter_HardpointToWorld` / `Critter_WorldToHardpoint` (`0x000BB581` / `0x000BB5D5`)
-  the result pointer in ESI (`config/custom_conventions.d/SX3Critters.tsv`). `out=` cannot target
-  that register argument (indices count the original's stack words), so callers' tests run them
-  `shallow=` with the inner transform's result defined.
+  the result pointer in ESI (`config/custom_conventions.d/SX3Critters.tsv`). Callers' tests write
+  the result with `out=0x000BB581:esi@0:float` (the original's ESI, the reconstruction's first
+  stack word; added 2026-10-15) and compare the point passed in with `deref=...:3:12`.
 - Functions returning a Vec3 by value are declared with the result pointer explicit: many callers
   read the result back through EAX, which a stub sets to its own value (the tests give those
   stubs a fixed pointer to poked memory). `Cohesion` and `Separation` leave GetParams' result in

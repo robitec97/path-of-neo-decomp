@@ -15,9 +15,9 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
   args     comma list: ptr int small bool float null <number>
   ret      void | int | ptr | bool | int16 | int64 | float | double
   seeds    number of seeds (default 64; modes cycle zero/small/pointers/random)
-  execute  callees (addresses) to run for real instead of stubbing; still recorded (kernel
-           imports below them are stubbed; a /GL custom-convention callee gets its register
-           arguments from the reconstruction's stack words)
+  execute  callees (addresses) to run for real instead of stubbing; still recorded (a kernel
+           import below them stops the run unless named in stub=; a /GL custom-convention
+           callee gets its register arguments from the reconstruction's stack words)
   shallow  callees whose own body runs for real, their callees stubbed and recorded
   poke     addr:kind pairs written into the image before each run
   out      callee:WHERE[@offset][:kind]: the stub of that callee writes a value (of kind) at WHERE:

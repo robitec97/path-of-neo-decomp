@@ -38,3 +38,8 @@ Source: `src/unknown/XBMemory.{h,cpp}`. All 22 functions VALIDATED.
 
 - An executed callee with an `__EH_prolog` frame (erase(where) run under `execute=` from the range
   erase) stops at an int3 in the emulator (both builds alike); the range erase's test stubs it.
+  (2026-10-15, harness agent: the int3 was the kernel import RtlInitializeCriticalSection reached
+  through `operator delete` / SXAlloc_Free; a kernel import named in the spec's `stub=` (e.g.
+  `stub=0x80000123:0 stub=0x80000115:0 stub=0x80000126:0` for the critical sections) is now
+  stubbed inside executed callees. With random heap memory the executed allocator still calls
+  through garbage pointers; `shallow=0x00156866` runs erase(where)'s own body and validates.)

@@ -5057,6 +5057,7 @@ address	name	source
 0x0010B3C0	SX2BlendAnimationJoint::~SX2BlendAnimationJoint	manual
 0x0010B3D2	SX2RagDollJointCinfo::SX2RagDollJointCinfo	manual
 0x0010B5F7	SX2RagDollJoint::SX2RagDollJoint	manual
+0x0010B653	SX2RagDollJoint::`vector_deleting_destructor'	recon
 0x0010B65B	SX2RagDollJoint::`scalar_deleting_destructor'	recon
 0x0010B686	SX2RagDollJoint::~SX2RagDollJoint	manual
 0x0010B698	SX2CharacterRagdoll::Deactivate_0010B698	manual

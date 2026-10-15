@@ -913,7 +913,14 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   in the agent's runs; 6 had no result yet (the agent was stopped while
   re-running coverage). Re-validated by the coordinator (2026-10-15): all
   165 VALIDATED except `SkAI_RunEvents` `0x0007AF15` (PARTIAL 99.78%, 11
-  uncovered instructions, 11 inconclusive seeds).
+  uncovered instructions, 11 inconclusive seeds). A finishing agent brought
+  it to VALIDATED (100%, 16384 seeds, 6 inconclusive from contradictory
+  random links; ~37 min per run) by swapping single list elements or
+  appending pokes so other seeds keep their draws (a new attacker object,
+  `+0x7F4` = 10, negative FModF remainders, 15-deep nested actions, an
+  `out=` on SkAI_UpdateAnim changing the target); C++ unchanged. Not
+  compared: `0x0007E354`–`0x0007E360`, reached only by a seed that times
+  out.
   [LTF](findings/LTFFile.md), [lip sync](findings/LipSync.md),
   [skeleton](findings/Skeleton.md)
 - **SF file system, Xbox platform layer, MG/SG display and graphics device**
@@ -931,7 +938,11 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   misnamed (codevision blend functions); `0x0016A635` is
   `sgRemappedRenderSurface_Xbox`. Re-validated by the coordinator
   (2026-10-15): 381 of 382 VALIDATED (the rdtsc pair too, after the harness
-  fix); `0x00161208` stays PARTIAL 97%.
+  fix); `0x00161208` stays PARTIAL 97%: its vertical-blank wait re-reads
+  `0x00328328` with no call in the loop, so only another thread ends it.
+  Harness request: successive values for successive reads of one address
+  (e.g. `poll=0xADDR:v1,v2,...`; reads `last, last, last+1, last+3, last+4`
+  with `last` = `0x0032C534` would cover every exit).
   Findings: `docs/findings/{SF_File_SXSystem,SF_MemoryCard_Xbox,XBInput,XBMain,
   XBMemory,XBResource,XBFile,MG_Display,MG_DripText,ShadowRenderList,
   DisplayEffects,SG_Display,SG_FastInstanceDraw,SG_GraphicsDevice,

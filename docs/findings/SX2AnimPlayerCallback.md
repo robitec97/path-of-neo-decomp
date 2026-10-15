@@ -104,9 +104,11 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
   the trigger planes get unit-axis / 0.6-0.8 normals and offsets around the tests' limits.
 - Mutation checks (`--no-record`, on the seeds of the command concerned): wrong flag constants,
   swapped sound / hand / blend arguments, a dropped float compare, `-a` for `0 - a`, re-associated
-  sums (0x47, 0xF1), truncation changes and the small functions' mutants all fail. Surviving: a limit of
-  a rarely chosen trigger test moved by 10 (160 -> 150; random geometry seldom lands that close) and
-  an x87 subtraction done in SSE in 0x26 (differs only in double-rounding cases).
+  sums (0xF1), truncation changes and the small functions' mutants all fail. Surviving: a limit of a
+  rarely chosen trigger test moved by 10 (160 -> 150; random geometry seldom lands that close), the
+  association of 0x47's transform sums (its offsets params[1..3] are shared with integer parameters and
+  are mostly tiny or exact) and an x87 subtraction done in SSE in 0x26 (differs only in
+  double-rounding cases).
 
 ## Addition: PARTIALs of other files (this pass)
 

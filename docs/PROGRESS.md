@@ -6,13 +6,13 @@ Scope: 8405 game functions, 1,469,740 bytes of code.
 
 | Status | Functions |
 |---|---|
-| VALIDATED | 8387 |
-| PARTIAL | 5 |
-| RECONSTRUCTED | 13 |
+| VALIDATED | 8399 |
+| PARTIAL | 4 |
+| RECONSTRUCTED | 2 |
 | NAMED | 0 |
 | UNKNOWN | 0 |
 
-Validated code: 1,426,272 of 1,469,740 bytes (97.04%).
+Validated code: 1,447,996 of 1,469,740 bytes (98.52%).
 
 ## Reconstructed files
 
@@ -502,7 +502,7 @@ Validated code: 1,426,272 of 1,469,740 bytes (97.04%).
 | `0x000673FA` | 502 | VALIDATED | `LipSync_DialogEvent` |
 | `0x000675F0` | 23 | VALIDATED | `LipSync_Init` |
 
-### `src/AnimEd/Skeleton.cpp` — 146/147 validated
+### `src/AnimEd/Skeleton.cpp` — 147/147 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -647,7 +647,7 @@ Validated code: 1,426,272 of 1,469,740 bytes (97.04%).
 | `0x0007AE65` | 96 | VALIDATED | `SkAI_AddSound` |
 | `0x0007AEC5` | 49 | VALIDATED | `SkAI_StopSoundById` |
 | `0x0007AEF6` | 31 | VALIDATED | `Sk_SoundEvent` |
-| `0x0007AF15` | 20090 | PARTIAL | `SkAI_RunEvents` |
+| `0x0007AF15` | 20090 | VALIDATED | `SkAI_RunEvents` |
 | `0x0008000B` | 353 | VALIDATED | `SkAI_SetAction` |
 | `0x0008016C` | 444 | VALIDATED | `SkAI_StartAction` |
 | `0x00080328` | 155 | VALIDATED | `SkAI_HitReaction` |
@@ -2154,22 +2154,22 @@ Validated code: 1,426,272 of 1,469,740 bytes (97.04%).
 | `0x000B5B63` | 2455 | VALIDATED | `Actor_PickUp` |
 | `0x000B64FA` | 177 | VALIDATED | `Actor_GiveItem` |
 
-### `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` — 0/12 validated
+### `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` — 11/12 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
 | `0x000B65AB` | 17707 | RECONSTRUCTED | `SX2AnimPlayerCallback` |
-| `0x000BADBB` | 269 | RECONSTRUCTED | `SX2Item_Message` |
-| `0x000BAED0` | 36 | RECONSTRUCTED | `SX2APCVec4::Set` |
-| `0x000BAF00` | 286 | RECONSTRUCTED | `SX2Attachment::Update` |
-| `0x000BB020` | 39 | RECONSTRUCTED | `SX2Attachments_Update` |
-| `0x000BB050` | 291 | RECONSTRUCTED | `SX2Attachments_Release` |
-| `0x000BB180` | 118 | RECONSTRUCTED | `SX2Attachments_Drop` |
-| `0x000BB200` | 33 | RECONSTRUCTED | `SX2Attachments_Move` |
-| `0x000BB230` | 128 | RECONSTRUCTED | `SX2ActorPart::Detach` |
-| `0x000BB2B0` | 55 | RECONSTRUCTED | `Hardpoints_GroupCount` |
-| `0x000BB300` | 91 | RECONSTRUCTED | `Hardpoints_GroupEntry` |
-| `0x000BB380` | 288 | RECONSTRUCTED | `SX2ActorPart::Attach` |
+| `0x000BADBB` | 269 | VALIDATED | `SX2Item_Message` |
+| `0x000BAED0` | 36 | VALIDATED | `SX2APCVec4::Set` |
+| `0x000BAF00` | 286 | VALIDATED | `SX2Attachment::Update` |
+| `0x000BB020` | 39 | VALIDATED | `SX2Attachments_Update` |
+| `0x000BB050` | 291 | VALIDATED | `SX2Attachments_Release` |
+| `0x000BB180` | 118 | VALIDATED | `SX2Attachments_Drop` |
+| `0x000BB200` | 33 | VALIDATED | `SX2Attachments_Move` |
+| `0x000BB230` | 128 | VALIDATED | `SX2ActorPart::Detach` |
+| `0x000BB2B0` | 55 | VALIDATED | `Hardpoints_GroupCount` |
+| `0x000BB300` | 91 | VALIDATED | `Hardpoints_GroupEntry` |
+| `0x000BB380` | 288 | VALIDATED | `SX2ActorPart::Attach` |
 
 ### `src/Matrix/Shared/ActorSystem/SX3Critters.cpp` — 132/132 validated
 

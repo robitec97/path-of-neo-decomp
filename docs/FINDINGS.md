@@ -1210,7 +1210,9 @@ State: 8,402 of 8,405 game functions VALIDATED, 99.90% of the code bytes
 coordinator run of 2026-10-15 re-validated every PON_FUNC and generated
 function (8,483 entries) with the final tools/: 8,480 VALIDATED, 3 PARTIAL;
 `SX2AnimPlayerCallback` `0x000B65AB` (18,432 seeds, hours per run) was
-validated in its agent's own run instead. Everything is committed and pushed.
+validated in its agent's own run instead, with the same final tools/ (last
+changed 15:19, its result recorded ~15:50). No agent is running and no claim
+is active. Everything is committed and pushed.
 
 Not VALIDATED (all PARTIAL, all harness-bound):
 - `SX3PostFX_Fan` `0x000A9A25` (99.3%): `0x000A9B4D` needs rings >= 2^31,

@@ -85,6 +85,14 @@ def main():
         overrides[int(addr, 16)] = [(int(x, 16), int(y, 16)) for x, y in (r.split("-") for r in ranges.split(","))]
     folded = {a for a in infos for o, rs in overrides.items() if a != o and any(x <= a <= y for x, y in rs)}
     not_functions = {int(row[0], 16) for row in config.rows(ROOT, "not_functions.tsv")}
+    # Functions known only from an override: Ghidra merged them into a neighbour (a
+    # tail-jump target, the code after a jump table) or never reached them (called
+    # only from an EH unwind funclet). Their body is the override's.
+    for a, rs in overrides.items():
+        if a not in infos:
+            infos[a] = dict(entrypoint=f"0x{a:x}", name=f"FUN_{a:08x}", basicblock_count=0, signature="",
+                            body=dict(ranges=[dict(start=f"0x{x:x}", end=f"0x{y:x}") for x, y in rs],
+                                      total_bytes=sum(y - x + 1 for x, y in rs)))
 
     recon = reconstructed_status()
     rows = []

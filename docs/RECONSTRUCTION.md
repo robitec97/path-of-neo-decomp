@@ -66,7 +66,10 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
   `stub=callee:f{0|0.5|-1|nan}` chooses the ST0 value per call instead of
   the harness's own choice (a callee not known to return float is an error).
   A transparent helper (`fabs`, `memcmp`, `strcmp`, ...) named in `stub=` is
-  stubbed in that test (and recorded) instead of running.
+  stubbed in that test (and recorded) instead of running. `stub=callee:k1/k2/...`
+  gives that callee's n-th call a value of kind kn (the last kind stays), to fail
+  particular calls: `ptr/ptr/0/0/ptr` fails the third and fourth allocation
+  (`src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp`).
 - `shallow=callee`: the callee's own body runs for real (like `execute=`) but
   every call it makes is stubbed and recorded again, so a callee whose effect
   matters can run without its whole call tree (`execute=` runs everything
@@ -75,6 +78,16 @@ called non-virtually) goes into `config/symbols.tsv` by mangled name.
 - `dead=A-B`: instructions of the original that provably cannot run (e.g. an
   unsigned-to-float fix-up after a mask to 0..255); excluded from coverage.
   The comment above the test must give the proof.
+- `poll=0xADDR:v1/v2/...`: successive reads of the dword at ADDR see v1, v2, ...
+  (the last value stays), e.g. a counter an interrupt advances while a loop with
+  no call in it waits (`SwapBackBuffer`'s vertical blank wait). Several `poll=`
+  for one address: one sequence per seed. Both builds must read the dword as
+  often (its final value is compared).
+- `guard=0xADDR[-0xEND]`: the pages of that range are write-protected; the first
+  write into them stops the run (a trap, alike in both builds, before the write):
+  calls and memory up to there are compared, as at a call that never returns.
+  Use it to end a loop that would run 2^31 times (`SX3PostFX_Fan`'s rings) after
+  the iterations that matter.
 - `validate.py --no-record` runs without writing the shared results: use it
   for mutation experiments.
 - `argmask=callee:index:mask`: compare only the `mask` bits of that stack
@@ -191,9 +204,10 @@ from identical state, with the original image mapped at its real addresses.
 
 - Callees are stubs: behaviour that depends on what a callee does to memory is
   only covered when the callee is listed in `execute`.
-- At most 2048 pages (8 MB) are mapped lazily per run; a seed that reaches the
+- At most 8192 pages (32 MB) are mapped lazily per run; a seed that reaches the
   limit in both builds (a walk through lazily filled memory that never ends)
-  is inconclusive, like a timeout in both.
+  is inconclusive, like a timeout in both (and takes minutes: Unicorn's
+  `mem_map` slows down with the number of regions).
 - `execute=` runs everything below the callee; with random memory that can
   include calls through garbage pointers into lazily filled data, which then
   runs as code. Prefer `shallow=` for callees with deep call trees

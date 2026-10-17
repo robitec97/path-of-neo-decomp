@@ -793,6 +793,13 @@ PON_FUNC(0x00138B3B) void __thiscall LouieTextListTree_Destroy(LouieTextListTree
     tree->Clear();
 }
 
+// The material list tree's (m_materialList, +0x15C): only EH unwind code calls
+// it (0x00214AE2, 0x00214BEB), so Ghidra never made it a function.
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x00138B40) void __thiscall LouieMaterialListTree_Destroy(LouieMaterialListTree* tree) {
+    tree->Clear();
+}
+
 // Only the tail goes back to the free list (SUList.h). Folded with SX3Player's goal list
 // (same node size), which calls it too.
 // PON_TEST: conv=thiscall ret=void poke=0x4F00010C:{0|0x40300000} poke=0x4F000114:{0|0x40400000}
@@ -808,6 +815,13 @@ template <> PON_FUNC(0x00138B66) s32 LouieHookList::GetTotalCount() {
 // PON_TEST: conv=thiscall ret=int use=blocks
 template <> PON_FUNC(0x00138B7C) s32 LouieFloatVariableList::GetTotalCount() {
     return GetTotalCountBody();
+}
+
+// The symbol tree's out-of-line destructor (LouieFile::m_symbols, +0x22C): only
+// EH unwind code calls it (0x00214B28, 0x00214C31), so Ghidra never made it a function.
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x00138B92) void __thiscall LouieSymbolTree_Destroy(LouieSymbolTree* tree) {
+    tree->Clear();
 }
 
 // ---- variable objects -------------------------------------------------------------------------

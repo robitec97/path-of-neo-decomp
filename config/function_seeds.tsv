@@ -1199,9 +1199,7 @@ address	name
 0x000496B6	Weapon_IsTypeAE
 0x000496D5	Weapon_IsGrenade
 0x000496F5	Weapon_IsPistolBullet
-0x00049717	sub_00049717
 0x00049764	Weapon_IsBullet
-0x0004979B	sub_0004979B
 0x0004980A	Weapon_IsPistol
 0x00049856	Weapon_IsGun
 0x00049901	Weapon_IsMelee
@@ -1220,7 +1218,6 @@ address	name
 0x00049CFC	Actor_EquipFromInventory
 0x00049E0D	Actor_HasCategory13Weapon
 0x00049EA1	Weapon_SetupStats
-0x0004ADC5	sub_0004ADC5
 0x0004AE43	Acos_0004AE43
 0x0004AE80	Weapon_Fire
 0x0004B22B	SXCamera_Init
@@ -1503,7 +1500,6 @@ address	name
 0x000694BB	SkAI_IsLinkedTo
 0x00069505	AnimEdError
 0x00069537	Sk_TypeCategory
-0x0006957F	sub_0006957F
 0x000696A2	Sk_LoadFile
 0x000696B5	Sk_IsBadId
 0x000696CB	SkAI_MoveDamage
@@ -1596,7 +1592,6 @@ address	name
 0x0007736C	SkAI_StopAllSounds
 0x000773CD	SkAI_Reinit
 0x00077B79	SkAI_ScriptCommand
-0x0007A9DF	sub_0007A9DF
 0x0007AC8F	SkAI_Construct
 0x0007ADF3	SkAI_Destruct
 0x0007AE65	SkAI_AddSound
@@ -2304,7 +2299,6 @@ address	name
 0x000B5B63	Actor_PickUp
 0x000B64FA	Actor_GiveItem
 0x000B65AB	SX2AnimPlayerCallback
-0x000BAAD6	sub_000BAAD6
 0x000BADBB	SX2Item_Message
 0x000BAED0	SX2APCVec4::Set
 0x000BAF00	SX2Attachment::Update
@@ -4607,6 +4601,7 @@ address	name
 0x001036DC	SX2Physics::SetObjectFrozen
 0x00103792	SX2Physics::RemovePhantom
 0x001037BB	SX2EntityActivationListener::entityDeactivatedCallback
+0x001037CC	SX2ShapeTree_Destroy
 0x001037D1	SX2ShapeTree::Insert
 0x00103839	SU_LinkList<hkReferencedObject*>::NewNode
 0x00103864	operator==(SX2BodyPair)
@@ -5960,9 +5955,11 @@ address	name
 0x00138B20	LouieMessageList::GetTotalCount
 0x00138B36	LouieFontListTree_Destroy
 0x00138B3B	LouieTextListTree_Destroy
+0x00138B40	LouieMaterialListTree_Destroy
 0x00138B45	LouieHookList::ReleaseAll
 0x00138B66	LouieHookList::GetTotalCount
 0x00138B7C	LouieFloatVariableList::GetTotalCount
+0x00138B92	LouieSymbolTree_Destroy
 0x00138B97	LouieIntVariable::Serialise
 0x00138C0E	LouieFontNode_Destruct
 0x00138C16	LouieStringVariable::~LouieStringVariable
@@ -6120,6 +6117,7 @@ address	name
 0x0013C490	LouieFontPage::LouieFontPage
 0x0013C4B6	LouieFontPage::Serialise
 0x0013C54C	LouieFontPage::IsForThisPlatform
+0x0013C560	LouieGlyphTree_Destroy
 0x0013C565	LouieGlyphTree::Insert
 0x0013C5D0	LouieTextIter::Begin
 0x0013C5E7	LouieGlyphNode_Construct
@@ -6276,6 +6274,7 @@ address	name
 0x0013FF26	SUList<LouieKeyframeCommand*>::GetTotalCount
 0x0013FF3C	SUList<LouieKeyframeObject*>::~SUList
 0x0013FF63	SUList<LouieKeyframeObject*>::GetTotalCount
+0x0013FF79	LouieTimelineTree_Destroy
 0x0013FF7E	SUList<LouieMessageHandler>::GetTotalCount
 0x0013FF94	LouieTextIter::Last
 0x0013FFAC	LouieTextIter::Next
@@ -6303,6 +6302,7 @@ address	name
 0x00140472	LouieLayerGroup::PlaceObject
 0x001405C6	LouieLayerGroup::GotoFrame
 0x00140609	LouieLayerGroup::FindFrameLabel
+0x0014063A	LouieKeyframeObjectTree_Destroy
 0x0014063F	SUList<LouieKeyframeCommand*>::Clear
 0x00140687	SUList<LouieKeyframeObject*>::Clear
 0x001406CF	SUList<LouieHook>::GetAt
@@ -6476,7 +6476,6 @@ address	name
 0x00144FC5	SU_LinkList<LouieFile*>::AddTailRef
 0x00144FF3	SU_LinkList<LouieFile*>::AddTail
 0x0014501B	LouieManager::CreateFile
-0x001453B4	sub_001453B4
 0x00145490	LouieManager::FinishFile
 0x001454AB	LouieManager_IsFile5
 0x001454BC	LouieManager_RenderFile
@@ -6674,7 +6673,7 @@ address	name
 0x0014C6F1	SU_LinkList<...>::~SU_LinkList<...>_0014C6F1
 0x0014C6F6	SU_LinkList<...>::~SU_LinkList<...>_0014C6F6
 0x0014C6FB	SU_LinkList<...>::~SU_LinkList<...>_0014C6FB
-0x0014C700	sub_0014C700
+0x0014C700	SU_LinkList<...>::~SU_LinkList<...>_0014C700
 0x0014C705	SX3ResourceManager::LoadCluster
 0x0014CBFD	SX3ResourceManager::UnLoadCluster
 0x0014D1AE	SX3ResourceManager::UnLoadRegion

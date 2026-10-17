@@ -88,3 +88,5 @@ address	name	kind
 0x002A8318	g_louieJoyInputIcons	data
 # evidence: font page of the 16 game inputs, read by 0x0013C315
 0x002A8380	g_louieInputIconSlots	data
+# evidence: out-of-line container destructor (jmp 0x0013C6DA, the glyph tree's Clear), called only by an EH unwind funclet (m_glyphs, +0x08)
+0x0013C560	LouieGlyphTree_Destroy	function

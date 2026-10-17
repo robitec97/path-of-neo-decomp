@@ -2,7 +2,7 @@
 
 Source: `src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp` (classes declared in
 `src/SG/SG_RenderSurface.h`); 13 functions incl. the generated deleting destructors `0x0016A94F`,
-`0x0016A9C4`: 12 VALIDATED, the constructor `0x0016A721` PARTIAL (99%, below). Config:
+`0x0016A9C4`: 13 VALIDATED (the constructor `0x0016A721` since 2026-10-17, below). Config:
 `config/{names.manual,generated_functions,symbols}.d/SG_RenderSurface_Xbox.tsv`. Kinds as in
 `docs/FINDINGS.md`.
 
@@ -48,7 +48,10 @@ Source: `src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp` (classes decla
 
 - `0x0016A721` test: allocations return distinct blocks (stub kind `ptr`) and the level texture's
   constructor runs its own body (`shallow=`), so the recursion sees a one-level texture.
-  **harness limitation** The NULL results of the level texture/surface allocations
+  **resolved** (2026-10-17) `stub=0x00046D5B:ptr/.../0/0/ptr` (per-call kinds) fails
+  allocations 15 and 16: level 2's texture and surface with 4 levels (`0x0016A8A7`,
+  `0x0016A8D7`), its surface alone with 3; a NULL texture is never followed by a surface
+  (which would read its vftable from page 0). Earlier: the NULL results of the level texture/surface allocations
   (`0x0016A8A7`, `0x0016A8D7`) stay uncovered: a stub value list containing 0 also hands out equal
   blocks, and a level surface built over its own texture block (or a NULL texture) makes
   garbage virtual calls whose stack cleanup the harness cannot know (the reconstruction's

@@ -1,7 +1,7 @@
 # Matrix\Shared\Rendering\SX3PostFX.cpp (`0x000A971B`–`0x000AB6C7`)
 
 Source: `src/Matrix/Shared/Rendering/SX3PostFX.cpp` / `.h`. 47 functions: 46 VALIDATED,
-`0x000A9A25` (fan mesh builder) PARTIAL at 99% (see below). Class and member names are
+`0x000A9A25` (fan mesh builder) since 2026-10-17 (see below): 47 VALIDATED. Class and member names are
 descriptive (no RTTI, no strings besides the allocation tags).
 
 ## Bounds
@@ -58,9 +58,12 @@ descriptive (no RTTI, no strings besides the allocation tags).
 
 ## Not validated
 
-- `0x000A9A25` PARTIAL (2 instructions): the u32 -> float fix-ups for 2^31 or more segments/rings.
-  Such counts overrun the 40-float sine table on the stack or loop 2^31 times; neither can be run
-  by the harness.
+- **resolved** (2026-10-17) `0x000A9A25` VALIDATED: rings 2^31 + 1 with 4 segments (the vertex
+  count wraps to 5) and positions 60 bytes below a `guard=` page: the run stops at ring 2's first
+  write, after ring 1 (scale 2^-31; a signed conversion of the ring count makes it negative: the
+  mutant fails). Counts over 32 segments with rings >= 1 read beyond the 40-float sine table
+  (stack contents that differ between the builds): their huge vertex counts make the memsets
+  stop at the guard or time out, never reaching the ring loop.
 
 ## Original quirks
 

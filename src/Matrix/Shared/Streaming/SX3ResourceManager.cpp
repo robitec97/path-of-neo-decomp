@@ -1905,6 +1905,13 @@ template <> PON_FUNC(0x0014C6FB) SU_LinkList<SX3ActorEntry>::~SU_LinkList() {
     Clear();
 }
 
+// Only an EH unwind funclet calls it (m_files, +0xB8, when the constructor
+// unwinds: 0x00215F30), so Ghidra never made it a function.
+// PON_TEST: conv=thiscall ret=void
+template <> PON_FUNC(0x0014C700) SU_LinkList<SX3FileResource>::~SU_LinkList() {
+    Clear();
+}
+
 // std::deque<T>::_Tidy(): pops every element, frees the blocks and the map.
 // PON_TEST: conv=thiscall ret=void poke=0x4F000104:{0|0x40100000} poke=0x4F000108:{0|1|3} poke=0x4F000110:{0|2|5}
 // PON_TEST: poke=0x40100000:{0|0x40200000} poke=0x40100004:0x40200100 poke=0x40100008:{0x40200200|0}

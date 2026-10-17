@@ -223,6 +223,13 @@ PON_FUNC(0x0013C54C) BOOL LouieFontPage::IsForThisPlatform() {
 }
 
 // ---- the glyph tree (u16 keys) --------------------------------------------------------------------
+// The glyph tree's out-of-line destructor (LouieFont::m_glyphs, +0x08): only EH
+// unwind code calls it (0x00214CCD), so Ghidra never made it a function.
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0013C560) void __thiscall LouieGlyphTree_Destroy(LouieTree<LouieFontGlyph>* tree) {
+    tree->Clear();
+}
+
 // Links a new red leaf by key (only the key's low 16 bits are stored) and rebalances.
 // PON_TEST: conv=thiscall args=ptr,{2|4|6|8|0x10009} ret=void poke=0x4F000108:{0x4E000000|0}
 // PON_TEST: poke=0x4E000000:{0|0x4E100000} poke=0x4E000004:{0|0x4E200000} poke=0x4E000010:{4|0xFFFF0006}

@@ -34,10 +34,10 @@ THIS_PTR = ARENA_BASE + 0x0F000000 + 0x100
 ARG_MASKS = {"bool": 0xFF, "u8": 0xFF, "s8": 0xFF, "char": 0xFF, "u16": 0xFFFF, "s16": 0xFFFF}
 
 DEFAULT_SPEC = dict(conv="cdecl", this="ptr", args=[], ret="int", seeds=64, execute=[], poke=[], out=[], stub=[],
-                    argmask=[], dead=[], shallow=[])
+                    argmask=[], dead=[], shallow=[], poll=[], guard=[])
 
 
-REPEATABLE = ("execute", "poke", "out", "stub", "argmask", "dead", "deref", "shallow", "use")
+REPEATABLE = ("execute", "poke", "out", "stub", "argmask", "dead", "deref", "shallow", "use", "poll", "guard")
 
 
 class SpecError(ValueError):
@@ -50,7 +50,8 @@ def parse_spec(text):
     List keys (REPEATABLE) accumulate over repeats; a key that holds one value
     (args, ret, conv, this, seeds, ...) given twice is an error: a second `args=`
     on a continuation line used to replace the first silently."""
-    spec = dict(DEFAULT_SPEC, execute=[], poke=[], out=[], stub=[], argmask=[], dead=[], deref=[], shallow=[])
+    spec = dict(DEFAULT_SPEC, execute=[], poke=[], out=[], stub=[], argmask=[], dead=[], deref=[], shallow=[],
+                poll=[], guard=[])
     seen = {}
     for key, val in re.findall(r"(\w+)=(\S+)", text):
         if key not in REPEATABLE:
@@ -385,12 +386,32 @@ class Differential:
                 choices = [float(x) for x in kind[2:-1].split("|")]
                 m.stub_float_returns[addr] = lambda n, choices=choices: \
                     random.Random(seed * 1000003 + (300 + n) * 7907).choice(choices)
+            elif "/" in kind:
+                # stub=callee:k1/k2/... -> the callee's n-th call returns a value of kind kn (the
+                # last kind stays), e.g. ptr/ptr/0/0 to fail two particular allocations.
+                kinds, calls = kind.split("/"), []
+                m.stub_returns[int(callee, 16)] = lambda n, kinds=kinds, calls=calls: \
+                    calls.append(n) or make_value(kinds[min(len(calls), len(kinds)) - 1], seed, 300 + n)
             else:
                 m.stub_returns[int(callee, 16)] = lambda n, kind=kind: make_value(kind, seed, 300 + n)
         for i, item in enumerate(spec["poke"]):
             addr, kind = item.split(":")
             # write_bytes maps a lazily filled page first (pokes may target arena memory).
             m.write_bytes(int(addr, 16), struct.pack("<I", make_value(kind, seed, 200 + i) & 0xFFFFFFFF))
+        sequences = {}
+        for item in spec["poll"]:
+            # poll=0xADDR:v1/v2/... -> successive reads of that dword see v1, v2, ... (the
+            # last value stays); several poll= for one address: one sequence per seed.
+            addr, values = item.split(":")
+            sequences.setdefault(int(addr, 16), []).append([int(v, 0) & 0xFFFFFFFF for v in values.split("/")])
+        for i, (addr, seqs) in enumerate(sorted(sequences.items())):
+            m.polls[addr] = random.Random(seed * 1000003 + (500 + i) * 7907).choice(seqs)
+        for item in spec["guard"]:
+            # guard=0xADDR[-0xEND] -> the first write into these pages stops the run (a trap:
+            # calls and memory up to it are compared), e.g. to end a loop of 2^31 iterations.
+            lo, _, hi = item.partition("-")
+            lo, hi = int(lo, 16), int(hi or lo, 16)
+            m.guards.update(range(lo & ~(PAGE - 1), (hi & ~(PAGE - 1)) + PAGE, PAGE))
 
     # ---- comparison -------------------------------------------------------
     def _compare(self, spec, seed, m1, o1, m2, o2, alias, res):
@@ -399,7 +420,7 @@ class Differential:
         # Both stopped at a trap instruction (e.g. int3 after a call that never
         # returns): no return value or stack cleanup to compare, but calls and
         # memory up to the trap are.
-        trapped = o1.startswith(("trap: ('interrupt'", "trap: ('noreturn'"))
+        trapped = o1.startswith(("trap: ('interrupt'", "trap: ('noreturn'", "trap: ('guard'"))
         if o1 != "returned" and not trapped:
             return []  # same fault/timeout in both; nothing more to compare
         regions = [(self.image.base, self.image.base + len(self.image.data))]  # whole image, incl. code and .rdata

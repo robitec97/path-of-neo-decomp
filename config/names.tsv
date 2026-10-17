@@ -4950,6 +4950,7 @@ address	name	source
 0x001036DC	SX2Physics::SetObjectFrozen	manual
 0x00103792	SX2Physics::RemovePhantom	manual
 0x001037BB	SX2EntityActivationListener::entityDeactivatedCallback	manual
+0x001037CC	SX2ShapeTree_Destroy	manual
 0x001037D1	SX2ShapeTree::Insert	manual
 0x00103839	SU_LinkList<hkReferencedObject*>::NewNode	manual
 0x00103864	operator==(SX2BodyPair)	manual
@@ -6313,9 +6314,11 @@ address	name	source
 0x00138B20	LouieMessageList::GetTotalCount	manual
 0x00138B36	LouieFontListTree_Destroy	manual
 0x00138B3B	LouieTextListTree_Destroy	manual
+0x00138B40	LouieMaterialListTree_Destroy	manual
 0x00138B45	LouieHookList::ReleaseAll	manual
 0x00138B66	LouieHookList::GetTotalCount	manual
 0x00138B7C	LouieFloatVariableList::GetTotalCount	manual
+0x00138B92	LouieSymbolTree_Destroy	manual
 0x00138B97	LouieIntVariable::Serialise	manual
 0x00138C0E	LouieFontNode_Destruct	manual
 0x00138C16	LouieStringVariable::~LouieStringVariable	manual
@@ -6474,6 +6477,7 @@ address	name	source
 0x0013C490	LouieFontPage::LouieFontPage	manual
 0x0013C4B6	LouieFontPage::Serialise	manual
 0x0013C54C	LouieFontPage::IsForThisPlatform	manual
+0x0013C560	LouieGlyphTree_Destroy	manual
 0x0013C565	LouieGlyphTree::Insert	manual
 0x0013C5D0	LouieTextIter::Begin	manual
 0x0013C5E7	LouieGlyphNode_Construct	manual
@@ -6630,6 +6634,7 @@ address	name	source
 0x0013FF26	SUList<LouieKeyframeCommand*>::GetTotalCount	manual
 0x0013FF3C	SUList<LouieKeyframeObject*>::~SUList	manual
 0x0013FF63	SUList<LouieKeyframeObject*>::GetTotalCount	manual
+0x0013FF79	LouieTimelineTree_Destroy	manual
 0x0013FF7E	SUList<LouieMessageHandler>::GetTotalCount	manual
 0x0013FF94	LouieTextIter::Last	manual
 0x0013FFAC	LouieTextIter::Next	manual
@@ -6657,6 +6662,7 @@ address	name	source
 0x00140472	LouieLayerGroup::PlaceObject	manual
 0x001405C6	LouieLayerGroup::GotoFrame	manual
 0x00140609	LouieLayerGroup::FindFrameLabel	manual
+0x0014063A	LouieKeyframeObjectTree_Destroy	manual
 0x0014063F	SUList<LouieKeyframeCommand*>::Clear	manual
 0x00140687	SUList<LouieKeyframeObject*>::Clear	manual
 0x001406CF	SUList<LouieHook>::GetAt	manual
@@ -7117,6 +7123,7 @@ address	name	source
 0x0014C6F1	SU_LinkList<...>::~SU_LinkList<...>_0014C6F1	recon
 0x0014C6F6	SU_LinkList<...>::~SU_LinkList<...>_0014C6F6	recon
 0x0014C6FB	SU_LinkList<...>::~SU_LinkList<...>_0014C6FB	recon
+0x0014C700	SU_LinkList<...>::~SU_LinkList<...>_0014C700	recon
 0x0014C705	SX3ResourceManager::LoadCluster	manual
 0x0014CAC2	SX3ResourceManager::AddMaterial	recon
 0x0014CB21	SX3ResourceManager::AddTexture	recon

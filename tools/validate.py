@@ -29,12 +29,17 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
   deref    callee:WHERE:bytes: compare memory at WHERE (as for out=) when the call is made
   stub     callee:kind: the stub of that callee returns values of this kind, e.g. {0|1|1|1};
            kind `this` returns ECX (constructors; known ??0 symbols do this automatically);
-           f{...} the ST0 value of a float-returning callee. A transparent helper (fabs,
+           f{...} the ST0 value of a float-returning callee; k1/k2/... the kind of each
+           successive call (the last stays). A transparent helper (fabs,
            memcmp, ...) named here is stubbed (and recorded) in that test
   argmask  callee:index:mask: compare only these bits of that stack argument (bits the
            original leaves uninitialised, e.g. unassigned bit-fields)
   dead     A-B: original instructions that provably cannot run, excluded from coverage
            (give the proof in the comment above)
+  poll     0xADDR:v1/v2/...: successive reads of that dword see v1, v2, ... (the last stays);
+           several for one address: one sequence per seed
+  guard    0xADDR[-0xEND]: the first write into these pages stops the run (a trap: calls
+           and memory up to it are compared)
 
 Mutation experiments: run with --no-record so the shared results stay clean.
   use      name of a `// PON_FIXTURE name: ...` defined in the same file (spec text)

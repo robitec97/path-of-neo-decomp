@@ -762,6 +762,13 @@ PON_FUNC(0x001037BB) void SX2EntityActivationListener::entityDeactivatedCallback
 }
 
 // ---- the shape tree ------------------------------------------------------------------------------
+// The out-of-line ~SX2ShapeTree (a jump to Clear): only EH unwind code calls it
+// (SX2Physics::m_shapes, +0xB4: 0x00213A46, 0x00213E23), so Ghidra never made it a function.
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x001037CC) void __thiscall SX2ShapeTree_Destroy(SX2ShapeTree* tree) {
+    tree->Clear();
+}
+
 // PON_TEST: conv=thiscall args=ptr,int ret=void execute=0x0011786C
 // PON_TEST: poke=0x4F000108:{0|0x40100100|0x40100100|0x40100100}
 // PON_TEST: poke=0x40100110:{5|0x80000000|1} poke=0x40100100:{0|0x40200100} poke=0x40100104:{0|0x40300100}

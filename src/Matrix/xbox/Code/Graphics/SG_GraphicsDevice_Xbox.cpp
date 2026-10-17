@@ -845,15 +845,14 @@ PON_FUNC(0x001611AB) sgRenderSurface* sgGraphicsDevice_Xbox::CreateRenderTarget(
 // (a 30 Hz frame on a 60 Hz display; the elapsed blanks / refresh rate give
 // the frame time), swaps, then copies the back buffer into the frame buffer
 // with a screen quad (texel coordinates: linear textures) and swaps again.
-// Partial: the wait loop ends only when the vertical blank interrupt advances
-// 0x00328328, which cannot happen during a run: seeds that are not paused
-// (0x2000) run into it and time out alike in both builds (inconclusive), and
-// its exit tests (0x00161271-0x0016127B) stay uncovered. The loop makes no
-// call (no stub or out= can change the counter) and its first read always
-// equals `elapsed`; the harness would need per-read values for 0x00328328
-// (see docs/findings/SG_GraphicsDevice_Xbox.md).
+// The vertical blank interrupt advances 0x00328328 during the wait: poll= gives
+// successive reads successive counts (last swap at 3). Each sequence starts with
+// the read for `elapsed`: elapsed 0, then 0 (== elapsed), 1 (< 2), 3 (== 3), 4
+// (leaves); elapsed 2, then 2 (== elapsed), 3, 5; elapsed 0, then 2 at once;
+// 2^31 (a signed compare: < 2 goes on), then 6; paused (0x2000): one more read.
 // PON_TEST: conv=thiscall ret=void seeds=128 use=dev poke=0x0032C539:{0|1|0|0} poke=0x002EEC54:0x4E000000
-// PON_TEST: poke=0x4E000000:{0x2000|0x2001|0x2000|0} poke=0x00328328:{5|7|100} poke=0x0032C534:{3|4|98|0}
+// PON_TEST: poke=0x4E000000:{0x2000|0|0x2001|0} poke=0x0032C534:3 poll=0x00328328:3/3/4/6/7
+// PON_TEST: poll=0x00328328:5/5/6/8 poll=0x00328328:3/5 poll=0x00328328:3/0x80000003/9 poll=0x00328328:4/9
 // PON_TEST: poke=0x002EECA8:{0x42700000|0x42480000} poke=0x4F0002F8:0x4D000000 poke=0x4F0002FC:0x4D100000
 // PON_TEST: poke=0x4D000000:0x002ADF0C poke=0x4D100000:0x002ADF0C stub=0x00162EFA:0x4C000000
 // PON_TEST: poke=0x4C000004:{640|720|0x80000001|0xFFFFFFFF} poke=0x4C000008:{480|0x80000000|3}

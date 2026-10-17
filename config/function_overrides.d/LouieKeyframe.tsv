@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for LouieKeyframe.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0013FF79	0x0013FF79-0x0013FF7D	LouieTimelineTree_Destroy: jmp 0x00140745 (LouieTimelineTree::Clear); only an EH unwind funclet calls it (LouieLayerGroup::m_timelines, +0x9C: 0x00214FB2)
+0x0014063A	0x0014063A-0x0014063E	LouieKeyframeObjectTree_Destroy: jmp 0x001407A8 (LouieKeyframeObjectTree::Clear); only EH unwind funclets call it (LouieKeyframe::m_objects, +0x2C: 0x00214EFE, 0x00214F51)

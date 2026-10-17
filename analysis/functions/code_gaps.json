@@ -18,12 +18,6 @@
 "kind": "jumptable"
 },
 {
-"start": "0x0002DA20",
-"end": "0x0002DABC",
-"bytes": 156,
-"kind": "new-function"
-},
-{
 "start": "0x0003040C",
 "end": "0x00030447",
 "bytes": 59,
@@ -45,19 +39,19 @@
 "start": "0x00049717",
 "end": "0x00049764",
 "bytes": 77,
-"kind": "new-function"
+"kind": "jumptable"
 },
 {
 "start": "0x0004979B",
 "end": "0x0004980A",
 "bytes": 111,
-"kind": "new-function"
+"kind": "jumptable"
 },
 {
 "start": "0x0004ADC5",
 "end": "0x0004AE43",
 "bytes": 126,
-"kind": "new-function"
+"kind": "jumptable"
 },
 {
 "start": "0x0004F68F",
@@ -93,7 +87,7 @@
 "start": "0x0006957F",
 "end": "0x000696A2",
 "bytes": 291,
-"kind": "new-function"
+"kind": "jumptable"
 },
 {
 "start": "0x00070006",
@@ -105,7 +99,7 @@
 "start": "0x0007A9DF",
 "end": "0x0007AC8F",
 "bytes": 688,
-"kind": "new-function"
+"kind": "jumptable"
 },
 {
 "start": "0x0007FD8F",
@@ -144,16 +138,10 @@
 "kind": "jumptable"
 },
 {
-"start": "0x000B19EC",
-"end": "0x000B19ED",
-"bytes": 1,
-"kind": "fallthrough-after-add"
-},
-{
 "start": "0x000BAAD6",
 "end": "0x000BADBB",
 "bytes": 741,
-"kind": "new-function"
+"kind": "jumptable"
 },
 {
 "start": "0x000BB2E8",
@@ -294,130 +282,10 @@
 "kind": "fallthrough-after-retf"
 },
 {
-"start": "0x001037CC",
-"end": "0x001037D1",
-"bytes": 5,
-"kind": "jumptable"
-},
-{
 "start": "0x0010CE39",
 "end": "0x0010CE79",
 "bytes": 64,
 "kind": "jumptable"
-},
-{
-"start": "0x00119322",
-"end": "0x00119449",
-"bytes": 295,
-"kind": "new-function"
-},
-{
-"start": "0x00119801",
-"end": "0x00119864",
-"bytes": 99,
-"kind": "new-function"
-},
-{
-"start": "0x0011AB28",
-"end": "0x0011ACB8",
-"bytes": 400,
-"kind": "new-function"
-},
-{
-"start": "0x0011B9E6",
-"end": "0x0011C0FC",
-"bytes": 1814,
-"kind": "new-function"
-},
-{
-"start": "0x0011C26A",
-"end": "0x0011C32A",
-"bytes": 192,
-"kind": "new-function"
-},
-{
-"start": "0x0011C53D",
-"end": "0x0011C574",
-"bytes": 55,
-"kind": "new-function"
-},
-{
-"start": "0x0011C88A",
-"end": "0x0011CB90",
-"bytes": 774,
-"kind": "new-function"
-},
-{
-"start": "0x0011D21A",
-"end": "0x0011D2E8",
-"bytes": 206,
-"kind": "new-function"
-},
-{
-"start": "0x0011D4CA",
-"end": "0x0011D56B",
-"bytes": 161,
-"kind": "new-function"
-},
-{
-"start": "0x0011DCE5",
-"end": "0x0011DDEE",
-"bytes": 265,
-"kind": "new-function"
-},
-{
-"start": "0x0011EE72",
-"end": "0x0011EEF1",
-"bytes": 127,
-"kind": "new-function"
-},
-{
-"start": "0x0011F3CE",
-"end": "0x0011F59F",
-"bytes": 465,
-"kind": "new-function"
-},
-{
-"start": "0x0011F930",
-"end": "0x0011F975",
-"bytes": 69,
-"kind": "new-function"
-},
-{
-"start": "0x001200B0",
-"end": "0x001204CF",
-"bytes": 1055,
-"kind": "new-function"
-},
-{
-"start": "0x0012099A",
-"end": "0x00120A1E",
-"bytes": 132,
-"kind": "new-function"
-},
-{
-"start": "0x0012244D",
-"end": "0x00122500",
-"bytes": 179,
-"kind": "new-function"
-},
-{
-"start": "0x00122AE2",
-"end": "0x00122B37",
-"bytes": 85,
-"kind": "new-function"
-},
-{
-"start": "0x00123363",
-"end": "0x001233FD",
-"bytes": 154,
-"kind": "new-function"
-},
-{
-"start": "0x00123715",
-"end": "0x00123840",
-"bytes": 299,
-"kind": "new-function"
 },
 {
 "start": "0x00124AD3",
@@ -435,42 +303,6 @@
 "start": "0x001262BD",
 "end": "0x001262F1",
 "bytes": 52,
-"kind": "jumptable"
-},
-{
-"start": "0x00128475",
-"end": "0x001285F3",
-"bytes": 382,
-"kind": "new-function"
-},
-{
-"start": "0x0012965E",
-"end": "0x00129728",
-"bytes": 202,
-"kind": "new-function"
-},
-{
-"start": "0x00129E62",
-"end": "0x00129EDD",
-"bytes": 123,
-"kind": "new-function"
-},
-{
-"start": "0x00138B40",
-"end": "0x00138B45",
-"bytes": 5,
-"kind": "jumptable"
-},
-{
-"start": "0x00138B92",
-"end": "0x00138B97",
-"bytes": 5,
-"kind": "jumptable"
-},
-{
-"start": "0x0013C560",
-"end": "0x0013C565",
-"bytes": 5,
 "kind": "jumptable"
 },
 {
@@ -498,18 +330,6 @@
 "kind": "jumptable"
 },
 {
-"start": "0x0013FF79",
-"end": "0x0013FF7E",
-"bytes": 5,
-"kind": "jumptable"
-},
-{
-"start": "0x0014063A",
-"end": "0x0014063F",
-"bytes": 5,
-"kind": "jumptable"
-},
-{
 "start": "0x001408FF",
 "end": "0x00140927",
 "bytes": 40,
@@ -531,13 +351,7 @@
 "start": "0x001453B4",
 "end": "0x00145490",
 "bytes": 220,
-"kind": "new-function"
-},
-{
-"start": "0x0014C700",
-"end": "0x0014C705",
-"bytes": 5,
-"kind": "new-function"
+"kind": "jumptable"
 },
 {
 "start": "0x00160AAB",

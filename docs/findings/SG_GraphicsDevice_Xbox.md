@@ -2,7 +2,7 @@
 
 Source: `src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp`, classes in
 `src/SG/SG_GraphicsDevice.h`; 90 functions incl. the generated deleting destructor `0x0016287F`:
-88 VALIDATED, `SwapBackBuffer` (`0x00161208`) PARTIAL (97%), `sgSwapCallback` (`0x001608DF`)
+89 VALIDATED (`SwapBackBuffer` `0x00161208` since `poll=`, 2026-10-17), `sgSwapCallback` (`0x001608DF`)
 VALIDATED since the harness's deterministic rdtsc (2026-10-15). `0x00162AE1` is reserve's catch block (`config/not_functions.d`).
 Config: `config/{names.manual,symbols,custom_conventions,stub_stack_bytes,not_functions,
 generated_functions}.d/SG_GraphicsDevice_Xbox.tsv`. Kinds as in `docs/FINDINGS.md`.
@@ -82,7 +82,11 @@ generated_functions}.d/SG_GraphicsDevice_Xbox.tsv`. Kinds as in `docs/FINDINGS.m
   reconstruction does not work (the original body reads the register, the reconstruction
   pushes), so their callers' tests stub them.
 - `SelectVertexShaderDirect` tail-jumps: `stub_stack_bytes.d` gives its 8 bytes.
-- `SwapBackBuffer` PARTIAL: the vertical-blank wait loop ends only when the interrupt
+- **resolved** (2026-10-17) `SwapBackBuffer` VALIDATED (100%): the harness's `poll=` gives
+  successive reads of `0x00328328` successive counts (last swap at 3; sequences for elapsed 0
+  and 2, an immediate exit, 2^31 (the signed `< 2` test) and the paused path). Mutants
+  without the `== 3` test or with an unsigned `< 2` fail (`tests/harness`). Earlier notes:
+- `SwapBackBuffer` was PARTIAL: the vertical-blank wait loop ends only when the interrupt
   callback advances `0x00328328`; seeds that are not paused time out alike in both builds
   (inconclusive) and the loop's exit tests `0x00161271`–`0x0016127B` stay uncovered.
   Re-examined 2026-10-15 (**observed**): the wait loop (`0x00161265`–`0x0016127B`) makes no

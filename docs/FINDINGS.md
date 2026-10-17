@@ -154,6 +154,35 @@ Kinds: **observed** = read directly from bytes or a tool result;
   after a `ret`/`jmp`/padding (functions reached only through pointers).
   `tools/find_missed_functions.py` seeds them as PE exports;
   `tools/refresh.py` repeats until no new seeds appear.
+- **fixed** (2026-10-17) Functions known only from `config/function_overrides`
+  (79: tail-jump targets and the code after jump tables that Ghidra merged into
+  a neighbour, e.g. `0x00158315`) were missing from the scope: the function
+  database is built from REA's inventory. `tools/build_function_db.py` now adds
+  them with the override's body. All 79 were already VALIDATED.
+- **observed** (2026-10-17) An audit of every byte of `0x00011000`-`0x0017BBAC`
+  (function bodies with overrides winning, `not_functions`, padding) found 7 more
+  functions no tool knew: out-of-line container destructors (a `jmp` to the
+  container's `Clear`) that only EH unwind funclets call (`mov ecx, [ebp-k];
+  add ecx, member; jmp`), e.g. `SU_LinkList<SX3FileResource>::~SU_LinkList`
+  `0x0014C700` (`SX3ResourceManager::m_files`), `SX2ShapeTree_Destroy`
+  `0x001037CC`, five Louie trees. All reconstructed and VALIDATED. What remains
+  outside functions: 62 switch tables (6,292 B, each the operand of an indirect
+  `jmp [reg*4 + table]` or a byte index load), padding, one byte inside
+  `0x0006FE57`'s `movss` at `0x00070003` (Ghidra's body skips it) and the rest of the
+  jump table `0x00103283` (`0x0010328A`-`0x001032DA`).
+- **fixed** (2026-10-17) `find_missed_functions.py` took 7 switch tables (case
+  addresses followed by a byte index table, too few dwords for its 75% rule) for
+  functions and seeded them (`0x00049717`, `0x0004979B`, `0x0004ADC5`,
+  `0x0006957F`, `0x0007A9DF`, `0x000BAAD6`, `0x001453B4`); a refresh would have
+  made Ghidra create functions out of data. It now recognises such tables and
+  drops earlier seeds that are tables.
+- **decided** EH catch funclets (22, 1,763 B: the STL's `catch (...) { delete;
+  throw; }` of `_Insert_n` / `_Buynode` / `reserve` instances, `DkString::_Copy`,
+  `mgBulletTrails::Update`, `sgShader_Skeleton::SetupLighting`) and one resume
+  block stay outside the scope (`not_functions`, region `excluded`): they run only
+  during exception dispatch, which the harness does not emulate (the build uses
+  `-fno-exceptions`; a throw ends a run). Each parent's source documents its catch
+  block at the `try`.
 
 ## CSX3Heap (pool allocator), `0x00047391`–`0x00047C55`
 
@@ -1202,8 +1231,42 @@ Details, evidence and open questions are in `docs/findings/<File>.md`.
   custom-convention function (4058) re-validated with the final `tools/`
   (`--no-record`): 4051 keep their recorded status, the other 7 are the
   repeated-key specs above. Harness self-test: 63 passed (16 new tests).
+- **added** (2026-10-17) `poll=0xADDR:v1/v2/...`: successive reads of a dword see
+  successive values (a read hook writes the next one; the last stays), for wait
+  loops on a counter an interrupt advances. `SwapBackBuffer` `0x00161208`
+  VALIDATED.
+- **added** (2026-10-17) `guard=0xADDR[-0xEND]`: write-protected pages; the first
+  write into them stops the run as a trap (`trap: ('guard', page)`), so calls and
+  memory up to it are compared. `SX3PostFX_Fan` `0x000A9A25` (a ring loop of
+  2^31 + 1 iterations) VALIDATED.
+- **added** (2026-10-17) `stub=callee:k1/k2/...`: the callee's n-th call returns a
+  value of kind kn (the last stays). The render surface constructor `0x0016A721`
+  fails two particular allocations: VALIDATED.
+- **checked** (2026-10-17) The three options are opt-in (no existing spec uses `poll`,
+  `guard` or a `/` in a stub kind). Harness self-test: 67 passed (4 new mutants
+  for the three functions).
+
+## Coordinator status (2026-10-17)
+
+State: **8,491 of 8,491 game functions VALIDATED, 100.00% of the code bytes
+(1,478,536)**. The scope grew from 8,405 functions (1,469,740 B) by the 79
+override-only functions now counted and 7 functions found by the byte audit
+(see Function discovery). The three PARTIALs of 2026-10-15 are VALIDATED with the
+new harness options `poll=`, `guard=` and per-call stub kinds (see Harness).
+Every byte of the game region is a validated function, a switch table, padding,
+or one of the 22 EH catch funclets left outside the scope (1,763 B; they run
+only during exception dispatch).
+
+The REA refresh planned on 2026-10-15 was not needed for the scope (the function
+database now takes override-only functions from the overrides) and was not run;
+`config/names.tsv`, `config/function_seeds.tsv` and
+`config/function_seeds_extra.tsv` are regenerated, so a future refresh seeds the
+new functions and no longer seeds switch tables.
 
 ## Coordinator open items (end of 2026-10-15)
+
+(Superseded by the status above: the three PARTIALs and the inventory refresh are
+done; the cleanups below are tracked in the 2026-10-17 status.)
 
 State: 8,402 of 8,405 game functions VALIDATED, 99.90% of the code bytes
 (1,468,293 of 1,469,740; `python3 -I tools/workqueue.py`). The final

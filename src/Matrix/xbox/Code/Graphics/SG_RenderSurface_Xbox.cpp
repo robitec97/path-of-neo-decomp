@@ -196,12 +196,13 @@ PON_REF(0x0016A70A, &suSafeDeleteArray<sgD3DTexture>);   // identical code folde
 // texels (the coordinate scale is the size).
 // Every allocation returns a block of its own (stub kind ptr); the level
 // texture's constructor runs its own body (shallow=, its callees stubbed), so a
-// level surface's texture has one level and the recursion stops there.
-// Not covered: a NULL level texture or level surface (0x0016A8A7, 0x0016A8D7;
-// allocation failure). A stub list with 0 also hands out equal blocks, and a
-// level surface built over its own texture block (or with a NULL texture)
-// makes garbage virtual calls whose stack cleanup the harness cannot know.
-// PON_TEST: conv=thiscall args=0x40000100 ret=ptr seeds=128 stub=0x00046D5B:ptr
+// level surface's texture has one level and the recursion stops there (two
+// allocations). Allocations 15 and 16 fail: with 4 levels they are level 2's
+// texture and surface (0x0016A8A7, 0x0016A8D7), with 3 levels its surface; a
+// NULL texture is always followed by a NULL surface (a surface built over a
+// NULL texture would read its virtual table from page 0).
+// PON_TEST: conv=thiscall args=0x40000100 ret=ptr seeds=128
+// PON_TEST: stub=0x00046D5B:ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/0/0/ptr
 // PON_TEST: poke=0x40000104:{0x100|0x40|2|0x80000000} poke=0x40000108:{0x80|0x200|1|0x80000040}
 // PON_TEST: poke=0x4000010C:{0|1|2|3|4} poke=0x40000110:{0x100|0x400} poke=0x40000118:{0|0x13}
 // PON_TEST: poke=0x4000011C:{0|1|4|5} poke=0x40000100:0x002AE7D8 stub=0x0016FF23:{32|16|8|4}

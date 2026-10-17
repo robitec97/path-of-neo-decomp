@@ -33240,22 +33240,20 @@
   "uncovered": []
  },
  "0x000A9A25": {
-  "coverage": 0.9932,
+  "coverage": 1.0,
   "failures": [],
-  "inconclusive": 10,
+  "inconclusive": 27,
   "inconclusive_reasons": [
    "timeout"
   ],
   "passed": true,
-  "relaxed": 154,
+  "relaxed": 110,
   "seeds": 160,
-  "source": "src/Matrix/Shared/Rendering/SX3PostFX.cpp:242",
-  "spec": "args=ptr,ptr,float,float,{0|0|0x3F800000},{0|1|4|8|16|32|0xCCCCCCD0},{0|1|2|3|0},int ret=void seeds=160 poke=0x40000100:{0|0x4C000000} poke=0x40100100:{0|0x4C100000} poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x4C200000} stub=0x001FA0A4:f{0|0.5|-0.7071067811865476|1}",
-  "status": "PARTIAL",
+  "source": "src/Matrix/Shared/Rendering/SX3PostFX.cpp:247",
+  "spec": "args=ptr,ptr,float,float,{0|0|0x3F800000},{0|1|4|8|16|32|0xCCCCCCD0|4},{0|1|2|3|0|0x80000001},int ret=void seeds=160 poke=0x40000100:{0|0x4C000000|0x4DFFFFC4} poke=0x40100100:{0|0x4C100000} guard=0x4E000000 poke=0x002EFB00:0x7C100000 stub=0x7C100000:{0x4C200000} stub=0x001FA0A4:f{0|0.5|-0.7071067811865476|1}",
+  "status": "VALIDATED",
   "symbol": "?SX3PostFX_Fan@@YAXPAPAM0MMMIIH@Z",
-  "uncovered": [
-   "0x000A9B4D"
-  ]
+  "uncovered": []
  },
  "0x000A9BE9": {
   "coverage": 1.0,
@@ -69363,6 +69361,20 @@
   "symbol": "?entityDeactivatedCallback@SX2EntityActivationListener@@UAEXPAVhkEntity@@@Z",
   "uncovered": []
  },
+ "0x001037CC": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/havok/SX2Physics.cpp:768",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "?SX2ShapeTree_Destroy@@YEXPAUSX2ShapeTree@@@Z",
+  "uncovered": []
+ },
  "0x001037D1": {
   "coverage": 1.0,
   "failures": [],
@@ -88455,6 +88467,20 @@
   "symbol": "?LouieTextListTree_Destroy@@YEXPAU?$LouieTree@VLouieTextListElement@@@@@Z",
   "uncovered": []
  },
+ "0x00138B40": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Louie/LouieFile.cpp:799",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "?LouieMaterialListTree_Destroy@@YEXPAU?$LouieTree@VLouieMaterialListElement@@@@@Z",
+  "uncovered": []
+ },
  "0x00138B45": {
   "coverage": 1.0,
   "failures": [],
@@ -88495,6 +88521,20 @@
   "spec": "conv=thiscall ret=int poke=0x4F000110:{0|3|-1} poke=0x4F000118:{0|0x40300000} poke=0x40300010:{2|7} poke=0x40300018:{0|0x40310000}  poke=0x40310010:{5|1} poke=0x40310018:0",
   "status": "VALIDATED",
   "symbol": "?GetTotalCount@?$SUList@U?$LouieVariable@M@@@@QAEHXZ",
+  "uncovered": []
+ },
+ "0x00138B92": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Louie/LouieFile.cpp:823",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "?LouieSymbolTree_Destroy@@YEXPAU?$LouieTree@VLouieLayerGroup@@@@@Z",
   "uncovered": []
  },
  "0x00138B97": {
@@ -90713,6 +90753,20 @@
   "symbol": "?IsForThisPlatform@LouieFontPage@@QAEHXZ",
   "uncovered": []
  },
+ "0x0013C560": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Louie/LouieFont.cpp:229",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "?LouieGlyphTree_Destroy@@YEXPAU?$LouieTree@ULouieFontGlyph@@@@@Z",
+  "uncovered": []
+ },
  "0x0013C565": {
   "coverage": 1.0,
   "failures": [],
@@ -92897,6 +92951,20 @@
   "symbol": "?GetTotalCount@?$SUList@PAVLouieKeyframeObject@@@@QAEHXZ",
   "uncovered": []
  },
+ "0x0013FF79": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Louie/LouieKeyframe.cpp:1182",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "?LouieTimelineTree_Destroy@@YEXPAU?$LouieTree@PAVLouieLayerGroup@@@@@Z",
+  "uncovered": []
+ },
  "0x0013FF7E": {
   "coverage": 1.0,
   "failures": [],
@@ -93273,6 +93341,20 @@
   "spec": "conv=thiscall args=0x40100100 ret=int poke=0x4F0001BC:{0|0x40200100|0x40200100} poke=0x40200100:{0|0x40300100} poke=0x40200108:0x40500000 poke=0x4020010C:3 poke=0x40300100:0 poke=0x40300108:0x40500010 poke=0x4030010C:7 stub=0x001175EC:{0|1|0xFFFFFFFF}",
   "status": "VALIDATED",
   "symbol": "?FindFrameLabel@LouieLayerGroup@@QAEHPAVSUString@@@Z",
+  "uncovered": []
+ },
+ "0x0014063A": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Louie/LouieKeyframe.cpp:1521",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "?LouieKeyframeObjectTree_Destroy@@YEXPAU?$LouieTree@VLouieKeyframeObject@@@@@Z",
   "uncovered": []
  },
  "0x0014063F": {
@@ -99719,6 +99801,20 @@
   "spec": "conv=thiscall ret=void",
   "status": "VALIDATED",
   "symbol": "??1?$SU_LinkList@USX3ActorEntry@@@@QAE@XZ",
+  "uncovered": []
+ },
+ "0x0014C700": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/Matrix/Shared/Streaming/SX3ResourceManager.cpp:1911",
+  "spec": "conv=thiscall ret=void",
+  "status": "VALIDATED",
+  "symbol": "??1?$SU_LinkList@USX3FileResource@@@@QAE@XZ",
   "uncovered": []
  },
  "0x0014C705": {
@@ -107050,26 +107146,18 @@
   "uncovered": []
  },
  "0x00161208": {
-  "coverage": 0.9662,
+  "coverage": 1.0,
   "failures": [],
-  "inconclusive": 27,
-  "inconclusive_reasons": [
-   "timeout"
-  ],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
   "passed": true,
-  "relaxed": 350,
+  "relaxed": 485,
   "seeds": 128,
-  "source": "src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp:861",
-  "spec": "conv=thiscall ret=void seeds=128 poke=0x4F000100:0x002AD89C poke=0x0032C539:{0|1|0|0} poke=0x002EEC54:0x4E000000 poke=0x4E000000:{0x2000|0x2001|0x2000|0} poke=0x00328328:{5|7|100} poke=0x0032C534:{3|4|98|0} poke=0x002EECA8:{0x42700000|0x42480000} poke=0x4F0002F8:0x4D000000 poke=0x4F0002FC:0x4D100000 poke=0x4D000000:0x002ADF0C poke=0x4D100000:0x002ADF0C stub=0x00162EFA:0x4C000000 poke=0x4C000004:{640|720|0x80000001|0xFFFFFFFF} poke=0x4C000008:{480|0x80000000|3} deref=0x001606F6:0:8 deref=0x001606F6:1:8",
-  "status": "PARTIAL",
+  "source": "src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp:860",
+  "spec": "conv=thiscall ret=void seeds=128 poke=0x4F000100:0x002AD89C poke=0x0032C539:{0|1|0|0} poke=0x002EEC54:0x4E000000 poke=0x4E000000:{0x2000|0|0x2001|0} poke=0x0032C534:3 poll=0x00328328:3/3/4/6/7 poll=0x00328328:5/5/6/8 poll=0x00328328:3/5 poll=0x00328328:3/0x80000003/9 poll=0x00328328:4/9 poke=0x002EECA8:{0x42700000|0x42480000} poke=0x4F0002F8:0x4D000000 poke=0x4F0002FC:0x4D100000 poke=0x4D000000:0x002ADF0C poke=0x4D100000:0x002ADF0C stub=0x00162EFA:0x4C000000 poke=0x4C000004:{640|720|0x80000001|0xFFFFFFFF} poke=0x4C000008:{480|0x80000000|3} deref=0x001606F6:0:8 deref=0x001606F6:1:8",
+  "status": "VALIDATED",
   "symbol": "?SwapBackBuffer@sgGraphicsDevice_Xbox@@QAEXXZ",
-  "uncovered": [
-   "0x00161271",
-   "0x00161274",
-   "0x00161276",
-   "0x00161279",
-   "0x0016127B"
-  ]
+  "uncovered": []
  },
  "0x001613BD": {
   "coverage": 1.0,
@@ -111034,21 +111122,18 @@
   "uncovered": []
  },
  "0x0016A721": {
-  "coverage": 0.9896,
+  "coverage": 1.0,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
-  "relaxed": 1231,
+  "relaxed": 1143,
   "seeds": 128,
-  "source": "src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp:209",
-  "spec": "conv=thiscall args=0x40000100 ret=ptr seeds=128 stub=0x00046D5B:ptr poke=0x40000104:{0x100|0x40|2|0x80000000} poke=0x40000108:{0x80|0x200|1|0x80000040} poke=0x4000010C:{0|1|2|3|4} poke=0x40000110:{0x100|0x400} poke=0x40000118:{0|0x13} poke=0x4000011C:{0|1|4|5} poke=0x40000100:0x002AE7D8 stub=0x0016FF23:{32|16|8|4} shallow=0x0017044B",
-  "status": "PARTIAL",
+  "source": "src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp:210",
+  "spec": "conv=thiscall args=0x40000100 ret=ptr seeds=128 stub=0x00046D5B:ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/ptr/0/0/ptr poke=0x40000104:{0x100|0x40|2|0x80000000} poke=0x40000108:{0x80|0x200|1|0x80000040} poke=0x4000010C:{0|1|2|3|4} poke=0x40000110:{0x100|0x400} poke=0x40000118:{0|0x13} poke=0x4000011C:{0|1|4|5} poke=0x40000100:0x002AE7D8 stub=0x0016FF23:{32|16|8|4} shallow=0x0017044B",
+  "status": "VALIDATED",
   "symbol": "??0sgRenderSurface_Xbox@@QAE@PAVsgSurfaceTexture@@@Z",
-  "uncovered": [
-   "0x0016A8A7",
-   "0x0016A8D7"
-  ]
+  "uncovered": []
  },
  "0x0016A94F": {
   "coverage": 1.0,

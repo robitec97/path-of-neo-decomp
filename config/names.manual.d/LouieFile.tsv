@@ -58,6 +58,8 @@ address	name	kind
 0x00138B36	LouieFontListTree_Destroy	function
 # evidence: out-of-line container destructor (jmp to the container's Clear), referenced by EH unwind code / static destructors
 0x00138B3B	LouieTextListTree_Destroy	function
+# evidence: out-of-line container destructor (jmp 0x0013A79B, LouieMaterialListTree::Clear), called only by EH unwind funclets (0x00214AE2, 0x00214BEB: m_materialList, +0x15C)
+0x00138B40	LouieMaterialListTree_Destroy	function
 # evidence: SUList.h ReleaseAll instance (only the tail node goes back to the free list); folded with SX3Player's SUList<SX3PlayerGoal> (same node size); Louie_InitHooks 0x0013B266 calls it on the hook list
 0x00138B45	LouieHookList::ReleaseAll	function
 # evidence: SUList.h GetTotalCount instance (m_count + recursion through m_nextBlock); recursion stops ICF folding
@@ -368,3 +370,5 @@ address	name	kind
 0x0030F93C	g_louieFonts	data
 # evidence: SU_LinkList of overlay names read by 0x0013A22A ("ActiveOverlays", "NumAvailOverlays")
 0x0030F960	g_louieOverlays	data
+# evidence: out-of-line container destructor (jmp 0x0013A00A, LouieSymbolTree::Clear), called only by EH unwind funclets (m_symbols, +0x22C)
+0x00138B92	LouieSymbolTree_Destroy	function

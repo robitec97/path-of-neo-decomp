@@ -130,6 +130,5 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
 - `SX3PostFX_Fan` `0x000A9A25` (SX3PostFX.cpp): the unsigned-to-float fix-up of `segments`
   (`0x000A9AD9`) is reached with segments 0xCCCCCCD0 and rings 0 (the sine table count
   segments + segments / 4 wraps to 4). The fix-up of `rings` (`0x000A9B4D`) needs rings >= 2^31, i.e.
-  2^31 iterations of the ring loop: beyond the harness's 2,000,000-instruction limit, so the function
-  stays PARTIAL (harness limitation; with rings >= 1 the huge segment count also times out: those
-  seeds are inconclusive).
+  2^31 iterations of the ring loop: beyond the harness's 2,000,000-instruction limit (resolved
+  2026-10-17 with `guard=`, see SX3PostFX.md).

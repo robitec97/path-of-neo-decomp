@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for LouieFile.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00138B40	0x00138B40-0x00138B44	LouieMaterialListTree_Destroy: jmp 0x0013A79B (LouieMaterialListTree::Clear), after the font and text tree destructors 0x00138B36/0x00138B3B; Ghidra never made it a function because only EH unwind funclets call it (mov ecx, [ebp-0x10]; add ecx, 0x15C; jmp 0x138B40 at 0x00214AE2 and 0x00214BEB)
+0x00138B92	0x00138B92-0x00138B96	LouieSymbolTree_Destroy: jmp 0x0013A00A (LouieSymbolTree::Clear); only EH unwind funclets call it (LouieFile::m_symbols, +0x22C: 0x00214B28, 0x00214C31)

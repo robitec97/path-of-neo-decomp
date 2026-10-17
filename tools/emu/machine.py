@@ -20,13 +20,20 @@ Calls
 Time stamp counter
   `rdtsc` reads a per-seed counter (a seeded start value plus a seeded step
   per read) instead of the host clock, so both builds read the same values.
+
+Polled words and guard pages
+  A polled word (spec `poll=`) gives successive values to successive reads
+  (a hardware counter advanced by an interrupt, read in a wait loop). A write
+  into a guard page (spec `guard=`) stops the run like a trap, alike in both
+  builds, before the write happens.
 """
 import random
 import struct
 
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_INSN, UC_HOOK_INTR, UC_HOOK_MEM_FETCH_UNMAPPED,
-                     UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_MODE_32, Uc, UcError)
+                     UC_HOOK_MEM_READ, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_PROT, UC_HOOK_MEM_WRITE_UNMAPPED,
+                     UC_MODE_32, UC_PROT_EXEC, UC_PROT_READ, Uc, UcError)
 from unicorn.unicorn_py3.arch.intel import HOOK_INSN_CPUID_CFUNC
 from unicorn.unicorn_py3.unicorn import uccallback
 from unicorn.x86_const import (UC_X86_REG_CR0, UC_X86_REG_CR4, UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_EAX,
@@ -121,6 +128,9 @@ class Machine:
         self.trap = None             # set when a fault/interrupt stops the run
         self.noreturn = set()        # callees that never return (config/noreturn.tsv)
         self.deref = {}              # callee -> [(where, offset, bytes)]: memory compared at the call
+        self.polls = {}              # {address: [values]}: the dword's value at each successive read
+        self._poll_reads = {}        # {address: reads so far}
+        self.guards = set()          # pages whose first write stops the run (trap 'guard')
         # Running transparent/executed/shallow callees: (return address, body
         # ranges of a shallow callee or None = everything until it returns,
         # adapted custom-convention call to undo on return or None).
@@ -214,6 +224,33 @@ class Machine:
             if not self._is_mapped(page) and page not in self.lazy_pages:
                 self._map_lazy(page, page_fill(self.seed, page))
         self.uc.mem_write(addr, bytes(data))
+
+    def _on_poll(self, uc, access, address, size, value, addr):
+        """Before a read of a polled dword: its next value (the last one stays)."""
+        n = self._poll_reads.get(addr, 0)
+        self._poll_reads[addr] = n + 1
+        values = self.polls[addr]
+        self.write_u32(addr, values[min(n, len(values) - 1)])
+
+    def _on_guard(self, uc, access, address, size, value, user):
+        page = address & ~(PAGE - 1)
+        if page not in self.guards:
+            return False             # write-protected for another reason: a real fault
+        self.trap = ("guard", page)  # the writing instruction's address differs between the builds
+        uc.emu_stop()
+        return False
+
+    def _arm_polls_and_guards(self):
+        for addr in self.polls:
+            if not self._is_mapped(addr & ~(PAGE - 1)) and (addr & ~(PAGE - 1)) not in self.lazy_pages:
+                self._map_lazy(addr & ~(PAGE - 1), page_fill(self.seed, addr & ~(PAGE - 1)))
+            self.uc.hook_add(UC_HOOK_MEM_READ, self._on_poll, addr, addr, addr + 3)
+        for page in sorted(self.guards):
+            if not self._is_mapped(page) and page not in self.lazy_pages:
+                self._map_lazy(page, page_fill(self.seed, page))
+            self.uc.mem_protect(page, PAGE, UC_PROT_READ | UC_PROT_EXEC)
+        if self.guards:
+            self.uc.hook_add(UC_HOOK_MEM_WRITE_PROT, self._on_guard)
 
     def _is_mapped(self, page):
         return any(start <= page < start + size for start, size in
@@ -505,6 +542,7 @@ class Machine:
             uc.reg_write(reg, v)
         uc.reg_write(UC_X86_REG_ESP, esp)
         self.entry_esp = esp
+        self._arm_polls_and_guards()
         outcome = "returned"
         try:
             uc.emu_start(entry, SENTINEL, count=INSN_LIMIT)

@@ -128,3 +128,5 @@ address	name	kind
 0x00109ED5	SX2Physics::CreateLevelObjects	function
 0x00108F0E	SX2Physics::CreateObjectBody	function
 0x0010989A	SX2Physics::CreateConstraint	function
+# evidence: the out-of-line ~SX2ShapeTree (jmp 0x00104199, Clear), called only by EH unwind funclets (m_shapes, +0xB4)
+0x001037CC	SX2ShapeTree_Destroy	function

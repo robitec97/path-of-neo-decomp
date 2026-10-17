@@ -1176,6 +1176,13 @@ template <> PON_FUNC(0x0013FF63) s32 LouieEmbedderList::GetTotalCount() {
     return GetTotalCountBody();
 }
 
+// The timeline tree's out-of-line destructor (LouieLayerGroup::m_timelines, +0x9C):
+// only EH unwind code calls it (0x00214FB2), so Ghidra never made it a function.
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0013FF79) void __thiscall LouieTimelineTree_Destroy(LouieTimelineTree* tree) {
+    tree->Clear();
+}
+
 // PON_TEST: conv=thiscall ret=int poke=0x4F000118:{0|0x40400000} poke=0x40400018:0
 template <> PON_FUNC(0x0013FF7E) s32 LouieMessageHandlerList::GetTotalCount() {
     return GetTotalCountBody();
@@ -1506,6 +1513,13 @@ PON_FUNC(0x00140609) s32 LouieLayerGroup::FindFrameLabel(SUString* label) {
             return cur->m_data.m_frame;
     }
     return -1;
+}
+
+// The object tree's out-of-line destructor (LouieKeyframe::m_objects, +0x2C): only
+// EH unwind code calls it (0x00214EFE, 0x00214F51), so Ghidra never made it a function.
+// PON_TEST: conv=thiscall ret=void
+PON_FUNC(0x0014063A) void __thiscall LouieKeyframeObjectTree_Destroy(LouieKeyframeObjectTree* tree) {
+    tree->Clear();
 }
 
 // PON_TEST: conv=thiscall ret=void poke=0x4F000100:{0|0x40300000} poke=0x4F000118:{0|0x40400000}

@@ -474,3 +474,7 @@ address	name	kind
 0x0030F978	g_louieNextGroupId	data
 # evidence: cleared by LouieLayerGroup::Reset (0x00142241); nothing else in the image references it
 0x0030F974	g_louie_0030F974	data
+# evidence: out-of-line container destructor (jmp 0x00140745, LouieTimelineTree::Clear), called only by an EH unwind funclet (m_timelines, +0x9C)
+0x0013FF79	LouieTimelineTree_Destroy	function
+# evidence: out-of-line container destructor (jmp 0x001407A8, LouieKeyframeObjectTree::Clear), called only by EH unwind funclets (m_objects, +0x2C)
+0x0014063A	LouieKeyframeObjectTree_Destroy	function

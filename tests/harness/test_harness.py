@@ -195,6 +195,21 @@ SOURCE_MUTANTS = [
     # out=callee:esi: the point a /GL callee returns through its ESI result pointer.
     ("smithling drops off at the wrong height", "src/Matrix/Shared/ActorSystem/SX3Critters.cpp",
      "        m_pos.z = p.z;\n        m_brp = -1;", "        m_pos.z = p.y;\n        m_brp = -1;", 0x000BF273, "mem"),
+    # poll=: successive reads of the vertical blank counter (a wait loop with no call in it).
+    ("swap accepts three blanks", "src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp",
+     "while (blanks == elapsed || blanks < 2 || blanks == 3);", "while (blanks == elapsed || blanks < 2);",
+     0x00161208, "mem"),
+    ("swap compares the blanks unsigned", "src/Matrix/xbox/Code/Graphics/SG_GraphicsDevice_Xbox.cpp",
+     "while (blanks == elapsed || blanks < 2 || blanks == 3);",
+     "while (blanks == elapsed || (u32)blanks < 2 || blanks == 3);", 0x00161208, "mem"),
+    # guard=: a loop of 2^31 rings ends at the guard page after ring 1.
+    ("fan converts the ring count signed", "src/Matrix/Shared/Rendering/SX3PostFX.cpp",
+     "f32 ringCount = (f32)(x87)rings;", "f32 ringCount = (f32)(s32)rings;", 0x000A9A25, "mem"),
+    # stub=callee:k1/k2/...: the n-th allocation fails.
+    ("render surface keeps a failed level surface", "src/Matrix/xbox/Code/Graphics/SG_RenderSurface_Xbox.cpp",
+     "            m_levels[i] = new (SG_RENDERSURFACE_XBOX_FILE, 0x61) sgRenderSurface_Xbox(level);",
+     "            sgRenderSurface_Xbox* s = new (SG_RENDERSURFACE_XBOX_FILE, 0x61) sgRenderSurface_Xbox(level);\n"
+     "            m_levels[i] = s ? s : (sgRenderSurface_Xbox*)level;", 0x0016A721, "mem"),
 ]
 
 

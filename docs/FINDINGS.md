@@ -1271,6 +1271,18 @@ Cleanups of 2026-10-17 (the 2026-10-15 list):
   (`deref=`; a wrong slot passed before). 134 functions VALIDATED. A store of a
   wrong pointer into the frame (`pose + 1`) still passes: pointers into the
   function's own frame are relaxed by design.
+- **done** Level3D2's sound tests: `Level_SoundFade` `0x000C5469` runs
+  `Level_SoundCurve` `0x000C0A94` for real (`execute=`; gains either side of both
+  clamp limits, NaN), all 18 clamp mutants fail; the 3 that survive (`>=` for
+  `>`, a dropped `else`) behave identically (the limit is stored either way).
+  `Level_UpdateSoundObjects` runs `Level_UpdateSoundAudible` with `shallow=`, so
+  the audible flag really changes; stubs of the start, fade and adoption helpers
+  write what the callers read back. [Level3D2](findings/Level3D2.md)
+- **done** One declaration each of `sgSceneNode` (`src/SG/SG_SceneNode.h`) and
+  `SX3WeatherSystem` (`src/Matrix/Shared/Rendering/SX3WeatherSystem.h`,
+  `src/SG/SG_WeatherSystem.h`); SG_RenderList's five PON_REFs of MSVC's
+  vcall thunks are gone (the methods are bound by their mangled names). 275
+  functions of the including files VALIDATED.
 
 ## Coordinator open items (end of 2026-10-15)
 

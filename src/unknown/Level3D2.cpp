@@ -4376,17 +4376,24 @@ PON_FUNC(0x000C5124) void Level_Free(u8* level) {
 // is audible) and the object is not switched off (0x100); otherwise it fades
 // out and stops at 0. The fade curve is the object's (Level_SoundCurve). The
 // position follows the object. /GL passes the entry in EAX and the object in EBX.
-// PON_FIXTURE sf: poke=0x002EA6D8:0x40700000 poke=0x40100100:{0|1|4|5|3}
-// PON_FIXTURE sf: poke=0x40000102:{0|1|2|3|0x401} poke=0x40000104:{0x3F800000|0x3F000000|0x40000000|0}
-// PON_FIXTURE sf: poke=0x40000108:{0|0x30000|0x40004|0x10001|0xFFFF0003} poke=0x4000010C:{5|-1}
-// PON_FIXTURE sf: poke=0x40000110:{0|1|2|5|-1|0x7FFFFFFF|0x80000000}
+// Level_SoundCurve runs for real (execute=, CRT sqrt below it): the clamp sees the entry's
+// gain (+4) * curve(c / n), the curve picked by the entry's flags (+2; fade-in 0x80 v^4 /
+// 0x40 fourth root, fade-out 0x200 / 0x100). Fade-in lengths 16 and 65535 give values far
+// below 0.0001 (v^4 of 1/16, 6/65535); lengths 1 and 3 give v = 1, so the gain itself lands
+// just either side of each limit (0.000095 / 0.000105, 0.995 / 1.005), beyond them (0.00005,
+// -1, 0, 1.5, 2), inside (0.0005, 0.5) or is NaN (NaN, -NaN, inf * 0). No fade-in length is
+// 0 and every sqrt argument is >= 0 (fade-in (c + 1) / n with c >= -1, fade-out c / n with
+// 0 < c <= n): a NaN or negative one would end in the CRT's error handling. The
+// CSingleton<CNP3> create stub sets the instance (0 before, or already set), as the real
+// one does when it is NULL.
+// PON_FIXTURE sf: poke=0x002EA6D8:{0|0x40700000} out=0x00022E10:*0x002EA6D8:0x40700000 poke=0x40100100:{0|1|4|5|3}
+// PON_FIXTURE sf: poke=0x40000102:{0|1|2|3|0x401|0x41|0x81|0xC2|0x101|0x201|0x302|0x3C3}
+// PON_FIXTURE sf: poke=0x40000104:{0x3F800000|0x7FC00000|0x3F000000|0x40000000|0x3F80A3D7|0x3F7EB852|0x38DC3372|0x38C73ABD|0x3A03126F|0x3851B717|0xBF800000|0|0x7F800000|0xFFC00000|0x3FC00000}
+// PON_FIXTURE sf: poke=0x40000108:{0x00030010|0x00040004|0x00010001|0xFFFF0003|0x00000003|0x00100001|0x0010FFFF}
+// PON_FIXTURE sf: poke=0x4000010C:{5|-1} poke=0x40000110:{0|1|2|5|-1|0x7FFFFFFF|0x80000000}
 // PON_FIXTURE sf: poke=0x40200100:{0|0x100|0x200|0x300|0x400|0x500|0x600} poke=0x4020011C:{0|0x40300000}
 // PON_FIXTURE sf: poke=0x40200108:float poke=0x4020010C:float poke=0x40200110:float
-// Level_SoundCurve cannot run for the reconstruction (the harness does not pass a /GL
-// register convention to an executed callee), so its stub leaves the curve value 0: a NaN
-// gain reaches the second clamp test.
-// PON_FIXTURE sf: poke=0x40000104:{0x3F800000|0x7FC00000|0x3F000000|0x7FC00000}
-// PON_TEST: args=0x40000100,0x40200100,0x40100100,{0|1} ret=int seeds=256 use=sf
+// PON_TEST: args=0x40000100,0x40200100,0x40100100,{0|1} ret=int seeds=512 use=sf execute=0x000C0A94
 PON_FUNC(0x000C5469) s32 Level_SoundFade(u8* e, LevelSoundObject* obj, const u32* active, s32 audible) {
     LevelNP3* np3 = Level_NP3();
     s32 type = Level_SoundType(*(u16*)(e + 2));
@@ -4460,7 +4467,9 @@ position:
 // not restarted. Original quirk: the search does not advance past the
 // caller's own entry or an entry without 0x400, so it never looks at the
 // entries after those. /GL passes the level in ECX and the entry in EDI.
-// PON_FIXTURE sa: poke=0x002EA6D8:0x40700000 poke=0x40000100:{0|1|7} poke=0x40000102:{0|0x400|0x401|0x402}
+// The CSingleton<CNP3> create stub sets the instance (0 before, or already set).
+// PON_FIXTURE sa: poke=0x002EA6D8:{0|0x40700000} out=0x00022E10:*0x002EA6D8:0x40700000
+// PON_FIXTURE sa: poke=0x40000100:{0|1|7} poke=0x40000102:{0|0x400|0x401|0x402}
 // PON_FIXTURE sa: poke=0x4010014C:{0|1|2} poke=0x4010019C:0x4C000000 poke=0x4C000038:{0|1|2} poke=0x4C00008C:0x4C100000
 // PON_FIXTURE sa: poke=0x4C000128:{1|0} poke=0x4C00017C:0x4C100028
 // PON_FIXTURE sa: poke=0x4C100002:{0|1|2|3} poke=0x4C100020:{0x4C200000|0x40000100} poke=0x4C10002A:{1|2} poke=0x4C100048:0x4C200014
@@ -4517,11 +4526,15 @@ PON_FUNC(0x000C568F) s32 Level_SoundAdopt(LevelBind* level, u8* entry, void* own
 // preset / sequence silently at the object's position; a started entry fades
 // in from the beginning (+0x10 = INT_MIN). /GL passes the entry in EAX, the
 // sector's flags in ECX and the object in EDX.
-// PON_FIXTURE ss: poke=0x002EA6D8:0x40700000 poke=0x40100100:{0|1|4|5}
+// The CSingleton<CNP3> create stub sets the instance (0 before, or already set).
+// PON_FIXTURE ss: poke=0x002EA6D8:{0|0x40700000} out=0x00022E10:*0x002EA6D8:0x40700000 poke=0x40100100:{0|1|4|5}
 // PON_FIXTURE ss: poke=0x40000100:{0|7} poke=0x40000102:{0|1|2|3} poke=0x4000010C:{-1|-1|5} poke=0x40000110:int
 // PON_FIXTURE ss: poke=0x40200100:{0|0x20|0xA0|0x200|0x220|0x2A0|0x400|0x600} poke=0x4020011C:{0|0x40300000}
 // PON_FIXTURE ss: poke=0x40200108:float poke=0x4020010C:float poke=0x40200110:float
-// PON_FIXTURE ss: stub=0x000C568F:{1} stub=0x000CB7B3:{0|1|1|2} out=0x000CB7B3:5:{5|-1}
+// Level_SoundAdopt's stub hands over an instance (+0xC through the entry it gets in EDI) or
+// not, so the handle test after it sees what the adoption left.
+// PON_FIXTURE ss: stub=0x000C568F:{1} out=0x000C568F:edi@0xC:{-1|-1|6}
+// PON_FIXTURE ss: stub=0x000CB7B3:{0|1|1|2} out=0x000CB7B3:5:{5|-1}
 // PON_TEST: args=0x40000100,0x40100100,0x40200100,0x40400100,{0|1|2} ret=int seeds=256 use=ss
 PON_FUNC(0x000C57AE) s32 Level_SoundStart(u8* e, const u32* active, LevelSoundObject* obj, LevelBind* level, s32 play) {
     u32 a = *active;
@@ -4592,11 +4605,20 @@ static inline void Level_FixSoundPos(LevelSoundObject* s) {
 // all stopped is switched back. /GL passes the level in EDI; returns 1.
 // PON_FIXTURE su: poke=0x002EEC8C:{0|1|2|3|7} poke=0x4000014C:{0|1|2} poke=0x4000019C:0x4C000000
 // PON_FIXTURE su: poke=0x4C000038:{0|1|2|20|23} poke=0x4C00008C:0x4C100000 poke=0x4C000128:{1|0} poke=0x4C00017C:0x4C100000
-// PON_FIXTURE su: poke=0x4C100000:{0|0x20|0x200|0x1080|0x180|0x100} poke=0x4C100002:{0|1|2} poke=0x4C100020:0x4C800000
+// PON_FIXTURE su: poke=0x4C100000:{0|0x20|0x200|0x1080|0x180|0x100|1|0x801|2|0x902|0x1881|0x821}
+// PON_FIXTURE su: poke=0x4C100002:{0|1|2} poke=0x4C100020:0x4C800000
 // PON_FIXTURE su: poke=0x4C100008:{0|0x7FC00000|0x3F800000} poke=0x4C10000C:{0|0x7FC00000} poke=0x4C100010:{0|0x7FC00000}
-// PON_FIXTURE su: poke=0x4C100028:{0x20|0x80|0x300|0x100} poke=0x4C10002A:{0|1} poke=0x4C100048:0x4C800014
+// PON_FIXTURE su: poke=0x4C100028:{0x20|0x80|0x300|0x100|1|0x881|0x802} poke=0x4C10002A:{0|1} poke=0x4C100048:0x4C800014
 // PON_FIXTURE su: poke=0x4C800000:0 poke=0x4C80000C:{-1|5} poke=0x4C800020:{5|-1} poke=0x4C800034:{-1|5}
-// PON_FIXTURE su: stub=0x000C09B5:{1} stub=0x000C57AE:{1} stub=0x000C5469:{1}
+// Level_UpdateSoundAudible runs (shallow=, its Vec3 length stubbed): it sets or clears 0x800
+// (point sources: radius +0x14 against the length; volumes: six planes at 0x40A00000), which
+// the start calls after it pass on. Level_SoundStart's and Level_SoundFade's stubs start /
+// stop the entry they get in EAX (+0xC), so the passes after them see what they left.
+// PON_FIXTURE su: poke=0x002EEC5C:0x40700000 poke=0x407002AC:0x40800000 stub=0x00019E36:f{0|50|1000}
+// PON_FIXTURE su: poke=0x4C100014:{0|0x42C80000|0x7F800000} poke=0x4C10003C:{0|0x42C80000|0x7F800000}
+// PON_FIXTURE su: poke=0x4C100018:0x40A00000 poke=0x4C100040:0x40A00000 poke=0x40A0000C:{0xC2C80000|0x42C80000|0}
+// PON_FIXTURE su: shallow=0x000C09B5 stub=0x000C57AE:{1} out=0x000C57AE:eax@0xC:{5|-1}
+// PON_FIXTURE su: stub=0x000C5469:{1} out=0x000C5469:eax@0xC:{-1|5}
 // PON_TEST: args=0x40000100 ret=int seeds=256 use=su
 PON_FUNC(0x000C594C) s32 Level_UpdateSoundObjects(LevelBind* level) {
     u8* sector = level->m_sectors;

@@ -1,8 +1,8 @@
 # The level / background-object file after SX3HeightMap.cpp (`0x000C0617`-`0x000C78CB`)
 
 Source: `src/unknown/Level3D2.cpp` (file and directory names unknown; "Level3D2" after the "Loading
-3D2-File %s" / "Freeing 3D2-File %s" messages). 95 functions, 94 VALIDATED. Not reconstructed:
-the ease curve `0x000C5DDB` (harness limitation, below).
+3D2-File %s" / "Freeing 3D2-File %s" messages). 95 functions, all VALIDATED (the ease curve
+`0x000C5DDB` since 2026-10-15, below).
 
 ## Bounds
 
@@ -110,15 +110,47 @@ the ease curve `0x000C5DDB` (harness limitation, below).
   registers (`xmm4,xmm2,xmm5->xmm0`): `Level_Ease` is reconstructed as a plain float function
   and VALIDATED, and its callers (`0x000C5EAC`, `0x000C6A0A`) call it directly instead of the
   former inline-asm wrapper (they still run it with `execute=`; both validate).
-- An executed callee with a /GL register convention cannot be called from a reconstruction (the
-  harness passes its stack arguments, not the registers): `Level_SoundFade`'s test stubs
-  `Level_SoundCurve`, so the curve value stays 0 (a NaN gain covers the clamp's second test, but
-  the `> 1` boundary is untested). (2026-10-15: the harness now moves the reconstruction's
-  leading stack words into the callee's registers for `execute=`/`shallow=`, so
-  `execute=0x000C0A94` is possible.)
+- Until 2026-10-15 an executed /GL register-convention callee could not be called from a
+  reconstruction, so `Level_SoundFade`'s test stubbed `Level_SoundCurve` (curve value 0, the
+  gain clamp barely tested). Since the harness moves the reconstruction's leading stack words
+  into the callee's registers, the test runs it (`execute=0x000C0A94`); see **Sound tests**.
 - Register conventions: `0x000C5469` eax,ebx; `0x000C568F` ecx,edi; `0x000C57AE` eax,ecx,edx;
   `0x000C594C` edi (`config/custom_conventions.d/Level3D2.tsv`).
 - `0x000C3063` (the 0xD0-byte path keys' assignment) is presumably the implicit operator= (member
   loops, x87 float copies); written out because clang's would copy the floats bitwise (sNaN).
 - Tests re-anchor the loader's layout through stubbed layout helpers (their return value is the
   next free pointer), so objects of a variable-size block sit at fixed addresses.
+
+## Sound tests (2026-10-17)
+
+What the tests of `0x000C5469`-`0x000C5BFF` now cover, and the mutants checked with
+`validate.py --no-record` (every one fails unless listed as surviving).
+
+- `Level_SoundFade` (`0x000C5469`, 512 seeds) runs `Level_SoundCurve` for real (CRT sqrt below
+  it). Entry flags pick each direction's curve (v^4, fourth root, linear); fade lengths 16 and
+  65535 give curve values far below 0.0001, lengths 1 and 3 give v = 1, so the entry gain itself
+  lands just either side of each limit (0.000095 / 0.000105, 0.995 / 1.005), beyond them, inside,
+  or is NaN (NaN, -NaN, inf * 0). No sqrt argument is NaN or negative (no fade-in length is 0;
+  fade-in (c + 1) / n with c >= -1, fade-out c / n with 0 < c <= n), so no seed reaches the
+  CRT's error handling. Killed: lower limit 0.001 / 0.00011 / 0.00009 / 0.00001, lower value
+  0.0002, upper limit 2 / 1.01 / 0.99 / 0.5, upper value 0.5, either comparison reversed, NaN
+  sent into either clamp (`!(g >= 0.0001f)`, `!(g <= 1.0f)`), either clamp removed, the curve or
+  the gain left out of the product. Surviving (equivalent): `>=` for either `>` (at equality both
+  store the limit itself) and dropping the `else` (after the lower clamp the gain is 0.0001,
+  never above 1).
+- `Level_SoundFade`, `Level_SoundAdopt`, `Level_SoundStart`: the `CSingleton<CNP3>::create` stub
+  sets the instance (`out=0x00022E10:*0x002EA6D8`, from 0 or already set), as the real one does
+  when it is NULL. Killed in all three: reading the instance before the create call.
+- `Level_SoundStart` (`0x000C57AE`): the `Level_SoundAdopt` stub hands over an instance or not
+  (`out=0x000C568F:edi@0xC`). Killed: reading the handle before the adoption; skipping the
+  final handle test. Surviving (equivalent): reading the entry's id / flags before the adoption
+  (`Level_SoundAdopt` writes only `+0xC` / `+0x10` of the caller's entry).
+- `Level_UpdateSoundObjects` (`0x000C594C`): `Level_UpdateSoundAudible` runs (`shallow=`, its
+  Vec3 length stubbed; point sources by radius, volumes by planes) and sets or clears 0x800;
+  the stubs of `Level_SoundStart` / `Level_SoundFade` start / stop the entry they get in EAX.
+  Killed: the audible flag read before `Level_UpdateSoundAudible` (first or second pass), the
+  flags cached across it (the 0x80 clear writes back a stale 0x800), counting entries still
+  playing after the fade instead of the fade calls. Surviving (equivalent): the entry count read
+  before `Level_UpdateSoundAudible` (it writes only the flags byte `+1`, bit 0x800).
+- `Level_SoundAdopt` and `Level_UpdateSounds` depend on no stubbed result (return values unused
+  or passed through).

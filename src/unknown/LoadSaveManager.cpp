@@ -138,24 +138,6 @@ PON_RDATA(0x00282CB4) const s16 g_loadSaveSlotHooks[4] = {1, 2, 3, 4};
 #define LOADSAVE_SETTINGS_SIZE 0x400
 #define LOADSAVE_IDLE 11
 
-// Stack probe that clang emits for frames over 4 KB (IsFileCorrupt and
-// Update_LoadSettings keep a SaveGame on the stack). MSVC 7.1 compiled this
-// file with a plain `sub esp` and the game image has no __chkstk, so this
-// object brings its own (__chkstk is the symbol of C `_chkstk`): it lowers ESP by EAX (clang's convention) without
-// touching the pages, which changes nothing the original does.
-extern "C" __attribute__((naked)) void _chkstk() {
-    __asm__ volatile(
-        "pushl %ecx\n\t"
-        "leal 8(%esp), %ecx\n\t"
-        "subl %eax, %ecx\n\t"
-        "movl %esp, %eax\n\t"
-        "movl %ecx, %esp\n\t"
-        "movl (%eax), %ecx\n\t"
-        "movl 4(%eax), %eax\n\t"
-        "pushl %eax\n\t"
-        "ret");
-}
-
 static inline LouieFile* LoadSave_ActiveFile() {
     return g_loadSaveLouie_002EFB4C != NULL ? g_loadSaveLouie_002EFB4C->file : NULL;
 }
@@ -1339,8 +1321,11 @@ PON_FUNC(0x0003CCDC) void CLoadSaveManager::Update_StartSave() {
 
 // Whether file `index` (0 settings, 1-4 games) exists with the wrong size or
 // cannot be read. The index test can never be true (`< 0 && > 4`: an original
-// bug), so its message is dead: dead=0x0003CD94-0x0003CDA0.
+// bug), so its message is dead: dead=0x0003CD94-0x0003CDA0. LoadGameFile sees
+// the size and slot set around it (compared with deref=; the buffer is a stack
+// address).
 // PON_TEST: conv=thiscall args={0|1|2|4|-1},{0x400|0x2570|0x100} ret=int seeds=160 dead=0x0003CD94-0x0003CDA0
+// PON_TEST: deref=0x0003BA7A:ecx@0x1B0:8
 // PON_TEST: poke=0x4F000158:{-1|0x400|0x400|0x100} poke=0x4F00015C:{-1|0x2570|0x2570} poke=0x4F000160:{0x2570|0x400}
 // PON_TEST: poke=0x4F000168:{0x2570|-3} poke=0x4F000154:{-1|0x400} stub=0x0003B8E9:{0|1|2} stub=0x0003BA7A:{0|1|2}
 PON_FUNC(0x0003CD7B) BOOL CLoadSaveManager::IsFileCorrupt(s32 index, s32 size) {

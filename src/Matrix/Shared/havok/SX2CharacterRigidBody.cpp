@@ -962,10 +962,9 @@ PON_FUNC(0x0010BBAE) void SX2RagdollNode::Reset(SX2Physics* physics, SX2Characte
         for (SX2RagdollNode* c = node->m_child; c != NULL; c = c->m_next)
             stack[n++] = c;
     } while (n != 0);
-    // The original reserves 64 matrices (0x1000 bytes); node indices stay below
-    // 32, and a frame over 4 KiB would make clang probe the stack (__chkstk),
-    // which the original does not.
-    Mat4 pose[32];
+    // 64 matrices (0x1000 bytes at ebp-0x1190 in the original's 0x1188-byte
+    // frame), though node indices stay below 32.
+    Mat4 pose[64];
     ragdoll->m_matrices = pose;
     ReadBack(ragdoll);
 }

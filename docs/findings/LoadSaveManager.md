@@ -100,9 +100,12 @@ All 91 functions (9,494 bytes; 90 written + the compiler-generated
   message boxes, the queued message arguments/ids handed to `QueueMessage`,
   and `IsFileCorrupt`'s temporary load slot are unverified (mutations there pass).
   `execute=` would run the whole Louie call tree (it ends in `int3`).
-- **limitation** Clang emits `__chkstk` for the two 0x2970-byte frames; the
-  image has none, so the file defines a minimal `_chkstk` (lowers ESP, no
-  page probing).
+- The two 0x2970-byte frames (`IsFileCorrupt`, `Update_LoadSettings`) are a
+  plain `sub esp` as in the original: `tools/build.py` passes
+  `-mstack-probe-size=1048576` (2026-10-15), so the file's own `_chkstk` was
+  removed (2026-10-17; both re-validate). `IsFileCorrupt` compares the size and
+  slot `LoadGameFile` sees (`deref=...:ecx@0x1B0:8`; before, a wrong slot passed
+  because the fields are restored after the stubbed call).
 - Page 0 gets the hard-disk vftable in `Update_MemCardSave`'s test so seeds
   with a NULL card (needed for the NULL tests) stay comparable.
 

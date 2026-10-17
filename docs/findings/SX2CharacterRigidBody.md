@@ -40,9 +40,8 @@ and all method names are descriptive.
 
 - `Drive` sets the root node's body keyframed for every bone (not the bone's body) and computes
   each body's current matrix without using it.
-- `Reset` leaves the ragdoll's matrix pointer at a 4 KiB local array of its own frame (the
-  reconstruction uses 32 matrices: node indices stay below 32, and a frame over 4 KiB would make
-  clang emit a `__chkstk` probe the original does not have).
+- `Reset` leaves the ragdoll's matrix pointer at a 4 KiB local array of its own frame (64
+  matrices at `ebp-0x1190` in a 0x1188-byte frame, though node indices stay below 32).
 - The joint limits store the plane angles as given while the cone half-range goes through
   SX2Physics.cpp's `setConeAngularLimit` (cosine of a negated angle, see SX2Physics.md).
 
@@ -52,6 +51,8 @@ and all method names are descriptive.
   the original, so both thunks' `jmp` to the deleting destructor is a call; `stub=...:this` makes
   the stub return the adjusted ECX, compared through EAX.
 - Frames over 4 KiB no longer get a `__chkstk` probe (`tools/build.py`, 2026-10-15): `Reset`
-  could use the original's 4 KiB local array again.
+  has the original's 64-matrix array again (2026-10-17, re-validated). The array's size is not
+  observable (`ReadBack` is stubbed, and a stack pointer stored into the ragdoll is compared
+  relaxed: `pose + 1` passes, a missing store fails).
 - Quaternion helpers run with `execute=`; the CRT `acos` / `sqrt` then run for real (three seeds of
   `0x0010B6AB` time out there; the function is VALIDATED on the rest).

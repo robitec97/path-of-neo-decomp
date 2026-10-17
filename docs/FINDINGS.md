@@ -1263,6 +1263,15 @@ database now takes override-only functions from the overrides) and was not run;
 `config/function_seeds_extra.tsv` are regenerated, so a future refresh seeds the
 new functions and no longer seeds switch tables.
 
+Cleanups of 2026-10-17 (the 2026-10-15 list):
+- **done** LoadSaveManager's own `_chkstk` removed (its 0x297C/0x2970-byte frames
+  are a plain `sub esp` now); SX2CharacterRigidBody's `Reset` `0x0010BBAE` has its
+  original 64-matrix array again (0x1000 bytes; frame `sub esp, 0x1188`, array at
+  `ebp-0x1190`). `IsFileCorrupt` compares the slot it passes through ECX
+  (`deref=`; a wrong slot passed before). 134 functions VALIDATED. A store of a
+  wrong pointer into the frame (`pose + 1`) still passes: pointers into the
+  function's own frame are relaxed by design.
+
 ## Coordinator open items (end of 2026-10-15)
 
 (Superseded by the status above: the three PARTIALs and the inventory refresh are

@@ -1257,6 +1257,11 @@ Every byte of the game region is a validated function, a switch table, padding,
 or one of the 22 EH catch funclets left outside the scope (1,763 B; they run
 only during exception dispatch).
 
+Final check (2026-10-17, after the cleanups below): every function of the scope
+re-validated with the final `tools/` (8,479 in one `-j 7` run, 1 h 19 min; the 12
+of SX2AnimPlayerCallback.cpp separately): all 8,491 recorded VALIDATED at 100%
+coverage, each with the spec its source holds now. Harness self-test: 67 passed.
+
 The REA refresh planned on 2026-10-15 was not needed for the scope (the function
 database now takes override-only functions from the overrides) and was not run;
 `config/names.tsv`, `config/function_seeds.tsv` and

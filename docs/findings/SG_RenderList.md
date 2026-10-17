@@ -1,8 +1,8 @@
 # SG\SG_RenderList.cpp (`0x001687B0`–`0x00169B89`)
 
-Source: `src/SG/SG_RenderList.{h,cpp}`; 79 functions incl. the generated deleting destructors
-`0x00168FE2`, `0x00168FFE`, `0x00169804`, `0x00169B69`: 78 VALIDATED, `0x001699E5` (std::sort)
-FAILED on a harness limitation only (below). Config: `config/{names.manual,generated_functions,
+Source: `src/SG/SG_RenderList.{h,cpp}`; 78 functions incl. the generated deleting destructors
+`0x00168FE2`, `0x00168FFE`, `0x00169804`, `0x00169B69`: all VALIDATED (`0x001699E5`, std::sort,
+since the callee convention row for `_Sort`, below). Config: `config/{names.manual,generated_functions,
 callee_types,function_overrides,not_functions,noreturn,symbols}.d/SG_RenderList.tsv`. Kinds as in
 `docs/FINDINGS.md`.
 
@@ -63,8 +63,13 @@ callee_types,function_overrides,not_functions,noreturn,symbols}.d/SG_RenderList.
   `sgRenderList_Sorted_Destruct`, with the destructor symbol mapped in symbols.d.
 - `_Insert_n` has a catch block `0x0016992B` (function_overrides.d, not_functions.d); `_Xlen`
   is noreturn.
-- **harness limitation** `0x001699E5` (std::sort): Ghidra gives `_Sort` (`0x00169735`) an ECX
-  argument (its prologue reserves locals with `push ecx`), so the harness compares ECX at the
-  call: the original passes its caller's ECX through, the reconstruction holds `last` there.
-  Arguments and behaviour match; needs a convention override for the callee.
+- `0x001699E5` (std::sort): Ghidra gives `_Sort` (`0x00169735`) an ECX argument (its prologue
+  reserves locals with `push ecx`); `config/callee_conventions.tsv` declares it cdecl, so ECX is
+  not compared at the call (the original passes its caller's ECX through).
+- The folded vftable slots (1, 2, 4: `0x00023ECD`; 5 `GetCount` `0x00117B81`; 6 `GetCapacity`
+  `0x00162F17`) are called virtually. They were bound with `PON_REF(addr, &sgRenderList::slot)`,
+  which binds MSVC's vcall thunks (`??_9sgRenderList@@$B...`), not the members; the members are
+  now bound by mangled name in `config/symbols.d/SG_RenderList.tsv` (the layout is RTTI's). No other
+  PON_REF in the file names a virtual member. The viewport jitter switch is
+  `sgViewportJitter_Enable` from `SG/SG_SceneNode.h` (was a local alias `sgSetViewFlag_0016FD1B`).
 - `GetEntry` takes an s16 (callee_types.d): callers push their whole int counters.

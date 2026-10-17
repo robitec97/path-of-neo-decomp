@@ -1,3 +1,8 @@
-# symbol<TAB>address<TAB>note: symbols of src/SG/SG_RenderList.cpp that PON_REF cannot name (destructors)
+# symbol<TAB>address<TAB>note: symbols of src/SG/SG_RenderList.cpp that PON_REF cannot name (destructors, virtual members)
 symbol	address	note
 ??1?$sgRenderList_Sorted@M@@UAE@XZ	0x001697F1	sgRenderList_Sorted<float>'s destructor, defined as the free function sgRenderList_Sorted_Destruct (src/SG/SG_RenderList.cpp; an empty body in the original: no vftable store); called by the deleting destructor 0x00169804 and jumped to by ~sgRenderList_DepthSorted 0x00169B85
+?vf01@sgRenderList@@UAEXXZ	0x00023ECD	sgRenderList slot 1 (vftable 0x002ADDE8, RTTI): the folded empty function; called virtually only
+?vf02@sgRenderList@@UAEXXZ	0x00023ECD	sgRenderList slot 2 (vftable 0x002ADDE8, RTTI): the folded empty function; called virtually only
+?vf04@sgRenderList@@UAEXXZ	0x00023ECD	sgRenderList slot 4 (vftable 0x002ADDE8, RTTI): the folded empty function; called virtually only
+?GetCount@sgRenderList@@UAEHXZ	0x00117B81	sgRenderList slot 5 (vftable 0x002ADDE8, RTTI): the folded getter of +0x0C (count); called virtually (Character/ProjectedShadow Draw)
+?GetCapacity@sgRenderList@@UAEHXZ	0x00162F17	sgRenderList slot 6 (vftable 0x002ADDE8, RTTI): the folded getter of +0x08 (capacity); called virtually only

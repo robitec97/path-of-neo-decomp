@@ -20,7 +20,7 @@
 #include "unknown/VectorMath.h"
 
 class sgCamera;          // unknown/SG_Camera.h
-class sgSceneNode;       // unknown/SG_Camera.h
+class sgSceneNode;       // SG/SG_SceneNode.h
 class sgRenderList;      // SG_RenderList.cpp (vftable 0x002ADDE8)
 class sgDisplayObject;   // what DrawObject is given (slot 2 returns its material)
 

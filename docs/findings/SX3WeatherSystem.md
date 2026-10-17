@@ -20,3 +20,12 @@ Sources: `src/Matrix/Shared/Rendering/SX3Prim.cpp` (`0x000AB6C8`, 1 function) an
   command: the box scale and seven parameters) is empty in this build.
 - **inferred** The RIM command (gameRimExeGlobal.cpp `0x00125C7D`) sets `+0x10`/`+0x14` from two
   parameters (near/far: hypothesis) and calls `Start` (slot 0) with the box count.
+- **reconstruction** `SX3WeatherSystem.h` declares SX3WeatherSystem (0x3C bytes, offsets checked),
+  SX3WeatherBox and the three list functions; sgWeatherSystem comes from `SG/SG_WeatherSystem.h`. The
+  fields SG_WeatherSystem.cpp names (`+4` particles, `+8` maximum, `+0x38` started) replaced this file's
+  padding. Other views of the class remain in files of other owners: gameRimExeGlobal.h's `RimWeather`
+  (slot 0 `Start`, `AddBox_000AB732`, `Fn_000AB8DD` = SetParams, `m_10`/`m_14` = `m_near`/`m_far`),
+  MG_Display.cpp's `SX3WeatherSystem_UpdateAll_000AB91F(f32)` and SX2Game.cpp's `Fn_000AB8E0` (FreeAll).
+- **observed** UpdateAll's only caller (`0x0015A59B`) pushes the frame step (`0x002EECC4`) and pops it;
+  the body never reads it. **inferred** an unused float parameter: declared `UpdateAll(f32 frameStep)`
+  (was `()`), as MG_Display.cpp's view already had it.

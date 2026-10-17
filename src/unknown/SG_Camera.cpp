@@ -15,8 +15,6 @@
 extern SXViewport* g_viewport;   // the current viewport (SXCamera.cpp's name)
 PON_REF(0x002EEC5C, &g_viewport);
 
-PON_REF(0x0016FCAC, &sgSceneNode::Render_0016FCAC);
-
 // PON_TEST: conv=thiscall ret=ptr
 PON_FUNC(0x0015F0A3) sgCameraDataSet::sgCameraDataSet()
     : m_aspect(0.5625f), m_0C(1.0f), m_18(0.0f), m_1C(0.0f), m_20(0.0f), m_24(0.0f), m_28(0),

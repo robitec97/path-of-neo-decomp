@@ -18,9 +18,11 @@
   clamp(0.12) (× 0.23 for the second); per visible box the volume size is the box extent and the
   display draws `count` particles at the box centre. A scale/translation matrix is built per box and
   never used. ResetPrevious once the time exceeds 0.001.
-- **reconstruction** SX3WeatherSystem has no header (declared in SX3WeatherSystem.cpp); the same layout
-  is declared here. The static velocity is written out as globals with its guard bit (the pointer passed
-  to the shader is the original static's address).
+- **reconstruction** sgWeatherSystem is declared once in `src/SG/SG_WeatherSystem.h`, its base and the
+  box in `src/Matrix/Shared/Rendering/SX3WeatherSystem.h` (both files include them; the two local views
+  had the same layout: this file's names for `+4`, `+8`, `+0x38` replace the other's padding). The static
+  velocity is written out as globals with its guard bit (the pointer passed to the shader is the
+  original static's address).
 - **tests** ClassifyBox runs the distance functions on a real frustum (one plane tilted) and five boxes
   (inside, one corner outside, crossing, out of range / outside, all corners outside three planes).
 - **complete** 4 functions VALIDATED.

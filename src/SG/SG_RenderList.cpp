@@ -15,6 +15,7 @@
 
 #include "SG/SG_GraphicsDevice.h"
 #include "SG/SG_RenderSurface.h"
+#include "SG/SG_SceneNode.h"
 #include "SG/Shaders/SG_ShaderPrograms.h"
 #include "SU/DkStdexcept.h"
 #include "unknown/GamePointers.h"
@@ -52,9 +53,8 @@ PON_REF(0x001735D7, &sgShader_SetObject_001735D7);
 // The skeleton shader's light direction (SG_Shader_Skeleton.cpp).
 void sgShader_SetSkinVector_00176834(const Vec3* v);
 PON_REF(0x00176834, &sgShader_SetSkinVector_00176834);
-// A device flag of another SG file (a byte at 0x002E1B14; hypothesis: viewport jitter on).
-void sgSetViewFlag_0016FD1B(u8 on);
-PON_REF(0x0016FD1B, &sgSetViewFlag_0016FD1B);
+// The viewport jitter switch (sgViewportJitter_Enable, SG/SG_SceneNode.h): off while drawing
+// into the shadow buffer.
 // Clears a surface to a colour and depth (SG_RenderSurface.cpp; cdecl, the colour by value).
 void sgSurface_Fill_00169EE2(sgRenderSurface* surface, ColourF colour, f32 depth);
 PON_REF(0x00169EE2, &sgSurface_Fill_00169EE2);
@@ -95,12 +95,10 @@ sgSortEntry* sgSort_Copy_backward_opt_00114D7C(sgSortEntry* first, sgSortEntry* 
                                                DkNonscalarPtrTag);
 PON_REF(0x00114D7C, &sgSort_Copy_backward_opt_00114D7C);
 
-// The folded slots of the lists' vftables: the empty function and two getters.
-PON_REF(0x00023ECD, &sgRenderList::vf01);
-PON_REF(0x00023ECD, &sgRenderList::vf02);
-PON_REF(0x00023ECD, &sgRenderList::vf04);
-PON_REF(0x00117B81, &sgRenderList::GetCount);
-PON_REF(0x00162F17, &sgRenderList::GetCapacity);
+// The folded slots of the lists' vftables (the empty function 0x00023ECD in slots 1, 2 and 4,
+// the getters 0x00117B81 and 0x00162F17 in slots 5 and 6) are called virtually; their member
+// symbols are bound by mangled name (config/symbols.d/SG_RenderList.tsv), since PON_REF of a
+// virtual member binds MSVC's vcall thunk, not the member.
 
 // `throw E(message)` as MSVC emits it (see SG_GraphicsDevice_Xbox.cpp).
 template <class E>
@@ -355,7 +353,7 @@ PON_FUNC(0x00168A0A) void sgRenderList_ProjectedShadow::CombineLightTexture() {
         device->SetBlendMode(3);
     }
     ((sgListDisplayGame*)g_sgListDisplay_003126A8)->SetViewport_00157966(0);
-    sgSetViewFlag_0016FD1B(1);
+    sgViewportJitter_Enable(1);
 }
 
 // Z, z-write and blending off (`this` unused).
@@ -404,7 +402,7 @@ PON_FUNC(0x00168C19) void sgRenderList_ProjectedShadow::Clear() {
     g_sgShadowMatrix = -1;
     for (int i = 0; i < 16; i++)
         m_lightValues[i] = 0;
-    sgSetViewFlag_0016FD1B(1);
+    sgViewportJitter_Enable(1);
 }
 
 // Leaves the shadow buffer (when drawing into it): its End, the full viewport.
@@ -412,7 +410,7 @@ PON_FUNC(0x00168C19) void sgRenderList_ProjectedShadow::Clear() {
 // PON_TEST: poke=0x47000000:0x002ADF0C poke=0x003126A8:0x48000000
 PON_FUNC(0x00168C3C) void sgRenderList_ProjectedShadow::EndShadowTarget() {
     if (m_active) {
-        sgSetViewFlag_0016FD1B(1);
+        sgViewportJitter_Enable(1);
         m_shadowBuffer->End();
         m_active = 0;
         ((sgListDisplayGame*)g_sgListDisplay_003126A8)->SetViewport_00157966(0);
@@ -545,7 +543,7 @@ PON_FUNC(0x00168DDD) x87 sgRenderList_ProjectedShadow::GetLightFloat() {
 // PON_TEST: out=0x00169C26:0@12:float deref=0x00161D01:0:16
 PON_FUNC(0x00168DE7) void sgRenderList_ProjectedShadow::BeginShadowTarget() {
     if (m_active != 1) {
-        sgSetViewFlag_0016FD1B(0);
+        sgViewportJitter_Enable(0);
         m_shadowBuffer->Begin();
         m_active = 1;
         sgRect rect;
@@ -1038,10 +1036,9 @@ PON_FUNC(0x00169820) void sgSortEntryVector::_Insert_n(sgSortEntry* where, u32 c
 }
 
 // std::sort: _Sort with a budget of the entry count.
-// Harness limitation: Ghidra gives _Sort (0x00169735) an ECX argument (its
-// prologue reserves locals with `push ecx`), so the harness compares ECX at the
-// call; the original passes its caller's ECX through, the reconstruction holds
-// `last` there. The stack arguments match.
+// Ghidra gives _Sort (0x00169735) an ECX argument (its prologue reserves locals
+// with `push ecx`); config/callee_conventions.tsv declares it cdecl, so ECX (the
+// caller's, passed through) is not compared at the call.
 // PON_TEST: args=0x40000100,{0x40000108|0x40000110|0x40000200|0x40000210|0x40000308|0x400004C0},int ret=void
 PON_FUNC(0x001699E5) void sgSort_sort(sgSortEntry* first, sgSortEntry* last, sgSortLess pred) {
     sgSort_Sort(first, last, last - first, pred);

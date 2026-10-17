@@ -10,19 +10,13 @@
 // pair and a viewport jitter, used by the display effects and the Xbox device) share
 // this file's BSS.
 //
-// unknown/SG_Camera.h declares the part of sgSceneNode the camera and the display use
-// (same layout; its constructor and destructor symbols map to the functions defined
-// here). The class is declared here in full instead of extending that header, which
-// belongs to the display files. Member names are descriptive (hypotheses).
+// The class is declared in SG/SG_SceneNode.h (also what the camera and the display use).
+// Member names are descriptive (hypotheses).
 //
 // Bounds: follows SG_SXPrim (0x0016FAE8); .rdata: the sgSceneNode vftable
 // (0x002AE728); .data 0x002E1B14 (jitter enabled); BSS 0x00366F18-0x0036776A.
 // SG_Texture.cpp follows at 0x0016FD57.
-#include <pon/pon.h>
-
-#include "unknown/VectorMath.h"
-
-class sgDisplay;
+#include "SG/SG_SceneNode.h"
 
 // ---- other files' code ---------------------------------------------------------------------------
 void __stdcall VectorConstructorIterator_00011087(void* array, u32 size, s32 count, void* ctor);
@@ -30,28 +24,7 @@ PON_REF(0x00011087, &VectorConstructorIterator_00011087);
 void EmptyCtor_000FA33B();
 PON_REF(0x000FA33B, &EmptyCtor_000FA33B);
 
-// ---- classes -------------------------------------------------------------------------------------
-class sgSceneNode {
-public:
-    sgSceneNode();                                        // 0x0016FAE9
-    virtual ~sgSceneNode();                               // 0: 0x0016FC83 (deleting 0x0016FCD3)
-    virtual void vf01();                                  // 1: 0x00023ECD (empty)
-    virtual void Draw(u32 matrix);                        // 2: 0x0016F10B (empty, ret 4; name a hypothesis)
-
-    sgSceneNode* GetChild(s32 index);                     // 0x0016FB00
-    void InsertChild(sgSceneNode* child, s32 index);      // 0x0016FB14: 0 first, 0x7FFFFFFF last
-    void RemoveChild(sgSceneNode* child);                 // 0x0016FB60
-    void Recurse(sgDisplay* display);                     // 0x0016FBA1
-    void SetParent(sgSceneNode* parent, s32 index);       // 0x0016FC3A
-    void Render(sgDisplay* display, const Mat4* view);    // 0x0016FCAC
-
-    sgSceneNode* m_parent;        // 0x04
-    sgSceneNode* m_firstChild;    // 0x08
-    sgSceneNode* m_next;          // 0x0C
-    MatrixTransform* m_transform; // 0x10
-};
-PON_SIZE(sgSceneNode, 0x14);
-
+// ---- the matrix stack ----------------------------------------------------------------------------
 // The matrix stack (0x844 bytes; the first 0x40 bytes are never referenced, the
 // constructor builds only the 32 matrices).
 struct sgMatrixStack {

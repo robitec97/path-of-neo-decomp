@@ -16,10 +16,19 @@
   `0x0036775C`, which MG_Display.cpp sets around its passes and defines). No code writes the pause bytes
   or the jitter offsets (no other references in the binary): sgIsPaused always returns 0 and the jitter
   adds zero, unless something writes them through a pointer.
-- **reconstruction** unknown/SG_Camera.h declares the part of sgSceneNode the camera uses (same layout,
-  constructor and destructor mapped in config/symbols.d/SG_Camera.tsv to these functions); this file
-  declares the full class itself rather than editing that header (display range). The deleting
+- **reconstruction** The class has one declaration, `src/SG/SG_SceneNode.h` (with the four helpers);
+  unknown/SG_Camera.h (sgCamera's base) includes it, SG_Display.h forward-declares it. The camera
+  header's earlier view (`m_04`/`m_08`/`m_0C`/`void* m_10`, slot 2 `vf02(int)`, `Render_0016FCAC`)
+  had the same layout; its fields are the named ones here, and its constructor/destructor rows in
+  config/symbols.d/SG_Camera.tsv were dropped (these PON_FUNCs define the symbols). `Render_0016FCAC`
+  stays as an inline alias of `Render` only because SG_Display.cpp (other owner) still calls it and
+  binds it with a PON_REF; remove both once that file calls `Render`. SG_RenderList.cpp calls
+  `sgViewportJitter_Enable` through the header (was the alias `sgSetViewFlag_0016FD1B`). The deleting
   destructor `0x0016FCD3` is compiler-generated (config/generated_functions.d/SG_SceneNode.tsv).
+- **open** Other files still declare the helpers locally under address-suffixed names
+  (MG_DripText.cpp, DisplayEffects.cpp `sgIsPaused_0016FCEF`, MG_Display.cpp `sgFn_0016FCEF`,
+  SG_GraphicsDevice_Xbox.cpp `sgViewportJitter_IsOn_0016FD01` / `_Apply_0016FD25`); they could
+  include SG/SG_SceneNode.h.
 - **tests** The destructor's child loop uses `out=` on the children's stubbed deleting destructor to
   shorten the list; the traversal test uses a fake vftable whose slot 2 reads its argument so that the
   matrix index is compared.

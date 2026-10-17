@@ -9,31 +9,9 @@
 #pragma once
 #include <pon/pon.h>
 
+#include "SG/SG_SceneNode.h"   // sgSceneNode, the camera's base (SG_SceneNode.cpp)
 #include "SU/SU_DataSet.h"
 #include "unknown/VectorMath.h"
-
-class sgDisplay;
-
-// sgSceneNode (another file of the SG library, around 0x0016FAE9-0x0016FCEE;
-// vftable 0x002AE728): what the camera and the display use of it. Layout from
-// its constructor (four words cleared).
-class sgSceneNode {
-public:
-    sgSceneNode();                                  // 0x0016FAE9 (config/symbols.d/SG_Camera.tsv)
-    virtual ~sgSceneNode();                         // 0x0016FC83 (deleting destructor 0x0016FCD3)
-    virtual void vf01();                            // 0x00023ECD (empty)
-    virtual void vf02(int a);                       // 0x0016F10B (empty, ret 4)
-
-    // Draws the node's tree for a display with a view matrix (thiscall, ret 8;
-    // name descriptive).
-    void Render_0016FCAC(sgDisplay* display, const Mat4* view);
-
-    u32 m_04;          // 0x04
-    void* m_08;        // 0x08: the destructor deletes it until it is NULL (a child list)
-    u32 m_0C;          // 0x0C
-    void* m_10;        // 0x10: a transform (0x0016FBA1 reads it as MatrixTransform*)
-};
-PON_SIZE(sgSceneNode, 0x14);
 
 // The camera's data set (0x30 bytes). Only +0x08 has a known meaning.
 class sgCameraDataSet : public suDataSet {

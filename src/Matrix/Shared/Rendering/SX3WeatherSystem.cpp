@@ -10,58 +10,16 @@
 // AddBox per trigger, 0x000AB8DD with the scale and seven parameters).
 // Bounds: the class vftable starts the file's .rdata (before its path);
 // SX2Actor.cpp's .rdata starts with its float triple (0x00289044).
+// The classes are declared in SX3WeatherSystem.h and SG/SG_WeatherSystem.h.
 // Member names are descriptive (hypotheses).
-#include <pon/pon.h>
+#include "Matrix/Shared/Rendering/SX3WeatherSystem.h"
 
-#include "unknown/VectorMath.h"
+#include "SG/SG_WeatherSystem.h"
 
 void* operator new(unsigned int size, const char* file, int line) throw();
 void operator delete(void* p);   // 0x0004697B (SXAlloc.cpp)
 
 extern "C" double sqrt(double x);
-
-// A box (min, max) of a trigger the weather fills.
-struct SX3WeatherBox {
-    Vec3 min;
-    Vec3 max;
-};
-PON_SIZE(SX3WeatherBox, 0x18);
-
-class SX3WeatherSystem {
-public:
-    SX3WeatherSystem() {}
-    ~SX3WeatherSystem();                                       // 0x000AB70B (sgWeatherSystem's 0x001711DE jumps here)
-    virtual u8 Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);   // slot 0: 0x000AB706
-    virtual void Draw();                                       // slot 1: 0x00023ECD (empty)
-
-    SX3WeatherBox* AddBox(Vec3 min, Vec3 max);                 // 0x000AB732
-    void SetDepthRange(f32 nearDist, f32 farDist);             // 0x000AB7E3
-    void SetParams(Vec3 scale, s32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);   // 0x000AB8DD (empty)
-
-    u8 m_04[0x0C - 4];
-    void* m_0C;            // 0x0C: freed by the destructor
-    f32 m_near;            // 0x10: set by the RIM command
-    f32 m_far;             // 0x14
-    f32 m_radius;          // 0x18: far * sqrt(3)
-    f32 m_diagonal;        // 0x1C: of the last box
-    u32 m_boxCount;        // 0x20
-    u32 m_boxCapacity;     // 0x24
-    u8 m_28[4];
-    f32 m_nearDepth;       // 0x2C: z / w of the near distance
-    f32 m_farDepth;        // 0x30
-    SX3WeatherBox* m_boxes;    // 0x34: freed by the destructor
-    u8 m_38[0x3C - 0x38];
-};
-PON_SIZE(SX3WeatherSystem, 0x3C);
-
-// The SG weather system (only its destructor and vftable are used here).
-class sgWeatherSystem : public SX3WeatherSystem {
-public:
-    sgWeatherSystem() {}
-    ~sgWeatherSystem();                                        // 0x001711DE
-    virtual u8 Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);   // 0x0017149E
-    virtual void Draw();                                       // 0x00171570
-};
 
 // The current viewport (SXCamera.h): the projection matrix at +0x94.
 struct SX3WeatherViewport {
@@ -162,8 +120,8 @@ PON_FUNC(0x000AB8E0) void SX3WeatherSystem_FreeAll() {
 }
 
 // PON_TEST: ret=void poke=0x003069B0:{0|1|3} poke=0x00306970:{0|0x4D000000} poke=0x00306974:0x4D100000 poke=0x00306978:{0|0x4D200000}
-// PON_TEST: poke=0x4D000000:0x00288FF8 poke=0x4D100000:0x00289004 poke=0x4D200000:0x00288FF8
-PON_FUNC(0x000AB91F) void SX3WeatherSystem_UpdateAll() {
+// PON_TEST: poke=0x4D000000:0x00288FF8 poke=0x4D100000:0x00289004 poke=0x4D200000:0x00288FF8 args=float
+PON_FUNC(0x000AB91F) void SX3WeatherSystem_UpdateAll(f32) {
     for (s32 i = 0; i < g_weatherSystemCount_003069B0; i++) {
         if (g_weatherSystems_00306970[i] != NULL) {
             g_weatherSystems_00306970[i]->SetDepthRange(g_weatherSystems_00306970[i]->m_near,

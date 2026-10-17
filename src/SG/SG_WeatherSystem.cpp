@@ -8,13 +8,13 @@
 // (rain: the particle volume shader with a falling velocity and a hue-shifted colour).
 // Names are descriptive (hypotheses) except Draw.
 //
-// SX3WeatherSystem is declared in SX3WeatherSystem.cpp (no header); the layout below is
-// the same (fields used here only).
+// Both classes are declared in headers: SG/SG_WeatherSystem.h (sgWeatherSystem) and
+// Matrix/Shared/Rendering/SX3WeatherSystem.h (the base and its boxes).
 //
 // Bounds: follows SG_VertexBuffer_Xbox.cpp (0x001711DD); .rdata: the file name
 // 0x002AEA44 and the message 0x002AEA6C; .data 0x002E1C88-0x002E1CA0 (the tuning
 // values); BSS 0x00367878-0x0036788B. The SG shaders follow at 0x00171960.
-#include <pon/pon.h>
+#include "SG/SG_WeatherSystem.h"
 
 #include "SG/SG_GraphicsDevice.h"
 #include "unknown/VectorMath.h"
@@ -100,47 +100,6 @@ extern u32 g_sgResGameFlags_002EED30;   // bit 0: paused (hypothesis)
 PON_REF(0x002EED30, &g_sgResGameFlags_002EED30);
 extern const Vec3 g_vec3Zero_0030BFC0;
 PON_REF(0x0030BFC0, &g_vec3Zero_0030BFC0);
-
-// ---- the classes ---------------------------------------------------------------------------------
-struct SX3WeatherBox {
-    Vec3 min;
-    Vec3 max;
-};
-PON_SIZE(SX3WeatherBox, 0x18);
-
-class SX3WeatherSystem {
-public:
-    ~SX3WeatherSystem();                                       // 0x000AB70B
-    virtual u8 Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);   // 0
-    virtual void Draw();                                       // 1
-    void SetDepthRange(f32 nearDist, f32 farDist);             // 0x000AB7E3
-
-    s32 m_particles;       // 0x04: 2000 (hypothesis: particles per volume before scaling)
-    s32 m_maxParticles;    // 0x08: 20000
-    void* m_0C;            // 0x0C
-    f32 m_near;            // 0x10
-    f32 m_far;             // 0x14
-    f32 m_radius;          // 0x18: far * sqrt(3)
-    f32 m_diagonal;        // 0x1C: of the last box
-    u32 m_boxCount;        // 0x20
-    u32 m_boxCapacity;     // 0x24
-    u8 m_28[4];
-    f32 m_nearDepth;       // 0x2C
-    f32 m_farDepth;        // 0x30
-    SX3WeatherBox* m_boxes;    // 0x34
-    u32 m_started;         // 0x38: 1 after Start
-};
-PON_SIZE(SX3WeatherSystem, 0x3C);
-// (Both defined in SX3WeatherSystem.cpp.)
-
-class sgWeatherSystem : public SX3WeatherSystem {
-public:
-    ~sgWeatherSystem();                                        // 0x001711DE (not virtual)
-    virtual u8 Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);   // 0: 0x0017149E
-    virtual void Draw();                                       // 1: 0x00171570
-    // 0 outside (beyond the range or behind one frustum plane), 1 crossing, 2 inside.
-    s32 ClassifyBox(u32 index);                                // 0x001711E9
-};
 
 // ---- data ----------------------------------------------------------------------------------------
 PON_DATA(0x002E1C88) f32 g_sgWeatherFar = 3000.0f;         // the far distance Start sets

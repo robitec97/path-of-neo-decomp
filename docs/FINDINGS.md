@@ -1336,14 +1336,23 @@ bound vcall thunks removed. [NP3](findings/NP3.md)
 
 ## Open questions
 
-- Actor field meanings disagree between files: `+0x1A0` is a team in
-  `SX3Player.h` but the actor's level zone in the RIM AI file; `+0x3C0` is
-  ammo in `WeaponStats.h` but health in the RIM AI file. To be reconciled
-  when the SX2Actor class itself is reconstructed.
+Answered since the first day (2026-10-12):
 
-1. What do `main` and its frame loop do? (Next: decompile `main`, callees.)
-2. Formats of `.lvl_3`, `.WAD`, `.dfu`, `.mmp_63`, `Resources.xpr`: find their
-   loaders via strings and `SF_FileSystem` / `SX3ResourceManager` xrefs.
-3. Confirm `DOLBY` and `PSFD*` contents.
-4. Map more functions to source files through RTTI class names
-   (e.g. `SX3NavMesh` ↔ `SX3NavMesh.cpp`).
+- The actor field disagreement: `SX2Actor.h` settles `+0x1A0` as the actor's
+  level zone and `+0x3C0`/`+0x3C4` as health and its cap
+  ([SX2Actor](findings/SX2Actor.md)).
+- `main` and its frame loop: [XBMain](findings/XBMain.md) (`main` `0x0015672D`),
+  the per-frame loop `SX2GameMain` in [SX2Game](findings/SX2Game.md).
+- File formats: `.lvl_3` and `.mmp_63` (level streams and their memory maps)
+  in [SX3ResourceManager](findings/SX3ResourceManager.md), `.WAD` and `.dfu` in
+  [WadFile](findings/WadFile.md), `Resources.xpr` in
+  [XBResource](findings/XBResource.md).
+- Functions mapped to source files: every game function now lives in a source
+  file (`__FILE__` paths mirrored under `src/`, the rest in `src/unknown/`).
+
+Still open (outside the reconstruction scope):
+
+- Confirm the contents of `DOLBY` (APU DSP microcode?) and `PSFD*` (CRI Sofdec
+  player?): XDK/middleware sections, not Shiny's code.
+- Names: many classes and members have descriptive names only (no RTTI or
+  strings); the original file of each `src/unknown/` file.

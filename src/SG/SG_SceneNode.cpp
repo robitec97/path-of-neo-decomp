@@ -18,6 +18,8 @@
 // SG_Texture.cpp follows at 0x0016FD57.
 #include "SG/SG_SceneNode.h"
 
+#include "unknown/VectorMath.h"
+
 // ---- other files' code ---------------------------------------------------------------------------
 void __stdcall VectorConstructorIterator_00011087(void* array, u32 size, s32 count, void* ctor);
 PON_REF(0x00011087, &VectorConstructorIterator_00011087);
@@ -179,12 +181,12 @@ PON_FUNC(0x0016FCAC) void sgSceneNode::Render(sgDisplay* display, const Mat4* vi
 
 // ---- pause flags and viewport jitter -------------------------------------------------------------
 // PON_TEST: ret=int poke=0x00367768:{0|1|0x100|0x101}
-PON_FUNC(0x0016FCEF) u32 sgIsPaused() {
+PON_FUNC(0x0016FCEF) u8 sgIsPaused() {
     return g_sgPaused[0] | g_sgPaused[1];
 }
 
 // PON_TEST: ret=int poke=0x00367768:{0|1|0x100|0x101} poke=0x002E1B14:{0|1|0x100}
-PON_FUNC(0x0016FD01) u32 sgViewportJitter_IsOn() {
+PON_FUNC(0x0016FD01) u8 sgViewportJitter_IsOn() {
     return g_sgJitterEnabled != 0 && (g_sgPaused[0] | g_sgPaused[1]) != 0;
 }
 

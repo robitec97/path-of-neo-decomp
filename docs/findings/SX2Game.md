@@ -91,3 +91,5 @@ Source: `src/Matrix/Shared/General/SX2Game.cpp` / `.h`. Kinds as in
   `0x002EB778`, and of level 19 (front end, hypothesis) / the 34th level
   record used by `SaveGame_RedirectLevel`.
 - Whether `0x00044F93`–`0x00046151` is a separate file (no `__FILE__`).
+- The unload frees the weather systems with `SX3WeatherSystem_FreeAll` (`0x000AB8E0`) from
+  `Matrix/Shared/Rendering/SX3WeatherSystem.h` (was the local `Fn_000AB8E0`).

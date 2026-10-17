@@ -78,9 +78,8 @@ Sources: `src/unknown/FontTexture.cpp` (`0x0015F069`, 1 function), `src/unknown/
   iterator by their original addresses (PON_REF names), as in SX3Critters.cpp; the matrices use
   the folded empty constructor `0x000FA33B`.
 - sgCamera's base sgSceneNode is declared once, in `src/SG/SG_SceneNode.h` (SG_Camera.h includes
-  it; SG_Display.h forward-declares it). SG_Camera.h's earlier view had the same layout; its
-  `Render_0016FCAC` survives as an inline alias of `sgSceneNode::Render` only for SG_Display.cpp's
-  DrawScene and PON_REF (to be replaced by `Render` there).
+  it; SG_Display.h forward-declares it). SG_Camera.h's earlier view had the same layout; DrawScene
+  calls `sgSceneNode::Render` (was the view's `Render_0016FCAC`, bound with a PON_REF).
 - `~sgCamera` is the free function `sgCamera_Destruct` mapped to `??1sgCamera@@UAE@XZ`: clang stores
   the class's own vftable in a destructor whose members' destructors have bodies (here
   `~suDataSet() { ; }`), MSVC does not.

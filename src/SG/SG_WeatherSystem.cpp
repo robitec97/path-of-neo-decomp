@@ -191,9 +191,9 @@ PON_FUNC(0x001711E9) s32 sgWeatherSystem::ClassifyBox(u32 index) {
 
 // Room for `boxes` boxes (only the second argument is used), particle counts 2000 /
 // 20000, the near distance from the viewport and the far distance 3000.
-// PON_TEST: conv=thiscall args=int,{0|1|4|16},int,int,int ret=bool poke=0x002EEC5C:0x40200000
+// PON_TEST: conv=thiscall args=int,{0|1|4|16},int,int,int ret=int poke=0x002EEC5C:0x40200000
 // PON_TEST: poke=0x40200070:float stub=0x00046D5B:{0|0x40300000|0x40300000} stub=0x001F91A8:f{173.2|5196.15}
-PON_FUNC(0x0017149E) u8 sgWeatherSystem::Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5) {
+PON_FUNC(0x0017149E) BOOL sgWeatherSystem::Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5) {
     m_0C = NULL;
     m_boxCount = 0;
     m_particles = 2000;

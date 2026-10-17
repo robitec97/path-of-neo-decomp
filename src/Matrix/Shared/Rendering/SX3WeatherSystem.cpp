@@ -38,8 +38,8 @@ extern s32 g_weatherSystemCount_003069B0;
 PON_REF(0x003069B0, &g_weatherSystemCount_003069B0);
 
 // The base class's slot 0 (identical code is SX3ResourceManager's slot 9).
-// PON_TEST: conv=thiscall args=int,int,int,int,int ret=bool
-PON_FUNC(0x000AB706) u8 SX3WeatherSystem::Start(s32, s32, s32, s32, s32) {
+// PON_TEST: conv=thiscall args=int,int,int,int,int ret=int
+PON_FUNC(0x000AB706) BOOL SX3WeatherSystem::Start(s32, s32, s32, s32, s32) {
     return 0;
 }
 

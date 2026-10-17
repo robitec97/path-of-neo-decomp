@@ -9,9 +9,9 @@
 #pragma once
 #include <pon/pon.h>
 
-#include "unknown/VectorMath.h"
-
 class sgDisplay;
+struct Mat4;              // unknown/VectorMath.h
+struct MatrixTransform;   // unknown/VectorMath.h
 
 class sgSceneNode {
 public:
@@ -28,11 +28,6 @@ public:
     // Draws the node's tree for a display with a view matrix (thiscall, ret 8).
     void Render(sgDisplay* display, const Mat4* view);    // 0x0016FCAC
 
-    // Transitional: the name unknown/SG_Camera.h's earlier view gave Render. SG_Display.cpp
-    // (DrawScene and a PON_REF) still uses it; inline, so the call is Render's. Remove once
-    // that file calls Render.
-    void Render_0016FCAC(sgDisplay* display, const Mat4* view) { Render(display, view); }
-
     sgSceneNode* m_parent;        // 0x04
     sgSceneNode* m_firstChild;    // 0x08: the destructor deletes the children until it is NULL
     sgSceneNode* m_next;          // 0x0C: next sibling
@@ -45,8 +40,10 @@ PON_OFFSET(sgSceneNode, m_next, 0x0C);
 PON_OFFSET(sgSceneNode, m_transform, 0x10);
 
 // ---- the pause flags and the viewport jitter (this file's BSS) ----------------------------------
-u32 sgIsPaused();                                         // 0x0016FCEF
-u32 sgViewportJitter_IsOn();                              // 0x0016FD01
+// The two tests return a byte truth value: every caller tests AL (MG_Display, MG_DripText,
+// DisplayEffects, SG_GraphicsDevice_Xbox); their bodies also clear the rest of EAX.
+u8 sgIsPaused();                                          // 0x0016FCEF
+u8 sgViewportJitter_IsOn();                               // 0x0016FD01
 void sgViewportJitter_Enable(u8 enable);                  // 0x0016FD1B
 // Adds the jitter to a viewport's offsets (the scale is left alone).
 void sgViewportJitter_Apply(f32* scaleX, f32* scaleY, f32* offsetX, f32* offsetY);   // 0x0016FD25

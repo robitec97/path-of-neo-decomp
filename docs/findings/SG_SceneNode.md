@@ -20,15 +20,15 @@
   unknown/SG_Camera.h (sgCamera's base) includes it, SG_Display.h forward-declares it. The camera
   header's earlier view (`m_04`/`m_08`/`m_0C`/`void* m_10`, slot 2 `vf02(int)`, `Render_0016FCAC`)
   had the same layout; its fields are the named ones here, and its constructor/destructor rows in
-  config/symbols.d/SG_Camera.tsv were dropped (these PON_FUNCs define the symbols). `Render_0016FCAC`
-  stays as an inline alias of `Render` only because SG_Display.cpp (other owner) still calls it and
-  binds it with a PON_REF; remove both once that file calls `Render`. SG_RenderList.cpp calls
-  `sgViewportJitter_Enable` through the header (was the alias `sgSetViewFlag_0016FD1B`). The deleting
-  destructor `0x0016FCD3` is compiler-generated (config/generated_functions.d/SG_SceneNode.tsv).
-- **open** Other files still declare the helpers locally under address-suffixed names
-  (MG_DripText.cpp, DisplayEffects.cpp `sgIsPaused_0016FCEF`, MG_Display.cpp `sgFn_0016FCEF`,
-  SG_GraphicsDevice_Xbox.cpp `sgViewportJitter_IsOn_0016FD01` / `_Apply_0016FD25`); they could
-  include SG/SG_SceneNode.h.
+  config/symbols.d/SG_Camera.tsv were dropped (these PON_FUNCs define the symbols). SG_Display.cpp
+  calls `Render` (its `Render_0016FCAC` alias and PON_REF are gone). The deleting destructor
+  `0x0016FCD3` is compiler-generated (config/generated_functions.d/SG_SceneNode.tsv).
+- **reconstruction** The helpers' callers use the header too (SG_RenderList, MG_Display, MG_DripText,
+  DisplayEffects, SG_GraphicsDevice_Xbox; their local aliases `sgSetViewFlag_0016FD1B`,
+  `sgFn_0016FCEF`, `sgIsPaused_0016FCEF`, `sgViewportJitter_IsOn_0016FD01`, `_Apply_0016FD25` are
+  gone). **observed** every caller of `sgIsPaused` / `sgViewportJitter_IsOn` tests AL (one with
+  `movzx eax, al`), so both return `u8` (were `u32` here, `u8` in the aliases); the bodies also clear
+  the rest of EAX, which the tests still compare (`ret=int`).
 - **tests** The destructor's child loop uses `out=` on the children's stubbed deleting destructor to
   shorten the list; the traversal test uses a fake vftable whose slot 2 reads its argument so that the
   matrix index is compared.

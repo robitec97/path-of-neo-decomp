@@ -20,7 +20,8 @@
   never used. ResetPrevious once the time exceeds 0.001.
 - **reconstruction** sgWeatherSystem is declared once in `src/SG/SG_WeatherSystem.h`, its base and the
   box in `src/Matrix/Shared/Rendering/SX3WeatherSystem.h` (both files include them; the two local views
-  had the same layout: this file's names for `+4`, `+8`, `+0x38` replace the other's padding). The static
+  had the same layout: this file's names for `+4`, `+8`, `+0x38` replace the other's padding). Start
+  returns a BOOL (all of EAX; the RIM command tests EAX, see SX3WeatherSystem.md). The static
   velocity is written out as globals with its guard bit (the pointer passed to the shader is the
   original static's address).
 - **tests** ClassifyBox runs the distance functions on a real frustum (one plane tilted) and five boxes

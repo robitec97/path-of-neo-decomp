@@ -68,3 +68,4 @@ compiler-generated deleting destructor), all VALIDATED. Config rows:
 ## Open questions
 
 - What `+0x14`, `+0x24` of a drop and `+0xD20`, `0x00312774` were meant for (debug or removed code).
+- `sgIsPaused` (`0x0016FCEF`) comes from `SG/SG_SceneNode.h` (was the local alias `sgIsPaused_0016FCEF`).

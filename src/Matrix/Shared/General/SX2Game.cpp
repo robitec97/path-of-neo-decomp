@@ -9,6 +9,7 @@
 
 #include "Matrix/Shared/RIM/RimTypes.h"
 #include "Matrix/Shared/RIM/gameRimDialogLoader.h"
+#include "Matrix/Shared/Rendering/SX3WeatherSystem.h"
 #include "unknown/RimTrace.h"
 #include "unknown/SXAlloc.h"
 
@@ -804,7 +805,6 @@ extern s32 g_levelsLoaded_002EEC68;   // decremented per unload (hypothesis)
 PON_REF(0x002EED44, &g_2EED44);
 PON_REF(0x002EEC68, &g_levelsLoaded_002EEC68);
 void Fn_0014E755();
-void Fn_000AB8E0();
 void Fn_00103D3E();
 void Actors_FreeAll_000B3E23(GamePointers* gp, s32 a2);
 void Actor_Free_000B4160(SX2Actor* actor);
@@ -817,7 +817,6 @@ void Fn_000C87EE();
 void Fn_000C7A25();
 void Fn_0009F519();
 PON_REF(0x0014E755, &Fn_0014E755);
-PON_REF(0x000AB8E0, &Fn_000AB8E0);
 PON_REF(0x00103D3E, &Fn_00103D3E);
 PON_REF(0x000B3E23, &Actors_FreeAll_000B3E23);
 PON_REF(0x000B4160, &Actor_Free_000B4160);
@@ -3407,7 +3406,7 @@ PON_FUNC(0x000442BF) void SX2UnloadLevel(bool freeAll) {
     }
     g_pPlayer->Shutdown();
     RimTrace("FREE WEATHER SYSTEMS!\n");
-    Fn_000AB8E0();
+    SX3WeatherSystem_FreeAll();
     RimTrace("FREE ANTIGRAV REGIONS!\n");
     Fn_00103D3E();
     RimTrace("FREEING ACTORS!\n");

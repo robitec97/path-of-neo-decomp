@@ -19,6 +19,7 @@
 // helpers, the vector<sgShader*> instance and the constructor.
 // See SG/SG_GraphicsDevice.h and docs/findings/SG_GraphicsDevice_Xbox.md.
 #include "SG/SG_GraphicsDevice.h"
+#include "SG/SG_SceneNode.h"   // the viewport jitter
 
 #include "Matrix/Shared/Streaming/SX3ResourceManager.h"
 #include "SG/Shaders/SG_ShaderPrograms.h"
@@ -212,11 +213,7 @@ void sgParseVertexDeclaration(sgVertexElement* elements, const u32* declaration)
 int sgFVFComponentSize_00170979(u32 flag);
 PON_REF(0x00170979, &sgFVFComponentSize_00170979);
 
-// Viewport jitter (another file; hypothesis): whether it is on, and the offset it adds.
-u8 sgViewportJitter_IsOn_0016FD01();
-PON_REF(0x0016FD01, &sgViewportJitter_IsOn_0016FD01);
-void sgViewportJitter_Apply_0016FD25(f32* scaleX, f32* scaleY, f32* offsetX, f32* offsetY);
-PON_REF(0x0016FD25, &sgViewportJitter_Apply_0016FD25);
+// Viewport jitter (SG/SG_SceneNode.h): whether it is on, and the offset it adds.
 
 // The dirty-disc screen's textures and loaders (MG_Display.cpp).
 extern sgTexture* g_mgDirtyDiscErrorTexture_00312698;
@@ -802,12 +799,12 @@ PON_FUNC(0x00160FED) void sgGraphicsDevice_Xbox::ApplyDepthRange() {
     }
     m_depthRanges[m_depthRange].m_clipNear = clipNear;
     m_depthRanges[m_depthRange].m_clipFar = clipFar;
-    if (sgViewportJitter_IsOn_0016FD01()) {
+    if (sgViewportJitter_IsOn()) {
         f32 scaleX = m_viewportScale[0];
         f32 scaleY = m_viewportScale[1];
         f32 offsetX = m_viewportOffset[0];
         f32 offsetY = m_viewportOffset[1];
-        sgViewportJitter_Apply_0016FD25(&scaleX, &scaleY, &offsetX, &offsetY);
+        sgViewportJitter_Apply(&scaleX, &scaleY, &offsetX, &offsetY);
         m_viewportScale[0] = scaleX;
         m_viewportScale[1] = scaleY;
         m_viewportOffset[0] = offsetX;

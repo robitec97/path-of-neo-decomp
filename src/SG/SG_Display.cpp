@@ -37,8 +37,6 @@ PON_REF(0x0030BF80, &g_mat4Identity);
 extern SXViewport* g_viewport;   // the current viewport (SXCamera.cpp's name)
 PON_REF(0x002EEC5C, &g_viewport);
 
-PON_REF(0x0016FCAC, &sgSceneNode::Render_0016FCAC);
-
 // suSafeDelete (SU_DataSet.h): the instance for polymorphic types, shared by
 // identical-code folding (deletes through the virtual destructor, clears).
 void suSafeDeleteCamera_00114D44(sgCamera*& p);
@@ -136,7 +134,7 @@ PON_FUNC(0x0015F298) void sgDisplay::EndUpdate() {
 // Slot 2.
 // PON_TEST: conv=thiscall args=ptr ret=void
 PON_FUNC(0x0015F2A0) void sgDisplay::DrawScene(sgSceneNode* root) {
-    root->Render_0016FCAC(this, &m_viewProj);
+    root->Render(this, &m_viewProj);
 }
 
 // The object's slot 2 returns a fake material whose slot 2 takes three words;

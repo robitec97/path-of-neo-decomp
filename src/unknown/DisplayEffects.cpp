@@ -17,6 +17,7 @@
 // next unit's 0.01/0.5/1.5 triple.
 #include <pon/pon.h>
 
+#include "SG/SG_SceneNode.h"   // sgIsPaused
 #include "unknown/GamePointers.h"
 #include "unknown/VectorMath.h"
 
@@ -603,8 +604,6 @@ PON_REF(0x003282D8, &g_mgFxDevice_003282D8);
 
 void sgGpu_Marker_001604AE(int id, const char* name);     // jmp to the empty 0x00023ECD
 PON_REF(0x001604AE, &sgGpu_Marker_001604AE);
-u8 sgIsPaused_0016FCEF();
-PON_REF(0x0016FCEF, &sgIsPaused_0016FCEF);
 extern "C" double sqrt(double x);
 u8 __thiscall Vec3Equals_0004CA48(const Vec3* a, const Vec3* b);   // SXCamera.cpp: all three equal
 PON_REF(0x0004CA48, &Vec3Equals_0004CA48);
@@ -764,7 +763,7 @@ PON_FUNC(0x0015E288) void mgBulletTrails::Clear() {
 PON_FUNC(0x0015E290) void mgBulletTrails::Update() {
     if (g_flags_002EED30 & 1)
         return;
-    if (sgIsPaused_0016FCEF())
+    if (sgIsPaused())
         return;
     f32 frameTime = *(f32*)((u8*)g_mgFxViewport_002EEC5C + 0x2B0) / g_frameTime_002EECA4;
     m_count = 0;

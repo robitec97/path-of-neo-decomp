@@ -78,3 +78,6 @@ scalar deleting destructors), all VALIDATED.
   poked both ways.
 - `config/stub_stack_bytes.d/MG_Display.tsv`: `0x0021CC50` (8), `0x00169EE2` (0);
   `config/callee_types.d/MG_Display.tsv`: three effect-fade callees return double.
+- `UpdateWeather` calls `SX3WeatherSystem_UpdateAll(f32)` and the passes test `sgIsPaused()`
+  through the headers (`Matrix/Shared/Rendering/SX3WeatherSystem.h`, `SG/SG_SceneNode.h`); the local
+  aliases `SX3WeatherSystem_UpdateAll_000AB91F` / `sgFn_0016FCEF` are gone.

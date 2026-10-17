@@ -24,7 +24,9 @@ class SX3WeatherSystem {
 public:
     SX3WeatherSystem() {}
     ~SX3WeatherSystem();                                       // 0x000AB70B (not virtual; sgWeatherSystem's 0x001711DE jumps here)
-    virtual u8 Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);   // 0: 0x000AB706 (return 0)
+    // 0: 0x000AB706 (return 0). A BOOL: both slot bodies set all of EAX (`xor eax, eax`;
+    // sgWeatherSystem's 1 through `mov eax, edi`) and the RIM command tests EAX.
+    virtual BOOL Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);
     virtual void Draw();                                       // 1: 0x00023ECD (empty)
 
     SX3WeatherBox* AddBox(Vec3 min, Vec3 max);                 // 0x000AB732
@@ -34,8 +36,8 @@ public:
     s32 m_particles;       // 0x04: 2000 (hypothesis: particles per volume before scaling)
     s32 m_maxParticles;    // 0x08: 20000
     void* m_0C;            // 0x0C: freed by the destructor (sgWeatherSystem::Start clears it)
-    f32 m_near;            // 0x10: set by the RIM command
-    f32 m_far;             // 0x14
+    f32 m_near;            // 0x10: set by the RIM command (its params[11]) after Start
+    f32 m_far;             // 0x14: params[12]
     f32 m_radius;          // 0x18: far * sqrt(3)
     f32 m_diagonal;        // 0x1C: of the last box
     u32 m_boxCount;        // 0x20

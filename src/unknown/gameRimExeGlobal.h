@@ -162,17 +162,7 @@ PON_OFFSET(RimWeatherTrigger, radius, 0x54);
 PON_OFFSET(RimWeatherTrigger, box, 0x5C);
 PON_OFFSET(RimWeatherTrigger, type, 0x66);
 
-// The weather system (0x000AB960 returns it; slot 0 starts it).
-class RimWeather {
-public:
-    virtual BOOL Start(s32 a, s32 count, s32 b, s32 c, s32 d);   // slot 0
-    void AddBox_000AB732(Vec3 min, Vec3 max);
-    void Fn_000AB8DD(Vec3 scale, s32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g);
-    f32 m_04[3];
-    f32 m_10;                     // 0x10
-    f32 m_14;                     // 0x14
-};
-PON_OFFSET(RimWeather, m_10, 0x10);
+// The weather system: sgWeatherSystem (SG/SG_WeatherSystem.h, SX3WeatherSystem_Create).
 
 // A level section (0x000C1F73 finds it by handle).
 struct RimSection {

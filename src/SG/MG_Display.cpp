@@ -16,6 +16,8 @@
 #include "SF_FileSystem/SF_Serialiser.h"
 #include "unknown/RimTrace.h"
 #include "SG/MG_DripText.h"
+#include "SG/SG_SceneNode.h"                          // sgIsPaused
+#include "Matrix/Shared/Rendering/SX3WeatherSystem.h"   // SX3WeatherSystem_UpdateAll
 
 #define MG_DISPLAY_FILE "Z:\\M3\\Code\\SG\\MG_Display.cpp"   // __FILE__
 
@@ -1448,8 +1450,6 @@ struct mgFillTexture {
 };
 extern mgFillTexture* g_mgFill_0032C53C;   // g_sgRemappedDepthBuffer (SG_GraphicsDevice_Xbox.cpp): its texture
 PON_REF(0x0032C53C, &g_mgFill_0032C53C);
-u8 sgFn_0016FCEF();
-PON_REF(0x0016FCEF, &sgFn_0016FCEF);
 void sgSurface_BlurGaussian_0016A2E6(mgRenderTarget* dst, mgRenderTarget* src, const f32* scale, int passes,
                                      int a5, f32 a6);
 PON_REF(0x0016A2E6, &sgSurface_BlurGaussian_0016A2E6);
@@ -1530,7 +1530,7 @@ PON_FUNC(0x00159B7E) void mgDisplayGame::ApplyDepthOfField() {
     blur[0] = g_mgDofBlur_002E11C8 * 0.05f;
     blur[1] = blur[0];
     int passes = g_mgDofPasses_002E11C4;
-    if (sgFn_0016FCEF()) passes *= 5;
+    if (sgIsPaused()) passes *= 5;
     sgDebugMessage_001604AE(0x3A, "ApplyDepthOfField() - BlurGaussian");
     mgRenderTarget* effect = m_effectBuffer;
     sgSurface_BlurGaussian_0016A2E6(effect, copy, blur, passes, 2, 1.0f);
@@ -1696,7 +1696,7 @@ PON_FUNC(0x00159F33) void mgDisplayGame::ApplyGlow() {
     blur[0] = v * g_mgGlowBlurScale_002E11DC;
     blur[1] = blur[0];
     int passes = g_mgGlowPasses_002E11D8;
-    if (sgFn_0016FCEF()) passes <<= 2;
+    if (sgIsPaused()) passes <<= 2;
     sgDebugMessage_001604AE(0x3D, "ApplyGlow() - BlurGaussian");
     sgSurface_BlurGaussian_0016A2E6(glow, half, blur, passes, 2, g_mgGlowBlurWeight_002E11D4);
     x87 strength = (x87)g_mgGlowStrength_002E11D0 * (x87)0.015625f * (x87)g_mgGlowLevel_00326E38;
@@ -1768,14 +1768,12 @@ PON_FUNC(0x0015A4A3) void mgDisplayGame::DrawParticleVolumes(const Vec3* centre,
     }
 }
 
-void SX3WeatherSystem_UpdateAll_000AB91F(f32 step);   // passes the frame step (SX3WeatherSystem.cpp)
-PON_REF(0x000AB91F, &SX3WeatherSystem_UpdateAll_000AB91F);
 extern f32 g_rimFrameStep_002EECC4;
 PON_REF(0x002EECC4, &g_rimFrameStep_002EECC4);
 
 // PON_TEST: conv=thiscall ret=void
 PON_FUNC(0x0015A59B) void mgDisplayGame::UpdateWeather() {
-    SX3WeatherSystem_UpdateAll_000AB91F(g_rimFrameStep_002EECC4);
+    SX3WeatherSystem_UpdateAll(g_rimFrameStep_002EECC4);   // the step is not read
 }
 
 // ---- feedback motion blur ------------------------------------------------------------------
@@ -2408,7 +2406,7 @@ PON_FUNC(0x0015B7F1) void mgDisplayGame::RenderScene() {
     ApplyWarpEffect();
     ApplyColourCorrection();
     mgClearTextures();
-    if (!sgFn_0016FCEF()) {
+    if (!sgIsPaused()) {
         d->SetZEnable(1);
         d->SetZWriteEnable(0);
         d->SetTextureAddress(0, 0, 0);

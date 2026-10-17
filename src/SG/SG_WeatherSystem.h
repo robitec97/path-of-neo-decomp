@@ -13,7 +13,7 @@ class sgWeatherSystem : public SX3WeatherSystem {
 public:
     sgWeatherSystem() {}
     ~sgWeatherSystem();                                        // 0x001711DE (not virtual)
-    virtual u8 Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);   // 0: 0x0017149E
+    virtual BOOL Start(s32 a1, s32 boxes, s32 a3, s32 a4, s32 a5);   // 0: 0x0017149E
     virtual void Draw();                                       // 1: 0x00171570
     // 0 outside (beyond the range or behind one frustum plane), 1 crossing, 2 inside.
     s32 ClassifyBox(u32 index);                                // 0x001711E9

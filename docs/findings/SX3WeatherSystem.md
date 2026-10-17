@@ -23,9 +23,13 @@ Sources: `src/Matrix/Shared/Rendering/SX3Prim.cpp` (`0x000AB6C8`, 1 function) an
 - **reconstruction** `SX3WeatherSystem.h` declares SX3WeatherSystem (0x3C bytes, offsets checked),
   SX3WeatherBox and the three list functions; sgWeatherSystem comes from `SG/SG_WeatherSystem.h`. The
   fields SG_WeatherSystem.cpp names (`+4` particles, `+8` maximum, `+0x38` started) replaced this file's
-  padding. Other views of the class remain in files of other owners: gameRimExeGlobal.h's `RimWeather`
-  (slot 0 `Start`, `AddBox_000AB732`, `Fn_000AB8DD` = SetParams, `m_10`/`m_14` = `m_near`/`m_far`),
-  MG_Display.cpp's `SX3WeatherSystem_UpdateAll_000AB91F(f32)` and SX2Game.cpp's `Fn_000AB8E0` (FreeAll).
+  padding. The other views were folded into it: gameRimExeGlobal.h's `RimWeather` (slot 0 `Start`,
+  `AddBox_000AB732`, `Fn_000AB8DD` = SetParams, `m_10`/`m_14` = `m_near`/`m_far`, `Weather_Get_000AB960`
+  = `SX3WeatherSystem_Create`), MG_Display.cpp's `SX3WeatherSystem_UpdateAll_000AB91F` and SX2Game.cpp's
+  `Fn_000AB8E0` (FreeAll); those files include the headers now.
+- **observed** Slot 0 returns a BOOL, as the RIM view had it: `0x000AB706` is `xor eax, eax`,
+  sgWeatherSystem's `0x0017149E` returns 1 through `mov eax, edi`, and the RIM command tests EAX
+  (`test eax, eax`). Declared `BOOL` (was `u8`); both tests compare all of EAX (`ret=int`).
 - **observed** UpdateAll's only caller (`0x0015A59B`) pushes the frame step (`0x002EECC4`) and pops it;
   the body never reads it. **inferred** an unused float parameter: declared `UpdateAll(f32 frameStep)`
   (was `()`), as MG_Display.cpp's view already had it.

@@ -179,6 +179,9 @@ def main():
                     help="validate in N worker processes (each records its own results)")
     ap.add_argument("--no-db", action="store_true", help=argparse.SUPPRESS)   # worker of -j: parent rebuilds the db
     args = ap.parse_args()
+    # -j workers share the parent's stdout: one write per result line, or block-buffered
+    # output of two workers merges lines.
+    sys.stdout.reconfigure(line_buffering=True)
 
     objs, failed = build(quiet=True)
     if failed:

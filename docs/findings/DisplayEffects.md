@@ -73,3 +73,4 @@ callee_types,function_overrides,not_functions}.d/DisplayEffects.tsv`.
   vftable (sgRenderSurface_Xbox `0x002ADF0C`, sgActorElement `0x002AE4E0`,
   sgMaterial_SX3LayerMaterial `0x002AFA34`, sgVertexBuffer_Xbox `0x002AEA2C`).
 - The shader setters, `Vec3Equals`, `FindFree`, matrix copies and transposes run for real.
+- `sgIsPaused` (`0x0016FCEF`) comes from `SG/SG_SceneNode.h` (was the local alias `sgIsPaused_0016FCEF`).

@@ -72,3 +72,10 @@ gameRimExeAI.cpp; directory probably `Matrix\Shared\RIM`). 211 functions, all VA
   decimal `0.567234f` (0x3F11363F, the binary has 0x3F113640), the reset copy source, list unlinking,
   "fixing" the god-mode bug; the speed clamp bound of 0xA5 fails under the strict argument comparison.
   Surviving (equivalent): argument changes of the empty `0x000AB8DD`.
+
+## Views replaced (2026-10-17)
+
+- `RimWeather` (gameRimExeGlobal.h) was a view of sgWeatherSystem / SX3WeatherSystem: the handler
+  `0x00125C7D` uses `SG/SG_WeatherSystem.h` (`SX3WeatherSystem_Create`, `Start`, `m_near` / `m_far`
+  for `+0x10` / `+0x14`, `AddBox`, `SetParams` for `0x000AB8DD`); its PON_REFs are gone (the
+  definitions in SX3WeatherSystem.cpp bind them). Start stays a BOOL, as the view had it.

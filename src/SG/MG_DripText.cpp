@@ -17,6 +17,7 @@
 #include <pon/pon.h>
 
 #include "SG/MG_DripText.h"
+#include "SG/SG_SceneNode.h"
 
 static inline f32 Bits(u32 v) {
     return __builtin_bit_cast(f32, v);
@@ -36,9 +37,7 @@ mgDripHSV mgDrip_ToHSV_0010FF00(mgDripColour c);
 PON_REF(0x0010FF00, &mgDrip_ToHSV_0010FF00);
 mgDripColour mgDrip_FromHSV_0010FDBD(mgDripHSV hsv);
 PON_REF(0x0010FDBD, &mgDrip_FromHSV_0010FDBD);
-// Byte 0x00367768 | byte 0x00367769 (the game is paused, hypothesis).
-u8 sgIsPaused_0016FCEF();
-PON_REF(0x0016FCEF, &sgIsPaused_0016FCEF);
+// sgIsPaused (SG/SG_SceneNode.h): byte 0x00367768 | byte 0x00367769 (the game is paused, hypothesis).
 
 extern u32 g_sgShader_Screen_id;                         // 0x002E2308
 PON_REF(0x002E2308, &g_sgShader_Screen_id);
@@ -398,7 +397,7 @@ PON_FUNC(0x0015CF43) void* mgDripText::GetTexture() {
 // PON_TEST: conv=thiscall ret=void seeds=128 use=update stub=0x0016FCEF:{0|0|1|0x100} stub=0x0015C7B9:int
 // PON_TEST: stub=0x00047C7D:f{0|0.5|0.031|0.0309999995|0.03|1|nan} poke=0x002E1284:{0x3CFDF3B6|0x3F000000|0}
 PON_FUNC(0x0015CF6B) void mgDripText::Update() {
-    f32 dt = sgIsPaused_0016FCEF() ? 0.0f : 1.0f / 29.97f;
+    f32 dt = sgIsPaused() ? 0.0f : 1.0f / 29.97f;
     m_time += dt;
     mgDripRandom* random = &m_random;
     for (s32 i = 0; (f32)i < g_dripRows; i++)

@@ -107,3 +107,5 @@ generated_functions}.d/SG_GraphicsDevice_Xbox.tsv`. Kinds as in `docs/FINDINGS.m
   dividing by 2201 fails).
 - `0x0016A635` is mapped by name in both MG_Display.tsv (mgSurfaceWrapper) and this file's
   symbols (sgRemappedRenderSurface_Xbox: the RTTI vftable it stores).
+- The viewport jitter functions (`sgViewportJitter_IsOn` `0x0016FD01`, `sgViewportJitter_Apply`
+  `0x0016FD25`) come from `SG/SG_SceneNode.h` (were local `_0016FD01` / `_0016FD25` aliases).

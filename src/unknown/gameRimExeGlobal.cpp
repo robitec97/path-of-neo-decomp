@@ -15,6 +15,7 @@
 #include "gameRimExeGlobal.h"
 
 #include "Matrix/Shared/RIM/gameRimDialogLoader.h"
+#include "SG/SG_WeatherSystem.h"
 #include "unknown/RimTrace.h"
 #include "unknown/WeaponStats.h"
 
@@ -56,8 +57,6 @@ PON_REF(0x000AB0C2, &RimExtrasC0::Fn_000AB0C2);
 PON_REF(0x000AB18E, &RimExtrasC4::Fn_000AB18E);
 PON_REF(0x000AB657, &RimExtrasDC::Fn_000AB657);
 PON_REF(0x000A9E2A, &RimViewExtras::Fn_000A9E2A);
-PON_REF(0x000AB732, &RimWeather::AddBox_000AB732);
-PON_REF(0x000AB8DD, &RimWeather::Fn_000AB8DD);
 PON_REF(0x0014B4CD, &RimResourceManager::FindMaterial_0014B4CD);
 PON_REF(0x0014AD60, &RimResourceManager::Fn_0014AD60);
 PON_REF(0x0003A84C, &RimFlags310188::IsSet_0003A84C);
@@ -209,7 +208,6 @@ BOOL Fn_0003B68E();
 void Fn_001383B3(s32 level, s32 loadpoint, s32 a, s32 b);
 RimSection* Level_FindSection_000C1F73(void* level, s32 handle);
 void Fn_000A5B28(GamePointers* gp, RimZone* zone, void* a, s32 b, f32 c, f32 d, s32 e, s32 f, s32 g, s32 h, s32 i);
-RimWeather* Weather_Get_000AB960();
 x87 Fabsf_00023E35(f32 x);                                 // fabs of a float, returned in ST0
 void __thiscall RpgInterface_On_0003F504(void* rpg);
 void __thiscall RpgInterface_Off_0003ECF4(void* rpg);
@@ -225,7 +223,6 @@ PON_REF(0x0003B68E, &Fn_0003B68E);
 PON_REF(0x001383B3, &Fn_001383B3);
 PON_REF(0x000C1F73, &Level_FindSection_000C1F73);
 PON_REF(0x000A5B28, &Fn_000A5B28);
-PON_REF(0x000AB960, &Weather_Get_000AB960);
 PON_REF(0x00023E35, &Fabsf_00023E35);
 PON_REF(0x0003F504, &RpgInterface_On_0003F504);
 PON_REF(0x0003ECF4, &RpgInterface_Off_0003ECF4);
@@ -2206,15 +2203,15 @@ PON_FUNC(0x00125C7D) bool RimGlb_WeatherSystem(RimContext* ctx, void*, RimComman
     }
     if (usable == 0)
         return false;
-    RimWeather* weather = Weather_Get_000AB960();
+    sgWeatherSystem* weather = SX3WeatherSystem_Create();
     if (weather == NULL) {
         g_rim312693 = 1;
         return true;
     }
     if (!weather->Start(p4, usable, p1, p2, p3))
         return true;
-    weather->m_10 = p11;
-    weather->m_14 = p12;
+    weather->m_near = p11;
+    weather->m_far = p12;
     u8 any = 0;
     Vec3 min;
     Vec3 max;
@@ -2239,7 +2236,7 @@ PON_FUNC(0x00125C7D) bool RimGlb_WeatherSystem(RimContext* ctx, void*, RimComman
             max.x = trigger->pos.x + hx;
             max.y = hy * 2.0f + trigger->pos.y;
             max.z = trigger->pos.z + hz;
-            weather->AddBox_000AB732(min, max);
+            weather->AddBox(min, max);
             RimTrace("RIM: WeatherSystem ....make this trigger a dummy for mad optimizations\n");
         } else if (trigger->flags & 0x40000000) {
             f32 r = trigger->radius;
@@ -2250,7 +2247,7 @@ PON_FUNC(0x00125C7D) bool RimGlb_WeatherSystem(RimContext* ctx, void*, RimComman
             min.y = trigger->pos.y;
             min.z = trigger->pos.z - r;
             any = 1;
-            weather->AddBox_000AB732(min, max);
+            weather->AddBox(min, max);
         }
     }
     if (any) {
@@ -2266,7 +2263,7 @@ PON_FUNC(0x00125C7D) bool RimGlb_WeatherSystem(RimContext* ctx, void*, RimComman
         scale.x = sx;
         scale.y = sy;
         scale.z = (f32)(t / Fabsf_00023E35(d));
-        weather->Fn_000AB8DD(scale, p4, p6, p5, -p8, -p7, p10, p9);
+        weather->SetParams(scale, p4, p6, p5, -p8, -p7, p10, p9);
     }
     return true;
 }

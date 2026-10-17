@@ -109,11 +109,26 @@ Source: `src/Matrix/Shared/ActorSystem/SX2AnimPlayerCallback.cpp` / `.h`. Config
   the trigger planes get unit-axis / 0.6-0.8 normals and offsets around the tests' limits.
 - Mutation checks (`--no-record`, on the seeds of the command concerned): wrong flag constants,
   swapped sound / hand / blend arguments, a dropped float compare, `-a` for `0 - a`, re-associated
-  sums (0xF1), truncation changes and the small functions' mutants all fail. Surviving: a limit of a
-  rarely chosen trigger test moved by 10 (160 -> 150; random geometry seldom lands that close), the
-  association of 0x47's transform sums (its offsets params[1..3] are shared with integer parameters and
-  are mostly tiny or exact) and an x87 subtraction done in SSE in 0x26 (differs only in
-  double-rounding cases).
+  sums (0xF1; 0x47's direction transform), truncation changes and the small functions' mutants all
+  fail. Since 2026-10-17 (fixture `limits`) also: trigger test 6's limit moved by 10 (160 -> 150; 15 of
+  the 784 test-6 seeds fail), 0x47's offset transform re-associated (`A + (B + C)`: 32 of 542 0x47
+  seeds, `(A + C) + B`: 39) and 0x26's heading subtraction done in SSE on the rounded heading (16 of
+  210). The fixture gives each trigger one of three plane blocks (the shared one, a unit x normal with
+  k = -(p1.d + p0.d) 145-165 at 0x46400000, a 1/32 x normal with k / 1024 = 155 or 160 at
+  0x46400100), so test 6's r lands between 150 and 160 and on 160; more seeds reach a trigger test
+  (four more 6 in params[1], more trigger ids, fewer counts <= 0, Ms_TestBit 3/4 true); 0x47 gets
+  non-exact offsets through a NULL params pointer (page 0 +4..+0xC; block 0x42000000 shares them with
+  integer parameters) and body points that keep the result (0x41000754.., 0x42F77844 for the NULL
+  pointer's index 0x29F414), and 24 more command-list entries (appended: Python's rejection sampling
+  leaves every other seed's command unchanged); the heading stub (0x000680A4) also returns values with
+  more precision than a float.
+- **observed** Equivalent mutant (no input can fail it): 0x26's `t.x - ai.x` (`fld` / `fsub` at
+  precision control 53 bits, stored as a float) done with `subss`. For float operands rounding the
+  exact difference to 53 bits and then to 24 equals rounding it once (double rounding through
+  >= 2p + 1 = 49 bits is innocuous for + and -); in Unicorn 0 of 192,607 random pairs and of all NaN /
+  inf / denormal pairs differ. On a real CPU only two NaN operands would differ (SSE returns the first,
+  x87 the one with the larger significand), but Unicorn (QEMU softfloat) applies the x87 rule to SSE
+  as well, so the harness cannot show it.
 
 ## Addition: PARTIALs of other files (this pass)
 

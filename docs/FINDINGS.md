@@ -1282,7 +1282,24 @@ Cleanups of 2026-10-17 (the 2026-10-15 list):
   `SX3WeatherSystem` (`src/Matrix/Shared/Rendering/SX3WeatherSystem.h`,
   `src/SG/SG_WeatherSystem.h`); SG_RenderList's five PON_REFs of MSVC's
   vcall thunks are gone (the methods are bound by their mangled names). 275
-  functions of the including files VALIDATED.
+  functions of the including files VALIDATED. Follow-up: gameRimExeGlobal's
+  `RimWeather` was the same class (its `Start` returns a full BOOL in EAX: both
+  weather classes now declare it so); MG_Display, SX2Game, MG_DripText,
+  DisplayEffects, SG_GraphicsDevice_Xbox and SG_Display use the shared headers
+  instead of local aliases (`sgIsPaused` / `sgViewportJitter_IsOn` return `u8`:
+  every caller tests AL). 625 functions of the 12 files VALIDATED.
+- **fixed** `validate.py -j`: the workers' block-buffered output merged result
+  lines (two functions seemed to print nothing); output is line-buffered now.
+- **done** SX2AnimPlayerCallback `0x000B65AB` (spec only): trigger test 6 gets
+  planes whose distances land between 150 and 160 (a `limits` fixture), 0x47
+  non-exact float offsets, the heading stub `0x000680A4` values with more than
+  float precision. The 160 -> 150 limit, both re-associations of 0x47's sums and
+  0x26's heading subtraction in SSE now fail. 0x26's `t.x - ai.x` in SSE cannot
+  fail and is equivalent: a difference of two floats rounded to 53 bits, then to
+  24, equals the difference rounded once (53 >= 2 x 24 + 2); only NaN payloads
+  could differ, and Unicorn applies the x87 NaN rule to SSE too. VALIDATED,
+  18,432 seeds (a full run takes ~30 minutes, not hours).
+  [SX2AnimPlayerCallback](findings/SX2AnimPlayerCallback.md)
 
 ## Coordinator open items (end of 2026-10-15)
 

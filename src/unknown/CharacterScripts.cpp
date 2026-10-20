@@ -1506,7 +1506,9 @@ void Cs_Actor_Fn_0008F9AB(LsActor* actor);
 PON_REF(0x0008F9AB, &Cs_Actor_Fn_0008F9AB);
 extern f32 g_csHeadingOffset_002EED6C;
 PON_REF(0x002EED6C, &g_csHeadingOffset_002EED6C);
-LsActor* Cs_Actor_FindNear_000B526E(LsActor* actor, s32 a2, s32 a3, f32 range, LsActor** out, s32 a6, s32 a7);
+// Actor_FindPickup (SX2Actor.cpp): writes the distance of the actor found (100000000.0f
+// when none) through outDist.
+LsActor* Cs_Actor_FindNear_000B526E(LsActor* actor, s32 a2, s32 a3, f32 range, f32* outDist, s32 a6, s32 a7);
 PON_REF(0x000B526E, &Cs_Actor_FindNear_000B526E);
 LsActor* Cs_Actor_Fn_000B5077(LsActor* actor);
 PON_REF(0x000B5077, &Cs_Actor_Fn_000B5077);
@@ -1631,7 +1633,11 @@ PON_FUNC(0x00022E46) int Cs_PlayerUpdate(LsGame* game, LsActor* actor, LsState* 
     }
     LsGame* g = g_lsGame_002EEC54;
     if ((g->clock & 3) == 1) {
-        LsActor* found = Cs_Actor_FindNear_000B526E(actor, 1, 0, 100.0f, &actor, 0, 0);
+        // The original passes the address of the `actor` argument slot (`lea eax, [ebp+0xC]`):
+        // MSVC reused the slot for the unused distance, as `actor` lives in ESI. Passing
+        // &actor made the callee overwrite actor with a float (crash in the boot test).
+        f32 dist;
+        LsActor* found = Cs_Actor_FindNear_000B526E(actor, 1, 0, 100.0f, &dist, 0, 0);
         g = g_lsGame_002EEC54;
         if (found != NULL && g != NULL && !(g->m_1D8 & 0x4000)) {
             s32 kind = found->cls->m_28;

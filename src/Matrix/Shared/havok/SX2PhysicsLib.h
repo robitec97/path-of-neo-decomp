@@ -272,6 +272,9 @@ struct hkConstraintPhysicsView {
 };
 
 // ---- the world construction info ---------------------------------------------------------
+// Full size 0x90: the library constructor writes every field up to +0x8C (e.g. +0x74 =
+// 0.999f, +0x8C = 10.0f). Declared at 0x50 it overran SX2Physics's stack frame when the
+// game ran (the harness stubs the constructor, so only the boot test showed it).
 struct hkWorldCinfo {
     hkWorldCinfo();            // 0x001AF730
     hkVector4 m_gravity;       // 0x00
@@ -282,8 +285,10 @@ struct hkWorldCinfo {
     f32 m_solverTau;           // 0x44
     f32 m_solverDamp;          // 0x48
     s32 m_solverIterations;    // 0x4C
+    u8 m_50[0x40];             // set by the constructor, not read by the game
     void setupSolverInfo(s32 type);   // 0x0010319C
 };
+PON_SIZE(hkWorldCinfo, 0x90);
 
 // ---- Havok header code ---------------------------------------------------------------------
 static inline f32 Rsqrt(f32 x) {

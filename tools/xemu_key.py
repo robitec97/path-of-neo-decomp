@@ -19,8 +19,12 @@ KEY_CODES = {"a": 0, "b": 11, "x": 7, "y": 16, "start": 36, "back": 51,
 
 JXA = """
 ObjC.import('CoreGraphics');
+ObjC.import('AppKit');
 function run(argv) {
-  Application('xemu').activate();
+  // Activate through the window server (not an AppleEvent, which times out while
+  // a debugger keeps stopping the VM).
+  var apps = $.NSRunningApplication.runningApplicationsWithBundleIdentifier('xemu.app.0');
+  if (apps.count > 0) apps.objectAtIndex(0).activateWithOptions($.NSApplicationActivateIgnoringOtherApps);
   delay(0.4);
   var hold = parseFloat(argv[0]), pause = parseFloat(argv[1]);
   for (var i = 2; i < argv.length; i++) {

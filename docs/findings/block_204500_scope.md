@@ -46,7 +46,7 @@ names marked in the source).
 | 0x0020CC20-0x0020D03C | keycode check: product string "rigidbodysoftcloth", the game's key "SHINYMATRIX2" (0x002D6F3C), flag 0x00396A20; error "Havok evaluation key has expired or is invalid" | 0x0020D040 |
 | 0x0020D040-0x0020EE3F | the constraint solver (7.5 KB, switch table 0x0020EDA2) | solver driver 0x001B5D30 |
 | 0x0020EE40-0x0020F7FF | Jacobian builders (schema headers such as 0x00011801) | contact constraint code 0x001AD9D0-0x001AF9A0 |
-| 0x0020F740 | 3,175 bytes, no reference found | probably dead |
+| 0x0020F740 | 3,175 bytes: called at 0x001B627D from 0x001B6260 (slot 9 of vftable 0x002B33C4, the contact constraint built through 0x001B6470 from hkContactMgrFactory1::createContactMgr 0x001B31B0; Ghidra missed 0x001B6260) | **needed** (hkJacobianBuilder.md) |
 
 ## Decision for the port
 
@@ -95,3 +95,14 @@ helpers (hk3AxisSweep.md), 0x00206D10 (ray caster slot 1), hkNullCollisionFilter
 0x00206EE0 / 0x00206EF0 / 0x00206F30, the keycode check 0x0020CC40 / 0x0020CED0 (+ CRT time
 0x00211E60 / 0x00211E6B, or a port replacement), the solver 0x0020D040 with 0x0020CC20 /
 0x0020CC30, the Jacobian builders 0x0020EE40-0x0020F540, and 0x001BF1C0 (part 2's file).
+
+Second session (2026-11-01, continued): also VALIDATED 0x00206D10 (ray caster slot 1,
+hkWorldRayCaster.cpp) and 0x00206EE0 / 0x00206EF0 / 0x00206F30 (hkNullCollisionFilter.cpp).
+The sweep slots, the solver / key check and the Jacobian builders went to three agents
+(hk3AxisSweep.md, hkSolve.md, hkJacobianBuilder.md hold their results).
+
+End of the second session: the three agents stopped before writing code; their decoding is in
+hk3AxisSweep.md ("Decoded so far"), hkSolve.md and hkJacobianBuilder.md. Still to reconstruct:
+the sweep's slots 1-15 and helpers, 0x0020CC20 / 0x0020CC30 / 0x0020CC40 / 0x0020CED0 /
+0x0020D040 / 0x00211E60 (+ `time`, `_time` at 0x00211E6B, `long time(long*)`, for port/libc),
+and 0x0020EE40 / 0x0020EE80 / 0x0020EFD0 / 0x0020F160 / 0x0020F2C0 / 0x0020F540 / 0x0020F740.

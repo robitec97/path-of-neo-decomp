@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: writes the schema header 0x00011801 {jacobian pointer, runtime data, body A, body B, runtime size} and advances the schema pointer by 0x18; called first by the constraint buildJacobian slots 0x001ADBB0, 0x001AE3F0, 0x001AF9A0 (name hypothesis)
+0x0020EE40	hkJacobianSchema_writeHeader_0020EE40	function
+# evidence: one 0x20-byte angular Jacobian row from both bodies' matrices (+0x50..+0x70), schema word 0x0004040C (name hypothesis)
+0x0020EE80	hkJacobianBuilder_angularRow_0020EE80	function
+# evidence: loop of angular rows, schema word 0x00040809 per row (name hypothesis)
+0x0020EFD0	hkJacobianBuilder_angularRows_0020EFD0	function
+# evidence: one angular row with schema word 0x0004100A and a 0.5 factor (name hypothesis)
+0x0020F160	hkJacobianBuilder_angularRowHalf_0020F160	function
+# evidence: three linear rows from two transformed pivots (identity rows 0x002E47C0), schema 0x0003040D; called by the ball-socket style buildJacobian 0x001AF9A0 (name hypothesis)
+0x0020F2C0	hkJacobianBuilder_ballSocket_0020F2C0	function
+# evidence: the same three linear rows from two world-space points (name hypothesis)
+0x0020F540	hkJacobianBuilder_linear3_0020F540	function
+# evidence: called (rel32 at 0x001B627D) from 0x001B6260, slot 9 of vftable 0x002B33C4, whose constructor 0x001B6470 is reached from hkContactMgrFactory1::createContactMgr 0x001B31B0 (contact constraint: hypothesis)
+0x0020F740	hkJacobianBuilder_contact_0020F740	function
+# evidence: three 16-byte rows 1,0,0 / 0,1,0 / 0,0,1 read by 0x0020F2C0 and 0x0020F540 as the linear Jacobian directions
+0x002E47C0	g_hkIdentityRows_002E47C0	data

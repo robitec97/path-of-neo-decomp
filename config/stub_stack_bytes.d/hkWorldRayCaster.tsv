@@ -1,3 +1,5 @@
 # Fake vftable slots of the test fixtures of src/havok/hkcollide/castutil/hkWorldRayCaster.cpp (addresses outside the image) with the bytes the real slot pops
 address	bytes	evidence
 0x5C420030	12	broad phase fixture slot 12: castRay(input, collector, striding) (0x0020AFD0 ends with ret 0xC)
+0x5C430000	12	ray collidable filter fixture slot 0: isCollisionEnabled(result, input, collidable)
+0x5C440020	12	shape fixture slot 8: castRay(result, input, output)

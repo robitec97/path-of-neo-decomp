@@ -1,0 +1,7 @@
+address	name	kind
+# evidence: slot 3 of hkNullCollisionFilter's vftable 0x002B1EBC: returns the class description 0x003969F0 ("hkNullCollisionFilter") (src/havok/hkcollide/filter/hkNullCollisionFilter.cpp)
+0x00206EE0	hkNullCollisionFilter::getClassType	function
+# evidence: entry 1 of the description's function table 0x002B9FF4: if the object is not NULL, the constructor 0x001B6570 on it (EH frame)
+0x00206EF0	hkNullCollisionFilter_finishLoadedObject_00206EF0	function
+# evidence: entry 0 of the table 0x002B9FF4: allocateChunk(0x18, 0x22) and the inline constructor (vftables 0x002B1EBC / B8 / B0 / A8 / A4)
+0x00206F30	hkNullCollisionFilter_create_00206F30	function

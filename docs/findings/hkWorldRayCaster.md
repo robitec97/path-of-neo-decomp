@@ -12,7 +12,9 @@ src/havok/hkcollide/castutil/hkWorldRayCaster.cpp (uses hkdynamics.h's class; fu
   declaration `void addBroadPhaseHandle(const void* handle)` is wrong. It filters the owner
   (filter slot 0 with input + index * 0x30), transforms the ray into the object's space
   (inverse of the motion's transform at +0x20), calls the shape's slot 8 and on a hit stores the
-  collidable at output +0x20 and rotates the normal back. Not reconstructed yet.
+  collidable at output +0x20 and rotates the normal back. Reconstructed as
+  hkWorldRayCaster_addBroadPhaseHandle_00206D10 (thiscall, bound by address).
 
 ## Status
-0x00206C80 VALIDATED (mutations of the stride and the filter interface fail).
+0x00206C80 and 0x00206D10 VALIDATED (mutations of the stride, the filter interface, the sum order
+and the stored collidable fail).

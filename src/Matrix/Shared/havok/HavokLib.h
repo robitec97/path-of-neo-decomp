@@ -468,8 +468,11 @@ PON_SIZE(hkSimulationIsland, 0xA8);
 // velocity, 22 a point velocity, 26/27 apply a force / impulse.
 class hkMotion : public hkReferencedObject {
 public:
-    virtual void vf01();
-    virtual void vf02();
+    // Slots 1 / 2: the simulation island's integration (0x001B08E0) calls
+    // slot 2 with the step info and the world's gravity, then slot 1 with the
+    // step info (names hypotheses).
+    virtual void integratePosition(const struct hkStepInfo& info);                               // slot 1 (+0x04)
+    virtual void integrateVelocity(const struct hkStepInfo& info, const hkVector4& gravity);   // slot 2 (+0x08)
     virtual void vf03();
     virtual void vf04();
     // Slot 5 (+0x14): a count the simulation island sums over its entities

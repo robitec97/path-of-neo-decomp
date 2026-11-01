@@ -88,3 +88,9 @@ to the block's function starts finds only these two outside CRI's tables.)
   0x001BF1C0-0x001F9114 as "cri" (and the CRI code in the "zlib+?" range,
   e.g. 0x002103D0 / 0x00211B10); then "lib.havok?" disappears and the Havok
   count drops by 576.
+
+## Assignment 3: Havok 0x001B0000-0x001BEFFF (stopped at the owner's wrap-up)
+
+Status and remaining work of 0x001B1E60-0x001B32FF: docs/findings/hkWorldCallbackUtil.md.
+Forks own 0x001B3300-0x001B66FF, 0x001B7100-0x001BD83F, 0x001BD840-0x001BEFFF (their own
+findings files). 0x001B0000-0x001B1E5F is hkSimulationIsland (Havok part 2's file).

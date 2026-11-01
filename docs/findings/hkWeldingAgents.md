@@ -59,3 +59,15 @@ header hkWeldingAgents.h), registered by 0x00187390 (capsule 7 / welder 20),
 0x001865F0, 0x00188650, 0x00188A30: hkArray destructors reached only from
 exception-unwind funclets (0x00216E63, 0x00216FE3, 0x00217026); the port has
 no exceptions.
+
+## Status (2026-11-01, end of session)
+
+All 60 functions of the three files are VALIDATED except
+0x00188E30 (hkConvexWelderAgent processCollision): FAILED with 100%
+coverage. In some seeds the triangle body passed to
+hkGskManifold_addPoint (0x0019CFF0, deref of argument 1) has shape
+0x4B000000 (body B's) instead of the triangle 0x4B400000: an entry's
+triangle field differs after phase 2's swaps or after the in-place array
+grows (the test stubs reserveMore with out= and executes 0x00188C10).
+The code compiles and is in the port build; treat it as unverified until
+this is resolved.

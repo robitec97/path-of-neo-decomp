@@ -1,0 +1,7 @@
+# Fake vftable slots of the test fixtures of src/havok/hkdynamics/world/util/hkWorldCallbackUtil.cpp: addresses outside the image that the fixtures put into stub vftables, with the bytes the real slot pops
+address	bytes	evidence
+0x5A700000	4	fixture one-argument listener slot 0 (e.g. contact point added: event) (thiscall, ret 4)
+0x5A700004	4	fixture one-argument listener slot 1 (e.g. phantom removed, world deleted, island activated) (thiscall, ret 4)
+0x5A700008	4	fixture one-argument listener slot 2 (e.g. action added, entity removed) (thiscall, ret 4)
+0x5A70000C	4	fixture one-argument listener slot 3 (e.g. action removed, entity added) (thiscall, ret 4)
+0x5A710004	8	fixture step listener slot 1 (world or island, step info) (thiscall, ret 8)

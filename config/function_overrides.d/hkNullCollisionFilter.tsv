@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkcollide/filter/hkNullCollisionFilter.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00206EE0	0x00206EE0-0x00206EE5	hkNullCollisionFilter's getClassType (slot 3 of vftable 0x002B1EBC): missed by Ghidra (only the vftable refers to it)
+0x00206F30	0x00206F30-0x00206F89	the class description's create function (table 0x002B9FF4): missed by Ghidra (only the table refers to it)

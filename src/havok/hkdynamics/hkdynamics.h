@@ -221,7 +221,9 @@ public:
 class hkBroadPhaseCastCollector {
 public:
     virtual ~hkBroadPhaseCastCollector();                 // 0x001A6830
-    virtual void addBroadPhaseHandle(const void* handle) = 0;
+    // Called by the broad phase's ray cast for every handle the ray reaches
+    // (the cast index; returns the hit fraction left, in ST0).
+    virtual f32 addBroadPhaseHandle(const void* handle, int castIndex) = 0;
 };
 // The world's ray caster (vftable 0x002B1E7C: deleting destructor 0x001A6A30,
 // slot 1 0x00206D10): a local of hkWorld::castRay. Name hypothesis.
@@ -230,7 +232,7 @@ struct hkWorldRayCastOutput;
 class hkWorldRayCaster : public hkBroadPhaseCastCollector {
 public:
     hkWorldRayCaster() : m_34(0) {}
-    void addBroadPhaseHandle(const void* handle) override;   // 0x00206D10 (outside this library block)
+    f32 addBroadPhaseHandle(const void* handle, int castIndex) override;   // 0x00206D10 (outside this library block)
     void castRay(const hkBroadPhase* broadPhase, const hkWorldRayCastInput& input, const void* filter, int unused,
                  hkWorldRayCastOutput& output);   // 0x00206C80
     u8 m_04[0x34 - 0x04];
@@ -508,9 +510,10 @@ public:
     hkBroadPhaseListener* m_48;
 };
 PON_REF(0x002069A0, &hkTypedBroadPhaseDispatcher::addPairs);
-// Removes duplicate pairs in place (outside this block, cdecl).
-void hkBroadPhaseHandlePair_removeDuplicates_00206C30(hkBroadPhaseHandlePair* pairs, int n);
-PON_REF(0x00206C30, &hkBroadPhaseHandlePair_removeDuplicates_00206C30);
+// Puts the smaller id first in every pair and sorts the pairs (cdecl;
+// src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp).
+void hkBroadPhaseHandlePair_sort_00206C30(hkBroadPhaseHandlePair* pairs, int n);
+PON_REF(0x00206C30, &hkBroadPhaseHandlePair_sort_00206C30);
 
 static inline void* hkBroadPhaseHandleOf(hkCollidable* c) {
     return c != NULL ? (void*)c->m_broadPhaseHandle : NULL;

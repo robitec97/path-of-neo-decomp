@@ -1,0 +1,15 @@
+address	name	kind
+# evidence: error string "Havok client keycode is invalid ... keycode.cpp" (0x002BA160) and "Havok evaluation key has expired or is invalid" (0x002BA0E8) are its only error reports; sets the flag 0x00396A20 the solver tests
+0x0020CED0	hkKeycode_check_0020CED0	function
+# evidence: hashes its argument with the product string "rigidbodysoftcloth" (0x002BA0D0); result compared with the key word 0x0029FE84
+0x0020CC40	hkKeycode_hash_0020CC40	function
+# evidence: set to 1 by the keycode check on success; the solver 0x0020D040 returns 0 while it is 0
+0x00396A20	g_hkKeycodeValid_00396A20	data
+# evidence: compared with the keycode hash of the game's key; zero selects the evaluation-key path
+0x0029FE84	g_hkKeycodeValue_0029FE84	data
+# evidence: points to "SHINYMATRIX2" (0x0029FE88), hashed / parsed by the keycode check
+0x002D6F3C	g_hkKeycodeString_002D6F3C	data
+# evidence: push 0; call 0x00211E6B (LIBCMT time: KeQuerySystemTime, 1601->1970 offset, divide by 10^7); only caller the keycode check
+0x00211E60	hkTime_00211E60	function
+# evidence: called once per step by the solver step 0x001B5D30 with the hkSolverBuffer's Jacobians; calls the keycode check
+0x0020D040	hkSolveConstraints_0020D040	function

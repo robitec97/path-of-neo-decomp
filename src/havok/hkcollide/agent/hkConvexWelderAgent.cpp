@@ -381,6 +381,11 @@ PON_FUNC(0x00188C10) int __thiscall hkConvexWelder_removeCovered_00188C10(void* 
 }
 
 // ---- convex against welder: processCollision ----------------------------------------------------------
+// STATUS (2026-11-01): FAILED, not finished. Full coverage, but the triangle
+// body handed to hkGskManifold_addPoint (0x0019CFF0) differs in some seeds:
+// shape 0x4B400000 in the original, 0x4B000000 (body B's shape) here; to be
+// investigated (the entries after a swap or growth of the in-place array).
+// See docs/findings/hkWeldingAgents.md.
 // "pw": three children at 0x4D000000 (GSK agents 0x4C000000 / 0x4C300000 and
 // another 0x4C100000, stub vftables); the hook, slot 8, the rotation and the
 // covering pass are stubs (their results by out= / stub=).
@@ -407,13 +412,13 @@ PON_FUNC(0x00188C10) int __thiscall hkConvexWelder_removeCovered_00188C10(void* 
 // PON_FIXTURE pw: out=0x5A5F0020:4@0x40:float out=0x5A5F0020:4@0x44:float out=0x5A5F0020:4@0x48:float
 // PON_FIXTURE pw: out=0x5A5F0020:4@0x4C:float out=0x001B6AF0:ecx@0:float out=0x001B6AF0:ecx@4:float
 // PON_FIXTURE pw: out=0x001B6AF0:ecx@8:float out=0x001B6AF0:ecx@0xC:float
-// PON_FIXTURE pw: out=0x00188750:ecx@0:0x4A000000 stub=0x00188C10:{0|1|2|3|9}
+// PON_FIXTURE pw: out=0x00188750:ecx@0:0x4A000000 execute=0x00188C10
 // PON_FIXTURE pw: poke=0x4C000040:0x3F800000 poke=0x4C000044:0 poke=0x4C000048:0 poke=0x4C00005C:0xBDCCCCCD
 // PON_FIXTURE pw: poke=0x4C000070:0x3E800000 poke=0x4C000074:0 poke=0x4C000078:0 poke=0x4C00008C:0x3DCCCCCD
 // PON_FIXTURE pw: poke=0x4C300040:0 poke=0x4C300044:0x3F800000 poke=0x4C300048:0 poke=0x4C30005C:0
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=welder use=pw use=params use=mem use=timer seeds=96
 // PON_TEST: stub=0x0019CD10:0x4C900000 shallow=0x001889C0 deref=0x0019CFF0:3:0x28 deref=0x0019CFF0:3@0x30:0x20
-// PON_TEST: deref=0x0019CFF0:1:0x10 deref=0x0019D230:1:0x10 deref=0x00188C10:0:0x20 deref=0x5A5F0020:2:0x10
+// PON_TEST: deref=0x0019CFF0:1:0x10 deref=0x0019D230:1:0x10 deref=0x5A5F0020:2:0x10
 // PON_TEST: argmask=0x5A620014:0:0 out=0x00184D90:0@0:0x4A100000 out=0x00184D90:0@8:{16|0x80000010}
 // PON_FIXTURE timer: poke=0x003969DC:0x4C800000 poke=0x003969E0:{0x4C800100|0x4C800000}
 PON_FUNC(0x00188E30) void __thiscall hkConvexWelderAgent_processCollision_00188E30(hkBvTreeAgentW* self,

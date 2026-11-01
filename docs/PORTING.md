@@ -16,6 +16,69 @@ natively on other platforms.
 | Audio issue in the xemu boot test | dropped (2026-11-01): the owner thinks it was the emulator, not the game |
 | Controller | an Xbox controller on the Mac through SDL3's gamepad API (2026-11-01) |
 
+## Status (end of 2026-11-01)
+
+**Runs natively on the Mac** (`~/tools/pon-port/build/PathOfNeo.app`, or
+`PathOfNeo`; disc image `~/tools/pon-xbox/pon.iso` or `PON_ISO`): the
+intro movies with sound, the loading screen, legal text, PRESS START, the
+autosave notice, the title and the NEW GAME menu, and the in-engine attract
+scene (depth of field, blur) render like the xemu screenshots (the owner
+watched the movies, sound and loading screen and confirmed them). The title
+scene loads a level, which starts Havok; Havok is being reconstructed, and the
+build currently (end of day) stops 1.4 s in: `hkWorld::addPhantom`
+(0x001A8BE0), called from `SX2BroadPhaseBorder`'s constructor, makes an
+indirect call through a null pointer (probably an object a still-stubbed
+Havok function should have built; `stubbed.txt` lists 80 stubs, nearly all
+Havok). The Xbox controller (SDL3) is implemented but
+not yet tried with a pad: the game has not reached a screen that takes input.
+
+| Module | State |
+|---|---|
+| Build pipeline, host runtime, input, app bundle | coordinator; done |
+| libc (`port/libc`, zlib 1.1.4) | done; 6,799/6,799 checks against the XBE's LIBCMT (`port/libc/tests`) |
+| Files, saves, system queries (`port/host/files`) | done |
+| Direct3D 8 + XGRAPHICS on GL 4.1 (`port/host/d3d`) | done for menus and the attract scene; see docs/findings/port_d3d.md "Not done" |
+| Shaders (`port/host/d3d/shaders`) | done; all 93 disc shaders translate and match CPU models |
+| DirectSound, CRI movies (`port/host/dsound`, `movie`) | done; tests 18/18, 46/46 |
+| Static initializers, data-referenced generated functions | done (704 re-validated) |
+| Havok 0x194000-0x19FFFF (collision) | done (266 re-validated) |
+| Havok 0x182000-0x193FFF | done but one: 330/331 VALIDATED (agent's runs; coordinator re-validation pending), 0x00188E30 FAILED (docs/findings/hkWeldingAgents.md) |
+| Havok 0x1A0000-0x1AFFFF | hkWorld.cpp (119) and hkmath (20) written; 0x1A8E30/0x1A8D10 coverage fixes not re-run; remaining list in docs/findings/hkWorld.md, hkSimulationIsland.md (decoded, not written) |
+| Havok 0x1B0000-0x1BEFFF | world callbacks (18, re-validated); remaining in docs/findings/hkWorldCallbackUtil.md, hkMotions.md, hkGeometryUtility.md, hkInertiaTensorComputer.md, hkConvexSweepShape.md |
+| Havok in 0x1BF000-0x1BF6F3 and 0x206430-0x20F7FF | 32 done (re-validated): singletons, monitor, union-find, dispatcher, ray caster, null filter, sweep core; sweep slots 1-15, solver, Jacobian builders (incl. 0x0020F740), licence check remain, decoded in hk3AxisSweep.md, hkSolve.md, hkJacobianBuilder.md; 0x001BF1C0 (convex-sweep agent slot 4) has no owner yet |
+
+Tomorrow's first items: coordinator re-validation of Havok part 1's 330 and
+hkWorld.cpp; the hkNullCollisionFilter adjustor thunks 0x001A7850/0x001A7860
+need explicit source like the SX2 joint thunks (`table_missing.txt`);
+`_CIacos` (0x001F9E50, argument in ST0) needs a port binding for 0x001BD840;
+then relaunch Havok agents on the remaining lists above. The game files
+affected by today's Havok header edits were re-checked: all 246 game objects
+compared with the last full validation (5f8649c); the 9 changed functions
+re-validate (8,491/8,491 VALIDATED).
+
+Corrected boundaries: 0x1D2000-0x1F9113 is CRI Sofdec, not Havok
+(docs/findings/havok3_scope.md); CRI starts at **0x001BF700**; the block
+0x204500-0x218D1F holds zlib, a CRT tail, CRI, Havok (0x206430-0x20F7FF) and
+exception-unwind funclets. Static reachability misses functions reached only
+through data (singleton lists, vftables): the port's trap log names them
+(`indirect call to 0x... : no function there`).
+
+Notes for later:
+- The vertical-blank callback (`0x001613BD`, one increment) runs on its own
+  60 Hz host thread without the guest lock, like the Xbox interrupt:
+  SwapBackBuffer spins on its counter while holding the lock.
+- Data declared with the wrong size in `src/` (harmless for both builds, to
+  fix in a cleanup): `0x002D07AC` in ControllerSettings.cpp is a std::string,
+  not `s32[6]`; `g_sgParticleBatch` has 104 elements (not 100),
+  `g_sgParticleElements` 6004 (not 6000).
+- `tools/platform_surface.py`: classify 0x1BF700-0x1F9113 (and CRI code in
+  0x2103B0-0x211DF0) as CRI.
+- Harness limits met by the agents: ECX compared only for callees known as
+  thiscall (`config/callee_conventions.d` fixes it); `deref=` follows one
+  pointer only; `out=` always writes 4 bytes.
+- Precision: the port computes `rsqrtss` exactly (a few Havok results can
+  differ in the last bits) and maths functions through the Mac's libm.
+
 ## Why a 32-bit game core
 
 The reconstruction is behaviourally equivalent code, validated function by

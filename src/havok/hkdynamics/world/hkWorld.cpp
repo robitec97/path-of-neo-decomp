@@ -1170,7 +1170,7 @@ PON_FUNC(0x001A8AE0) hkAction* hkWorld::addAction_001A8AE0(hkAction* action) {
     return action;
 }
 
-// Adds a phantom: its broad phase entry (duplicate pairs removed, then
+// Adds a phantom: its broad phase entry (the new pairs sorted, then
 // dispatched), a phantom id, the world's reference.
 // The phantom's collidable (phantom + 0xC) is NULL only for phantom
 // 0xFFFFFFF4, whose slot 6 was called just before: the NULL handle
@@ -1187,7 +1187,7 @@ PON_FUNC(0x001A8BE0) hkWorldObject* hkWorld::addPhantom_001A8BE0(hkPhantom* phan
     m_broadPhase->addObject(hkBroadPhaseHandleOf(&phantom->m_collidable), aabb, newPairs);
     phantom->m_collidable.m_broadPhaseHandle[1] = m_nextPhantomId++;
     if (newPairs.m_size != 0) {
-        hkBroadPhaseHandlePair_removeDuplicates_00206C30(newPairs.m_data, newPairs.m_size);
+        hkBroadPhaseHandlePair_sort_00206C30(newPairs.m_data, newPairs.m_size);
         m_broadPhaseDispatcher->addPairs(newPairs.m_data, newPairs.m_size, NULL, 0, hkCcFilter(m_collisionFilter));
     }
     phantom->addReference();
@@ -1198,7 +1198,9 @@ PON_FUNC(0x001A8BE0) hkWorldObject* hkWorld::addPhantom_001A8BE0(hkPhantom* phan
 
 // Removes a phantom: its broad phase entry, the listeners, the world's
 // reference and its slot in the phantom list.
-// PON_TEST: conv=thiscall args={0x40000100|0x40000200} ret=void use=stack
+// The phantom's collidable (phantom + 0xC) is NULL only for phantom
+// 0xFFFFFFF4: the NULL handle (0x001A8D55) is dead.
+// PON_TEST: conv=thiscall args={0x40000100|0x40000200} ret=void use=stack dead=0x001A8D55-0x001A8D56
 // PON_TEST: poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2} poke=0x40000200:0x002B20D0 poke=0x40000206:{1|2}
 // PON_TEST: use=bpw out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
 // PON_TEST: poke=0x4F000120:0x40800100 poke=0x4F000124:{1|2|3} poke=0x40800100:{0x40000100|0x40000200} poke=0x40800104:{0x40000200|0x40000100}
@@ -1206,7 +1208,7 @@ PON_FUNC(0x001A8D10) void hkWorld::removePhantom(hkPhantom* phantom) {
     hkLocalArray<hkBroadPhaseHandlePair> delPairs(m_broadPhaseQuerySize);
     m_broadPhase->removeObject(hkBroadPhaseHandleOf(&phantom->m_collidable), delPairs);
     if (delPairs.m_size != 0) {
-        hkBroadPhaseHandlePair_removeDuplicates_00206C30(delPairs.m_data, delPairs.m_size);
+        hkBroadPhaseHandlePair_sort_00206C30(delPairs.m_data, delPairs.m_size);
         m_broadPhaseDispatcher->addPairs(NULL, 0, delPairs.m_data, delPairs.m_size, hkCcFilter(m_collisionFilter));
     }
     hkWorldCallbackUtil_firePhantomRemoved_001B2090(this, phantom);
@@ -1241,7 +1243,9 @@ struct hkIslandUnionFind : public hkUnionFind {
 // fixed island. Two actions (vftable 0x0029EAA8; getEntities leaves fixed and
 // moved entities), two constraints (vftable 0x002B2428) and three agents
 // (the entities' broad phase handles, entity + 0x1C) are sorted out.
-// PON_TEST: conv=thiscall ret=void use=stack
+// The agents' final setSize cannot grow the list (the kept entries are at
+// most its size, at most its capacity): 0x001A93AE-0x001A93C1 is dead.
+// PON_TEST: conv=thiscall ret=void use=stack dead=0x001A93AE-0x001A93C1
 // PON_TEST: poke=0x4F000108:0x40000100 poke=0x4F00010C:{0|1|2|2|1} poke=0x4F000110:{2|3|0x80000002}
 // PON_TEST: poke=0x40000100:0x40100100 poke=0x40000104:0x40200100
 // PON_TEST: poke=0x40100100:0x002B2FDC poke=0x40100140:{3|0|3|3} poke=0x40100128:{1|1|0|1|1} poke=0x40100114:{100|7}
@@ -1261,10 +1265,10 @@ struct hkIslandUnionFind : public hkUnionFind {
 // PON_TEST: poke=0x40300444:0x40900100 poke=0x40900124:0xFFFFFFFF
 // PON_TEST: stub=0x00182EE0:0x40700100/0x40800100
 // PON_TEST: poke=0x40700100:0x002B2FDC poke=0x40700144:{0|1|4} poke=0x4070013C:0x40710000
-// PON_TEST: poke=0x4070014C:0x40720000 poke=0x40700154:4 poke=0x40700158:0x40730000 poke=0x40700160:{4|0}
+// PON_TEST: poke=0x4070014C:0x40720000 poke=0x40700154:4 poke=0x40700158:0x40730000 poke=0x40700160:{4|0} poke=0x4070015C:0
 // PON_TEST: poke=0x40700168:0x40740000 poke=0x40700170:{4|0}
 // PON_TEST: poke=0x40800100:0x002B2FDC poke=0x40800144:{0|4} poke=0x4080013C:0x40810000
-// PON_TEST: poke=0x4080014C:0x40820000 poke=0x40800154:{0|4} poke=0x40800158:0x40830000 poke=0x40800160:4
+// PON_TEST: poke=0x4080014C:0x40820000 poke=0x40800154:{0|4} poke=0x40800158:0x40830000 poke=0x40800160:4 poke=0x4080015C:0
 // PON_TEST: poke=0x40800168:0x40840000 poke=0x40800170:4
 // PON_TEST: poke=0x40100150:{0|1|2} poke=0x4010014C:0x40320000 poke=0x40100154:{2|0x80000002}
 // PON_TEST: poke=0x40320000:0x40330100 poke=0x40320004:0x40330200 poke=0x40330100:0x0029EAA8 poke=0x40330200:0x0029EAA8

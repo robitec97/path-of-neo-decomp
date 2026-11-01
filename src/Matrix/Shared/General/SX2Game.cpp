@@ -3711,7 +3711,9 @@ PON_FUNC(0x00044EC5) void SX2Game_Frame() {
 // Follows the segment a -> b through the portals of `sector` (a in front of a
 // portal, b behind it, the crossing point inside the portal's edges with 10
 // units to spare), at most 64 sectors deep. Called from other files.
-// PON_TEST: args=ptr,ptr,ptr,{0|5|64|65} ret=void seeds=2048 poke=0x40200148:{1|2|3|0}
+// Returns the sector it was given (it stays in EAX), or what the recursion
+// returns; five callers in other files use the result (found by the Mac port).
+// PON_TEST: args=ptr,ptr,ptr,{0|5|64|65} ret=ptr seeds=2048 poke=0x40200148:{1|2|3|0}
 // PON_TEST: poke=0x40200174:0x40300000 poke=0x40300000:{-1|0|2} poke=0x4030009C:{1|-1}
 // PON_TEST: poke=0x40100100:{0x3F9D70A4|0xC0000000|0x7FC00000} poke=0x40000100:{0xC0123456|0x3F800000}
 // PON_TEST: poke=0x40100104:float poke=0x40100108:float poke=0x40000104:float poke=0x40000108:float
@@ -3723,12 +3725,12 @@ PON_FUNC(0x00044EC5) void SX2Game_Frame() {
 // PON_TEST: poke=0x40300070:0 poke=0x40300078:0 poke=0x4030007C:0 poke=0x40300080:0
 // PON_TEST: poke=0x40300074:{0|0x41300000|0x41200000} poke=0x40300084:{0|0x41300000|0x7FC00000|0x41200000}
 // PON_TEST: poke=0x002EEC54:0x40900000 poke=0x4090013C:0x40940000 poke=0x4094009C:0x40950000
-PON_FUNC(0x00044F93) void Vis_TraceSegment(const Vec3* a, const Vec3* b, SX2Sector* sector, s32 depth) {
+PON_FUNC(0x00044F93) SX2Sector* Vis_TraceSegment(const Vec3* a, const Vec3* b, SX2Sector* sector, s32 depth) {
     if (depth > 64)
-        return;
+        return sector;
     s32 count = sector->portalCount;
     if (count == 0)
-        return;
+        return sector;
     SX2Portal* p = sector->portals;
     for (; count > 0; count--, p++) {
         if (p->target < 0)
@@ -3748,11 +3750,10 @@ PON_FUNC(0x00044F93) void Vis_TraceSegment(const Vec3* a, const Vec3* b, SX2Sect
             const Plane* e = &p->edges[i];
             inside = e->n.z * z + e->n.y * y + e->n.x * x + e->d <= 10.0f;
         }
-        if (inside) {
-            Vis_TraceSegment(a, b, &Level()->sectors[p->target], depth + 1);
-            return;
-        }
+        if (inside)
+            return Vis_TraceSegment(a, b, &Level()->sectors[p->target], depth + 1);
     }
+    return sector;
 }
 
 // True unless the sphere lies behind one of the planes: the viewport's near,

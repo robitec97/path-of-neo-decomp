@@ -39,7 +39,7 @@ PON_REF(0x0016FF23, &sgTexture_FormatBits_0016FF23);
 // The XDK (XGraphics, D3D8; __stdcall; config/symbols.d/SG_RenderSurface_Xbox.tsv).
 extern "C" void __stdcall XGSetSurfaceHeader(u32 width, u32 height, u32 format, sgD3DSurface* surface, u32 data,
                                              u32 pitch);
-extern "C" void __stdcall XGSetTextureHeader(u32 width, u32 height, u32 levels, u32 usage, u32 format, u32 pool,
+extern "C" u32 __stdcall XGSetTextureHeader(u32 width, u32 height, u32 levels, u32 usage, u32 format, u32 pool,
                                              sgD3DTexture* texture, u32 data, u32 pitch);
 extern "C" void __stdcall D3DResource_Register(void* resource, u32 base);
 

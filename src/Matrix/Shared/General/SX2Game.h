@@ -660,7 +660,7 @@ void SX2Game_UpdatePause();                                       // 0x00044154
 void SX2UnloadLevel(bool freeAll);                                // 0x000442BF
 void SX2GameMain();                                               // 0x00044A41
 void SX2Game_Frame();                                             // 0x00044EC5
-void Vis_TraceSegment(const Vec3* a, const Vec3* b, SX2Sector* sector, s32 depth);              // 0x00044F93
+SX2Sector* Vis_TraceSegment(const Vec3* a, const Vec3* b, SX2Sector* sector, s32 depth);              // 0x00044F93
 bool Vis_SphereVisible(SX2Sector* sector, const Vec3* center, f32 radius, SX2Viewport* vp);       // 0x00045180
 bool Vis_LinkDoor(SX2Viewport* vp, SX2Sector* sector, SX2Portal* portal);                         // 0x000452DB
 void Vis_Walk(SX2Viewport* vp, SX2Sector* start, bool first);                                     // 0x00045739

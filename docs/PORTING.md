@@ -13,7 +13,8 @@ natively on other platforms.
 | How | a **32-bit game core** (the reconstruction compiled to WebAssembly, translated to C by `wasm2c`, compiled natively) inside a native 64-bit app (the platform layer). Reasons below. |
 | Licences of borrowed code | personal use only, nothing is distributed: GPL/AGPL code may be used as well as CC0/MIT. Keep each borrowed file's licence and origin in `third_party/` (or the file header) anyway. The repo stays private. |
 | Path of Neo PC version (2005) | not owned yet; the owner may get a copy. Optional reference (keyboard/mouse, settings, Shiny's own PC shaders). |
-| Audio issue in the xemu boot test | fix first (Phase 0), with the owner listening |
+| Audio issue in the xemu boot test | dropped (2026-11-01): the owner thinks it was the emulator, not the game |
+| Controller | an Xbox controller on the Mac through SDL3's gamepad API (2026-11-01) |
 
 ## Why a 32-bit game core
 
@@ -42,32 +43,78 @@ libraries built this way). Guest addresses are offsets into one memory
 block, so the game keeps its Xbox layouts, original addresses included, inside
 a normal 64-bit process.
 
-### Feasibility, measured 2026-10-27
+### How the core is built (implemented 2026-11-01)
 
-- **Compiles.** Homebrew LLVM 23, `--target=wasm32-unknown-unknown -fms-extensions
-  -fms-compatibility -fshort-wchar -fno-strict-aliasing -fwrapv`: 188 of 244
-  TUs compile unchanged; **no `PON_SIZE`/`PON_OFFSET` check fails** (the
-  Itanium layout clang uses for wasm32 equals the MSVC layout for every
-  checked structure; `-fc++-abi=microsoft` is refused for wasm32). The 85
-  errors in the other 56 TUs are all mechanical: x86 constraints in empty
-  `__asm__` barriers (`+x`, `+t`, `=A`), `__builtin_ia32_rsqrtss`/`sqrtss`,
-  `regparm`, `operator new(unsigned int)` where wasm32's `size_t` is
-  `unsigned long`, `call __ftol2`, two MS-style `__asm` blocks. Each becomes a
-  macro that expands as it does now on i386, so the validated objects do not
-  change.
-- **Addresses.** Linked position-independent (`-fPIC`, `wasm-ld --experimental-pic
-  -shared --unresolved-symbols=import-dynamic`), every global the code
-  references (a `PON_REF`'d original global, or a `PON_DATA` definition) is a
-  `GOT.mem.<symbol>` import, and every function whose address is taken is a
-  `GOT.func.<symbol>` import. The loader sets them: each global to its
-  original address, where the original bytes are already loaded, and each
-  reconstructed function's pointer to its **original address**, placing the
-  function in the indirect-call table at that index. Original vtables and
-  callback tables then work unmodified: a virtual call is a `call_indirect`
-  with the original address (the same effect as the `jmp` patches in the xemu
-  hybrid). The table is imported, so the loader sizes it.
-- **Translates.** `wasm2c` (wabt 1.0.42) accepts such a module (GOT, table and
-  memory imports), and its C compiles to an arm64 object.
+`tools/build_port.py` (outputs in `$PON_PORT_BUILD`, default
+`~/tools/pon-port/build`, outside iCloud):
+
+1. **Front end: clang for `i386-pc-windows-msvc`**, as the validated build
+   (`tools/build.py` flags), plus `-DPON_PORT -mlong-double-64
+   -fno-delete-null-pointer-checks -fwrapv -fno-strict-aliasing`, emitting
+   LLVM bitcode. The plan of 2026-10-27 compiled for wasm32 directly; clang
+   only offers the Itanium C++ ABI there, which gives a virtual destructor two
+   vtable slots (MSVC: one) and so would mis-dispatch virtual calls in the
+   177 classes with virtual destructors. Keeping the MSVC front end keeps the
+   validated ABI exactly (vtable slots, mangled names, layouts, bit-fields).
+2. `llvm-link` of all 244 TUs; **`tools/port/PonPort.cpp`** (an LLVM pass
+   plugin) lists every global with the COFF name the i386 back end would give
+   it (LLVM's `Mangler`), `build_port.py` binds each through
+   `tools/emu/symbols.py` like `link_xbe.py` does, and the pass applies it:
+   - original data (`PON_DATA`, `PON_REF`'d globals, RTTI vftables): every use
+     becomes the constant original address, the definition is dropped (the
+     loaded XBE has the bytes);
+   - reconstructed functions: direct calls stay direct, every other use
+     becomes the original address, and the function is exported as
+     `pon_XXXXXXXX`; clang's own copies of compiler-generated functions with a
+     known original address (deleting destructors, inline functions) too;
+   - declarations of a reconstructed function under another name or type
+     call the definition; **calls whose type differs from the callee's**
+     (x86 tolerated them: stack arguments, result in EAX) are adapted to the
+     callee's type (extra arguments dropped, missing ones zero, int/float bits
+     reinterpreted, unused results dropped): 1,950 sites, `adapted_calls.tsv`;
+   - library functions become wasm imports `pon.NAME` (or port/libc);
+   - then x86-only constructs go: calling conventions, `inreg`/`inalloca`,
+     empty inline-asm barriers (identities), `call __ftol2` (fptosi), SSE
+     intrinsics (`pon_x86_*` in port/libc), COFF sections; wasm32 triple and
+     data layout. The original `llvm.global_ctors` are dropped: the original
+     initializer table runs instead.
+3. `clang --target=wasm32 -O2` (no SIMD; non-trapping float-to-int), then
+   `wasm-ld` without PIC: `--import-memory` (4 GB), module data at
+   `0x00500000`, the main shadow stack after it (`--no-stack-first`), the
+   module's own table slots from `0x00400000`. A post-link step adds one
+   element segment per function at its **original address**, so a guest
+   function pointer is the original address and original vtables and callback
+   tables work unchanged (8,488 functions).
+4. `wasm2c` (16 C files); the shadow stack pointer becomes a host
+   thread-local; `call_indirect`'s slow path goes to the host (a missing
+   function is reported by address and name; a signature mismatch is logged
+   and called anyway, as x86 did).
+5. The host (`port/host`, C on SDL3) and the generated C are compiled for
+   arm64 and linked into `PathOfNeo`.
+
+The i386 objects stay byte-identical: port-only source variants are under
+`#ifdef PON_PORT` (`pon.h`: `x87`, `__builtin_ia32_sqrtss`;
+`XBTextureManager.cpp`: the MMX loop in C). Checked on 2026-11-01 by
+comparing sections, relocations and symbols of all 244 objects.
+
+### Guest memory and threads
+
+| Guest addresses | Contents |
+|---|---|
+| `0x00010000`-`0x004AA760` | `default.xbe` from the owner's disc image (SHA-256 checked), sections at their original addresses; its code is never run |
+| `0x00500000`- | the module's own data, then the main thread's shadow stack |
+| `0x01000000`-`0x70000000` | guest heap (`malloc`, `VirtualAlloc`, thread stacks): `port/host/memory.c` |
+| `0x80000000`-`0x88000000` | contiguous memory (`XPhysicalAlloc`, `D3D_AllocContiguousMemory`); GPU address = `A & 0x7FFFFFFF` |
+
+Guest threads run on host threads but hold one **guest lock** while they run
+guest code (the Xbox had one CPU; the game's synchronisation was written for
+it). Host functions that block release it (`port/host/threads.h`).
+
+Startup (`port/host/main.c`): SDL window with an OpenGL 4.1 core context, the
+module on a 4 GB memory, `default.xbe` from the image, the original C++
+initializer table (`0x002CD030`-`0x002CD580`, library entries skipped), then
+`main()` (`0x0015672D`) on the main thread; window events are pumped from the
+frame swap and from waits.
 
 ## What the port must replace
 
@@ -133,14 +180,17 @@ uses Bink.
 
 ### Phase 0: close out the Xbox side
 
-1. The open audio issue ([BOOT_TEST.md](BOOT_TEST.md) "Open: audio"): A/B by
-   ear and with `tools/xemu_dstrace.py --compare` (original vs rebuilt). A
-   NoisePilot bug would follow us to the port, where it is harder to isolate.
-   xemu opens a window, plays sound and takes focus: run it when the owner
-   does not mind.
+1. The audio item is dropped (2026-11-01, the owner: emulator, not the game).
 2. `tools/platform_surface.py`: done 2026-10-22.
 
 ### Phase 1: the game core as WebAssembly
+
+Status 2026-11-01: done as described in "How the core is built"; the second
+validation (fixtures on the wasm build) is not done yet. First run on the Mac:
+`main()` runs, creates its threads and the D3D device, sets render states and
+opens its first files, all against logging stubs.
+
+The original plan for this phase:
 
 - Portability macros for the 56 TUs above; the i386 objects must stay
   byte-identical (compare `build/obj` before and after).

@@ -226,6 +226,78 @@ bool rewriteInlineAsm(CallInst* ci) {
     return true;
 }
 
+
+// x86 tolerated calls whose declaration differs from the callee's definition
+// (arguments on the stack, result in EAX/ST0); wasm does not. Convert a value
+// to the type the other side expects, as the bits on the x86 stack would be.
+Value* coerce(IRBuilder<>& b, Value* v, Type* to) {
+    Type* from = v->getType();
+    if (from == to) return v;
+    const DataLayout& dl = b.GetInsertBlock()->getModule()->getDataLayout();
+    if (from->isPointerTy() && to->isIntegerTy()) return b.CreateZExtOrTrunc(b.CreatePtrToInt(v, b.getInt32Ty()), to);
+    if (from->isIntegerTy() && to->isPointerTy()) return b.CreateIntToPtr(b.CreateZExtOrTrunc(v, b.getInt32Ty()), to);
+    if (from->isIntegerTy() && to->isIntegerTy()) return b.CreateZExtOrTrunc(v, to);
+    if (from->isFloatingPointTy() && to->isFloatingPointTy()) return b.CreateFPCast(v, to);
+    TypeSize fs = dl.getTypeSizeInBits(from), ts = dl.getTypeSizeInBits(to);
+    if (fs == ts && (from->isFloatingPointTy() || from->isIntegerTy() || from->isPointerTy()) &&
+        (to->isFloatingPointTy() || to->isIntegerTy() || to->isPointerTy())) {
+        if (from->isPointerTy()) v = b.CreatePtrToInt(v, b.getInt32Ty());
+        if (to->isPointerTy()) return b.CreateIntToPtr(b.CreateBitCast(v, b.getInt32Ty()), to);
+        return b.CreateBitCast(v, to);
+    }
+    if (from->isFloatingPointTy() && to->isIntegerTy()) {   // e.g. double pushed, i32 read: low word
+        Value* bits = b.CreateBitCast(v, b.getIntNTy(fs));
+        return b.CreateZExtOrTrunc(bits, to);
+    }
+    if (from->isIntegerTy() && to->isFloatingPointTy()) {
+        Value* bits = b.CreateZExtOrTrunc(v, b.getIntNTy(ts));
+        return b.CreateBitCast(bits, to);
+    }
+    return Constant::getNullValue(to);
+}
+
+// Direct calls with another function type than the callee's: call the callee
+// with its own type. Returns the number of calls adapted (each logged).
+unsigned adaptCalls(Module& m, raw_ostream* log) {
+    std::vector<CallInst*> todo;
+    for (auto& f : m.functions())
+        for (auto& bb : f)
+            for (auto& inst : bb)
+                if (auto* ci = dyn_cast<CallInst>(&inst))
+                    if (auto* callee = dyn_cast<Function>(ci->getCalledOperand()->stripPointerCasts()))
+                        if (!callee->isIntrinsic() && ci->getFunctionType() != callee->getFunctionType())
+                            todo.push_back(ci);
+    for (CallInst* ci : todo) {
+        auto* callee = cast<Function>(ci->getCalledOperand()->stripPointerCasts());
+        FunctionType* ft = callee->getFunctionType();
+        IRBuilder<> b(ci);
+        std::vector<Value*> args;
+        for (unsigned i = 0; i < ft->getNumParams(); i++) {
+            Type* pt = ft->getParamType(i);
+            args.push_back(i < ci->arg_size() ? coerce(b, ci->getArgOperand(i), pt) : Constant::getNullValue(pt));
+        }
+        if (ft->isVarArg())
+            for (unsigned i = ft->getNumParams(); i < ci->arg_size(); i++) args.push_back(ci->getArgOperand(i));
+        CallInst* nc = b.CreateCall(ft, callee, args);
+        nc->setCallingConv(ci->getCallingConv());
+        Type* rt = ci->getType();
+        if (!rt->isVoidTy()) {
+            Value* r = ft->getReturnType()->isVoidTy() ? Constant::getNullValue(rt) : coerce(b, nc, rt);
+            ci->replaceAllUsesWith(r);
+        }
+        if (log) {
+            std::string a, c;
+            raw_string_ostream as(a), cs(c);
+            ci->getFunctionType()->print(as);
+            ft->print(cs);
+            *log << ci->getFunction()->getName() << "\t" << callee->getName() << "\tcall " << as.str() << "\tdef "
+                 << cs.str() << "\n";
+        }
+        ci->eraseFromParent();
+    }
+    return todo.size();
+}
+
 struct PonPort : PassInfoMixin<PonPort> {
     PreservedAnalyses run(Module& m, ModuleAnalysisManager&) {
         const char* path = getenv("PON_BIND");
@@ -418,6 +490,14 @@ struct PonPort : PassInfoMixin<PonPort> {
         }
         for (auto& a : m.aliases()) a.setDLLStorageClass(GlobalValue::DefaultStorageClass);
         for (auto& [name, c] : m.getComdatSymbolTable()) c.setSelectionKind(Comdat::Any);
+
+        // After the bindings (aliases now call their definitions directly).
+        {
+            std::error_code ec;
+            std::unique_ptr<raw_fd_ostream> log;
+            if (const char* lp = getenv("PON_ADAPT_LOG")) log = std::make_unique<raw_fd_ostream>(lp, ec);
+            adaptCalls(m, log.get());
+        }
 
         m.setTargetTriple(Triple(kWasmTriple));
         m.setDataLayout(kWasmLayout);

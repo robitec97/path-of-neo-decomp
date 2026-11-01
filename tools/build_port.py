@@ -42,7 +42,7 @@ LLVM = os.environ.get("PON_LLVM", "/opt/homebrew/opt/llvm/bin")
 LLD = os.environ.get("PON_LLD", "/opt/homebrew/opt/lld/bin")
 OUT = os.path.expanduser(os.environ.get("PON_PORT_BUILD", "~/tools/pon-port/build"))
 PLUGIN = os.path.join(OUT, "PonPort.dylib")
-STAGES = ["bc", "link", "bind", "wasm", "ld", "c"]
+STAGES = ["bc", "link", "bind", "wasm", "ld", "c", "host"]
 
 # The i386 build's flags (tools/build.py) with the port's changes:
 #  -mlong-double-64   x87 expressions are computed in double (pon.h: x87)
@@ -128,7 +128,20 @@ def stage_bc(jobs):
 
 
 # ---- link ----------------------------------------------------------------------
+def build_plugin():
+    """tools/port/PonPort.cpp -> $PON_PORT_BUILD/PonPort.dylib (when the source changed)."""
+    src = os.path.join(ROOT, "tools", "port", "PonPort.cpp")
+    key = sha([src])
+    if os.path.exists(PLUGIN) and os.path.exists(PLUGIN + ".key") and open(PLUGIN + ".key").read() == key:
+        return
+    cxx = run([os.path.join(LLVM, "llvm-config"), "--cxxflags"]).stdout.split()
+    libdir = run([os.path.join(LLVM, "llvm-config"), "--libdir"]).stdout.strip()
+    run([os.path.join(LLVM, "clang++"), "-shared", "-fPIC", *cxx, "-O1", src, "-o", PLUGIN, f"-L{libdir}", "-lLLVM"])
+    open(PLUGIN + ".key", "w").write(key)
+
+
 def stage_link(bcs):
+    build_plugin()
     merged = os.path.join(OUT, "game.i386.bc")
     run([os.path.join(LLVM, "llvm-link"), "-o", merged, *bcs])
     env = dict(os.environ, PON_DUMP=os.path.join(OUT, "symbols.tsv"))
@@ -160,7 +173,7 @@ def undecorate(coff):
 def readable(coff):
     """A C identifier for an import: MSVC names become scope_name."""
     if not coff.startswith("?"):
-        return re.sub(r"[^A-Za-z0-9_]", "_", undecorate(coff))
+        return re.sub(r"[^A-Za-z0-9_]", "_", undecorate(coff)).lstrip("_")
     m = re.match(r"^\?([^@?]+)@((?:[^@?]+@)*)@", coff)
     if m:
         scopes = [s for s in m.group(2).split("@") if s]
@@ -172,6 +185,7 @@ def libc_symbols():
     """Names port/libc defines (llvm-nm of its objects)."""
     out = set()
     for obj in glob.glob(os.path.join(OUT, "libc", "*.o")):
+        # (the libc stage names objects dir__file.o, so one level of glob covers port/libc/**)
         res = run([os.path.join(LLVM, "llvm-nm"), "--defined-only", "--extern-only", obj])
         for line in res.stdout.splitlines():
             parts = line.split()
@@ -188,6 +202,7 @@ def section_of(img, a):
 
 
 def stage_bind():
+    stage_libc()                 # the bindings depend on what port/libc defines
     syms = read_symbols()
     objs, failed = build.build(quiet=True)
     if failed:
@@ -243,6 +258,16 @@ def stage_bind():
         elif s.kind == "V":
             binds[s.ir] = ("data", f"{a:08X}")       # e.g. a vftable: the original one is used
 
+    # port/libc functions that stand for an original CRT function (e.g. `_purecall`,
+    # which abstract classes' vftables point to) take its table slot as well.
+    libc_table = {}
+    for name in sorted(libc):
+        for coff in (name, "_" + name):
+            a = sm.resolve(coff)
+            if a is not None and is_code(a) and a not in func_at:
+                libc_table[a] = name
+                break
+
     # 2. declarations.
     for s in syms:
         if s.ir in binds or s.defined or s.ir.startswith("llvm."):
@@ -287,6 +312,8 @@ def stage_bind():
         for a, name in sorted(func_at.items()):
             export = f"pon_{a:08X}" if binds[name][0] == "func" else name
             f.write(f"{a:08X}\t{export}\t{name}\n")
+        for a, name in sorted(libc_table.items()):
+            f.write(f"{a:08X}\t{name}\t{name}\n")
     with open(os.path.join(OUT, "report.txt"), "w") as f:
         for k in sorted(report):
             f.write(f"== {k}: {len(report[k])}\n")
@@ -301,12 +328,14 @@ def stage_bind():
 
 # ---- wasm ----------------------------------------------------------------------
 def stage_wasm():
-    env = dict(os.environ, PON_BIND=os.path.join(OUT, "bind.tsv"))
+    build_plugin()
+    env = dict(os.environ, PON_BIND=os.path.join(OUT, "bind.tsv"), PON_ADAPT_LOG=os.path.join(OUT, "adapted_calls.tsv"))
     ported = os.path.join(OUT, "game.wasm32.bc")
     run([os.path.join(LLVM, "opt"), f"--load-pass-plugin={PLUGIN}", "-passes=pon-port,verify", "-o", ported,
          os.path.join(OUT, "game.i386.bc")], env=env)
     run([os.path.join(LLVM, "clang"), *WASM_FLAGS, "-c", ported, "-o", os.path.join(OUT, "game.o")])
-    print("wasm: game.o")
+    n = sum(1 for _ in open(os.path.join(OUT, "adapted_calls.tsv")))
+    print(f"wasm: game.o ({n} calls adapted to their callee's signature, adapted_calls.tsv)")
 
 
 # ---- ld ------------------------------------------------------------------------
@@ -316,9 +345,10 @@ LIBC_FLAGS = [*WASM_FLAGS, "-ffreestanding", "-nostdlib", "-fno-builtin", "-std=
 
 def stage_libc():
     os.makedirs(os.path.join(OUT, "libc"), exist_ok=True)
-    srcs = sorted(glob.glob(os.path.join(ROOT, "port", "libc", "*.c")))
+    srcs = sorted(glob.glob(os.path.join(ROOT, "port", "libc", "**", "*.c"), recursive=True))
     for src in srcs:
-        obj = os.path.join(OUT, "libc", os.path.splitext(os.path.basename(src))[0] + ".o")
+        rel = os.path.relpath(src, os.path.join(ROOT, "port", "libc"))
+        obj = os.path.join(OUT, "libc", os.path.splitext(rel)[0].replace(os.sep, "__") + ".o")
         run([os.path.join(LLVM, "clang"), *LIBC_FLAGS, "-c", src, "-o", obj])
     print(f"libc: {len(srcs)} files")
 
@@ -407,7 +437,7 @@ def stage_ld():
     alias_exports = [f"--export={t[1]}" for t in table if not t[1].startswith("pon_")]
     libc_objs = sorted(glob.glob(os.path.join(OUT, "libc", "*.o")))
     raw = os.path.join(OUT, "game.raw.wasm")
-    res = run([os.path.join(LLD, "wasm-ld"), "--no-entry", "--no-demangle", "--import-memory", "--max-memory=4294967296",
+    res = run([os.path.join(LLD, "wasm-ld"), "--no-entry", "--no-demangle", "--no-stack-first", "--import-memory", "--max-memory=4294967296",
                "--allow-undefined", f"--table-base={TABLE_BASE}", "--export-table", "--growable-table",
                f"--global-base={GLOBAL_BASE}", "-z", f"stack-size={STACK_SIZE}",
                "--export=__heap_base", "--export=__data_end", "--export=__stack_pointer",
@@ -515,8 +545,109 @@ def stage_c():
         open(path, "w").write(text.replace(sp, "pon_guest_sp"))
     impl = os.path.join(cdir, "game-impl.h")
     text = open(impl).read()
-    open(impl, "w").write(text.replace('#include "game.h"', '#include "game.h"\nextern _Thread_local u32 pon_guest_sp;', 1))
+    text = text.replace('#include "game.h"', '#include "game.h"\nextern _Thread_local u32 pon_guest_sp;\n'
+                        'bool pon_call_indirect_miss(const wasm_rt_funcref_table_t*, wasm_rt_func_type_t, u32);', 1)
+    # call_indirect's slow path (missing entry or another signature): port/host/core.c decides.
+    m = re.search(r"(W2C_COLD_FUNC static bool func_types_eq_slowpath\([^)]*\) \{)(.*?\n\})\n", text, re.S)
+    if not m:
+        raise SystemExit("wasm2c output changed: func_types_eq_slowpath not found")
+    text = text[:m.start(2)] + "\n  return pon_call_indirect_miss(table, expected_type, index);\n}" + text[m.end(2):]
+    open(impl, "w").write(text)
     print(f"c: {len(glob.glob(os.path.join(cdir, '*.c')))} files, stack pointer accesses made thread-local: {n}")
+
+
+# ---- host ----------------------------------------------------------------------
+WABT_RT = os.environ.get("PON_WABT_RT", "/opt/homebrew/opt/wabt/share/wabt/wasm2c")
+HOST_CFLAGS = ["-O2", "-g", "-std=gnu11", "-Wall", "-Wno-unused-parameter", "-I/opt/homebrew/include",
+               f"-I{WABT_RT}"]
+APP = "PathOfNeo"
+
+
+def generate_stubs(cdir):
+    """port host stubs: a weak definition of every import that logs its first call."""
+    header = open(os.path.join(cdir, "game.h")).read()
+    out = ['// Generated by tools/build_port.py: a weak default for every import of the game core.',
+           '// A host module overrides one by defining the same function.', '#include "runtime.h"', ""]
+    fmt = {"u32": "0x%X", "u64": "0x%llX", "f32": "%g", "f64": "%g"}
+    cast = {"u32": "", "u64": "(unsigned long long)", "f32": "(double)", "f64": ""}
+    n = 0
+    for m in re.finditer(r"/\* import: 'pon' '([^']+)' \*/\n(\w+) (w2c_pon_\w+)\(struct w2c_pon\*((?:, \w+)*)\);", header):
+        name, ret, cname, params = m.group(1), m.group(2), m.group(3), m.group(4)
+        types = [t.strip() for t in params.split(",") if t.strip()]
+        args = ", ".join(f"{t} a{i}" for i, t in enumerate(types))
+        f = ", ".join(fmt[t] for t in types)
+        vals = "".join(f", {cast[t]}a{i}" for i, t in enumerate(types))
+        body = f'    pon_log_once("stub:{name}", "stub: {name}({f})"{vals});\n'
+        if ret != "void":
+            body += "    return 0;\n"
+        out.append(f"__attribute__((weak)) {ret} {cname}(struct w2c_pon* ctx{', ' if args else ''}{args}) {{\n"
+                   f"    (void)ctx;\n{body}}}\n")
+        n += 1
+    path = os.path.join(OUT, "host", "stubs.c")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w").write("\n".join(out))
+    return path, n
+
+
+def compile_many(jobs, items):
+    """items: (src, obj, flags); compiles those whose inputs changed."""
+    def one(item):
+        src, obj, flags = item
+        key = sha([src], " ".join(flags))
+        if os.path.exists(obj) and os.path.exists(obj + ".key") and open(obj + ".key").read() == key:
+            return None
+        res = subprocess.run(["clang", *flags, "-c", src, "-o", obj], capture_output=True, text=True)
+        if res.returncode:
+            return f"{src}:\n{res.stderr}"
+        open(obj + ".key", "w").write(key)
+        return None
+    with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
+        errs = [e for e in ex.map(one, items) if e]
+    if errs:
+        sys.stderr.write("\n".join(errs))
+        raise SystemExit(f"{len(errs)} files failed to compile")
+
+
+def write_names():
+    rows = {}
+    for row in config.rows(ROOT, "names.tsv"):
+        rows[int(row[0], 16)] = row[1]
+    for line in open(os.path.join(OUT, "table.tsv")):
+        a, _export, name = line.rstrip("\n").split("\t")
+        rows.setdefault(int(a, 16), name)
+    with open(os.path.join(OUT, "names.tsv"), "w") as f:
+        for a in sorted(rows):
+            f.write(f"{a:08X}\t{rows[a]}\n")
+
+
+def stage_host(jobs):
+    cdir = os.path.join(OUT, "c")
+    objdir = os.path.join(OUT, "obj")
+    os.makedirs(objdir, exist_ok=True)
+    stubs, nstubs = generate_stubs(cdir)
+    host_inc = [f"-I{os.path.join(ROOT, 'port', 'host')}", f"-I{cdir}"]
+    items = []
+    for src in sorted(glob.glob(os.path.join(cdir, "game_*.c"))):
+        items.append((src, os.path.join(objdir, "game", os.path.basename(src)[:-2] + ".o"),
+                      ["-O2", "-gline-tables-only", "-w", "-I/opt/homebrew/include", f"-I{WABT_RT}", f"-I{cdir}"]))
+    for src in ("wasm-rt-impl.c", "wasm-rt-mem-impl.c"):
+        items.append((os.path.join(WABT_RT, src), os.path.join(objdir, "rt", src[:-2] + ".o"),
+                      [*HOST_CFLAGS, "-w", "-DWASM_RT_TRAP_HANDLER=pon_trap_handler"]))
+    host_srcs = sorted(glob.glob(os.path.join(ROOT, "port", "host", "**", "*.c"), recursive=True))
+    host_srcs += sorted(glob.glob(os.path.join(ROOT, "port", "third_party", "**", "*.c"), recursive=True))
+    for src in [*host_srcs, stubs]:
+        rel = os.path.relpath(src, ROOT) if src.startswith(ROOT) else os.path.basename(src)
+        items.append((src, os.path.join(objdir, "host", rel.replace(os.sep, "__")[:-2] + ".o"),
+                      [*HOST_CFLAGS, *host_inc, f"-I{os.path.join(ROOT, 'port', 'third_party')}"]))
+    for _s, o, _f in items:
+        os.makedirs(os.path.dirname(o), exist_ok=True)
+    compile_many(jobs, items)
+    exe = os.path.join(OUT, APP)
+    sdl = subprocess.run(["pkg-config", "--libs", "sdl3"], capture_output=True, text=True).stdout.split()
+    run(["clang", "-o", exe, *[o for _s, o, _f in items], *sdl, "-framework", "OpenGL",
+         "-framework", "CoreFoundation", "-framework", "Foundation"])
+    write_names()
+    print(f"host: {exe} ({len(host_srcs)} host files, {nstubs} imports with a weak stub)")
 
 
 def main():
@@ -541,6 +672,8 @@ def main():
             stage_ld()
         elif st == "c":
             stage_c()
+        elif st == "host":
+            stage_host(args.jobs)
 
 
 if __name__ == "__main__":

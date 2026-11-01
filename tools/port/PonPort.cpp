@@ -1,0 +1,445 @@
+// PonPort.cpp - LLVM pass plugin that turns the reconstruction's i386-pc-windows-msvc
+// IR (MSVC ABI: vtable slots, mangled names, layouts exactly as validated) into
+// wasm32 IR for the port (docs/PORTING.md, tools/build_port.py).
+//
+//   opt --load-pass-plugin=PonPort.dylib -passes=pon-dump  in.bc   (PON_DUMP=out.tsv)
+//   opt --load-pass-plugin=PonPort.dylib -passes=pon-port  in.bc   (PON_BIND=bind.tsv)
+//
+// pon-dump lists every global value with the COFF symbol name the i386 back end
+// would give it (LLVM's Mangler: `_f`, `_f@8`, `@f@8`, `?f@@...`), so that
+// tools/build_port.py can bind it through tools/emu/symbols.py like link_xbe.py.
+//
+// pon-port applies the bindings (one line per IR name: name<TAB>action<TAB>...):
+//   data   ADDR            original global: every use becomes the constant ADDR,
+//                          the definition (if any) is dropped (the XBE supplies it)
+//   func   ADDR            defined function at original address ADDR: non-call uses
+//                          become ADDR; exported as pon_XXXXXXXX so the elem segment
+//                          puts it in the table at index ADDR
+//   alias  NAME [ADDR]     declaration of a function defined under another name
+//   import MOD NAME        host function (wasm import MOD.NAME)
+//   drop                   delete (PON_REF records, ...)
+// and then makes the module a wasm32 module: C calling convention everywhere,
+// no inreg/inalloca, empty inline-asm barriers become identities, `call __ftol2`
+// becomes fptosi, x86 SSE intrinsics become calls to pon_x86_* (port/libc),
+// COFF sections/comdat kinds/DLL storage removed, wasm32 triple and data layout.
+#include "llvm/IR/Constants.h"
+#include "llvm/IR/DataLayout.h"
+#include "llvm/IR/IRBuilder.h"
+#include "llvm/IR/InlineAsm.h"
+#include "llvm/IR/Instructions.h"
+#include "llvm/IR/IntrinsicInst.h"
+#include "llvm/IR/Mangler.h"
+#include "llvm/IR/Module.h"
+#include "llvm/IR/PassManager.h"
+#include "llvm/Passes/PassBuilder.h"
+#include "llvm/Plugins/PassPlugin.h"
+#include "llvm/Support/FileSystem.h"
+#include "llvm/Support/MemoryBuffer.h"
+#include "llvm/Support/raw_ostream.h"
+
+#include <functional>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+using namespace llvm;
+
+namespace {
+
+const char* kWasmTriple = "wasm32-unknown-unknown";
+const char* kWasmLayout = "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-i128:128-n32:64-S128-ni:1:10:20";
+
+std::string coffName(const GlobalValue& gv, Mangler& mang) {
+    std::string s;
+    raw_string_ostream os(s);
+    mang.getNameWithPrefix(os, &gv, false);
+    return os.str();
+}
+
+const char* kindOf(const GlobalValue& gv) {
+    if (isa<Function>(gv)) return "F";
+    if (isa<GlobalVariable>(gv)) return "V";
+    if (isa<GlobalAlias>(gv)) return "A";
+    return "?";
+}
+
+bool isCallee(const Use& u) {
+    if (auto* cb = dyn_cast<CallBase>(u.getUser())) return cb->isCallee(&u);
+    return false;
+}
+
+// Uses of `gv` that are not the callee of a call (address taken / data references).
+bool hasNonCallUse(const GlobalValue& gv) {
+    for (const Use& u : gv.uses())
+        if (!isCallee(u)) return true;
+    return false;
+}
+
+// ---------------------------------------------------------------------------
+struct PonDump : PassInfoMixin<PonDump> {
+    PreservedAnalyses run(Module& m, ModuleAnalysisManager&) {
+        const char* path = getenv("PON_DUMP");
+        if (!path) report_fatal_error("pon-dump: set PON_DUMP");
+        std::error_code ec;
+        raw_fd_ostream out(path, ec, sys::fs::OF_Text);
+        if (ec) report_fatal_error(Twine("pon-dump: ") + ec.message());
+        Mangler mang;
+        auto dump = [&](const GlobalValue& gv) {
+            if (gv.getName().starts_with("llvm.")) return;
+            std::string sec;
+            if (auto* go = dyn_cast<GlobalObject>(&gv)) sec = go->getSection().str();
+            unsigned cc = 0;
+            if (auto* f = dyn_cast<Function>(&gv)) cc = f->getCallingConv();
+            out << gv.getName() << '\t' << coffName(gv, mang) << '\t' << kindOf(gv) << '\t'
+                << (gv.isDeclaration() ? "decl" : "def") << '\t' << (unsigned)gv.getLinkage() << '\t'
+                << sec << '\t' << cc << '\t' << (hasNonCallUse(gv) ? 1 : 0) << '\t'
+                << (gv.use_empty() ? 0 : 1) << '\n';
+        };
+        for (auto& f : m.functions()) dump(f);
+        for (auto& g : m.globals()) dump(g);
+        for (auto& a : m.aliases()) dump(a);
+        return PreservedAnalyses::all();
+    }
+};
+
+// ---------------------------------------------------------------------------
+struct Binding {
+    std::string action;
+    std::vector<std::string> args;
+};
+
+std::map<std::string, Binding> readBindings(const char* path) {
+    auto buf = MemoryBuffer::getFile(path);
+    if (!buf) report_fatal_error(Twine("pon-port: cannot read ") + path);
+    std::map<std::string, Binding> out;
+    StringRef text = (*buf)->getBuffer();
+    while (!text.empty()) {
+        auto [line, rest] = text.split('\n');
+        text = rest;
+        if (line.empty() || line.starts_with("#")) continue;
+        SmallVector<StringRef, 6> f;
+        line.split(f, '\t');
+        Binding b;
+        b.action = f.size() > 1 ? f[1].str() : "";
+        for (size_t i = 2; i < f.size(); i++) b.args.push_back(f[i].str());
+        out[f[0].str()] = b;
+    }
+    return out;
+}
+
+uint32_t parseAddr(const std::string& s) { return (uint32_t)std::stoul(s, nullptr, 16); }
+
+Constant* addrConst(Module& m, uint32_t a, Type* ptrTy) {
+    return ConstantExpr::getIntToPtr(ConstantInt::get(Type::getInt32Ty(m.getContext()), a), ptrTy);
+}
+
+// Remove `gv` from llvm.used / llvm.compiler.used.
+void removeFromUsed(Module& m, const std::set<GlobalValue*>& gone) {
+    for (const char* name : {"llvm.used", "llvm.compiler.used"}) {
+        GlobalVariable* used = m.getGlobalVariable(name);
+        if (!used || !used->hasInitializer()) continue;
+        auto* arr = dyn_cast<ConstantArray>(used->getInitializer());
+        std::vector<Constant*> keep;
+        if (arr)
+            for (auto& op : arr->operands()) {
+                auto* c = cast<Constant>(op.get());
+                auto* gv = dyn_cast<GlobalValue>(c->stripPointerCasts());
+                if (gv && gone.count(gv)) continue;
+                keep.push_back(c);
+            }
+        Type* elt = PointerType::getUnqual(m.getContext());
+        used->eraseFromParent();
+        if (!keep.empty()) {
+            auto* at = ArrayType::get(elt, keep.size());
+            auto* nu = new GlobalVariable(m, at, false, GlobalValue::AppendingLinkage,
+                                          ConstantArray::get(at, keep), name);
+            nu->setSection("llvm.metadata");
+        }
+    }
+}
+
+// Replace non-call uses of `f` with `c`.
+void replaceNonCallUses(Function* f, Constant* c) {
+    SmallVector<Use*, 16> uses;
+    for (Use& u : f->uses())
+        if (!isCallee(u)) uses.push_back(&u);
+    for (Use* u : uses) {
+        User* user = u->getUser();
+        if (auto* cst = dyn_cast<Constant>(user); cst && !isa<GlobalValue>(cst)) {
+            cst->handleOperandChange(f, c);
+        } else {
+            u->set(c);
+        }
+    }
+}
+
+// Empty-template inline asm (register/compiler barriers that steer the i386
+// code generator) becomes the identity; `call __ftol2` becomes fptosi.
+bool rewriteInlineAsm(CallInst* ci) {
+    auto* ia = dyn_cast<InlineAsm>(ci->getCalledOperand());
+    if (!ia) return false;
+    StringRef text = StringRef(ia->getAsmString()).trim();
+    IRBuilder<> b(ci);
+    Type* rt = ci->getType();
+    if (text == "call __ftol2") {
+        Value* v = ci->getArgOperand(0);
+        if (!v->getType()->isDoubleTy()) v = b.CreateFPExt(v, b.getDoubleTy());
+        ci->replaceAllUsesWith(b.CreateFPToSI(v, rt));
+        ci->eraseFromParent();
+        return true;
+    }
+    if (!text.empty()) report_fatal_error(Twine("pon-port: inline asm not handled: ") + text + " in " +
+                                          ci->getFunction()->getName());
+    if (rt->isVoidTy()) {
+        ci->eraseFromParent();
+        return true;
+    }
+    // Outputs are tied to inputs: output k <-> the input constraint "k".
+    InlineAsm::ConstraintInfoVector cons = ia->ParseConstraints();
+    std::vector<int> outputs;          // constraint index of each output
+    std::map<int, Value*> tied;        // output number -> input value
+    unsigned argNo = 0;
+    int outNo = 0;
+    for (auto& c : cons) {
+        if (c.Type == InlineAsm::isOutput) {
+            outputs.push_back(outNo++);
+        } else if (c.Type == InlineAsm::isInput) {
+            Value* v = ci->getArgOperand(argNo++);
+            if (!c.Codes.empty() && !c.Codes[0].empty() && isdigit((unsigned char)c.Codes[0][0]))
+                tied[std::stoi(c.Codes[0])] = v;
+        }
+    }
+    Value* result = nullptr;
+    if (auto* st = dyn_cast<StructType>(rt)) {
+        result = PoisonValue::get(st);
+        for (unsigned k = 0; k < st->getNumElements(); k++) {
+            if (!tied.count(k)) report_fatal_error("pon-port: untied asm output");
+            result = b.CreateInsertValue(result, tied[k], k);
+        }
+    } else {
+        if (!tied.count(0)) report_fatal_error("pon-port: untied asm output");
+        result = tied[0];
+    }
+    ci->replaceAllUsesWith(result);
+    ci->eraseFromParent();
+    return true;
+}
+
+struct PonPort : PassInfoMixin<PonPort> {
+    PreservedAnalyses run(Module& m, ModuleAnalysisManager&) {
+        const char* path = getenv("PON_BIND");
+        if (!path) report_fatal_error("pon-port: set PON_BIND");
+        auto binds = readBindings(path);
+        LLVMContext& ctx = m.getContext();
+        Type* ptrTy = PointerType::getUnqual(ctx);
+
+        // Collect first: bindings rename and delete globals.
+        std::vector<std::pair<GlobalValue*, Binding>> todo;
+        for (auto& f : m.functions())
+            if (binds.count(f.getName().str())) todo.push_back({&f, binds[f.getName().str()]});
+        for (auto& g : m.globals())
+            if (binds.count(g.getName().str())) todo.push_back({&g, binds[g.getName().str()]});
+        for (auto& a : m.aliases())
+            if (binds.count(a.getName().str())) todo.push_back({&a, binds[a.getName().str()]});
+
+        // llvm.global_ctors: the original initializer table runs instead (port/host).
+        if (auto* gc = m.getGlobalVariable("llvm.global_ctors")) gc->eraseFromParent();
+
+        // What every use becomes. valueMap: any use except the callee of a call;
+        // calleeMap: the callee of a call (direct calls stay direct).
+        DenseMap<GlobalValue*, Constant*> valueMap;
+        DenseMap<GlobalValue*, Function*> calleeMap;
+        std::set<GlobalValue*> gone;
+        for (auto& [gv, b] : todo) {
+            if (b.action == "drop") {
+                valueMap[gv] = PoisonValue::get(gv->getType());
+                gone.insert(gv);
+            } else if (b.action == "data") {
+                valueMap[gv] = addrConst(m, parseAddr(b.args.at(0)), ptrTy);
+                gone.insert(gv);
+            } else if (b.action == "func") {
+                auto* f = dyn_cast<Function>(gv);
+                if (!f) report_fatal_error(Twine("pon-port: func binding on non-function ") + gv->getName());
+                uint32_t a = parseAddr(b.args.at(0));
+                char name[32];
+                snprintf(name, sizeof name, "pon_%08X", a);
+                f->addFnAttr("wasm-export-name", name);
+                valueMap[f] = addrConst(m, a, ptrTy);
+            } else if (b.action == "alias") {
+                auto* target = dyn_cast_or_null<Function>(m.getNamedValue(b.args.at(0)));
+                if (!target) report_fatal_error(Twine("pon-port: alias target missing: ") + b.args.at(0));
+                calleeMap[gv] = target;
+                valueMap[gv] = b.args.size() > 1 ? addrConst(m, parseAddr(b.args[1]), ptrTy) : (Constant*)target;
+                gone.insert(gv);
+            } else if (b.action == "import") {
+                auto* f = dyn_cast<Function>(gv);
+                if (!f || !f->isDeclaration()) continue;
+                f->addFnAttr("wasm-import-module", b.args.at(0));
+                f->addFnAttr("wasm-import-name", b.args.at(1));
+            } else if (b.action == "rename") {
+                auto* f = dyn_cast<Function>(gv);
+                if (!f || !f->isDeclaration()) continue;
+                Function* other = m.getFunction(b.args.at(0));
+                if (other && other != f) {
+                    calleeMap[f] = other;
+                    valueMap[f] = other;
+                    gone.insert(f);
+                } else {
+                    f->setName(b.args.at(0));
+                }
+            }
+        }
+        removeFromUsed(m, gone);
+        for (GlobalValue* gv : gone)
+            if (auto* g = dyn_cast<GlobalVariable>(gv); g && g->hasInitializer()) g->setInitializer(nullptr);
+
+        // One bulk rewrite (memoised over constants): linear in the module's size.
+        DenseMap<Constant*, Constant*> cache;
+        std::function<Constant*(Constant*)> mapConst = [&](Constant* c) -> Constant* {
+            if (auto* gv = dyn_cast<GlobalValue>(c)) {
+                auto it = valueMap.find(gv);
+                return it == valueMap.end() ? c : it->second;
+            }
+            if (c->getNumOperands() == 0 || isa<BlockAddress>(c) || isa<DSOLocalEquivalent>(c) || isa<NoCFIValue>(c))
+                return c;
+            auto hit = cache.find(c);
+            if (hit != cache.end()) return hit->second;
+            SmallVector<Constant*, 16> ops;
+            bool changed = false;
+            for (auto& op : c->operands()) {
+                auto* o = cast<Constant>(op.get());
+                Constant* n = mapConst(o);
+                changed |= n != o;
+                ops.push_back(n);
+            }
+            Constant* r = c;
+            if (changed) {
+                if (auto* ca = dyn_cast<ConstantArray>(c)) r = ConstantArray::get(ca->getType(), ops);
+                else if (auto* cs = dyn_cast<ConstantStruct>(c)) r = ConstantStruct::get(cs->getType(), ops);
+                else if (isa<ConstantVector>(c)) r = ConstantVector::get(ops);
+                else if (auto* ce = dyn_cast<ConstantExpr>(c)) r = ce->getWithOperands(ops);
+                else report_fatal_error("pon-port: cannot remap constant");
+            }
+            cache[c] = r;
+            return r;
+        };
+        for (auto& g : m.globals())
+            if (g.hasInitializer() && !gone.count(&g) && !g.getName().starts_with("llvm."))
+                g.setInitializer(mapConst(g.getInitializer()));
+        for (auto& a : m.aliases())   // an alias keeps its function (only aliases of data move)
+            if (!gone.count(&a) && !isa<Function>(a.getAliasee()->stripPointerCasts()))
+                a.setAliasee(mapConst(a.getAliasee()));
+        for (auto& f : m.functions())
+            for (auto& bb : f)
+                for (auto& inst : bb) {
+                    auto* cb = dyn_cast<CallBase>(&inst);
+                    for (Use& u : inst.operands()) {
+                        auto* c = dyn_cast<Constant>(u.get());
+                        if (!c) continue;
+                        if (cb && cb->isCallee(&u)) {
+                            if (auto* gv = dyn_cast<GlobalValue>(c)) {
+                                auto it = calleeMap.find(gv);
+                                if (it != calleeMap.end()) u.set(it->second);
+                                continue;                      // direct call: keep
+                            }
+                        }
+                        Constant* n = mapConst(c);
+                        if (n != c) u.set(n);
+                    }
+                }
+        for (GlobalValue* gv : gone) {
+            if (!gv->use_empty()) {
+                // Only dead constants can still refer to it.
+                gv->removeDeadConstantUsers();
+                if (!gv->use_empty()) {
+                    errs() << "pon-port: " << gv->getName() << " still used after rewrite; replaced\n";
+                    gv->replaceAllUsesWith(valueMap.count(gv) ? valueMap[gv] : PoisonValue::get(gv->getType()));
+                }
+            }
+            gv->eraseFromParent();
+        }
+
+        // x86 intrinsics -> port/libc functions.
+        std::vector<Function*> intrinsics;
+        for (auto& f : m.functions())
+            if (f.getName().starts_with("llvm.x86.")) intrinsics.push_back(&f);
+        for (Function* f : intrinsics) {
+            std::string name = "pon_" + f->getName().substr(5).str();
+            for (char& c : name)
+                if (c == '.') c = '_';
+            FunctionCallee repl = m.getOrInsertFunction(name, f->getFunctionType());
+            f->replaceAllUsesWith(repl.getCallee());
+            f->eraseFromParent();
+        }
+
+        // Calls: inline asm, calling conventions, inalloca, musttail.
+        for (auto& f : m.functions()) {
+            for (auto& bb : f) {
+                for (auto it = bb.begin(); it != bb.end();) {
+                    Instruction* inst = &*it++;
+                    if (auto* ci = dyn_cast<CallInst>(inst)) {
+                        if (ci->isInlineAsm()) {
+                            rewriteInlineAsm(ci);
+                            continue;
+                        }
+                        if (ci->isMustTailCall()) ci->setTailCallKind(CallInst::TCK_Tail);
+                    }
+                    if (auto* cb = dyn_cast<CallBase>(inst)) {
+                        cb->setCallingConv(CallingConv::C);
+                        for (unsigned i = 0; i < cb->arg_size(); i++) {
+                            cb->removeParamAttr(i, Attribute::InReg);
+                            cb->removeParamAttr(i, Attribute::InAlloca);
+                        }
+                        cb->removeRetAttr(Attribute::InReg);
+                    }
+                    if (auto* ai = dyn_cast<AllocaInst>(inst)) ai->setUsedWithInAlloca(false);
+                }
+            }
+        }
+
+        // Functions and globals: COFF-only properties.
+        for (auto& f : m.functions()) {
+            f.setCallingConv(CallingConv::C);
+            for (unsigned i = 0; i < f.arg_size(); i++) {
+                f.removeParamAttr(i, Attribute::InReg);
+                f.removeParamAttr(i, Attribute::InAlloca);
+            }
+            f.removeRetAttr(Attribute::InReg);
+            for (const char* a : {"target-cpu", "target-features", "tune-cpu", "stack-probe-size", "probe-stack",
+                                  "min-legal-vector-width"})
+                f.removeFnAttr(a);
+            f.setDLLStorageClass(GlobalValue::DefaultStorageClass);
+            f.setSection("");
+        }
+        for (auto& g : m.globals()) {
+            g.setDLLStorageClass(GlobalValue::DefaultStorageClass);
+            if (g.getSection() != "llvm.metadata") g.setSection("");
+        }
+        for (auto& a : m.aliases()) a.setDLLStorageClass(GlobalValue::DefaultStorageClass);
+        for (auto& [name, c] : m.getComdatSymbolTable()) c.setSelectionKind(Comdat::Any);
+
+        m.setTargetTriple(Triple(kWasmTriple));
+        m.setDataLayout(kWasmLayout);
+        return PreservedAnalyses::none();
+    }
+};
+
+}  // namespace
+
+extern "C" LLVM_ATTRIBUTE_WEAK PassPluginLibraryInfo llvmGetPassPluginInfo() {
+    return {LLVM_PLUGIN_API_VERSION, "PonPort", "0.1", [](PassBuilder& pb) {
+                pb.registerPipelineParsingCallback(
+                    [](StringRef name, ModulePassManager& mpm, ArrayRef<PassBuilder::PipelineElement>) {
+                        if (name == "pon-dump") {
+                            mpm.addPass(PonDump());
+                            return true;
+                        }
+                        if (name == "pon-port") {
+                            mpm.addPass(PonPort());
+                            return true;
+                        }
+                        return false;
+                    });
+            }};
+}

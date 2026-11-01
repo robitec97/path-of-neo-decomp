@@ -55,6 +55,18 @@ PON_FUNC(0x0017811B) u32* XBMipData_Downsample32(const u32* src, u32 width, u32 
     const u32* row1 = src + width;
     u32* out = data;
     for (; rows != 0; rows--) {
+#ifdef PON_PORT
+        // The MMX loop below in C: each output byte is the average (sum >> 2) of the
+        // 2x2 source bytes of its channel; the counter runs as `dec ecx; jne`.
+        u32 n = cols, i = 0;
+        do {
+            const u8* a = (const u8*)row0 + i * 8;
+            const u8* b = (const u8*)row1 + i * 8;
+            u8* o = (u8*)(out + i);
+            for (int c = 0; c < 4; c++) o[c] = (u8)((a[c] + b[c] + a[c + 4] + b[c + 4]) >> 2);
+            i++;
+        } while (--n != 0);
+#else
         __asm {
             mov ecx, cols
             xor eax, eax
@@ -83,11 +95,14 @@ PON_FUNC(0x0017811B) u32* XBMipData_Downsample32(const u32* src, u32 width, u32 
             dec ecx
             jne next
         }
+#endif
         out += cols;
         row0 += width * 2;
         row1 += width * 2;
     }
+#ifndef PON_PORT
     __asm emms
+#endif
     return data;
 }
 

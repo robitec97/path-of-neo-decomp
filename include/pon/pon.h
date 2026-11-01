@@ -54,7 +54,21 @@ typedef double f64;
 // expressions in x87 so they round the same way; functions that return an
 // unrounded ST0 value are declared to return x87.
 typedef long double x87;
+#ifndef PON_PORT
 static_assert(sizeof(x87) >= 10, "x87 needs -mlong-double-80");
+#endif
+// The port (PON_PORT, tools/build_port.py) compiles with -mlong-double-64: x87
+// expressions are computed in double there.
+
+#ifdef PON_PORT
+// Builtins the port's newer clang no longer has (the i386 build's clang does).
+typedef float pon_f32x4 __attribute__((vector_size(16)));
+static inline pon_f32x4 pon_sqrtss(pon_f32x4 v) {
+    v[0] = __builtin_sqrtf(v[0]);
+    return v;
+}
+#define __builtin_ia32_sqrtss pon_sqrtss
+#endif
 
 typedef int BOOL;
 #define FALSE 0

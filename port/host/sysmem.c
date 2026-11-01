@@ -99,3 +99,15 @@ void w2c_pon_OutputDebugStringA(struct w2c_pon* ctx, u32 s) {
     while (n && (buf[n - 1] == '\n' || buf[n - 1] == '\r')) buf[--n] = 0;
     pon_log("guest", "%s", buf);
 }
+
+// The CRT's _aligned_malloc/_aligned_free (Havok's hkSystemMemory uses them).
+u32 w2c_pon_aligned_malloc(struct w2c_pon* ctx, u32 size, u32 align) {
+    (void)ctx;
+    if (align & (align - 1)) return 0;   // EINVAL: not a power of two
+    return pon_heap_alloc(size, align ? align : 16);
+}
+
+void w2c_pon_aligned_free(struct w2c_pon* ctx, u32 p) {
+    (void)ctx;
+    pon_heap_free(p);
+}

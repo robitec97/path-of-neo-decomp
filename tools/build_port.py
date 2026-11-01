@@ -647,7 +647,21 @@ def stage_host(jobs):
     run(["clang", "-o", exe, *[o for _s, o, _f in items], *sdl, "-framework", "OpenGL",
          "-framework", "CoreFoundation", "-framework", "Foundation"])
     write_names()
-    print(f"host: {exe} ({len(host_srcs)} host files, {nstubs} imports with a weak stub)")
+    # Which imports a host module implements (a strong definition outside stubs.c).
+    strong = set()
+    for _s, o, _f in items:
+        if "/host/" not in o or o.endswith("stubs.o"):
+            continue
+        for line in run(["nm", "-g", "--defined-only", o]).stdout.splitlines():
+            sym = line.split()[-1]
+            if sym.startswith("_w2c_pon_"):
+                strong.add(sym[1:])
+    imports = [l.split("\t") for l in open(os.path.join(OUT, "imports.tsv")) if l.startswith("pon\t")]
+    stubbed = [i[1] for i in imports if "w2c_pon_" + re.sub(r"^_", "0x5F", i[1]) not in strong]
+    with open(os.path.join(OUT, "stubbed.txt"), "w") as f:
+        f.write("\n".join(sorted(stubbed)) + "\n")
+    print(f"host: {exe} ({len(host_srcs)} host files; imports: {len(imports) - len(stubbed)} implemented, "
+          f"{len(stubbed)} still stubs, stubbed.txt)")
 
 
 # ---- app -------------------------------------------------------------------------

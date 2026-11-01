@@ -86,10 +86,11 @@ PON_FUNC(0x00208AC0) hkArray<hkBpEndPoint>* __thiscall hkArray_construct_00208AC
 // in x87 precision for where 1 + x quantises to 12), offsets and scale from
 // the extents, node 0 with the start and end sentinels on all three axes, and
 // 2^ld2NumMarkers - 1 markers spread over the x axis.
-// The arrays grow through the real hkArrayUtil code (its allocations stubbed:
-// nodes, three axes, markers from hkMemory::allocate).
+// hkArrayUtil::reserve is stubbed (the arrays keep no capacity), so every
+// node is added through the real reserveMore (its allocations stubbed); the
+// axes stay at the NULL storage the iterator gave them (written alike).
 // PON_TEST: conv=thiscall args=0x40000100,0x40200100,{0|1|2|3} ret=ptr use=mem use=extents
-// PON_TEST: execute=0x001F93BA shallow=0x00184D20 shallow=0x00184D90
+// PON_TEST: execute=0x001F93BA shallow=0x00184D90
 // PON_TEST: stub=0x00182EE0:0x4C000000/0x4C100000/0x4C200000/0x4C300000/0x4C400000
 // PON_TEST: stub=0x00182E00:{0x4C600000|0}
 PON_FUNC(0x00208FA0) hk3AxisSweep::hk3AxisSweep(const hkVector4& worldMin, const hkVector4& worldMax,

@@ -121005,7 +121005,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:82",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:78",
   "spec": "conv=thiscall ret=void",
   "status": "VALIDATED",
   "symbol": "?hkCdPointCollector_destructor_00186230@@YEXPAX@Z",
@@ -121019,7 +121019,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:87",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:83",
   "spec": "conv=thiscall ret=void",
   "status": "VALIDATED",
   "symbol": "?hkCdBodyPairCollector_destructor_00186240@@YEXPAX@Z",
@@ -121033,7 +121033,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 192,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:141",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:139",
   "spec": "args=ptr,ptr,ptr,ptr ret=ptr seeds=192 poke=0x4010010C:{0xBF800000|0xBDCCCCCD|0|0x3F000000|0x7FC00000} poke=0x40100110:{0x3F800000|0|0x3F3504F3} poke=0x40100114:{0|0x3F800000|0x3F3504F3} poke=0x40100118:0 poke=0x40200110:{0x3F800000|0x3F3504F3} poke=0x40200114:{0|0x3F3504F3} poke=0x40200118:0 poke=0x40100100:{0|0x3F800000|0x3E800000} poke=0x40100104:{0|0x3DCCCCCD} poke=0x40100108:0 poke=0x40200100:0 poke=0x40200104:0 poke=0x40200108:0 poke=0x40300104:{0x3E4CCCCD|0x3F800000} poke=0x40300110:{0x3F7AE148|0x3F000000|0x7FC00000}",
   "status": "VALIDATED",
   "symbol": "?hkWelder_isNotCovered_00186250@@YAPAUhkBool@@PAU1@PBUhkCapsuleManifoldPointA@@1PBUhkWeldingParamsW@@@Z",
@@ -121047,10 +121047,10 @@
   "passed": true,
   "relaxed": 64,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:166",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:164",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40100100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40100104:{7|0x12}  poke=0x40100108:0x4B200000 deref=0x001967D0:1:0x10",
   "status": "VALIDATED",
-  "symbol": "?hkWelderAgent_getClosestPoints_001862F0@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
+  "symbol": "?hkWelderAgent_getClosestPoints_001862F0@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
   "uncovered": []
  },
  "0x00186330": {
@@ -121061,7 +121061,7 @@
   "passed": true,
   "relaxed": 64,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:177",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:175",
   "spec": "args=ptr,ptr,ptr,ptr,ptr ret=void poke=0x40100100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40100104:{7|0x12}  poke=0x40100108:0x4B200000 deref=0x001965E0:1:0x10",
   "status": "VALIDATED",
   "symbol": "?hkWelderAgent_staticLinearCast_00186330@@YAXABUhkCdBody@@0ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV3@@Z",
@@ -121103,7 +121103,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:93",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:89",
   "spec": "conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C",
   "status": "VALIDATED",
   "symbol": "?hkFlippedPairCollector_deletingDestructor_00186480@@YEPAXPAXI@Z",
@@ -121131,10 +121131,10 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:102",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:99",
   "spec": "conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F00010C:0x4D000000 poke=0x4F000114:{4|0x80000004|0}",
   "status": "VALIDATED",
-  "symbol": "?hkBvTreeAgent_destructor_00186620@@YEXPAVhkBvTreeAgentW@@@Z",
+  "symbol": "??1hkBvTreeAgent@@UAE@XZ",
   "uncovered": []
  },
  "0x00186690": {
@@ -121145,10 +121145,10 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:113",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:108",
   "spec": "conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x40|0x10040}",
   "status": "VALIDATED",
-  "symbol": "?hkBvTreeAgent_deletingDestructor_00186690@@YEPAXPAVhkBvTreeAgentW@@I@Z",
+  "symbol": "?hkBvTreeAgent_deletingDestructor_00186690@@YEPAXPAVhkBvTreeAgent@@I@Z",
   "uncovered": []
  },
  "0x001866C0": {
@@ -121159,10 +121159,10 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:123",
+  "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:121",
   "spec": "conv=thiscall ret=void",
   "status": "VALIDATED",
-  "symbol": "?hkWelderAgent_destructor_001866C0@@YEXPAVhkBvTreeAgentW@@@Z",
+  "symbol": "?hkWelderAgent_destructor_001866C0@@YEXPAVhkBvTreeAgent@@@Z",
   "uncovered": []
  },
  "0x001866D0": {
@@ -121204,7 +121204,7 @@
   "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:295",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x00196B10:1:0x10 deref=0x00196B10:3:5 deref=0x00196B10:3@8:4",
   "status": "VALIDATED",
-  "symbol": "?hkCapsuleWelderSym_getPenetrations_00186810@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
+  "symbol": "?hkCapsuleWelderSym_getPenetrations_00186810@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
   "uncovered": []
  },
  "0x00186890": {
@@ -121218,7 +121218,7 @@
   "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:305",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x001967D0:1:0x10 deref=0x001967D0:3:0xC",
   "status": "VALIDATED",
-  "symbol": "?hkCapsuleWelderSym_getClosestPoints_00186890@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
+  "symbol": "?hkCapsuleWelderSym_getClosestPoints_00186890@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
   "uncovered": []
  },
  "0x00186910": {
@@ -121246,7 +121246,7 @@
   "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:378",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40100100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40100104:{7|0x12}  poke=0x40100108:0x4B200000 poke=0x4F00010C:0x4D000000 poke=0x4F000110:{0|1|2} poke=0x4D000000:5 poke=0x4D000008:0x4C000000  poke=0x4D00000C:6 poke=0x4D000014:{0x4C100000|0x4C000000}  poke=0x4C000000:0x4A5F0000 poke=0x4C100000:0x4A5F0000 poke=0x4A5F0010:0x5A5F0010  poke=0x4C00000C:{0xFFFF|3} poke=0x4C00000E:{0xFFFF|4} poke=0x4C000010:{0xFFFF|5}  poke=0x4B10000C:0x4B300000 poke=0x4B300000:0x4A600000 poke=0x4A600034:0x5A600034  stub=0x5A600034:0x4B400000 poke=0x4B400000:0x4A610000 poke=0x4A610014:0x5A610014  stub=0x5A610014:{2|3} poke=0x40000100:0x4B500000 poke=0x4B500000:0x4A620000  poke=0x4A620014:0x5A620014 stub=0x5A620014:7  poke=0x40200100:0x4B600000  poke=0x4B600514:0x00189700 poke=0x4B600518:0x00191E50  poke=0x40200108:{0x3E4CCCCD|0x3F800000} poke=0x4020010C:0x4B800000  poke=0x4B800004:{0x3E4CCCCD|0x3F800000} poke=0x4B800010:{0x3F7AE148|0x3F000000}  poke=0x4B400010:0 poke=0x4B400014:0 poke=0x4B400018:0 poke=0x4B400020:0x3F800000  poke=0x4B400024:0 poke=0x4B400028:0 poke=0x4B400030:0 poke=0x4B400034:0x3F800000 poke=0x4B400038:0  poke=0x4B200020:0x3F800000 poke=0x4B200034:0x3F800000 poke=0x4B200048:0x3F800000  poke=0x4B200024:0 poke=0x4B200028:0 poke=0x4B200030:0 poke=0x4B200038:0 poke=0x4B200040:0  poke=0x4B200044:0 poke=0x4B200050:{0|0x3F800000} poke=0x4B200054:0 poke=0x4B200058:0  poke=0x4F000108:0x4C200000 poke=0x4C200000:0x4A630000 poke=0x4A630004:0x5A630004  poke=0x4A630008:0x5A630008 stub=0x5A630004:{0xFFFF|7|8}  poke=0x40300100:0x4D100000 poke=0x4D100000:0x4D200000 poke=0x4D100004:{0|1}  poke=0x4D100008:{1|4|0x80000002}  out=0x00189820:5@0xC:{0xBE4CCCCD|0x3D4CCCCD|0x7F7FFFFF|0x3F800000}  out=0x00189820:5@0x3C:{0xBD4CCCCD|0x7F7FFFFF|0x3E99999A|0xBF000000}  out=0x00189820:5@0x6C:{0x7F7FFFFF|0xBE4CCCCD|0x3D4CCCCD|0xBDCCCCCD}  out=0x00189820:5@0x10:{0x3F800000|0|0xBF800000} out=0x00189820:5@0x18:{0xBF800000|0x3F800000|0xBF3504F3}  out=0x00189820:5@0x40:{0|0x3F800000|0xBF800000} out=0x00189820:5@0x48:{0x3F800000|0xBF800000}  out=0x00189820:5@0x70:{0x3F3504F3|0|0xBF800000} out=0x00189820:5@0x78:{0xBF3504F3|0}  out=0x00189820:5@0x00:{0|0x3DCCCCCD} out=0x00189820:5@0x30:{0x3DCCCCCD|0}  out=0x00189820:5@0x60:{0|0x3E4CCCCD} poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C seeds=256 poke=0x4E000008:0x4A000000 poke=0x4E00000C:0x10000 stub=0x0019CD10:0x4C900000 stub=0x00186250:{0x4B900000|0x4B900010} poke=0x4B900000:0 poke=0x4B900010:1 out=0x00184D90:0@0:0x4A100000 out=0x00184D90:0@8:8 out=0x00184D20:0@0:0x4D300000 deref=0x5A630004:3:0x20 deref=0x00189820:1:0x10",
   "status": "VALIDATED",
-  "symbol": "?hkCapsuleWelderAgent_processCollision_00186970@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
+  "symbol": "?hkCapsuleWelderAgent_processCollision_00186970@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
   "uncovered": []
  },
  "0x00187180": {
@@ -121260,7 +121260,7 @@
   "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:520",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr,{0|0x40400100} ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 poke=0x40200110:0x3F800000 poke=0x40200114:0xC0000000 poke=0x40200118:0x3E800000  poke=0x4020011C:0x80000000 poke=0x40200120:{0|7} poke=0x40200124:{1|0} deref=0x001964D0:1:0x10 deref=0x001964D0:2:0x28 deref=0x001964D0:3:8 deref=0x001964D0:3@0x10:0x14",
   "status": "VALIDATED",
-  "symbol": "?hkCapsuleWelderSym_linearCast_00187180@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
+  "symbol": "?hkCapsuleWelderSym_linearCast_00187180@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
   "uncovered": []
  },
  "0x001872D0": {
@@ -121274,7 +121274,7 @@
   "source": "src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp:532",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40300100:0x4D000000 poke=0x4D000000:0x4D100000 poke=0x4D000004:{0|1|3} out=0x00186970:3@0:{0x4D000010} poke=0x4D000014:{1|2|4}",
   "status": "VALIDATED",
-  "symbol": "?hkCapsuleWelderSym_processCollision_001872D0@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
+  "symbol": "?hkCapsuleWelderSym_processCollision_001872D0@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
   "uncovered": []
  },
  "0x00187330": {
@@ -121316,7 +121316,7 @@
   "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:56",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40100100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40100104:{7|0x12}  poke=0x40100108:0x4B200000 deref=0x00196B10:1:0x10",
   "status": "VALIDATED",
-  "symbol": "?hkWelderAgent_getPenetrations_00187400@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
+  "symbol": "?hkWelderAgent_getPenetrations_00187400@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
   "uncovered": []
  },
  "0x00187440": {
@@ -121411,10 +121411,10 @@
   "passed": true,
   "relaxed": 128,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:119",
+  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:117",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x00196B10:1:0x10 deref=0x00196B10:3:5 deref=0x00196B10:3@8:4",
   "status": "VALIDATED",
-  "symbol": "?hkSphereWelderSym_getPenetrations_00187800@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
+  "symbol": "?hkSphereWelderSym_getPenetrations_00187800@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
   "uncovered": []
  },
  "0x00187880": {
@@ -121425,10 +121425,10 @@
   "passed": true,
   "relaxed": 128,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:129",
+  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:127",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x001967D0:1:0x10 deref=0x001967D0:3:0xC",
   "status": "VALIDATED",
-  "symbol": "?hkSphereWelderSym_getClosestPoints_00187880@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
+  "symbol": "?hkSphereWelderSym_getClosestPoints_00187880@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
   "uncovered": []
  },
  "0x00187900": {
@@ -121439,7 +121439,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:138",
+  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:136",
   "spec": "args=ptr,ptr,ptr,ptr ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4C000000 stub=0x00195570:this",
   "status": "VALIDATED",
   "symbol": "?hkSphereWelderAgent_create_00187900@@YAPAVhkCollisionAgent@@ABUhkCdBody@@0ABUhkCollisionInput@@PAVhkContactMgr@@@Z",
@@ -121456,7 +121456,7 @@
   "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:170",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40100100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40100104:{7|0x12}  poke=0x40100108:0x4B200000 poke=0x4F00010C:0x4D000000 poke=0x4F000110:{0|1|3|5|9} poke=0x4D000000:5 poke=0x4D000008:0x4C000000  poke=0x4D000024:8 poke=0x4D00002C:0x4C000000 poke=0x4D000030:9 poke=0x4D000038:0x4C300000  poke=0x4D00003C:10 poke=0x4D000044:0x4C000000 poke=0x4D000048:11 poke=0x4D000050:0x4C000000  poke=0x4D000054:12 poke=0x4D00005C:0x4C300000 poke=0x4D000060:13 poke=0x4D000068:0x4C000000  poke=0x4D00000C:6 poke=0x4D000014:{0x4C100000|0x4C000000} poke=0x4D000018:7  poke=0x4D000020:{0x4C000000|0x4C100000|0x4C300000}  poke=0x4C000000:0x4A5F0000 poke=0x4C100000:0x4A5F0000 poke=0x4C300000:0x4A5F0000  poke=0x4A5F0010:0x5A5F0010 poke=0x4C00000C:{0xFFFF|3} poke=0x4C30000C:{0xFFFF|4}  poke=0x4B10000C:0x4B300000 poke=0x4B300000:0x4A600000 poke=0x4A600034:0x5A600034  stub=0x5A600034:0x4B400000 poke=0x4B400000:0x4A610000 poke=0x4A610014:0x5A610014  stub=0x5A610014:{2|2|2|3} poke=0x40000100:0x4B500000 poke=0x4B500000:0x4A620000  poke=0x4A620014:0x5A620014 stub=0x5A620014:4  poke=0x40200100:0x4B600000 poke=0x4B600394:0x0018F4A0 poke=0x4B600398:0x00191E50  poke=0x4020010C:0x4B800000 poke=0x4B80000C:{0x3E4CCCCD|0x3F800000|0xBDCCCCCD}  poke=0x4F000108:0x4C200000 poke=0x4C200000:0x4A630000 poke=0x4A630004:0x5A630004  poke=0x4A630008:0x5A630008 stub=0x5A630004:{0xFFFF|7|8}  poke=0x40300100:0x4D100000 poke=0x4D100000:0x4D200000 poke=0x4D100004:{0|1}  poke=0x4D100008:{1|4|0x80000002}  stub=0x0018F5A0:{2|2|1|0} out=0x0018F5A0:4@0xC:{0xBE4CCCCD|0x3D4CCCCD|0xBDCCCCCD|0xBF000000}  out=0x0018F5A0:4@0x0:{0|0x3DCCCCCD|0x3F800000} out=0x0018F5A0:4@0x4:{0|0x3DCCCCCD}  out=0x0018F5A0:4@0x10:{0|0x3F800000|0x3F3504F3} out=0x0018F5A0:4@0x18:{0x3F800000|0|0x3F3504F3} poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C seeds=256 poke=0x4E000008:0x4A000000 poke=0x4E00000C:0x10000 stub=0x0019CD10:0x4C900000 out=0x00184D90:0@0:0x4A100000 out=0x00184D90:0@8:8 deref=0x5A630004:3:0x20 deref=0x0018F5A0:1:0x10",
   "status": "VALIDATED",
-  "symbol": "?hkSphereWelderAgent_processCollision_00187960@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
+  "symbol": "?hkSphereWelderAgent_processCollision_00187960@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
   "uncovered": []
  },
  "0x00187FA0": {
@@ -121467,10 +121467,10 @@
   "passed": true,
   "relaxed": 224,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:287",
+  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:288",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr,{0|0x40400100} ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 poke=0x40200110:0x3F800000 poke=0x40200114:0xC0000000 poke=0x40200118:0x3E800000  poke=0x4020011C:0x80000000 poke=0x40200120:{0|7} poke=0x40200124:{1|0} deref=0x001964D0:1:0x10 deref=0x001964D0:2:0x28 deref=0x001964D0:3:8 deref=0x001964D0:3@0x10:0x14",
   "status": "VALIDATED",
-  "symbol": "?hkSphereWelderSym_linearCast_00187FA0@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
+  "symbol": "?hkSphereWelderSym_linearCast_00187FA0@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
   "uncovered": []
  },
  "0x001880F0": {
@@ -121481,10 +121481,10 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:297",
+  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:298",
   "spec": "conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x40|0x10040}",
   "status": "VALIDATED",
-  "symbol": "?hkWelderAgent_deletingDestructor_001880F0@@YEPAXPAVhkBvTreeAgentW@@I@Z",
+  "symbol": "?hkWelderAgent_deletingDestructor_001880F0@@YEPAXPAVhkBvTreeAgent@@I@Z",
   "uncovered": []
  },
  "0x00188120": {
@@ -121495,10 +121495,10 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:307",
+  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:308",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40300100:0x4D000000 poke=0x4D000000:0x4D100000 poke=0x4D000004:{0|1|3} out=0x00187960:3@0:{0x4D000010} poke=0x4D000014:{1|2|4}",
   "status": "VALIDATED",
-  "symbol": "?hkSphereWelderSym_processCollision_00188120@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
+  "symbol": "?hkSphereWelderSym_processCollision_00188120@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
   "uncovered": []
  },
  "0x00188180": {
@@ -121509,7 +121509,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:316",
+  "source": "src/havok/hkcollide/agent/hkSphereWelderAgent.cpp:317",
   "spec": "args=ptr,ptr,ptr,ptr ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4C000000 stub=0x00195570:this",
   "status": "VALIDATED",
   "symbol": "?hkSphereWelderSym_create_00188180@@YAPAVhkCollisionAgent@@ABUhkCdBody@@0ABUhkCollisionInput@@PAVhkContactMgr@@@Z",
@@ -121554,7 +121554,7 @@
   "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:123",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr,ptr ret=void poke=0x40100100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40100104:{7|0x12}  poke=0x40100108:0x4B200000 deref=0x001964D0:1:0x10",
   "status": "VALIDATED",
-  "symbol": "?hkWelderAgent_linearCast_00188290@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
+  "symbol": "?hkWelderAgent_linearCast_00188290@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
   "uncovered": []
  },
  "0x001882E0": {
@@ -121593,10 +121593,10 @@
   "passed": true,
   "relaxed": 64,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:181",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:182",
   "spec": "conv=thiscall args=ptr,ptr,ptr ret=void poke=0x40100100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40100104:{7|0x12}  poke=0x40100108:0x4B200000 deref=0x00195250:1:0x10",
   "status": "VALIDATED",
-  "symbol": "?hkWelderAgent_vf07_001883D0@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@@Z",
+  "symbol": "?hkWelderAgent_vf07_001883D0@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@@Z",
   "uncovered": []
  },
  "0x00188410": {
@@ -121607,7 +121607,7 @@
   "passed": true,
   "relaxed": 128,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:191",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:192",
   "spec": "args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x00196D30:1:0x10 deref=0x00196D30:3:5 deref=0x00196D30:3@8:4",
   "status": "VALIDATED",
   "symbol": "?hkConvexWelderSym_staticGetPenetrations_00188410@@YAXABUhkCdBody@@0ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
@@ -121621,7 +121621,7 @@
   "passed": true,
   "relaxed": 128,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:198",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:199",
   "spec": "args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x001968E0:1:0x10 deref=0x001968E0:3:0xC",
   "status": "VALIDATED",
   "symbol": "?hkConvexWelderSym_staticGetClosestPoints_00188490@@YAXABUhkCdBody@@0ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
@@ -121635,7 +121635,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:206",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:207",
   "spec": "args=ptr,ptr,ptr,ptr,{0|0x40400100} ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 poke=0x40200110:0x3F800000 poke=0x40200114:0xC0000000 poke=0x40200118:0x3E800000  poke=0x4020011C:0x80000000 poke=0x40200120:{0|7} poke=0x40200124:{1|0} deref=0x001965E0:1:0x10 deref=0x001965E0:2:0x28 deref=0x001965E0:3:8 deref=0x001965E0:3@0x10:0x14",
   "status": "VALIDATED",
   "symbol": "?hkConvexWelderSym_staticLinearCast_00188510@@YAXABUhkCdBody@@0ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV3@@Z",
@@ -121649,7 +121649,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:216",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:217",
   "spec": "conv=thiscall args=ptr ret=ptr",
   "status": "VALIDATED",
   "symbol": "??4hkConvexWeldEntryW@@QAEAAU0@ABU0@@Z",
@@ -121663,7 +121663,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:234",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:235",
   "spec": "args=ptr,ptr,ptr,ptr ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4C000000 stub=0x00195570:this",
   "status": "VALIDATED",
   "symbol": "?hkConvexWelderAgent_create_001886F0@@YAPAVhkCollisionAgent@@ABUhkCdBody@@0ABUhkCollisionInput@@PAVhkContactMgr@@@Z",
@@ -121677,7 +121677,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:243",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:244",
   "spec": "conv=thiscall args={0|1|3|0x40} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4C000000 poke=0x4E00000C:{0|0x100|0x4000} stub=0x00182C40:0x4C800000",
   "status": "VALIDATED",
   "symbol": "??0?$hkWeldArrayW@UhkShapeBufferW@@@@QAE@H@Z",
@@ -121691,7 +121691,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:250",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:251",
   "spec": "conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4C000400 poke=0x4E00000C:0x100 poke=0x4E000014:{0x4C000000|0|0x4C100000} poke=0x4F00010C:0x4C000000 poke=0x4F000110:{0|1|3} poke=0x4F000100:0x4D000000 poke=0x4F000108:{0x80000003|3}",
   "status": "VALIDATED",
   "symbol": "??1?$hkWeldArrayW@UhkShapeBufferW@@@@QAE@XZ",
@@ -121705,10 +121705,10 @@
   "passed": true,
   "relaxed": 128,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:257",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:258",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x00196B10:1:0x10 deref=0x00196B10:3:5 deref=0x00196B10:3@8:4",
   "status": "VALIDATED",
-  "symbol": "?hkConvexWelderSym_getPenetrations_00188880@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
+  "symbol": "?hkConvexWelderSym_getPenetrations_00188880@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdBodyPairCollector@@@Z",
   "uncovered": []
  },
  "0x00188900": {
@@ -121719,10 +121719,10 @@
   "passed": true,
   "relaxed": 128,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:267",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:268",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x001967D0:1:0x10 deref=0x001967D0:3:0xC",
   "status": "VALIDATED",
-  "symbol": "?hkConvexWelderSym_getClosestPoints_00188900@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
+  "symbol": "?hkConvexWelderSym_getClosestPoints_00188900@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@@Z",
   "uncovered": []
  },
  "0x00188980": {
@@ -121733,10 +121733,10 @@
   "passed": true,
   "relaxed": 64,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:277",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:278",
   "spec": "conv=thiscall args=ptr,ptr,ptr ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 deref=0x00195250:1:0x10",
   "status": "VALIDATED",
-  "symbol": "?hkWelderSym_vf07_00188980@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@@Z",
+  "symbol": "?hkWelderSym_vf07_00188980@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@@Z",
   "uncovered": []
  },
  "0x001889C0": {
@@ -121747,7 +121747,7 @@
   "passed": true,
   "relaxed": 64,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:287",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:288",
   "spec": "conv=thiscall ret=ptr poke=0x4F000100:0x4D000000 poke=0x4F000104:{0|1|3} poke=0x4F000108:{4|0x80000004|3} out=0x00184D90:0@0:0x4D100000 deref=0x00188680:0@0x7C:2",
   "status": "VALIDATED",
   "symbol": "?expandOne@hkConvexWeldArrayW@@QAEPAUhkConvexWeldEntryW@@XZ",
@@ -121761,10 +121761,10 @@
   "passed": true,
   "relaxed": 224,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:301",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:302",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr,{0|0x40400100} ret=void poke=0x40000100:0x4B000000 poke=0x4B00000C:0x4B100000 poke=0x40000104:{7|0x12}  poke=0x40000108:0x4B200000 poke=0x40200110:0x3F800000 poke=0x40200114:0xC0000000 poke=0x40200118:0x3E800000  poke=0x4020011C:0x80000000 poke=0x40200120:{0|7} poke=0x40200124:{1|0} deref=0x001964D0:1:0x10 deref=0x001964D0:2:0x28 deref=0x001964D0:3:8 deref=0x001964D0:3@0x10:0x14",
   "status": "VALIDATED",
-  "symbol": "?hkConvexWelderSym_linearCast_00188A60@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
+  "symbol": "?hkConvexWelderSym_linearCast_00188A60@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAVhkCdPointCollector@@PAV4@@Z",
   "uncovered": []
  },
  "0x00188BB0": {
@@ -121775,7 +121775,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:310",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:311",
   "spec": "args=ptr,ptr,ptr,ptr ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4C000000 stub=0x00195570:this",
   "status": "VALIDATED",
   "symbol": "?hkConvexWelderSym_create_00188BB0@@YAPAVhkCollisionAgent@@ABUhkCdBody@@0ABUhkCollisionInput@@PAVhkContactMgr@@@Z",
@@ -121901,10 +121901,10 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:507",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:543",
   "spec": "conv=thiscall args=ptr,ptr,ptr,ptr ret=void poke=0x40300100:0x4D000000 poke=0x4D000000:0x4D100000 poke=0x4D000004:{0|1|3} out=0x00188E30:3@0:{0x4D000010} poke=0x4D000014:{1|2|4}",
   "status": "VALIDATED",
-  "symbol": "?hkConvexWelderSym_processCollision_001895C0@@YEXPAVhkBvTreeAgentW@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
+  "symbol": "?hkConvexWelderSym_processCollision_001895C0@@YEXPAVhkBvTreeAgent@@ABUhkCdBody@@1ABUhkCollisionInput@@AAUhkProcessCollisionOutput@@@Z",
   "uncovered": []
  },
  "0x00189620": {
@@ -121915,7 +121915,7 @@
   "passed": true,
   "relaxed": 128,
   "seeds": 64,
-  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:517",
+  "source": "src/havok/hkcollide/agent/hkConvexWelderAgent.cpp:553",
   "spec": "args=ptr ret=void deref=0x00197970:0:0x10",
   "status": "VALIDATED",
   "symbol": "?hkConvexWelderAgent_registerAgent_00189620@@YAXPAVhkCollisionDispatcher@@@Z",
@@ -127789,6 +127789,20 @@
   "symbol": "??_GhkEntity@@UAEPAXI@Z",
   "uncovered": []
  },
+ "0x001A67C0": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "build/obj/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.obj:0",
+  "spec": "conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C",
+  "status": "VALIDATED",
+  "symbol": "??_GhkBroadPhaseListener@@UAEPAXI@Z",
+  "uncovered": []
+ },
  "0x001A6830": {
   "coverage": 1.0,
   "failures": [],
@@ -128252,14 +128266,18 @@
   "uncovered": []
  },
  "0x001A77D0": {
-  "coverage": 0.0,
-  "error": "LinkError: unresolved symbol ?getClassType@hkNullCollisionFilter@@UAEPBVhkClass@@XZ; unresolved symbol ?vf04@hkSerializable@@UAEXXZ",
-  "passed": false,
-  "seeds": 0,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:691",
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "build/obj/havok/hkdynamics/world/hkWorld.obj:0",
   "spec": "conv=thiscall ret=ptr",
-  "status": "FAILED",
-  "symbol": "??0hkNullCollisionFilter@@QAE@XZ"
+  "status": "VALIDATED",
+  "symbol": "??0hkNullCollisionFilter@@QAE@XZ",
+  "uncovered": []
  },
  "0x001A7820": {
   "coverage": 0.75,
@@ -128458,6 +128476,161 @@
   "status": "FAILED",
   "symbol": "?removeNullEntries@hkEntity@@QAEXXZ",
   "uncovered": []
+ },
+ "0x001A7F30": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 0,
+  "seeds": 64,
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:883",
+  "spec": "conv=thiscall args={0|1|3|8} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF}",
+  "status": "VALIDATED",
+  "symbol": "??0?$hkLocalArray@UhkUnionFindEdge@@@@QAE@H@Z",
+  "uncovered": []
+ },
+ "0x001A8430": {
+  "coverage": 0.9956,
+  "failures": [
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "zero",
+    "seed": 0
+   },
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "small",
+    "seed": 1
+   },
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "random",
+    "seed": 3
+   },
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "pointers",
+    "seed": 6
+   },
+   {
+    "diffs": [
+     "call #5: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "zero",
+    "seed": 8
+   },
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "pointers",
+    "seed": 10
+   },
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "zero",
+    "seed": 12
+   },
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "small",
+    "seed": 13
+   },
+   {
+    "diffs": [
+     "call #3: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "small",
+    "seed": 21
+   },
+   {
+    "diffs": [
+     "call #5: 0x000FF356(0x7F0EFF8B, 0x4000010C, 0x0) ecx=0x40500108 / 0x000FF356(0x7F0EFF93, 0x4000010C, 0xFFFFFFF0) ecx=0x40500108"
+    ],
+    "mode": "zero",
+    "seed": 24
+   }
+  ],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": false,
+  "relaxed": 277,
+  "seeds": 64,
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:977",
+  "spec": "conv=thiscall args=ptr,{0|1} ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x40000100:0x002B20D0 poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002BA080 poke=0x4F0001D0:0x40500100 poke=0x40500108:0x0029EFCC out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2|3} poke=0x40600104:{0x4000011C|0x40700110} poke=0x4060010C:{0x4000011C|0x40800110|0} poke=0x40600114:0x40800110 poke=0x40700118:{1|2} poke=0x40800118:{2|1} poke=0x40700120:0x40900100 poke=0x40800120:0x40900100 poke=0x40900100:0x002B20D0 stub=0x000FF356:0x40A00100/0x40A00110/0x40A00100 poke=0x40A00100:{0|1} poke=0x40A00110:{1|0|1|0|0} out=0x00184D90:0@0:0x40B00100 out=0x00184D90:0@8:0x10",
+  "status": "FAILED",
+  "symbol": "?updatePhantomOverlaps@hkWorld@@QAEXPAVhkPhantom@@UhkBool@@@Z",
+  "uncovered": [
+   "0x001A84D0"
+  ]
+ },
+ "0x001A86D0": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 147,
+  "seeds": 64,
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1040",
+  "spec": "conv=thiscall args=ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002BA080 poke=0x4F000238:0x40500100  poke=0x4F0001D0:{0x40700100|0x40700100|0} poke=0x40700108:0x0029EFCC poke=0x4070010C:0x0029EFC0 dead=0x001A881D-0x001A8834 poke=0x4000010C:{0|0x40100100|0x40100100|0x40100100} poke=0x40100100:0x002B1610 poke=0x40000114:0x40200100 poke=0x40000140:{0|1|1|1|1} poke=0x40000144:0x40800100 poke=0x4F0001CC:0x40300100 poke=0x40300108:{0x3F800000|0x3C23D70A} out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2} out=0x002069A0:**0x40500124@0xC:{0|1|2} out=0x002069A0:**0x40500124@0x14:0x40A00100 out=0x002069A0:**0x40500124@0x18:0x40C00100 poke=0x40A00180:0x40D00100 poke=0x40A00184:{1|2} poke=0x40A00188:{2|0x80000002|4} poke=0x40C00180:0x40D00200 poke=0x40C00184:3 poke=0x40C00188:{4|0x80000004}",
+  "status": "VALIDATED",
+  "symbol": "?addEntityToBroadPhase@hkWorld@@QAEXPAVhkEntity@@@Z",
+  "uncovered": []
+ },
+ "0x001A8AE0": {
+  "coverage": 0.8989,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1147",
+  "spec": "conv=thiscall args=ptr ret=ptr poke=0x40000100:0x0029EAA8 poke=0x40000106:{1|2} out=0x001ABB70:0@0:{0x40100100} out=0x001ABB70:0@4:{0|1|2|3} poke=0x40100100:0x40200100 poke=0x40100104:0x40200200 poke=0x40100108:0x40200300 poke=0x40200144:0x40300100 poke=0x40200244:{0x40300100|0x40400100} poke=0x40200344:0x40400100 poke=0x40300124:{0xFFFFFFFF|1} poke=0x40400124:{0xFFFFFFFF|2} poke=0x40300129:{0|1} poke=0x40400129:{0|1}",
+  "status": "PARTIAL",
+  "symbol": "?addAction_001A8AE0@hkWorld@@QAEPAVhkAction@@PAV2@@Z",
+  "uncovered": [
+   "0x001A8BAE",
+   "0x001A8BB4",
+   "0x001A8BB6",
+   "0x001A8BBB",
+   "0x001A8BBD",
+   "0x001A8BC0",
+   "0x001A8BC1",
+   "0x001A8BC5",
+   "0x001A8BC6"
+  ]
+ },
+ "0x001A8BE0": {
+  "coverage": 0.9899,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 192,
+  "seeds": 64,
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1177",
+  "spec": "conv=thiscall args=ptr ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002BA080 poke=0x4F000238:0x40500100  poke=0x4F0001D0:{0x40700100|0x40700100|0} poke=0x40700108:0x0029EFCC poke=0x4070010C:0x0029EFC0 poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2} out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2} poke=0x4F000130:{0|7} poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|3} poke=0x4F000128:{1|3|4|0x80000003}",
+  "status": "PARTIAL",
+  "symbol": "?addPhantom_001A8BE0@hkWorld@@QAEPAVhkWorldObject@@PAVhkPhantom@@@Z",
+  "uncovered": [
+   "0x001A8C39"
+  ]
  },
  "0x001B6710": {
   "coverage": 1.0,
@@ -128915,7 +129088,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:54",
+  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:55",
   "spec": "conv=thiscall args=ptr,ptr ret=ptr",
   "status": "VALIDATED",
   "symbol": "??0hkUnionFind@@QAE@AAU?$hkArray@H@@0@Z",
@@ -128957,7 +129130,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:117",
+  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:118",
   "spec": "conv=thiscall args=0x40000100,{0|3|5} ret=void poke=0x4F000100:0x4D000000 poke=0x4F000104:0x4D000010 poke=0x4D000000:0x4D100000 poke=0x4D000004:{2|0} poke=0x4D000008:{0x10|2|0x80000004} poke=0x4D000010:0x4D200000 poke=0x4D000014:{1|0} poke=0x4D000018:{8|1|0x80000002} poke=0x40000100:0x4D300000 poke=0x40000104:{3|0} poke=0x40000108:3 poke=0x4D300000:{0|2} poke=0x4D300004:{1|0} poke=0x4D300008:{4|1} poke=0x4D30000C:{2|3} poke=0x4D300010:{3|2} poke=0x4D300014:{3|4}",
   "status": "VALIDATED",
   "symbol": "?init@hkUnionFind@@QAEXABU?$hkArray@UhkUnionFindEdge@@@@H@Z",
@@ -128971,7 +129144,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:140",
+  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:141",
   "spec": "conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000100:0x4D000000 poke=0x4F000104:{0|1|3} poke=0x4F000108:{3|0x80000003} poke=0x4D000000:0x4C000000 poke=0x4D00000C:0x4C000100 poke=0x4D000018:0x4C000200",
   "status": "VALIDATED",
   "symbol": "??1hkUnionFindGroupArray@@QAE@XZ",
@@ -128985,7 +129158,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:163",
+  "source": "src/havok/hkbase/algorithm/hkUnionFind.cpp:164",
   "spec": "conv=thiscall args=0x40000100 ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000100:0x4D000000 poke=0x4F000104:0x4D000010 poke=0x4D000000:0x4D100000 poke=0x4D000004:{7|0} poke=0x4D000008:{8|0x80000008} poke=0x4D100000:-4 poke=0x4D100004:0 poke=0x4D100008:0 poke=0x4D10000C:-1 poke=0x4D100010:-2 poke=0x4D100014:4 poke=0x4D100018:0 poke=0x4D000010:0x4D200000 poke=0x4D000014:{3|0} poke=0x4D000018:{4|0x80000004} poke=0x40000100:0x4D300000 poke=0x40000104:{0|1} poke=0x40000108:{0x10|1|0x80000010} stub=0x00182E00:0x4C000000/0x4C000100/0x4C000200 dead=0x002068D3-0x002068E8 dead=0x002068FB-0x00206910",
   "status": "VALIDATED",
   "symbol": "?assignGroups@hkUnionFind@@QAEXAAU?$hkArray@UhkUnionFindGroup@@@@@Z",
@@ -129013,7 +129186,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:75",
+  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:80",
   "spec": "conv=thiscall ret=void poke=0x4F000200:0x002B9FE4",
   "status": "VALIDATED",
   "symbol": "?hkTypedBroadPhaseDispatcher_destruct_00206960@@YEXPAVhkTypedBroadPhaseDispatcher@@@Z",
@@ -129055,7 +129228,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:139",
+  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:147",
   "spec": "conv=thiscall ret=ptr",
   "status": "VALIDATED",
   "symbol": "?hkTypedBroadPhaseDispatcher_construct_00206B20@@YEPAVhkTypedBroadPhaseDispatcher@@PAV1@@Z",
@@ -129069,7 +129242,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:161",
+  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:169",
   "spec": "args=0x40000100,{0|0|2},{7|7|5|1},0 ret=void poke=0x4D000014:1 poke=0x4D000018:1 poke=0x4D000054:2 poke=0x4D000058:2  poke=0x4D000094:3 poke=0x4D000098:1 poke=0x4D0000D4:{5|3} poke=0x4D0000D8:2 argmask=0x00206B60:3:0xFF poke=0x40000100:{0x4D000090|0x4D000010} poke=0x40000104:0x4D0000D0 poke=0x40000108:0x4D000010 poke=0x4000010C:{0x4D000050|0x4D0000D0} poke=0x40000110:{0x4D000050|0x4D000090} poke=0x40000114:0x4D0000D0 poke=0x40000118:0x4D000010 poke=0x4000011C:0x4D000090 poke=0x40000120:{0x4D000090|0x4D000010} poke=0x40000124:{0x4D0000D0|0x4D000050} poke=0x40000128:0x4D000010 poke=0x4000012C:0x4D000050 poke=0x40000130:{0x4D000050|0x4D000010} poke=0x40000134:0x4D000090 poke=0x40000138:0x4D000010 poke=0x4000013C:{0x4D0000D0|0x4D000090}",
   "status": "VALIDATED",
   "symbol": "?hkBroadPhaseHandlePair_quickSort_00206B60@@YAXPAUhkBroadPhaseHandlePair@@HHUhkBroadPhaseHandlePairLess@@@Z",
@@ -129083,10 +129256,24 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:197",
+  "source": "src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp:205",
   "spec": "args=0x40000100,{0|1|4|4} ret=void poke=0x4D000014:1 poke=0x4D000018:1 poke=0x4D000054:2 poke=0x4D000058:2  poke=0x4D000094:3 poke=0x4D000098:1 poke=0x4D0000D4:{5|3} poke=0x4D0000D8:2 argmask=0x00206B60:3:0xFF poke=0x40000100:{0x4D000090|0x4D000010} poke=0x40000104:{0x4D000010|0x4D0000D0} poke=0x40000108:{0x4D000050|0x4D000010} poke=0x4000010C:{0x4D000010|0x4D000090} poke=0x40000110:0x4D0000D0 poke=0x40000114:{0x4D000050|0x4D000090} poke=0x40000118:0x4D000010 poke=0x4000011C:0x4D000050",
   "status": "VALIDATED",
   "symbol": "?hkBroadPhaseHandlePair_sort_00206C30@@YAXPAUhkBroadPhaseHandlePair@@H@Z",
+  "uncovered": []
+ },
+ "0x00206C80": {
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 64,
+  "seeds": 64,
+  "source": "src/havok/hkcollide/castutil/hkWorldRayCaster.cpp:70",
+  "spec": "conv=thiscall args=0x40000100,0x40100100,{0x40200100|0},int,0x40300100 ret=void poke=0x40000100:0x4A420000 poke=0x4A420030:0x5C420030 poke=0x40100120:{0|1|0x101} deref=0x5C420030:0:0x20",
+  "status": "VALIDATED",
+  "symbol": "?castRay@hkWorldRayCaster@@QAEXPBVhkBroadPhase@@ABUhkWorldRayCastInput@@PBXHAAUhkWorldRayCastOutput@@@Z",
   "uncovered": []
  },
  "0x00208AC0": {
@@ -129104,27 +129291,18 @@
   "uncovered": []
  },
  "0x00208FA0": {
-  "coverage": 0.9764,
+  "coverage": 1.0,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/broadphase/hk3AxisSweep.cpp:95",
-  "spec": "conv=thiscall args=0x40000100,0x40200100,{0|1|2|3} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x40000100:{0xC2C80000|0xC4FA0000} poke=0x40000104:0xC2480000  poke=0x40000108:{0xC3480000|0x3F800000} poke=0x4000010C:0  poke=0x40200100:{0x42C80000|0x44FA0000} poke=0x40200104:0x43960000  poke=0x40200108:{0x43480000|0x41200000} poke=0x4020010C:0 execute=0x001F93BA shallow=0x00184D20 shallow=0x00184D90 stub=0x00182EE0:0x4C000000/0x4C100000/0x4C200000/0x4C300000/0x4C400000 stub=0x00182E00:{0x4C600000|0}",
-  "status": "PARTIAL",
+  "source": "src/havok/hkcollide/broadphase/hk3AxisSweep.cpp:96",
+  "spec": "conv=thiscall args=0x40000100,0x40200100,{0|1|2|3} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x40000100:{0xC2C80000|0xC4FA0000} poke=0x40000104:0xC2480000  poke=0x40000108:{0xC3480000|0x3F800000} poke=0x4000010C:0  poke=0x40200100:{0x42C80000|0x44FA0000} poke=0x40200104:0x43960000  poke=0x40200108:{0x43480000|0x41200000} poke=0x4020010C:0 execute=0x001F93BA shallow=0x00184D90 stub=0x00182EE0:0x4C000000/0x4C100000/0x4C200000/0x4C300000/0x4C400000 stub=0x00182E00:{0x4C600000|0}",
+  "status": "VALIDATED",
   "symbol": "??0hk3AxisSweep@@QAE@ABUhkVector4@@0H@Z",
-  "uncovered": [
-   "0x002091A8",
-   "0x002091AA",
-   "0x002091AB",
-   "0x002091B0",
-   "0x00209321",
-   "0x00209323",
-   "0x00209324",
-   "0x00209329"
-  ]
+  "uncovered": []
  },
  "0x0020C200": {
   "coverage": 1.0,
@@ -129134,7 +129312,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/broadphase/hk3AxisSweep.cpp:194",
+  "source": "src/havok/hkcollide/broadphase/hk3AxisSweep.cpp:200",
   "spec": "args=0x40000100,0x40200100,{0|1|2|5|0x40|-1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4C100000",
   "status": "VALIDATED",
   "symbol": "?create@hk3AxisSweep@@SAPAV1@ABUhkVector4@@0H@Z",
@@ -129148,7 +129326,7 @@
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkcollide/broadphase/hk3AxisSweep.cpp:213",
+  "source": "src/havok/hkcollide/broadphase/hk3AxisSweep.cpp:219",
   "spec": "conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000170:{0|1|3} poke=0x4F000178:{0x4D000000|0} poke=0x4D000004:0x4C000000 poke=0x4D00000C:{4|0x80000004} poke=0x4D000014:0x4C000100 poke=0x4D00001C:{0|2} poke=0x4D000024:0x4C000200 poke=0x4D00002C:{0x80000000|8} poke=0x4F000140:0x4C100000 poke=0x4F000148:{0x100|0x80000100}",
   "status": "VALIDATED",
   "symbol": "??1hk3AxisSweep@@UAE@XZ",

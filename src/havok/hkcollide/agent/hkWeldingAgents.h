@@ -14,66 +14,21 @@
 // field names describe their use. Helpers are static inline with a W suffix.
 #pragma once
 #include "havok/hkcollide/agent/hkAgentLibA.h"
+#include "havok/hkcollide/agent/hkBvTreeAgent.h"
 
 enum { HK_SHAPE_TYPE_CONVEX_WELDER = 20 };
 
-// ---- the bv-tree agent (another file's class; layout as its constructor and
-// destructor show) ---------------------------------------------------------------------------
-// One child agent per collection key the tree reports (12 bytes).
-struct hkBvTreeAgentChildW {
-    u32 m_key;                      // 0x00
-    u32 m_04;
-    hkCollisionAgent* m_agent;      // 0x08: the null agent (0x0019CD10) when the pair does not collide
-};
-PON_SIZE(hkBvTreeAgentChildW, 0xC);
-
-class hkBvTreeAgentW : public hkCollisionAgent {
-public:
-    hkArray<hkBvTreeAgentChildW> m_children;   // 0x0C
-    u8 m_18[8];
-    hkVector4 m_aabbMin;                       // 0x20: FLT_MAX after construction
-    hkVector4 m_aabbMax;                       // 0x30
-};
-PON_OFFSET(hkBvTreeAgentW, m_children, 0x0C);
-PON_SIZE(hkBvTreeAgentW, 0x40);
-
-// The bv-tree agent's functions (part 3's code): the constructor, the
-// update of the child agents (with a callback for new children), its
-// virtual query slots called non-virtually (thiscall) and its static
-// queries (the tree is body B).
-void __thiscall hkBvTreeAgent_ctor_00195570(hkBvTreeAgentW* self, hkContactMgr* mgr);
+// ---- the bv-tree agent (Havok part 3's class, hkBvTreeAgent.h) ------------------------------
+// Its destructor 0x00186620 is defined in hkCapsuleWelderAgent.cpp. Two
+// declarations stay here: the out-of-line copy of its inline constructor
+// (0x00195570, which the original calls; the inline one would be expanded
+// here) and the null agent (hkShapes.h declares hkNullAgent, but that header
+// cannot be included together with hkAgentLibA.h: both declare the capsule's
+// and the collision spheres' structures).
+typedef hkBvTreeAgent hkBvTreeAgentW;
+typedef hkBvTreeAgentPartner hkBvTreeAgentChildW;
+void __thiscall hkBvTreeAgent_ctor_00195570(hkBvTreeAgent* self, hkContactMgr* mgr);
 PON_REF(0x00195570, &hkBvTreeAgent_ctor_00195570);
-void hkBvTreeAgent_childCallback_00195130();   // passed by address only
-PON_REF(0x00195130, &hkBvTreeAgent_childCallback_00195130);
-void __thiscall hkBvTreeAgent_updateChildren_00195640(hkBvTreeAgentW* self, const hkCdBody& bodyA,
-                                                      const hkCdBody& bodyB, const hkCollisionInput& input,
-                                                      void (*callback)());
-PON_REF(0x00195640, &hkBvTreeAgent_updateChildren_00195640);
-void __thiscall hkBvTreeAgent_getPenetrations_00196B10(hkBvTreeAgentW* self, const hkCdBody& bodyA,
-                                                       const hkCdBody& bodyB, const hkCollisionInput& input,
-                                                       hkCdBodyPairCollector& collector);
-void __thiscall hkBvTreeAgent_getClosestPoints_001967D0(hkBvTreeAgentW* self, const hkCdBody& bodyA,
-                                                        const hkCdBody& bodyB, const hkCollisionInput& input,
-                                                        hkCdPointCollector& collector);
-void __thiscall hkBvTreeAgent_linearCast_001964D0(hkBvTreeAgentW* self, const hkCdBody& bodyA,
-                                                  const hkCdBody& bodyB, const hkCollisionInput& input,
-                                                  hkCdPointCollector& collector, hkCdPointCollector* startCollector);
-void __thiscall hkBvTreeAgent_vf07_00195250(hkBvTreeAgentW* self, const hkCdBody& bodyA, const hkCdBody& bodyB,
-                                            const hkCollisionInput& input);
-PON_REF(0x00196B10, &hkBvTreeAgent_getPenetrations_00196B10);
-PON_REF(0x001967D0, &hkBvTreeAgent_getClosestPoints_001967D0);
-PON_REF(0x001964D0, &hkBvTreeAgent_linearCast_001964D0);
-PON_REF(0x00195250, &hkBvTreeAgent_vf07_00195250);
-void hkBvTreeAgent_staticGetPenetrations_00196D30(const hkCdBody& bodyA, const hkCdBody& bodyB,
-                                                  const hkCollisionInput& input, void* collector);
-void hkBvTreeAgent_staticGetClosestPoints_001968E0(const hkCdBody& bodyA, const hkCdBody& bodyB,
-                                                   const hkCollisionInput& input, void* collector);
-void hkBvTreeAgent_staticLinearCast_001965E0(const hkCdBody& bodyA, const hkCdBody& bodyB,
-                                             const void* input, void* collector, void* startCollector);
-PON_REF(0x00196D30, &hkBvTreeAgent_staticGetPenetrations_00196D30);
-PON_REF(0x001968E0, &hkBvTreeAgent_staticGetClosestPoints_001968E0);
-PON_REF(0x001965E0, &hkBvTreeAgent_staticLinearCast_001965E0);
-// The shared null agent (an agent that does nothing).
 hkCollisionAgent* hkNullAgent_getNullAgent_0019CD10();
 PON_REF(0x0019CD10, &hkNullAgent_getNullAgent_0019CD10);
 
@@ -200,9 +155,9 @@ static inline __attribute__((always_inline)) void hkWelderSymW_getPenetrations(h
     hkCdBody child;
     hkWelderChildBodyW(child, bodyA);
     if (self)
-        hkBvTreeAgent_getPenetrations_00196B10(self, bodyB, child, input, *(hkCdBodyPairCollector*)&flipped);
+        self->hkBvTreeAgent::getPenetrations(bodyB, child, input, *(hkCdBodyPairCollector*)&flipped);
     else
-        hkBvTreeAgent_staticGetPenetrations_00196D30(bodyB, child, input, &flipped);
+        hkBvTreeAgent::staticGetPenetrations(bodyB, child, input, *(hkCdBodyPairCollector*)&flipped);
 }
 static inline __attribute__((always_inline)) void hkWelderSymW_getClosestPoints(hkBvTreeAgentW* self,
                                                                                 const hkCdBody& bodyA,
@@ -213,9 +168,9 @@ static inline __attribute__((always_inline)) void hkWelderSymW_getClosestPoints(
     hkCdBody child;
     hkWelderChildBodyW(child, bodyA);
     if (self)
-        hkBvTreeAgent_getClosestPoints_001967D0(self, bodyB, child, input, *(hkCdPointCollector*)&flipped);
+        self->hkBvTreeAgent::getClosestPoints(bodyB, child, input, *(hkCdPointCollector*)&flipped);
     else
-        hkBvTreeAgent_staticGetClosestPoints_001968E0(bodyB, child, input, &flipped);
+        hkBvTreeAgent::staticGetClosestPoints(bodyB, child, input, *(hkCdPointCollector*)&flipped);
 }
 static inline __attribute__((always_inline)) void hkWelderSymW_linearCast(hkBvTreeAgentW* self, const hkCdBody& bodyA,
                                                                           const hkCdBody& bodyB,
@@ -237,18 +192,20 @@ static inline __attribute__((always_inline)) void hkWelderSymW_linearCast(hkBvTr
         hkFlippedCastCollectorA startFlipped(startCollector, in.m_path);
         hkWelderChildBodyW(child, bodyA);
         if (self)
-            hkBvTreeAgent_linearCast_001964D0(self, bodyB, child, (const hkCollisionInput&)flippedInput,
+            self->hkBvTreeAgent::linearCast(bodyB, child, (const hkCollisionInput&)flippedInput,
                                               *(hkCdPointCollector*)&castCollector,
                                               (hkCdPointCollector*)&startFlipped);
         else
-            hkBvTreeAgent_staticLinearCast_001965E0(bodyB, child, &flippedInput, &castCollector, &startFlipped);
+            hkBvTreeAgent::staticLinearCast(bodyB, child, (const hkCollisionInput&)flippedInput,
+                                            *(hkCdPointCollector*)&castCollector, (hkCdPointCollector*)&startFlipped);
     } else {
         hkWelderChildBodyW(child, bodyA);
         if (self)
-            hkBvTreeAgent_linearCast_001964D0(self, bodyB, child, (const hkCollisionInput&)flippedInput,
+            self->hkBvTreeAgent::linearCast(bodyB, child, (const hkCollisionInput&)flippedInput,
                                               *(hkCdPointCollector*)&castCollector, NULL);
         else
-            hkBvTreeAgent_staticLinearCast_001965E0(bodyB, child, &flippedInput, &castCollector, NULL);
+            hkBvTreeAgent::staticLinearCast(bodyB, child, (const hkCollisionInput&)flippedInput,
+                                            *(hkCdPointCollector*)&castCollector, NULL);
     }
 }
 // A bv-tree agent (0x40 bytes, memory class 0x1A) with a welder's vftable.

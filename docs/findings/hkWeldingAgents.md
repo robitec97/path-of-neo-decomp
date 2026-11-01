@@ -11,10 +11,15 @@ header hkWeldingAgents.h), registered by 0x00187390 (capsule 7 / welder 20),
   collection. The welding agents derive from the bv-tree agent (constructor
   0x00195570, vftable 0x002B0A5C, 0x40 bytes) and pass every query to it with
   the welded shape's body {welder+0x0C, key, motion, &welderBody}.
-- The bv-tree agent's own destructor 0x00186620 (and its deleting destructor
-  0x00186690) lie in the capsule file; the welding agents' destructor
-  0x001866C0 is a `jmp` to it, their deleting destructor 0x001880F0 is shared
-  by all six vftables (and 0x002B0E5C).
+- The bv-tree agent is Havok part 3's class (src/havok/hkcollide/agent/hkBvTreeAgent.h):
+  its destructor 0x00186620 (defined here as hkBvTreeAgent::~hkBvTreeAgent)
+  and deleting destructor 0x00186690 lie in the capsule file; the welding
+  agents' destructor 0x001866C0 (also hkSymmetricAgent<hkBvTreeAgent>'s) is a
+  `jmp` to it and is a free function here (a C++ destructor would add the
+  vftable store the original leaves out); their deleting destructor 0x001880F0
+  is shared by all six vftables (and 0x002B0E5C). The out-of-line copy of the
+  bv-tree agent's inline constructor (0x00195570) is called through its own
+  declaration (the inline one would be expanded).
 - The welder-as-B pairs share their static functions across the three
   objects: linearCast 0x00186330 (capsule file), getClosestPoints 0x00187440
   (sphere file), getPenetrations 0x00188250 (convex file); also the virtual

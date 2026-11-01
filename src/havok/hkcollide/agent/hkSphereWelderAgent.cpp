@@ -59,7 +59,7 @@ PON_FUNC(0x00187400) void __thiscall hkWelderAgent_getPenetrations_00187400(hkBv
                                                                            hkCdBodyPairCollector& collector) {
     hkCdBody child;
     hkWelderChildBodyW(child, bodyB);
-    hkBvTreeAgent_getPenetrations_00196B10(self, bodyA, child, input, collector);
+    self->hkBvTreeAgent::getPenetrations(bodyA, child, input, collector);
 }
 
 // The welder-as-B pairs' static getClosestPoints.
@@ -69,7 +69,7 @@ PON_FUNC(0x00187440) void hkWelderAgent_staticGetClosestPoints_00187440(const hk
                                                                         hkCdPointCollector& collector) {
     hkCdBody child;
     hkWelderChildBodyW(child, bodyB);
-    hkBvTreeAgent_staticGetClosestPoints_001968E0(bodyA, child, input, &collector);
+    hkBvTreeAgent::staticGetClosestPoints(bodyA, child, input, collector);
 }
 
 // ---- welder against sphere: static queries --------------------------------------------------------
@@ -174,16 +174,16 @@ PON_FUNC(0x00187960) void __thiscall hkSphereWelderAgent_processCollision_001879
                                                                                   hkProcessCollisionOutput& result) {
     hkCdBody child;
     hkWelderChildBodyW(child, bodyB);
-    hkBvTreeAgent_updateChildren_00195640(self, bodyA, child, input, hkBvTreeAgent_childCallback_00195130);
-    hkWeldArrayW<hkSphereWeldEntryW> points(self->m_children.m_size);
+    self->prepareCollisionPartnersProcess(bodyA, child, input, hkBvTreeAgent_createChildAgent);
+    hkWeldArrayW<hkSphereWeldEntryW> points(self->m_collisionPartners.m_size);
     const hkShape* bvTree = child.m_shape;
     hkCdBody triangle;
     triangle.m_motion = bodyB.m_motion;
     triangle.m_parent = &bodyB;
     __attribute__((aligned(16))) u8 buffer[0xF0];
 
-    for (int i = 0; i < self->m_children.m_size; i++) {
-        hkBvTreeAgentChildW* c = &self->m_children.m_data[i];
+    for (int i = 0; i < self->m_collisionPartners.m_size; i++) {
+        hkBvTreeAgentChildW* c = &self->m_collisionPartners.m_data[i];
         if (c->m_agent == hkNullAgent_getNullAgent_0019CD10())
             continue;
         const hkShape* triShape = hkBvTreeCollectionW(bvTree)->getChildShapeInBuffer(c->m_key, buffer);

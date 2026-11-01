@@ -83,3 +83,15 @@ completes. The world is then created; its broad phase factory 0x0020C200
 (`stub: hkBroadPhase_create_0020C200`), and the run traps at 0x001A7870
 (hkNullCollisionFilter's deleting destructor, Havok part 2's range) in
 hkWorld::setCollisionFilter.
+
+## Reconstruction status (end of this session)
+
+VALIDATED (34): hkMonitorStream 0x00206430 / 0x002064A0 / 0x002064D0; hkSolverBuffer
+0x00206920; hkUnionFind 0x00206510-0x00206800 (6); dispatcher and pair sort 0x00206960,
+0x00206970, 0x002069A0, 0x00206B20, 0x00206B60, 0x00206C30; hkWorldRayCaster::castRay
+0x00206C80; hk3AxisSweep 0x00208AC0, 0x00208FA0, 0x0020C200, 0x0020C280, 0x0020CBF0; gap
+singletons 0x001BF500-0x001BF650 (6). Remaining for the port: the sweep's slots 1-15 and
+helpers (hk3AxisSweep.md), 0x00206D10 (ray caster slot 1), hkNullCollisionFilter's
+0x00206EE0 / 0x00206EF0 / 0x00206F30, the keycode check 0x0020CC40 / 0x0020CED0 (+ CRT time
+0x00211E60 / 0x00211E6B, or a port replacement), the solver 0x0020D040 with 0x0020CC20 /
+0x0020CC30, the Jacobian builders 0x0020EE40-0x0020F540, and 0x001BF1C0 (part 2's file).

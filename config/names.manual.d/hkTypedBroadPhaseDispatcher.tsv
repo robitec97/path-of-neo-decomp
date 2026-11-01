@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: thiscall on the world's 0x104-byte dispatcher (+0x138): stores hkBroadPhaseListener's vftable 0x002B1E48 at +0x100; called by the world destructor 0x001AB110 (src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp; names hypotheses)
+0x00206960	hkTypedBroadPhaseDispatcher_destruct_00206960	function
+# evidence: slot 0 of vftables 0x002B9FE4 and 0x002B1E5C: calls 0x001A6C10, then deallocateChunk(this, 4, 0x1C)
+0x00206970	hkNullBroadPhaseListener::`scalar_deleting_destructor'	function
+# evidence: merges sorted new / removed handle pairs; listener table entry [type a][type b] slot 1 / 2; filter slot 0 on the owners (handle - 0x10)
+0x002069A0	hkTypedBroadPhaseDispatcher::addPairs	function
+# evidence: allocated by the world constructor 0x001AA8A0 (0x104 bytes, class 0x22): null listener at +0x100 (vftable 0x002B9FE4), all 64 table entries point at it
+0x00206B20	hkTypedBroadPhaseDispatcher_construct_00206B20	function
+# evidence: recursive quicksort of 8-byte handle pairs by (a->+4, b->+4), middle pivot, second recursion as a loop
+0x00206B60	hkBroadPhaseHandlePair_quickSort_00206B60	function
+# evidence: swaps each pair so that a->+4 <= b->+4, then sorts with 0x00206B60 (hkdynamics.h calls it hkBroadPhaseHandlePair_removeDuplicates_00206C30)
+0x00206C30	hkBroadPhaseHandlePair_sort_00206C30	function

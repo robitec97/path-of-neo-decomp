@@ -398,25 +398,8 @@ struct hkEntityPair {
 };
 
 // ---- broad phase listeners -----------------------------------------------------------------
-// The broad phase listener interface (vftable 0x002B1E48: deleting destructor
-// 0x001A67C0 with a 4-byte sized delete in memory class 0x1C; slots 1 / 2 add /
-// remove a pair of broad phase handles). Name hypothesis.
-class hkBroadPhaseListener {
-public:
-    // A class allocator with the class's own size (the derived collector's
-    // deleting destructor 0x001A99B0 frees 4 bytes too).
-    static void operator delete(void* p) {
-        g_hkMemory_0037B1A0->deallocateChunk(p, 4, HK_MEMCLASS_CINFO);
-    }
-    // Inline (derived destructors store the vftable themselves); out-of-line
-    // copy 0x001A6C10 (hkWorld.cpp).
-    virtual ~hkBroadPhaseListener();
-    // Pure in the original (both slots of 0x002B1E48 are _purecall); declared
-    // non-pure and bound to _purecall in config/symbols.d (clang traps an
-    // abstract class's deleting destructor).
-    virtual void addCollisionPair(const hkBroadPhaseHandlePair& pair);
-    virtual void removeCollisionPair(const hkBroadPhaseHandlePair& pair);
-};
+// hkBroadPhaseListener itself is declared in Matrix/Shared/havok/HavokLib.h
+// (the simulation island derives from it).
 // The collector of the islands whose pairs change when a world object's broad
 // phase entry is added or removed (vftable 0x002B1ED0: deleting destructor
 // 0x001A99B0, slots 0x001A8220 / 0x001A82F0); a local with storage for four
@@ -440,6 +423,14 @@ inline HK_COPY_WORLD hkBroadPhaseListener::~hkBroadPhaseListener() {
     ;
 }
 // The pair's other object (the handle is the collidable's +0x10).
+// The collidable of a broad phase handle (handle - 0x10), NULL for none. The
+// original passes the result by reference even when it is NULL; the barrier
+// keeps clang from dropping the NULL test.
+static inline hkCollidable* hkHandleCollidable(const void* handle) {
+    hkCollidable* c = handle != NULL ? (hkCollidable*)((const u8*)handle - 0x10) : NULL;
+    __asm__("" : "+r"(c));
+    return c;
+}
 static inline const hkCollidable* hkOtherCollidable(const hkCollidable* self, const hkBroadPhaseHandlePair& pair) {
     const void* own = self != NULL ? (const u8*)self + 0x10 : NULL;
     const void* other = pair.m_a;

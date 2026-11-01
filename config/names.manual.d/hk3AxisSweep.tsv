@@ -1,0 +1,11 @@
+address	name	kind
+# evidence: thiscall, sets data 0 / size 0 / capacity 0x80000000; the constructor argument of the eh vector constructor iterator in 0x00208FA0 (src/havok/hkcollide/broadphase/hk3AxisSweep.cpp)
+0x00208AC0	hkArray_construct_00208AC0	function
+# evidence: stores vftable 0x002BA080, builds three end point arrays (eh vector constructor iterator), quantisation offsets / scale from the extents (65532 / span), node 0 with sentinels 0 / 0xFFFD, 2^n - 1 markers; class name hypothesis (Havok's 3-axis sweep)
+0x00208FA0	hk3AxisSweep::hk3AxisSweep	function
+# evidence: called by the world constructor 0x001AA8A0 with the broad phase extents and marker count: log2 of the count, allocateChunk(0x80, 0x1C), constructor 0x00208FA0
+0x0020C200	hk3AxisSweep::create	function
+# evidence: frees the markers' arrays (2-byte elements), the marker block (hkMemory slot 1), the axes (eh vector destructor iterator) and the nodes
+0x0020C280	hk3AxisSweep::~hk3AxisSweep	function
+# evidence: slot 0 of vftable 0x002BA080: destructor 0x0020C280, then deallocateChunk(this, size at +4, 0x1C)
+0x0020CBF0	hk3AxisSweep::`scalar_deleting_destructor'	function

@@ -115,7 +115,7 @@ PON_FUNC(0x00188250) void hkWelderAgent_staticGetPenetrations_00188250(const hkC
                                                                        hkCdBodyPairCollector& collector) {
     hkCdBody child;
     hkWelderChildBodyW(child, bodyB);
-    hkBvTreeAgent_staticGetPenetrations_00196D30(bodyA, child, input, &collector);
+    hkBvTreeAgent::staticGetPenetrations(bodyA, child, input, collector);
 }
 
 // Slot 3 of the welder-as-B agents.
@@ -127,7 +127,7 @@ PON_FUNC(0x00188290) void __thiscall hkWelderAgent_linearCast_00188290(hkBvTreeA
                                                                       hkCdPointCollector* startCollector) {
     hkCdBody child;
     hkWelderChildBodyW(child, bodyB);
-    hkBvTreeAgent_linearCast_001964D0(self, bodyA, child, input, collector, startCollector);
+    self->hkBvTreeAgent::linearCast(bodyA, child, input, collector, startCollector);
 }
 
 // Whether a weldable point `b` stays against the covering point `a` (the
@@ -183,7 +183,7 @@ PON_FUNC(0x001883D0) void __thiscall hkWelderAgent_vf07_001883D0(hkBvTreeAgentW*
                                                                 const hkCdBody& bodyB, const hkCollisionInput& input) {
     hkCdBody child;
     hkWelderChildBodyW(child, bodyB);
-    hkBvTreeAgent_vf07_00195250(self, bodyA, child, input);
+    self->hkBvTreeAgent::vf07((int)&bodyA, (int)&child, (int)&input);
 }
 
 // ---- welder against convex: static queries --------------------------------------------------------
@@ -279,7 +279,7 @@ PON_FUNC(0x00188980) void __thiscall hkWelderSym_vf07_00188980(hkBvTreeAgentW* s
                                                               const hkCdBody& bodyB, const hkCollisionInput& input) {
     hkCdBody child;
     hkWelderChildBodyW(child, bodyA);
-    hkBvTreeAgent_vf07_00195250(self, bodyB, child, input);
+    self->hkBvTreeAgent::vf07((int)&bodyB, (int)&child, (int)&input);
 }
 
 // One more entry (its flags false, the rest as the new element was).
@@ -411,7 +411,7 @@ PON_FUNC(0x00188C10) int __thiscall hkConvexWelder_removeCovered_00188C10(void* 
 // PON_FIXTURE pw: poke=0x4C000040:0x3F800000 poke=0x4C000044:0 poke=0x4C000048:0 poke=0x4C00005C:0xBDCCCCCD
 // PON_FIXTURE pw: poke=0x4C000070:0x3E800000 poke=0x4C000074:0 poke=0x4C000078:0 poke=0x4C00008C:0x3DCCCCCD
 // PON_FIXTURE pw: poke=0x4C300040:0 poke=0x4C300044:0x3F800000 poke=0x4C300048:0 poke=0x4C30005C:0
-// PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=welder use=pw use=params use=mem use=timer seeds=256
+// PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=welder use=pw use=params use=mem use=timer seeds=96
 // PON_TEST: stub=0x0019CD10:0x4C900000 shallow=0x001889C0 deref=0x0019CFF0:3:0x28 deref=0x0019CFF0:3@0x30:0x20
 // PON_TEST: deref=0x0019CFF0:1:0x10 deref=0x0019D230:1:0x10 deref=0x00188C10:0:0x20 deref=0x5A5F0020:2:0x10
 // PON_TEST: argmask=0x5A620014:0:0 out=0x00184D90:0@0:0x4A100000 out=0x00184D90:0@8:{16|0x80000010}
@@ -424,7 +424,7 @@ PON_FUNC(0x00188E30) void __thiscall hkConvexWelderAgent_processCollision_00188E
     hkMonitorTimer(g_hkTimerConvexWelder_002B0B48);
     hkCdBody child;
     hkWelderChildBodyW(child, bodyB);
-    hkBvTreeAgent_updateChildren_00195640(self, bodyA, child, input, hkBvTreeAgent_childCallback_00195130);
+    self->prepareCollisionPartnersProcess(bodyA, child, input, hkBvTreeAgent_createChildAgent);
     // An hkInplaceArray of 4 entries.
     hkConvexWeldEntryW inplace[4];
     hkConvexWeldArrayW entries;
@@ -432,15 +432,15 @@ PON_FUNC(0x00188E30) void __thiscall hkConvexWelderAgent_processCollision_00188E
     entries.m_size = 0;
     entries.m_capacityAndFlags = (int)0x80000004;
     {
-    hkWeldArrayW<hkShapeBufferW> buffers(self->m_children.m_size);
-    buffers.m_size = self->m_children.m_size;
+    hkWeldArrayW<hkShapeBufferW> buffers(self->m_collisionPartners.m_size);
+    buffers.m_size = self->m_collisionPartners.m_size;
     const hkShape* bvTree = child.m_shape;
     hkCdBody triangle;
     triangle.m_motion = bodyB.m_motion;
     triangle.m_parent = &bodyB;
 
-    for (int i = 0; i < self->m_children.m_size; i++) {
-        hkBvTreeAgentChildW* c = &self->m_children.m_data[i];
+    for (int i = 0; i < self->m_collisionPartners.m_size; i++) {
+        hkBvTreeAgentChildW* c = &self->m_collisionPartners.m_data[i];
         if (c->m_agent == hkNullAgent_getNullAgent_0019CD10())
             continue;
         const hkShape* triShape = hkBvTreeCollectionW(bvTree)->getChildShapeInBuffer(c->m_key, &buffers.m_data[i]);

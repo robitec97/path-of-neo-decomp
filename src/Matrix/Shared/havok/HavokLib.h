@@ -351,17 +351,62 @@ PON_REF(0x000FA44A, &hkWorldObject::hasProperty);
 PON_REF(0x001AB740, &hkWorldObject::removeProperty_001AB740);
 PON_REF(0x001AB8D0, &hkWorldObject::addProperty_001AB8D0);
 
+// The broad phase listener interface (library, src/havok/hkdynamics/; vftable
+// 0x002B1E48: deleting destructor 0x001A67C0 with a 4-byte sized delete in
+// memory class 0x1C; slots 1 / 2 add / remove a pair of broad phase
+// handles). Name hypothesis.
+struct hkBroadPhaseHandlePair;
+class hkBroadPhaseListener {
+public:
+    // A class allocator with the class's own size (the derived collector's
+    // deleting destructor 0x001A99B0 frees 4 bytes too).
+    static void operator delete(void* p) {
+        g_hkMemory_0037B1A0->deallocateChunk(p, 4, 0x1C);
+    }
+    // Inline (derived destructors store the vftable themselves); defined in
+    // havok/hkdynamics/hkdynamics.h (out-of-line copy 0x001A6C10, hkWorld.cpp).
+    virtual ~hkBroadPhaseListener();
+    // Pure in the original (both slots of 0x002B1E48 are _purecall); declared
+    // non-pure and bound to _purecall in config/symbols.d (clang traps an
+    // abstract class's deleting destructor).
+    virtual void addCollisionPair(const hkBroadPhaseHandlePair& pair);
+    virtual void removeCollisionPair(const hkBroadPhaseHandlePair& pair);
+};
+
+// The simulation island's first base (0x1C bytes): a vftable, the allocation
+// size the class operator new writes (+4) and the counts the island's slots
+// 2-5 keep (+0x08-+0x18, zeroed by the constructor; there is no reference
+// count). Name hypothesis.
+class hkConstraintOwner : public hkBaseObject {
+public:
+    hkConstraintOwner() : m_08(0), m_0C(0), m_10(0), m_14(0), m_18(0) {}
+    u16 m_memSizeAndFlags;  // 0x04
+    u16 m_06;
+    s32 m_08;             // 0x08: the largest of the constraints' first two info words
+    s32 m_0C;             // 0x0C: sums of the constraints' info words 1-3 (0x0C / 0x10 / 0x18)
+    s32 m_10;
+    s32 m_14;             // 0x14: the sum of the entities' motion slot 5 counts
+    s32 m_18;
+};
+
 // The simulation island of an entity (0xA8 bytes, memory class 0x2D; vftable
-// 0x002B2FDC, a broad phase listener base at +0x1C with vftable 0x002B2FD0):
+// 0x002B2FDC, the broad phase listener base at +0x1C with vftable 0x002B2FD0):
 // +0x20 its world, +0x24 a storage index, +0x29 the active flag (0x001A61F0 /
-// 0x001A6210). The library defines it in src/havok/hkdynamics/world/.
-struct hkSimulationIsland {
+// 0x001A6210). The library defines it in src/havok/hkdynamics/world/
+// (hkSimulationIsland.cpp).
+struct hkSimulationIsland : public hkConstraintOwner, public hkBroadPhaseListener {
     HK_DECLARE_ALLOCATOR(0x2D)
     hkSimulationIsland(hkWorld* world);                              // 0x001B1030
-    virtual ~hkSimulationIsland();                                   // slot 0 (deleting: 0x001B1E30)
+    ~hkSimulationIsland();                                           // 0x001B10F0 (slot 0, deleting: 0x001B1E30)
     virtual void removeConstraint(class hkConstraint* constraint);   // slot 1 (0x001AFF40)
     virtual void addConstraintInfo(class hkConstraint* constraint, struct hkConstraintInfo& info);      // slot 2 (0x001AFE40)
     virtual void removeConstraintInfo(class hkConstraint* constraint, struct hkConstraintInfo& info);   // slot 3 (0x001AFE90)
+    virtual void addMotionCount(int n);                              // slot 4 (0x001AFEC0): m_14 += n
+    virtual void removeMotionCount(int n);                           // slot 5 (0x001AFED0): m_14 -= n
+    // The broad phase listener (+0x1C): the island's world sends it the
+    // pairs of processPairs and merges them into the agent list.
+    void addCollisionPair(const hkBroadPhaseHandlePair& pair) override;      // 0x001B0C60
+    void removeCollisionPair(const hkBroadPhaseHandlePair& pair) override;   // 0x001AFFD0
     // Library methods (thiscall).
     void removeAction(class hkAction* action);                       // 0x001B0880
     void addEntity(class hkEntity* entity);                          // 0x001B0B50
@@ -377,34 +422,42 @@ struct hkSimulationIsland {
     // The connections between its entities (indices in m_entities) through
     // actions, constraints and agents, for hkWorld's island split.
     void getEdges(hkArray<struct hkUnionFindEdge>& edges);          // 0x001B1BE0
+    void addPendingPair(const struct hkBroadPhaseHandlePair& pair);  // 0x001B0B10 (m_74)
+    void collideBroadPhase(class hkBroadPhase* broadPhase, const void* input);    // 0x001B1450
+    void collideNarrowPhaseBackstep(const void* input);              // 0x001B17C0
+    void collideNarrowPhase(const void* input);                      // 0x001B1A70
 
-    u8 m_04[0x08 - 0x04];
-    s32 m_08;             // 0x08: merged as the maximum
-    s32 m_0C;             // 0x0C: merged as the sum (also 0x10 / 0x14 / 0x18)
-    s32 m_10;
-    s32 m_14;
-    s32 m_18;
-    u8 m_1C[0x20 - 0x1C]; // 0x1C: the broad phase listener base's vftable
     hkWorld* m_world;     // 0x20
     s32 m_storageIndex;   // 0x24: index in the world's active or inactive island array; -1 for the fixed island
-    u8 m_28;
+    u8 m_28;              // 0x28: changed (entities, constraints, actions or agents removed): hkWorld checks for a split
     u8 m_isActive;        // 0x29
-    u8 m_2A[0x30 - 0x2A];
+    u8 m_2A[0x2C - 0x2A];
+    s8 m_2C;              // 0x2C: high-frequency deactivation checks passed in a row
+    u8 m_2D[0x30 - 0x2D];
     u8 m_30;              // 0x30: set by the constructor, cleared when the island is activated
-    u32 m_34;             // 0x34: cleared when the island is activated
-    u32 m_38;             // 0x38: cleared when the island is activated
+    f32 m_34;             // 0x34: high-frequency deactivation time (cleared when the island is activated)
+    f32 m_38;             // 0x38: low-frequency deactivation time (cleared when the island is activated)
     hkArray<class hkEntity*> m_entities;   // 0x3C: storage for one in place at 0x48
     u8 m_48[0x4C - 0x48];
     hkArray<class hkAction*> m_actions;     // 0x4C
     hkArray<class hkConstraint*> m_constraints;   // 0x58: storage for one in place at 0x64
     u8 m_64[0x68 - 0x64];
     hkArray<struct hkIslandAgentEntry> m_agents;  // 0x68: sorted by the handles' ids
-    hkArray<struct hkBroadPhaseHandlePair> m_74;  // 0x74
+    hkArray<struct hkBroadPhaseHandlePair> m_74;  // 0x74: pairs for islands not yet integrated (m_30)
     hkArray<struct hkBroadPhaseHandlePair> m_addedPairs;     // 0x80
     hkArray<struct hkBroadPhaseHandlePair> m_removedPairs;   // 0x8C
-    u8 m_98[0xA8 - 0x98];
+    // processPairs' merge of the agent list: the collision input, the old
+    // entries still to copy (cursor, end) and where the next entry goes.
+    const void* m_98;                         // 0x98
+    struct hkIslandAgentEntry* m_9C;          // 0x9C
+    struct hkIslandAgentEntry* m_A0;          // 0xA0
+    struct hkIslandAgentEntry* m_A4;          // 0xA4
 };
+PON_SIZE(hkConstraintOwner, 0x1C);
 PON_OFFSET(hkSimulationIsland, m_world, 0x20);
+PON_OFFSET(hkSimulationIsland, m_2C, 0x2C);
+PON_OFFSET(hkSimulationIsland, m_34, 0x34);
+PON_OFFSET(hkSimulationIsland, m_98, 0x98);
 PON_OFFSET(hkSimulationIsland, m_removedPairs, 0x8C);
 PON_OFFSET(hkSimulationIsland, m_isActive, 0x29);
 PON_SIZE(hkSimulationIsland, 0xA8);

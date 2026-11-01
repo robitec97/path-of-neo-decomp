@@ -965,8 +965,10 @@ PON_FUNC(0x001A83D0) hkIslandPairCollector::~hkIslandPairCollector() {
 // 0x40000100; the stubbed query leaves up to three pairs (the phantom's own
 // handle, other collidables of type 1 or 2, a NULL handle; page 0 reads as
 // zeros); the filter (0x000FF356) says yes / no per call; the stubbed
-// reallocation gives both local lists one buffer.
-// PON_TEST: conv=thiscall args=ptr,{0|1} ret=void use=stack
+// reallocation gives both local lists one buffer. The phantom's collidable
+// (phantom + 0xC) is NULL only for phantom 0xFFFFFFF4, whose slot 6 was
+// called just before: the NULL handle (0x001A84D0) is dead.
+// PON_TEST: conv=thiscall args=ptr,{0|1} ret=void use=stack dead=0x001A84D0-0x001A84D1
 // PON_TEST: poke=0x40000100:0x002B20D0 poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002BA080
 // PON_TEST: poke=0x4F0001D0:0x40500100 poke=0x40500108:0x0029EFCC
 // PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2|3}
@@ -986,15 +988,14 @@ PON_FUNC(0x001A8430) void hkWorld::updatePhantomOverlaps(hkPhantom* phantom, hkB
     for (int i = 0; i < pairs.m_size; i++) {
         if (pairs.m_data[i].m_b == hkBroadPhaseHandleOf(&phantom->m_collidable))
             continue;
-        const hkCollidable* other =
-            pairs.m_data[i].m_b != NULL ? (const hkCollidable*)((const u8*)pairs.m_data[i].m_b - 0x10) : NULL;
+        const hkCollidable* other = hkHandleCollidable(pairs.m_data[i].m_b);
         hkBool enabled;
         if (static_cast<const hkCollidableCollidableFilter&>(*m_collisionFilter)
                 .isCollisionEnabled(&enabled, phantom->m_collidable, *other)->m_bool) {
-            hkCollidable* c = pairs.m_data[i].m_b != NULL ? (hkCollidable*)((u8*)pairs.m_data[i].m_b - 0x10) : NULL;
+            hkCollidable* c = hkHandleCollidable(pairs.m_data[i].m_b);
             hkArray_pushBack(added, c);
         } else {
-            hkCollidable* c = pairs.m_data[i].m_b != NULL ? (hkCollidable*)((u8*)pairs.m_data[i].m_b - 0x10) : NULL;
+            hkCollidable* c = hkHandleCollidable(pairs.m_data[i].m_b);
             hkArray_pushBack(removed, c);
         }
     }
@@ -1139,8 +1140,8 @@ PON_FUNC(0x001A8A10) void hkWorld::removeEntityFromIsland(hkEntity* entity) {
 
 // Adds an action (the world takes a reference) to the island of its first
 // non-fixed entity, queueing island merges for its other entities.
-// PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x40000100:0x0029EAA8 poke=0x40000106:{1|2}
-// PON_TEST: out=0x001ABB70:0@0:{0x40100100} out=0x001ABB70:0@4:{0|1|2|3}
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=stack poke=0x40000100:0x0029EAA8 poke=0x40000106:{1|2}
+// PON_TEST: out=0x001ABB70:0@0:{0x40100100} out=0x001ABB70:0@4:{0|1|2|3} out=0x001ABB70:0@8:{0x80000004|8|0x80000004}
 // PON_TEST: poke=0x40100100:0x40200100 poke=0x40100104:0x40200200 poke=0x40100108:0x40200300
 // PON_TEST: poke=0x40200144:0x40300100 poke=0x40200244:{0x40300100|0x40400100} poke=0x40200344:0x40400100
 // PON_TEST: poke=0x40300124:{0xFFFFFFFF|1} poke=0x40400124:{0xFFFFFFFF|2} poke=0x40300129:{0|1} poke=0x40400129:{0|1}
@@ -1171,7 +1172,11 @@ PON_FUNC(0x001A8AE0) hkAction* hkWorld::addAction_001A8AE0(hkAction* action) {
 
 // Adds a phantom: its broad phase entry (duplicate pairs removed, then
 // dispatched), a phantom id, the world's reference.
+// The phantom's collidable (phantom + 0xC) is NULL only for phantom
+// 0xFFFFFFF4, whose slot 6 was called just before: the NULL handle
+// (0x001A8C39) is dead.
 // PON_TEST: conv=thiscall args=ptr ret=ptr use=stack use=bpw poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2}
+// PON_TEST: dead=0x001A8C39-0x001A8C3A
 // PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
 // PON_TEST: poke=0x4F000130:{0|7} poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|3} poke=0x4F000128:{1|3|4|0x80000003}
 PON_FUNC(0x001A8BE0) hkWorldObject* hkWorld::addPhantom_001A8BE0(hkPhantom* phantom) {
@@ -1473,7 +1478,7 @@ PON_FUNC(0x001A9E40) void hkWorld::updateCollisionFilterOnWorld() {
 // reference; false), else pending island merges first, then the broad phase,
 // the listeners, the island and the world's reference (true).
 // PON_TEST: conv=thiscall args=ptr,ptr ret=ptr poke=0x4F00022C:{0|1|2} poke=0x4F000124:{0|1}
-// PON_TEST: poke=0x4F0000F0:0x40300100 poke=0x4F0000F4:{0|1|3} poke=0x4F0000F8:{1|3|4|0x80000003}
+// PON_TEST: poke=0x4F0001F0:0x40300100 poke=0x4F0001F4:{0|1|3} poke=0x4F0001F8:{1|3|4|0x80000003}
 // PON_TEST: poke=0x40100100:0x0029EA34 poke=0x40100106:{1|2}
 PON_FUNC(0x001A9F30) hkBool* hkWorld::removeEntity(hkBool* result, hkEntity* entity) {
     if (m_locked == 1) {
@@ -1495,7 +1500,7 @@ PON_FUNC(0x001A9F30) hkBool* hkWorld::removeEntity(hkBool* result, hkEntity* ent
 
 // The same without listeners or reference (its constraint list is compacted).
 // PON_TEST: conv=thiscall args=ptr,ptr ret=ptr poke=0x4F00022C:{0|1|2} poke=0x4F000124:{0|1}
-// PON_TEST: poke=0x4F0000F0:0x40300100 poke=0x4F0000F4:{0|1|3} poke=0x4F0000F8:{1|3|4|0x80000003}
+// PON_TEST: poke=0x4F0001F0:0x40300100 poke=0x4F0001F4:{0|1|3} poke=0x4F0001F8:{1|3|4|0x80000003}
 PON_FUNC(0x001A9FE0) hkBool* hkWorld::removeEntityNoCallbacks(hkBool* result, hkEntity* entity) {
     if (m_locked == 1) {
         hkArray_pushBack(m_entitiesToRemove, entity);
@@ -1514,7 +1519,7 @@ PON_FUNC(0x001A9FE0) hkBool* hkWorld::removeEntityNoCallbacks(hkBool* result, hk
 
 // The deferred removals (entities still in an island); every entry releases
 // the list's reference.
-// PON_TEST: conv=thiscall ret=void poke=0x4F0000F0:0x40300100 poke=0x4F0000F4:{0|1|2}
+// PON_TEST: conv=thiscall ret=void poke=0x4F0001F0:0x40300100 poke=0x4F0001F4:{0|1|2}
 // PON_TEST: poke=0x40300100:0x40400100 poke=0x40300104:0x40500100 poke=0x40400144:{0|0x40600100} poke=0x40500144:{0|0x40600200}
 // PON_TEST: poke=0x40400100:0x0029EA34 poke=0x40500100:0x0029EA34 poke=0x40400106:{1|2} poke=0x40500106:{1|2}
 PON_FUNC(0x001AA340) void hkWorld::removePendingEntities() {
@@ -1961,7 +1966,7 @@ static inline void hkWorld_setStepInfo(hkWorld* w, const hkStepInfo& info, bool 
 // PON_TEST: poke=0x40000100:{0x3C888889|0x3F800000} poke=0x40000104:{0x42700000|0x3F800000}
 // PON_TEST: poke=0x4F000180:{0x3E800000|0x3EAAAAAB} poke=0x4F00017C:{4|3}
 // PON_TEST: poke=0x4F000124:{0|1} poke=0x4F000108:0x40300100 poke=0x4F00010C:{0|1|2} poke=0x4F0001AC:{0|1}
-// PON_TEST: poke=0x4F0000F4:{0|1} poke=0x4F000100:{0|1}
+// PON_TEST: poke=0x4F0001F4:{0|1} poke=0x4F000200:{0|1}
 PON_FUNC(0x001AA3B0) void hkWorld::collide(const hkStepInfo& info) {
     hkMonitorTimer(g_hkTimerLtSimulate_002B1F04);
     m_stepDeltaTime = info.m_deltaTime;
@@ -2010,7 +2015,7 @@ PON_FUNC(0x001AA3B0) void hkWorld::collide(const hkStepInfo& info) {
 // PON_TEST: poke=0x4F000124:{0|1} poke=0x4F00020C:{0|1} poke=0x4F00023D:{0|1} poke=0x4F00023C:{0|1}
 // PON_TEST: poke=0x4F000108:0x40300100 poke=0x4F00010C:{0|1|2} poke=0x4F0001A0:{0|1}
 // PON_TEST: stub=0x001B09F0:0x40500100 poke=0x40500100:{0|1}
-// PON_TEST: poke=0x4F0000F4:{0|1} poke=0x4F000100:{0|1} poke=0x4F000118:{0|1} poke=0x4F000114:0x40600100
+// PON_TEST: poke=0x4F0001F4:{0|1} poke=0x4F000200:{0|1} poke=0x4F000218:{0|1} poke=0x4F000214:0x40600100
 // PON_TEST: poke=0x40600100:0x40700100 poke=0x40700100:0x0029EA34 poke=0x40700106:{1|2}
 PON_FUNC(0x001AA5F0) void hkWorld::simulate(const hkStepInfo& info) {
     hkMonitorTimer(g_hkTimerLtSimulate_002B1F40);
@@ -2255,7 +2260,7 @@ PON_FUNC(0x001AB050) void hkWorld::addObject(hkSerializable* object) {
 // objects, frees the lists, then runs hkSerializable's destructor inline
 // (unregistering a registered name).
 // PON_TEST: conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
-// PON_TEST: poke=0x4F000124:{0|1} poke=0x4F00010C:0 poke=0x4F000118:0 poke=0x4F0000F4:{0|1} poke=0x4F0000F0:0x40200100
+// PON_TEST: poke=0x4F000124:{0|1} poke=0x4F00010C:0 poke=0x4F000118:0 poke=0x4F0001F4:{0|1} poke=0x4F0001F0:0x40200100
 // PON_TEST: poke=0x40200100:0x40300100 poke=0x40300100:0x0029EA34 poke=0x40300106:{1|2}
 // PON_TEST: poke=0x4F000138:0x40400100 poke=0x40400100:0x0029EA34 poke=0x40400106:{1|2}
 // PON_TEST: poke=0x4F00012C:{0|0x40500100} poke=0x40500140:0 poke=0x40500100:0x002B2FDC

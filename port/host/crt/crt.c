@@ -5,6 +5,7 @@
 // fyl2x...), per-thread C runtime data, log lines and fatal errors.
 #include <math.h>
 #include <stdlib.h>
+#include <time.h>
 
 #include "runtime.h"
 
@@ -50,3 +51,9 @@ f64 w2c_pon_pon_crt_pow(struct w2c_pon* ctx, f64 x, f64 y) { (void)ctx; return p
 f64 w2c_pon_pon_crt_log(struct w2c_pon* ctx, f64 x) { (void)ctx; return log(x); }
 f64 w2c_pon_pon_crt_log10(struct w2c_pon* ctx, f64 x) { (void)ctx; return log10(x); }
 f64 w2c_pon_pon_crt_fmod(struct w2c_pon* ctx, f64 x, f64 y) { (void)ctx; return fmod(x, y); }
+
+// time(): the Mac's clock, as a 32-bit time_t (port/libc/time.c).
+s32 w2c_pon_pon_crt_time(struct w2c_pon* ctx) {
+    (void)ctx;
+    return (s32)time(NULL);
+}

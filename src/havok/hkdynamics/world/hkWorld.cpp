@@ -880,12 +880,12 @@ template <> PON_FUNC(0x001A7E90) hkLocalArray<hkWorldObject*>::~hkLocalArray() {
 }
 
 // PON_TEST: conv=thiscall args={0|1|3|8} ret=ptr use=stack
-template <> PON_FUNC(0x001A7F30) hkLocalArray<hkLocalPair8>::hkLocalArray(int n) {
+template <> PON_FUNC(0x001A7F30) hkLocalArray<hkUnionFindEdge>::hkLocalArray(int n) {
     hkLocalArray_construct(this, n, (n * 8 + 15) & ~15);
 }
 
 // PON_TEST: conv=thiscall ret=void use=stack use=local
-template <> PON_FUNC(0x001A7FC0) hkLocalArray<hkLocalPair8>::~hkLocalArray() {
+template <> PON_FUNC(0x001A7FC0) hkLocalArray<hkUnionFindEdge>::~hkLocalArray() {
     hkLocalArray_destruct(this, (m_initialCapacity * 8 + 15) & ~15);
 }
 
@@ -956,13 +956,24 @@ PON_FUNC(0x001A83D0) hkIslandPairCollector::~hkIslandPairCollector() {
 // AABBs overlap it are added (filter says collide) or removed (filter says
 // not); with `removed` set the phantom's slot 9 runs between both lists.
 // The filter is called without a NULL test (a member call).
+// "bpw": the world's broad phase (vftable 0x002BA080), dispatcher (+0x138) and
+// collision filter (SX2CollisionFilter's vftables; NULL in some seeds).
+// PON_FIXTURE bpw: poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002BA080 poke=0x4F000238:0x40500100
+// PON_FIXTURE bpw: poke=0x4F0001D0:{0x40700100|0x40700100|0} poke=0x40700108:0x0029EFCC poke=0x4070010C:0x0029EFC0
+
+// The test: the phantom (vftable 0x002B20D0, as the other phantom) at
+// 0x40000100; the stubbed query leaves up to three pairs (the phantom's own
+// handle, other collidables of type 1 or 2, a NULL handle; page 0 reads as
+// zeros); the filter (0x000FF356) says yes / no per call; the stubbed
+// reallocation gives both local lists one buffer.
 // PON_TEST: conv=thiscall args=ptr,{0|1} ret=void use=stack
-// PON_TEST: poke=0x40000100:0x002B20D0 poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002B20D0
-// PON_TEST: poke=0x4F0001D0:0x40500100 poke=0x40500108:0x0029EFC0
+// PON_TEST: poke=0x40000100:0x002B20D0 poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002BA080
+// PON_TEST: poke=0x4F0001D0:0x40500100 poke=0x40500108:0x0029EFCC
 // PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2|3}
 // PON_TEST: poke=0x40600104:{0x4000011C|0x40700110} poke=0x4060010C:{0x4000011C|0x40800110|0} poke=0x40600114:0x40800110
-// PON_TEST: poke=0x40700118:{1|2} poke=0x40800118:{1|2} poke=0x40700120:0x40900100 poke=0x40800120:0x40900100 poke=0x40900100:0x002B20D0
-// PON_TEST: stub=0x000FF262:0x40A00100 poke=0x40A00100:{0|1}
+// PON_TEST: poke=0x40700118:{1|2} poke=0x40800118:{2|1} poke=0x40700120:0x40900100 poke=0x40800120:0x40900100 poke=0x40900100:0x002B20D0
+// PON_TEST: stub=0x000FF356:0x40A00100/0x40A00110/0x40A00100 poke=0x40A00100:{0|1} poke=0x40A00110:{1|0|1|0|0}
+// PON_TEST: out=0x00184D90:0@0:0x40B00100 out=0x00184D90:0@8:0x10
 PON_FUNC(0x001A8430) void hkWorld::updatePhantomOverlaps(hkPhantom* phantom, hkBool removedFirst) {
     hkLocalArray<hkBroadPhaseHandlePair> pairs(m_broadPhaseQuerySize);
     hkAabb aabb;
@@ -1015,11 +1026,17 @@ PON_FUNC(0x001A8430) void hkWorld::updatePhantomOverlaps(hkPhantom* phantom, hkB
 // listener, to every island they touch. The collector's islands' pair lists are
 // emptied with setSize(0), whose reallocation test `cap < 0` cannot pass after
 // the `and 0x7FFFFFFF` (dead).
-// PON_TEST: conv=thiscall args=ptr ret=void use=stack dead=0x001A881D-0x001A8834
-// PON_TEST: poke=0x4000010C:{0|0x40100100} poke=0x40100100:0x0029F0B0 poke=0x40000114:0x40200100 poke=0x40000140:{0|1}
-// PON_TEST: poke=0x4F0001CC:0x40300100 poke=0x40300108:{0x3F800000|0x3C23D70A} poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002B1E48
+// The test: the stubbed dispatcher leaves islands in the collector (through
+// the listener pointer it was given, dispatcher + 0x24).
+// PON_TEST: conv=thiscall args=ptr ret=void use=stack use=bpw dead=0x001A881D-0x001A8834
+// PON_TEST: poke=0x4000010C:{0|0x40100100|0x40100100|0x40100100} poke=0x40100100:0x002B1610 poke=0x40000114:0x40200100
+// PON_TEST: poke=0x40000140:{0|1|1|1|1} poke=0x40000144:0x40800100
+// PON_TEST: poke=0x4F0001CC:0x40300100 poke=0x40300108:{0x3F800000|0x3C23D70A}
 // PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
-// PON_TEST: poke=0x4F000338:0x40500100 poke=0x4F0001D0:{0|0x40700100} poke=0x40000144:0x40800100
+// PON_TEST: out=0x002069A0:**0x40500124@0xC:{0|1|2} out=0x002069A0:**0x40500124@0x14:0x40A00100
+// PON_TEST: out=0x002069A0:**0x40500124@0x18:0x40C00100
+// PON_TEST: poke=0x40A00180:0x40D00100 poke=0x40A00184:{1|2} poke=0x40A00188:{2|0x80000002|4}
+// PON_TEST: poke=0x40C00180:0x40D00200 poke=0x40C00184:3 poke=0x40C00188:{4|0x80000004}
 PON_FUNC(0x001A86D0) void hkWorld::addEntityToBroadPhase(hkEntity* entity) {
     hkCollidable* collidable = &entity->m_collidable;
     if (collidable->m_shape == NULL)
@@ -1051,11 +1068,13 @@ PON_FUNC(0x001A86D0) void hkWorld::addEntityToBroadPhase(hkEntity* entity) {
 }
 
 // Removing an entity's broad phase entry: the deleted pairs, the same way.
-// PON_TEST: conv=thiscall args=ptr ret=void use=stack dead=0x001A899F-0x001A89B6
-// PON_TEST: poke=0x4000010C:{0|0x40100100} poke=0x40000140:{0|1}
-// PON_TEST: poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002B1E48
+// PON_TEST: conv=thiscall args=ptr ret=void use=stack use=bpw dead=0x001A899F-0x001A89B6
+// PON_TEST: poke=0x4000010C:{0|0x40100100|0x40100100|0x40100100} poke=0x40000140:{0|1|1|1|1} poke=0x40000144:0x40800100
 // PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
-// PON_TEST: poke=0x4F000338:0x40500100 poke=0x4F0001D0:{0|0x40700100} poke=0x40000144:0x40800100
+// PON_TEST: out=0x002069A0:**0x40500124@0xC:{0|1|2} out=0x002069A0:**0x40500124@0x14:0x40A00100
+// PON_TEST: out=0x002069A0:**0x40500124@0x18:0x40C00100
+// PON_TEST: poke=0x40A0018C:0x40D00100 poke=0x40A00190:{1|2} poke=0x40A00194:{2|0x80000002|4}
+// PON_TEST: poke=0x40C0018C:0x40D00200 poke=0x40C00190:3 poke=0x40C00194:{4|0x80000004}
 PON_FUNC(0x001A8890) void hkWorld::removeEntityFromBroadPhase(hkEntity* entity) {
     hkLocalArray<hkBroadPhaseHandlePair> delPairs(m_broadPhaseQuerySize);
     hkCollidable* collidable = &entity->m_collidable;
@@ -1121,7 +1140,7 @@ PON_FUNC(0x001A8A10) void hkWorld::removeEntityFromIsland(hkEntity* entity) {
 // Adds an action (the world takes a reference) to the island of its first
 // non-fixed entity, queueing island merges for its other entities.
 // PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x40000100:0x0029EAA8 poke=0x40000106:{1|2}
-// PON_TEST: out=0x001ABB70:1@0:{0x40100100} out=0x001ABB70:1@4:{0|1|2|3}
+// PON_TEST: out=0x001ABB70:0@0:{0x40100100} out=0x001ABB70:0@4:{0|1|2|3}
 // PON_TEST: poke=0x40100100:0x40200100 poke=0x40100104:0x40200200 poke=0x40100108:0x40200300
 // PON_TEST: poke=0x40200144:0x40300100 poke=0x40200244:{0x40300100|0x40400100} poke=0x40200344:0x40400100
 // PON_TEST: poke=0x40300124:{0xFFFFFFFF|1} poke=0x40400124:{0xFFFFFFFF|2} poke=0x40300129:{0|1} poke=0x40400129:{0|1}
@@ -1152,8 +1171,7 @@ PON_FUNC(0x001A8AE0) hkAction* hkWorld::addAction_001A8AE0(hkAction* action) {
 
 // Adds a phantom: its broad phase entry (duplicate pairs removed, then
 // dispatched), a phantom id, the world's reference.
-// PON_TEST: conv=thiscall args=ptr ret=ptr use=stack poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2}
-// PON_TEST: poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002B1E48 poke=0x4F000338:0x40500100 poke=0x4F0001D0:{0|0x40700100}
+// PON_TEST: conv=thiscall args=ptr ret=ptr use=stack use=bpw poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2}
 // PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
 // PON_TEST: poke=0x4F000130:{0|7} poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|3} poke=0x4F000128:{1|3|4|0x80000003}
 PON_FUNC(0x001A8BE0) hkWorldObject* hkWorld::addPhantom_001A8BE0(hkPhantom* phantom) {
@@ -1177,8 +1195,7 @@ PON_FUNC(0x001A8BE0) hkWorldObject* hkWorld::addPhantom_001A8BE0(hkPhantom* phan
 // reference and its slot in the phantom list.
 // PON_TEST: conv=thiscall args={0x40000100|0x40000200} ret=void use=stack
 // PON_TEST: poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2} poke=0x40000200:0x002B20D0 poke=0x40000206:{1|2}
-// PON_TEST: poke=0x4F0001C4:0x40400100 poke=0x40400100:0x002B1E48 poke=0x4F000338:0x40500100 poke=0x4F0001D0:{0|0x40700100}
-// PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
+// PON_TEST: use=bpw out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
 // PON_TEST: poke=0x4F000120:0x40800100 poke=0x4F000124:{1|2|3} poke=0x40800100:{0x40000100|0x40000200} poke=0x40800104:{0x40000200|0x40000100}
 PON_FUNC(0x001A8D10) void hkWorld::removePhantom(hkPhantom* phantom) {
     hkLocalArray<hkBroadPhaseHandlePair> delPairs(m_broadPhaseQuerySize);
@@ -1191,6 +1208,177 @@ PON_FUNC(0x001A8D10) void hkWorld::removePhantom(hkPhantom* phantom) {
     phantom->m_world = NULL;
     phantom->removeReference();
     hkArray_removeAt(m_phantoms, hkArray_indexOf(m_phantoms, phantom));
+}
+
+// ---- splitting islands --------------------------------------------------------------------------
+// The union-find's destructor is empty and out of line (the library's folded
+// empty function 0x001D66A0, called with the object in ECX).
+void __thiscall hkUnionFind_destruct_001D66A0(hkUnionFind* self);
+PON_REF(0x001D66A0, &hkUnionFind_destruct_001D66A0);
+struct hkIslandUnionFind : public hkUnionFind {
+    hkIslandUnionFind(hkArray<s32>& parents, hkArray<s32>& edgeRoots) : hkUnionFind(parents, edgeRoots) {}
+    ~hkIslandUnionFind() { hkUnionFind_destruct_001D66A0(this); }
+};
+
+// The active islands marked for a check (+0x28) are split into their
+// connected parts: the entities, linked by the island's edges (actions,
+// constraints, agents), fall into union-find groups; every group after the
+// first gets a new active island, and the actions, constraints and agents
+// follow their entities. Empty islands are deleted. Island +0x14 is the sum
+// of the entities' motion slot 5 counts.
+// The test: two active islands at 0x40100100 / 0x40200100 (vftable 0x002B2FDC),
+// the first possibly empty (deleted). The edges, the union-find and the
+// groups come from stubs: the union-find's first parent entry says one group
+// or more; assignGroups leaves up to three groups at 0x40600100 (the first
+// stays). The first island's entities 0x40300100 / 200 / 300 (motion vftable
+// 0x002B32A8, slot 5 0x001B3320) move to the new islands (the stubbed
+// allocation gives 0x40700100, then 0x40800100). Entity 0x40300400 is in a
+// fixed island. Two actions (vftable 0x0029EAA8; getEntities leaves fixed and
+// moved entities), two constraints (vftable 0x002B2428) and three agents
+// (the entities' broad phase handles, entity + 0x1C) are sorted out.
+// PON_TEST: conv=thiscall ret=void use=stack
+// PON_TEST: poke=0x4F000108:0x40000100 poke=0x4F00010C:{0|1|2|2|1} poke=0x4F000110:{2|3|0x80000002}
+// PON_TEST: poke=0x40000100:0x40100100 poke=0x40000104:0x40200100
+// PON_TEST: poke=0x40100100:0x002B2FDC poke=0x40100140:{3|0|3|3} poke=0x40100128:{1|1|0|1|1} poke=0x40100114:{100|7}
+// PON_TEST: poke=0x40100130:{0|1} poke=0x4010013C:0x40310000
+// PON_TEST: poke=0x40200100:0x002B2FDC poke=0x40200140:{0|2} poke=0x40200128:{1|0|0} poke=0x4020013C:0x40310000
+// PON_TEST: out=0x001A7F30:ecx@0:0x40380000 out=0x001A7F30:ecx@4:{0|2|5}
+// PON_TEST: out=0x00206510:ecx@0:0x40500100 out=0x00206510:ecx@4:0x40500200
+// PON_TEST: poke=0x40500100:0x40500300 poke=0x40500104:3 poke=0x40500300:{0xFFFFFFFD|0|0xFFFFFFFD|0|0}
+// PON_TEST: deref=0x00206800:0:12 out=0x00206800:0@0:0x40600100 out=0x00206800:0@4:{1|2|3}
+// PON_TEST: poke=0x40600100:0x40600200 poke=0x40600104:1 poke=0x4060010C:0x40600210 poke=0x40600110:1
+// PON_TEST: poke=0x40600118:0x40600220 poke=0x4060011C:{1|0}
+// PON_TEST: poke=0x40600200:0 poke=0x40600210:{1|2} poke=0x40600220:2
+// PON_TEST: poke=0x40310000:0x40300100 poke=0x40310004:0x40300200 poke=0x40310008:0x40300300
+// PON_TEST: poke=0x40300144:0x40100100 poke=0x40300244:0x40100100 poke=0x40300344:0x40100100
+// PON_TEST: poke=0x4030013C:0x40400100 poke=0x4030023C:0x40400100 poke=0x4030033C:0x40400100 poke=0x40400100:0x002B32A8
+// PON_TEST: poke=0x4030012C:0x40300100 poke=0x4030022C:0x40300200 poke=0x4030032C:0x40300300 poke=0x4030042C:0x40300400
+// PON_TEST: poke=0x40300444:0x40900100 poke=0x40900124:0xFFFFFFFF
+// PON_TEST: stub=0x00182EE0:0x40700100/0x40800100
+// PON_TEST: poke=0x40700100:0x002B2FDC poke=0x40700144:{0|1|4} poke=0x4070013C:0x40710000
+// PON_TEST: poke=0x4070014C:0x40720000 poke=0x40700154:4 poke=0x40700158:0x40730000 poke=0x40700160:{4|0}
+// PON_TEST: poke=0x40700168:0x40740000 poke=0x40700170:{4|0}
+// PON_TEST: poke=0x40800100:0x002B2FDC poke=0x40800144:{0|4} poke=0x4080013C:0x40810000
+// PON_TEST: poke=0x4080014C:0x40820000 poke=0x40800154:{0|4} poke=0x40800158:0x40830000 poke=0x40800160:4
+// PON_TEST: poke=0x40800168:0x40840000 poke=0x40800170:4
+// PON_TEST: poke=0x40100150:{0|1|2} poke=0x4010014C:0x40320000 poke=0x40100154:{2|0x80000002}
+// PON_TEST: poke=0x40320000:0x40330100 poke=0x40320004:0x40330200 poke=0x40330100:0x0029EAA8 poke=0x40330200:0x0029EAA8
+// PON_TEST: deref=0x001ABB70:0@4:8 out=0x001ABB70:0@0:0x40340000 out=0x001ABB70:0@4:{1|2|2|1}
+// PON_TEST: poke=0x40340000:{0x40300400|0x40300100|0x40300200} poke=0x40340004:{0x40300300|0x40300200}
+// PON_TEST: poke=0x4010015C:{0|1|2} poke=0x40100158:0x40350000 poke=0x40100160:{2|0x80000002}
+// PON_TEST: poke=0x40350000:0x40360100 poke=0x40350004:0x40360200 poke=0x40360100:0x002B2428 poke=0x40360200:0x002B2428
+// PON_TEST: poke=0x4036010C:{0x40300400|0x40300200} poke=0x40360110:{0x40300300|0x40300100}
+// PON_TEST: poke=0x4036020C:0x40300100 poke=0x40360210:0x40300400
+// PON_TEST: poke=0x4010016C:{0|1|2|3} poke=0x40100168:0x40370000 poke=0x40100170:{4|0x80000004}
+// PON_TEST: poke=0x40370000:0x4030011C poke=0x40370004:0x4030021C poke=0x40370010:0x4030041C poke=0x40370014:{0x4030031C|0x4030011C}
+// PON_TEST: poke=0x40370020:0x4030031C poke=0x40370024:0x4030011C poke=0x40370008:0x1111 poke=0x40370018:0x2222 poke=0x40370028:0x3333
+PON_FUNC(0x001A8E30) void hkWorld::splitSimulationIslands() {
+    for (int i = m_activeSimulationIslands.m_size - 1; i >= 0; i--) {
+        hkSimulationIsland* island = m_activeSimulationIslands.m_data[i];
+        if (island->m_entities.m_size == 0) {
+            m_activeSimulationIslands.m_data[i] =
+                m_activeSimulationIslands.m_data[m_activeSimulationIslands.m_size - 1];
+            m_activeSimulationIslands.m_data[i]->m_storageIndex = i;
+            m_activeSimulationIslands.m_size--;
+            delete island;
+            continue;
+        }
+        if (!island->m_28)
+            continue;
+        hkLocalArray<hkUnionFindEdge> edges(island->m_agents.m_size + island->m_actions.m_size * 4 +
+                                            island->m_constraints.m_size);
+        island->getEdges(edges);
+        hkLocalArray<s32> parents(island->m_entities.m_size);
+        hkLocalArray<s32> edgeRoots(edges.m_size);
+        hkIslandUnionFind unionFind(parents, edgeRoots);
+        unionFind.init(edges, island->m_entities.m_size);
+        // One tree holding every node: its root's entry is minus the node count.
+        if (!((*unionFind.m_parents).m_data[0] == -unionFind.m_parents->m_size)) {
+            hkUnionFindGroupArray groups;
+            groups.m_data = NULL;
+            groups.m_size = 0;
+            groups.m_capacityAndFlags = (s32)0x80000000;
+            unionFind.assignGroups(groups);
+            for (int g = 1; g < groups.m_size; g++) {
+                hkSimulationIsland* newIsland = new hkSimulationIsland(this);
+                hkArray_pushBack(m_activeSimulationIslands, newIsland);
+                newIsland->m_storageIndex = m_activeSimulationIslands.m_size - 1;
+                newIsland->m_30 = island->m_30;
+                hkArray_reserveExactly(newIsland->m_entities, groups.m_data[g].m_numNodes);
+                hkArray_setSize(newIsland->m_entities, groups.m_data[g].m_numNodes);
+                for (int k = 0; k < groups.m_data[g].m_numNodes; k++) {
+                    hkEntity* entity = island->m_entities.m_data[groups.m_data[g].m_nodes[k]];
+                    entity->m_island = newIsland;
+                    entity->m_058 = k;
+                    int n = entity->m_motion->vf05();
+                    island->m_14 -= n;
+                    newIsland->m_14 += n;
+                    newIsland->m_entities.m_data[k] = entity;
+                }
+            }
+            for (int k = 0; k < island->m_entities.m_size;) {
+                hkEntity* entity = island->m_entities.m_data[k];
+                if (entity->m_island == island) {
+                    entity->m_058 = k;
+                    k++;
+                } else {
+                    island->m_entities.m_size--;
+                    island->m_entities.m_data[k] = island->m_entities.m_data[island->m_entities.m_size];
+                }
+            }
+            for (int a = island->m_actions.m_size - 1; a >= 0; a--) {
+                hkInplaceArray<hkEntity*, 16> entities;
+                island->m_actions.m_data[a]->getEntities(entities);
+                hkSimulationIsland* target = NULL;
+                for (int k = 0; k < entities.m_size; k++) {
+                    target = entities.m_data[k]->m_island;
+                    if (!hkIsFixedIsland(target))
+                        break;
+                }
+                island->m_actions.m_data[a]->m_10 = (u32)target;
+                hkSimulationIsland* actionIsland = (hkSimulationIsland*)island->m_actions.m_data[a]->m_10;
+                if (actionIsland != island) {
+                    hkArray_pushBack(actionIsland->m_actions, island->m_actions.m_data[a]);
+                    island->m_actions.m_size--;
+                    island->m_actions.m_data[a] = island->m_actions.m_data[island->m_actions.m_size];
+                }
+                hkArray_free(entities);
+            }
+            for (int c = island->m_constraints.m_size - 1; c >= 0; c--) {
+                hkConstraintPhysicsView* view = hkView(island->m_constraints.m_data[c]);
+                hkSimulationIsland* target = view->m_entityA->m_island;
+                if (hkIsFixedIsland(target))
+                    target = view->m_entityB->m_island;
+                if (target != island) {
+                    hkConstraint* constraint = island->m_constraints.m_data[c];
+                    island->m_constraints.m_size--;
+                    island->m_constraints.m_data[c] = island->m_constraints.m_data[island->m_constraints.m_size];
+                    hkArray_pushBack(target->m_constraints, constraint);
+                    ((hkSimulationIsland**)constraint)[5] = target;
+                    hkConstraintInfo info;
+                    constraint->getConstraintInfo(info);
+                    target->addConstraintInfo(constraint, info);
+                    island->removeConstraintInfo(constraint, info);
+                }
+            }
+            int kept = 0;
+            for (int k = 0; k < island->m_agents.m_size; k++) {
+                hkIslandAgentEntry& entry = island->m_agents.m_data[k];
+                hkSimulationIsland* target =
+                    ((hkEntity*)((const hkCollidable*)((const u8*)entry.m_handleA - 0x10))->m_owner)->m_island;
+                if (hkIsFixedIsland(target))
+                    target = ((hkEntity*)((const hkCollidable*)((const u8*)entry.m_handleB - 0x10))->m_owner)->m_island;
+                if (target == island) {
+                    island->m_agents.m_data[kept] = entry;
+                    kept++;
+                } else {
+                    hkArray_pushBack(target->m_agents, entry);
+                }
+            }
+            hkArray_setSize(island->m_agents, kept);
+        }
+        island->m_28 = 0;
+    }
 }
 
 // ---- adding and removing entities -------------------------------------------------------------

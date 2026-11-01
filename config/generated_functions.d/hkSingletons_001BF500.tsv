@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/havok/hkbase/hkSingletons_001BF500.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001BF5B0	??_GhkSingletonArray_0037B888@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x14|0x10014} poke=0x4F000108:0x4C000000 poke=0x4F000110:{4|0x80000004}	slot 0 of vftable 0x002B36D4: the destructor 0x001BF500, then the class operator delete (memory class 0x0C, size from +4) when flag & 1
+0x001BF620	??_GhkSingletonNameTable_0037B88C@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x18|0x10018} poke=0x4F00010C:0x4D000000 poke=0x4F000110:{0|1} poke=0x4F000114:{3|0x80000003} poke=0x4D000000:0x4C00000C poke=0x4C000008:{0|1}	slot 0 of vftable 0x002B36D8: the destructor 0x001BF650, then the class operator delete (memory class 0x13, size from +4) when flag & 1

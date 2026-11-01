@@ -16,7 +16,7 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 248/248 validated
+### `(compiler-generated)` — 246/246 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -196,9 +196,7 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 | `0x0010A6B9` | 7 | VALIDATED | `hkMemory::~hkMemory` |
 | `0x0010A6C0` | 29 | VALIDATED | `hkMemory::`scalar_deleting_destructor'` |
 | `0x0010B24F` | 43 | VALIDATED | `SX2CharacterRigidBody::`scalar_deleting_destructor'` |
-| `0x0010B38D` | 8 | VALIDATED | `SX2BlendAnimationJoint_ListenerDeletingDtor` |
 | `0x0010B395` | 43 | VALIDATED | `SX2BlendAnimationJoint::`scalar_deleting_destructor'` |
-| `0x0010B653` | 8 | VALIDATED | `SX2RagDollJoint_ListenerDeletingDtor` |
 | `0x0010B65B` | 43 | VALIDATED | `SX2RagDollJoint::`scalar_deleting_destructor'` |
 | `0x0010D02E` | 40 | VALIDATED | `SX2WorldBackground::`scalar_deleting_destructor'` |
 | `0x0010D760` | 40 | VALIDATED | `SX2ObjHeaderBody::`scalar_deleting_destructor'` |
@@ -3109,7 +3107,7 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 | `0x000FEFF0` | 111 | VALIDATED | `SX2CharacterController::SX2CharacterController` |
 | `0x000FF05F` | 86 | VALIDATED | `SX2Physics_CreateCharacterController` |
 
-### `src/Matrix/Shared/havok/SX2CharacterRigidBody.cpp` — 38/38 validated
+### `src/Matrix/Shared/havok/SX2CharacterRigidBody.cpp` — 40/40 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -3137,9 +3135,11 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 | `0x0010B27A` | 11 | VALIDATED | `SX2CharacterRigidBody::~SX2CharacterRigidBody` |
 | `0x0010B285` | 178 | VALIDATED | `SX2CharacterRigidBody::vf09` |
 | `0x0010B337` | 86 | VALIDATED | `SX2BlendAnimationJoint::SX2BlendAnimationJoint` |
+| `0x0010B38D` | 8 | VALIDATED | `SX2BlendAnimationJoint_ListenerDeletingDtor` |
 | `0x0010B3C0` | 18 | VALIDATED | `SX2BlendAnimationJoint::~SX2BlendAnimationJoint` |
 | `0x0010B3D2` | 549 | VALIDATED | `SX2RagDollJointCinfo::SX2RagDollJointCinfo` |
 | `0x0010B5F7` | 92 | VALIDATED | `SX2RagDollJoint::SX2RagDollJoint` |
+| `0x0010B653` | 8 | VALIDATED | `SX2RagDollJoint_ListenerDeletingDtor` |
 | `0x0010B686` | 18 | VALIDATED | `SX2RagDollJoint::~SX2RagDollJoint` |
 | `0x0010B698` | 19 | VALIDATED | `SX2CharacterRagdoll::Deactivate_0010B698` |
 | `0x0010B6AB` | 408 | VALIDATED | `SX2RagdollNode::DriveBody` |

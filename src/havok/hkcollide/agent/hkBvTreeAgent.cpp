@@ -737,7 +737,7 @@ PON_FUNC(0x001968E0) void hkBvTreeAgent::staticGetClosestPoints(const hkCdBody& 
 // (Unoptimised in the original, see the top of the file.) Stops once the
 // collector asks for an early out.
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=query
-// PON_TEST: out=0x00192CE0:0@0:{0|0|1} stub=0x00192CE0:{0x4CA00000|0x4CA00004} stub=0x00117B81:0x4B400000
+// PON_TEST: stub=0x000FA317:{0|1|1}/{1|0|1} stub=0x00192CE0:{0x4CA00000|0x4CA00004} stub=0x00117B81:0x4B400000
 PON_FUNC(0x00196B10) void hkBvTreeAgent::getPenetrations(const hkCdBody& bodyA, const hkCdBody& bodyB,
                                                          const hkCollisionInput& input,
                                                          hkCdBodyPairCollector& collector) {

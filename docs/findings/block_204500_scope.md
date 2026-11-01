@@ -58,3 +58,28 @@ names marked in the source).
 3. Skip zlib, CRT/XAPI, CRI, the unwind funclets (reasons above).
 
 Progress and results: `docs/findings/<File>.md` per file.
+
+## Addition: the gap 0x001BF000-0x001BF86F (observed)
+
+havok3_scope.md took CRI to start at 0x001BF1C0; it starts at **0x001BF700**
+(`push 0x003AD460; call [0x0027E600]` and the counter 0x0037B8B0: CRI's
+ADXM lock; string "1060102: Internal Error: adxm_goto_mwidle_border" at
+0x002B36E0 used from 0x001BF7A9). Everything before is Havok:
+
+| Address | What | Owner / status |
+|---|---|---|
+| 0x001BEEC0-0x001BF1B1 | slot 8 of a collision agent's vftable 0x002B3694 (stored by 0x001BEDE9) | starts in Havok part 2's range |
+| 0x001BF1C0-0x001BF4F8 | slot 4 of the same vftable (timer "TtConvexSweep") | same object file as 0x001BEEC0 (part 2's file); not reconstructed here |
+| 0x001BF500-0x001BF6F3 | two singletons of the list: nodes 0x002E4810 (creation 0x001BF570, vftable 0x002B36D4, 0x14 bytes, class 0x0C, an array of 4-byte entries; destructor 0x001BF500, deleting 0x001BF5B0) and 0x002E481C (creation 0x001BF5E0, vftable 0x002B36D8, 0x18 bytes, class 0x13, an array of 12-byte entries starting with a reference-counted string; destructor 0x001BF650, deleting 0x001BF620). No code reads their instances (0x0037B888 / 0x0037B88C) | **VALIDATED**, src/havok/hkbase/hkSingletons_001BF500.cpp |
+| 0x001BF700-0x001BF86F | CRI | port replaces |
+
+tools/platform_surface.py's LIB_RANGES "cri" should start at 0x001BF700.
+
+## Port status (2026-11-01)
+
+With the singletons above and 0x002064D0 / 0x00206920, initSingletons
+completes. The world is then created; its broad phase factory 0x0020C200
+(3-axis sweep) is currently a logging stub returning NULL in the Mac build
+(`stub: hkBroadPhase_create_0020C200`), and the run traps at 0x001A7870
+(hkNullCollisionFilter's deleting destructor, Havok part 2's range) in
+hkWorld::setCollisionFilter.

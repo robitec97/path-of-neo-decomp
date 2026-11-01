@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkbase/hkSingletons_001BF500.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001BF570	0x001BF570-0x001BF5A0	a singleton's creation function: missed by Ghidra (only the singleton list node 0x002E4810 refers to it)
+0x001BF5E0	0x001BF5E0-0x001BF613	a singleton's creation function: missed by Ghidra (only the singleton list node 0x002E481C refers to it)

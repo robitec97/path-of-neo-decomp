@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: destructor of the singleton with vftable 0x002B36D4: frees its 4-byte-element array at +8 (src/havok/hkbase/hkSingletons_001BF500.cpp; descriptive names)
+0x001BF500	hkSingletonArray_0037B888::~hkSingletonArray_0037B888	function
+# evidence: creation function of singleton list node 0x002E4810 (0x14 bytes, class 0x0C, vftable 0x002B36D4)
+0x001BF570	hkSingletonArray_0037B888::create	function
+# evidence: slot 0 of vftable 0x002B36D4
+0x001BF5B0	hkSingletonArray_0037B888::`scalar_deleting_destructor'	function
+# evidence: creation function of singleton list node 0x002E481C (0x18 bytes, class 0x13, vftable 0x002B36D8)
+0x001BF5E0	hkSingletonNameTable_0037B88C::create	function
+# evidence: slot 0 of vftable 0x002B36D8
+0x001BF620	hkSingletonNameTable_0037B88C::`scalar_deleting_destructor'	function
+# evidence: destructor of the singleton with vftable 0x002B36D8: releases the string of each 12-byte entry (0x001852F0), frees the array at +0xC
+0x001BF650	hkSingletonNameTable_0037B88C::~hkSingletonNameTable_0037B88C	function
+# evidence: the instance slot of singleton list node 0x002E4810
+0x0037B888	g_hkSingletonArray_0037B888	data
+# evidence: the instance slot of singleton list node 0x002E481C
+0x0037B88C	g_hkSingletonNameTable_0037B88C	data

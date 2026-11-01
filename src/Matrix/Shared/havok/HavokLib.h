@@ -374,6 +374,9 @@ struct hkSimulationIsland {
     void addAction(class hkAction* action);                          // 0x001B0C20
     void processPairs(struct hkBroadPhaseHandlePair* newPairs, int numNew, struct hkBroadPhaseHandlePair* delPairs,
                       int numDel);                                   // 0x001B1260
+    // The connections between its entities (indices in m_entities) through
+    // actions, constraints and agents, for hkWorld's island split.
+    void getEdges(hkArray<struct hkUnionFindEdge>& edges);          // 0x001B1BE0
 
     u8 m_04[0x08 - 0x04];
     s32 m_08;             // 0x08: merged as the maximum
@@ -416,7 +419,9 @@ public:
     virtual void vf02();
     virtual void vf03();
     virtual void vf04();
-    virtual void vf05();
+    // Slot 5 (+0x14): a count the simulation island sums over its entities
+    // (island +0x14; hkWorld's island split moves it with the entity).
+    virtual int vf05();
     virtual int getType();                                              // slot 6 (+0x18)
     virtual void vf07();
     virtual void vf08();

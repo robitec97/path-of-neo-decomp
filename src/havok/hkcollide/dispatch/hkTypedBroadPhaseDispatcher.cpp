@@ -22,9 +22,14 @@ struct hkTypedBroadPhaseHandleView {
 static inline const hkTypedBroadPhaseHandleView* hkHandleView(const void* handle) {
     return (const hkTypedBroadPhaseHandleView*)handle;
 }
-// The collidable owning a handle (NULL for none).
+// The collidable owning a handle (NULL for none). The barriers keep clang from
+// dropping the NULL test (the handle was read before; the result is passed by
+// reference); MSVC keeps it.
 static inline const hkCollidable* hkCollidableOfHandle(const void* handle) {
-    return handle != NULL ? (const hkCollidable*)((const u8*)handle - 0x10) : NULL;
+    __asm__("" : "+r"(handle));
+    const hkCollidable* c = handle != NULL ? (const hkCollidable*)((const u8*)handle - 0x10) : NULL;
+    __asm__("" : "+r"(c));
+    return c;
 }
 
 // The listener every table entry starts with: does nothing.
@@ -85,14 +90,12 @@ PON_FUNC(0x00206960) void __thiscall hkTypedBroadPhaseDispatcher_destruct_002069
 // [1][1], [1][2], [2][1], [2][2] -> listener 0x4C000000 (fake slots 1 / 2);
 // the filter 0x4C100000 (fake slot 0) answers yes / no through 0x4C200000 /
 // 0x4C200010.
-// Some seeds have a NULL handle in a new pair (the collidable is then NULL;
-// a lookup through it faults alike in both builds). In the first loop the
-// first handle of the new pair was read before (0x002069E3), so its NULL
-// branch 0x00206A4B cannot run without faulting first.
+// Some seeds have a NULL handle in a new pair (the collidable is then NULL);
+// page 0 is poked so that such a handle reads as id 0 or 9, type 1.
 // PON_TEST: conv=thiscall args=0x40000100,{0|1|3|3},0x40100100,{0|1|2|2},0x4C100000 ret=void use=handles
-// PON_TEST: poke=0x40000100:0x4D000010 poke=0x40000104:0x4D000050 poke=0x40000108:0x4D000010
+// PON_TEST: poke=0x40000100:0x4D000010 poke=0x40000104:0x4D000050 poke=0x40000108:{0x4D000010|0|0x4D000010}
 // PON_TEST: poke=0x4000010C:{0x4D0000D0|0|0x4D0000D0} poke=0x40000110:{0x4D000090|0x4D000090|0}
-// PON_TEST: poke=0x40000114:{0x4D0000D0|0|0x4D0000D0|0x4D0000D0} dead=0x00206A4B-0x00206A4C
+// PON_TEST: poke=0x40000114:{0x4D0000D0|0|0x4D0000D0|0x4D0000D0} poke=0x00000004:{0|9} poke=0x00000008:1
 // PON_TEST: poke=0x40100100:0x4D000010 poke=0x40100104:{0x4D000050|0x4D000090|0x4D0000D0}
 // PON_TEST: poke=0x40100108:{0x4D000050|0x4D000090} poke=0x4010010C:{0x4D000090|0x4D0000D0}
 // PON_TEST: poke=0x4F000124:0x4C000000 poke=0x4F000128:0x4C000000 poke=0x4F000144:0x4C000000

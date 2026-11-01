@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkbase/hkSingletons_001BF500.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkSingletonArray_0037B888@@6B@	0x002B36D4	vftable of the singleton of list node 0x002E4810 (Havok, no RTTI): one slot, the deleting destructor 0x001BF5B0; stored by 0x001BF500 / 0x001BF570
+??_7hkSingletonNameTable_0037B88C@@6B@	0x002B36D8	vftable of the singleton of list node 0x002E481C (Havok, no RTTI): one slot, the deleting destructor 0x001BF620; stored by 0x001BF5E0

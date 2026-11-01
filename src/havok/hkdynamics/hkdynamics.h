@@ -19,6 +19,7 @@
 #include "havok/hkcollide/hkcollide.h"
 #include "Matrix/Shared/havok/SX2CollisionFilter.h"
 #include "Matrix/Shared/havok/SX2Constraints.h"
+#include "havok/hkbase/algorithm/hkUnionFind.h"
 
 // Placement new (MSVC tests the result before the constructor; callers that
 // need the test write it).
@@ -395,10 +396,6 @@ struct hkEntityPair {
     hkEntity* m_entityA;
     hkEntity* m_entityB;
 };
-struct hkLocalPair8 {
-    void* m_a;
-    void* m_b;
-};
 
 // ---- broad phase listeners -----------------------------------------------------------------
 // The broad phase listener interface (vftable 0x002B1E48: deleting destructor
@@ -414,8 +411,11 @@ public:
     // Inline (derived destructors store the vftable themselves); out-of-line
     // copy 0x001A6C10 (hkWorld.cpp).
     virtual ~hkBroadPhaseListener();
-    virtual void addCollisionPair(const hkBroadPhaseHandlePair& pair) = 0;
-    virtual void removeCollisionPair(const hkBroadPhaseHandlePair& pair) = 0;
+    // Pure in the original (both slots of 0x002B1E48 are _purecall); declared
+    // non-pure and bound to _purecall in config/symbols.d (clang traps an
+    // abstract class's deleting destructor).
+    virtual void addCollisionPair(const hkBroadPhaseHandlePair& pair);
+    virtual void removeCollisionPair(const hkBroadPhaseHandlePair& pair);
 };
 // The collector of the islands whose pairs change when a world object's broad
 // phase entry is added or removed (vftable 0x002B1ED0: deleting destructor
@@ -545,16 +545,18 @@ static inline void hkArray_setSizeZero(hkArray<T>& a) {
     a.m_size = 0;
 }
 
-// hkInplaceArray<T, 4>.
-template <typename T>
-struct hkInplaceArray4 : public hkArray<T> {
-    hkInplaceArray4() {
+// hkInplaceArray<T, N>: storage for N elements in place (not owned: bit 31).
+template <typename T, int N>
+struct hkInplaceArray : public hkArray<T> {
+    hkInplaceArray() {
         this->m_data = m_storage;
         this->m_size = 0;
-        this->m_capacityAndFlags = (s32)0x80000004;
+        this->m_capacityAndFlags = (s32)(0x80000000u | N);
     }
-    T m_storage[4];
+    T m_storage[N];
 };
+template <typename T>
+using hkInplaceArray4 = hkInplaceArray<T, 4>;
 
 void hkWorldCallbackUtil_fireActionAdded_001B1E60(hkWorld* world, hkAction* action);
 PON_REF(0x001B1E60, &hkWorldCallbackUtil_fireActionAdded_001B1E60);
@@ -565,6 +567,7 @@ PON_REF(0x001B2090, &hkWorldCallbackUtil_firePhantomRemoved_001B2090);
 PON_REF(0x001AFEE0, &hkSimulationIsland::removeEntity);
 PON_REF(0x001B0C20, &hkSimulationIsland::addAction);
 PON_REF(0x001B1260, &hkSimulationIsland::processPairs);
+PON_REF(0x001B1BE0, &hkSimulationIsland::getEdges);
 
 // The time step (a local of stepDeltaTime: the step and its inverse).
 struct hkStepInfo {
@@ -606,6 +609,12 @@ struct hkIslandAgentEntry {
     u32 m_0C;
 };
 PON_SIZE(hkIslandAgentEntry, 0x10);
+// hkArray::reserveExactly: room for n elements, no more.
+template <typename T>
+static inline void hkArray_reserveExactly(hkArray<T>& a, int n) {
+    if ((a.m_capacityAndFlags & 0x7FFFFFFF) < n)
+        hkArrayUtil::reserve(&a, n, sizeof(T));
+}
 // hkArray::setSize (capacity doubled from the masked capacity).
 template <typename T>
 static inline void hkArray_setSize(hkArray<T>& a, int n) {

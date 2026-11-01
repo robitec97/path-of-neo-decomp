@@ -25,3 +25,7 @@ symbol	address	note
 ??_7hkBroadPhaseListener@@6B@	0x002B1E48	the broad phase listener's vftable (deleting destructor 0x001A67C0, two pure slots); stored by 0x001A6C10 / 0x001A83D0
 ??_7hkWorldObject250@@6B@	0x002B1E9C	the vftable of the world's 8-byte object at +0x250 (deleting destructor 0x001A7460, 0x001B3220); stored by the constructor 0x001AA8A0
 ??_7hkWorld@@6B@	0x002B1FB8	hkWorld's vftable (no RTTI): deleting destructor 0x001AB6D0, getName, slot 2, getClassType 0x001AF720, addObject 0x001AB050
+?addCollisionPair@hkBroadPhaseListener@@UAEXABUhkBroadPhaseHandlePair@@@Z	0x001FA474	hkBroadPhaseListener vftable 0x002B1E48 slot 1 is _purecall (pure virtual, declared non-pure in hkdynamics.h)
+?removeCollisionPair@hkBroadPhaseListener@@UAEXABUhkBroadPhaseHandlePair@@@Z	0x001FA474	hkBroadPhaseListener vftable 0x002B1E48 slot 2 is _purecall (see slot 1)
+??0?$hkLocalArray@H@@QAE@H@Z	0x001A8060	hkLocalArray<int> constructor: folded with hkLocalArray<hkWorldObject*> (hkWorld.cpp; the island split's union-find arrays)
+??1?$hkLocalArray@H@@QAE@XZ	0x001A7E90	hkLocalArray<int> destructor: folded with hkLocalArray<hkWorldObject*> (hkWorld.cpp)

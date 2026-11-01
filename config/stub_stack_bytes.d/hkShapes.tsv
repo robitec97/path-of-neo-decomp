@@ -1,0 +1,16 @@
+# Fake vftable slots of the test fixtures of the Havok shape files (src/havok/hkcollide/shape/, 0x001999B0-0x0019CD4F): addresses outside the image that the fixtures put into stub vftables, with the bytes the real slot pops
+address	bytes	evidence
+0x5B600014	0	shape slot 5, getType() (thiscall, ret)
+0x5B600018	12	shape slot 6, getAabb(transform, tolerance, aabb) (thiscall, ret 0xC)
+0x5B60001C	4	shape slot 7, getMaximumProjection(direction) (thiscall, ret 4; float in ST0)
+0x5B600020	12	shape slot 8, castRay(result, input, output) (thiscall, ret 0xC)
+0x5B600024	12	shape slot 9, castRay(input, body, collector) (thiscall, ret 0xC)
+0x5B600028	0	collection slot 10, getNumChildShapes() (thiscall, ret)
+0x5B60002C	0	collection slot 11, getFirstKey() (thiscall, ret)
+0x5B600030	4	collection slot 12, getNextKey(key) (thiscall, ret 4)
+0x5B600034	8	collection slot 13, getChildShape(key, buffer) (thiscall, ret 8)
+0x5B610000	16	ray shape collection filter slot 0, isCollisionEnabled(result, input, collection, key) (thiscall, ret 0x10)
+0x5B620000	8	ray hit collector slot 0, addRayHit(body, output) (thiscall, ret 8)
+0x5B630000	4	object slot 0, deleting destructor(flags) (thiscall, ret 4)
+0x5B640004	4	point collector slot 1, addCdPoint(point) (thiscall, ret 4)
+0x5B650004	8	body pair collector slot 1, addCdBodyPair(bodyA, bodyB) (thiscall, ret 8)

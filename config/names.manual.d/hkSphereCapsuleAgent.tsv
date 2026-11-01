@@ -1,0 +1,30 @@
+# Names of src/havok/hkcollide/agent/hkSphereCapsuleAgent.cpp (Havok library; names are hypotheses after Havok's agent interface)
+address	name	kind
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190150	hkSphereCapsuleAgent::createSphereCapsuleAgent	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190180	hkSphereCapsuleAgent::createCapsuleSphereAgent	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x001901B0	hkSphereCapsuleAgent::processCollision	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190500	hkSphereCapsuleAgent::getClosestPoints	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x001907B0	hkSphereCapsuleAgent::staticGetClosestPoints	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190A60	hkSphereCapsuleAgent::staticGetPenetrations	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190BB0	hkSphereCapsuleAgent::getPenetrations	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190BD0	hkSymmetricAgent<hkSphereCapsuleAgent>::getPenetrations	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190C30	hkSymmetricAgent<hkSphereCapsuleAgent>::staticGetPenetrations	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190C90	hkSymmetricAgent<hkSphereCapsuleAgent>::getClosestPoints	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190CF0	hkSymmetricAgent<hkSphereCapsuleAgent>::staticGetClosestPoints	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190D50	hkSymmetricAgent<hkSphereCapsuleAgent>::staticLinearCast	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190E50	hkSymmetricAgent<hkSphereCapsuleAgent>::processCollision	function
+# evidence: timer "TtSphereCapsule" (0x002B0C98); vftables 0x002B0C58 / 0x002B0C78; agent table of registerAgent 0x00190EB0; slot/role as commented above the definition
+0x00190EB0	hkSphereCapsuleAgent::registerAgent	function

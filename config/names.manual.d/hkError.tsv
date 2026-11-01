@@ -1,0 +1,3 @@
+address	name	kind
+# evidence: The text goes through a string stream into a 0x200-byte buffer first. (src/havok/hkbase/error/hkError.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182D00	hkErrorReport	function

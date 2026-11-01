@@ -1,0 +1,5 @@
+# Callee argument types of src/havok/hkdynamics/world/hkWorld.cpp (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001A8430		ptr,bool	hkWorld::updatePhantomOverlaps(phantom, hkBool): 0x001A9E40 builds the hkBool in the argument slot (`push ecx; mov byte [esp], 1`): upper bits stale
+0x001AC770		ptr,bool	hkSimpleShapePhantom::addOverlappingCollidable(collidable, hkBool): 0x001A8430 builds the hkBool in the argument slot
+0x001AAFC0		ptr,bool	hkWorld::setCollisionFilter(filter, hkBool): callers push a byte

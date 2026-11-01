@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkBoxBoxAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkBoxBoxAgent@@6B@	0x002B0CD8	the box-box agent's vftable (Havok, no RTTI): 0x00198CF0, 0x00191B10, 0x001918E0, 0x0019E730, 0x001917E0, 0x00191650, 0x0019CD00, 0x001896F0; stored by 0x00191720
+??0hkBoxBoxManifold@@QAE@XZ	0x001A1600	the box-box contact manifold's constructor (another file: zeroes the eight points' ids, the counts at +0x50 / +0x54 and the byte at +0x58); createBoxBoxAgent 0x00191720 builds one at agent+0x10

@@ -655,6 +655,19 @@ PON_FUNC(0x0010B337) SX2BlendAnimationJoint::SX2BlendAnimationJoint(SX2Character
     bodyA->m_constraint = this;
 }
 
+// The deleting destructor seen from the hkEntityListener part (+8, slot 0 of the
+// vftable 0x0029F9D8): MSVC's adjustor thunk `??_ESX2BlendAnimationJoint@@W7AEPAXI@Z`,
+// `sub ecx, 8` and a jump to the deleting destructor 0x0010B395. Written out for
+// the port, where clang's own thunk is not emitted as a function (added
+// 2026-11-01 with src/unknown/StaticInitializers.cpp; the generated row of this
+// address in config/generated_functions.d/SX2CharacterRigidBody.tsv is superseded).
+void* __thiscall SX2BlendAnimationJoint_DeletingDtor_0010B395(SX2BlendAnimationJoint* joint, u32 flags);
+PON_REF(0x0010B395, &SX2BlendAnimationJoint_DeletingDtor_0010B395);
+// PON_TEST: conv=thiscall args={0|1} ret=ptr stub=0x0010B395:this
+PON_FUNC(0x0010B38D) void* __thiscall SX2BlendAnimationJoint_ListenerDeletingDtor(void* listener, u32 flags) {
+    return SX2BlendAnimationJoint_DeletingDtor_0010B395((SX2BlendAnimationJoint*)((u8*)listener - 8), flags);
+}
+
 // PON_TEST: conv=thiscall ret=void
 PON_FUNC(0x0010B3C0) SX2BlendAnimationJoint::~SX2BlendAnimationJoint() {
     ;
@@ -722,6 +735,16 @@ PON_FUNC(0x0010B5F7) SX2RagDollJoint::SX2RagDollJoint(SX2CharacterRigidBody* bod
                                                       const hkVector4& pivot)
     : hkRagdollConstraint(CinfoAddress(SX2RagDollJointCinfo(bodyA, bodyB, pivot))) {
     bodyA->m_constraint = this;
+}
+
+// The deleting destructor seen from the hkEntityListener part (+8, slot 0 of the
+// vftable 0x0029FA1C): the adjustor thunk `??_ESX2RagDollJoint@@W7AEPAXI@Z`
+// (`sub ecx, 8`, jump to 0x0010B65B), written out for the port as above.
+void* __thiscall SX2RagDollJoint_DeletingDtor_0010B65B(SX2RagDollJoint* joint, u32 flags);
+PON_REF(0x0010B65B, &SX2RagDollJoint_DeletingDtor_0010B65B);
+// PON_TEST: conv=thiscall args={0|1} ret=ptr stub=0x0010B65B:this
+PON_FUNC(0x0010B653) void* __thiscall SX2RagDollJoint_ListenerDeletingDtor(void* listener, u32 flags) {
+    return SX2RagDollJoint_DeletingDtor_0010B65B((SX2RagDollJoint*)((u8*)listener - 8), flags);
 }
 
 // PON_TEST: conv=thiscall ret=void

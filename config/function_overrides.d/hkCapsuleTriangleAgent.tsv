@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkcollide/agent/hkCapsuleTriangleAgent.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00189690	0x00189690-0x001896A9	the agents' class operator delete (memory class 0x1A), missed by Ghidra (called only from exception-handler funclets 0x00216E84 ...)
+0x001896F0	0x001896F0-0x001896F2	agent vftable slot 7 (`ret 0xC`), missed by Ghidra; in the vftables 0x002B0B7C, 0x002B0B9C, 0x002B0BEC, 0x002B0C1C, 0x002B0C3C, 0x002B0C74 ...

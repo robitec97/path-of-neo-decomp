@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/havok/hkcollide/agent/hkListAgent.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00193520	??_GhkListAgent@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x28|0x2C} poke=0x4F000114:{0x80000004|8}	slot 0 of the list agent's vftable (0x002B0D58): ~hkListAgent (0x00193320), then the agents' operator delete (memory class 0x1A, size from +4) when flag & 1
+0x00193640	??_G?$hkSymmetricAgent@VhkListAgent@@@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x28|0x2C}	slot 0 of the symmetric list agent's vftable (0x002B0D78): its destructor 0x00193670 (a jump to ~hkListAgent), then operator delete (memory class 0x1A) when flag & 1

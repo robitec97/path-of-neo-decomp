@@ -1,0 +1,11 @@
+# Fake vftable slots and functions of the test fixtures of src/havok/hkbase/hkBaseSystem.cpp (addresses outside the image) with the bytes the real one pops
+address	bytes	evidence
+0x5A570004	0	console fixture slot 1: getOut()
+0x5A570008	0	console fixture slot 2: getError()
+0x5A580000	0	singleton creation function (cdecl, no arguments)
+0x5A580010	0	singleton creation function (cdecl, no arguments)
+0x5A580020	0	singleton creation function (cdecl, no arguments)
+0x5A590004	0	hook fixture slot 1: onInit()
+0x5A5A0034	4	error handler fixture slot 13: print(text)
+0x5A5B0030	24	error handler fixture slot 12: showMessage(type, id, text, file, line, hkBool)
+0x5A5B0038	4	error handler fixture slot 14: stripPath(file)

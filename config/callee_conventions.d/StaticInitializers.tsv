@@ -1,0 +1,17 @@
+# Calling conventions of callees of src/unknown/StaticInitializers.cpp and HavokStaticInitializers.cpp
+# whose Ghidra signature lost `thiscall` (so ECX, the object, was not compared at calls to them).
+address	conv	evidence
+0x0001B3D9	thiscall	DkString::_Eos: reads the string from ECX (reconstructed as a member, src/Matrix/Scripts/ScriptObjects.cpp)
+0x0001B51B	thiscall	DkString::_Tidy: reads the string from ECX (member; ~basic_string calls it with ECX = the string)
+0x0003F4BD	thiscall	RpgInterface::~RpgInterface: `jmp` to the page list's Clear with ECX unchanged (src/unknown/RpgInterface.cpp)
+0x0004943A	thiscall	SX3ListSet_002F3200::~SX3ListSet_002F3200: destructor, ECX = the object (src/Matrix/Shared/General/SX3Player.cpp)
+0x000A5367	thiscall	SX3Scheduler::~SX3Scheduler: destructor, ECX = the scheduler (src/Matrix/Shared/AI/SX3Scheduler.cpp)
+0x000FA33B	thiscall	hkVector4::hkVector4: constructor, returns ECX
+0x001100F5	thiscall	Mat4::Mat4(row0, row1, row2, row3): stores the rows through ECX, `ret 0x10` (src/unknown/Matrix.cpp)
+0x00117067	thiscall	DataSetMap::DataSetMap: constructor, ECX = the map (src/SU/SU_DataSet.cpp)
+0x00156B7F	thiscall	XBMemoryMap::~XBMemoryMap: destructor, ECX = the map (src/unknown/XBMemory.cpp)
+0x001835D0	thiscall	Havok destructor: `mov dword ptr [ecx], 0x0029EAFC` (hkBaseObject's vftable); called with ECX = the object by the atexit destructor 0x0021BB40
+0x001854F0	thiscall	hkClass::hkClass: stores its eight stack arguments at ECX+8..+0x24, the vftable 0x002B0624 at [ECX]; `ret 0x20`
+0x0019CD20	thiscall	Havok constructor: `mov eax, ecx`, stores [eax+8] = 0 and the vftable 0x002B17D0
+0x001B3310	thiscall	Havok constructor: `mov eax, ecx`, stores [eax+6] = 1 and the vftable 0x002B314C
+0x001B3D10	thiscall	thunk: `jmp` to hkSerializable::~hkSerializable (0x000FF158) with ECX unchanged

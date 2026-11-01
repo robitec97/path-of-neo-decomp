@@ -1,0 +1,44 @@
+# Names of src/havok/hkcollide/agent/hkListAgent.cpp (Havok library; names are hypotheses after Havok's agent interface)
+address	name	kind
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192CE0	hkCdBodyPairCollectorB::getEarlyOut	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192CF0	hkListAgent::cleanup	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192D20	hkListAgent::processCollision	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192D80	hkListAgent::getClosestPoints	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192DE0	hkListAgent::linearCast	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192E50	hkListAgent::getPenetrations	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192EC0	hkListAgent::vf07	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x001931B0	hkListAgent::hkListAgent	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00193320	hkListAgent::~hkListAgent	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00193380	hkSymmetricAgent<hkListAgent>::getPenetrations	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x001933E0	hkSymmetricAgent<hkListAgent>::getClosestPoints	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00193440	hkSymmetricAgent<hkListAgent>::processCollision	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x001934A0	hkSymmetricAgent<hkListAgent>::vf07	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x001934C0	hkListAgent::createListAAgent	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00193550	hkSymmetricAgent<hkListAgent>::linearCast	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00193670	hkSymmetricAgent<hkListAgent>::~hkSymmetricAgent	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00193680	hkListAgent::createListBAgent	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00192FF0	hkSymmetricAgent<hkListAgent>::staticGetPenetrations	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x00193050	hkSymmetricAgent<hkListAgent>::staticGetClosestPoints	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x001930B0	hkSymmetricAgent<hkListAgent>::staticLinearCast	function
+# evidence: list shape children (+0x0C), registered for type 10 (HK_SHAPE_LIST) by 0x001936F0; vftables 0x002B0D58 / 0x002B0D78; slot/role as commented above the definition
+0x001936F0	hkListAgent::registerAgent	function

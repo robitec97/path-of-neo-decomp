@@ -1,0 +1,43 @@
+address	name	kind
+# evidence: hkStreamWriter's default seek: not supported (HK_FAILURE). (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184590	hkStreamWriter::seek	function
+# evidence: hkStreamReader's default skip: reads into a scratch buffer, 0x200 bytes at a time, until done or nothing more comes; the bytes skipped. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x001849B0	hkStreamReader::skip	function
+# evidence: The buffer is used up: keeps the marked bytes (moved to a 0x200-aligned position), then reads as much as fits. HK_FAILURE when the stream is bad or gives nothing. decides between dropping and keeping.) (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x001845A0	hkBufferedStreamReader::refillBuffer	function
+# evidence: Slot 2: from the buffer, refilling it while more is wanted. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184690	hkBufferedStreamReader::read	function
+# evidence: Slot 3. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184720	hkBufferedStreamReader::skip	function
+# evidence: Slot 1: bytes left in the buffer, or a good stream. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184770	hkBufferedStreamReader::isOk	function
+# evidence: Slot 4. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x001847B0	hkBufferedStreamReader::markSupported	function
+# evidence: Slot 5: HK_FAILURE when the limit exceeds the buffer. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x001847D0	hkBufferedStreamReader::setMark	function
+# evidence: Slot 6. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x001847F0	hkBufferedStreamReader::rewindToMark	function
+# evidence: Slot 7: only when the stream behind can seek. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184810	hkBufferedStreamReader::seekTellSupported	function
+# evidence: Slot 8: drops the buffer and the mark, then seeks the stream. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184850	hkBufferedStreamReader::seek	function
+# evidence: Slot 9: the stream's position minus what is still buffered. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184870	hkBufferedStreamReader::tell	function
+# evidence: see the source (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184890	hkBufferedStreamReader::~hkBufferedStreamReader	function
+# evidence: see the source (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184930	hkBufferedStreamReader::hkBufferedStreamReader	function
+# evidence: Writes the buffer to the stream; the bytes written (the buffer is emptied only when all went out). A memory buffer (no stream) writes nothing. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184A10	hkBufferedStreamWriter::flushBuffer	function
+# evidence: Slot 2: into the buffer, flushing it whenever it is full (inline flush); a flush that fails ends the write with the bytes taken so far. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184A60	hkBufferedStreamWriter::write	function
+# evidence: Slot 3. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184B20	hkBufferedStreamWriter::flush	function
+# evidence: Slot 1: the stream's state, else whether the memory buffer has room. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184B30	hkBufferedStreamWriter::isOk	function
+# evidence: see the source (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184B70	hkBufferedStreamWriter::~hkBufferedStreamWriter	function
+# evidence: A writer into a fixed buffer; a string buffer is cleared and keeps room for the terminating zero. (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184C20	hkBufferedStreamWriter::hkBufferedStreamWriter	function
+# evidence: A buffer in front of a writer (the buffer is the writer's own). (src/havok/hkbase/hkStreams.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184CA0	hkBufferedStreamWriter::hkBufferedStreamWriter	function

@@ -1,0 +1,15 @@
+# Function bodies of src/havok/hkdynamics/world/hkWorld.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001A6080	0x001A6080-0x001A608E	hkRigidBody's getCinfoFunc: entry 3 of the hkClass function table 0x002B1C08 (only reference); push arg 2, ECX = arg 1, call 0x001AE9B0, ret
+0x001A6090	0x001A6090-0x001A609E	hkRigidBody's updateFromCinfoFunc: entry 4 of 0x002B1C08; the same shape calling 0x001AF680
+0x001A61E0	0x001A61E0-0x001A61E8	destroyCinfoFunc of 0x002B1C08 / 0x002B20A8 / 0x002B2150 / 0x002B21C0 (only references): ECX = arg 1, jmp 0x000FED71
+0x001A6A20	0x001A6A20-0x001A6A25	hkNullContactMgr::addContactPoint: slot 1 of the vftable 0x002B1E68 (only reference): xor ax, ax; ret 0x10
+0x001A6B40	0x001A6B40-0x001A6B64	the backstepping listener's contactPointAddedCallback: slot 0 of the vftable 0x002B1E84 (only reference)
+0x001A6D50	0x001A6D50-0x001A6D55	hkNullContactMgrFactory::createContactMgr: slot 1 of the vftable 0x002B1E94 (only reference): lea eax, [ecx + 8]; ret 0xc
+0x001A7820	0x001A7820-0x001A7829	hkNullCollisionFilter::isCollisionEnabled (collidable / collidable, ray / collidable): slot 0 of the vftables 0x002B1EB8 and 0x002B1EA4 (only references); result = true, ret 0xc
+0x001A7830	0x001A7830-0x001A7839	hkNullCollisionFilter::isCollisionEnabled (shape collection): slot 0 of 0x002B1EB0; ret 0x18
+0x001A7840	0x001A7840-0x001A7849	hkNullCollisionFilter::isCollisionEnabled (ray / shape collection): slot 0 of 0x002B1EA8; ret 0x10
+0x001A79B0	0x001A79B0-0x001A79DC,0x001A79E0-0x001A7A18	hkEntity's NULL-action removal: only the tail jump of 0x001A7A20 (0x001A7A92) reaches it
+0x001A8220	0x001A8220-0x001A82E2	the island pair collector's addCollisionPair: slot 1 of its vftable 0x002B1ED0 (only reference)
+0x001A7A20	0x001A7A20-0x001A7A4C,0x001A7A50-0x001A7A96	hkEntity::removeNullEntries without the code of 0x001A79B0, which Ghidra merged into it (0x001A7A20 ends with a tail jump to 0x001A79B0)
+0x001A67C0	0x001A67C0-0x001A67E5	the broad phase listener's deleting destructor: slot 0 of its vftable 0x002B1E48 (only reference)

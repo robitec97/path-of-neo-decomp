@@ -1,0 +1,7 @@
+address	name	kind
+# evidence: Prints each address through the callback. (src/havok/hkbase/hkStackTracer.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185570	hkStackTracer::dumpStackTrace	function
+# evidence: The return addresses of the caller's frames (EBP chain), at most maxDepth, while the frames lie above the current stack pointer. (src/havok/hkbase/hkStackTracer.cpp; names hypotheses unless RTTI/Havok strings)
+0x001855E0	hkStackTracer::getStackTrace	function
+# evidence: see the source (src/havok/hkbase/hkStackTracer.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185620	hkStackTracer::hkStackTracer	function

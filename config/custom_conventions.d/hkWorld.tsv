@@ -1,0 +1,6 @@
+# /GL register conventions of src/havok/hkdynamics/world/hkWorld.cpp (see config/custom_conventions.tsv)
+address	registers	evidence
+0x001A7490	edi,esi	reads EDI (the world) and ESI (the output array) without setting them; the caller 0x001A7AA0 loads both and pushes nothing
+0x001A7530	esi	reads ESI (the output array) and one stack word (the world); 0x001A7AA0 pushes the world and loads ESI
+0x001A7680	esi,ebx	reads ESI (the world) and EBX (the output array); 0x001A7AA0 loads both and pushes nothing
+0x001A9450	esi	reads ESI (the destination agent list, island + 0x68) and one stack word (the source list); 0x001A9740 loads ESI and pushes the source

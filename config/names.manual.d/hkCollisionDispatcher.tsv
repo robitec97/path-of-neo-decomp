@@ -1,0 +1,19 @@
+address	name	kind
+# evidence: fills the four 32x32 function tables of the dispatcher (+0x18C/+0x118C/+0x218C/+0x318C) with the default creation function (+8) and the empty function 0x001D66A0, entry depth 100; called by the constructor and 0x00197A90 (descriptive)
+0x001975B0	hkCollisionDispatcher::resetCreationFunctions	function
+# evidence: stores its byte argument at +0x4D8D, the switch the "Agent handling types ... would override" check (0x001976B0) tests; the game toggles it around two agent registrations (name from the game's declaration, hypothesis)
+0x00197630	hkCollisionDispatcher::setEnableChecks	function
+# evidence: installs a reference counted object in row and column `quality` of the 8x8 table at +0x0C, releasing the old ones (descriptive)
+0x00197640	hkCollisionDispatcher::setQualityObject	function
+# evidence: writes the agent functions into the tables for a type pair and, through the alternate type rules (+0x4D90), for inheriting types; formats "Agent handling types <%s-%s> would override more specialized agent <%s-%s>" (0x002B0E80) with 0x00199850 (descriptive)
+0x001976B0	hkCollisionDispatcher::updateTableWithAgent	function
+# evidence: ORs the type bit masks (+0x10C) along the alternate type rules, recursively (descriptive)
+0x00197900	hkCollisionDispatcher::addTypeMask	function
+# evidence: called by every agent's registration function with an hkCollisionAgentFuncs and two shape types; keeps the registrations at +0x4D9C and calls 0x001976B0 (Havok's agent registration; name hypothesis)
+0x00197970	hkCollisionDispatcher::registerCollisionAgent	function
+# evidence: called by 0x001997C0 with pairs of shape types (sphere -> convex, list -> collection, ...); records the rule at +0x4D90 and rebuilds the tables from the registrations (name hypothesis)
+0x00197A90	hkCollisionDispatcher::registerAlternateShapeType	function
+# evidence: stores the vftable 0x002B0F44, the default creation function, the reference counted quality object (64 times), the type masks 1 << i (descriptive)
+0x00197BF0	hkCollisionDispatcher::hkCollisionDispatcher	function
+# evidence: releases the 64 quality objects, frees the two arrays, stores hkBaseObject's vftable
+0x00197CA0	hkCollisionDispatcher::~hkCollisionDispatcher	function

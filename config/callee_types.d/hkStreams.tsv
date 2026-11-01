@@ -1,0 +1,4 @@
+# address	ret	args	evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00184C20		int,int,bool	hkBufferedStreamWriter(void* buffer, int size, hkBool isString): reads only the byte of its third argument; callers construct the hkBool in the argument slot
+0x00184510		int,int,bool	hkOstream(void* buffer, int size, hkBool isString): passes the hkBool on by value (its byte)

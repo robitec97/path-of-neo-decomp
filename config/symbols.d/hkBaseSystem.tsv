@@ -1,0 +1,12 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkbase/hkBaseSystem.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkDefaultError@@6B@	0x002B055C	the default error handler's vftable (Havok, no RTTI; 15 slots: 0x00183E60, 0x00183C60 x2, 0x00183CB0, 0x00183D00, 0x00183B20, 0x00183FC0 x3, 0x001840A0 x3, 0x00183950, 0x00183AF0, 0x00183910)
+??_7hkBaseSystemHook@@6B@	0x002B0554	vftable of the singleton at 0x0037B1B0 (two slots: deleting destructor 0x001835A0, the empty 0x001D66A0); stored by its creation function 0x001838E0
+??1hkBaseSystemHook@@UAE@XZ	0x001835D0	its destructor is the library's folded empty destructor (vptr = hkBaseObject's vftable); 0x001835A0 calls it
+??1hkStackTracer@@UAE@XZ	0x001835D0	hkStackTracer's destructor is the folded empty destructor: showMessage 0x00183950 calls 0x001835D0 for its local tracer (at 0x00183AA5)
+?onInit@hkBaseSystemHook@@UAEXXZ	0x001D66A0	slot 1 of the hook's vftable 0x002B0554: Havok's empty function (src/havok/hkbase/hkFoldedStubs.cpp)
+?errorMessage@hkDefaultError@@UAEXPBDH00H@Z	0x00183C60	slot 2 of the default handler: the same body as slot 1 (assertMessage, folded)
+?disableErrorAt@hkDefaultError@@UAEXPBDH@Z	0x00183FC0	slot 7: the same body as slot 6 (disableAssertAt, folded)
+?disableWarningAt@hkDefaultError@@UAEXPBDH@Z	0x00183FC0	slot 8: the same body as slot 6 (folded)
+?enableErrorAt@hkDefaultError@@UAEXPBDH@Z	0x001840A0	slot 10: the same body as slot 9 (enableAssertAt, folded)
+?enableWarningAt@hkDefaultError@@UAEXPBDH@Z	0x001840A0	slot 11: the same body as slot 9 (folded)

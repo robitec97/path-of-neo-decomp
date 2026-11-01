@@ -1,0 +1,253 @@
+address	name	kind
+# evidence: returns 0x0037B220, the class description of "hkCollisionFilter" (0x002B127C); RTTI hkCollisionFilter vftable slot 3
+0x001999B0	hkCollisionFilter::getClassType	function
+# evidence: shape+8 = cinfo+0 (the user data member "userData" of hkShape's reflection, 0x002B1354); called by the reflection helper 0x0019A660 (descriptive)
+0x001999C0	hkShape::setFromCinfo	function
+# evidence: cinfo+0 = shape+8 (descriptive)
+0x001999D0	hkShape::getCinfo	function
+# evidence: hkShape RTTI vftable slot 7: projection of the AABB under the identity transform onto the argument (hypothesis: getMaximumProjection)
+0x001999E0	hkShape::getMaximumProjection	function
+# evidence: returns 0x0037B248, hkBvTreeShape's class description (RTTI vftable slot 3)
+0x00199AB0	hkBvTreeShape::getClassType	function
+# evidence: timer string "TthkShapeCollection::castRay"
+0x00199AC0	hkShapeCollection::castRay	function
+# evidence: timer string "TthkShapeCollection::getAabb"
+0x00199C10	hkShapeCollection::getAabb	function
+# evidence: timer string "TthkShapeCollection::getMaximumProjection"
+0x00199D10	hkShapeCollection::getMaximumProjection	function
+# evidence: timer string "TthkShapeCollection::castRay"; slot 9 (castRay with a body and a hit collector)
+0x00199DE0	hkShapeCollection::castRayWithCollector	function
+# evidence: returns 0x0037B270, the description of "hkShapeCollection" (0x002B1340)
+0x00199F20	hkShapeCollection::getClassType	function
+# evidence: [this] = 0; base of every shape construction info (descriptive)
+0x00199F30	hkShapeCinfo::hkShapeCinfo	function
+# evidence: returns 0x0037B298, the description of "hkShape" (0x002B1370); RTTI hkShape slot 3
+0x00199F40	hkShape::getClassType	function
+# evidence: calls 0x00199F30 only; base constructor of the convex (0x0019A070) and list (0x0019CB40) infos (descriptive)
+0x00199F50	hkShapeCinfo2::hkShapeCinfo2	function
+# evidence: user data and +0x0C (the member "radius" of hkConvexShape's reflection) into an info
+0x00199F60	hkConvexShape::getCinfo	function
+# evidence: hkConvexShape RTTI slot 7: slot 12 (supporting vertex) dotted with the direction, plus the radius
+0x00199F80	hkConvexShape::getMaximumProjection	function
+# evidence: hkConvexShape RTTI slot 9: slot 8 (castRay), then the collector's slot 0 with the rotated normal
+0x00199FE0	hkConvexShape::castRayWithCollector	function
+# evidence: base info, then radius = the global 0x002E4784 (0.05)
+0x0019A070	hkConvexShapeCinfo::hkConvexShapeCinfo	function
+# evidence: returns 0x0037B2E8, the description of "hkConvexShape" (0x002B13A4)
+0x0019A090	hkConvexShape::getClassType	function
+# evidence: hkTriangleShape RTTI slot 5: returns 5 (HK_SHAPE_TRIANGLE)
+0x0019A0A0	hkTriangleShape::getType	function
+# evidence: `return 3`; hkTriangleShape slot 15 and hkBvTreeShape slot 5 (HK_SHAPE_BV_TREE), folded (descriptive)
+0x0019A0B0	hkTriangleShape::getNumCollisionSpheres	function
+# evidence: hkTriangleShape slot 10: writes 3, true, 0x10 (descriptive)
+0x0019A0C0	hkTriangleShape::getCollisionSpheresInfo	function
+# evidence: convex info, then the three vertices
+0x0019A0E0	hkTriangleShape::getCinfo	function
+# evidence: hkTriangleShape slot 13: vertices of u16 byte-offset ids, id | 0x3F000000 in w (descriptive)
+0x0019A110	hkTriangleShape::convertVertexIdsToVertices	function
+# evidence: hkTriangleShape slot 14: vertex A (descriptive)
+0x0019A150	hkTriangleShape::getFirstVertex	function
+# evidence: hkTriangleShape slot 6 (hkShape slot 6 = getAabb, HavokLib.h)
+0x0019A160	hkTriangleShape::getAabb	function
+# evidence: hkTriangleShape slot 11: the vertices with w = radius (descriptive)
+0x0019A200	hkTriangleShape::getCollisionSpheres	function
+# evidence: hkTriangleShape slot 8 (castRay, HavokLib.h)
+0x0019A240	hkTriangleShape::castRay	function
+# evidence: hkTriangleShape slot 12: the vertex with the largest dot product, id in w (descriptive)
+0x0019A590	hkTriangleShape::getSupportingVertex	function
+# evidence: reflection table 0x002B13E4 entry 3 (descriptive)
+0x0019A650	hkTriangleShape_getCinfoFunc	function
+# evidence: shared reflection table entry 4: 0x001999C0 with the arguments (descriptive)
+0x0019A660	hkShape_setFromCinfoFunc	function
+# evidence: returns 0x0037B310, the description of "hkTriangleShape" (0x002B1414)
+0x0019A670	hkTriangleShape::getClassType	function
+# evidence: reflection table 0x002B13E4 entry 1: placement construction of the info (descriptive)
+0x0019A680	hkTriangleShapeCinfo_construct	function
+# evidence: reflection table 0x002B13E4 entry 0: new triangle from an info (descriptive)
+0x0019A6F0	hkTriangleShape_create	function
+# evidence: reflection table 0x002B1448 entry 3 (the members "vertexA", "vertexB", name "hkCapsuleShape"): 0x00185760 with the arguments (descriptive)
+0x0019A750	hkCapsuleShape_getCinfoFunc	function
+# evidence: reflection table 0x002B1448 entry 4: 0x00185790 with the arguments (descriptive)
+0x0019A760	hkCapsuleShape_updateFromCinfoFunc	function
+# evidence: returns 0x0037B338, the description of "hkCapsuleShape" (0x002B1460); slot 3 of the capsule's vftable 0x002B0A00
+0x0019A770	hkCapsuleShape::getClassType	function
+# evidence: reflection table 0x002B1448 entry 0: 0x30 bytes, memory class 0x22, the capsule constructor 0x001861E0 (descriptive)
+0x0019A780	hkCapsuleShape_create	function
+# evidence: convex info, then vertexA = 0, vertexB = (1, 0, 0) (the capsule members); the game calls it hkShellShapeCinfo
+0x0019A7E0	hkCapsuleShapeCinfo::hkCapsuleShapeCinfo	function
+# evidence: reflection table 0x002B1448 entry 1: placement construction of the capsule info (descriptive)
+0x0019A810	hkCapsuleShapeCinfo_construct	function
+# evidence: hkConvexWelderShape RTTI slot 6: tail call of the welded shape's slot 6
+0x0019A870	hkConvexWelderShape::getAabb	function
+# evidence: hkConvexWelderShape RTTI slot 5: returns 20
+0x0019A880	hkConvexWelderShape::getType	function
+# evidence: hkConvexWelderShape RTTI slot 8: the welded shape's slot 8
+0x0019A890	hkConvexWelderShape::castRay	function
+# evidence: hkConvexWelderShape RTTI slot 9: the welded shape's slot 9 with a child body
+0x0019A8B0	hkConvexWelderShape::castRayWithCollector	function
+# evidence: base info, +4 = 0 (the member "compoundShapeToBeWelded"); the game's SX2Physics.cpp calls it so
+0x0019A8F0	hkConvexWelderShapeCinfo::hkConvexWelderShapeCinfo	function
+# evidence: reflection table 0x002B1480 entry 3: 0x00199F60 with the arguments (descriptive)
+0x0019A910	hkConvexWelderShape_getCinfoFunc	function
+# evidence: returns 0x0037B360, the description of "hkConvexWelderShape" (0x002B14B0); RTTI slot 3
+0x0019A920	hkConvexWelderShape::getClassType	function
+# evidence: reflection table 0x002B1480 entry 1 (descriptive)
+0x0019A930	hkConvexWelderShapeCinfo_construct	function
+# evidence: reflection table 0x002B1480 entry 0: 0x10 bytes, vftable 0x0029F510 (descriptive)
+0x0019A980	hkConvexWelderShape_create	function
+# evidence: jmp 0x00199F60; called by the sphere's reflection helper 0x001A3ED0 (descriptive)
+0x0019A9C0	hkSphereShape::getCinfo	function
+# evidence: slot 5 of the sphere's vftable 0x002B14C8: 4 (HK_SHAPE_SPHERE); the game's name (SX2Physics.cpp)
+0x0019A9D0	hkSphereShape::getType	function
+# evidence: sphere slot 10: 1, true, 0x10 (descriptive)
+0x0019A9E0	hkSphereShape::getCollisionSpheresInfo	function
+# evidence: sphere slot 12: the zero vector (descriptive)
+0x0019AA00	hkSphereShape::getSupportingVertex	function
+# evidence: sphere slot 13: zero vectors (descriptive)
+0x0019AA20	hkSphereShape::convertVertexIdsToVertices	function
+# evidence: sphere slot 14: the zero vector (descriptive)
+0x0019AA50	hkSphereShape::getFirstVertex	function
+# evidence: sphere slot 6: translation +- (tolerance + radius)
+0x0019AA70	hkSphereShape::getAabb	function
+# evidence: sphere slot 8: ray-sphere quadratic (castRay, HavokLib.h slot)
+0x0019AAB0	hkSphereShape::castRay	function
+# evidence: the game's constructor hkSphereShape(float) (config/symbols.d/SX2Physics.tsv)
+0x0019ACA0	hkSphereShape::hkSphereShape	function
+# evidence: sphere slot 11: (0, 0, 0, radius) (descriptive)
+0x0019ACC0	hkSphereShape::getCollisionSpheres	function
+# evidence: vftables 0x0029F0B0, 0x0029F0DC, 0x002B14C8 from an info's user data and radius
+0x0019AD00	hkSphereShape::hkSphereShape_fromCinfo	function
+# evidence: slot 5 of the box's vftable 0x002B1610: 6 (HK_SHAPE_BOX)
+0x0019AD30	hkBoxShape::getType	function
+# evidence: box slot 10: 8, true, 0x10 (descriptive)
+0x0019AD40	hkBoxShape::getCollisionSpheresInfo	function
+# evidence: |h.x c0| + |h.y c1| + |h.z c2| + radius around the translation; called by the box's getAabb (descriptive)
+0x0019AD60	hkAabbUtil_calcAabb	function
+# evidence: convex info and +0x10 (half extents); called by 0x001A3F80 (descriptive)
+0x0019AE00	hkBoxShape::getCinfo	function
+# evidence: box slot 6
+0x0019AE20	hkBoxShape::getAabb	function
+# evidence: box slot 12: the half extents with the direction's signs, the sign bits as id (descriptive)
+0x0019AE50	hkBoxShape::getSupportingVertex	function
+# evidence: box slot 13: half extents times the corner table 0x002B1510 (descriptive)
+0x0019AE90	hkBoxShape::convertVertexIdsToVertices	function
+# evidence: box slot 11: the eight corners with w = radius (table 0x002B1590) (descriptive)
+0x0019AEF0	hkBoxShape::getCollisionSpheres	function
+# evidence: box slot 8: slab test (castRay, HavokLib.h slot)
+0x0019AF50	hkBoxShape::castRay	function
+# evidence: the game's constructor hkBoxShape(const hkVector4&, float) (config/symbols.d/SX2Physics.tsv)
+0x0019B0D0	hkBoxShape::hkBoxShape	function
+# evidence: vftables 0x0029F0B0, 0x0029F0DC, 0x002B1610 from an info
+0x0019B130	hkBoxShape::hkBoxShape_fromCinfo	function
+# evidence: slot 5 of the convex vertices shape's vftable 0x002B1658: 8 (HK_SHAPE_CONVEX_VERTICES)
+0x0019B190	hkConvexVerticesShape::getType	function
+# evidence: slot 10: +0xD0 (the vertex count), true, 0x10 (descriptive)
+0x0019B1A0	hkConvexVerticesShape::getCollisionSpheresInfo	function
+# evidence: slot 14: vertex 0 of the first block (descriptive)
+0x0019B1C0	hkConvexVerticesShape::getFirstVertex	function
+# evidence: slot 12: the vertex of the largest dot product over the transposed blocks (descriptive)
+0x0019B1F0	hkConvexVerticesShape::getSupportingVertex	function
+# evidence: slot 13 (descriptive)
+0x0019B3C0	hkConvexVerticesShape::convertVertexIdsToVertices	function
+# evidence: slot 8: ray clipped by the plane equations (+0xD4) (castRay, HavokLib.h slot)
+0x0019B550	hkConvexVerticesShape::castRay	function
+# evidence: box extent around a transformed centre plus radius; called by the shape's getAabb (descriptive)
+0x0019B6C0	hkAabbUtil_calcAabbWithCenter	function
+# evidence: slot 11: the vertices with w = radius (descriptive)
+0x0019B7A0	hkConvexVerticesShape::getCollisionSpheres	function
+# evidence: slot 6
+0x0019B910	hkConvexVerticesShape::getAabb	function
+# evidence: convex info, the planes and the vertices into an info; called by 0x001A4160 (descriptive)
+0x0019B940	hkConvexVerticesShape::getCinfo	function
+# evidence: vertices into the transposed blocks, the AABB through 0x001A4070; called by both constructors (descriptive)
+0x0019BB10	hkConvexVerticesShape::copyVertexData	function
+# evidence: the game's constructor (strided vertices, planes; config/symbols.d/SX2Physics.tsv)
+0x0019BD90	hkConvexVerticesShape::hkConvexVerticesShape	function
+# evidence: the same from an info (vertices stride 0x10)
+0x0019BEA0	hkConvexVerticesShape::hkConvexVerticesShape_fromCinfo	function
+# evidence: frees the planes' and the blocks' owned storage, then ~hkSerializable
+0x0019BFF0	hkConvexVerticesShape::~hkConvexVerticesShape	function
+# evidence: slot 5 of the list's vftable 0x002B1698: 10 (HK_SHAPE_LIST)
+0x0019C090	hkListShape::getType	function
+# evidence: user data and the filter infos (the member "childShapeFilterInfo") from an info; reflection entry 4 (descriptive)
+0x0019C0A0	hkListShape::updateFromCinfo	function
+# evidence: list slot 6: union of the children's boxes
+0x0019C0E0	hkListShape::getAabb	function
+# evidence: list slot 10: the child count (descriptive)
+0x0019C160	hkListShape::getNumChildShapes	function
+# evidence: list slot 12 (getNextKey, HavokLib.h slot)
+0x0019C170	hkListShape::getNextKey	function
+# evidence: list slot 13 (getChildShapeInBuffer, HavokLib.h slot)
+0x0019C190	hkListShape::getChildShapeInBuffer	function
+# evidence: list slot 14: the child's filter info (descriptive)
+0x0019C1A0	hkListShape::getCollisionFilterInfo	function
+# evidence: list slot 15 (getChildShape, HavokLib.h slot)
+0x0019C1B0	hkListShape::getChildShape	function
+# evidence: user data, children and filter infos into an info; reflection entry 3 (descriptive)
+0x0019C1C0	hkListShape::getCinfo	function
+# evidence: sets the children (referenced) and filter infos; called by the constructor (descriptive)
+0x0019C260	hkListShape::setShapes	function
+# evidence: the game's constructor hkListShape(const hkShapeArrayLocal*) (config/symbols.d/SX2Physics.tsv)
+0x0019C2E0	hkListShape::hkListShape	function
+# evidence: releases the children and the storage, inline ~hkSerializable; called by 0x0019C430
+0x0019C370	hkListShape::~hkListShape	function
+# evidence: slot 0 of the list's vftable: 0x0019C370, then the class operator delete
+0x0019C430	hkListShape::`scalar deleting destructor'	function
+# evidence: slot 5 of the transform shape's vftable 0x002B16DC: 21 (HK_SHAPE_TRANSFORM)
+0x0019C460	hkTransformShape::getType	function
+# evidence: releases the child, then ~hkSerializable; called by 0x0019C550
+0x0019C470	hkTransformShape::~hkTransformShape	function
+# evidence: user data, the child, the transform into an info; reflection entry 3 (descriptive)
+0x0019C4D0	hkTransformShape::getCinfo	function
+# evidence: transform slot 6: the child's box under localToWorld * transform
+0x0019C510	hkTransformShape::getAabb	function
+# evidence: slot 0 of the transform shape's vftable: 0x0019C470, then 0x50 bytes freed
+0x0019C550	hkTransformShape::`scalar deleting destructor'	function
+# evidence: transform slot 7 (hkShape slot 7: getMaximumProjection)
+0x0019C580	hkTransformShape::getMaximumProjection	function
+# evidence: transform slot 8 (castRay, HavokLib.h slot)
+0x0019C680	hkTransformShape::castRay	function
+# evidence: transform slot 9 (castRay with a body and a collector)
+0x0019C7C0	hkTransformShape::castRayWithCollector	function
+# evidence: the game's constructor hkTransformShape(const hkTransformShapeCinfo*) (config/symbols.d/SX2Physics.tsv)
+0x0019C910	hkTransformShape::hkTransformShape	function
+# evidence: reflection table 0x002B1724 entry 3 (descriptive)
+0x0019C960	hkTransformShape_getCinfoFunc	function
+# evidence: returns 0x0037B388, the description of "hkTransformShape" (0x002B1754)
+0x0019C970	hkTransformShape::getClassType	function
+# evidence: base info, no child, identity transform (the members "childShape", "transform"); the game's name
+0x0019C980	hkTransformShapeCinfo::hkTransformShapeCinfo	function
+# evidence: reflection table 0x002B1724 entry 0: 0x50 bytes (NULL-checked), the constructor 0x0019C910 (descriptive)
+0x0019C9C0	hkTransformShape_create	function
+# evidence: reflection table 0x002B1724 entry 1 (descriptive)
+0x0019CA20	hkTransformShapeCinfo_construct	function
+# evidence: reflection table 0x002B1788 entry 3: 0x0019C1C0 (descriptive)
+0x0019CAB0	hkListShape_getCinfoFunc	function
+# evidence: reflection table 0x002B1788 entry 4: 0x0019C0A0 (descriptive)
+0x0019CAC0	hkListShape_updateFromCinfoFunc	function
+# evidence: returns 0x0037B3B0, the description of "hkListShape" (0x002B17C4)
+0x0019CAD0	hkListShape::getClassType	function
+# evidence: reflection table 0x002B1788 entry 0: 0x38 bytes, the constructor 0x0019C2E0 (descriptive)
+0x0019CAE0	hkListShape_create	function
+# evidence: info with empty "childShapes" and "childShapeFilterInfo" arrays; the game calls it hkShapeArrayLocal
+0x0019CB40	hkListShapeCinfo::hkListShapeCinfo	function
+# evidence: reflection table 0x002B1788 entry 1 (descriptive)
+0x0019CB70	hkListShapeCinfo_construct	function
+# evidence: reflection table 0x002B1788 entry 2: jmp 0x00104F72 (the info's destructor) (descriptive)
+0x0019CBD0	hkListShapeCinfo_destruct	function
+# evidence: slot 1 of the pair collector vftable 0x002B0A54: the child's slot 1 with the bodies swapped (hypothesis: the symmetric agents' flip collector)
+0x0019CBE0	hkSymmetricAgentFlipBodyCollector::addCdBodyPair	function
+# evidence: slot 1 of the point collector vftable 0x002B0A44: point moved along the normal, normal negated, bodies swapped (hypothesis)
+0x0019CC00	hkSymmetricAgentFlipCollector::addCdPoint	function
+# evidence: slot 1 of the cast collector vftable 0x002B0A4C: the same along the path at +0x10 (hypothesis)
+0x0019CC80	hkSymmetricAgentFlipCastCollector::addCdPoint	function
+# evidence: *result = false; agents' slot 6 and hkStreamWriter slot 4 (linker-folded; descriptive)
+0x0019CD00	hkReturnFalse_0019CD00	function
+# evidence: returns 0x0037B3D8, the instance built by 0x0021A885 through 0x0019CD20; agents use it for pairs that do not collide (descriptive)
+0x0019CD10	hkNullAgent::getNullAgent	function
+# evidence: +8 = 0, vftable 0x002B17D0 (empty agent slots) (descriptive)
+0x0019CD20	hkNullAgent::hkNullAgent	function
+# evidence: `ret 0x10`: null agent slots 1, 2, 4 (descriptive)
+0x0019CD30	hkNullAgent::getPenetrations	function
+# evidence: `ret 0x14`: null agent slot 3 (descriptive)
+0x0019CD40	hkNullAgent::linearCast	function

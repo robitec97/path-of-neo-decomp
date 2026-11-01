@@ -1,0 +1,11 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkbase/hkStreams.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00184770	0x00184770-0x001847A2	hkBufferedStreamReader slot 1 (vftable 0x002B05E0 + 4): isOk; missed by Ghidra (only the vftable refers to it)
+0x001847B0	0x001847B0-0x001847C0	hkBufferedStreamReader slot 4: markSupported; missed by Ghidra
+0x001847D0	0x001847D0-0x001847ED	hkBufferedStreamReader slot 5: setMark; missed by Ghidra
+0x001847F0	0x001847F0-0x00184802	hkBufferedStreamReader slot 6: rewindToMark; missed by Ghidra
+0x00184810	0x00184810-0x00184840	hkBufferedStreamReader slot 7: seekTellSupported; missed by Ghidra
+0x00184850	0x00184850-0x00184868	hkBufferedStreamReader slot 8: seek (ends in a jmp to the stream's seek); missed by Ghidra
+0x00184870	0x00184870-0x0018488D	hkBufferedStreamReader slot 9: tell; missed by Ghidra
+0x00184B20	0x00184B20-0x00184B24	hkBufferedStreamWriter slot 3 (vftable 0x002B0608 + 0xC): flush, a jmp to flushBuffer 0x00184A10; missed by Ghidra
+0x00184B30	0x00184B30-0x00184B6C	hkBufferedStreamWriter slot 1: isOk; missed by Ghidra

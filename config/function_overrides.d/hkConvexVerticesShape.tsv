@@ -1,0 +1,7 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkConvexVerticesShape.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0019B190	0x0019B190-0x0019B195	`mov eax, 8; ret`: slot 5 of the shape's vftable 0x002B1658
+0x0019B1A0	0x0019B1A0-0x0019B1B9	slot 10 (0x002B1680): +0xD0, true, 0x10 into the info; ret 4
+0x0019B1C0	0x0019B1C0-0x0019B1E6	slot 14 (0x002B1690): vertex 0 of the first block, w 0; ret 4
+0x0019B3C0	0x0019B3C0-0x0019B54D	slot 13 (0x002B168C): ids to vertices, unrolled by four; ret 0xC at 0x0019B54B
+0x0019B910	0x0019B910-0x0019B937	slot 6 (0x002B1670): cdecl call of 0x0019B6C0; ret 0xC

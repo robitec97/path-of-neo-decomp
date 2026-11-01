@@ -1,0 +1,34 @@
+# Names of src/havok/hkcollide/agent/hkSphereTriangleAgent.cpp (Havok library; names are hypotheses after Havok's agent interface)
+address	name	kind
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018F470	hkSphereTriangleAgent::cleanup	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018F4A0	hkSphereTriangleAgent::createSphereTriangleAgent	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018F520	hkSphereTriangleAgent::createTriangleSphereAgent	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018F5A0	hkSphereTriangleAgent::getClosestPoint	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018F6B0	hkSphereTriangleAgent::processCollision	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018F8A0	hkSphereTriangleAgent::getClosestPoints	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FA10	hkSphereTriangleAgent::staticGetClosestPoints	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FB90	hkSphereTriangleAgent::getPenetrations	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FCC0	hkSphereTriangleAgent::staticGetPenetrations	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FE00	hkSymmetricAgent<hkSphereTriangleAgent>::getPenetrations	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FE60	hkSymmetricAgent<hkSphereTriangleAgent>::staticGetPenetrations	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FEC0	hkSymmetricAgent<hkSphereTriangleAgent>::getClosestPoints	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FF20	hkSymmetricAgent<hkSphereTriangleAgent>::staticGetClosestPoints	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x0018FF80	hkSymmetricAgent<hkSphereTriangleAgent>::staticLinearCast	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x00190080	hkSymmetricAgent<hkSphereTriangleAgent>::processCollision	function
+# evidence: timer "TtSphereTriangle" (0x002B0C40); vftables 0x002B0C00 / 0x002B0C20; agent table of registerAgent 0x001900E0; slot/role as commented above the definition
+0x001900E0	hkSphereTriangleAgent::registerAgent	function

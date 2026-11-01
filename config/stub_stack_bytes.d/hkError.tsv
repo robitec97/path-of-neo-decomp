@@ -1,0 +1,3 @@
+# Fake vftable slots of the test fixtures of src/havok/hkbase/error/hkError.cpp (addresses outside the image) with the bytes the real slot pops
+address	bytes	evidence
+0x5A5E0008	20	error handler fixture slot 2: errorMessage(type, id, text, file, line)

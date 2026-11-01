@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkShapeCollectionAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkShapeCollectionAgent@@6B@	0x002B0DF4	the shape collection agent's vftable (Havok, no RTTI; timer "TtShapeCollection" just before it): 0x00194EA0, 0x00194770, 0x001943A0, 0x00194590, 0x001942C0, 0x00194290, 0x0019CD00, 0x00194950; stored by the constructor 0x00194B00
+??_7?$hkSymmetricAgent@VhkShapeCollectionAgent@@@@6B@	0x002B0E14	its symmetric version: 0x00194FC0, 0x00194D00, 0x00194D60, 0x00194ED0, 0x00194DC0, 0x00194290, 0x00198BF0, 0x00194E20; stored by 0x00195000

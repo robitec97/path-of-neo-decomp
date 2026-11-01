@@ -1,0 +1,2 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkcollide/agent/hkSphereWelderAgent.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence

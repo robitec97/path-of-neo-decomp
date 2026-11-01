@@ -1,0 +1,7 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkBvAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkBvAgent@@6B@	0x002B0F5C	the bounding volume agent's vftable (Havok, no RTTI): 0x00198CF0, 0x001986E0, 0x001983E0, 0x001980A0, 0x00197F00, 0x00197DB0, 0x0019CD00, 0x00198840; stored by the constructor 0x00197DE0
+??_7?$hkSymmetricAgent@VhkBvAgent@@@@6B@	0x002B0FAC	its symmetric version: 0x00198CF0, 0x00198980, 0x001989E0, 0x00198C00, 0x00198A40, 0x00197DB0, 0x00198BF0, 0x00198AA0; stored by 0x00198D20
+??_7hkFlagCdBodyPairCollector@@6B@	0x002B0F4C	pair collector that records whether a pair was reported (slots 0x00186480, 0x001A3E80; flag at +4); built on the stack by 0x00197F00 / 0x001983E0 / 0x00198580
+??_7hkFlagCdPointCollector@@6B@	0x002B0F54	point collector that records whether a point was reported (slots 0x00198AC0, 0x001A3E90; FLT_MAX at +4 and +0x1C, flag at +8); built on the stack by 0x001980A0 / 0x00198260
+??1hkBvAgent@@UAE@XZ	0x001835D0	the bounding volume agent's (implicit) destructor: the base's hkBaseObject vftable store, out of line and linker-folded at 0x001835D0; called by the agents' shared deleting destructor 0x00198CF0

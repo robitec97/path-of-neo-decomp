@@ -24,7 +24,7 @@ public:
     virtual void vf07();
     virtual s32 getType();                                        // slot 8 (+0x20)
     virtual void vf09(void* a, void* b);                          // slot 9 (+0x24): after a solver step (hypothesis)
-    virtual void vf0A();
+    virtual void getConstraintInfo(struct hkConstraintInfo& info);   // slot 10 (+0x28): what its island needs to know (hypothesis)
 };
 
 class hkRigidConstraint : public hkConstraint {};

@@ -1,0 +1,10 @@
+address	name	kind
+# evidence: timer string "TtCapsCaps", registration for shape types (7, 7) by 0x0018F430, vftable 0x002B0BD0; the manifold 0x0018DA70 is also called by the capsule-triangle manifold for welded triangle edges; names descriptive
+0x0018DA30	hkCapsuleCapsuleAgent::createCapsuleCapsuleAgent	function
+0x0018DA70	hkCapsuleCapsule_calcManifold	function
+0x0018E1B0	hkCapsuleCapsuleAgent::processCollision	function
+0x0018EAA0	hkCapsuleCapsuleAgent::getClosestPoints	function
+0x0018EE80	hkCapsuleCapsuleAgent::staticGetClosestPoints	function
+0x0018F260	hkCapsuleCapsuleAgent::staticGetPenetrations	function
+0x0018F410	hkCapsuleCapsuleAgent::getPenetrations	function
+0x0018F430	hkCapsuleCapsuleAgent::registerAgent	function

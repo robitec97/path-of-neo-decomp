@@ -1,0 +1,33 @@
+address	name	kind
+# evidence: Slot 1 of the welder-as-B agents. (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187400	hkWelderAgent_getPenetrations_00187400	function
+# evidence: The welder-as-B pairs' static getClosestPoints. (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187440	hkWelderAgent_staticGetClosestPoints_00187440	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187480	hkSphereWelderSym_staticGetPenetrations_00187480	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187500	hkSphereWelderSym_staticGetClosestPoints_00187500	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187580	hkSphereWelderSym_staticLinearCast_00187580	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001876C0	hkWeldArrayW<hkSphereWeldEntryW>::hkWeldArrayW	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187760	hkWeldArrayW<hkSphereWeldEntryW>::~hkWeldArrayW	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187800	hkSphereWelderSym_getPenetrations_00187800	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187880	hkSphereWelderSym_getClosestPoints_00187880	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187900	hkSphereWelderAgent_create_00187900	function
+# evidence: another 0x4C100000 (stub vftables); the point helper's points and statuses come from out= / stub=. (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187960	hkSphereWelderAgent_processCollision_00187960	function
+# evidence: Slot 3 of the welder-against-sphere agent. (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187FA0	hkSphereWelderSym_linearCast_00187FA0	function
+# evidence: Slot 0 of all six welding agents (memory class 0x1A, size from +4). (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001880F0	hkWelderAgent_deletingDestructor_001880F0	function
+# evidence: Slot 4 of the welder-against-sphere agent. (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188120	hkSphereWelderSym_processCollision_00188120	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188180	hkSphereWelderSym_create_00188180	function
+# evidence: Sphere (4) against welder (20), and the reverse. (src/havok/hkcollide/agent/hkSphereWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001881E0	hkSphereWelderAgent_registerAgent_001881E0	function

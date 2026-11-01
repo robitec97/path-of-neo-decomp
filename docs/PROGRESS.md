@@ -16,7 +16,7 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 
 ## Reconstructed files
 
-### `(compiler-generated)` — 247/247 validated
+### `(compiler-generated)` — 248/248 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -122,6 +122,7 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 | `0x000EF6B1` | 11 | VALIDATED | `CChain<...>::~CChain<...>_000EF6B1` |
 | `0x000EF7C2` | 20 | VALIDATED | `CChainLink<...>::CChainLink<...>_000EF7C2` |
 | `0x000EFCBD` | 28 | VALIDATED | `CTrain<...>::`scalar_deleting_destructor'_000EFCBD` |
+| `0x000EFCD9` | 62 | VALIDATED | `CTrain<...>::~CTrain<...>` |
 | `0x000F024C` | 7 | VALIDATED | `CHeapBase::~CHeapBase` |
 | `0x000F02F2` | 29 | VALIDATED | `CHeapBase::`scalar_deleting_destructor'` |
 | `0x000F039E` | 28 | VALIDATED | `CCriticalSection::`scalar_deleting_destructor'` |
@@ -195,9 +196,9 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 | `0x0010A6B9` | 7 | VALIDATED | `hkMemory::~hkMemory` |
 | `0x0010A6C0` | 29 | VALIDATED | `hkMemory::`scalar_deleting_destructor'` |
 | `0x0010B24F` | 43 | VALIDATED | `SX2CharacterRigidBody::`scalar_deleting_destructor'` |
-| `0x0010B38D` | 8 | VALIDATED | `SX2BlendAnimationJoint::`vector_deleting_destructor'` |
+| `0x0010B38D` | 8 | VALIDATED | `SX2BlendAnimationJoint_ListenerDeletingDtor` |
 | `0x0010B395` | 43 | VALIDATED | `SX2BlendAnimationJoint::`scalar_deleting_destructor'` |
-| `0x0010B653` | 8 | VALIDATED | `SX2RagDollJoint::`vector_deleting_destructor'` |
+| `0x0010B653` | 8 | VALIDATED | `SX2RagDollJoint_ListenerDeletingDtor` |
 | `0x0010B65B` | 43 | VALIDATED | `SX2RagDollJoint::`scalar_deleting_destructor'` |
 | `0x0010D02E` | 40 | VALIDATED | `SX2WorldBackground::`scalar_deleting_destructor'` |
 | `0x0010D760` | 40 | VALIDATED | `SX2ObjHeaderBody::`scalar_deleting_destructor'` |
@@ -3609,7 +3610,7 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 | `0x001782A2` | 29 | VALIDATED | `XBTexture_Swizzle8` |
 | `0x001782BF` | 351 | VALIDATED | `XBTexture_CreateMipmapped` |
 
-### `src/NoisePilot3/Engine/Extras/Common/Source/Heap/Heap.cpp` — 65/65 validated
+### `src/NoisePilot3/Engine/Extras/Common/Source/Heap/Heap.cpp` — 64/64 validated
 
 | Address | Size | Status | Name |
 |---|---|---|---|
@@ -3671,7 +3672,6 @@ Validated code: 1,478,536 of 1,478,536 bytes (100.00%).
 | `0x000EFB2A` | 191 | VALIDATED | `CHeap::shutdown` |
 | `0x000EFBE9` | 122 | VALIDATED | `CChain<...>::operator=` |
 | `0x000EFC63` | 90 | VALIDATED | `CTrain<...>::setup` |
-| `0x000EFCD9` | 62 | VALIDATED | `CTrain<...>::~CTrain<...>` |
 | `0x000EFD17` | 422 | VALIDATED | `CHeap::setup` |
 | `0x000EFEBD` | 297 | VALIDATED | `CChain<...>::add` |
 | `0x000EFFE6` | 245 | VALIDATED | `CChain<...>::grow_000EFFE6` |

@@ -1,0 +1,20 @@
+# Names of src/havok/hkcollide/agent/hkBoxBoxAgent.cpp (Havok library; names are hypotheses after Havok's agent interface)
+address	name	kind
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x00191650	hkBoxBoxAgent::cleanup	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x00191690	hkBoxBoxCollisionDetection::hkBoxBoxCollisionDetection	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x00191720	hkBoxBoxAgent::createBoxBoxAgent	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x001917E0	hkBoxBoxAgent::processCollision	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x001918E0	hkBoxBoxAgent::getClosestPoints	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x00191A00	hkBoxBoxAgent::staticGetClosestPoints	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x00191B10	hkBoxBoxAgent::getPenetrations	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x00191C20	hkBoxBoxAgent::staticGetPenetrations	function
+# evidence: timer "TtBoxBox" (0x002B0CFC); vftable 0x002B0CD8; agent table of registerAgent 0x00191D30; slot/role as commented above the definition
+0x00191D30	hkBoxBoxAgent::registerAgent	function

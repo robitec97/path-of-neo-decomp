@@ -1,0 +1,7 @@
+# hkGskAgent.cpp (Havok, 0x00191D70-0x00192CD1)
+
+- Observed: the GJK convex agent (timers "TtGsk", "LtGsk", "StGsk", "StTim", ends "Et"/"lt"; vftable 0x002B0D08 with a ninth slot 0x001920D0), 0xF0 bytes: manager +8, simplex cache +0x0C (set up by 0x001A16B0, or 0x001A17A0 when B is a triangle), manifold count +0x18 and points +0x30 (hkGskManifold.cpp, part 3), separating plane +0x20 (w = distance, -1 at creation). Registered for (1, 1); constructor 0x00191DA0.
+- Observed: the separating plane: while its w minus the bodies' approach along its normal ((motion+0x10 - motion+0x00) of B minus A, plus both motions' +0x0C) stays positive, the GJK query is skipped (processCollision then empties the manifold). Without cached points and with the input's tolerances flag (first byte at *(input+0x0C)) a failed query stores the world normal and distance - 1.1 x tolerance.
+- Observed: the GJK solver is a 0x170-byte stack object (0x001A3080 returns 0 when apart; 0x001A1AA0 fills the output: normal in A's space, point A, distance, weight; the world normal from 0x001B6AA0). Points are moved onto the surfaces by -radiusA and -distance along the normal; point B is then taken into B's space through aTb's inverse rotation.
+- Float: processCollision and slot 8 compare the rounded distance; getClosestPoints and its static version the unrounded x87 one (a 1024-seed fixture with a rounding pair catches the difference).
+- Port: the GJK object's size (0x170) is the room the original frames leave for it.

@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkbase/hkSerializable.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkSerializableRegistry@@6B@	0x002B043C	the name registry's vftable (Havok, no RTTI): one slot, the deleting destructor 0x00182A90; stored by 0x00182A40 / 0x00182AC0

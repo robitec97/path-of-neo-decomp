@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: stores its two array arguments; constructed in the island splitting 0x001A8E30 (src/havok/hkbase/algorithm/hkUnionFind.cpp; all names hypotheses)
+0x00206510	hkUnionFind::hkUnionFind	function
+# evidence: finds both roots with path compression, links the larger root index under the smaller, adds the (negative) tree sizes
+0x00206530	hkUnionFind::addEdge	function
+# evidence: points every parent entry and every edge root directly at its tree's root
+0x002065F0	hkUnionFind::collapseTree	function
+# evidence: sets numNodes entries to -1, joins every 8-byte edge with 0x00206530 (smaller index first), stores the roots, collapses
+0x00206670	hkUnionFind::init	function
+# evidence: frees each 12-byte group's buffer (hkMemory slot 1) then the array (class 0x12); the island splitting's local group array
+0x00206770	hkUnionFindGroupArray::~hkUnionFindGroupArray	function
+# evidence: one group per root (buffer of -size ints from hkMemory::allocate class 1), members appended to their root's group, then both arrays emptied
+0x00206800	hkUnionFind::assignGroups	function

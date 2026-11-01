@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: linear cast by repeated getClosestPoints from the dispatcher's table (+0x218C) for the pair's shape types, moving A along input+0x10 to the estimated time of impact; registered as the cast function of many agents; hypothesis after Havok's iterative linear cast
+0x0019E350	hkIterativeLinearCastAgent::staticLinearCast	function
+# evidence: the same algorithm through the agent's own slot 2 (getClosestPoints); slot 3 of the agent vftables 0x002B0B6C, 0x002B0B8C, 0x002B0BDC and others (hypothesis)
+0x0019E730	hkIterativeLinearCastAgent::linearCast	function

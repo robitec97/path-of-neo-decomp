@@ -275,19 +275,45 @@ struct hkConstraintPhysicsView {
 // Full size 0x90: the library constructor writes every field up to +0x8C (e.g. +0x74 =
 // 0.999f, +0x8C = 10.0f). Declared at 0x50 it overran SX2Physics's stack frame when the
 // game ran (the harness stubs the constructor, so only the boot test showed it).
+// Members after the game's names: the class description's member names
+// (reflection strings 0x002B2940-0x002B2BB4, table 0x002B2788).
 struct hkWorldCinfo {
     hkWorldCinfo();            // 0x001AF730
     hkVector4 m_gravity;       // 0x00
-    u8 m_10[0x10];
-    hkVector4 m_broadPhaseMin; // 0x20
-    hkVector4 m_broadPhaseMax; // 0x30
-    u8 m_40[4];
+    u8 m_enableSimulationIslands;   // 0x10
+    s32 m_broadPhaseQuerySize;      // 0x14
+    u8 m_18[0x20 - 0x18];
+    hkVector4 m_broadPhaseMin; // 0x20 (broadPhaseWorldMin)
+    hkVector4 m_broadPhaseMax; // 0x30 (broadPhaseWorldMax)
+    s32 m_broadPhaseNumMarkers;     // 0x40
     f32 m_solverTau;           // 0x44
     f32 m_solverDamp;          // 0x48
     s32 m_solverIterations;    // 0x4C
-    u8 m_50[0x40];             // set by the constructor, not read by the game
+    // Set by the constructor, not read by the game.
+    u8 m_enableBackstepping;              // 0x50
+    u8 m_cullPenetratingPoints;           // 0x51
+    f32 m_backstepAllowPenetrationDepth;  // 0x54
+    f32 m_backstepIncrementalPenetration; // 0x58
+    f32 m_minimumDivisibleDeltaTime;      // 0x5C
+    f32 m_collisionTolerance;             // 0x60
+    u8 m_useTims;                         // 0x64
+    f32 m_convexManifoldWeldTolerance;    // 0x68
+    f32 m_convexManifoldDriftTolerance;   // 0x6C
+    f32 m_convexWelderCullingPlaneTolerance;   // 0x70
+    f32 m_convexWelderAcosTolerance;      // 0x74
+    u8 m_boxBoxUseAggresiveCompletion;    // 0x78
+    f32 m_iterativeLinearCastEarlyOutDistance;   // 0x7C
+    s32 m_iterativeLinearCastMaxIterations;      // 0x80
+    u8 m_enableDeactivation;              // 0x84
+    f32 m_highFrequencyDeactivationPeriod;   // 0x88
+    f32 m_lowFrequencyDeactivationPeriod;    // 0x8C
     void setupSolverInfo(s32 type);   // 0x0010319C
 };
+PON_OFFSET(hkWorldCinfo, m_broadPhaseNumMarkers, 0x40);
+PON_OFFSET(hkWorldCinfo, m_enableBackstepping, 0x50);
+PON_OFFSET(hkWorldCinfo, m_useTims, 0x64);
+PON_OFFSET(hkWorldCinfo, m_iterativeLinearCastMaxIterations, 0x80);
+PON_OFFSET(hkWorldCinfo, m_lowFrequencyDeactivationPeriod, 0x8C);
 PON_SIZE(hkWorldCinfo, 0x90);
 
 // ---- Havok header code ---------------------------------------------------------------------

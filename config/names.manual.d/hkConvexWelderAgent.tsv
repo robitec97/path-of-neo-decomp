@@ -1,0 +1,45 @@
+address	name	kind
+# evidence: The welder-as-B pairs' static getPenetrations. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188250	hkWelderAgent_staticGetPenetrations_00188250	function
+# evidence: Slot 3 of the welder-as-B agents. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188290	hkWelderAgent_linearCast_00188290	function
+# evidence: Whether a weldable point `b` stays against the covering point `a` (the sphere welder's test with the convex thresholds: plane distance +0x0C). thiscall; `this` (the agent) is not used. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001882E0	hkConvexWelder_isNotCovered_001882E0	function
+# evidence: The default of the "is it the GSK agent" hook 0x002E477C (cdecl). (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001883A0	hkConvexWelder_isGskAgent_001883A0	function
+# evidence: Slot 7 of the welder-as-B agents. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001883D0	hkWelderAgent_vf07_001883D0	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188410	hkConvexWelderSym_staticGetPenetrations_00188410	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188490	hkConvexWelderSym_staticGetClosestPoints_00188490	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188510	hkConvexWelderSym_staticLinearCast_00188510	function
+# evidence: Field by field (the padding is not copied). (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188680	hkConvexWeldEntryW::operator=	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001886F0	hkConvexWelderAgent_create_001886F0	function
+# evidence: The children's shape buffers. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188750	hkWeldArrayW<hkShapeBufferW>::hkWeldArrayW	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001887E0	hkWeldArrayW<hkShapeBufferW>::~hkWeldArrayW	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188880	hkConvexWelderSym_getPenetrations_00188880	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188900	hkConvexWelderSym_getClosestPoints_00188900	function
+# evidence: Slot 7 of the welder-as-A agents. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188980	hkWelderSym_vf07_00188980	function
+# evidence: One more entry (its flags false, the rest as the new element was). (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001889C0	hkConvexWeldArrayW::expandOne	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188A60	hkConvexWelderSym_linearCast_00188A60	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188BB0	hkConvexWelderSym_create_00188BB0	function
+# evidence: see the source (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188C10	hkConvexWelder_removeCovered_00188C10	function
+# evidence: another 0x4C100000, stub vftables); the hook, slot 8, the rotation and the covering pass are stubs (their results by out= / stub=). (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00188E30	hkConvexWelderAgent_processCollision_00188E30	function
+# evidence: Slot 4 of the welder-against-convex agent. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001895C0	hkConvexWelderSym_processCollision_001895C0	function
+# evidence: Convex (1) against welder (20), and the reverse. (src/havok/hkcollide/agent/hkConvexWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00189620	hkConvexWelderAgent_registerAgent_00189620	function

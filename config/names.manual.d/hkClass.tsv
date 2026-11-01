@@ -1,0 +1,29 @@
+address	name	kind
+# evidence: see the source (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185310	hkClass::getCinfo	function
+# evidence: Slot 1: the class name into a buffer; its length. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185340	hkClass::getName	function
+# evidence: Slot 5. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185370	hkClass::getName	function
+# evidence: Slot 6: the enums of the parent classes come first. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185380	hkClass::getEnum	function
+# evidence: Slot 7. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x001853C0	hkClass::getNumEnums	function
+# evidence: Slot 8: the members of the parent classes come first. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x001853F0	hkClass::getMember	function
+# evidence: Slot 9. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185430	hkClass::getNumMembers	function
+# evidence: see the source (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185460	hkClass::hkClass	function
+# evidence: Whether the object's class is this class or derives from it. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x001854B0	hkClass::isTypeOf	function
+# evidence: see the source (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x001854F0	hkClass::hkClass	function
+# evidence: see the source (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185660	hkClass_getCinfo	function
+# evidence: see the source (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185670	hkClass_initCinfo	function
+# evidence: Slot 3: hkClass's own description. (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x001856A0	hkClass::getClassType	function
+# evidence: see the source (src/havok/hkbase/hkClass.cpp; names hypotheses unless RTTI/Havok strings)
+0x001856D0	hkClass_create	function

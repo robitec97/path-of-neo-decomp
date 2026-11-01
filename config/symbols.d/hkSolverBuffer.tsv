@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkconstraintsolver/hkSolverBuffer.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkSolverBuffer@@6B@	0x002B9FE0	the solver buffer singleton's vftable (Havok, no RTTI): one slot, the folded deleting destructor 0x001835A0 (memory class 0x13); stored by 0x00206920
+??1hkSolverBuffer@@UAE@XZ	0x001835D0	its destructor is the library's folded empty destructor (vptr = hkBaseObject's vftable); 0x001835A0 calls it

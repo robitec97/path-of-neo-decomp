@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkConvexWelderShapeAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkConvexWelderShapeAgent@@6B@	0x002B0FD0	the welder-shape agent's vftable (Havok, no RTTI): 0x00198CF0, 0x00198ED0, 0x00198F90, 0x00199050, 0x00199110, 0x00198E00, 0x0019CD00, 0x001991C0; stored by the constructor 0x00198E20
+??_7?$hkSymmetricAgent@VhkConvexWelderShapeAgent@@@@6B@	0x002B0FF0	its symmetric version: 0x00198CF0, 0x001992C0, 0x00199340, 0x001995A0, 0x001993D0, 0x00198E00, 0x00198BF0, 0x00199460; stored by 0x001996E0
+??1hkConvexWelderShapeAgent@@UAE@XZ	0x001835D0	the agent's (implicit) destructor: the base's hkBaseObject vftable store, out of line and linker-folded at 0x001835D0

@@ -1,0 +1,4 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkSphereShape.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0019A9D0	0x0019A9D0-0x0019A9D5	`mov eax, 4; ret`: slot 5 of the sphere's vftable 0x002B14C8 (also 0x002B3340)
+0x0019A9E0	0x0019A9E0-0x0019A9F7	slot 10 of the sphere's vftable (0x002B14F0): writes 1, true, 0x10; ret 4

@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/hkIterativeLinearCastAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkLinearCastClosestCollector@@6B@	0x002B0F54	the library's closest-point collector vftable (Havok, no RTTI; slots 0x00198AC0, 0x001A3E90; the same vftable as hkFlagCdPointCollector in hkBvAgent.cpp): built on the stack by 0x0019E350 / 0x0019E730
+??0hkMotionStateCopy@@QAE@ABU0@@Z	0x00193760	copy constructor of the first 0x60 bytes of a motion state (six movaps, ret 4); 0x0019E350 / 0x0019E730 copy body A's motion state with it

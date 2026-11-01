@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: Slot 5: gives the contact point back and deletes the agent. (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00190F20	hkSphereSphereAgent::cleanup	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00190F50	hkSphereSphereAgent::createSphereSphereAgent	function
+# evidence: Slot 2. (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00190F80	hkSphereSphereAgent::getClosestPoints	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001910F0	hkSphereSphereAgent::staticGetClosestPoints	function
+# evidence: Slot 1. (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00191260	hkSphereSphereAgent::getPenetrations	function
+# evidence: see the source (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00191330	hkSphereSphereAgent::staticGetPenetrations	function
+# evidence: Sphere (shape type 4) against sphere. (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00191400	hkSphereSphereAgent::registerAgent	function
+# evidence: Slot 4: one contact point while the spheres are within the tolerance (on the line between the centres, halfway into the overlap), given to the contact manager the first time; the manager's id is kept until they part. (src/havok/hkcollide/agent/hkSphereSphereAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00191440	hkSphereSphereAgent::processCollision	function

@@ -1,0 +1,27 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkdynamics/world/hkWorld.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkWorldObject@@6B@	0x002B1E1C	hkWorldObject's vftable (Havok, no RTTI): deleting destructor 0x001A6540, getName, slot 2, getClassType 0x001AFAB0, slot 4; stored by 0x001AB930 / 0x001A6480
+??_7hkEntity@@6B@	0x002B1E30	hkEntity's vftable (no RTTI): deleting destructor 0x001A6750, getClassType 0x001AFA80; stored by 0x001A6570 / 0x001A6610
+??_7hkRigidBody@@6B@	0x002B258C	hkRigidBody's vftable (no RTTI): deleting destructor 0x001AE980, getClassType 0x001A60A0; stored by 0x001AEFC0 / 0x001AE800
+??1hkBacksteppingCollisionListener@@UAE@XZ	0x001835D0	the backstepping listener's destructor reduces to storing hkBaseObject's vftable; the linker folded it with ~hkBaseObject (0x001835D0), which its deleting destructor 0x001A7460 calls
+??_7hkBacksteppingCollisionListener@@6BhkUncountedObject@@@	0x002B1E90	the backstepping listener's vftable (no RTTI; the deleting destructor 0x001A7460); stored by 0x001A6B20
+??_7hkBacksteppingCollisionListener@@6BhkCollisionListener@@@	0x002B1E84	its hkCollisionListener vftable (contactPointAdded 0x001A6B40, 0x001B60D0, 0x0016F10B)
+??_7hkWorldRayCaster@@6B@	0x002B1E7C	the world ray caster's vftable (deleting destructor 0x001A6A30, slot 1 0x00206D10); a local of 0x001A6C20
+??_7hkBroadPhaseCastCollector@@6B@	0x002B1E54	its base's vftable (deleting destructor 0x001A6810, slot 1 pure); stored by 0x001A6830
+??_7hkNullContactMgrFactory@@6B@	0x002B1E94	the null contact manager factory's vftable (deleting destructor 0x001A6D60, createContactMgr 0x001A6D50); stored by 0x001A6DA0
+??_7hkNullContactMgr@@6B@	0x002B1E68	the null contact manager's vftable (deleting destructor 0x001B2F30, addContactPoint 0x001A6A20, ...); stored at +8 by 0x001A6DA0
+??0hkSimulationIsland@@QAE@PAVhkWorld@@@Z	0x001B1030	the island's constructor (0xA8 bytes; vftables 0x002B2FDC / 0x002B2FD0), called by 0x001A6EC0
+??0hkContactMgrFactory1@@QAE@PAVhkWorld@@@Z	0x001B2F10	contact manager factory constructor (refcount 1, vftable 0x002B3078, the world at +8), called by 0x001A6DA0
+??0hkContactMgrFactory2@@QAE@PAVhkWorld@@@Z	0x001B2A20	contact manager factory constructor (vftable 0x002B306C, the world at +8), called by 0x001A6DA0
+??0hkEntityCinfo@@QAE@XZ	0x001AFA90	hkEntityCinfo's constructor: hkWorldObjectCinfo's, then collisionResponse 1, processContactCallbackDelay 0xFFFF
+??0hkWorldObjectCinfo@@QAE@XZ	0x001AFAC0	hkWorldObjectCinfo's constructor: filter info 0, shape NULL, broad phase type 1, empty properties array
+?getClassType@hkNullCollisionFilter@@UAEPBVhkClass@@XZ	0x00206EE0	hkNullCollisionFilter's getClassType (slot 3 of its vftable 0x002B1EBC; Havok code outside this block)
+??_7hkNullCollisionFilter@@6BhkSerializable@@@	0x002B1EBC	hkNullCollisionFilter's vftables (no RTTI), stored by its constructor 0x001A77D0: +0 (deleting destructor 0x001A7870)
+??_7hkNullCollisionFilter@@6BhkCollidableCollidableFilter@@@	0x002B1EB8	+8 (isCollisionEnabled 0x001A7820)
+??_7hkNullCollisionFilter@@6BhkShapeCollectionFilter@@@	0x002B1EB0	+0xC (0x001A7830, deleting destructor thunk 0x001A7850)
+??_7hkNullCollisionFilter@@6BhkRayShapeCollectionFilter@@@	0x002B1EA8	+0x10 (0x001A7840, thunk 0x001A7860)
+??_7hkNullCollisionFilter@@6BhkRayCollidableFilter@@@	0x002B1EA4	+0x14 (0x001A7820, folded)
+??_7hkIslandPairCollector@@6B@	0x002B1ED0	the island pair collector's vftable (deleting destructor 0x001A99B0, 0x001A8220, 0x001A82F0); a local of 0x001A86D0 / 0x001A8890
+??_7hkBroadPhaseListener@@6B@	0x002B1E48	the broad phase listener's vftable (deleting destructor 0x001A67C0, two pure slots); stored by 0x001A6C10 / 0x001A83D0
+??_7hkWorldObject250@@6B@	0x002B1E9C	the vftable of the world's 8-byte object at +0x250 (deleting destructor 0x001A7460, 0x001B3220); stored by the constructor 0x001AA8A0
+??_7hkWorld@@6B@	0x002B1FB8	hkWorld's vftable (no RTTI): deleting destructor 0x001AB6D0, getName, slot 2, getClassType 0x001AF720, addObject 0x001AB050

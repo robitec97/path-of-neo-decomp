@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkbase/hkStreams.cpp and hkOstream.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkOstream@@6B@	0x002B05D8	hkOstream's vftable (Havok, no RTTI): one slot, the deleting destructor 0x001844E0
+??_7hkBufferedStreamReader@@6B@	0x002B05E0	the buffered reader's vftable (10 slots: 0x00184900, 0x00184770, 0x00184690, 0x00184720, 0x001847B0, 0x001847D0, 0x001847F0, 0x00184810, 0x00184850, 0x00184870)
+??_7hkBufferedStreamWriter@@6B@	0x002B0608	the buffered writer's vftable (7 slots: 0x00184BF0, 0x00184B30, 0x00184A60, 0x00184B20, 0x0019CD00, 0x00184590, 0x001E65B0)

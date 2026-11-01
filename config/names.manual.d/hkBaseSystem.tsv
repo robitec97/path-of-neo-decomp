@@ -1,0 +1,49 @@
+address	name	kind
+# evidence: see the source (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x001835D0	hkBaseObject_emptyDestructor_001835D0	function
+# evidence: see the source (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183510	hkBaseSystem::printBanner	function
+# evidence: Creates the singletons of the list in order; one whose creation function returns NULL (it needs another singleton) is taken out of the list and retried after the others until all exist, being linked back in creation order. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183610	hkBaseSystem::initSingletons	function
+# evidence: Releases the singletons in reverse list order and clears their slots. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183740	hkBaseSystem::quitSingletons	function
+# evidence: see the source (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183850	hkBaseSystem::quit	function
+# evidence: The hook singleton's creation function (list node 0x002E4714). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x001838E0	hkBaseSystemHook::create	function
+# evidence: Starts the base system: the pool memory, the stream factory, the console and the default error handler (each replacing a previous one), the listed singletons, then the hook and the banner. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184100	hkBaseSystem::init	function
+# evidence: Slot 14: the file name without its directories ('/' and '\\'). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183910	hkDefaultError::stripPath	function
+# evidence: The stack trace lines go to slot 13 (a callback of the tracer). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183AE0	hkDefaultError_printLine	function
+# evidence: Slot 12: "file(line): [0xid] type : 'text'" (formatted in a 0x200-byte buffer), then, for fatal messages, the stack (frames 2 and up). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183950	hkDefaultError::showMessage	function
+# evidence: Slot 13: to the console's error stream. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183AF0	hkDefaultError::print	function
+# evidence: Slot 5: enabled unless the id is in the table. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183B20	hkDefaultError::isEnabled	function
+# evidence: Whether a message is suppressed: by its position or by its id. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183B70	hkDefaultError::isDisabled	function
+# evidence: see the source (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183C00	hkErrorFileLineMap::find	function
+# evidence: Slots 1 and 2 (one function): a message that is not suppressed is shown with the stack, then the program stops (a write to address 0). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183C60	hkDefaultError::assertMessage	function
+# evidence: Slot 3: shown without the stack; execution goes on. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183CB0	hkDefaultError::warningMessage	function
+# evidence: Slot 4: an enabled id leaves the table, a disabled one enters it. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183D00	hkDefaultError::setEnabled	function
+# evidence: Removes an id (searching from the end; the last entry takes its place). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183D90	hkErrorIdMap::remove	function
+# evidence: The value of an id, a new uninitialised one when absent (the array grows to twice its capacity or at least by one). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183DE0	hkErrorIdMap::getOrInsert	function
+# evidence: Frees both tables' storage. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183E90	hkDefaultError::~hkDefaultError	function
+# evidence: see the source (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183F20	hkErrorFileLineMap::getOrInsert	function
+# evidence: Slots 6-8 (one function): disables a position (counts repeated disables). (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183FC0	hkDefaultError::disableAssertAt	function
+# evidence: see the source (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184020	hkErrorFileLineMap::remove	function
+# evidence: Slots 9-11 (one function): re-enables a disabled position; the entry goes when its count was already 0. (src/havok/hkbase/hkBaseSystem.cpp; names hypotheses unless RTTI/Havok strings)
+0x001840A0	hkDefaultError::enableAssertAt	function

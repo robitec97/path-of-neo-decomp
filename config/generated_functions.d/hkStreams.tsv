@@ -1,0 +1,5 @@
+# Compiler-generated functions of src/havok/hkbase/hkStreams.cpp and hkOstream.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001844E0	??_GhkOstream@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xC|0x1000C}	slot 0 of hkOstream's vftable (0x002B05D8): ~hkOstream (0x00184290), then the class operator delete (memory class 0x15, size from +4) when flag & 1
+0x00184900	??_GhkBufferedStreamReader@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x24|0x10024}	slot 0 of the buffered reader's vftable (0x002B05E0): ~hkBufferedStreamReader (0x00184890), then the class operator delete (memory class 0x15) when flag & 1
+0x00184BF0	??_GhkBufferedStreamWriter@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x1C|0x1001C}	slot 0 of the buffered writer's vftable (0x002B0608): ~hkBufferedStreamWriter (0x00184B70), then the class operator delete (memory class 0x15) when flag & 1

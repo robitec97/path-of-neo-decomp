@@ -1,0 +1,4 @@
+# Fake vftable slots of the test fixtures of src/havok/hkcollide/hkIterativeLinearCastAgent.cpp: addresses outside the image, with the bytes the real slot pops
+address	bytes	evidence
+0x5B620004	4	fixture collector slot 1, hkCdPointCollector::addCdPoint(const hkCdPoint&) (thiscall, ret 4)
+0x5B620008	4	fixture start collector slot 1, addCdPoint (thiscall, ret 4)

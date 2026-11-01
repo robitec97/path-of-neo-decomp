@@ -1,0 +1,5 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkcollide/agent/hkSphereCapsuleAgent.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00190150	0x00190150-0x00190178	createSphereCapsuleAgent: missed by Ghidra (only in the agent table registerAgent 0x00190EB0 builds); 0x10 bytes, vftable 0x002B0C58, ret at 0x00190178
+0x00190180	0x00190180-0x001901A8	createCapsuleSphereAgent: missed by Ghidra (registerAgent's first table); vftable 0x002B0C78, ret at 0x001901A8
+0x00190BB0	0x00190BB0-0x00190BCE	hkSphereCapsuleAgent::getPenetrations: missed by Ghidra (vftable 0x002B0C58 slot 1 only); calls the static 0x00190A60 with its four arguments, ret 0x10 at 0x00190BCC

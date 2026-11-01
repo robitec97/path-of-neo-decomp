@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: CRT symbols the Havok base library (src/havok/hkbase/) uses that config/symbols.tsv lacks
+symbol	address	note
+__aligned_free	0x001FC59F	CRT _aligned_free (XDK LIBCMT: p == NULL returns, else free(((void**)(p & ~3))[-1])); Havok's system free hook 0x00182BD0 jumps to it

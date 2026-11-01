@@ -1,0 +1,6 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkBvTreeAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkBvTreeAgent@@6B@	0x002B0A5C	the bounding volume tree agent's vftable (Havok, no RTTI; kept with an earlier object): 0x00186690, 0x00196B10, 0x001967D0, 0x001964D0, 0x001963B0, 0x001950F0, 0x0019CD00, 0x00195250; stored by 0x00195570 / 0x001955C0 and the earlier object's 0x0018663F
+??_7?$hkSymmetricAgent@VhkBvTreeAgent@@@@6B@	0x002B0E5C	its symmetric version (timer strings "StNarrowPhase" / "LtBvTree" before it): 0x001880F0, 0x00197110, 0x001971D0, 0x001973F0, 0x00197390, 0x001950F0, 0x00198BF0, 0x00195620; stored by 0x001974E0
+??1hkBvTreeAgent@@UAE@XZ	0x00186620	the bounding volume tree agent's destructor (frees the partners when owned), kept with an earlier object
+??1?$hkSymmetricAgent@VhkBvTreeAgent@@@@UAE@XZ	0x001866C0	the symmetric agent's destructor (a jump to 0x00186620), kept with an earlier object

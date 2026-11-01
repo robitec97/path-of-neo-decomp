@@ -1,0 +1,4 @@
+# address	ret	args	evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x00183950		int,int,int,int,int,bool	hkDefaultError::showMessage: the sixth argument is an hkBool (its byte); the callers store 1 / 0 into a pushed word
+0x00183D00		int,bool	hkDefaultError::setEnabled(id, hkBool): reads only the byte of its second argument

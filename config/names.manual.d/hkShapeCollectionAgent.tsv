@@ -1,0 +1,24 @@
+address	name	kind
+# evidence: timer "TtShapeCollection" (0x002B0DE0) right before the vftables 0x002B0DF4 / 0x002B0E14; registered for (collection, all) / (all, collection); one child agent per child shape the input's filter accepts (method names follow Havok's agent interface)
+0x00194290	hkShapeCollectionAgent::cleanup	function
+0x001942C0	hkShapeCollectionAgent::processCollision	function
+0x001943A0	hkShapeCollectionAgent::getClosestPoints	function
+0x00194480	hkShapeCollectionAgent::staticGetClosestPoints	function
+0x00194590	hkShapeCollectionAgent::linearCast	function
+0x00194660	hkShapeCollectionAgent::staticLinearCast	function
+0x00194770	hkShapeCollectionAgent::getPenetrations	function
+0x00194840	hkShapeCollectionAgent::staticGetPenetrations	function
+0x00194950	hkShapeCollectionAgent::vf07	function
+0x00194B00	hkShapeCollectionAgent::hkShapeCollectionAgent	function
+0x00194CA0	hkShapeCollectionAgent::~hkShapeCollectionAgent	function
+0x00194D00	hkSymmetricAgent<hkShapeCollectionAgent>::getPenetrations	function
+0x00194D60	hkSymmetricAgent<hkShapeCollectionAgent>::getClosestPoints	function
+0x00194DC0	hkSymmetricAgent<hkShapeCollectionAgent>::processCollision	function
+0x00194E20	hkSymmetricAgent<hkShapeCollectionAgent>::vf07	function
+0x00194E40	hkShapeCollectionAgent::createAgent	function
+0x00194EA0	hkShapeCollectionAgent::`scalar deleting destructor'	function
+0x00194ED0	hkSymmetricAgent<hkShapeCollectionAgent>::linearCast	function
+0x00194FC0	hkSymmetricAgent<hkShapeCollectionAgent>::`scalar deleting destructor'	function
+0x00194FF0	hkSymmetricAgent<hkShapeCollectionAgent>::~hkSymmetricAgent	function
+0x00195000	hkSymmetricAgent<hkShapeCollectionAgent>::createAgent	function
+0x00195070	hkShapeCollectionAgent::registerAgent	function

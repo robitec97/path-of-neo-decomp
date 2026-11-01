@@ -1,0 +1,25 @@
+address	name	kind
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185130	hkString::vsnprintf	function
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185140	hkString::snprintf	function
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185160	hkString::sprintf	function
+# evidence: Case-insensitive comparison: -1, 0 or 1 (characters compared as signed). (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185180	hkString::strCasecmp	function
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185200	hkString::strNcpy	function
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185220	hkString::strLen	function
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185240	hkString::strRchr	function
+# evidence: Copies n bytes: whole dwords first, then the rest (rep movsd / movsb). (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185250	hkString::memCpy	function
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185270	hkString::memMove	function
+# evidence: Fills n bytes with the low byte of c: whole dwords first, then the rest. (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185280	hkString::memSet	function
+# evidence: A copy in memory from the manager's slot 0 (memory class 0x11). (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x001852B0	hkString::strDup	function
+# evidence: see the source (src/havok/hkbase/hkString.cpp; names hypotheses unless RTTI/Havok strings)
+0x001852F0	hkStringRep::destroy	function

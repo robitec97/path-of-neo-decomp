@@ -48,27 +48,43 @@
 // The memory manager singleton (pointer at 0x0037B1A0, installed by
 // SX2BaseSystem_Init through 0x00182C00). The instance is the pool allocator
 // built by 0x00183180 (vftable 0x002B045C); hkMemory (RTTI vftable 0x0029F854)
-// is its interface. Only the two slots Shiny's code calls are named.
+// is its interface. Slot names other than 4 / 5 (which Shiny's code calls)
+// describe what the pool allocator's slots do (src/havok/hkbase/memory/).
+class hkOstream;
+struct hkMemoryStatistics;
 class hkMemory {
 public:
-    virtual void vf00();
-    virtual void vf01();
-    virtual void vf02();
-    virtual void vf03();
+    virtual void* allocate(int nbytes, int memClass);                        // slot 0: size kept in a header
+    virtual void deallocate(void* p);                                        // slot 1
+    virtual void* alignedAllocate(int alignment, int nbytes, int memClass);  // slot 2
+    virtual void alignedDeallocate(void* p);                                 // slot 3
     virtual void* allocateChunk(int nbytes, int memClass);             // slot 4 (+0x10)
     virtual void deallocateChunk(void* p, int nbytes, int memClass);   // slot 5 (+0x14)
-    virtual void vf06();
-    virtual void vf07();
+    virtual void printStatistics(hkOstream* os);                       // slot 6
+    virtual void calculateStatistics(hkMemoryStatistics& stats);       // slot 7
     // Slot 8: the virtual destructor (inline; out-of-line copies 0x0010A6B9 and
     // the deleting destructor 0x0010A6C0, src/unknown/HavokConvert.cpp); slots
     // 0-7 are _purecall in hkMemory's vftable, slots 9 / 10 library code.
     virtual ~hkMemory();
-    virtual void vf09();
-    virtual void vf10();
+    virtual void* allocateStack(int nbytes);                 // slot 9 (0x00182C40)
+    virtual void deallocateStack(void* p, int nbytes);       // slot 10 (0x00182CB0)
 
     // The instance (inline; out-of-line copy 0x000FA31F, SX2AntiGravityAction.cpp).
     static hkMemory* getInstance();
+    // Library (src/havok/hkbase/hkMemory.cpp).
+    static void replaceInstance(hkMemory* memory);   // 0x00182C00 (the game: hkMemory_replaceInstance_00182C00)
+    void setStackBuffer(void* buffer, int nbytes);   // 0x00182BE0
+
+    s32 m_referenceCount;   // 0x04: replaceInstance deletes the old instance when it drops to 0
+    // The stack allocator (slots 9 / 10): the free part of the current block.
+    // A request that does not fit gets a new chunk whose first 16 bytes save
+    // these four fields.
+    u8* m_stackCurrent;     // 0x08
+    s32 m_stackFree;        // 0x0C
+    u8* m_stackBlock;       // 0x10: the current chunk (its header)
+    u8* m_stackData;        // 0x14: the chunk's data (header + 0x10); -1 for the initial buffer
 };
+PON_OFFSET(hkMemory, m_stackData, 0x14);
 extern hkMemory* g_hkMemory_0037B1A0;
 PON_REF(0x0037B1A0, &g_hkMemory_0037B1A0);
 inline HK_COPY_ANTIGRAVITY hkMemory* hkMemory::getInstance() {
@@ -146,12 +162,16 @@ inline HK_COPY_BASESYSTEM hkReferencedObject::~hkReferencedObject() {
 // library table (0x0037B174) and sets / clears bit 15 of m_memSizeAndFlags.
 // The destructor is out of line in SX2CollisionFilter.cpp (0x000FF158), the
 // first object that needed it; it is called, never inlined.
+// Slot 1 copies the registered name into a buffer, slot 3 returns the class
+// description (src/havok/hkbase/hkSerializable.cpp); the argument of slot 2 is
+// the name (NULL unregisters).
+class hkClass;
 class hkSerializable : public hkReferencedObject {
 public:
     ~hkSerializable();                 // 0x000FF158 (SX2CollisionFilter.cpp)
-    virtual void vf01();
+    virtual int getName(char* buf, int bufSize);   // slot 1 (0x001829E0)
     virtual void vf02(int registered); // 0x00182A10 (config/symbols.d/SX2CollisionFilter.tsv)
-    virtual void vf03();
+    virtual const hkClass* getClassType();         // slot 3 (0x001828B0)
     virtual void vf04();
 };
 
@@ -181,12 +201,17 @@ inline HK_COPY_ANTIGRAVITY hkSimdReal::hkSimdReal(f32 x) {
 }
 
 struct hkTransform;
+struct hkMatrix3;   // havok/hkmath/hkmath.h
 
 struct __attribute__((aligned(16))) hkVector4 {
     hkQuadReal m_quad;
     hkVector4();             // inline below; out-of-line copy 0x000FA33B (SX2AntiGravityAction.cpp)
     // Library: this = t * v (rotation and translation).
     void setTransformedPos_001B69D0(const hkTransform& t, const hkVector4& v);
+    // Library (src/havok/hkmath/hkVector4.cpp): t^-1 * v; r * v; r^T * v.
+    void setTransformedInversePos(const hkTransform& t, const hkVector4& v);   // 0x001B6A20
+    void setRotatedDir(const hkMatrix3& r, const hkVector4& v);                // 0x001B6AA0
+    void setRotatedInverseDir(const hkMatrix3& r, const hkVector4& v);         // 0x001B6AF0
 };
 inline HK_COPY_ANTIGRAVITY hkVector4::hkVector4() {}
 
@@ -217,6 +242,10 @@ struct hkTransform {
     void get4x4ColumnMajor_001B6710(f32* out) const;   // 16 floats, w row (0, 0, 0, 1)
     void setInverse_001B67F0(const hkTransform& t);
     void setMul_001B6850(const hkTransform& a, const hkTransform& b);
+    // Library (src/havok/hkmath/hkTransform.cpp): from 16 floats (column major,
+    // w row ignored); this = a^-1 * b.
+    void set4x4ColumnMajor(const f32* p);                                 // 0x001B6780
+    void setMulInverseMul(const hkTransform& a, const hkTransform& b);    // 0x001B68D0
 };
 PON_SIZE(hkTransform, 0x40);
 PON_REF(0x001B6710, &hkTransform::get4x4ColumnMajor_001B6710);
@@ -284,7 +313,7 @@ struct hkCollidable {
     u32 m_shapeKey;                 // 0x04
     u8* m_motion;                   // 0x08: motion state; +0x20 is its transform
     hkCollidable* m_parent;         // 0x0C
-    u8 m_10[0x18 - 0x10];
+    u32 m_broadPhaseHandle[2];      // 0x10: the broad phase entry (its address is the handle; [1] a phantom's id)
     s32 m_type;                     // 0x18: 1 = owned by an entity, 2 = by a phantom
     u32 m_collisionFilterInfo;      // 0x1C: SX2BroadPhaseBorder tests layers 9 and 11
     hkWorldObject* m_owner;         // 0x20
@@ -302,6 +331,12 @@ public:
     // Library (thiscall; hidden result pointer explicit).
     hkPropertyValue* removeProperty_001AB740(hkPropertyValue* result, u32 key);
     void addProperty_001AB8D0(u32 key, hkPropertyValue value);
+    // Library (src/havok/hkdynamics/world/hkWorld.cpp); the construction info is
+    // struct hkWorldObjectCinfo (havok/hkdynamics/hkdynamics.h).
+    hkWorldObject(const struct hkWorldObjectCinfo& info);       // 0x001AB930
+    ~hkWorldObject();                                           // 0x001A6480
+    void getCinfo(struct hkWorldObjectCinfo& info) const;       // 0x001AB7D0
+    void setFromCinfo(const struct hkWorldObjectCinfo& info);   // 0x001AB860
 
     hkWorld* m_world;                       // 0x08
     hkCollidable m_collidable;              // 0x0C
@@ -316,12 +351,60 @@ PON_REF(0x000FA44A, &hkWorldObject::hasProperty);
 PON_REF(0x001AB740, &hkWorldObject::removeProperty_001AB740);
 PON_REF(0x001AB8D0, &hkWorldObject::addProperty_001AB8D0);
 
-// The simulation island of an entity: +0x20 its world, +0x24 a storage index,
-// +0x29 the active flag (0x001A61F0 / 0x001A6210).
+// The simulation island of an entity (0xA8 bytes, memory class 0x2D; vftable
+// 0x002B2FDC, a broad phase listener base at +0x1C with vftable 0x002B2FD0):
+// +0x20 its world, +0x24 a storage index, +0x29 the active flag (0x001A61F0 /
+// 0x001A6210). The library defines it in src/havok/hkdynamics/world/.
 struct hkSimulationIsland {
-    u8 m_00[0x20];
+    HK_DECLARE_ALLOCATOR(0x2D)
+    hkSimulationIsland(hkWorld* world);                              // 0x001B1030
+    virtual ~hkSimulationIsland();                                   // slot 0 (deleting: 0x001B1E30)
+    virtual void removeConstraint(class hkConstraint* constraint);   // slot 1 (0x001AFF40)
+    virtual void addConstraintInfo(class hkConstraint* constraint, struct hkConstraintInfo& info);      // slot 2 (0x001AFE40)
+    virtual void removeConstraintInfo(class hkConstraint* constraint, struct hkConstraintInfo& info);   // slot 3 (0x001AFE90)
+    // Library methods (thiscall).
+    void removeAction(class hkAction* action);                       // 0x001B0880
+    void addEntity(class hkEntity* entity);                          // 0x001B0B50
+    void collide(class hkBroadPhase* broadPhase, const void* input);   // 0x001B1BA0
+    hkBool* shouldDeactivate(hkBool* result, const struct hkStepInfo& info);   // 0x001B09F0
+    void integrate(const void* input);                               // 0x001B08E0
+    void addConstraint(class hkConstraint* constraint);              // 0x001B0BB0
+    void addRemovedPair(const struct hkBroadPhaseHandlePair& pair);  // 0x001A8380
+    void removeEntity(class hkEntity* entity);                       // 0x001AFEE0
+    void addAction(class hkAction* action);                          // 0x001B0C20
+    void processPairs(struct hkBroadPhaseHandlePair* newPairs, int numNew, struct hkBroadPhaseHandlePair* delPairs,
+                      int numDel);                                   // 0x001B1260
+
+    u8 m_04[0x08 - 0x04];
+    s32 m_08;             // 0x08: merged as the maximum
+    s32 m_0C;             // 0x0C: merged as the sum (also 0x10 / 0x14 / 0x18)
+    s32 m_10;
+    s32 m_14;
+    s32 m_18;
+    u8 m_1C[0x20 - 0x1C]; // 0x1C: the broad phase listener base's vftable
     hkWorld* m_world;     // 0x20
+    s32 m_storageIndex;   // 0x24: index in the world's active or inactive island array; -1 for the fixed island
+    u8 m_28;
+    u8 m_isActive;        // 0x29
+    u8 m_2A[0x30 - 0x2A];
+    u8 m_30;              // 0x30: set by the constructor, cleared when the island is activated
+    u32 m_34;             // 0x34: cleared when the island is activated
+    u32 m_38;             // 0x38: cleared when the island is activated
+    hkArray<class hkEntity*> m_entities;   // 0x3C: storage for one in place at 0x48
+    u8 m_48[0x4C - 0x48];
+    hkArray<class hkAction*> m_actions;     // 0x4C
+    hkArray<class hkConstraint*> m_constraints;   // 0x58: storage for one in place at 0x64
+    u8 m_64[0x68 - 0x64];
+    hkArray<struct hkIslandAgentEntry> m_agents;  // 0x68: sorted by the handles' ids
+    hkArray<struct hkBroadPhaseHandlePair> m_74;  // 0x74
+    hkArray<struct hkBroadPhaseHandlePair> m_addedPairs;     // 0x80
+    hkArray<struct hkBroadPhaseHandlePair> m_removedPairs;   // 0x8C
+    u8 m_98[0xA8 - 0x98];
 };
+PON_OFFSET(hkSimulationIsland, m_world, 0x20);
+PON_OFFSET(hkSimulationIsland, m_removedPairs, 0x8C);
+PON_OFFSET(hkSimulationIsland, m_isActive, 0x29);
+PON_SIZE(hkSimulationIsland, 0xA8);
 
 // The motion of a rigid body (hkEntity+0x3C). Virtual slots named from how the
 // game uses them (hypotheses): 6 returns a motion type (6 and 7 are skipped by
@@ -373,16 +456,47 @@ PON_OFFSET(hkMotion, m_angularVelocity, 0x50);
 
 class hkEntity : public hkWorldObject {
 public:
+    // Memory class 0x28 (hkEntity's deleting destructor 0x001A6750; the game's
+    // entity classes declare the same allocator themselves).
+    HK_DECLARE_ALLOCATOR(HK_MEMCLASS_ENTITY)
     // Library (hidden result pointer explicit: callers read the returned EAX).
     hkBool* isActive_001A61F0(hkBool* result) const;
     void activate_001A6210();
+    // Library (src/havok/hkdynamics/world/hkWorld.cpp; the construction info is
+    // struct hkEntityCinfo, havok/hkdynamics/hkdynamics.h).
+    hkEntity(const struct hkEntityCinfo& info);               // 0x001A6570
+    ~hkEntity();                                              // 0x001A6610
+    void requestDeactivation();                               // 0x001A6240
+    void removeAction(class hkAction* action);                // 0x001A6270
+    void removeConstraint(class hkConstraint* constraint);    // 0x001A62C0
+    void removeActivationListener(void* listener);            // 0x001A6310
+    void getCinfo(struct hkEntityCinfo& info) const;          // 0x001A6350
+    void addAction(class hkAction* action);                   // 0x001A6380
+    void addConstraint(class hkConstraint* constraint);       // 0x001A63C0
+    void addActivationListener(void* listener);               // 0x001A6400
+    void addCollisionListener(void* listener);                // 0x001A6440
+    void setFromCinfo(const struct hkEntityCinfo& info);      // 0x001A6510
+    void removeNullConstraints();                             // 0x001A7940
+    void removeNullActions();                                 // 0x001A79B0
+    void removeNullEntries();                                 // 0x001A7A20
 
     hkMotion* m_motion;                 // 0x3C
-    u8 m_40[0x44 - 0x40];
+    u8 m_fixed;                         // 0x40: set by hkRigidBody's constructor for MOTION_FIXED (7)
     hkSimulationIsland* m_island;       // 0x44
-    u8 m_48[0x50 - 0x48];
-    f32 m_050;                          // 0x50: SX2ActorBody sets 0.6 (meaning unknown)
-    u8 m_54[0x94 - 0x54];
+    u8 m_collisionResponse;             // 0x48 (construction info member collisionResponse)
+    f32 m_friction;                     // 0x4C (rigid body construction info: friction)
+    union {
+        f32 m_050;                      // 0x50: SX2ActorBody sets 0.6
+        f32 m_restitution;              // (rigid body construction info: restitution)
+    };
+    u32 m_054;                          // 0x54: cleared by the constructor
+    s32 m_058;                          // 0x58: -1 after construction
+    u16 m_processContactCallbackDelay;  // 0x5C (construction info member)
+    hkArray<void*> m_collisionListeners;   // 0x60: storage for one in place at 0x6C
+    void* m_collisionListenerStorage;      // 0x6C
+    hkArray<void*> m_activationListeners;  // 0x70
+    hkArray<void*> m_entityListeners;      // 0x7C
+    hkArray<class hkConstraint*> m_constraints;   // 0x88
     hkArray<class hkAction*> m_actions; // 0x94: SX2AntiGravityAction finds its action here
 };
 PON_OFFSET(hkEntity, m_motion, 0x3C);
@@ -399,6 +513,11 @@ public:
     // (config/symbols.d/SX2RigidBody.tsv; SX2RigidBody.cpp calls them).
     hkRigidBody(const void* cinfo);      // 0x001AEFC0
     ~hkRigidBody();                      // 0x001AE800
+    // Library (src/havok/hkdynamics/): the class description; the construction
+    // info (struct hkRigidBodyCinfo, SX2PhysicsLib.h) of the body and back.
+    const hkClass* getClassType() override;                      // 0x001A60A0
+    void getCinfo(struct hkRigidBodyCinfo& info) const;          // 0x001AE9B0
+    void updateFromCinfo(const struct hkRigidBodyCinfo& info);   // 0x001AF680
     x87 getMass() const;                 // 0x000FA368 (SX2AntiGravityAction.cpp)
     void activateIfInIsland();           // 0x000FA370 (SX2AntiGravityAction.cpp)
     // Inline; out-of-line copies 0x000FB6FA / 0x000FB70B (SX2BuoyancyAction.cpp).
@@ -417,21 +536,178 @@ inline HK_COPY_BUOYANCY void hkRigidBody::setAngularVelocity(const hkVector4& v)
     m_motion->setAngularVelocity(v);
 }
 
-// The world: library methods called by Shiny's code (thiscall).
-class hkWorld {
+// The world: library methods called by Shiny's code (thiscall). The library
+// (src/havok/hkdynamics/world/hkWorld.cpp) defines the rest; its declarations
+// live in havok/hkdynamics/hkdynamics.h where they need library types. An
+// hkSerializable (vftable 0x002B1FB8), 0x260 bytes (SX2Physics allocates it).
+// Field names follow the world's construction info members (reflection
+// strings) where getCinfo (0x001A6880) copies them; others are descriptive.
+struct hkSimulationIsland;
+class hkBroadPhase;
+class hkCollisionDispatcher;
+class hkCollisionFilter;
+struct hkProcessCollisionInput;
+// (Declared on hkReferencedObject with hkSerializable's slots repeated: the
+// world's destructor inlines ~hkSerializable, which other library destructors
+// call out of line.)
+class hkWorld : public hkReferencedObject {
 public:
-    void addAction_001A8AE0(class hkAction* action);
+    virtual int getName(char* buf, int bufSize);   // slot 1 (0x001829E0)
+    virtual void vf02(int registered);             // slot 2 (0x00182A10)
+    virtual const hkClass* getClassType();         // slot 3 (0x001AF720)
+    virtual void addObject(hkSerializable* object);   // slot 4 (0x001AB050)
+    class hkAction* addAction_001A8AE0(class hkAction* action);   // returns the action
     void removeAction_001A6A50(class hkAction* action);
     hkWorldObject* addPhantom_001A8BE0(class hkPhantom* phantom);   // returns the phantom
     void addWorldDeletionListener_001A7110(class hkWorldDeletionListener* listener);
     void removeWorldDeletionListener_001A6AE0(class hkWorldDeletionListener* listener);
+    hkWorld(const struct hkWorldCinfo& info, u32 sdkVersion);   // 0x001AA8A0 (library; the game calls hkWorld_ctor_001AA8A0)
+    ~hkWorld();   // 0x001AB110 (library)
+    // Library (src/havok/hkdynamics/world/hkWorld.cpp).
+    void removeFromDeactivationList(class hkEntity* entity);       // 0x001A6B70
+    void addToDeactivationList(class hkEntity* entity);            // 0x001A7200
+    void deactivateIsland(hkSimulationIsland* island);             // 0x001A7240
+    void activateIsland_001A72B0(hkSimulationIsland* island);      // 0x001A72B0
+    void addToCleanUpList(class hkEntity* entity);                 // 0x001A7330
+    class hkRigidBody* getFixedRigidBody();                        // 0x001A6860
+    void* getC0();                                                 // 0x001A6870
+    void getCinfo(struct hkWorldCinfo& info) const;                // 0x001A6880
+    void updateFromCinfo(const struct hkWorldCinfo& info);         // 0x001A69B0
+    void removeWorldPostSimulationListener(class hkWorldPostSimulationListener* listener);   // 0x001A6A90
+    void castRay(const struct hkWorldRayCastInput& input, struct hkWorldRayCastOutput& output);   // 0x001A6C20
+    hkBool* removeConstraint(hkBool* result, class hkConstraint* constraint);   // 0x001A7010
+    void addWorldPostSimulationListener(class hkWorldPostSimulationListener* listener);      // 0x001A7090
+    void addCollisionListener(class hkCollisionListener* listener);                           // 0x001A70D0
+    void enableBackstepping(hkBool cullPenetratingPoints);         // 0x001A7150
+    void removePendingConstraints();                               // 0x001A7380
+    void processDeactivationList();                                // 0x001A73F0
+    void setContactMgrFactories();                                 // 0x001A6DA0
+    void addEntityToIsland(class hkEntity* entity);                // 0x001A6EC0
+    void addIslandMergeRequest(class hkEntity* a, class hkEntity* b);   // 0x001A7780
+    class hkConstraint* addConstraint(class hkConstraint* constraint);   // 0x001A78D0
+    void updatePhantomOverlaps(class hkPhantom* phantom, hkBool removedFirst);   // 0x001A8430
+    void addEntityToBroadPhase(class hkEntity* entity);            // 0x001A86D0
+    void removeEntityFromBroadPhase(class hkEntity* entity);       // 0x001A8890
+    void removeEntityFromIsland(class hkEntity* entity);           // 0x001A8A10
+    void removePhantom(class hkPhantom* phantom);                  // 0x001A8D10
+    hkSimulationIsland* mergeIslands(hkSimulationIsland* a, hkSimulationIsland* b);   // 0x001A9740 (returns a)
+    void updateCollisionFilterOnEntity(class hkEntity* entity, hkBool mode);   // 0x001A99E0
+    class hkEntity* addEntity(class hkEntity* entity);             // 0x001A9A10
+    void reinsertEntity(class hkEntity* entity);                   // 0x001A9A80
+    void processIslandMergeRequests();                             // 0x001A9DF0
+    void updateCollisionFilterOnWorld();                           // 0x001A9E40
+    hkBool* removeEntity(hkBool* result, class hkEntity* entity);  // 0x001A9F30
+    hkBool* removeEntityNoCallbacks(hkBool* result, class hkEntity* entity);   // 0x001A9FE0
+    void moveEntityFromFixedIsland(class hkEntity* entity, const hkArray<class hkConstraint*>& constraints);   // 0x001A9AC0
+    void moveEntityToFixedIsland(class hkEntity* entity);          // 0x001AA070
+    void removeFixedEntity(class hkEntity* entity, hkArray<class hkConstraint*>& constraints);   // 0x001AA250
+    void splitSimulationIslands();                                 // 0x001A8E30
+    void removePendingEntities();                                  // 0x001AA340
+    void setCollisionFilter(class hkCollisionFilter* filter, hkBool updateWorld);   // 0x001AAFC0
+    void stepDeltaTime(f32 deltaTime);                             // 0x001AB700
+    void collide(const struct hkStepInfo& info);                   // 0x001AA3B0
+    void simulate(const struct hkStepInfo& info);                  // 0x001AA5F0
+    static void operator delete(void* p) {
+        g_hkMemory_0037B1A0->deallocateChunk(p, ((hkReferencedObject*)p)->m_memSizeAndFlags, 0x2A);
+    }
 
-    u8 m_00[0xE0];
+    hkArray<hkSimulationIsland*> m_activeSimulationIslands;     // 0x08
+    hkArray<hkSimulationIsland*> m_inactiveSimulationIslands;   // 0x14
+    hkArray<struct hkEntityPair> m_islandMergeRequests;         // 0x20: entity pairs whose islands must merge
+    hkSimulationIsland* m_fixedIsland;                          // 0x2C
+    f32 m_highFrequencyDeactivationPeriod;                      // 0x30
+    f32 m_lowFrequencyDeactivationPeriod;                       // 0x34
+    class hkRigidBody* m_fixedRigidBody;                        // 0x38
+    // Listener lists (initialised empty by the constructor, freed by the
+    // destructor; the callback utilities 0x001B1E60-0x001B2780 walk them).
+    hkArray<void*> m_actionListeners;                           // 0x3C
+    hkArray<void*> m_entityListeners;                           // 0x48
+    hkArray<void*> m_phantomListeners;                          // 0x54
+    hkArray<void*> m_constraintListeners;                       // 0x60
+    hkArray<class hkWorldDeletionListener*> m_worldDeletionListeners;           // 0x6C
+    hkArray<void*> m_islandActivationListeners;                 // 0x78
+    hkArray<class hkWorldPostSimulationListener*> m_worldPostSimulationListeners;   // 0x84
+    hkArray<void*> m_worldPostCollideListeners;                 // 0x90
+    hkArray<void*> m_islandPostIntegrateListeners;              // 0x9C
+    hkArray<void*> m_islandPostCollideListeners;                // 0xA8
+    hkArray<class hkCollisionListener*> m_collisionListeners;  // 0xB4
+    void* m_C0;                                                 // 0xC0: cleared by the constructor
+    hkBroadPhase* m_broadPhase;                                 // 0xC4
+    hkCollisionDispatcher* m_collisionDispatcher;               // 0xC8
+    hkProcessCollisionInput* m_collisionInput;                  // 0xCC
+    hkCollisionFilter* m_collisionFilter;                       // 0xD0
+    u8 m_D4[0xE0 - 0xD4];
     hkVector4 m_gravity;        // 0xE0
-    u8 m_F0[0x210 - 0xF0];
+    hkArray<class hkEntity*> m_entitiesToRemove;                // 0xF0: removals requested while the world is locked
+    hkArray<class hkConstraint*> m_constraintsToRemove;         // 0xFC: removals requested while the world is locked
+    hkArray<class hkEntity*> m_entitiesToDeactivate;            // 0x108
+    hkArray<class hkEntity*> m_entitiesToCleanUp;               // 0x114: their null action / constraint slots are removed
+    hkArray<class hkPhantom*> m_phantoms;                       // 0x120
+    u8 m_locked;                                                // 0x12C: 1 while the simulation runs
+    u8 m_inCollide;                                             // 0x12D: 1 while islands collide (0 during their callbacks)
+    s32 m_nextPhantomId;                                        // 0x130: the next id of a phantom or non-fixed entity (counts up)
+    s32 m_nextFixedEntityId;                                    // 0x134: the next id of a fixed entity (counts down)
+    class hkTypedBroadPhaseDispatcher* m_broadPhaseDispatcher;  // 0x138
+    class hkBroadPhaseListener* m_defaultBroadPhaseListener;    // 0x13C (vftable 0x002B1E5C)
+    // 0x140: the islands' collision input, a copy of the shared input's first 16
+    // bytes (its shape collection filter at +0x144), then the step.
+    u32 m_140;
+    const void* m_shapeCollectionFilter;                        // 0x144: the filter's hkShapeCollectionFilter part
+    u32 m_148;
+    u32 m_14C;
+    f32 m_stepDeltaTime;                                        // 0x150
+    f32 m_stepInvDeltaTime;                                     // 0x154
+    u8 m_158[0x160 - 0x158];
+    f32 m_160;                                                  // 0x160: 1.0
+    f32 m_solverTau;                                            // 0x164
+    f32 m_solverDamp;                                           // 0x168
+    f32 m_solverTauHalf;                                        // 0x16C: tau / 2
+    f32 m_subStepDeltaTime;                                     // 0x170: step / iterations
+    f32 m_subStepInvDeltaTime;                                  // 0x174: iterations / step
+    f32 m_178;                                                  // 0x178
+    s32 m_solverIterations;                                     // 0x17C
+    f32 m_invSolverIterations;                                  // 0x180
+    u8 m_184[0x198 - 0x184];
+    f32 m_198;                                                  // 0x198: copy of 0x170
+    f32 m_19C;                                                  // 0x19C: copy of 0x174
+    f32 m_1A0;                                                  // 0x1A0: iterations * 0x170
+    f32 m_1A4;                                                  // 0x1A4: 0x180 * 0x174
+    f32 m_1A8;                                                  // 0x1A8: copy of 0x178
+    f32 m_invSolverIterations2;                                 // 0x1AC
+    u8 m_1B0[0x210 - 0x1B0];
     hkVector4 m_broadPhaseMin;  // 0x210: the broad phase's extent (SX2BroadPhaseBorder)
     hkVector4 m_broadPhaseMax;  // 0x220
+    s32 m_broadPhaseNumMarkers;                                 // 0x230
+    s32 m_broadPhaseQuerySize;                                  // 0x234
+    s32 m_broadPhaseHalfQuerySize;                              // 0x238: query size / 2
+    u8 m_enableSimulationIslands;                               // 0x23C
+    u8 m_enableDeactivation;                                    // 0x23D
+    u8 m_enableBackstepping;                                    // 0x23E
+    u8 m_cullPenetratingPoints;                                 // 0x23F
+    u8 m_backstepListenerAdded;                                 // 0x240
+    f32 m_backstepAllowPenetrationDepth;                        // 0x244
+    f32 m_backstepIncrementalPenetration;                       // 0x248: stored times the allowed depth
+    f32 m_minimumDivisibleDeltaTime;                            // 0x24C
+    class hkReferencedObject* m_250;                            // 0x250: an 8-byte object (vftable 0x002B1E9C)
+    class hkBacksteppingCollisionListener* m_backstepListener;  // 0x254
+    u8 m_258[0x260 - 0x258];
 };
+PON_OFFSET(hkWorld, m_activeSimulationIslands, 0x08);
+PON_OFFSET(hkWorld, m_fixedRigidBody, 0x38);
+PON_OFFSET(hkWorld, m_worldDeletionListeners, 0x6C);
+PON_OFFSET(hkWorld, m_collisionListeners, 0xB4);
+PON_OFFSET(hkWorld, m_collisionFilter, 0xD0);
+PON_OFFSET(hkWorld, m_constraintsToRemove, 0xFC);
+PON_OFFSET(hkWorld, m_phantoms, 0x120);
+PON_OFFSET(hkWorld, m_nextPhantomId, 0x130);
+PON_OFFSET(hkWorld, m_solverTau, 0x164);
+PON_OFFSET(hkWorld, m_solverIterations, 0x17C);
+PON_OFFSET(hkWorld, m_invSolverIterations2, 0x1AC);
+PON_OFFSET(hkWorld, m_broadPhaseNumMarkers, 0x230);
+PON_OFFSET(hkWorld, m_enableSimulationIslands, 0x23C);
+PON_OFFSET(hkWorld, m_backstepAllowPenetrationDepth, 0x244);
+PON_OFFSET(hkWorld, m_backstepListener, 0x254);
+PON_SIZE(hkWorld, 0x260);
 PON_OFFSET(hkWorld, m_gravity, 0xE0);
 PON_OFFSET(hkWorld, m_broadPhaseMin, 0x210);
 PON_REF(0x001A8AE0, &hkWorld::addAction_001A8AE0);
@@ -456,10 +732,10 @@ public:
 class hkAction : public hkSerializable, public hkEntityListener {
 public:
     virtual void applyAction(const void* stepInfo);   // slot 5
-    virtual void vf06();
+    virtual void getEntities(hkArray<hkEntity*>& entities);   // slot 6 (hkUnaryAction: 0x001ABB70)
 
     hkWorld* m_world;     // 0x0C
-    u32 m_10;
+    u32 m_10;             // 0x10: the simulation island (hkSimulationIsland*)
     u32 m_userData;       // 0x14: SX2AntiGravityAction stores its property key there
 };
 
@@ -519,7 +795,7 @@ PON_SIZE(hkAabbPhantomCinfo, 0x40);
 class hkPhantom : public hkWorldObject {
 public:
     virtual void vf05();
-    virtual void vf06();
+    virtual void calcAabb(hkAabb& aabb);   // slot 6 (the world queries the broad phase with it)
     virtual void addOverlappingCollidable(hkCollidable* collidable, int a2);   // slot 7 (two words popped)
     virtual void removeOverlappingCollidable(hkCollidable* collidable);        // slot 8
     virtual void vf09();

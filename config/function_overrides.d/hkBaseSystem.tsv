@@ -1,0 +1,9 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkbase/hkBaseSystem.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00183850	0x00183850-0x001838D9	hkBaseSystem::quit: missed by Ghidra (only the function pointer at 0x002E4710 refers to it)
+0x001838E0	0x001838E0-0x00183901	the hook singleton's creation function: missed by Ghidra (only the singleton list node 0x002E4714 refers to it)
+0x00183910	0x00183910-0x00183919,0x00183920-0x00183944	the default error handler's slot 14 (vftable 0x002B055C + 0x38): strips the path; missed by Ghidra
+0x00183AE0	0x00183AE0-0x00183AEE	the stack trace print callback (pushed as a function pointer by 0x00183950); missed by Ghidra
+0x00183AF0	0x00183AF0-0x00183B10	the default error handler's slot 13: prints to the console's error stream; missed by Ghidra
+0x00183B20	0x00183B20-0x00183B65	the default error handler's slot 5: isEnabled; missed by Ghidra
+0x00183D00	0x00183D00-0x00183D83	the default error handler's slot 4: setEnabled; missed by Ghidra

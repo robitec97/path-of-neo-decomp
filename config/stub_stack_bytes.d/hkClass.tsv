@@ -1,0 +1,7 @@
+# Fake vftable slots of the test fixtures of src/havok/hkbase/hkClass.cpp (addresses outside the image) with the bytes the real slot pops
+address	bytes	evidence
+0x5A5C0018	4	parent class fixture slot 6: getEnum(i)
+0x5A5C001C	0	parent class fixture slot 7: getNumEnums()
+0x5A5C0020	4	parent class fixture slot 8: getMember(i)
+0x5A5C0024	0	parent class fixture slot 9: getNumMembers()
+0x5A5D000C	0	serializable object fixture slot 3: getClassType()

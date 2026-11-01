@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkcollide/agent/hkBvTreeAgent.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00195130	0x00195130-0x00195174	the default child-agent creation (the dispatcher's function for the two shape types), missed by Ghidra: only immediates refer to it (0x001963F5, 0x00196515, 0x00196815, 0x00196B77 and the earlier object's 0x001869B0 / 0x001879A0 / 0x00188E9F); ends with ret at 0x00195174
+0x00195620	0x00195620-0x00195636	slot 7 of the symmetric tree agent's vftable (0x002B0E78), missed by Ghidra (reached only through the vftable): swaps the bodies and calls 0x00195250; ends with ret 0xC at 0x00195634

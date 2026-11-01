@@ -1,0 +1,9 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkbase/hkPoolMemory.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00182DE0	0x00182DE0-0x00182DF4	hkPoolMemory slot 6 (vftable 0x002B045C + 0x18): printf of the "statistics are disabled" message; missed by Ghidra (only the vftable refers to it)
+0x00182E00	0x00182E00-0x00182E27	hkPoolMemory slot 0 (vftable 0x002B045C): allocate with a 16-byte header; missed by Ghidra
+0x00182E30	0x00182E30-0x00182E56	hkPoolMemory slot 1: deallocate (header marked 0xDEADBEEF); missed by Ghidra
+0x00182E60	0x00182E60-0x00182EA0	hkPoolMemory slot 2: aligned allocate; missed by Ghidra
+0x00182EB0	0x00182EB0-0x00182EDD	hkPoolMemory slot 3: aligned deallocate; missed by Ghidra
+0x001830A0	0x001830A0-0x001830EF	hkPoolMemory slot 5: deallocateChunk (free lists / system free); missed by Ghidra
+0x001830F0	0x001830F0-0x00183115,0x00183120-0x00183176	hkPoolMemory slot 7: calculateStatistics; missed by Ghidra

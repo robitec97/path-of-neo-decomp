@@ -1,0 +1,22 @@
+# Names of src/havok/hkcollide/agent/hkGskAgent.cpp (Havok library; names are hypotheses after Havok's agent interface)
+address	name	kind
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00191D70	hkGskAgent::cleanup	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00191DA0	hkGskAgent::hkGskAgent	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00191E50	hkGskAgent::createGskAgent	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00191EB0	hkGskAgent::getPenetrations	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00191FC0	hkGskAgent::staticGetPenetrations	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x001920D0	hkGskAgent::getClosestPoint	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00192370	hkGskAgent::staticGetClosestPoints	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00192600	hkGskAgent::processCollision	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00192950	hkGskAgent::registerAgent	function
+# evidence: timers "TtGsk"/"LtGsk"/"StGsk"/"StTim" (0x002B0D2C-0x002B0D48); vftable 0x002B0D08; agent table of registerAgent 0x00192950; slot/role as commented above the definition
+0x00192990	hkGskAgent::getClosestPoints	function

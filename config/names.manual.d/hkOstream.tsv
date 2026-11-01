@@ -1,0 +1,23 @@
+address	name	kind
+# evidence: The writer loses its reference. (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184290	hkOstream::~hkOstream	function
+# evidence: see the source (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x001842F0	hkOstream::operator<<	function
+# evidence: see the source (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184310	hkOstream::operator<<	function
+# evidence: see the source (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184360	hkOstream::operator<<	function
+# evidence: see the source (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x001843B0	hkOstream::operator<<	function
+# evidence: cdecl (a variadic member function): `this` is the first stack argument. (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184400	hkOstream::printf	function
+# evidence: see the source (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184460	hkOstream::flush	function
+# evidence: The manipulators (cdecl). (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184470	hkEndl	function
+# evidence: see the source (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x001844A0	hkFlush	function
+# evidence: A stream on a writer: the stream takes a reference. (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x001844C0	hkOstream::hkOstream	function
+# evidence: A stream into a memory buffer (a buffered writer with no stream behind it; with isString the buffer is cleared and keeps a terminating zero). (src/havok/hkbase/hkOstream.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184510	hkOstream::hkOstream	function

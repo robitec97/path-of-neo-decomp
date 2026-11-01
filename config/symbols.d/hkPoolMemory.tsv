@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkbase/hkPoolMemory.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkPoolMemory@@6B@	0x002B045C	the pool memory manager's vftable (Havok, no RTTI; 11 slots: 0x00182E00, 0x00182E30, 0x00182E60, 0x00182EB0, 0x00182EE0, 0x001830A0, 0x00182DE0, 0x001830F0, 0x001834F0, 0x00182C40, 0x00182CB0); stored by 0x00183180 / 0x00182D70

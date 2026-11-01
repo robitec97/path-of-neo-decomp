@@ -1,0 +1,23 @@
+address	name	kind
+# evidence: registered for (all, 20) / (20, all) by 0x00199750, 20 = hkConvexWelderShape's type (0x0019A880); forwards every query to a child agent for the welder's +0x0C shape; vftables 0x002B0FD0 / 0x002B0FF0 (class name hypothesis)
+0x00198E00	hkConvexWelderShapeAgent::cleanup	function
+0x00198E20	hkConvexWelderShapeAgent::hkConvexWelderShapeAgent	function
+0x00198ED0	hkConvexWelderShapeAgent::getPenetrations	function
+0x00198F20	hkConvexWelderShapeAgent::staticGetPenetrations	function
+0x00198F90	hkConvexWelderShapeAgent::getClosestPoints	function
+0x00198FE0	hkConvexWelderShapeAgent::staticGetClosestPoints	function
+0x00199050	hkConvexWelderShapeAgent::linearCast	function
+0x001990A0	hkConvexWelderShapeAgent::staticLinearCast	function
+0x00199110	hkConvexWelderShapeAgent::processCollision	function
+0x00199160	hkConvexWelderShapeAgent::createAgent	function
+0x001991C0	hkConvexWelderShapeAgent::vf07	function
+0x00199200	hkSymmetricAgent<hkConvexWelderShapeAgent>::staticGetPenetrations	function
+0x00199260	hkSymmetricAgent<hkConvexWelderShapeAgent>::staticGetClosestPoints	function
+0x001992C0	hkSymmetricAgent<hkConvexWelderShapeAgent>::getPenetrations	function
+0x00199340	hkSymmetricAgent<hkConvexWelderShapeAgent>::getClosestPoints	function
+0x001993D0	hkSymmetricAgent<hkConvexWelderShapeAgent>::processCollision	function
+0x00199460	hkSymmetricAgent<hkConvexWelderShapeAgent>::vf07	function
+0x001994A0	hkSymmetricAgent<hkConvexWelderShapeAgent>::staticLinearCast	function
+0x001995A0	hkSymmetricAgent<hkConvexWelderShapeAgent>::linearCast	function
+0x001996E0	hkSymmetricAgent<hkConvexWelderShapeAgent>::createAgent	function
+0x00199750	hkConvexWelderShapeAgent::registerAgent	function

@@ -1,0 +1,4 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkcollide/agent/hkCapsuleCapsuleAgent.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0018DA30	0x0018DA30-0x0018DA63	createCapsuleCapsuleAgent: missed by Ghidra (reached only through the agent table registerAgent 0x0018F430 stores); allocates 0x14 bytes (memory class 0x1A), vftable 0x002B0BD0, ret at 0x0018DA63
+0x0018F410	0x0018F410-0x0018F42E	capsule-capsule vftable slot 1 (0x002B0BD4), missed by Ghidra: forwards its four arguments to staticGetPenetrations 0x0018F260; ret 0x10 at 0x0018F42C

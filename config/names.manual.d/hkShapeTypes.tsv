@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: registers the alternate shape types (sphere, triangle, box, capsule, convex vertices, convex sweep -> convex; triangle collection, list -> collection; MOPP -> bv tree; convex -> sphere rep; plane, sampled height field -> height field) through 0x00197A90; the game calls it first in SX2RegisterCollisionAgents (descriptive)
+0x001997C0	hkRegisterAlternateShapeTypes	function
+# evidence: returns "HK_SHAPE_CONVEX" ... "HK_SHAPE_USER7", "HK_SHAPE_ALL" for -1, "unknown" otherwise; used for the dispatcher's override warning (descriptive)
+0x00199850	hkGetShapeTypeName	function

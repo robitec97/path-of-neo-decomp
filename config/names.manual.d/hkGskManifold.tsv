@@ -1,0 +1,9 @@
+address	name	kind
+# evidence: pops the cached points of a GSK manifold (0x30-byte entries, count by pointer) one by one into the contact manager's slot 2 (removeContactPoint); called by the GSK agent's processCollision 0x00192600 ("LtGsk") with agent+0x30 / +0x18 (descriptive)
+0x0019CD50	hkGskManifold_removeAllPoints	function
+# evidence: five point pointers reduced to four by farthest-point / farthest-from-line choices, the dropped point removed from the contact manager; called only by 0x0019CFF0 when a fifth point arrives (descriptive)
+0x0019CD90	hkGskManifold_reduceToFour	function
+# evidence: replaces a cached point within the replace radius (input+0x0C)->+4 with a normal closer than 0.01, else transforms the point to world space and asks the contact manager for an id (slot 1); called by 0x00192600 / 0x00188E30 (descriptive)
+0x0019CFF0	hkGskManifold_addPoint	function
+# evidence: grows the result's contact point array by the cached count, re-projects each cached point and keeps it while tolerance / minDistance / drift allow, removing the others from the manager (descriptive)
+0x0019D230	hkGskManifold_processPoints	function

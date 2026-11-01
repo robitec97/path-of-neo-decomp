@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: destructor of the singleton with vftable 0x002B9FDC: frees the timer buffer 0x003969D8 and clears the stream pointers (src/havok/hkbase/monitor/hkMonitorStream.cpp; class name hypothesis)
+0x00206430	hkMonitorStream::~hkMonitorStream	function
+# evidence: slot 0 of vftable 0x002B9FDC: destructor 0x00206430, then deallocateChunk(this, size at +4, 0x16)
+0x002064A0	hkMonitorStream::`scalar_deleting_destructor'	function
+# evidence: creation function of the singleton list node 0x002EA3F4 (instance 0x003969E8): allocates 8 bytes (class 0x16), vftable 0x002B9FDC, clears 0x003969D8-0x003969E4
+0x002064D0	hkMonitorStream::create	function
+# evidence: freed by 0x00206430 (hkMemory slot 1)
+0x003969D8	g_hkMonitorStreamStart_003969D8	data
+# evidence: timers write {name, rdtsc} here and advance it by 12 (e.g. 0x00188E55)
+0x003969DC	g_hkMonitorStreamCurrent_003969DC	data
+# evidence: timers write only while the current pointer is below it (e.g. 0x00188E5C)
+0x003969E0	g_hkMonitorStreamEnd_003969E0	data
+# evidence: cleared with the other stream pointers by 0x00206430 / 0x002064D0
+0x003969E4	g_hkMonitorStreamCapacity_003969E4	data
+# evidence: the instance slot of singleton list node 0x002EA3F4
+0x003969E8	g_hkMonitorStreamInstance_003969E8	data

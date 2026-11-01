@@ -1,0 +1,7 @@
+# Fake vftable slots of the test fixtures of the Havok agent files of part 1 (src/havok/hkcollide/agent/, 0x001856D0-0x00193FFF): addresses outside the image that the fixtures put into stub vftables, with the bytes the real slot pops
+address	bytes	evidence
+0x5A510004	4	fixture point collector slot 1, hkCdPointCollector::addCdPoint(const hkCdPoint&) (thiscall, ret 4)
+0x5A520004	8	fixture pair collector slot 1, hkCdBodyPairCollector::addCdBodyPair(bodyA, bodyB) (thiscall, ret 8)
+0x5A530004	16	fixture contact manager slot 1, addContactPoint(bodyA, bodyB, input, point) (thiscall, ret 0x10)
+0x5A530008	4	fixture contact manager slot 2, removeContactPoint(id) (thiscall, ret 4)
+0x5A540000	4	fixture agent slot 0, the deleting destructor (thiscall, flags, ret 4)

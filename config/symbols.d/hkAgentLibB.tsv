@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: vftables of src/havok/hkcollide/agent/hkAgentLibB.h (Havok, no RTTI) that the agent files of 0x0018F470-0x00194289 store
+symbol	address	note
+??_7hkSymmetricAgentFlipCollector@@6B@	0x002B0A44	point collector that swaps bodies A and B of what it forwards (slots 0x00198AC0, 0x0019CC00); built on the stack by the symmetric agents' getClosestPoints (e.g. 0x0018FEC0)
+??_7hkSymmetricAgentFlipCastCollector@@6B@	0x002B0A4C	the linear-cast variant (slots 0x00198AC0, 0x0019CC80; FLT_MAX early-out, the path at +0x10, the child at +0x20); built by the symmetric linear casts (e.g. 0x0018FF80)
+??_7hkSymmetricAgentFlipBodyCollector@@6B@	0x002B0A54	pair collector that swaps the bodies (slots 0x00186480, 0x0019CBE0); built by the symmetric agents' getPenetrations (e.g. 0x0018FE00)

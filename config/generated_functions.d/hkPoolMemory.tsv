@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/havok/hkbase/hkPoolMemory.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001834F0	??_GhkPoolMemory@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr	slot 8 of the pool's vftable (0x002B045C): ~hkPoolMemory (0x00182D70), then the global operator delete (0x0004697B; the game allocates the pool with its tracked operator new) when flag & 1

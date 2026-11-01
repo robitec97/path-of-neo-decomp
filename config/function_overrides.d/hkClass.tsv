@@ -1,0 +1,7 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkbase/hkClass.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00185340	0x00185340-0x00185365	hkClass slot 1 (vftable 0x002B0624 + 4): getName into a buffer; missed by Ghidra
+0x00185370	0x00185370-0x00185373	hkClass slot 5: the name; missed by Ghidra
+0x00185660	0x00185660-0x0018566E	hkClass's getCinfo function (the table 0x002B0738 + 0xC); missed by Ghidra
+0x00185670	0x00185670-0x00185691	hkClass's initCinfo function (the table 0x002B0738 + 4); missed by Ghidra
+0x001856A0	0x001856A0-0x001856A5	hkClass slot 3: its class description 0x0037B1F4; missed by Ghidra

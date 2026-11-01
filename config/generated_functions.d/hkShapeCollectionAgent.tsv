@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/havok/hkcollide/agent/hkShapeCollectionAgent.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00194EA0	??_GhkShapeCollectionAgent@@UAEPAXI@Z	conv=thiscall args={0|1|0x101} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x38|0x40}	slot 0 of the shape collection agent's vftable (0x002B0DF4): ~hkShapeCollectionAgent (0x00194CA0), then the class operator delete (memory class 0x1A, size from +4) when flag & 1
+0x00194FC0	??_G?$hkSymmetricAgent@VhkShapeCollectionAgent@@@@UAEPAXI@Z	conv=thiscall args={0|1|0x101} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x38|0x40}	slot 0 of the symmetric shape collection agent's vftable (0x002B0E14): its destructor (0x00194FF0), then the class operator delete (memory class 0x1A, size from +4) when flag & 1

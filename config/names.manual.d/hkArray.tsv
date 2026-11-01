@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: Exactly `capacity` elements: new storage (memory class 0x12), the elements copied, the old storage freed when owned. (src/havok/hkbase/hkArray.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184D20	hkArrayUtil::reserve	function
+# evidence: Room for one more: twice the size, at least one element. (src/havok/hkbase/hkArray.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184D90	hkArrayUtil::reserveMore	function

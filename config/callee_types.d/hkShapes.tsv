@@ -1,0 +1,4 @@
+# Callee types for the test fixtures of the Havok shape files (src/havok/hkcollide/shape/)
+address	ret	args	evidence
+0x5B60001C	double		fake shape slot 7 (getMaximumProjection): the convex shapes return an unrounded x87 sum in ST0 (0x00199F80: fld; fadd)
+0x00199F80	double		hkConvexShape::getMaximumProjection (slot 7): fld of the dot product, fadd of the radius, returned unrounded in ST0

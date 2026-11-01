@@ -1,0 +1,42 @@
+# Names of src/havok/hkcollide/agent/hkTransformAgent.cpp (Havok library; names are hypotheses after Havok's agent interface)
+address	name	kind
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193760	hkMotionStateB::operator=	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x001937A0	hkTransformAgent::processCollision	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193820	hkTransformAgent::linearCast	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x001938A0	hkTransformAgent::staticLinearCast	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193930	hkTransformAgent::getClosestPoints	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x001939B0	hkTransformAgent::staticGetClosestPoints	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193A40	hkTransformAgent::getPenetrations	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193AC0	hkTransformAgent::staticGetPenetrations	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193B50	hkTransformAgent::vf07	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193BD0	hkSymmetricAgent<hkTransformAgent>::staticGetPenetrations	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193C30	hkSymmetricAgent<hkTransformAgent>::staticGetClosestPoints	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193C90	hkTransformAgent::createTransformAAgent	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193DC0	hkSymmetricAgent<hkTransformAgent>::staticLinearCast	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193EC0	hkSymmetricAgent<hkTransformAgent>::getPenetrations	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193F20	hkSymmetricAgent<hkTransformAgent>::getClosestPoints	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193F80	hkSymmetricAgent<hkTransformAgent>::processCollision	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00193FE0	hkSymmetricAgent<hkTransformAgent>::vf07	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00194000	hkSymmetricAgent<hkTransformAgent>::linearCast	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x001940F0	hkTransformAgent::createTransformBAgent	function
+# evidence: transform shape (child +0x0C, transform +0x10), registered for type 21 (HK_SHAPE_TRANSFORM) by 0x00194220; vftables 0x002B0D9C / 0x002B0DBC; slot/role as commented above the definition
+0x00194220	hkTransformAgent::registerAgent	function

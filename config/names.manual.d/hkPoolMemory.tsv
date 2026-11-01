@@ -1,0 +1,21 @@
+address	name	kind
+# evidence: Dead code of the inlined index function (the loops ask for sizes 0..0x200 and 0x400..0x2000 only): in the first loop everything after the size-0x200 test (0x0018330A-0x0018334E: the tests for 0x400..0x2000 and the `mov [0], edi` fall-through); in the second loop the results 1..12 for sizes up to 0x2 (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00183180	hkPoolMemory::hkPoolMemory	function
+# evidence: Returns every system block. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182D70	hkPoolMemory::~hkPoolMemory	function
+# evidence: Slot 0: a chunk 16 bytes larger, the header {magic, size, class} in front. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182E00	hkPoolMemory::allocate	function
+# evidence: Slot 1. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182E30	hkPoolMemory::deallocate	function
+# evidence: Slot 2: the block aligned within a larger chunk; the header in front of the aligned address also keeps the offset to the chunk. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182E60	hkPoolMemory::alignedAllocate	function
+# evidence: Slot 3. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182EB0	hkPoolMemory::alignedDeallocate	function
+# evidence: Slot 4: from the free list of the size; an empty list of small blocks is refilled with up to 0x100 bytes of blocks from the current system block (a new one when it is used up), a list of big blocks with a whole new system block. Chunks above 0x2000 bytes come from the system allocator. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182EE0	hkPoolMemory::allocateChunk	function
+# evidence: Slot 5: back onto the free list of its size (or to the system). (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x001830A0	hkPoolMemory::deallocateChunk	function
+# evidence: Slot 6: statistics are compiled out. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182DE0	hkPoolMemory::printStatistics	function
+# evidence: Slot 7: the system bytes and the bytes of the chunks in use. (src/havok/hkbase/hkPoolMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x001830F0	hkPoolMemory::calculateStatistics	function

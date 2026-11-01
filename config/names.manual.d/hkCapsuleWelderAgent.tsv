@@ -1,0 +1,45 @@
+address	name	kind
+# evidence: The collector interfaces' destructors (vptr = the RTTI vftable). (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186230	hkCdPointCollector_destructor_00186230	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186240	hkCdBodyPairCollector_destructor_00186240	function
+# evidence: The flipped pair collector's deleting destructor (8 bytes, memory class 0x1A). (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186480	hkFlippedPairCollector_deletingDestructor_00186480	function
+# evidence: The bv-tree agent's destructor: its child array's storage goes. (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186620	hkBvTreeAgent_destructor_00186620	function
+# evidence: Its deleting destructor (memory class 0x1A, size from +4). (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186690	hkBvTreeAgent_deletingDestructor_00186690	function
+# evidence: The welding agents' destructor: nothing of their own (a jmp to the bv-tree agent's). (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001866C0	hkWelderAgent_destructor_001866C0	function
+# evidence: Whether `point` stays: shallow points (distance below -0.1) stay; a point whose normal deviates from the deepest point's by less than the threshold and that lies within the plane tolerance of the deepest point's plane is covered. /GL convention: result pointer in EDI, the point in ECX, the deepest p (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186250	hkWelder_isNotCovered_00186250	function
+# evidence: Slot 2 (shared by the three welder-as-B agents). (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001862F0	hkWelderAgent_getClosestPoints_001862F0	function
+# evidence: The static linear cast (registered for all three welder-as-B pairs). (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186330	hkWelderAgent_staticLinearCast_00186330	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186380	hkCapsuleWelderSym_staticGetPenetrations_00186380	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186400	hkCapsuleWelderSym_staticGetClosestPoints_00186400	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001864B0	hkCapsuleWelderSym_staticLinearCast_001864B0	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001866D0	hkCapsuleWeldArrayW::hkCapsuleWeldArrayW	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186770	hkCapsuleWeldArrayW::~hkCapsuleWeldArrayW	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186810	hkCapsuleWelderSym_getPenetrations_00186810	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186890	hkCapsuleWelderSym_getClosestPoints_00186890	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186910	hkCapsuleWelderAgent_create_00186910	function
+# evidence: The bv-tree agent updates its child agents first. Capsule-triangle children get their manifolds computed here (welding on); a point facing against its triangle's normal is pressed to -tolerance with that normal. Then, repeatedly, the deepest point not yet handled covers the points of other triangles (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00186970	hkCapsuleWelderAgent_processCollision_00186970	function
+# evidence: Slot 3 of the welder-against-capsule agent. (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187180	hkCapsuleWelderSym_linearCast_00187180	function
+# evidence: Slot 4: the forward processCollision with the bodies swapped, then the new points' normals negated. (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x001872D0	hkCapsuleWelderSym_processCollision_001872D0	function
+# evidence: see the source (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187330	hkCapsuleWelderSym_create_00187330	function
+# evidence: Capsule (7) against welder (20), and the reverse. (src/havok/hkcollide/agent/hkCapsuleWelderAgent.cpp; names hypotheses unless RTTI/Havok strings)
+0x00187390	hkCapsuleWelderAgent_registerAgent_00187390	function

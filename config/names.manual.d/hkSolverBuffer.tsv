@@ -1,0 +1,5 @@
+address	name	kind
+# evidence: creation function of the singleton list node 0x002EA400 (instance 0x003969EC): allocates 0x4020 bytes (class 0x13), vftable 0x002B9FE0, buffer pointer +8 = this + 0x20, size 0x4000, in-use byte 0 (src/havok/hkconstraintsolver/hkSolverBuffer.cpp; class name hypothesis)
+0x00206920	hkSolverBuffer::create	function
+# evidence: the instance slot of singleton list node 0x002EA400; the solver step 0x001B5D30 sets +0x10 and uses the buffer at +8 / +0xC
+0x003969EC	g_hkSolverBufferInstance_003969EC	data

@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/havok/hkbase/hkBaseSystem.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001835A0	??_GhkBaseSystemHook@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x8|0x10008}	slot 0 of the hook's vftable (0x002B0554): the folded empty destructor 0x001835D0, then the class operator delete (memory class 0x13, size from +4) when flag & 1
+0x00183E60	??_GhkDefaultError@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x20|0x10020}	slot 0 of the default error handler's vftable (0x002B055C): ~hkDefaultError (0x00183E90), then the class operator delete (memory class 0x13) when flag & 1

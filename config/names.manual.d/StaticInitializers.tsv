@@ -1,0 +1,1017 @@
+address	name	kind
+# evidence: entry 0x002CD034 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D20	DynamicInit_b11Doors_002EA5A4	function
+# evidence: entry 0x002CD038 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D2C	DynamicInit_object_00218D2C	function
+# evidence: entry 0x002CD03C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D38	DynamicInit_string_002CD760	function
+# evidence: entry 0x002CD040 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D44	DynamicInit_string_002CD900	function
+# evidence: entry 0x002CD044 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D50	DynamicInit_string_002CD960	function
+# evidence: entry 0x002CD048 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D5C	DynamicInit_string_002CD97C	function
+# evidence: entry 0x002CD04C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D68	DynamicInit_string_002CDC1C	function
+# evidence: entry 0x002CD050 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D74	DynamicInit_string_002CDC3C	function
+# evidence: entry 0x002CD054 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D80	DynamicInit_string_002CE458	function
+# evidence: entry 0x002CD058 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D8C	DynamicInit_string_002CE490	function
+# evidence: entry 0x002CD05C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218D98	DynamicInit_string_002CE4E4	function
+# evidence: entry 0x002CD060 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218DA4	DynamicInit_moviesExclusive_002EEBB4	function
+# evidence: entry 0x002CD064 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218DBA	DynamicInit_moviesPending_002EEBC4	function
+# evidence: entry 0x002CD068 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218DD0	DynamicInit_string_002CE500	function
+# evidence: entry 0x002CD06C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218DDC	DynamicInit_string_002CE51C	function
+# evidence: entry 0x002CD070 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218DE8	DynamicInit_rpgInterface_002EEC14	function
+# evidence: entry 0x002CD074 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218DFE	DynamicInit_string_002CED70	function
+# evidence: entry 0x002CD078 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E0A	DynamicInit_hkVector4_002EFB5C	function
+# evidence: entry 0x002CD07C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E20	DynamicInit_saveGame_002EFB60	function
+# evidence: entry 0x002CD080 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E2A	DynamicInit_string_002CEDD8	function
+# evidence: entry 0x002CD084 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E36	DynamicInit_heaps_002F2DC8	function
+# evidence: entry 0x002CD088 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E5A	DynamicInit_string_002CF224	function
+# evidence: entry 0x002CD08C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E66	DynamicInit_player_002F3040	function
+# evidence: entry 0x002CD090 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E7C	DynamicInit_string_002CF244	function
+# evidence: entry 0x002CD094 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E88	DynamicInit_listSet_002F3200	function
+# evidence: entry 0x002CD098 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218E9E	DynamicInit_string_002CFA80	function
+# evidence: entry 0x002CD09C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218EAA	DynamicInit_sin120_002F3A34	function
+# evidence: entry 0x002CD0A0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218EC3	DynamicInit_sinMinus120_002F3A48	function
+# evidence: entry 0x002CD0A4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218EDC	DynamicInit_cos120_002F3A54	function
+# evidence: entry 0x002CD0A8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218EF5	DynamicInit_cosMinus120_002F3A3C	function
+# evidence: entry 0x002CD0AC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218F0E	DynamicInit_sin60_002F3A40	function
+# evidence: entry 0x002CD0B0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218F27	DynamicInit_sinMinus60_002F3A44	function
+# evidence: entry 0x002CD0B4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218F40	DynamicInit_sin180_002F3A38	function
+# evidence: entry 0x002CD0B8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218F59	DynamicInit_cos60_002F3A30	function
+# evidence: entry 0x002CD0BC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218F72	DynamicInit_cosMinus60_002F3A4C	function
+# evidence: entry 0x002CD0C0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218F8B	DynamicInit_cos180_002F3A50	function
+# evidence: entry 0x002CD0C4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218FA4	DynamicInit_string_002D0764	function
+# evidence: entry 0x002CD0C8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218FB0	DynamicInit_string_002D07AC	function
+# evidence: entry 0x002CD0CC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218FBC	DynamicInit_aiOverlord_002FBEA8	function
+# evidence: entry 0x002CD0D0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218FD2	DynamicInit_losCache_002FD3C8	function
+# evidence: entry 0x002CD0D4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218FDC	DynamicInit_defaultNavMesh_00303B08	function
+# evidence: entry 0x002CD0D8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218FF2	DynamicInit_navMeshes_00300830	function
+# evidence: entry 0x002CD0DC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00218FFC	DynamicInit_taskList_00303BA8	function
+# evidence: entry 0x002CD0E0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219006	DynamicInit_scheduler_00303C50	function
+# evidence: entry 0x002CD0E4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021901C	DynamicInit_string_002D0D80	function
+# evidence: entry 0x002CD0E8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219028	DynamicInit_string_002D0D9C	function
+# evidence: entry 0x002CD0EC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219034	DynamicInit_renderViewports_00303E28	function
+# evidence: entry 0x002CD0F0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219051	DynamicInit_renderViewport8_00306488	function
+# evidence: entry 0x002CD0F4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021905B	DynamicInit_string_002D0DB8	function
+# evidence: entry 0x002CD0F8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219067	DynamicInit_string_002D0DD8	function
+# evidence: entry 0x002CD0FC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219073	DynamicInit_sx3MaterialLibraries_002D0DF4	function
+# evidence: entry 0x002CD100 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219089	DynamicInit_string_002D4A98	function
+# evidence: entry 0x002CD104 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219095	DynamicInit_string_002D4AF8	function
+# evidence: entry 0x002CD108 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002190A1	DynamicInit_actorSoundSlots_00306EE0	function
+# evidence: entry 0x002CD10C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002190C5	DynamicInit_actorScriptActor_003069F0	function
+# evidence: entry 0x002CD110 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002190CF	DynamicInit_string_002D4B24	function
+# evidence: entry 0x002CD114 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002190E0	DynamicInit_attachments_00307130	function
+# evidence: entry 0x002CD118 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021910A	DynamicInit_critterAnimSets_0030A040	function
+# evidence: entry 0x002CD11C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219127	DynamicInit_string_002D4E30	function
+# evidence: entry 0x002CD120 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219133	DynamicInit_string_002D4E88	function
+# evidence: entry 0x002CD124 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021913F	DynamicInit_np3Origin_002D551C	function
+# evidence: entry 0x002CD128 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021914B	DynamicInit_np3UnitY_002D552C	function
+# evidence: entry 0x002CD12C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219157	DynamicInit_np3UnitZ_002D553C	function
+# evidence: entry 0x002CD130 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219163	DynamicInit_np3Zero_002D554C	function
+# evidence: entry 0x002CD134 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021916F	DynamicInit_np3Ticker_0030ACE4	function
+# evidence: entry 0x002CD138 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219185	DynamicInit_string_002D5CFC	function
+# evidence: entry 0x002CD13C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219191	DynamicInit_string_002D5D24	function
+# evidence: entry 0x002CD140 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021919D	DynamicInit_string_002D5EF4	function
+# evidence: entry 0x002CD144 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002191A9	DynamicInit_promptPending_0030B9C8	function
+# evidence: entry 0x002CD148 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002191BF	DynamicInit_animatedCollector_0030BC40	function
+# evidence: entry 0x002CD14C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002191D5	DynamicInit_phantomLimbCollider_0030BCA0	function
+# evidence: entry 0x002CD150 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002191EB	DynamicInit_penetrationCollector_0030BCB0	function
+# evidence: entry 0x002CD154 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219201	DynamicInit_defaultMaterial_0030BE38	function
+# evidence: entry 0x002CD158 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219217	DynamicInit_mat4Identity_0030BF80	function
+# evidence: entry 0x002CD15C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219294	DynamicInit_matrixTransform_0030BFD0	function
+# evidence: entry 0x002CD160 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021929E	DynamicInit_string_002D79D0	function
+# evidence: entry 0x002CD164 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002192AA	DynamicInit_sgShader_Lit_registration	function
+# evidence: entry 0x002CD168 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002192CA	DynamicInit_sgShader_Unlit_registration	function
+# evidence: entry 0x002CD16C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002192EA	DynamicInit_sgShader_Screen_registration	function
+# evidence: entry 0x002CD170 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021930A	DynamicInit_sgShader_Screen4x_registration	function
+# evidence: entry 0x002CD174 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021932A	DynamicInit_sgShader_DepthMap_registration	function
+# evidence: entry 0x002CD178 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021934A	DynamicInit_sgShader_Screen_DOF_registration	function
+# evidence: entry 0x002CD17C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021936A	DynamicInit_sgShader_Screen_NormalMap_Pass2_registration	function
+# evidence: entry 0x002CD180 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021938A	DynamicInit_sgShader_NeovisionScreenCopy_registration	function
+# evidence: entry 0x002CD184 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002193AA	DynamicInit_sgShader_ScreenColorConvert_registration	function
+# evidence: entry 0x002CD188 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002193CA	DynamicInit_sgShader_ScreenColorSaturation_registration	function
+# evidence: entry 0x002CD18C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002193EA	DynamicInit_sgShader_Filter_registration	function
+# evidence: entry 0x002CD190 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021940A	DynamicInit_sgShader_TechnicolorScreenCopy_registration	function
+# evidence: entry 0x002CD194 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021942A	DynamicInit_sgShader_Screen_SXColorControl_registration	function
+# evidence: entry 0x002CD198 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021944A	DynamicInit_sgShader_Screen_PossessionTextureBlender_registration	function
+# evidence: entry 0x002CD19C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021946A	DynamicInit_sgShader_1BoneLit_registration	function
+# evidence: entry 0x002CD1A0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021948A	DynamicInit_sgShader_2BoneLit_registration	function
+# evidence: entry 0x002CD1A4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002194AA	DynamicInit_sgShader_4BoneLit_registration	function
+# evidence: entry 0x002CD1A8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002194CA	DynamicInit_sgShader_1BoneLitMapped_registration	function
+# evidence: entry 0x002CD1AC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002194EA	DynamicInit_sgShader_2BoneLitMapped_registration	function
+# evidence: entry 0x002CD1B0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021950A	DynamicInit_sgShader_4BoneLitMapped_registration	function
+# evidence: entry 0x002CD1B4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021952A	DynamicInit_sgShader_1BoneUnlit_registration	function
+# evidence: entry 0x002CD1B8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021954A	DynamicInit_sgShader_2BoneUnlit_registration	function
+# evidence: entry 0x002CD1BC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021956A	DynamicInit_sgShader_4BoneUnlit_registration	function
+# evidence: entry 0x002CD1C0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021958A	DynamicInit_sgShader_1Bone_DOF_registration	function
+# evidence: entry 0x002CD1C4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002195AA	DynamicInit_sgShader_2Bone_DOF_registration	function
+# evidence: entry 0x002CD1C8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002195CA	DynamicInit_sgShader_4Bone_DOF_registration	function
+# evidence: entry 0x002CD1CC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002195EA	DynamicInit_sgShader_SkeletonFast_Codevision_registration	function
+# evidence: entry 0x002CD1D0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021960A	DynamicInit_sgShader_1Bone_Ghosted_registration	function
+# evidence: entry 0x002CD1D4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021962A	DynamicInit_sgShader_2Bone_Ghosted_registration	function
+# evidence: entry 0x002CD1D8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021964A	DynamicInit_sgShader_4Bone_Ghosted_registration	function
+# evidence: entry 0x002CD1DC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021966A	DynamicInit_sgShader_1Bone_Possession_registration	function
+# evidence: entry 0x002CD1E0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021968A	DynamicInit_sgShader_2Bone_Possession_registration	function
+# evidence: entry 0x002CD1E4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002196AA	DynamicInit_sgShader_4Bone_Possession_registration	function
+# evidence: entry 0x002CD1E8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002196CA	DynamicInit_sgShader_1Bone_DepthOnly_registration	function
+# evidence: entry 0x002CD1EC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002196EA	DynamicInit_sgShader_2Bone_DepthOnly_registration	function
+# evidence: entry 0x002CD1F0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021970A	DynamicInit_sgShader_4Bone_DepthOnly_registration	function
+# evidence: entry 0x002CD1F4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021972A	DynamicInit_sgShader_1Bone_NM_Pass0_registration	function
+# evidence: entry 0x002CD1F8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021974A	DynamicInit_sgShader_2Bone_NM_Pass0_registration	function
+# evidence: entry 0x002CD1FC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021976A	DynamicInit_sgShader_4Bone_NM_Pass0_registration	function
+# evidence: entry 0x002CD200 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021978A	DynamicInit_sgShader_1Bone_NM_Pass1_registration	function
+# evidence: entry 0x002CD204 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002197AA	DynamicInit_sgShader_2Bone_NM_Pass1_registration	function
+# evidence: entry 0x002CD208 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002197CA	DynamicInit_sgShader_4Bone_NM_Pass1_registration	function
+# evidence: entry 0x002CD20C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002197EA	DynamicInit_sgShader_1Bone_NM_Pass2_registration	function
+# evidence: entry 0x002CD210 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021980A	DynamicInit_sgShader_2Bone_NM_Pass2_registration	function
+# evidence: entry 0x002CD214 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021982A	DynamicInit_sgShader_4Bone_NM_Pass2_registration	function
+# evidence: entry 0x002CD218 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021984A	DynamicInit_sgShader_1Bone_ShadowReceiver_registration	function
+# evidence: entry 0x002CD21C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021986A	DynamicInit_sgShader_2Bone_ShadowReceiver_registration	function
+# evidence: entry 0x002CD220 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021988A	DynamicInit_sgShader_4Bone_ShadowReceiver_registration	function
+# evidence: entry 0x002CD224 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002198AA	DynamicInit_sgShader_1BoneCodevision_registration	function
+# evidence: entry 0x002CD228 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002198CA	DynamicInit_sgShader_2BoneCodevision_registration	function
+# evidence: entry 0x002CD22C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002198EA	DynamicInit_sgShader_4BoneCodevision_registration	function
+# evidence: entry 0x002CD230 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021990A	DynamicInit_sgShader_1BoneCel_registration	function
+# evidence: entry 0x002CD234 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021992A	DynamicInit_sgShader_2BoneCel_registration	function
+# evidence: entry 0x002CD238 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021994A	DynamicInit_sgShader_4BoneCel_registration	function
+# evidence: entry 0x002CD23C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021996A	DynamicInit_sgShader_Background_Lit_registration	function
+# evidence: entry 0x002CD240 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021998A	DynamicInit_sgShader_Background_Unlit_registration	function
+# evidence: entry 0x002CD244 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002199AA	DynamicInit_sgShader_BackgroundCodeVision_registration	function
+# evidence: entry 0x002CD248 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002199CA	DynamicInit_sgShader_Background_DOF_registration	function
+# evidence: entry 0x002CD24C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x002199EA	DynamicInit_sgShader_Background_DepthOnly_registration	function
+# evidence: entry 0x002CD250 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219A0A	DynamicInit_sgShader_Background_ShadowCaster_registration	function
+# evidence: entry 0x002CD254 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219A2A	DynamicInit_sgShader_Background_ShadowReceiver_registration	function
+# evidence: entry 0x002CD258 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219A4A	DynamicInit_sgShader_Background_ProjectedVertex_registration	function
+# evidence: entry 0x002CD25C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219A6A	DynamicInit_sgShader_Background_NM_Pass0_registration	function
+# evidence: entry 0x002CD260 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219A8A	DynamicInit_sgShader_Background_NM_Pass1_registration	function
+# evidence: entry 0x002CD264 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219AAA	DynamicInit_sgShader_Background_NM_Specular_registration	function
+# evidence: entry 0x002CD268 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219ACA	DynamicInit_sgShader_MotionVector_registration	function
+# evidence: entry 0x002CD26C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219AEA	DynamicInit_sgShader_Particle_registration	function
+# evidence: entry 0x002CD270 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219B0A	DynamicInit_sgShader_ParticleCodevision_registration	function
+# evidence: entry 0x002CD274 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219B2A	DynamicInit_sgShader_ParticleVolume_registration	function
+# evidence: entry 0x002CD278 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219B4A	DynamicInit_sgShader_Particle_BulletTrail_registration	function
+# evidence: entry 0x002CD27C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219B6A	DynamicInit_suDataSetManager_s_dataSets	function
+# evidence: entry 0x002CD280 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219B80	DynamicInit_suDataSetManager_s_records	function
+# evidence: entry 0x002CD284 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219B8C	DynamicInit_string_002D79EC	function
+# evidence: entry 0x002CD288 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219B98	DynamicInit_string_002D7A38	function
+# evidence: entry 0x002CD28C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219BA4	DynamicInit_string_002D7A54	function
+# evidence: entry 0x002CD290 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219BB0	DynamicInit_string_002D7A70	function
+# evidence: entry 0x002CD294 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219BBC	DynamicInit_string_002D7B58	function
+# evidence: entry 0x002CD298 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219BC8	DynamicInit_string_002D7B94	function
+# evidence: entry 0x002CD29C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219BD4	DynamicInit_string_002D7BF0	function
+# evidence: entry 0x002CD2A0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219BEC	DynamicInit_string_002D7C4C	function
+# evidence: entry 0x002CD2A4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219BF8	DynamicInit_rimRunTime_0030F7B4	function
+# evidence: entry 0x002CD2A8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C0E	DynamicInit_rimLoadData_0030F7A4	function
+# evidence: entry 0x002CD2AC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C24	DynamicInit_string_002D7E90	function
+# evidence: entry 0x002CD2B0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C30	DynamicInit_string_002D7F48	function
+# evidence: entry 0x002CD2B4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C3C	DynamicInit_string_002D7F68	function
+# evidence: entry 0x002CD2B8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C48	DynamicInit_louieHooks_0030F8F4	function
+# evidence: entry 0x002CD2BC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C5E	DynamicInit_louieFonts_0030F93C	function
+# evidence: entry 0x002CD2C0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C74	DynamicInit_louieTextSource_0030F914	function
+# evidence: entry 0x002CD2C4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219C8A	DynamicInit_louieOverlays_0030F960	function
+# evidence: entry 0x002CD2C8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CA0	DynamicInit_string_002D8018	function
+# evidence: entry 0x002CD2CC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CAC	DynamicInit_string_002D8034	function
+# evidence: entry 0x002CD2D0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CB8	DynamicInit_string_002D8064	function
+# evidence: entry 0x002CD2D4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CC4	DynamicInit_string_002D85BC	function
+# evidence: entry 0x002CD2D8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CD0	DynamicInit_string_002D8620	function
+# evidence: entry 0x002CD2DC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CDC	DynamicInit_string_002D8644	function
+# evidence: entry 0x002CD2E0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CE8	DynamicInit_string_002D8660	function
+# evidence: entry 0x002CD2E4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219CF4	DynamicInit_string_002D86B8	function
+# evidence: entry 0x002CD2E8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D00	DynamicInit_string_002D86D8	function
+# evidence: entry 0x002CD2EC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D0C	DynamicInit_chainInt_002D86F4	function
+# evidence: entry 0x002CD2F0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D18	DynamicInit_string_002D88C8	function
+# evidence: entry 0x002CD2F4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D24	DynamicInit_string_002D8900	function
+# evidence: entry 0x002CD2F8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D30	DynamicInit_string_002D892C	function
+# evidence: entry 0x002CD2FC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D3C	DynamicInit_string_002D8994	function
+# evidence: entry 0x002CD300 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D48	DynamicInit_string_002D89B8	function
+# evidence: entry 0x002CD304 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D54	DynamicInit_string_002D8A48	function
+# evidence: entry 0x002CD308 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D60	DynamicInit_xbResources_00310308	function
+# evidence: entry 0x002CD30C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D76	DynamicInit_xbFont_00310330	function
+# evidence: entry 0x002CD310 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219D8C	DynamicInit_xbFont_003102DC	function
+# evidence: entry 0x002CD314 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219DA2	DynamicInit_xbMemoryMap_0031031C	function
+# evidence: entry 0x002CD318 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219DB8	DynamicInit_string_002E10B8	function
+# evidence: entry 0x002CD31C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219DC4	DynamicInit_mgFrameTimer_003126BC	function
+# evidence: entry 0x002CD320 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219DDA	DynamicInit_mgDripScale_003126CC	function
+# evidence: entry 0x002CD324 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219DEB	DynamicInit_mgDripString_0031277C	function
+# evidence: entry 0x002CD328 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219E0C	DynamicInit_dripVertices_003267A8	function
+# evidence: entry 0x002CD32C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219E45	DynamicInit_dripColour_00326798	function
+# evidence: entry 0x002CD330 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219E8A	DynamicInit_dripCells_00312798	function
+# evidence: entry 0x002CD334 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F01	DynamicInit_string_002E128C	function
+# evidence: entry 0x002CD338 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F0D	DynamicInit_string_002E12B0	function
+# evidence: entry 0x002CD33C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F19	DynamicInit_fxSaved_00326FD0	function
+# evidence: entry 0x002CD340 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F23	DynamicInit_fxVec4s_003271D0	function
+# evidence: entry 0x002CD344 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F2D	DynamicInit_string_002E1310	function
+# evidence: entry 0x002CD348 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F39	DynamicInit_string_002E1380	function
+# evidence: entry 0x002CD34C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F45	DynamicInit_string_002E139C	function
+# evidence: entry 0x002CD350 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F51	DynamicInit_string_002E13BC	function
+# evidence: entry 0x002CD354 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F5D	DynamicInit_string_002E1450	function
+# evidence: entry 0x002CD358 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F69	DynamicInit_string_002E14A8	function
+# evidence: entry 0x002CD35C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F75	DynamicInit_nearZ_0032C570	function
+# evidence: entry 0x002CD360 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F86	DynamicInit_string_002E155C	function
+# evidence: entry 0x002CD364 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F92	DynamicInit_string_002E15E4	function
+# evidence: entry 0x002CD368 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219F9E	DynamicInit_string_002E1604	function
+# evidence: entry 0x002CD36C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219FAA	DynamicInit_string_002E1640	function
+# evidence: entry 0x002CD370 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219FB6	DynamicInit_surfaceMaterial_0032C5C8	function
+# evidence: entry 0x002CD374 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219FCC	DynamicInit_string_002E16F4	function
+# evidence: entry 0x002CD378 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219FD8	DynamicInit_string_002E1744	function
+# evidence: entry 0x002CD37C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219FE4	DynamicInit_sgParticleUV_0032C6E8	function
+# evidence: entry 0x002CD380 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x00219FFF	DynamicInit_sgParticleElements_0032C708	function
+# evidence: entry 0x002CD384 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A026	DynamicInit_sgParticleBatch_0033E078	function
+# evidence: entry 0x002CD388 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A054	DynamicInit_string_002E1780	function
+# evidence: entry 0x002CD38C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A060	DynamicInit_string_002E17A0	function
+# evidence: entry 0x002CD390 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A06C	DynamicInit_string_002E1838	function
+# evidence: entry 0x002CD394 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A078	DynamicInit_string_002E1858	function
+# evidence: entry 0x002CD398 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A084	DynamicInit_string_002E18FC	function
+# evidence: entry 0x002CD39C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A090	DynamicInit_string_002E1960	function
+# evidence: entry 0x002CD3A0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A09C	DynamicInit_sgResourceManager_0033EC00	function
+# evidence: entry 0x002CD3A4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A0B2	DynamicInit_sgPlatformObjects_0033ED98	function
+# evidence: entry 0x002CD3A8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A0D0	DynamicInit_string_002E19A0	function
+# evidence: entry 0x002CD3AC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A0DC	DynamicInit_string_002E1A00	function
+# evidence: entry 0x002CD3B0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A0E8	DynamicInit_string_002E1A1C	function
+# evidence: entry 0x002CD3B4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A0F4	DynamicInit_string_002E1A40	function
+# evidence: entry 0x002CD3B8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A100	DynamicInit_string_002E1AA0	function
+# evidence: entry 0x002CD3BC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A10C	DynamicInit_sgRecords_00353B80	function
+# evidence: entry 0x002CD3C0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A133	DynamicInit_string_002E1AF8	function
+# evidence: entry 0x002CD3C4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A13F	DynamicInit_sgMatrixStack_00366F18	function
+# evidence: entry 0x002CD3C8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A149	DynamicInit_string_002E1B18	function
+# evidence: entry 0x002CD3CC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A155	DynamicInit_string_002E1B90	function
+# evidence: entry 0x002CD3D0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A161	DynamicInit_string_002E1C2C	function
+# evidence: entry 0x002CD3D4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A16D	DynamicInit_sgLightSlots_003677B8	function
+# evidence: entry 0x002CD3D8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A189	DynamicInit_sgLightSlots_00367784	function
+# evidence: entry 0x002CD3DC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A1A5	DynamicInit_sgLightSlots_00367848	function
+# evidence: entry 0x002CD3E0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A1C1	DynamicInit_string_002E1C6C	function
+# evidence: entry 0x002CD3E4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A1CD	DynamicInit_string_002E1CA4	function
+# evidence: entry 0x002CD3E8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A1D9	DynamicInit_string_002E1CC8	function
+# evidence: entry 0x002CD3EC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A1E5	DynamicInit_string_002E1D4C	function
+# evidence: entry 0x002CD3F0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A1F1	DynamicInit_string_002E1D88	function
+# evidence: entry 0x002CD3F4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A1FD	DynamicInit_string_002E1E70	function
+# evidence: entry 0x002CD3F8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A209	DynamicInit_sgBgVertexConstants_00367914	function
+# evidence: entry 0x002CD3FC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A213	DynamicInit_sgBgCodevisionAxes_003678F0	function
+# evidence: entry 0x002CD400 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A274	DynamicInit_string_002E1FF8	function
+# evidence: entry 0x002CD404 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A280	DynamicInit_string_002E2030	function
+# evidence: entry 0x002CD408 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A28C	DynamicInit_string_002E20A4	function
+# evidence: entry 0x002CD40C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A298	DynamicInit_sgMotionVectorConstants_003679A0	function
+# evidence: entry 0x002CD410 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A2A2	DynamicInit_string_002E20F0	function
+# evidence: entry 0x002CD414 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A2AE	DynamicInit_string_002E2158	function
+# evidence: entry 0x002CD418 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A2BA	DynamicInit_sgParticleVolumeCentre_00367AE8	function
+# evidence: entry 0x002CD41C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A2EB	DynamicInit_sgParticleVolumeOffset_00367AF4	function
+# evidence: entry 0x002CD420 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A31C	DynamicInit_sgParticleVolumeConstants_00367B80	function
+# evidence: entry 0x002CD424 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A326	DynamicInit_sgParticleVolumePrevMatrix_00367CA0	function
+# evidence: entry 0x002CD428 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A336	DynamicInit_sgBulletTrailTarget_00367CE0	function
+# evidence: entry 0x002CD42C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A367	DynamicInit_string_002E225C	function
+# evidence: entry 0x002CD430 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A373	DynamicInit_sgMatrix_00367D10	function
+# evidence: entry 0x002CD434 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A383	DynamicInit_string_002E22C0	function
+# evidence: entry 0x002CD438 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A38F	DynamicInit_string_002E22E0	function
+# evidence: entry 0x002CD43C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A39B	DynamicInit_string_002E23E4	function
+# evidence: entry 0x002CD440 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A3A7	DynamicInit_string_002E2498	function
+# evidence: entry 0x002CD444 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A3B3	DynamicInit_string_002E26B0	function
+# evidence: entry 0x002CD448 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A3BF	DynamicInit_sgSkinColour_00367D90	function
+# evidence: entry 0x002CD44C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A3D2	DynamicInit_sgSkinVector_00367E40	function
+# evidence: entry 0x002CD450 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A403	DynamicInit_sgObjectMatrix_00367DA0	function
+# evidence: entry 0x002CD454 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A413	DynamicInit_string_002E2750	function
+# evidence: entry 0x002CD458 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A41F	DynamicInit_sgParticleVertices_00368DA0	function
+# evidence: entry 0x002CD45C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A44F	DynamicInit_string_002E276C	function
+# evidence: entry 0x002CD460 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A45B	DynamicInit_string_002E2788	function
+# evidence: entry 0x002CD464 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A467	DynamicInit_string_002E27A4	function
+# evidence: entry 0x002CD468 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A473	DynamicInit_sgClock_00374E50	function
+# evidence: entry 0x002CD46C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A495	DynamicInit_string_002E27C0	function
+# evidence: entry 0x002CD470 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A4A1	DynamicInit_string_002E27E8	function
+# evidence: entry 0x002CD474 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A4AD	DynamicInit_sgSpecularC_00374E70	function
+# evidence: entry 0x002CD478 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A4BE	DynamicInit_sgSpecularA_00374E78	function
+# evidence: entry 0x002CD47C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A4CF	DynamicInit_sgSpecularB_00374E74	function
+# evidence: entry 0x002CD480 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A4E0	DynamicInit_string_002E285C	function
+# evidence: entry 0x002CD484 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A4EC	DynamicInit_string_002E28AC	function
+# evidence: entry 0x002CD488 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A4F8	DynamicInit_string_002E28E8	function
+# evidence: entry 0x002CD48C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A504	DynamicInit_string_002E2928	function
+# evidence: entry 0x002CD490 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A510	DynamicInit_string_002E2948	function
+# evidence: entry 0x002CD494 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/StaticInitializers.cpp)
+0x0021A51C	DynamicInit_sgSkinnedObjects_00374EB0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D20: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF00	DynamicDtor_b11Doors_002EA5A4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D2C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF14	DynamicDtor_object_00218D2C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D38: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF15	DynamicDtor_string_002CD760	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D44: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF24	DynamicDtor_string_002CD900	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D50: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF33	DynamicDtor_string_002CD960	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D5C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF42	DynamicDtor_string_002CD97C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D68: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF51	DynamicDtor_string_002CDC1C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D74: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF60	DynamicDtor_string_002CDC3C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D80: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF6F	DynamicDtor_string_002CE458	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D8C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF7E	DynamicDtor_string_002CE490	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218DBA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF8D	DynamicDtor_moviesPending_002EEBC4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218DA4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AF97	DynamicDtor_moviesExclusive_002EEBB4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218D98: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AFA1	DynamicDtor_string_002CE4E4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218DD0: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AFB0	DynamicDtor_string_002CE500	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218DDC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AFBF	DynamicDtor_string_002CE51C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218DE8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AFCE	DynamicDtor_rpgInterface_002EEC14	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E0A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AFD8	DynamicDtor_hkVector4_002EFB5C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218DFE: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AFE2	DynamicDtor_string_002CED70	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E2A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021AFF1	DynamicDtor_string_002CEDD8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E36: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B000	DynamicDtor_heaps_002F2DC8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E66: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B014	DynamicDtor_player_002F3040	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E5A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B01E	DynamicDtor_string_002CF224	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E88: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B02D	DynamicDtor_listSet_002F3200	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E7C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B037	DynamicDtor_string_002CF244	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218E9E: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B046	DynamicDtor_string_002CFA80	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218FA4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B055	DynamicDtor_string_002D0764	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218FB0: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B064	DynamicDtor_string_002D07AC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218FBC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B073	DynamicDtor_aiOverlord_002FBEA8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00218FDC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B07D	DynamicDtor_defaultNavMesh_00303B08	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219006: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B087	DynamicDtor_scheduler_00303C50	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021901C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B091	DynamicDtor_string_002D0D80	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219028: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B0A0	DynamicDtor_string_002D0D9C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021905B: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B0AF	DynamicDtor_string_002D0DB8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219073: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B0BE	DynamicDtor_sx3MaterialLibraries_002D0DF4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219067: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B0C8	DynamicDtor_string_002D0DD8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219089: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B0D7	DynamicDtor_string_002D4A98	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002190A1: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B0E6	DynamicDtor_actorSoundSlots_00306EE0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219095: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B0FA	DynamicDtor_string_002D4AF8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002190CF: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B109	DynamicDtor_string_002D4B24	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219127: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B118	DynamicDtor_string_002D4E30	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219133: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B127	DynamicDtor_string_002D4E88	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021913F: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B136	DynamicDtor_np3Origin_002D551C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021914B: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B141	DynamicDtor_np3UnitY_002D552C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219157: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B14C	DynamicDtor_np3UnitZ_002D553C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219163: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B157	DynamicDtor_np3Zero_002D554C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021916F: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B162	DynamicDtor_np3Ticker_0030ACE4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219185: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B16C	DynamicDtor_string_002D5CFC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219191: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B17B	DynamicDtor_string_002D5D24	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002191A9: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B18A	DynamicDtor_promptPending_0030B9C8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021919D: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B194	DynamicDtor_string_002D5EF4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002191BF: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1A3	DynamicDtor_animatedCollector_0030BC40	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002191D5: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1AD	DynamicDtor_phantomLimbCollider_0030BCA0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002191EB: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1B7	DynamicDtor_penetrationCollector_0030BCB0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219201: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1C1	DynamicDtor_defaultMaterial_0030BE38	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021929E: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1CB	DynamicDtor_string_002D79D0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219B80: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1DA	DynamicDtor_suDataSetManager_s_records	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002192AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1E4	DynamicDtor_sgShader_Lit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002192CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1EE	DynamicDtor_sgShader_Unlit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002192EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B1F8	DynamicDtor_sgShader_Screen_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021930A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B202	DynamicDtor_sgShader_Screen4x_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021932A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B20C	DynamicDtor_sgShader_DepthMap_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021934A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B216	DynamicDtor_sgShader_Screen_DOF_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021936A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B220	DynamicDtor_sgShader_Screen_NormalMap_Pass2_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021938A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B22A	DynamicDtor_sgShader_NeovisionScreenCopy_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002193AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B234	DynamicDtor_sgShader_ScreenColorConvert_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002193CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B23E	DynamicDtor_sgShader_ScreenColorSaturation_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002193EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B248	DynamicDtor_sgShader_Filter_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021940A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B252	DynamicDtor_sgShader_TechnicolorScreenCopy_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021942A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B25C	DynamicDtor_sgShader_Screen_SXColorControl_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021944A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B266	DynamicDtor_sgShader_Screen_PossessionTextureBlender_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021946A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B270	DynamicDtor_sgShader_1BoneLit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021948A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B27A	DynamicDtor_sgShader_2BoneLit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002194AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B284	DynamicDtor_sgShader_4BoneLit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002194CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B28E	DynamicDtor_sgShader_1BoneLitMapped_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002194EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B298	DynamicDtor_sgShader_2BoneLitMapped_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021950A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2A2	DynamicDtor_sgShader_4BoneLitMapped_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021952A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2AC	DynamicDtor_sgShader_1BoneUnlit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021954A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2B6	DynamicDtor_sgShader_2BoneUnlit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021956A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2C0	DynamicDtor_sgShader_4BoneUnlit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021958A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2CA	DynamicDtor_sgShader_1Bone_DOF_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002195AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2D4	DynamicDtor_sgShader_2Bone_DOF_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002195CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2DE	DynamicDtor_sgShader_4Bone_DOF_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002195EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2E8	DynamicDtor_sgShader_SkeletonFast_Codevision_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021960A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2F2	DynamicDtor_sgShader_1Bone_Ghosted_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021962A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B2FC	DynamicDtor_sgShader_2Bone_Ghosted_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021964A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B306	DynamicDtor_sgShader_4Bone_Ghosted_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021966A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B310	DynamicDtor_sgShader_1Bone_Possession_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021968A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B31A	DynamicDtor_sgShader_2Bone_Possession_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002196AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B324	DynamicDtor_sgShader_4Bone_Possession_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002196CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B32E	DynamicDtor_sgShader_1Bone_DepthOnly_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002196EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B338	DynamicDtor_sgShader_2Bone_DepthOnly_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021970A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B342	DynamicDtor_sgShader_4Bone_DepthOnly_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021972A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B34C	DynamicDtor_sgShader_1Bone_NM_Pass0_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021974A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B356	DynamicDtor_sgShader_2Bone_NM_Pass0_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021976A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B360	DynamicDtor_sgShader_4Bone_NM_Pass0_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021978A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B36A	DynamicDtor_sgShader_1Bone_NM_Pass1_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002197AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B374	DynamicDtor_sgShader_2Bone_NM_Pass1_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002197CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B37E	DynamicDtor_sgShader_4Bone_NM_Pass1_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002197EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B388	DynamicDtor_sgShader_1Bone_NM_Pass2_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021980A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B392	DynamicDtor_sgShader_2Bone_NM_Pass2_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021982A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B39C	DynamicDtor_sgShader_4Bone_NM_Pass2_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021984A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3A6	DynamicDtor_sgShader_1Bone_ShadowReceiver_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021986A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3B0	DynamicDtor_sgShader_2Bone_ShadowReceiver_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021988A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3BA	DynamicDtor_sgShader_4Bone_ShadowReceiver_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002198AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3C4	DynamicDtor_sgShader_1BoneCodevision_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002198CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3CE	DynamicDtor_sgShader_2BoneCodevision_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002198EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3D8	DynamicDtor_sgShader_4BoneCodevision_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021990A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3E2	DynamicDtor_sgShader_1BoneCel_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021992A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3EC	DynamicDtor_sgShader_2BoneCel_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021994A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B3F6	DynamicDtor_sgShader_4BoneCel_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021996A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B400	DynamicDtor_sgShader_Background_Lit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021998A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B40A	DynamicDtor_sgShader_Background_Unlit_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002199AA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B414	DynamicDtor_sgShader_BackgroundCodeVision_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002199CA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B41E	DynamicDtor_sgShader_Background_DOF_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x002199EA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B428	DynamicDtor_sgShader_Background_DepthOnly_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219A0A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B432	DynamicDtor_sgShader_Background_ShadowCaster_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219A2A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B43C	DynamicDtor_sgShader_Background_ShadowReceiver_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219A4A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B446	DynamicDtor_sgShader_Background_ProjectedVertex_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219A6A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B450	DynamicDtor_sgShader_Background_NM_Pass0_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219A8A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B45A	DynamicDtor_sgShader_Background_NM_Pass1_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219AAA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B464	DynamicDtor_sgShader_Background_NM_Specular_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219ACA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B46E	DynamicDtor_sgShader_MotionVector_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219AEA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B478	DynamicDtor_sgShader_Particle_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219B0A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B482	DynamicDtor_sgShader_ParticleCodevision_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219B2A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B48C	DynamicDtor_sgShader_ParticleVolume_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219B4A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B496	DynamicDtor_sgShader_Particle_BulletTrail_registration	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219B6A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B4A0	DynamicDtor_suDataSetManager_s_dataSets	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219B8C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B4AA	DynamicDtor_string_002D79EC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219B98: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B4B9	DynamicDtor_string_002D7A38	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219BA4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B4C8	DynamicDtor_string_002D7A54	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219BB0: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B4D7	DynamicDtor_string_002D7A70	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219BBC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B4E6	DynamicDtor_string_002D7B58	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219BC8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B4F5	DynamicDtor_string_002D7B94	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219BD4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B504	DynamicDtor_string_002D7BF0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219BEC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B513	DynamicDtor_string_002D7C4C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C0E: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B522	DynamicDtor_rimLoadData_0030F7A4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219BF8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B52C	DynamicDtor_rimRunTime_0030F7B4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C24: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B536	DynamicDtor_string_002D7E90	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C30: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B545	DynamicDtor_string_002D7F48	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C74: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B554	DynamicDtor_louieTextSource_0030F914	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C8A: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B55E	DynamicDtor_louieOverlays_0030F960	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C3C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B568	DynamicDtor_string_002D7F68	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C48: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B577	DynamicDtor_louieHooks_0030F8F4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219C5E: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B581	DynamicDtor_louieFonts_0030F93C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CA0: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B58B	DynamicDtor_string_002D8018	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CAC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B59A	DynamicDtor_string_002D8034	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CB8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B5A9	DynamicDtor_string_002D8064	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CC4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B5B8	DynamicDtor_string_002D85BC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CD0: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B5C7	DynamicDtor_string_002D8620	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CDC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B5D6	DynamicDtor_string_002D8644	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CE8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B5E5	DynamicDtor_string_002D8660	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219CF4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B5F4	DynamicDtor_string_002D86B8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D00: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B603	DynamicDtor_string_002D86D8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D0C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B612	DynamicDtor_chainInt_002D86F4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D18: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B626	DynamicDtor_string_002D88C8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D24: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B635	DynamicDtor_string_002D8900	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D30: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B644	DynamicDtor_string_002D892C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D3C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B653	DynamicDtor_string_002D8994	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D48: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B662	DynamicDtor_string_002D89B8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D60: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B671	DynamicDtor_xbResources_00310308	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D76: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B67B	DynamicDtor_xbFont_00310330	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D8C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B685	DynamicDtor_xbFont_003102DC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219D54: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B68F	DynamicDtor_string_002D8A48	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219DA2: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B69E	DynamicDtor_xbMemoryMap_0031031C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219DC4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B6A8	DynamicDtor_mgFrameTimer_003126BC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219DB8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B6B2	DynamicDtor_string_002E10B8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219DEB: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B6C1	DynamicDtor_mgDripString_0031277C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F01: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B6D7	DynamicDtor_string_002E128C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F0D: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B6E6	DynamicDtor_string_002E12B0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F2D: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B6F5	DynamicDtor_string_002E1310	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F39: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B704	DynamicDtor_string_002E1380	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F45: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B713	DynamicDtor_string_002E139C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F51: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B722	DynamicDtor_string_002E13BC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F5D: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B731	DynamicDtor_string_002E1450	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F69: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B740	DynamicDtor_string_002E14A8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F86: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B74F	DynamicDtor_string_002E155C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F92: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B75E	DynamicDtor_string_002E15E4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219F9E: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B76D	DynamicDtor_string_002E1604	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219FB6: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B77C	DynamicDtor_surfaceMaterial_0032C5C8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219FAA: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B786	DynamicDtor_string_002E1640	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219FCC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B795	DynamicDtor_string_002E16F4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219FFF: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B7A4	DynamicDtor_sgParticleElements_0032C708	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x00219FD8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B7BB	DynamicDtor_string_002E1744	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A054: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B7CA	DynamicDtor_string_002E1780	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A060: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B7D9	DynamicDtor_string_002E17A0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A06C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B7E8	DynamicDtor_string_002E1838	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A078: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B7F7	DynamicDtor_string_002E1858	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A084: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B806	DynamicDtor_string_002E18FC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A090: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B815	DynamicDtor_string_002E1960	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A09C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B824	DynamicDtor_sgResourceManager_0033EC00	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A0D0: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B82E	DynamicDtor_string_002E19A0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A0DC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B83D	DynamicDtor_string_002E1A00	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A0E8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B84C	DynamicDtor_string_002E1A1C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A0F4: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B85B	DynamicDtor_string_002E1A40	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A100: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B86A	DynamicDtor_string_002E1AA0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A133: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B879	DynamicDtor_string_002E1AF8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A149: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B888	DynamicDtor_string_002E1B18	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A155: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B897	DynamicDtor_string_002E1B90	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A161: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B8A6	DynamicDtor_string_002E1C2C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A1C1: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B8B5	DynamicDtor_string_002E1C6C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A1CD: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B8C4	DynamicDtor_string_002E1CA4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A1D9: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B8D3	DynamicDtor_string_002E1CC8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A1E5: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B8E2	DynamicDtor_string_002E1D4C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A1F1: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B8F1	DynamicDtor_string_002E1D88	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A1FD: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B900	DynamicDtor_string_002E1E70	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A274: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B90F	DynamicDtor_string_002E1FF8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A280: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B91E	DynamicDtor_string_002E2030	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A28C: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B92D	DynamicDtor_string_002E20A4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A2A2: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B93C	DynamicDtor_string_002E20F0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A2AE: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B94B	DynamicDtor_string_002E2158	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A367: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B95A	DynamicDtor_string_002E225C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A383: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B969	DynamicDtor_string_002E22C0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A38F: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B978	DynamicDtor_string_002E22E0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A39B: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B987	DynamicDtor_string_002E23E4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A3A7: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B996	DynamicDtor_string_002E2498	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A3B3: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B9A5	DynamicDtor_string_002E26B0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A413: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B9B4	DynamicDtor_string_002E2750	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A44F: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B9C3	DynamicDtor_string_002E276C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A45B: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B9D2	DynamicDtor_string_002E2788	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A467: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B9E1	DynamicDtor_string_002E27A4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A495: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B9F0	DynamicDtor_string_002E27C0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A4A1: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021B9FF	DynamicDtor_string_002E27E8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A4E0: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021BA0E	DynamicDtor_string_002E285C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A4EC: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021BA1D	DynamicDtor_string_002E28AC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A4F8: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021BA2C	DynamicDtor_string_002E28E8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A504: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021BA3B	DynamicDtor_string_002E2928	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A510: MSVC atexit destructor (??__F) of that global (src/unknown/StaticInitializers.cpp)
+0x0021BA4A	DynamicDtor_string_002E2948	function

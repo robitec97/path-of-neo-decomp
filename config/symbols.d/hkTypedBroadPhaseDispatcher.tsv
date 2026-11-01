@@ -1,0 +1,6 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkNullBroadPhaseListener@@6B@	0x002B9FE4	the null broad phase listener's vftable (Havok, no RTTI): deleting destructor 0x00206970, two empty slots 0x001B60D0; stored by 0x00206B20
+??1hkNullBroadPhaseListener@@UAE@XZ	0x001A6C10	its destructor: the out-of-line copy of the listener base's inline destructor (stores 0x002B1E48), which its deleting destructor 0x00206970 calls
+?addCollisionPair@hkNullBroadPhaseListener@@UAEXABUhkBroadPhaseHandlePair@@@Z	0x001B60D0	slot 1 of 0x002B9FE4: the folded `ret 4`
+?removeCollisionPair@hkNullBroadPhaseListener@@UAEXABUhkBroadPhaseHandlePair@@@Z	0x001B60D0	slot 2 of 0x002B9FE4: the folded `ret 4`

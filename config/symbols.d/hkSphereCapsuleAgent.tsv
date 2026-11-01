@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkSphereCapsuleAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkSphereCapsuleAgent@@6B@	0x002B0C58	the sphere-capsule agent's vftable (Havok, no RTTI): 0x00198CF0, 0x00190BB0, 0x00190500, 0x0019E730, 0x001901B0, 0x0018F470 (the sphere-triangle agent's folded cleanup), 0x0019CD00, 0x001896F0; stored by 0x00190150
+??_7?$hkSymmetricAgent@VhkSphereCapsuleAgent@@@@6B@	0x002B0C78	the capsule-sphere (symmetric) agent's vftable: 0x00198CF0, 0x00190BD0, 0x00190C90, 0x0019E730, 0x00190E50, 0x0018F470, 0x0019CD00, 0x001896F0; stored by 0x00190180

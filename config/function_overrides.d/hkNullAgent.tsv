@@ -1,0 +1,4 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkNullAgent.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0019CD30	0x0019CD30-0x0019CD32	`ret 0x10`: slots 1, 2 and 4 of the null agent's vftable 0x002B17D0 (also 0x002B1E74)
+0x0019CD40	0x0019CD40-0x0019CD42	`ret 0x14`: slot 3 of the null agent's vftable (0x002B17DC)

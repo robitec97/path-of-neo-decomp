@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/havok/hkbase/hkClass.cpp and hkStackTracer.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00185540	??_GhkClass@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x28|0x10028}	slot 0 of hkClass's vftable (0x002B0624): its destructor 0x001B3D10, then the class operator delete (memory class 0x19, size from +4) when flag & 1
+0x00185630	??_GhkStackTracer@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x8|0x10008}	slot 0 of hkStackTracer's vftable (0x002B0654): the folded empty destructor 0x001835D0, then hkBaseObject's operator delete (memory class 0x10) when flag & 1

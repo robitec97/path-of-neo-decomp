@@ -1,0 +1,6 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkTransformShape.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0019C460	0x0019C460-0x0019C465	`mov eax, 0x15; ret`: slot 5 of the transform shape's vftable 0x002B16DC
+0x0019C960	0x0019C960-0x0019C96E	reflection table 0x002B1724 entry 3 (cdecl): call 0x0019C4D0 with the arguments, ret
+0x0019C970	0x0019C970-0x0019C975	`mov eax, 0x0037B388; ret`: slot 3 of the transform shape's vftable (0x002B16E8)
+0x0019CA20	0x0019CA20-0x0019CAA1	reflection table 0x002B1724 entry 1 (cdecl): placement construction of the info with an EH frame (stack-aligning ebx frame), ret at 0x0019CAA1

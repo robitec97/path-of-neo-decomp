@@ -1,0 +1,6 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/shape/hkCapsuleShape.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkCapsuleShape@@6B@	0x002B0A00	the capsule shape's vftable (Havok, no RTTI): stored by the constructors 0x00185B00 / 0x001861E0; slot 0 the deleting destructor 0x00185B50
+??1hkCapsuleShape@@UAE@XZ	0x001B3D10	the capsule's destructor: the shared out-of-line shape destructor (`jmp ~hkSerializable`), which the deleting destructor 0x00185B50 calls
+??0hkSphereShape@@QAE@M@Z	0x0019ACA0	hkSphereShape(radius) (part 3's range): castRay builds a local sphere at the nearer end point
+?castRay@hkSphereShape@@UBEPAUhkBool@@PAU2@ABUhkShapeRayCastInput@@AAUhkShapeRayCastOutput@@@Z	0x0019AAB0	hkSphereShape::castRay (vftable slot 8; part 3's range), called directly on the local sphere

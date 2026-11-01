@@ -1,0 +1,4 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x0019EAF0	eax,ebx	hkBoxBox_countFaceVertexEdges(vertices, edgeCounts, face): reads EAX (sar eax, 4: the vertices) and EBX (mov ecx, [ebx]: the counters) without setting them; its caller 0x0019EBE0 loads both before pushing the face (cdecl, add esp, 4)
+0x0019EB80	eax,edi	hkBoxBox_countEdge(feature, edgeCounts): reads EAX (mov esi, eax: the feature) and EDI (mov ecx, [edi]: the counters) without setting them; 0x0019EBE0 loads both and pushes nothing

@@ -1,0 +1,5 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkCapsuleShapeReflection.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0019A750	0x0019A750-0x0019A75E	reflection table 0x002B1448 entry 3 (cdecl): call 0x00185760 with the arguments, ret
+0x0019A760	0x0019A760-0x0019A76E	reflection table 0x002B1448 entry 4 (cdecl): call 0x00185790 with the arguments, ret
+0x0019A770	0x0019A770-0x0019A775	`mov eax, 0x0037B338; ret`: slot 3 of the capsule's vftable (0x002B0A0C)

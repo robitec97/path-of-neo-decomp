@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkListAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkListAgent@@6B@	0x002B0D58	the list agent's vftable (Havok, no RTTI): 0x00193520, 0x00192E50, 0x00192D80, 0x00192DE0, 0x00192D20, 0x00192CF0, 0x0019CD00, 0x00192EC0; stored by the constructor 0x001931B0
+??_7?$hkSymmetricAgent@VhkListAgent@@@@6B@	0x002B0D78	the symmetric list agent's vftable: 0x00193640, 0x00193380, 0x001933E0, 0x00193550, 0x00193440, 0x00192CF0, 0x00198BF0, 0x001934A0; stored by 0x00193680

@@ -1,0 +1,4 @@
+# Compiler-generated / template functions bound to their original addresses for src/unknown/StaticInitializers.cpp's
+# port work (see config/generated_functions.tsv). address<TAB>symbol<TAB>spec<TAB>evidence
+address	symbol	spec	evidence
+0x000EFCD9	??1?$CTrain@VCHeapRecord@@@@UAE@XZ	conv=thiscall ret=void	CTrain<CHeapRecord>::~CTrain (src/NoisePilot3/Engine/Extras/Common/Source/Heap/Heap.cpp, the template destructor; was PON_FUNC): called by the deleting destructor 0x000EFCBD; calls shutdown (0x000EF8EB). Bound by name so that clang's deleting destructor is not emitted into its PON section

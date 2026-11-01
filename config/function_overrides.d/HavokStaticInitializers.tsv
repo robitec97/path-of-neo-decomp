@@ -1,0 +1,94 @@
+# Bounds of the dynamic initializers and atexit destructors of src/unknown/HavokStaticInitializers.cpp (Ghidra made no functions of them)
+address	ranges	evidence
+0x0021A540	0x0021A540-0x0021A569	dynamic initializer: entry 0x002CD4B8 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A570	0x0021A570-0x0021A584	dynamic initializer: entry 0x002CD4BC of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A590	0x0021A590-0x0021A5A4	dynamic initializer: entry 0x002CD4C0 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A5B0	0x0021A5B0-0x0021A5DB	dynamic initializer: entry 0x002CD4C4 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A5E0	0x0021A5E0-0x0021A611	dynamic initializer: entry 0x002CD4C8 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A620	0x0021A620-0x0021A64B	dynamic initializer: entry 0x002CD4CC of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A650	0x0021A650-0x0021A67E	dynamic initializer: entry 0x002CD4D0 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A680	0x0021A680-0x0021A6AB	dynamic initializer: entry 0x002CD4D4 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A6B0	0x0021A6B0-0x0021A6DE	dynamic initializer: entry 0x002CD4D8 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A6E0	0x0021A6E0-0x0021A70B	dynamic initializer: entry 0x002CD4DC of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A710	0x0021A710-0x0021A73E	dynamic initializer: entry 0x002CD4E0 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A740	0x0021A740-0x0021A771	dynamic initializer: entry 0x002CD4E4 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A780	0x0021A780-0x0021A7B1	dynamic initializer: entry 0x002CD4E8 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A7C0	0x0021A7C0-0x0021A7F1	dynamic initializer: entry 0x002CD4EC of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A800	0x0021A800-0x0021A831	dynamic initializer: entry 0x002CD4F0 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A840	0x0021A840-0x0021A871	dynamic initializer: entry 0x002CD4F4 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A880	0x0021A880-0x0021A895	dynamic initializer: entry 0x002CD4F8 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A8A0	0x0021A8A0-0x0021A8CE	dynamic initializer: entry 0x002CD4FC of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A8D0	0x0021A8D0-0x0021A901	dynamic initializer: entry 0x002CD500 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A910	0x0021A910-0x0021A941	dynamic initializer: entry 0x002CD504 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A950	0x0021A950-0x0021A95E	dynamic initializer: entry 0x002CD508 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A960	0x0021A960-0x0021A96E	dynamic initializer: entry 0x002CD50C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A970	0x0021A970-0x0021A9A7	dynamic initializer: entry 0x002CD510 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A9B0	0x0021A9B0-0x0021A9DE	dynamic initializer: entry 0x002CD514 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021A9E0	0x0021A9E0-0x0021AA11	dynamic initializer: entry 0x002CD518 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AA20	0x0021AA20-0x0021AA4E	dynamic initializer: entry 0x002CD51C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AA50	0x0021AA50-0x0021AA7E	dynamic initializer: entry 0x002CD520 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AA80	0x0021AA80-0x0021AAB4	dynamic initializer: entry 0x002CD524 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AAC0	0x0021AAC0-0x0021AAF4	dynamic initializer: entry 0x002CD528 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AB00	0x0021AB00-0x0021AB37	dynamic initializer: entry 0x002CD52C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AB40	0x0021AB40-0x0021AB71	dynamic initializer: entry 0x002CD530 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AB80	0x0021AB80-0x0021ABB1	dynamic initializer: entry 0x002CD534 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021ABC0	0x0021ABC0-0x0021ABEB	dynamic initializer: entry 0x002CD538 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021ABF0	0x0021ABF0-0x0021AC21	dynamic initializer: entry 0x002CD53C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AC30	0x0021AC30-0x0021AC5E	dynamic initializer: entry 0x002CD540 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AC60	0x0021AC60-0x0021AC8E	dynamic initializer: entry 0x002CD544 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AC90	0x0021AC90-0x0021ACBB	dynamic initializer: entry 0x002CD548 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021ACC0	0x0021ACC0-0x0021ACEE	dynamic initializer: entry 0x002CD54C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021ACF0	0x0021ACF0-0x0021AD1B	dynamic initializer: entry 0x002CD550 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AD20	0x0021AD20-0x0021AD35	dynamic initializer: entry 0x002CD554 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AD40	0x0021AD40-0x0021AD6B	dynamic initializer: entry 0x002CD558 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AD70	0x0021AD70-0x0021AD9B	dynamic initializer: entry 0x002CD55C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021ADA0	0x0021ADA0-0x0021ADCE	dynamic initializer: entry 0x002CD560 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021ADD0	0x0021ADD0-0x0021AE01	dynamic initializer: entry 0x002CD564 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AE10	0x0021AE10-0x0021AE41	dynamic initializer: entry 0x002CD568 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AE50	0x0021AE50-0x0021AE64	dynamic initializer: entry 0x002CD56C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AE70	0x0021AE70-0x0021AE84	dynamic initializer: entry 0x002CD570 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AE90	0x0021AE90-0x0021AEA4	dynamic initializer: entry 0x002CD574 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AEB0	0x0021AEB0-0x0021AEC4	dynamic initializer: entry 0x002CD578 of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021AED0	0x0021AED0-0x0021AEFE	dynamic initializer: entry 0x002CD57C of the initializer table (0x002CD030-0x002CD580, called by _cinit 0x0017FB94); Ghidra has no function here
+0x0021BA60	0x0021BA60-0x0021BA69	atexit destructor: its address is pushed to atexit by the initializer 0x0021A540; Ghidra has no function here
+0x0021BA70	0x0021BA70-0x0021BA79	atexit destructor: its address is pushed to atexit by the initializer 0x0021A5E0; Ghidra has no function here
+0x0021BA80	0x0021BA80-0x0021BA89	atexit destructor: its address is pushed to atexit by the initializer 0x0021A5B0; Ghidra has no function here
+0x0021BA90	0x0021BA90-0x0021BA99	atexit destructor: its address is pushed to atexit by the initializer 0x0021A620; Ghidra has no function here
+0x0021BAA0	0x0021BAA0-0x0021BAA9	atexit destructor: its address is pushed to atexit by the initializer 0x0021A650; Ghidra has no function here
+0x0021BAB0	0x0021BAB0-0x0021BAB9	atexit destructor: its address is pushed to atexit by the initializer 0x0021A680; Ghidra has no function here
+0x0021BAC0	0x0021BAC0-0x0021BAC9	atexit destructor: its address is pushed to atexit by the initializer 0x0021A6B0; Ghidra has no function here
+0x0021BAD0	0x0021BAD0-0x0021BAD9	atexit destructor: its address is pushed to atexit by the initializer 0x0021A6E0; Ghidra has no function here
+0x0021BAE0	0x0021BAE0-0x0021BAE9	atexit destructor: its address is pushed to atexit by the initializer 0x0021A710; Ghidra has no function here
+0x0021BAF0	0x0021BAF0-0x0021BAF9	atexit destructor: its address is pushed to atexit by the initializer 0x0021A740; Ghidra has no function here
+0x0021BB00	0x0021BB00-0x0021BB09	atexit destructor: its address is pushed to atexit by the initializer 0x0021A780; Ghidra has no function here
+0x0021BB10	0x0021BB10-0x0021BB19	atexit destructor: its address is pushed to atexit by the initializer 0x0021A7C0; Ghidra has no function here
+0x0021BB20	0x0021BB20-0x0021BB29	atexit destructor: its address is pushed to atexit by the initializer 0x0021A800; Ghidra has no function here
+0x0021BB30	0x0021BB30-0x0021BB39	atexit destructor: its address is pushed to atexit by the initializer 0x0021A840; Ghidra has no function here
+0x0021BB40	0x0021BB40-0x0021BB49	atexit destructor: its address is pushed to atexit by the initializer 0x0021A880; Ghidra has no function here
+0x0021BB50	0x0021BB50-0x0021BB59	atexit destructor: its address is pushed to atexit by the initializer 0x0021A8A0; Ghidra has no function here
+0x0021BB60	0x0021BB60-0x0021BB69	atexit destructor: its address is pushed to atexit by the initializer 0x0021A8D0; Ghidra has no function here
+0x0021BB70	0x0021BB70-0x0021BB79	atexit destructor: its address is pushed to atexit by the initializer 0x0021A910; Ghidra has no function here
+0x0021BB80	0x0021BB80-0x0021BB89	atexit destructor: its address is pushed to atexit by the initializer 0x0021A970; Ghidra has no function here
+0x0021BB90	0x0021BB90-0x0021BB99	atexit destructor: its address is pushed to atexit by the initializer 0x0021A9B0; Ghidra has no function here
+0x0021BBA0	0x0021BBA0-0x0021BBA9	atexit destructor: its address is pushed to atexit by the initializer 0x0021A9E0; Ghidra has no function here
+0x0021BBB0	0x0021BBB0-0x0021BBB9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AA20; Ghidra has no function here
+0x0021BBC0	0x0021BBC0-0x0021BBC9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AA50; Ghidra has no function here
+0x0021BBD0	0x0021BBD0-0x0021BBD9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AA80; Ghidra has no function here
+0x0021BBE0	0x0021BBE0-0x0021BBE9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AAC0; Ghidra has no function here
+0x0021BBF0	0x0021BBF0-0x0021BBF9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AB00; Ghidra has no function here
+0x0021BC00	0x0021BC00-0x0021BC09	atexit destructor: its address is pushed to atexit by the initializer 0x0021AB40; Ghidra has no function here
+0x0021BC10	0x0021BC10-0x0021BC19	atexit destructor: its address is pushed to atexit by the initializer 0x0021AB80; Ghidra has no function here
+0x0021BC20	0x0021BC20-0x0021BC29	atexit destructor: its address is pushed to atexit by the initializer 0x0021ABF0; Ghidra has no function here
+0x0021BC30	0x0021BC30-0x0021BC39	atexit destructor: its address is pushed to atexit by the initializer 0x0021ABC0; Ghidra has no function here
+0x0021BC40	0x0021BC40-0x0021BC49	atexit destructor: its address is pushed to atexit by the initializer 0x0021AC30; Ghidra has no function here
+0x0021BC50	0x0021BC50-0x0021BC59	atexit destructor: its address is pushed to atexit by the initializer 0x0021AC60; Ghidra has no function here
+0x0021BC60	0x0021BC60-0x0021BC69	atexit destructor: its address is pushed to atexit by the initializer 0x0021AC90; Ghidra has no function here
+0x0021BC70	0x0021BC70-0x0021BC79	atexit destructor: its address is pushed to atexit by the initializer 0x0021ACC0; Ghidra has no function here
+0x0021BC80	0x0021BC80-0x0021BC89	atexit destructor: its address is pushed to atexit by the initializer 0x0021ACF0; Ghidra has no function here
+0x0021BC90	0x0021BC90-0x0021BC99	atexit destructor: its address is pushed to atexit by the initializer 0x0021AD20; Ghidra has no function here
+0x0021BCA0	0x0021BCA0-0x0021BCA9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AD40; Ghidra has no function here
+0x0021BCB0	0x0021BCB0-0x0021BCB9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AD70; Ghidra has no function here
+0x0021BCC0	0x0021BCC0-0x0021BCC9	atexit destructor: its address is pushed to atexit by the initializer 0x0021ADA0; Ghidra has no function here
+0x0021BCD0	0x0021BCD0-0x0021BCD9	atexit destructor: its address is pushed to atexit by the initializer 0x0021ADD0; Ghidra has no function here
+0x0021BCE0	0x0021BCE0-0x0021BCE9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AE10; Ghidra has no function here
+0x0021BCF0	0x0021BCF0-0x0021BCF9	atexit destructor: its address is pushed to atexit by the initializer 0x0021AED0; Ghidra has no function here

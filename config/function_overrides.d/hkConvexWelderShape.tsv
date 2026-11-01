@@ -1,0 +1,4 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkConvexWelderShape.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x0019A910	0x0019A910-0x0019A91E	reflection table 0x002B1480 entry 3 (cdecl): call 0x00199F60 with the arguments, ret
+0x0019A980	0x0019A980-0x0019A9BA	reflection table 0x002B1480 entry 0 (cdecl): allocates 0x10 bytes (memory class 0x22), builds the welder (vftables 0x0029F0B0, 0x0029F510), references the compound shape, ret at 0x0019A9BA

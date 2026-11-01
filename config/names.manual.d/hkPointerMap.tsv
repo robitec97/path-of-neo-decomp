@@ -1,0 +1,23 @@
+address	name	kind
+# evidence: The first used slot (m_hashMod + 1 when the map is empty). (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184E00	hkPointerMap::getIterator	function
+# evidence: see the source (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184E20	hkPointerMap::getValue	function
+# evidence: see the source (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184E40	hkPointerMap::setValue	function
+# evidence: The next used slot after `it`. (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184E60	hkPointerMap::getNext	function
+# evidence: see the source (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184E90	hkPointerMap::isValid	function
+# evidence: Inserts or replaces; doubles the table first when it is half full. (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184EB0	hkPointerMap::insert	function
+# evidence: The slot of `key`, m_hashMod + 1 if absent. (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184F30	hkPointerMap::findKey	function
+# evidence: Frees the slot and moves the following entries of its cluster that hash before it back into the hole (deletion without tombstones). (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00184F70	hkPointerMap::remove	function
+# evidence: An empty map of capacity 16. (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185030	hkPointerMap::hkPointerMap	function
+# evidence: see the source (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185070	hkPointerMap::~hkPointerMap	function
+# evidence: Moves every entry into a new table of `capacity` slots (a power of two; the caller doubles the table, so the re-insertions never resize it again). (src/havok/hkbase/hkPointerMap.cpp; names hypotheses unless RTTI/Havok strings)
+0x00185090	hkPointerMap::resizeTable	function

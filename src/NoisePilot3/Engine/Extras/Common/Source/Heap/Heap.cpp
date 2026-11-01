@@ -874,8 +874,12 @@ template <class T> PON_FUNC(0x000EFC63) BOOL CTrain<T>::setup(u32 count, Compare
     return result;
 }
 
-// PON_TEST: conv=thiscall ret=void
-template <class T> PON_FUNC(0x000EFCD9) CTrain<T>::~CTrain() {
+// 0x000EFCD9: bound to its address as a compiled template member, with its test
+// (config/generated_functions.d/StaticInitializers.tsv). With PON_FUNC here clang
+// also put the deleting destructor (??_G, 0x000EFCBD) into this PON section, and
+// the port bound that copy to 0x000EFCD9 and nothing to 0x000EFCBD (changed for
+// the port, 2026-11-01).
+template <class T> CTrain<T>::~CTrain() {
     shutdown();
 }
 
@@ -1600,3 +1604,4 @@ template <> PON_FUNC(0x000F00DB) void NP3New<CChain<CHeapRecord> >(CChain<CHeapR
 template class CChainLink<CHeapRecord>;
 template class CChain<CHeapRecord>;
 template class CTrain<CHeapRecord>;
+

@@ -1,0 +1,17 @@
+address	name	kind
+# evidence: Slot 3: the class description. (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x001828B0	hkSerializable::getClassType	function
+# evidence: The name of `object` copied into buf (at most bufSize bytes); its length, 0 when the object has none. (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x001828F0	hkSerializableRegistry::getName	function
+# evidence: Replaces the name of `object` (the old string is freed); NULL removes it. (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182950	hkSerializableRegistry::setName	function
+# evidence: Slot 1: the registered name (objects with bit 15 of the size word only). (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x001829E0	hkSerializable::getName	function
+# evidence: Slot 2: sets (non-NULL) or removes the name and the flag bit. (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182A10	hkSerializable::vf02	function
+# evidence: see the source (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182A40	hkSerializableRegistry::hkSerializableRegistry	function
+# evidence: Frees every name, then the map. (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182AC0	hkSerializableRegistry::~hkSerializableRegistry	function
+# evidence: The singleton's creation function (the list node 0x002E46F8). (src/havok/hkbase/hkSerializable.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182B70	hkSerializableRegistry::create	function

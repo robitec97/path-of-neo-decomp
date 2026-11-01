@@ -1,0 +1,44 @@
+address	name	kind
+# evidence: (all) methods of the box-box agent's stack query object (constructor 0x00191690, hkBoxBoxAgent.cpp) or static helpers of them; names descriptive
+# evidence: increments two-bit edge counters for a face-vertex point; /GL register convention (EAX vertices, EBX counters); called only by 0x0019EBE0
+0x0019EAF0	hkBoxBox_countFaceVertexEdges	function
+# evidence: increments the edge counter of an edge feature; /GL register convention (EAX feature, EDI counters); called only by 0x0019EBE0
+0x0019EB80	hkBoxBox_countEdge	function
+# evidence: sets manifold+0x58 from the counters (or at four face-vertex points); called by 0x001A0C90
+0x0019EBE0	hkBoxBoxCollisionDetection::checkManifoldComplete	function
+# evidence: searches the manifold's (feature, vertices) pairs from the last; called by 0x001A1650 (add) and 0x001A0AF0
+0x0019ED00	hkBoxBoxManifold::findInManifold	function
+# evidence: movmskps of (s < v) & 7; called by 0x0019F9D0
+0x0019ED50	hkBoxBox_maskGreater	function
+# evidence: 1/fsqrt(v + FLT_EPSILON) for x, y, z, w = 0; called by 0x0019F9D0
+0x0019ED90	hkBoxBox_invSqrt3	function
+# evidence: lane select of b.x where c > d.x; called by 0x0019F9D0 for degenerate edge axes
+0x0019EDE0	hkBoxBox_selectIfGreater	function
+# evidence: separating normal by feature kind (A face axis, B axis in A, edge normal); called by 0x001A14F0
+0x0019EE30	hkBoxBoxCollisionDetection::calcSeparatingNormal	function
+# evidence: compares the manifold normal (cached in B's space at +0x10, flag +0x59) with 0.98; called by 0x001A14F0
+0x0019EEB0	hkBoxBoxCollisionDetection::manifoldNormalChanged	function
+# evidence: |t[j] row_i - t[i] row_j| of aTb; called by 0x0019F9D0
+0x0019EF80	hkBoxBoxCollisionDetection::calcEdgeTerms	function
+# evidence: corner table 0x002B1870 times B's extents, then into A's space; called by 0x0019F610, 0x001A0740
+0x0019F040	hkBoxBoxCollisionDetection::getVertexOfB	function
+# evidence: world contact point from a B vertex and A's face axis; called by 0x0019F3B0 and others
+0x0019F0F0	hkBoxBoxCollisionDetection::setPointFromVertexOfB	function
+# evidence: corner times A's extents, then into B's space (transposed aTb); called by 0x0019F730, 0x001A0740
+0x0019F190	hkBoxBoxCollisionDetection::getVertexOfA	function
+# evidence: world contact point from an A vertex and B's face axis; called by 0x0019F3B0 and others
+0x0019F260	hkBoxBoxCollisionDetection::setPointFromVertexOfA	function
+# evidence: world contact point from an edge pair (point and normal in A's space); called by 0x0019F3B0 and others
+0x0019F300	hkBoxBoxCollisionDetection::setPointFromEdges	function
+# evidence: adds a manifold point via 0x001A1650 and a contact point via the manager's slot 1; called by 0x0019F610 / 0x0019F730 / 0x001A0AF0 / 0x001A14F0
+0x0019F3B0	hkBoxBoxCollisionDetection::addManifoldPoint	function
+# evidence: loops over the neighbour flips 0x002B18F0 of a B vertex; called by 0x001A0C90
+0x0019F610	hkBoxBoxCollisionDetection::tryVertexOfBNeighbours	function
+# evidence: loops over the neighbour flips 0x002B18F0 of an A vertex; called by 0x001A0C90
+0x0019F730	hkBoxBoxCollisionDetection::tryVertexOfANeighbours	function
+# evidence: Havok part 1 declares it setupTransforms in hkBoxBoxAgent.cpp (PON_REF); computes aTb and the translations; called by 0x00191B10 / 0x00191C20 / 0x001A13E0 / 0x001A14F0
+0x0019F850	hkBoxBoxCollisionDetection::setupTransforms	function
+# evidence: Havok part 1 declares it checkIntersection (PON_REF); 15 separating axis tests storing the separations at +0xD0..+0x108
+0x0019F9D0	hkBoxBoxCollisionDetection::checkIntersection	function
+# evidence: B's vertex deepest along A's axis by the translation signs; called by 0x001A1090
+0x0019FFE0	hkBoxBoxCollisionDetection::getSupportVertexOfB	function

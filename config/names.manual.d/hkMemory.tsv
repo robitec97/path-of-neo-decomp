@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: The default system hooks (stored in 0x002E4704 / 0x002E4708). (src/havok/hkbase/hkMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182BC0	hkSystemMalloc	function
+# evidence: see the source (src/havok/hkbase/hkMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182BD0	hkSystemFree	function
+# evidence: The initial stack buffer (the pool memory's constructor passes its own). (src/havok/hkbase/hkMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182BE0	hkMemory::setStackBuffer	function
+# evidence: Installs a new memory manager; the old one is deleted when its reference count drops to 0. (src/havok/hkbase/hkMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182C00	hkMemory::replaceInstance	function
+# evidence: Slot 9: a stack block of at least 0x1000 bytes from the memory manager (src/havok/hkbase/hkMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182C40	hkMemory::allocateStack	function
+# evidence: Slot 10: frees the current stack chunk and restores the saved state. (src/havok/hkbase/hkMemory.cpp; names hypotheses unless RTTI/Havok strings)
+0x00182CB0	hkMemory::deallocateStack	function

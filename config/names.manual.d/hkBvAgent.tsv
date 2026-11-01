@@ -1,0 +1,29 @@
+address	name	kind
+# evidence: strings "LthkBvAgent", "TthkBvAgent", "Stchild", "checkBvShape" (0x002B0F7C-0x002B0FAB) next to the vftables 0x002B0F5C / 0x002B0FAC; slots follow Havok's agent interface (hkcollide.h)
+0x00197DB0	hkBvAgent::cleanup	function
+0x00197DE0	hkBvAgent::hkBvAgent	function
+0x00197EA0	hkBvAgent::createBvAgent	function
+0x00197F00	hkBvAgent::processCollision	function
+0x001980A0	hkBvAgent::linearCast	function
+0x00198260	hkBvAgent::staticLinearCast	function
+0x001983E0	hkBvAgent::getClosestPoints	function
+0x00198580	hkBvAgent::staticGetClosestPoints	function
+0x001986E0	hkBvAgent::getPenetrations	function
+0x00198780	hkBvAgent::staticGetPenetrations	function
+0x00198840	hkBvAgent::vf07	function
+0x001988C0	hkSymmetricAgent<hkBvAgent>::staticGetPenetrations	function
+0x00198920	hkSymmetricAgent<hkBvAgent>::staticGetClosestPoints	function
+0x00198980	hkSymmetricAgent<hkBvAgent>::getPenetrations	function
+0x001989E0	hkSymmetricAgent<hkBvAgent>::getClosestPoints	function
+0x00198A40	hkSymmetricAgent<hkBvAgent>::processCollision	function
+0x00198AA0	hkSymmetricAgent<hkBvAgent>::vf07	function
+0x00198AF0	hkSymmetricAgent<hkBvAgent>::staticLinearCast	function
+0x00198C00	hkSymmetricAgent<hkBvAgent>::linearCast	function
+0x00198D20	hkSymmetricAgent<hkBvAgent>::createAgent	function
+0x00198D90	hkBvAgent::registerAgent	function
+# evidence: slot 0 of the point collectors' vftables 0x002B0A44 / 0x002B0A4C / 0x002B0F54: calls 0x00186230 (hkCdPointCollector's vftable store), frees 8 bytes in memory class 0x1A when flag & 1 (linker-folded; descriptive)
+0x00198AC0	hkCdPointCollector_deletingDestructor_00198AC0	function
+# evidence: `*result = true`, slot 6 of the symmetric agents' vftables (base agents: 0x0019CD00, false) and of the game's SX2BlendAnimationJoint vftable 0x0029FA08 (linker-folded; descriptive)
+0x00198BF0	hkTrue_00198BF0	function
+# evidence: slot 0 of most agents' vftables (shared, linker-folded): 0x001835D0, then free the size at +4 in memory class 0x1A when flag & 1
+0x00198CF0	hkBvAgent::`scalar deleting destructor'	function

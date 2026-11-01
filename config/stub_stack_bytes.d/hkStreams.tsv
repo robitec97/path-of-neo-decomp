@@ -1,0 +1,12 @@
+# Fake vftable slots of the test fixtures of src/havok/hkbase/hkStreams.cpp and hkOstream.cpp (addresses outside the image) with the bytes the real slot pops
+address	bytes	evidence
+0x5A550000	4	hkOstream fixture writer slot 0: deleting destructor (flags)
+0x5A550008	8	hkOstream fixture writer slot 2: write(buf, n)
+0x5A55000C	0	hkOstream fixture writer slot 3: flush()
+0x5A560000	4	stream fixture slot 0: deleting destructor (flags)
+0x5A560004	4	stream fixture slot 1: isOk(hkBool* result)
+0x5A560008	8	stream fixture slot 2: read / write(buf, n)
+0x5A56000C	0	stream fixture slot 3: flush()
+0x5A56001C	4	stream fixture slot 7: seekTellSupported(hkBool* result)
+0x5A560020	8	stream fixture slot 8: seek(offset, whence)
+0x5A560024	0	stream fixture slot 9: tell()

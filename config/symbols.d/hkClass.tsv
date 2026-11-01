@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkbase/hkClass.cpp and hkStackTracer.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkClass@@6B@	0x002B0624	hkClass's vftable (Havok, no RTTI; 10 slots: 0x00185540, 0x00185340, 0x001B60D0, 0x001856A0, 0x001B60D0, 0x00185370, 0x00185380, 0x001853C0, 0x001853F0, 0x00185430)
+??1hkClass@@UAE@XZ	0x001B3D10	hkClass's destructor: its deleting destructor 0x00185540 calls the library's 0x001B3D10 (the hkSerializable destructor copy; part 2's range)
+??_7hkStackTracer@@6B@	0x002B0654	hkStackTracer's vftable (Havok, no RTTI): the deleting destructor 0x00185630

@@ -1,0 +1,3 @@
+# Fake vftable slots of the test fixtures of src/havok/hkcollide/hkBoxBoxCollisionDetection.cpp: addresses outside the image, with the bytes the real slot pops
+address	bytes	evidence
+0x5B630004	16	fixture contact manager slot 1, addContactPoint(bodyA, bodyB, input, point) (thiscall, ret 0x10)

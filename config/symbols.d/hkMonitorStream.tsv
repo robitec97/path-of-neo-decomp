@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkbase/monitor/hkMonitorStream.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkMonitorStream@@6B@	0x002B9FDC	the stream singleton's vftable (Havok, no RTTI): one slot, the deleting destructor 0x002064A0; stored by 0x00206430 / 0x002064D0

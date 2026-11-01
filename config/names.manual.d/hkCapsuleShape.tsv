@@ -1,0 +1,18 @@
+address	name	kind
+# evidence: capsule vftable 0x002B0A00 (type "HK_SHAPE_CAPSULE" = 7 via slot 5), two vertices with the radius in w; slots 10/11/12/14 of hkConvexShape (RTTI 0x0029F0DC); names descriptive
+0x00185730	hkCapsuleShape::getCollisionSpheresInfo	function
+0x00185750	hkCapsuleShape::getCollisionSpheres	function
+0x00185760	hkCapsuleShape::getCinfo	function
+0x00185790	hkCapsuleShape::updateFromCinfo	function
+0x001857C0	hkCapsuleShape::getSupportingVertex	function
+0x00185840	hkCapsuleShape::getFirstVertex	function
+# evidence: closest points of two lines (t, u unclamped), called by castRay; the point of a segment closest to a point (clamped), called by castRay
+0x00185850	hkCapsuleShape::closestPointsLineLine	function
+0x00185A20	hkCapsuleShape::closestPointOnSegment	function
+# evidence: SX2CharacterController builds the controller capsule with it (config/symbols.d/SX2CharacterController.tsv)
+0x00185B00	hkCapsuleShape::hkCapsuleShape	function
+0x00185B80	hkCapsuleShape::getAabb	function
+# evidence: ray-capsule cast with an hkSphereShape (0x0019ACA0) for the caps; capsule vftable slot 8
+0x00185C40	hkCapsuleShape::castRay	function
+# evidence: constructor from a 0x30-byte info (vftable 0x002B0A00 stored last); the game calls it for the levitation shell (hkShellShape there)
+0x001861E0	hkCapsuleShape::hkCapsuleShape_cinfo	function

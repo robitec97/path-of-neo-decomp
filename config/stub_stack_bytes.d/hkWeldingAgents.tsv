@@ -1,0 +1,9 @@
+# Fake vftable slots of the test fixtures of the welding agent files (src/havok/hkcollide/agent/hk*WelderAgent.cpp; addresses outside the image) with the bytes the real slot pops
+address	bytes	evidence
+0x5A5F0010	16	child agent fixture slot 4: processCollision(bodyA, bodyB, input, result)
+0x5A600034	8	shape collection fixture slot 13: getChildShapeInBuffer(key, buffer)
+0x5A610014	0	triangle shape fixture slot 5: getType()
+0x5A620014	0	body A shape fixture slot 5: getType()
+0x5A630004	16	contact manager fixture slot 1: addContactPoint(bodyA, bodyB, input, point)
+0x5A630008	4	contact manager fixture slot 2: removeContactPoint(id)
+0x5A5F0020	20	GSK agent fixture slot 8: getClosestPoint(result, bodyA, bodyB, input, output)

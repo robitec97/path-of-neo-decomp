@@ -1,0 +1,7 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkcollide/agent/hkCapsuleTriangleAgent.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkCapsuleTriangleAgent@@6B@	0x002B0B60	the capsule-triangle agent's vftable (Havok, no RTTI): 0x00198CF0, 0x0018C320, 0x0018AE50, 0x0019E730, 0x0018A1F0, 0x001896B0, 0x0019CD00, 0x001896F0; stored by 0x00189700 / 0x00189790
+??_7hkTriangleCapsuleAgent@@6B@	0x002B0B80	the swapped (triangle-capsule) agent's vftable: 0x00198CF0, 0x0018D6E0, 0x0018D7A0, 0x0019E730, 0x0018D960, 0x001896B0, 0x0019CD00, 0x001896F0; stored by 0x00189790 after the base's
+??_7hkFlippedPairCollectorA@@6B@	0x002B0A54	the flipped pair collector's vftable (0x00186480, 0x0019CBE0): locals of the swapped agents' getPenetrations
+??_7hkFlippedPointCollectorA@@6B@	0x002B0A44	the flipped point collector's vftable (0x00198AC0, 0x0019CC00): locals of the swapped agents' getClosestPoints
+??_7hkFlippedCastCollectorA@@6B@	0x002B0A4C	the flipped linear-cast collector's vftable (0x00198AC0, 0x0019CC80): locals of the swapped agents' linear casts

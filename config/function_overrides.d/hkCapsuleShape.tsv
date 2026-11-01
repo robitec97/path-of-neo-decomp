@@ -1,0 +1,5 @@
+# Corrections to Ghidra's function boundaries for src/havok/hkcollide/shape/hkCapsuleShape.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x00185730	0x00185730-0x00185747	capsule vftable slot 10 (0x002B0A28), missed by Ghidra (reached only through the vftable); ret 4 at 0x00185745
+0x00185750	0x00185750-0x00185755	capsule vftable slot 11 (0x002B0A2C), missed by Ghidra; `lea eax, [ecx+0x10]; ret 4`
+0x00185840	0x00185840-0x0018584D	capsule vftable slot 14 (0x002B0A38), missed by Ghidra; ret 4 at 0x0018584B

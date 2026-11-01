@@ -1,0 +1,20 @@
+address	name	kind
+# evidence: timer strings "TtCapsuleTri" / "TtCapsuleTriangle", registration for shape types 7 (capsule) and 5 (triangle) by 0x0018D9C0, vftables 0x002B0B60 / 0x002B0B80; names descriptive
+0x00189690	hkCollisionAgent_operatorDelete	function
+0x001896B0	hkCapsuleTriangleAgent::cleanup	function
+0x001896F0	hkCollisionAgent::emptySlot7	function
+0x00189700	hkCapsuleTriangleAgent::createCapsuleTriangleAgent	function
+0x00189790	hkCapsuleTriangleAgent::createTriangleCapsuleAgent	function
+0x00189820	hkCapsuleTriangle_calcManifold	function
+0x0018A1F0	hkCapsuleTriangleAgent::processCollision	function
+0x0018AE50	hkCapsuleTriangleAgent::getClosestPoints	function
+0x0018B8B0	hkCapsuleTriangleAgent::staticGetClosestPoints	function
+0x0018C320	hkCapsuleTriangleAgent::getPenetrations	function
+0x0018CD00	hkCapsuleTriangleAgent::staticGetPenetrations	function
+0x0018D6E0	hkTriangleCapsuleAgent::getPenetrations	function
+0x0018D740	hkTriangleCapsuleAgent::staticGetPenetrations	function
+0x0018D7A0	hkTriangleCapsuleAgent::getClosestPoints	function
+0x0018D800	hkTriangleCapsuleAgent::staticGetClosestPoints	function
+0x0018D860	hkTriangleCapsuleAgent::staticLinearCast	function
+0x0018D960	hkTriangleCapsuleAgent::processCollision	function
+0x0018D9C0	hkCapsuleTriangleAgent::registerAgent	function

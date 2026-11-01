@@ -1,0 +1,3 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x00186250	edi,ecx,esi,edx	hkWelder_isNotCovered(result, point, deepest, params): reads EDI (mov byte [edi], 0/1; returns it in EAX), ECX (fld [ecx+0xc]: the point), ESI (movaps [esi+0x10]: the deepest point) and EDX (fcomp [edx+0x10]: the thresholds) without setting them; its caller 0x00186970 loads all four (at 0x00186EB0-0x00186EBA) and pushes nothing

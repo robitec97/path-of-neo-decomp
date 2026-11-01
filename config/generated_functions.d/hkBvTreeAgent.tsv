@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/havok/hkcollide/agent/hkBvTreeAgent.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x00195570	??0hkBvTreeAgent@@QAE@PAVhkContactMgr@@@Z	conv=thiscall args=ptr ret=ptr	out-of-line copy of the inline constructor (contact manager, empty partners, FLT_MAX box); called by the agents of an earlier object (0x00186910, 0x00187330, 0x00187900, 0x00188180, 0x001886F0)

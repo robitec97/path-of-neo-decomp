@@ -1,0 +1,185 @@
+address	name	kind
+# evidence: entry 0x002CD4B8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A540	DynamicInit_hkSerializableClass_0037B178	function
+# evidence: entry 0x002CD4BC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A570	DynamicInit_singletonNode_002E46F8	function
+# evidence: entry 0x002CD4C0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A590	DynamicInit_singletonNode_002E4714	function
+# evidence: entry 0x002CD4C4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A5B0	DynamicInit_CinfoFunctionsClass_0037B1CC	function
+# evidence: entry 0x002CD4C8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A5E0	DynamicInit_hkClassClass_0037B1F4	function
+# evidence: entry 0x002CD4CC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A620	DynamicInit_hkCollisionFilterClass_0037B220	function
+# evidence: entry 0x002CD4D0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A650	DynamicInit_hkBvTreeShapeClass_0037B248	function
+# evidence: entry 0x002CD4D4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A680	DynamicInit_hkShapeCollectionClass_0037B270	function
+# evidence: entry 0x002CD4D8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A6B0	DynamicInit_hkShapeClass_0037B298	function
+# evidence: entry 0x002CD4DC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A6E0	DynamicInit_hkSphereRepShapeClass_0037B2C0	function
+# evidence: entry 0x002CD4E0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A710	DynamicInit_hkConvexShapeClass_0037B2E8	function
+# evidence: entry 0x002CD4E4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A740	DynamicInit_hkTriangleShapeClass_0037B310	function
+# evidence: entry 0x002CD4E8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A780	DynamicInit_hkCapsuleShapeClass_0037B338	function
+# evidence: entry 0x002CD4EC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A7C0	DynamicInit_hkConvexWelderShapeClass_0037B360	function
+# evidence: entry 0x002CD4F0 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A800	DynamicInit_hkTransformShapeClass_0037B388	function
+# evidence: entry 0x002CD4F4 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A840	DynamicInit_hkListShapeClass_0037B3B0	function
+# evidence: entry 0x002CD4F8 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A880	DynamicInit_hkObject_0037B3D8	function
+# evidence: entry 0x002CD4FC of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A8A0	DynamicInit_hkSphereShapeClass_0037B3E4	function
+# evidence: entry 0x002CD500 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A8D0	DynamicInit_hkBoxShapeClass_0037B40C	function
+# evidence: entry 0x002CD504 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A910	DynamicInit_hkConvexVerticesShapeClass_0037B434	function
+# evidence: entry 0x002CD508 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A950	DynamicInit_hkCos2Degrees_0037B45C	function
+# evidence: entry 0x002CD50C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A960	DynamicInit_hkCos2DegreesB_0037B460	function
+# evidence: entry 0x002CD510 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A970	DynamicInit_hkRigidBodyClass_0037B464	function
+# evidence: entry 0x002CD514 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A9B0	DynamicInit_hkUnaryActionClass_0037B48C	function
+# evidence: entry 0x002CD518 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021A9E0	DynamicInit_hkAabbPhantomClass_0037B4B4	function
+# evidence: entry 0x002CD51C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AA20	DynamicInit_hkSimpleShapePhantomClass_0037B4DC	function
+# evidence: entry 0x002CD520 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AA50	DynamicInit_hkCachingShapePhantomClass_0037B504	function
+# evidence: entry 0x002CD524 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AA80	DynamicInit_hkRagdollConstraintClass_0037B52C	function
+# evidence: entry 0x002CD528 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AAC0	DynamicInit_hkLimitedHingeConstraintClass_0037B554	function
+# evidence: entry 0x002CD52C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AB00	DynamicInit_hkWorldClass_0037B57C	function
+# evidence: entry 0x002CD530 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AB40	DynamicInit_hkBallAndSocketConstraintClass_0037B5A4	function
+# evidence: entry 0x002CD534 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AB80	DynamicInit_hkEntityClass_0037B5CC	function
+# evidence: entry 0x002CD538 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021ABC0	DynamicInit_PropertyClass_0037B5F4	function
+# evidence: entry 0x002CD53C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021ABF0	DynamicInit_hkWorldObjectClass_0037B61C	function
+# evidence: entry 0x002CD540 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AC30	DynamicInit_hkActionClass_0037B644	function
+# evidence: entry 0x002CD544 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AC60	DynamicInit_hkConstraintClass_0037B66C	function
+# evidence: entry 0x002CD548 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AC90	DynamicInit_hkPhantomClass_0037B694	function
+# evidence: entry 0x002CD54C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021ACC0	DynamicInit_hkShapePhantomClass_0037B6BC	function
+# evidence: entry 0x002CD550 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021ACF0	DynamicInit_hkRigidConstraintClass_0037B6E4	function
+# evidence: entry 0x002CD554 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AD20	DynamicInit_hkObject_0037B70C	function
+# evidence: entry 0x002CD558 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AD40	DynamicInit_hkEntityDeactivatorClass_0037B714	function
+# evidence: entry 0x002CD55C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AD70	DynamicInit_hkRigidBodyDeactivatorClass_0037B73C	function
+# evidence: entry 0x002CD560 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021ADA0	DynamicInit_hkFakeRigidBodyDeactivatorClass_0037B764	function
+# evidence: entry 0x002CD564 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021ADD0	DynamicInit_hkSpatialRigidBodyDeactivatorClass_0037B78C	function
+# evidence: entry 0x002CD568 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AE10	DynamicInit_hkConvexSweepShapeClass_0037B85C	function
+# evidence: entry 0x002CD56C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AE50	DynamicInit_singletonNode_002E4810	function
+# evidence: entry 0x002CD570 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AE70	DynamicInit_singletonNode_002E481C	function
+# evidence: entry 0x002CD574 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AE90	DynamicInit_singletonNode_002EA3F4	function
+# evidence: entry 0x002CD578 of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AEB0	DynamicInit_singletonNode_002EA400	function
+# evidence: entry 0x002CD57C of the C++ initializer table (0x002CD030-0x002CD580, run by _cinit 0x0017FB94): MSVC dynamic initializer (??__E) of the global it builds (src/unknown/HavokStaticInitializers.cpp)
+0x0021AED0	DynamicInit_hkNullCollisionFilterClass_003969F0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A540: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BA60	DynamicDtor_hkSerializableClass_0037B178	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A5E0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BA70	DynamicDtor_hkClassClass_0037B1F4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A5B0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BA80	DynamicDtor_CinfoFunctionsClass_0037B1CC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A620: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BA90	DynamicDtor_hkCollisionFilterClass_0037B220	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A650: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BAA0	DynamicDtor_hkBvTreeShapeClass_0037B248	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A680: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BAB0	DynamicDtor_hkShapeCollectionClass_0037B270	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A6B0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BAC0	DynamicDtor_hkShapeClass_0037B298	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A6E0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BAD0	DynamicDtor_hkSphereRepShapeClass_0037B2C0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A710: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BAE0	DynamicDtor_hkConvexShapeClass_0037B2E8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A740: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BAF0	DynamicDtor_hkTriangleShapeClass_0037B310	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A780: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB00	DynamicDtor_hkCapsuleShapeClass_0037B338	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A7C0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB10	DynamicDtor_hkConvexWelderShapeClass_0037B360	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A800: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB20	DynamicDtor_hkTransformShapeClass_0037B388	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A840: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB30	DynamicDtor_hkListShapeClass_0037B3B0	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A880: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB40	DynamicDtor_hkObject_0037B3D8	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A8A0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB50	DynamicDtor_hkSphereShapeClass_0037B3E4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A8D0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB60	DynamicDtor_hkBoxShapeClass_0037B40C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A910: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB70	DynamicDtor_hkConvexVerticesShapeClass_0037B434	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A970: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB80	DynamicDtor_hkRigidBodyClass_0037B464	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A9B0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BB90	DynamicDtor_hkUnaryActionClass_0037B48C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021A9E0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BBA0	DynamicDtor_hkAabbPhantomClass_0037B4B4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AA20: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BBB0	DynamicDtor_hkSimpleShapePhantomClass_0037B4DC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AA50: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BBC0	DynamicDtor_hkCachingShapePhantomClass_0037B504	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AA80: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BBD0	DynamicDtor_hkRagdollConstraintClass_0037B52C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AAC0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BBE0	DynamicDtor_hkLimitedHingeConstraintClass_0037B554	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AB00: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BBF0	DynamicDtor_hkWorldClass_0037B57C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AB40: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC00	DynamicDtor_hkBallAndSocketConstraintClass_0037B5A4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AB80: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC10	DynamicDtor_hkEntityClass_0037B5CC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021ABF0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC20	DynamicDtor_hkWorldObjectClass_0037B61C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021ABC0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC30	DynamicDtor_PropertyClass_0037B5F4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AC30: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC40	DynamicDtor_hkActionClass_0037B644	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AC60: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC50	DynamicDtor_hkConstraintClass_0037B66C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AC90: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC60	DynamicDtor_hkPhantomClass_0037B694	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021ACC0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC70	DynamicDtor_hkShapePhantomClass_0037B6BC	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021ACF0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC80	DynamicDtor_hkRigidConstraintClass_0037B6E4	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AD20: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BC90	DynamicDtor_hkObject_0037B70C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AD40: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BCA0	DynamicDtor_hkEntityDeactivatorClass_0037B714	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AD70: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BCB0	DynamicDtor_hkRigidBodyDeactivatorClass_0037B73C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021ADA0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BCC0	DynamicDtor_hkFakeRigidBodyDeactivatorClass_0037B764	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021ADD0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BCD0	DynamicDtor_hkSpatialRigidBodyDeactivatorClass_0037B78C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AE10: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BCE0	DynamicDtor_hkConvexSweepShapeClass_0037B85C	function
+# evidence: its address is passed to atexit by the dynamic initializer 0x0021AED0: MSVC atexit destructor (??__F) of that global (src/unknown/HavokStaticInitializers.cpp)
+0x0021BCF0	DynamicDtor_hkNullCollisionFilterClass_003969F0	function

@@ -1,0 +1,5 @@
+# Fake vftable slots of the test fixtures of src/havok/hkcollide/dispatch/hkTypedBroadPhaseDispatcher.cpp (addresses outside the image) with the bytes the real slot pops
+address	bytes	evidence
+0x5C400004	4	listener fixture slot 1: addCollisionPair(pair)
+0x5C400008	4	listener fixture slot 2: removeCollisionPair(pair)
+0x5C410000	12	filter fixture slot 0: isCollisionEnabled(result, a, b)

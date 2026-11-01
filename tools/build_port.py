@@ -345,7 +345,8 @@ LIBC_FLAGS = [*WASM_FLAGS, "-ffreestanding", "-nostdlib", "-fno-builtin", "-std=
 
 def stage_libc():
     os.makedirs(os.path.join(OUT, "libc"), exist_ok=True)
-    srcs = sorted(glob.glob(os.path.join(ROOT, "port", "libc", "**", "*.c"), recursive=True))
+    srcs = sorted(p for p in glob.glob(os.path.join(ROOT, "port", "libc", "**", "*.c"), recursive=True)
+                  if os.sep + "tests" + os.sep not in os.path.relpath(p, ROOT))   # port/libc/tests: native only
     for src in srcs:
         rel = os.path.relpath(src, os.path.join(ROOT, "port", "libc"))
         obj = os.path.join(OUT, "libc", os.path.splitext(rel)[0].replace(os.sep, "__") + ".o")

@@ -42,7 +42,7 @@ LLVM = os.environ.get("PON_LLVM", "/opt/homebrew/opt/llvm/bin")
 LLD = os.environ.get("PON_LLD", "/opt/homebrew/opt/lld/bin")
 OUT = os.path.expanduser(os.environ.get("PON_PORT_BUILD", "~/tools/pon-port/build"))
 PLUGIN = os.path.join(OUT, "PonPort.dylib")
-STAGES = ["bc", "link", "bind", "wasm", "ld", "c", "host"]
+STAGES = ["bc", "link", "bind", "wasm", "ld", "c", "host", "app"]
 
 # The i386 build's flags (tools/build.py) with the port's changes:
 #  -mlong-double-64   x87 expressions are computed in double (pon.h: x87)
@@ -650,6 +650,53 @@ def stage_host(jobs):
     print(f"host: {exe} ({len(host_srcs)} host files, {nstubs} imports with a weak stub)")
 
 
+# ---- app -------------------------------------------------------------------------
+INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Path of Neo</string>
+  <key>CFBundleDisplayName</key><string>The Matrix: Path of Neo</string>
+  <key>CFBundleIdentifier</key><string>local.pon.port</string>
+  <key>CFBundleExecutable</key><string>PathOfNeo</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.1</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.action-games</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>GCSupportsControllerUserInteraction</key><true/>
+</dict>
+</plist>
+"""
+
+
+def stage_app():
+    """PathOfNeo.app: the binary, SDL3 inside the bundle, names.tsv; ad-hoc signed."""
+    import shutil
+    app = os.path.join(OUT, "PathOfNeo.app")
+    if os.path.exists(app):
+        shutil.rmtree(app)
+    macos, res, fw = (os.path.join(app, "Contents", d) for d in ("MacOS", "Resources", "Frameworks"))
+    for d in (macos, res, fw):
+        os.makedirs(d)
+    open(os.path.join(app, "Contents", "Info.plist"), "w").write(INFO_PLIST)
+    exe = os.path.join(macos, APP)
+    shutil.copy2(os.path.join(OUT, APP), exe)
+    shutil.copy2(os.path.join(OUT, "names.tsv"), res)
+    deps = run(["otool", "-L", exe]).stdout.split("\n")[1:]
+    for line in deps:
+        lib = line.strip().split(" (")[0]
+        if "libSDL3" in lib:
+            real = os.path.realpath(lib)
+            shutil.copy2(real, os.path.join(fw, os.path.basename(lib)))
+            os.chmod(os.path.join(fw, os.path.basename(lib)), 0o755)
+            run(["install_name_tool", "-change", lib, f"@executable_path/../Frameworks/{os.path.basename(lib)}", exe])
+            run(["install_name_tool", "-id", f"@rpath/{os.path.basename(lib)}", os.path.join(fw, os.path.basename(lib))])
+    run(["codesign", "--force", "--deep", "--sign", "-", app])
+    print(f"app: {app}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--jobs", type=int, default=os.cpu_count())
@@ -674,6 +721,8 @@ def main():
             stage_c()
         elif st == "host":
             stage_host(args.jobs)
+        elif st == "app":
+            stage_app()
 
 
 if __name__ == "__main__":

@@ -127,19 +127,31 @@ static void waitable_set(Waitable* w) {
 
 static u32 waitable_wait(Waitable* w, u32 ms) {
     int d = pon_block_begin();
-    pthread_mutex_lock(&w->m);
+    bool main_thread = pon_is_main_thread();
+    u64 deadline = ms == INFINITE ? 0 : pon_ticks_us() + (u64)ms * 1000u;
     u32 r = WAIT_OBJECT_0;
-    if (ms == INFINITE) {
-        while (!w->signaled) pthread_cond_wait(&w->c, &w->m);
-    } else {
+    pthread_mutex_lock(&w->m);
+    while (!w->signaled) {
+        // The main thread wakes every 16 ms to pump window events (no beachball
+        // while it waits for a loader thread).
+        u64 now = pon_ticks_us();
+        if (deadline && now >= deadline) {
+            r = WAIT_TIMEOUT;
+            break;
+        }
+        u64 slice = main_thread ? 16000u : (deadline ? deadline - now : 1000000u);
+        if (deadline && now + slice > deadline) slice = deadline - now;
         struct timespec ts;
         clock_gettime(CLOCK_REALTIME, &ts);
-        u64 ns = (u64)ts.tv_nsec + (u64)ms * 1000000u;
+        u64 ns = (u64)ts.tv_nsec + slice * 1000u;
         ts.tv_sec += (time_t)(ns / 1000000000u);
         ts.tv_nsec = (long)(ns % 1000000000u);
-        while (!w->signaled)
-            if (pthread_cond_timedwait(&w->c, &w->m, &ts)) break;
-        if (!w->signaled) r = WAIT_TIMEOUT;
+        pthread_cond_timedwait(&w->c, &w->m, &ts);
+        if (main_thread && !w->signaled) {
+            pthread_mutex_unlock(&w->m);
+            pon_pump_events();
+            pthread_mutex_lock(&w->m);
+        }
     }
     if (r == WAIT_OBJECT_0 && !w->manual) w->signaled = false;
     pthread_mutex_unlock(&w->m);

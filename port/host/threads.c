@@ -166,10 +166,41 @@ u32 w2c_pon_GetLastError(struct w2c_pon* ctx) {
 }
 void pon_set_last_error(u32 e) { t_last_error = e; }
 
+// Named events: a second CreateEventA with the same name returns the same event
+// with last error ERROR_ALREADY_EXISTS (183), as XAPI does; otherwise the last
+// error is cleared (XBFile_StartAsyncLoad tests it right after the call).
+#define ERROR_ALREADY_EXISTS 183u
+static struct {
+    char name[64];
+    Waitable* w;
+} g_named[64];
+static pthread_mutex_t g_named_lock = PTHREAD_MUTEX_INITIALIZER;
+
 u32 w2c_pon_CreateEventA(struct w2c_pon* ctx, u32 security, u32 manual, u32 initial, u32 name) {
     (void)ctx;
     (void)security;
-    (void)name;
+    const char* n = gstr(name);
+    if (n && *n) {
+        pthread_mutex_lock(&g_named_lock);
+        for (int i = 0; i < 64; i++)
+            if (g_named[i].w && !strcmp(g_named[i].name, n)) {
+                Waitable* w = g_named[i].w;
+                pthread_mutex_unlock(&g_named_lock);
+                pon_set_last_error(ERROR_ALREADY_EXISTS);
+                return pon_handle_new(PON_H_EVENT, w);
+            }
+        Waitable* w = waitable_new(manual != 0, initial != 0);
+        for (int i = 0; i < 64; i++)
+            if (!g_named[i].w) {
+                snprintf(g_named[i].name, sizeof g_named[i].name, "%s", n);
+                g_named[i].w = w;
+                break;
+            }
+        pthread_mutex_unlock(&g_named_lock);
+        pon_set_last_error(0);
+        return pon_handle_new(PON_H_EVENT, w);
+    }
+    pon_set_last_error(0);
     return pon_handle_new(PON_H_EVENT, waitable_new(manual != 0, initial != 0));
 }
 

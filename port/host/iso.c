@@ -25,7 +25,7 @@ typedef struct {
     PonIsoEntry* entries;
     char** names;
 } Dir;
-static Dir* g_dirs;
+static Dir** g_dirs;   // pointers: a Dir stays put when the array grows (pon_iso_list)
 static size_t g_ndirs, g_capdirs;
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -64,10 +64,11 @@ bool pon_iso_open(const char* path) {
 // Every entry of a directory table (a binary tree of 4-byte aligned records).
 static Dir* load_dir(const PonIsoEntry* d) {
     for (size_t i = 0; i < g_ndirs; i++)
-        if (g_dirs[i].sector == d->sector) return &g_dirs[i];
+        if (g_dirs[i]->sector == d->sector) return g_dirs[i];
     if (g_ndirs == g_capdirs) g_dirs = realloc(g_dirs, (g_capdirs = g_capdirs ? g_capdirs * 2 : 64) * sizeof *g_dirs);
-    Dir* out = &g_dirs[g_ndirs++];
-    *out = (Dir){.sector = d->sector};
+    Dir* out = calloc(1, sizeof *out);
+    g_dirs[g_ndirs++] = out;
+    out->sector = d->sector;
     if (!d->size) return out;
     u8* table = malloc(d->size);
     pon_iso_pread(table, d->size, d->offset);

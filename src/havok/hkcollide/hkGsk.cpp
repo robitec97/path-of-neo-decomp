@@ -86,8 +86,18 @@ struct __attribute__((aligned(16))) hkGskPenetrationSimplex {
     hkVector4 m_verticesB[4];   // 0x40
     s32 m_numVertices;          // 0x80
 };
+// The query's result (0x30 bytes; only the normal is used here): the normal
+// of least penetration, the point on A, the distance and a weight.
+struct __attribute__((aligned(16))) hkGskPenetrationOutput {
+    hkVector4 m_normal;   // 0x00
+    hkVector4 m_pointA;   // 0x10
+    f32 m_distance;       // 0x20
+    f32 m_weight;         // 0x24
+};
+PON_SIZE(hkGskPenetrationOutput, 0x30);
 int hkGsk_calcPenetration_001A5810(const hkShape* shapeA, const hkShape* shapeB, const hkTransform& aTb,
-                                   hkGskPenetrationSimplex* simplex, hkVector4* minkowski, hkVector4& normal);
+                                   hkGskPenetrationSimplex* simplex, hkVector4* minkowski,
+                                   hkGskPenetrationOutput& out);
 PON_REF(0x001A5810, &hkGsk_calcPenetration_001A5810);
 
 // /GL static helpers (config/custom_conventions.d/hkGsk.tsv).
@@ -804,7 +814,7 @@ PON_FUNC(0x001A25B0) int hkGsk::getPenetration(const hkShape* shapeA, const hkSh
                                                hkGskCache*) {
     hkGskPenetrationSimplex simplex;
     hkVector4 minkowski[4];
-    hkVector4 normal;
+    hkGskPenetrationOutput out;
     hkQuadReal a0 = m_verticesA[0].m_quad;
     hkQuadReal b0 = m_verticesB[0].m_quad;
     minkowski[0].m_quad = a0 - b0;
@@ -855,7 +865,7 @@ PON_FUNC(0x001A25B0) int hkGsk::getPenetration(const hkShape* shapeA, const hkSh
             simplex.m_numVertices = 3;
         }
     }
-    int result = hkGsk_calcPenetration_001A5810(shapeA, shapeB, aTb, &simplex, minkowski, normal);
+    int result = hkGsk_calcPenetration_001A5810(shapeA, shapeB, aTb, &simplex, minkowski, out);
     m_verticesA[0] = simplex.m_verticesA[0];
     m_verticesA[1] = simplex.m_verticesA[1];
     m_verticesA[2] = simplex.m_verticesA[2];
@@ -892,7 +902,7 @@ PON_FUNC(0x001A25B0) int hkGsk::getPenetration(const hkShape* shapeA, const hkSh
         reduceSimplex();
     m_blockedSide = 0;
     hkGsk_solveSimplex(this);
-    m_normal.m_quad = hkGsk_neg(normal.m_quad);
+    m_normal.m_quad = hkGsk_neg(out.m_normal.m_quad);
     return result;
 }
 

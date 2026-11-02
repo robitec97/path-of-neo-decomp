@@ -115,3 +115,10 @@ Open points / hypotheses: Havok's names for slots 2-15 and the helpers (behaviou
 slot 4 writes the address of a local into removed nodes' handle field (nodes past the new size
 keep it; the harness relaxes the stack pointer). The port computes slot 10's fistp rounding with
 rint (`PON_PORT`), which differs from fistp only for |shift x scale| >= 2^31.
+
+Port: the constructor / destructor passed 0x001A7750 to the CRT's eh vector iterators through
+a PON_REF of their own (`hkArray_destruct_001A7750`), which the port linked as an unresolved
+library import (its only remaining stub, ~/tools/pon-port/build/stubbed.txt). They now name
+hkWorld.cpp's PON_FUNC `hkArray4_destruct_001A7750` (re-validated). Port build in
+~/tools/pon-port/agents/hk-sweep: all 42 functions are in table.tsv at their addresses, none in
+table_missing.txt.

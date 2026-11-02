@@ -9469,6 +9469,7 @@ address	name	source
 0x001AFA50	hkBallAndSocketConstraint_updateFromCinfo_001AFA50	recon
 0x001AFA80	hkEntity_getClassType_001AFA80	recon
 0x001AFA90	hkEntityCinfo::hkEntityCinfo	recon
+0x001AFAB0	hkWorldObject_getClassType_001AFAB0	recon
 0x001AFAC0	hkWorldObjectCinfo::hkWorldObjectCinfo	recon
 0x001AFAE0	hkEntityCallbackUtil::fireEntityDeleted	recon
 0x001AFB70	hkEntityCallbackUtil::fireEntityRemoved	recon

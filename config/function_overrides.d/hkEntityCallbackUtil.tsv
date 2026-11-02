@@ -1,0 +1,3 @@
+# Function bodies of src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AFAB0	0x001AFAB0-0x001AFAB5	hkWorldObject slot 3 (vftable 0x002B1E1C, only reference): mov eax, 0x0037B61C (hkClass "hkWorldObject"); ret

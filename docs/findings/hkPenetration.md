@@ -37,3 +37,17 @@ timer "TtPenetration" 0x002B19F8). Names are descriptive (hypotheses).
   the exception-unwind funclets 0x002179E4 / 0x00217A14. The jump table of solve is
   0x001A57F8-0x001A580B. The original's frame (0x3004 bytes) is allocated through __chkstk
   0x001FCB90 (config/transparent.d/hkPenetration.tsv).
+- Status: all 22 functions VALIDATED (0x001A42E0, 0x001A43C0, 0x001A4430, 0x001A44C0, 0x001A45A0,
+  0x001A4690, 0x001A47D0, 0x001A48C0, 0x001A4AF0, 0x001A4BB0, 0x001A4CB0, 0x001A5810, 0x001A58D0,
+  0x001A5970, 0x001A59E0, 0x001A5AB0, 0x001A5B30, 0x001A5C20, 0x001A5D40, 0x001A5DB0, 0x001A5E80,
+  0x001A5FD0).
+- Harness notes: the polytope functions run on a tetrahedron built by pokes ("tet", generated from
+  the link table); solve runs everything for real (execute=) on box / segment / flat box / point
+  boxes, a 96-point convex vertices sphere (fills the polytope: result 1) and a fake shape whose
+  slot-12 stub writes random vertices (restarts, 20-restart limit with the counter poked); a second
+  `this` (0x4F100100) holds the exact flat case (support exactly 0.001 from the triangle: result 2).
+  Point against point loops for ever in both builds (about 2% of solve's seeds time out:
+  inconclusive). The list / array frees are `dead=` (capacities never lose the not-owned bit).
+- Mutations: x87 -> float in randomVector, the cross operand order in computePlane and the tie in
+  the perpendicular lane choice fail; `t >= lo` for `t > lo` in classify survives (equivalent: equal
+  values store the same float).

@@ -1693,14 +1693,20 @@ static inline bool hkAgentEntryLess(const hkIslandAgentEntry& a, const hkIslandA
 
 // Merges src's sorted agent list into dst's (/GL: dst in ESI). Entries for the
 // same pair of handles keep dst's; src's agent is released.
-// PON_TEST: args=ptr,ptr ret=void use=stack poke=0x40000100:0x40200100 poke=0x40000104:{0|1|2|3} poke=0x40000108:{3|6|0x80000006}
+// Test: the local copy's constructor (stubbed) sets its data, size 0 and a
+// capacity; capacities below dst's size reach the copy's reserve (the real
+// constructor gives exactly that size), small dst capacities the growth to
+// the exact size.
+// PON_TEST: args=ptr,ptr ret=void use=stack poke=0x40000100:0x40200100 poke=0x40000104:{0|1|2|3}
+// PON_TEST: poke=0x40000108:{1|2|3|6|0x80000006}
 // PON_TEST: poke=0x40100100:0x40300100 poke=0x40100104:{0|1|2}
 // PON_TEST: poke=0x40200100:0x40400100 poke=0x40200104:0x40400200 poke=0x40200110:0x40400100 poke=0x40200114:0x40400300
 // PON_TEST: poke=0x40200120:0x40400200 poke=0x40200124:0x40400300
 // PON_TEST: poke=0x40300100:{0x40400100|0x40400200} poke=0x40300104:{0x40400200|0x40400300} poke=0x40300108:0x40500100
 // PON_TEST: poke=0x40300110:0x40400200 poke=0x40300114:{0x40400200|0x40400300} poke=0x40300118:0x40500100
 // PON_TEST: poke=0x40400104:1 poke=0x40400204:2 poke=0x40400304:3 poke=0x40500100:0x0029F0B0 poke=0x40500108:0x40500100
-// PON_TEST: out=0x001A80F0:ecx@0:{0x40600100}
+// PON_TEST: out=0x001A80F0:ecx@0:{0x40600100} out=0x001A80F0:ecx@4:{0}
+// PON_TEST: out=0x001A80F0:ecx@8:{0x80000000|0x80000001|0x80000002|0x80000003|0x80000008}
 PON_FUNC(0x001A9450) void hkSimulationIsland_mergeAgents_001A9450(hkArray<hkIslandAgentEntry>* dst,
                                                                   const hkArray<hkIslandAgentEntry>* src) {
     hkLocalArray<hkIslandAgentEntry> copy(dst->m_size);
@@ -1857,15 +1863,15 @@ PON_FUNC(0x001A9AC0) void hkWorld::moveEntityFromFixedIsland(hkEntity* entity, c
     for (int i = 0; i < entity->m_constraints.m_size; i++) {
         if (((hkConstraintView*)entity->m_constraints.m_data[i])->getType() == 11)
             continue;
+        // A fixed second body falls through to the first-body test, so with
+        // the entity first (and not fixed) it is queued with itself (0x001A9BF7).
         hkConstraintPhysicsView* c = hkView(entity->m_constraints.m_data[i]);
         hkEntity* a = c->m_entityA;
-        if (a == entity) {
-            hkEntity* b = c->m_entityB;
-            if (!b->m_fixed)
-                hkWorld_queueIslandMerge(this, entity, b);
-        } else if (!a->m_fixed) {
+        hkEntity* b;
+        if (a == entity && !(b = c->m_entityB)->m_fixed)
+            hkWorld_queueIslandMerge(this, entity, b);
+        else if (!a->m_fixed)
             hkWorld_queueIslandMerge(this, entity, a);
-        }
     }
     hkLocalArray<hkWorldObject*> entities(16);
     hkArray<hkAction*>& fixedActions = m_fixedIsland->m_actions;

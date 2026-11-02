@@ -9340,7 +9340,7 @@ address,size,blocks,name,region,owner_class,source_file,status,reconstructed_in,
 0x001A48C0,498,7,hkPenetrationSolver::growToTriangle,library,hkPenetrationSolver,,VALIDATED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a48c0()
 0x001A4AF0,182,7,hkPolytope::~hkPolytope,library,hkPolytope,,VALIDATED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a4af0()
 0x001A4BB0,249,1,hkPolytope::hkPolytope,library,hkPolytope,,VALIDATED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a4bb0()
-0x001A4CB0,2884,55,hkPenetrationSolver::solve,library,hkPenetrationSolver,,RECONSTRUCTED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a4cb0()
+0x001A4CB0,2884,55,hkPenetrationSolver::solve,library,hkPenetrationSolver,,VALIDATED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a4cb0()
 0x001A5810,190,5,hkPenetration_calcPenetration,library,,,VALIDATED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a5810()
 0x001A58D0,157,10,hkPolytopeFace::classify,library,hkPolytopeFace,,VALIDATED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a58d0()
 0x001A5970,87,7,hkPolytope::resetStates,library,hkPolytope,,VALIDATED,src/havok/hkcollide/hkPenetration.cpp,undefined FUN_001a5970()
@@ -9624,6 +9624,7 @@ address,size,blocks,name,region,owner_class,source_file,status,reconstructed_in,
 0x001AFA50,35,1,hkBallAndSocketConstraint_updateFromCinfo_001AFA50,library,,,VALIDATED,src/havok/hkdynamics/constraint/hkBallAndSocketConstraint.cpp,undefined FUN_001afa50()
 0x001AFA80,6,0,hkEntity_getClassType_001AFA80,library,,,VALIDATED,src/havok/hkdynamics/entity/hkEntityClass.cpp,
 0x001AFA90,22,1,hkEntityCinfo::hkEntityCinfo,library,hkEntityCinfo,,VALIDATED,src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp,undefined FUN_001afa90()
+0x001AFAB0,6,0,hkWorldObject_getClassType_001AFAB0,library,,,VALIDATED,src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp,
 0x001AFAC0,27,1,hkWorldObjectCinfo::hkWorldObjectCinfo,library,hkWorldObjectCinfo,,VALIDATED,src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp,undefined FUN_001afac0()
 0x001AFAE0,133,16,hkEntityCallbackUtil::fireEntityDeleted,library,hkEntityCallbackUtil,,VALIDATED,src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp,undefined FUN_001afae0()
 0x001AFB70,133,16,hkEntityCallbackUtil::fireEntityRemoved,library,hkEntityCallbackUtil,,VALIDATED,src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp,undefined FUN_001afb70()

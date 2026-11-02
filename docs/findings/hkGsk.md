@@ -41,7 +41,8 @@ at the end. No strings; names are hypotheses.
 - getPenetration 0x001A25B0 hands up to four Minkowski points (A's vertex
   paired with B's) and the vertices to 0x001A5810 ("TtPenetration", another
   file) with a 6-argument cdecl call (shapes, aTb, the simplex {A[4], B[4] in
-  B's space, count at +0x80}, the Minkowski points, the normal out), copies
+  B's space, count at +0x80}, the Minkowski points, a 0x30-byte output of
+  which only the normal is used: hkPenetration.cpp), copies
   three vertices per side back, drops duplicates (|a - b| not above Havok's
   zero vector 0x0037B7C0), reduces more than four vertices (reduceSimplex
   0x001A2360) and runs the simplex step; the direction becomes -normal.

@@ -613,11 +613,13 @@ PON_FUNC(0x001B8430) void hkGeom_edgeSideNormal_001B8430(const hkVector4* a, con
 // 1e-8) until no point is (at most 2 x (edges of both) rounds). The candidate
 // (no parent, vertex -1) and the plane's normal are written.
 // The prism's triangles with some right vertices moved (apex 8, 12, 13, the
-// cube corners), fewer edges on either side (none: no rounds).
+// cube corners) and a left vertex 16 = (0.5, -5e-9, 0.5) (5e-9 in front of the
+// plane y = 0: not enough to move), fewer edges on either side (none: no rounds).
 // PON_TEST: args=0x40000100,0x40100100,0x40200100,0x40300100 ret=void use=prism use=points seeds=96
 // PON_TEST: execute=0x001B8430 poke=0x40000108:{6|6|6|2|0} poke=0x40100108:{6|6|4|1|0}
 // PON_TEST: poke=0x40100110:{0x00010004|0x00010008|0x0001000C|0x00010006} poke=0x40100120:{0x00030005|0x0003000D|0x00030002}
-// PON_TEST: poke=0x40000120:{0x00030001|0x0003000C}
+// PON_TEST: poke=0x40000120:{0x00030001|0x0003000C|0x00030010} poke=0x4D000100:0x3F000000 poke=0x4D000104:0xB1ABCC77
+// PON_TEST: poke=0x4D000108:0x3F000000 poke=0x4D00010C:0
 PON_FUNC(0x001B8640) void hkGeom_findBridge_001B8640(const hkGeomHull* left, const hkGeomHull* right,
                                                      hkGeomWrapCandidate* bridge, hkVector4* plane) {
     hkVector4* base = left->m_vertexBase;
@@ -635,7 +637,7 @@ PON_FUNC(0x001B8640) void hkGeom_findBridge_001B8640(const hkGeomHull* left, con
         for (int i = left->m_edges.m_size - 1; i >= 0; i--) {
             hkGeomEdge* e = &left->m_edges.m_data[i];
             const hkVector4* p = &base[e->m_vertex];
-            if (hkGeom_dot3(plane->m_quad, hkGeom_subX87(p->m_quad, pa->m_quad)) > 0.0f) {
+            if (hkGeom_dot3(plane->m_quad, hkGeom_subX87(p->m_quad, pa->m_quad)) > 1e-8f) {
                 bridge->m_edgeA = e;
                 pa = p;
                 hkGeom_edgeSideNormal_001B8430(p, pb, plane);

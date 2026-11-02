@@ -200,7 +200,7 @@ int hkPenetration_calcPenetration(const hkShape* shapeA, const hkShape* shapeB, 
 // vftable whose slot 12 stub writes random vertices); B a box, a point, a
 // segment or the random shape. (Point against point loops between one and two
 // points for ever, in the original too: those seeds time out in both builds.)
-// PON_FIXTURE shapes: poke=0x4F000140:{0x4A000000|0x4A000000|0x4A300000|0x4A400000|0x4A500000|0x4A600000|0x4A700000|0x4A700000} poke=0x4F000144:{0x4A100000|0x4A100000|0x4A600000|0x4A500000|0x4A300000}
+// PON_FIXTURE shapes: poke=0x4F000140:{0x4A000000|0x4A000000|0x4A300000|0x4A400000|0x4A500000|0x4A600000|0x4A700000|0x4A700000} poke=0x4F000144:{0x4A100000|0x4A100000|0x4A600000|0x4A500000|0x4A300000|0x4A500000}
 // PON_FIXTURE shapes: poke=0x4A300000:0x002B1610 poke=0x4A300010:0x3F800000 poke=0x4A300014:0 poke=0x4A300018:0 poke=0x4A30001C:0
 // PON_FIXTURE shapes: poke=0x4A400000:0x002B1610 poke=0x4A400010:0x3F800000 poke=0x4A400014:0x3F400000 poke=0x4A400018:0 poke=0x4A40001C:0
 // PON_FIXTURE shapes: poke=0x4A600000:0x002B1610 poke=0x4A600010:0 poke=0x4A600014:0 poke=0x4A600018:0 poke=0x4A60001C:0
@@ -763,7 +763,7 @@ PON_FUNC(0x001A48C0) void hkPenetrationSolver::growToTriangle() {
 // PON_TEST: args=0x40400100 ret=int use=pen use=pts use=shapes use=exact seeds=700 poke=0x4D000080:{0|0|0|1|1|2|3|3|4|4|5}
 // PON_TEST: poke=0x4D100008:{0|0|0xBF000000} poke=0x4D100018:{0|0|0x3F000000} poke=0x4D100028:{0|0|0x3F000000} poke=0x4D100038:{0|0|0x3F000000}
 // PON_TEST: poke=0x4D100004:{0|0|0x3E800000} poke=0x4D100014:{0|0|0x3F000000} poke=0x4D100024:{0|0|0xBF800000}
-// PON_TEST: poke=0x4F00014C:{0|0|1|5|19|19|19|19|19} use=sphere execute=0x0019B1F0 dead=0x001A524A-0x001A5265 dead=0x001A527B-0x001A5296 dead=0x001A5776-0x001A5791 dead=0x001A57A7-0x001A57C2
+// PON_TEST: poke=0x4F00014C:{0|1|1|5|5|19|19|19} use=sphere execute=0x0019B1F0 dead=0x001A524A-0x001A5265 dead=0x001A527B-0x001A5296 dead=0x001A5776-0x001A5791 dead=0x001A57A7-0x001A57C2
 // PON_TEST: execute=0x001A4690 execute=0x001A47D0 execute=0x001A48C0 execute=0x001A45A0 execute=0x001A44C0 execute=0x001A43C0
 // PON_TEST: execute=0x001A4BB0 execute=0x001A42E0 execute=0x001B6AF0 execute=0x001A5D40 execute=0x001A5FD0 execute=0x001A5C20
 // PON_TEST: execute=0x0019D490 execute=0x001A4AF0 execute=0x0019AE50 execute=0x0019AA00

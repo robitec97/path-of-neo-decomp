@@ -1,6 +1,7 @@
-// hkEntityCallbackUtil.cpp - Havok dynamics library: the construction infos'
-// constructors of hkWorldObject / hkEntity (0x001AFA90 / 0x001AFAC0, emitted
-// out of line here) and the entity's callback utility (0x001AFAE0-0x001AFD4F).
+// hkEntityCallbackUtil.cpp - Havok dynamics library: hkWorldObject's
+// getClassType (0x001AFAB0), the construction infos' constructors of
+// hkWorldObject / hkEntity (0x001AFA90 / 0x001AFAC0, emitted out of line here)
+// and the entity's callback utility (0x001AFAE0-0x001AFD4F).
 // Every callback calls one slot of each listener of one of the entity's lists;
 // the contact point ones then remove the NULL entries (listeners that removed
 // themselves). No .rdata. Names follow Havok's entity callback utility (the
@@ -8,6 +9,17 @@
 // field +0x10 is the entity the callback is fired from (the world's version
 // clears it).
 #include "havok/hkdynamics/hkdynamics.h"
+
+// ---- hkWorldObject's class description ---------------------------------------------------------------
+// (hkEntity's slot 3, 0x001AFA80, is in src/havok/hkdynamics/entity/hkEntityClass.cpp.)
+extern hkClass g_hkWorldObjectClass_0037B61C;   // "hkWorldObject" (src/unknown/HavokStaticInitializers.cpp builds it)
+PON_REF(0x0037B61C, &g_hkWorldObjectClass_0037B61C);
+
+// hkWorldObject's slot 3 (vftable 0x002B1E1C): its class description.
+// PON_TEST: conv=thiscall ret=ptr
+PON_FUNC(0x001AFAB0) const hkClass* __thiscall hkWorldObject_getClassType_001AFAB0(const hkWorldObject* self) {
+    return &g_hkWorldObjectClass_0037B61C;
+}
 
 // ---- construction infos ---------------------------------------------------------------------------
 // hkWorldObject's: no shape, filter info 0, broad phase type 1 (entity), no properties.

@@ -1,9 +1,12 @@
-# hkEntityCallbackUtil.cpp (0x001AFA90-0x001AFD4F) and hkPhantomBroadPhaseListener.cpp (0x001AFD50-0x001AFE3F)
+# hkEntityCallbackUtil.cpp (0x001AFA90-0x001AFD4F, and 0x001AFAB0) and hkPhantomBroadPhaseListener.cpp (0x001AFD50-0x001AFE3F)
 
 Agent hk-island, 2026-11-02. All functions VALIDATED (100% coverage, 64 seeds).
 
 ## src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp
 
+- 0x001AFAB0 hkWorldObject's getClassType (slot 3 of 0x002B1E1C; Ghidra missed
+  it): &hkClass "hkWorldObject" (0x0037B61C). hkEntity's (0x001AFA80, the
+  object's first function) is in src/havok/hkdynamics/entity/hkEntityClass.cpp.
 - 0x001AFAC0 hkWorldObjectCinfo::hkWorldObjectCinfo (filter info 0, shape NULL,
   broad phase type 1, empty properties array), 0x001AFA90
   hkEntityCinfo::hkEntityCinfo (the base's, then collisionResponse 1,

@@ -636,7 +636,7 @@ PON_FUNC(0x001A7490) void hkWorld_getEntities_001A7490(const hkWorld* world, hkA
 // PON_TEST: poke=0x40800158:0x40900100 poke=0x4080015C:{0|1|2} poke=0x40800258:0x40900100 poke=0x4080025C:{0|1}
 // PON_TEST: poke=0x40800358:0x40900100 poke=0x4080035C:{1|2}
 // PON_TEST: poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200 poke=0x40A00100:0x0029F1D0 poke=0x40A00200:0x0029F1D0
-// PON_TEST: stub=0x00100BBB:{11|2|0}
+// PON_TEST: stub=0x001AD630:{11|2|7}
 PON_FUNC(0x001A7530) void hkWorld_getConstraints_001A7530(hkArray<void*>* constraints, const hkWorld* world) {
     for (hkSimulationIsland** i = world->m_activeSimulationIslands.m_data;
          i != world->m_activeSimulationIslands.m_data + world->m_activeSimulationIslands.m_size; i++) {
@@ -1571,6 +1571,10 @@ PON_FUNC(0x001AA340) void hkWorld::removePendingEntities() {
 // PON_TEST: conv=thiscall args={0|0x40000100},{0|1} ret=void poke=0x40000100:0x0029EFD4 poke=0x40000106:{1|2}
 // PON_TEST: poke=0x4F0001D0:0x40100100 poke=0x40100100:0x0029EFD4 poke=0x40100106:{1|2} poke=0x4F0001CC:0x40200100
 // PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E200100
+// The constructor's copy returns `this` (the allocation, written to before);
+// its stub also answers NULL here so that the two NULL tests of the filter
+// (0x001AB016, 0x001AB030) run.
+// PON_TEST: stub=0x001A77D0:{0x4E200100|0x4E200100|0}
 PON_FUNC(0x001AAFC0) void hkWorld::setCollisionFilter(hkCollisionFilter* filter, hkBool updateWorld) {
     if (filter == NULL)
         filter = (hkCollisionFilter*)hkNullCollisionFilter_ctor_001A77D0(
@@ -1640,7 +1644,7 @@ PON_FUNC(0x001AB7D0) void hkWorldObject::getCinfo(hkWorldObjectCinfo& info) cons
 
 // Filter info and properties from a construction info.
 // PON_TEST: conv=thiscall args=ptr ret=void use=props poke=0x40000100:{0|5} poke=0x4F000128:{0|5}
-// PON_TEST: poke=0x4000010C:0x40400100 poke=0x40000110:{0|1|2|5}
+// PON_TEST: poke=0x4000010C:0x40400100 poke=0x40000110:{0|1|2|5|8}
 PON_FUNC(0x001AB860) void hkWorldObject::setFromCinfo(const hkWorldObjectCinfo& info) {
     if (m_collidable.m_collisionFilterInfo != info.m_collisionFilterInfo)
         m_collidable.m_collisionFilterInfo = info.m_collisionFilterInfo;
@@ -1755,7 +1759,12 @@ PON_FUNC(0x001A9450) void hkSimulationIsland_mergeAgents_001A9450(hkArray<hkIsla
 
 // Moves b's entities, actions, constraints, agents and pairs into a, removes b
 // from the active list and deletes it; returns a.
+// Test: a's four arrays get storage, sizes and capacities (a capacity of
+// 2^30 or more, which no array can have, would double past INT_MAX).
 // PON_TEST: conv=thiscall args={0x40000100|0x40100100},0x40100100 ret=ptr poke=0x40000129:{0|1} poke=0x40100129:{0|1}
+// PON_TEST: poke=0x4000014C:0x40700100 poke=0x40000150:{0|1|2} poke=0x40000154:{1|2|4|0x80000002}
+// PON_TEST: poke=0x40000158:0x40700200 poke=0x4000015C:{0|1} poke=0x40000160:{1|2|0x80000001}
+// PON_TEST: poke=0x40000174:0x40700300 poke=0x40000108:{0|1|3} poke=0x40100108:{0|2|4}
 // PON_TEST: poke=0x4000013C:0x40200100 poke=0x40000140:{0|1} poke=0x40000144:{1|2|4|0x80000001}
 // PON_TEST: poke=0x4010013C:0x40300100 poke=0x40100140:{0|1|2} poke=0x40300100:0x40400100 poke=0x40300104:0x40400200
 // PON_TEST: poke=0x4010014C:0x40300100 poke=0x40100150:{0|1} poke=0x40100158:0x40300100 poke=0x4010015C:{0|2}
@@ -1832,19 +1841,19 @@ static inline void hkWorld_queueIslandMerge(hkWorld* world, hkEntity* a, hkEntit
 // meanwhile), takes the given constraints, queues merges with the non-fixed
 // bodies of its constraints and actions, and takes over its actions from the
 // fixed island. The entities of the actions accumulate in one local list.
-// PON_TEST: conv=thiscall args=ptr,ptr ret=void use=stack poke=0x4F00022C:{0|1}
+// PON_TEST: conv=thiscall args=ptr,ptr ret=void use=stack poke=0x4F00022C:{0|1} poke=0x40000140:{0|1}
 // PON_TEST: poke=0x40000144:0x40200100 poke=0x40200158:0x40300100 poke=0x4020015C:{0|1} poke=0x40200160:{1|4}
 // PON_TEST: poke=0x40200100:0x002B2FDC poke=0x40100100:0x40400100 poke=0x40100104:{0|1|2}
 // PON_TEST: poke=0x40400100:0x40500100 poke=0x40400104:0x40500200 poke=0x40500100:0x0029F1D0 poke=0x40500200:0x0029F1D0
 // PON_TEST: poke=0x40000188:0x40600100 poke=0x4000018C:{0|1|2} poke=0x40600100:0x40500100 poke=0x40600104:0x40500200
 // PON_TEST: poke=0x4050010C:{0x40000100|0x40700100} poke=0x40500110:{0x40000100|0x40700100} poke=0x40700140:{0|1}
 // PON_TEST: poke=0x4050020C:{0x40000100|0x40700100} poke=0x40500210:{0x40000100|0x40700100}
-// PON_TEST: stub=0x00100BBB:{11|2|0}
+// PON_TEST: stub=0x001AD630:{11|2|7}
 // PON_TEST: poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|2} poke=0x4F000128:{1|2|4}
 // PON_TEST: poke=0x40000194:0x40900100 poke=0x40000198:{0|1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200
 // PON_TEST: poke=0x40A00100:0x0029EAA8 poke=0x40A00200:0x0029EAA8 poke=0x4F00012C:0x40B00100
 // PON_TEST: poke=0x40B0014C:0x40C00100 poke=0x40B00150:{0|1|2} poke=0x40C00100:{0x40A00100|0x40A00200} poke=0x40C00104:0x40A00200
-// PON_TEST: out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:1@4:{0|1|2}
+// PON_TEST: out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:0@4:{0|1|2}
 // PON_TEST: poke=0x40D00100:{0x40000100|0x40700100} poke=0x40D00104:0x40700100
 PON_FUNC(0x001A9AC0) void hkWorld::moveEntityFromFixedIsland(hkEntity* entity, const hkArray<hkConstraint*>& constraints) {
     s8 locked = m_locked;
@@ -1902,11 +1911,11 @@ PON_FUNC(0x001A9AC0) void hkWorld::moveEntityFromFixedIsland(hkEntity* entity, c
 // PON_TEST: poke=0x40300100:0x40500100 poke=0x40300104:0x40500200 poke=0x40500100:0x0029F1D0 poke=0x40500200:0x0029F1D0
 // PON_TEST: poke=0x4050010C:{0x40000100|0x40700100} poke=0x40500110:{0x40000100|0x40700100} poke=0x40700140:{0|1}
 // PON_TEST: poke=0x4050020C:{0x40000100|0x40700100} poke=0x40500210:{0x40000100|0x40700100} poke=0x40000140:{0|1}
-// PON_TEST: stub=0x00100BBB:{11|2|0}
+// PON_TEST: stub=0x001AD630:{11|2|7}
 // PON_TEST: poke=0x4F00012C:0x40B00100 poke=0x40B00158:0x40C00100 poke=0x40B0015C:{0|1} poke=0x40B00160:{1|4} poke=0x40B00100:0x002B2FDC
 // PON_TEST: poke=0x40000194:0x40900100 poke=0x40000198:{0|1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200
 // PON_TEST: poke=0x40A00100:0x0029EAA8 poke=0x40A00200:0x0029EAA8
-// PON_TEST: out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:1@4:{0|1|2}
+// PON_TEST: out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:0@4:{0|1|2}
 // PON_TEST: poke=0x40D00100:{0x40000100|0x40700100} poke=0x40D00104:0x40700100
 PON_FUNC(0x001AA070) void hkWorld::moveEntityToFixedIsland(hkEntity* entity) {
     hkSimulationIsland* island = entity->m_island;

@@ -9256,6 +9256,7 @@ address	name	source
 0x001A7490	hkWorld_getEntities_001A7490	recon
 0x001A7530	hkWorld_getConstraints_001A7530	recon
 0x001A7680	hkWorld_getActions_001A7680	recon
+0x001A7750	hkArray4_destruct_001A7750	recon
 0x001A7780	hkWorld::addIslandMergeRequest	recon
 0x001A77D0	hkNullCollisionFilter::hkNullCollisionFilter	recon
 0x001A7820	hkNullCollisionFilter::isCollisionEnabled_001A7820	recon

@@ -15,3 +15,4 @@ address	ranges	evidence
 0x001A67C0	0x001A67C0-0x001A67E5	the broad phase listener's deleting destructor: slot 0 of its vftable 0x002B1E48 (only reference)
 0x001A7850	0x001A7850-0x001A7857	hkNullCollisionFilter's deleting destructor thunk (hkShapeCollectionFilter vftable 0x002B1EB0 slot 0): this - 0xC, jmp 0x001A7870
 0x001A7860	0x001A7860-0x001A7867	the same for the hkRayShapeCollectionFilter vftable 0x002B1EA8 (this - 0x10)
+0x001A7750	0x001A7750-0x001A7774	hkArray<4-byte T> destructor (Ghidra missed it: reached only through the vector destructor iterator, hk3AxisSweep.cpp)

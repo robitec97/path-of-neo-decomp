@@ -91,7 +91,8 @@ PON_SIZE(hkGeomWrapList, 0x14C);
 // "probes": points around the edge 0 - 1 (x axis) for the wrap angle (with the
 // direction (0, 1, 0) the cosine is -p.y, the sine -p.z of the unit p): on the
 // edge, 1e-9 off it, every quadrant, the quadrant borders, near the axes
-// (5e-8 / 5e-7 off), general points. "dirs": (0, 1, 0), (0, 0.6, 0.8).
+// (5e-8 / 5e-7 off), general points, a point whose squared sine plus cosine
+// is below 4e-6 only unrounded. "dirs": (0, 1, 0), (0, 0.6, 0.8).
 // PON_FIXTURE probes: poke=0x40500000:0x40000000 poke=0x40500004:0x00000000 poke=0x40500008:0x00000000
 // PON_FIXTURE probes: poke=0x4050000C:0x00000000 poke=0x40500010:0x40000000 poke=0x40500014:0x00000000
 // PON_FIXTURE probes: poke=0x40500018:0x3089705F poke=0x4050001C:0x00000000 poke=0x40500020:0x00000000
@@ -111,6 +112,7 @@ PON_SIZE(hkGeomWrapList, 0x14C);
 // PON_FIXTURE probes: poke=0x405000C0:0x3E99999A poke=0x405000C4:0x3E4CCCCD poke=0x405000C8:0xBF333333
 // PON_FIXTURE probes: poke=0x405000CC:0x00000000 poke=0x405000D0:0x3F800000 poke=0x405000D4:0x3F800000
 // PON_FIXTURE probes: poke=0x405000D8:0x3F800000 poke=0x405000DC:0x00000000
+// PON_FIXTURE probes: poke=0x405000E0:0x3F800000 poke=0x405000E4:0x3A165A5B poke=0x405000E8:0x3AFB2249 poke=0x405000EC:0
 // PON_FIXTURE dirs: poke=0x40600000:0x00000000 poke=0x40600004:0x3F800000 poke=0x40600008:0x00000000
 // PON_FIXTURE dirs: poke=0x4060000C:0x00000000 poke=0x40600010:0x00000000 poke=0x40600014:0x3F19999A
 // PON_FIXTURE dirs: poke=0x40600018:0x3F4CCCCD poke=0x4060001C:0x00000000
@@ -663,7 +665,7 @@ PON_FUNC(0x001B8640) void hkGeom_findBridge_001B8640(const hkGeomHull* left, con
 // squared sine and cosine below m_08). Returned unrounded in ST0.
 // The probes around the x axis edge (or the edge 0 - 2, parallel to the
 // direction: NaN sine), tolerances m_08 / m_30 the builder's or zero.
-// PON_TEST: args=0x40000100,{0x40500000|0x40500010|0x40500020|0x40500030|0x40500040|0x40500050|0x40500060|0x40500070|0x40500080|0x40500090|0x405000A0|0x405000B0|0x405000C0|0x405000D0},{0x40600000|0x40600000|0x40600010},0x4D000000,{0x4D000010|0x4D000010|0x4D000010|0x4D000010|0x4D000020}
+// PON_TEST: args=0x40000100,{0x40500000|0x40500010|0x40500020|0x40500030|0x40500040|0x40500050|0x40500060|0x40500070|0x40500080|0x40500090|0x405000A0|0x405000B0|0x405000C0|0x405000D0|0x405000E0},{0x40600000|0x40600000|0x40600010},0x4D000000,{0x4D000010|0x4D000010|0x4D000010|0x4D000010|0x4D000020}
 // PON_TEST: ret=double use=points use=probes use=dirs seeds=256
 // PON_TEST: poke=0x40000108:{0x368637BD|0|0} poke=0x40000130:{0x37A7C5AC|0|0x37A7C5AC}
 PON_FUNC(0x001B8860) x87 hkGeom_wrapAngle_001B8860(const hkGeomConvexHullTolerances* tol, const hkVector4* p,
@@ -711,7 +713,7 @@ PON_FUNC(0x001B8860) x87 hkGeom_wrapAngle_001B8860(const hkGeomConvexHullToleran
 // candidate already in the list for the same vertices keeps the larger key.
 // The candidate (prism edges e0 / f0, key 0.25) with angle lists of the prism's
 // edges (sorted; either empty), the tolerance tiny, 0.5 or 0; the output empty
-// or holding two candidates that match a new one (key smaller or larger), its
+// or holding two candidates that match a new one (key smaller, equal or larger), its
 // capacity full (reserveMore) or not.
 // PON_TEST: args=0x40700100,0x40200100,0x40300100,0x40400100,0x40500100 ret=void use=prism use=mem seeds=128
 // PON_TEST: poke=0x40700100:{0x322BCC77|0x3F000000|0x3F000000|0}
@@ -725,7 +727,7 @@ PON_FUNC(0x001B8860) x87 hkGeom_wrapAngle_001B8860(const hkGeomConvexHullToleran
 // PON_TEST: poke=0x40400210:0x40100138 poke=0x40400214:0x40400000
 // PON_TEST: poke=0x40500100:0x40500200 poke=0x40500104:{0|2|2} poke=0x40500108:{0x80000010|0x80000002|0x80000003|2}
 // PON_TEST: poke=0x40500200:0x40000120 poke=0x40500204:0x40100110 poke=0x40500208:0x40200300 poke=0x4050020C:0
-// PON_TEST: poke=0x40500210:{0x3DCCCCCD|0x40A00000} poke=0x40500214:0x40000110 poke=0x40500218:0x40100120
+// PON_TEST: poke=0x40500210:{0x3DCCCCCD|0x40A00000|0x3EB33333|0x3E800000} poke=0x40500214:0x40000110 poke=0x40500218:0x40100120
 // PON_TEST: poke=0x4050021C:0x40200300 poke=0x40500220:4 poke=0x40500224:{0x3E4CCCCD|0x41100000|0x3E800000}
 PON_FUNC(0x001B90B0) void hkGeom_addWrapCandidates_001B90B0(const f32* tolerance, hkGeomWrapCandidate* cand,
                                                             const hkArray<hkGeomEdgeAngle>* left,
@@ -757,7 +759,7 @@ PON_FUNC(0x001B90B0) void hkGeom_addWrapCandidates_001B90B0(const f32* tolerance
         }
         if (j < out->m_size) {
             hkGeomWrapCandidate* c = &out->m_data[j];
-            if (c->m_key <= key) {
+            if (c->m_key < key) {
                 c->m_edgeA = e;
                 c->m_edgeB = edgeB;
                 c->m_parent = cand;
@@ -818,7 +820,7 @@ PON_FUNC(0x001B90B0) void hkGeom_addWrapCandidates_001B90B0(const f32* tolerance
 // crossed with a - b, or the reverse near the angle 4) and the smallest one
 // stays as the list's only entry (with the original first angle).
 // Angle lists of the prism's left edges (0x40300100: first angle 0, 3.99,
-// 7.999 or 2, the next ones close or not; or the 66 ties, which outgrow the
+// 7.999, 7.9 (8 - 0.1 rounds to it) or 2, the next ones close or not; or the 66 ties, which outgrow the
 // local array: reserveMore runs with a new block, memCpy for real), the
 // tolerance m_0C 1e-6, 0.1 or 0.5, the edge's vertex the wrap edge's a or not.
 // PON_TEST: args=0x40700100,0x40000100,{0x40600000|0x40600010},{0x40000110|0x40000120},{0x4D000000|0x4D000030},{0x4D000010|0x4D000070},{0x40300100|0x40300100|0x40300200}
@@ -827,7 +829,7 @@ PON_FUNC(0x001B90B0) void hkGeom_addWrapCandidates_001B90B0(const f32* tolerance
 // PON_TEST: deref=0x001B8860:2:16 deref=0x001B8860:3:16 deref=0x001B8860:4:16
 // PON_TEST: poke=0x40700108:0x368637BD poke=0x4070010C:{0x358637BD|0x3DCCCCCD|0x3F000000} poke=0x40700130:0x37A7C5AC
 // PON_TEST: poke=0x40300100:0x40400000 poke=0x40300104:{1|2|4|4} poke=0x40300108:{0x80000010|0}
-// PON_TEST: poke=0x40400000:0x40000110 poke=0x40400004:{0|0x407F5C29|0x40FFF7CF|0x40000000}
+// PON_TEST: poke=0x40400000:0x40000110 poke=0x40400004:{0|0x407F5C29|0x40FFF7CF|0x40000000|0x40FCCCCD}
 // PON_TEST: poke=0x40400008:0x40000120 poke=0x4040000C:{0x3D4CCCCD|0x40800000|0x41000000|0x400570A4|0x3F800000}
 // PON_TEST: poke=0x40400010:0x40000130 poke=0x40400014:{0x3DA3D70A|0x4080A3D7|0x400CCCCD}
 // PON_TEST: poke=0x40400018:0x40000118 poke=0x4040001C:{0x3E99999A|0x40A00000|0x41000000}
@@ -1191,13 +1193,14 @@ static inline void hkGeom_stackDeallocate(void* p, int nbytes) {
 // prism's right triangle, a point or an array of -20 edges (no rounds: the
 // "no band" return). The degenerate pairs and the bridge run for real. Each
 // round's list is a block of the memory stack: the first inline at 0x4C000000,
-// then allocateStack's 0x4C100000 and 0x4C200000; A and B hold poked
+// then allocateStack's 0x4C100000 (B) and 0x4C000000 (A) in turn; A and B hold poked
 // candidates whose parent is the edge (0, 0, 0) - (1, 0, 0) and whose new
 // point is (2, 0.0010000004, 0) (unit edges within 1e-6 of parallel but not of
 // equal: the sum / difference normal), (1, 1e-4, 0) (first fallback), (2, 0, 0)
 // (difference 0: the previous direction), (0.5, 0, 0) (sum 0), (0, 1, 0) or
 // (1, 1, 0) (normal); the wrap's lists come from stubs (sizes by out=), the
-// band closes after a random number of rounds (beyond the limit, beyond the 64
+// band closes after a random number of rounds (beyond the limit; the wrap
+// tolerance 0.90909094 times 1.1 is above 1 only unrounded; beyond the 64
 // lists in place: reserveMore with a new block); its capacity, the angle
 // lists' and the wrap lists' owned or not (out=).
 // The first array is in place for one candidate and only its storage escapes
@@ -1208,10 +1211,11 @@ static inline void hkGeom_stackDeallocate(void* p, int nbytes) {
 // PON_TEST: ret=int seeds=128 use=points use=prism use=tetra use=mem
 // PON_TEST: dead=0x001BC30B-0x001BC329 dead=0x001BC34F-0x001BC36D dead=0x001BC380-0x001BC39C dead=0x001BC3B5-0x001BC3D3
 // PON_TEST: execute=0x001B7E90 execute=0x001B8640 shallow=0x00184D90 execute=0x00185250 stub=0x00182EE0:0x40900000
-// PON_TEST: stub=0x00182C40:0x4C100000/0x4C200000 deref=0x001BB6C0:2:16 deref=0x001B90B0:0:4
+// PON_TEST: deref=0x001BB6C0:2:16 deref=0x001B90B0:0:4
+// PON_TEST: stub=0x00182C40:0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000/0x4C100000/0x4C000000
 // PON_TEST: out=0x001BB6C0:7@8:{0x80000040|0x80000040|0x10} out=0x001B90B0:4@4:{1|2|3} out=0x001B90B0:4@8:{0x80000010|0x80000010|0x14} out=0x001BB7E0:3@4:{0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|0|1} out=0x001BB7E0:3@8:{0x80000080|0x80000080|0x10}
-// PON_TEST: poke=0x40700108:0x368637BD poke=0x40700120:{0x322BCC77|0x3F733333|0x3F000000}
-// PON_TEST: poke=0x4E000008:0x4C000000 poke=0x4E00000C:{0x150|0x100} poke=0x4E000014:{0xFFFFFFFF|0|0x4C200000}
+// PON_TEST: poke=0x40700108:0x368637BD poke=0x40700120:{0x322BCC77|0x3F733333|0x3F000000|0x3F68BA2F}
+// PON_TEST: poke=0x4E000008:0x4C000000 poke=0x4E00000C:{0x150|0x100} poke=0x4E000014:{0xFFFFFFFF|0|0x4C000000}
 // PON_TEST: poke=0x4D000100:0x40000000 poke=0x4D000104:0x3A831272 poke=0x4D000108:0 poke=0x4D00010C:0
 // PON_TEST: poke=0x4D000110:0x3F800000 poke=0x4D000114:0x38D1B717 poke=0x4D000118:0 poke=0x4D00011C:0
 // PON_TEST: poke=0x4D000120:0x3F000000 poke=0x4D000124:0 poke=0x4D000128:0 poke=0x4D00012C:0

@@ -92,13 +92,26 @@ compaction (slot 4), 0x0020A200 batch pairs (slots 2 / 4), local arrays 0x00208A
 - Collector slot 1 (0x00206D10 in the tests) is declared `ret=float` (callee_types) for
   `stub=...:f{...}`.
 
-## Status
-VALIDATED: 0x00208AC0, 0x00208FA0, 0x0020C200, 0x0020C280, 0x0020CBF0 (generated); re-validated
-2026-11-01.
-Not reconstructed (session stopped by the coordinator before any code was written): slots
-1-15 (0x00209740, 0x0020C360, 0x00209C40, 0x0020C820, 0x00207640, 0x0020AD90, 0x00208310,
-0x00208380, 0x002083A0, 0x00208930, 0x00207410, 0x0020AFD0, 0x002072F0, 0x0020A600, 0x0020B8F0)
-and helpers 0x00206F90, 0x00206FB0, 0x002070B0, 0x002071B0, 0x00207210, 0x00207290, 0x00207310,
-0x002074B0, 0x00207540, 0x002075C0, 0x00208270, 0x00209420, 0x00209600, 0x0020A200, 0x00208AE0,
-0x00208B70, 0x00208C10, 0x00208CA0, 0x00208D40, 0x00208DD0, 0x00208E70, 0x00208F00. The world
-calls them once objects are added (next traps of the Mac build after part 2's).
+## Status (2026-11-02, hk-sweep)
+All 42 functions of the range are VALIDATED (100% coverage, all seeds): the 5 of 2026-11-01
+(0x00208AC0, 0x00208FA0, 0x0020C200, 0x0020C280, 0x0020CBF0, re-validated with the new
+fixtures' header) and slots 1-15 (0x00209740, 0x0020C360, 0x00209C40, 0x0020C820, 0x00207640,
+0x0020AD90, 0x00208310, 0x00208380, 0x002083A0, 0x00208930, 0x00207410, 0x0020AFD0, 0x002072F0,
+0x0020A600, 0x0020B8F0) with their helpers 0x00206F90, 0x00206FB0, 0x002070B0, 0x002071B0,
+0x00207210, 0x00207290, 0x00207310, 0x002074B0, 0x00207540, 0x002075C0, 0x00208270, 0x00209420,
+0x00209600, 0x0020A200 and the local arrays 0x00208AE0, 0x00208B70, 0x00208C10, 0x00208CA0,
+0x00208D40, 0x00208DD0, 0x00208E70, 0x00208F00. None of them is reached only from unwind
+funclets; the funclets of their EH tables (0x00218B18-0x00218D08) lie in the block's unwind area
+outside this range and are not needed by the port.
+Ghidra missed 0x00206F90, 0x002072F0, 0x00208310, 0x00208380 (config/function_overrides.d rows).
+
+Mutation checks (--no-record) failed as they should for slots 1, 3, 4, 5 and 0x00207310; three
+surviving mutants are equivalent on reachable states: slot 3's `max_x > minIdx` vs `>=`
+(distinct end points never share an index), castAabb's `v > 8` vs `>= 8` (8 only past an AABB
+cache's 0xFFFC end sentinel, where the original walks past the array), castRay's x87 vs float
+compare in `min(frac, f)` (same minimum either way).
+
+Open points / hypotheses: Havok's names for slots 2-15 and the helpers (behaviour-based);
+slot 4 writes the address of a local into removed nodes' handle field (nodes past the new size
+keep it; the harness relaxes the stack pointer). The port computes slot 10's fistp rounding with
+rint (`PON_PORT`), which differs from fistp only for |shift x scale| >= 2^31.

@@ -658,6 +658,17 @@ PON_FUNC(0x001A7530) void hkWorld_getConstraints_001A7530(hkArray<void*>* constr
     }
 }
 
+// hkArray<T>'s destructor for 4-byte elements, out of line: frees owned
+// storage (memory class 0x12). The 3-axis sweep hands it to the vector
+// destructor iterator (hk3AxisSweep.cpp), so it is reached at run time; the
+// 16- and 8-byte copies 0x001A76F0 / 0x001A7720 are reached only from
+// exception unwinding (not reconstructed).
+// PON_TEST: conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
+// PON_TEST: poke=0x4F000100:0x40000100 poke=0x4F000108:{0|4|0x80000004|0x40000003}
+PON_FUNC(0x001A7750) void __thiscall hkArray4_destruct_001A7750(hkArray<u32>* a) {
+    hkArray_free(*a);
+}
+
 // The actions of the active and inactive islands.
 // PON_TEST: args=ptr,ptr ret=void
 // PON_TEST: poke=0x40000108:0x40600100 poke=0x4000010C:{0|1|2} poke=0x40000114:0x40700100 poke=0x40000118:{0|1}

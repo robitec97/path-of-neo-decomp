@@ -9413,6 +9413,7 @@ address,size,blocks,name,region,owner_class,source_file,status,reconstructed_in,
 0x001A7490,147,11,hkWorld_getEntities_001A7490,library,,,VALIDATED,src/havok/hkdynamics/world/hkWorld.cpp,undefined FUN_001a7490()
 0x001A7530,336,21,hkWorld_getConstraints_001A7530,library,,,VALIDATED,src/havok/hkdynamics/world/hkWorld.cpp,undefined FUN_001a7530()
 0x001A7680,99,7,hkWorld_getActions_001A7680,library,,,VALIDATED,src/havok/hkdynamics/world/hkWorld.cpp,undefined FUN_001a7680()
+0x001A7750,37,0,hkArray4_destruct_001A7750,library,,,VALIDATED,src/havok/hkdynamics/world/hkWorld.cpp,
 0x001A7780,79,5,hkWorld::addIslandMergeRequest,library,hkWorld,,VALIDATED,src/havok/hkdynamics/world/hkWorld.cpp,undefined FUN_001a7780()
 0x001A77D0,71,1,hkNullCollisionFilter::hkNullCollisionFilter,library,hkNullCollisionFilter,,VALIDATED,(compiler-generated),undefined FUN_001a77d0()
 0x001A7820,10,0,hkNullCollisionFilter::isCollisionEnabled_001A7820,library,hkNullCollisionFilter,,VALIDATED,src/havok/hkdynamics/world/hkWorld.cpp,

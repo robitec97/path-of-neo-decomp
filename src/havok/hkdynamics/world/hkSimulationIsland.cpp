@@ -338,6 +338,7 @@ PON_FUNC(0x001B08E0) void hkSimulationIsland::integrate(const void* input) {
         hkMonitorTimer(g_hkTimerTtIntegrate_002B2FC4);
         for (int i = m_entities.m_size - 1; i >= 0; i--) {
             hkMotion* motion = m_entities.m_data[i]->m_motion;
+            motion->integrateVelocity(step, m_world->m_gravity);
             motion->integratePosition(step);
         }
         hkMonitorTimer(g_hkTimerEnd_002B0B44);
@@ -540,10 +541,12 @@ PON_FUNC(0x001B0C60) void hkSimulationIsland::addCollisionPair(const hkBroadPhas
 // PON_FIXTURE rp: poke=0x40000100:{0x41000110|0x41000110|0x41000210|0x41000210|0|0x41000110} poke=0x40000104:{0x41000210|0x41000310|0x41000310|0x41000110|0x41000210|0}
 // PON_FIXTURE rp: poke=0x41200144:{0x4F000100|0x41300100} poke=0x41200244:{0x41300100|0x4F000100|0x41400100}
 // PON_FIXTURE rp: poke=0x41200344:{0x41400100|0x4F000100}
-// PON_FIXTURE rp: poke=0x41300174:0x41700100 poke=0x41300178:{0|1|2} poke=0x41400174:0x41700200 poke=0x41400178:{0|1|2}
-// PON_FIXTURE rp: poke=0x41700100:0x41000310 poke=0x41700104:0x41000210 poke=0x41700108:{0x41000110|0x41000210}
-// PON_FIXTURE rp: poke=0x4170010C:{0x41000210|0x41000310} poke=0x41700200:0x41000110 poke=0x41700204:0x41000310
-// PON_FIXTURE rp: poke=0x41700208:{0x41000210|0x41000110} poke=0x4170020C:{0x41000310|0x41000210}
+// PON_FIXTURE rp: poke=0x41300174:0x41700100 poke=0x41300178:{0|1|2|3} poke=0x41400174:0x41700200 poke=0x41400178:{0|1|2|3}
+// PON_FIXTURE rp: poke=0x41700110:0x41000110 poke=0x41700114:0x41000210 poke=0x41700210:0x41000210 poke=0x41700214:0x41000310
+// PON_FIXTURE rp: poke=0x41700100:{0x41000110|0x41000210} poke=0x41700104:{0x41000210|0x41000310}
+// PON_FIXTURE rp: poke=0x41700108:0x41000310 poke=0x4170010C:0x41000210
+// PON_FIXTURE rp: poke=0x41700200:{0x41000110|0x41000210} poke=0x41700204:0x41000310
+// PON_FIXTURE rp: poke=0x41700208:0x41000210 poke=0x4170020C:0x41000110
 // PON_FIXTURE rp: poke=0x41300168:0x41800100 poke=0x4130016C:{0|1|2|3} poke=0x41400168:0x41800200 poke=0x4140016C:{0|2|3}
 // PON_FIXTURE rp: poke=0x41800100:0x41000110 poke=0x41800104:0x41000310 poke=0x41800108:{0x41900100|0}
 // PON_FIXTURE rp: poke=0x41800110:{0x41000110|0x41000210} poke=0x41800114:{0x41000210|0x41000310} poke=0x41800118:0x41900100
@@ -560,7 +563,7 @@ PON_FUNC(0x001B0C60) void hkSimulationIsland::addCollisionPair(const hkBroadPhas
 // A NULL handle (never passed by the dispatcher) reads page 0: the id at 4,
 // the owner at 0x20 (entity 0x41200300). 0x001B0055-0x001B005F is alignment
 // padding after the jmp at 0x001B0053 (no jump targets it).
-// PON_TEST: conv=thiscall this=0x4F00011C args=0x40000100 ret=void use=handles use=rp dead=0x001B0055-0x001B005F
+// PON_TEST: conv=thiscall this=0x4F00011C args=0x40000100 ret=void use=handles use=rp dead=0x001B0055-0x001B005F seeds=160
 // PON_TEST: poke=0x00000004:{1|3} poke=0x00000020:0x41200300
 PON_FUNC(0x001AFFD0) void hkSimulationIsland::removeCollisionPair(const hkBroadPhaseHandlePair& pair) {
     m_28 = 1;
@@ -954,7 +957,7 @@ PON_FUNC(0x001B0320) void __thiscall hkSimulationIsland_backstep_001B0320(hkSimu
 // manager 0x41C00100 (process 0x5C1A110C).
 // PON_FIXTURE np: poke=0x4F000168:0x40900100 poke=0x4F00016C:{0|1|2|3}
 // PON_FIXTURE np: poke=0x40900100:0x41000110 poke=0x40900104:0x41000210 poke=0x40900108:{0x41900100|0x41900100|0}
-// PON_FIXTURE np: poke=0x4090010C:{0|1|2|0xFFFFFFFF|0xFFFFFFFE}
+// PON_FIXTURE np: poke=0x4090010C:{0|1|2|0xFFFFFFFF|0xFFFFFFFE|1}
 // PON_FIXTURE np: poke=0x40900110:0x41000210 poke=0x40900114:0x41000310 poke=0x40900118:0x41900100
 // PON_FIXTURE np: poke=0x4090011C:{0xFFFFFFFE|3|0}
 // PON_FIXTURE np: poke=0x40900120:0x41000110 poke=0x40900124:0x41000310 poke=0x40900128:{0|0x41900100}
@@ -966,8 +969,8 @@ PON_FUNC(0x001B0320) void __thiscall hkSimulationIsland_backstep_001B0320(hkSimu
 // PON_FIXTURE np: poke=0x41B0016C:{0x40800000|0x7FC00000} poke=0x41B0019C:{0x40A00000|0xBE000000}
 // PON_TEST: conv=thiscall args=ptr ret=void use=stack use=timers use=np
 // PON_TEST: poke=0x4F000120:0x40800100 poke=0x40800354:0x40A00100
-// PON_TEST: poke=0x40800344:{0x3D000000|0x3F800000} poke=0x40800348:{0x3D800000|0x3E000000|0x7FC00000}
-// PON_TEST: out=0x5C1A1010:*0x40A0010C:{0|2|2} stub=0x001B0280:f{0.5|2|0|-1}
+// PON_TEST: poke=0x40800344:{0x3D000000|0x3F800000|0x3F800000} poke=0x40800348:{0x3D800000|0x3E000000|0x7FC00000}
+// PON_TEST: out=0x5C1A1010:*0x40A0010C:{0|2|2} stub=0x001B0280:f{0.5|2|0|-1|1|1} seeds=192
 // PON_TEST: out=0x001B0EF0:ecx@0:{0x40F00100}
 PON_FUNC(0x001B17C0) void hkSimulationIsland::collideNarrowPhaseBackstep(const void* input) {
     hkMonitorTimer(g_hkTimerTtNarrowPhase_002B3034);

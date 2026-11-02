@@ -5,7 +5,9 @@ Agent hk-island, 2026-11-02. Source: src/havok/hkdynamics/collide/hkContactMgrs.
 functions after them; the earlier analysis is in hkWorldCallbackUtil.md
 "Remaining"). Config: function_overrides.d (13 functions Ghidra missed),
 symbols.d (4 vftables, folded slots), generated_functions.d (0x001B2F30,
-0x001B3180). All VALIDATED (100%, 64 seeds).
+0x001B3180). All 32 VALIDATED (100%, 64 seeds). Mutations checked (all fail):
+the properties' distance term, the rejection status, the delay + 1, the projected
+velocity's sum, the id in the event, the keyframed test of 0x001B3220.
 
 ## The report contact manager (quality 2; vftable 0x002B304C; 0x18 bytes)
 

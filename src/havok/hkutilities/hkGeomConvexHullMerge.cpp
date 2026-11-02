@@ -635,7 +635,7 @@ PON_FUNC(0x001B8640) void hkGeom_findBridge_001B8640(const hkGeomHull* left, con
         for (int i = left->m_edges.m_size - 1; i >= 0; i--) {
             hkGeomEdge* e = &left->m_edges.m_data[i];
             const hkVector4* p = &base[e->m_vertex];
-            if (hkGeom_dot3(plane->m_quad, hkGeom_subX87(p->m_quad, pa->m_quad)) > 1e-8f) {
+            if (hkGeom_dot3(plane->m_quad, hkGeom_subX87(p->m_quad, pa->m_quad)) > 0.0f) {
                 bridge->m_edgeA = e;
                 pa = p;
                 hkGeom_edgeSideNormal_001B8430(p, pb, plane);

@@ -760,10 +760,10 @@ PON_FUNC(0x001A48C0) void hkPenetrationSolver::growToTriangle() {
 // 0x001A57A7-0x001A57C2): freeing the point lists' storage: their capacity is
 // set to 0x80000037 here and never changes (appends do not check it).
 // PON_TEST: conv=thiscall this={0x4F000100|0x4F000100|0x4F000100|0x4F000100|0x4F000100|0x4F000100|0x4F000100|0x4F100100}
-// PON_TEST: args=0x40400100 ret=int use=pen use=pts use=shapes use=exact seeds=500 poke=0x4D000080:{0|0|0|1|1|2|3|3|4|4|5}
+// PON_TEST: args=0x40400100 ret=int use=pen use=pts use=shapes use=exact seeds=700 poke=0x4D000080:{0|0|0|1|1|2|3|3|4|4|5}
 // PON_TEST: poke=0x4D100008:{0|0|0xBF000000} poke=0x4D100018:{0|0|0x3F000000} poke=0x4D100028:{0|0|0x3F000000} poke=0x4D100038:{0|0|0x3F000000}
 // PON_TEST: poke=0x4D100004:{0|0|0x3E800000} poke=0x4D100014:{0|0|0x3F000000} poke=0x4D100024:{0|0|0xBF800000}
-// PON_TEST: poke=0x4F00014C:{0|0|0|1|5|19|19|19} use=sphere execute=0x0019B1F0 dead=0x001A524A-0x001A5265 dead=0x001A527B-0x001A5296 dead=0x001A5776-0x001A5791 dead=0x001A57A7-0x001A57C2
+// PON_TEST: poke=0x4F00014C:{0|0|1|5|19|19|19|19|19} use=sphere execute=0x0019B1F0 dead=0x001A524A-0x001A5265 dead=0x001A527B-0x001A5296 dead=0x001A5776-0x001A5791 dead=0x001A57A7-0x001A57C2
 // PON_TEST: execute=0x001A4690 execute=0x001A47D0 execute=0x001A48C0 execute=0x001A45A0 execute=0x001A44C0 execute=0x001A43C0
 // PON_TEST: execute=0x001A4BB0 execute=0x001A42E0 execute=0x001B6AF0 execute=0x001A5D40 execute=0x001A5FD0 execute=0x001A5C20
 // PON_TEST: execute=0x0019D490 execute=0x001A4AF0 execute=0x0019AE50 execute=0x0019AA00

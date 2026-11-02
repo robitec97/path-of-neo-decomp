@@ -12,10 +12,9 @@ PON_REF(0x001F93BA, &eh_vector_constructor_iterator_001F93BA);
 PON_REF(0x001F92F8, &eh_vector_destructor_iterator_001F92F8);
 
 // The out-of-line hkArray<T> constructor (here) and destructor (hkdynamics'
-// copy 0x001A7750) the iterators get.
+// copy 0x001A7750, src/havok/hkdynamics/world/hkWorld.cpp) the iterators get.
 hkArray<hkBpEndPoint>* __thiscall hkArray_construct_00208AC0(hkArray<hkBpEndPoint>* a);
-void __thiscall hkArray_destruct_001A7750(hkArray<hkBpEndPoint>* a);
-PON_REF(0x001A7750, &hkArray_destruct_001A7750);
+void __thiscall hkArray4_destruct_001A7750(hkArray<u32>* a);
 
 // hkArray<T>::reserve (inline): a capacity below n grows to max(2 x capacity, n).
 template <typename T>
@@ -347,7 +346,7 @@ PON_FUNC(0x00208FA0) hk3AxisSweep::hk3AxisSweep(const hkVector4& worldMin, const
     m_nodes.m_size = 0;
     m_nodes.m_capacityAndFlags = (s32)0x80000000;
     eh_vector_constructor_iterator_001F93BA(m_axisStorage, sizeof(hkArray<hkBpEndPoint>), 3,
-                                            (void*)&hkArray_construct_00208AC0, (void*)&hkArray_destruct_001A7750);
+                                            (void*)&hkArray_construct_00208AC0, (void*)&hkArray4_destruct_001A7750);
     hk3AxisSweep_reserve(m_nodes, 0x100);
 
     // The epsilon: bisect for the largest x with 1 + x quantising below 12
@@ -469,7 +468,7 @@ PON_FUNC(0x0020C280) hk3AxisSweep::~hk3AxisSweep() {
         hk3AxisSweep_freeArray(m_markers[i].m_overlappingObjects);
     g_hkMemory_0037B1A0->deallocate(m_markers);
     eh_vector_destructor_iterator_001F92F8(m_axisStorage, sizeof(hkArray<hkBpEndPoint>), 3,
-                                           (void*)&hkArray_destruct_001A7750);
+                                           (void*)&hkArray4_destruct_001A7750);
     hk3AxisSweep_freeArray(m_nodes);
 }
 

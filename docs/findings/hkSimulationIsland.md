@@ -3,8 +3,19 @@
 Agent hk-island, 2026-11-02. Source: src/havok/hkdynamics/world/hkSimulationIsland.cpp.
 The class is declared in src/Matrix/Shared/havok/HavokLib.h (unchanged).
 Config: function_overrides.d, symbols.d (both vftables), generated_functions.d
-(0x001B1E30 ??_G, 0x001B10E0 the listener's ??_E thunk), custom_conventions.d
-and callee_types.d (0x001B0280), stub_stack_bytes.d (fake test slots 0x5C1A1xxx).
+(0x001B1E30 ??_G), custom_conventions.d and callee_types.d (0x001B0280),
+stub_stack_bytes.d (fake test slots 0x5C1A1xxx). The listener's adjustor thunk
+0x001B10E0 (this - 0x1C, jmp 0x001B1E30) is written out as an ordinary
+PON_FUNC (clang emits no symbol for MSVC adjustor thunks, so the port had no
+function there).
+
+Status: all 38 functions VALIDATED (100% coverage; 64 seeds, more for
+removeCollisionPair 160, the backstepping 256, its narrow phase 192).
+Mutations checked (all fail): the motion count's sign, the 5-check counter,
+the backstep flag of new agents, swap-last vs ordered removal of pending
+pairs, the exact reallocation, the handle buffer's rounding, the bisection
+direction, the count-down comparison, an edge's second index, a dropped
+velocity integration.
 
 ## .rdata of the object (0x002B2FC0-0x002B3047)
 

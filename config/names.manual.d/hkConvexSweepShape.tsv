@@ -1,0 +1,45 @@
+address	name	kind
+# evidence: stores the vftable 0x002B35B8, releases the child (+0x30), calls ~hkSerializable 0x000FF158; called by slot 0 (0x001BEBA0)
+0x001BE810	hkConvexSweepShape::~hkConvexSweepShape	function
+# evidence: hkConvexShape::getCinfo then child, maxLinearVelocity, linearVelocityClipDiff into info +8/+0xC/+0x10; reflection entry 3 (0x001BED00) calls it
+0x001BE870	hkConvexSweepShape::getCinfo	function
+# evidence: user data, +0x24 = info maxLinearVelocity, +0x20 its square, +0x28 clip diff, +0x2C (max - clip)^2; reflection entry 4 (0x001BED10)
+0x001BE8A0	hkConvexSweepShape::setFromCinfo	function
+# evidence: slot 14: jmp the child slot 14
+0x001BE8E0	hkConvexSweepShape::getFirstVertex	function
+# evidence: slot 12: the child's vertex plus the sweep (+0x10) when sweep . direction > 0
+0x001BE8F0	hkConvexSweepShape::getSupportingVertex	function
+# evidence: slot 13: the child's vertices, each plus the sweep
+0x001BE960	hkConvexSweepShape::convertVertexIdsToVertices	function
+# evidence: slot 5: 23 (HK_SHAPE_UTILITY_CONVEX_SWEEP; the agent tests 0x17)
+0x001BE9C0	hkConvexSweepShape::getType	function
+# evidence: slot 6: the child's AABB grown by the body's linear velocity times the world's step delta time
+0x001BE9D0	hkConvexSweepShape::getAabb	function
+# evidence: slot 8: the child's
+0x001BEA50	hkConvexSweepShape::castRay	function
+# evidence: slot 16 (the shape's own): the child's slot 9 with a child body (key, motion, parent = the given body); name hypothesis
+0x001BEA70	hkConvexSweepShape::castRayWithCollectorOnChild	function
+# evidence: slot 10: jmp the child slot 10
+0x001BEAB0	hkConvexSweepShape::getCollisionSpheresInfo	function
+# evidence: slot 11: jmp the child slot 11
+0x001BEAC0	hkConvexSweepShape::getCollisionSpheres	function
+# evidence: cdecl (shape, body), recursive: through collections (types 2/10), bv/tree/mopp/transform/welder children; sets +0x34 of type-23 shapes
+0x001BEAD0	hkConvexSweepShape_setRigidBody	function
+# evidence: cdecl (body): 0x001BEAD0 on the body's collidable shape; the game's hkGrenadeBody_001BEBD0 (SX2Physics.cpp)
+0x001BEBD0	hkConvexSweepShape_setRigidBodyOfBody	function
+# evidence: thiscall (info), stores the vftable 0x002B35B8; the game's hkGrenadeShape constructor (0x40 bytes, memory class 0x22)
+0x001BEBF0	hkConvexSweepShape::hkConvexSweepShape	function
+# evidence: hkConvexShapeCinfo then child 0, maxLinearVelocity 20, clip diff 5; the game's hkGrenadeShapeCinfo constructor
+0x001BEC70	hkConvexSweepShapeCinfo::hkConvexSweepShapeCinfo	function
+# evidence: reflection table 0x002B3630 entry 0: new (0x40, class 0x22) + constructor 0x001BEBF0
+0x001BECA0	hkConvexSweepShape_create	function
+# evidence: reflection table entry 3 (cdecl wrapper of 0x001BE870)
+0x001BED00	hkConvexSweepShape_getCinfoFunc	function
+# evidence: reflection table entry 4 (cdecl wrapper of 0x001BE8A0)
+0x001BED10	hkConvexSweepShape_setFromCinfoFunc	function
+# evidence: reflection table entry 1: the info constructor inline on a NULL-tested pointer
+0x001BED20	hkConvexSweepShapeCinfo_construct	function
+# evidence: slot 3: returns 0x0037B85C
+0x001BED80	hkConvexSweepShape::getClassType	function
+# evidence: returned by slot 3 0x001BED80; the class description of "hkConvexSweepShape" (name 0x002B3674)
+0x0037B85C	g_hkConvexSweepShapeClass	data

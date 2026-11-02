@@ -1,0 +1,6 @@
+# Function bodies Ghidra missed in src/havok/hkdynamics/constraint/contact/hkContactConstraint.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001B60F0	0x001B60F0-0x001B60F5	the contact constraint's slot 8 (0x002B33E4, only reference): `mov eax, 0xB; ret`
+0x001B6200	0x001B6200-0x001B625D	the contact constraint's slot 10 (0x002B33EC, only reference): the constraint info, ret 4
+0x001B6260	0x001B6260-0x001B6287	the contact constraint's slot 9 (0x002B33E8, only reference): calls 0x0020F740 (cdecl, 6 words), ret 8
+0x001B6530	0x001B6530-0x001B6537	slot 0 of the listener vftable 0x002B33B4 (only reference): `sub ecx, 8; jmp 0x001B6540`

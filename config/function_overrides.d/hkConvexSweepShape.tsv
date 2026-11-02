@@ -1,0 +1,10 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkConvexSweepShape.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001BE8E0	0x001BE8E0-0x001BE8E7	slot 14 of the sweep shape vftable 0x002B35B8 (0x002B35F0): jmp the child (+0x30) slot 14
+0x001BE9C0	0x001BE9C0-0x001BE9C5	slot 5 (0x002B35CC): mov eax, 0x17; ret
+0x001BEA50	0x001BEA50-0x001BEA6D	slot 8 (0x002B35D8): the child slot 8 with the same arguments, returns the result pointer; ret 0xC
+0x001BEAB0	0x001BEAB0-0x001BEAB7	slot 10 (0x002B35E0): jmp the child slot 10
+0x001BEAC0	0x001BEAC0-0x001BEAC7	slot 11 (0x002B35E4): jmp the child slot 11
+0x001BED00	0x001BED00-0x001BED0E	reflection table 0x002B3630 entry 3 (cdecl): call 0x001BE870 with the arguments, ret
+0x001BED10	0x001BED10-0x001BED1E	reflection table 0x002B3630 entry 4 (cdecl): call 0x001BE8A0 with the arguments, ret
+0x001BED80	0x001BED80-0x001BED85	slot 3 (0x002B35C4): mov eax, 0x0037B85C (the class description); ret

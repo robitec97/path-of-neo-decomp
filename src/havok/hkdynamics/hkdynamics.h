@@ -490,7 +490,11 @@ public:
     virtual void vf02();
     virtual void removeObject(void* handle, hkArray<hkBroadPhaseHandlePair>& delPairs);                    // slot 3
     virtual void vf04();
-    virtual void vf05();
+    // Slot 5: moves objects (their handles, new AABBs); the pairs that start
+    // and stop overlapping out (hkPhantom::updateBroadPhase 0x001AC2A0; the
+    // 3-axis sweep's 0x00207640).
+    virtual void updateAabbs(void* const* handles, const hkAabb* aabbs, int numObjects,
+                             hkArray<hkBroadPhaseHandlePair>& newPairs, hkArray<hkBroadPhaseHandlePair>& delPairs);
     virtual void vf06();
     virtual void vf07();
     virtual void vf08();

@@ -1,0 +1,8 @@
+# Function bodies Ghidra missed in src/havok/hkdynamics/entity/hkRigidBodyDeactivators.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001B3300	0x001B3300-0x001B3309	the fake deactivator's slots 5 / 6 (0x002B3160 / 0x002B3164, only references): `*arg1 = 0; return arg1; ret 8`
+0x001B6590	0x001B6590-0x001B6595	the fake deactivator's slot 3 (0x002B3158, only reference): `mov eax, 0x0037B764; ret`
+0x001B65E0	0x001B65E0-0x001B6601	the fake deactivator's create function: entry 0 of the cinfo table 0x002B341C (only reference)
+0x001B6610	0x001B6610-0x001B661E	the spatial deactivator's getCinfo function: entry 3 of the cinfo table 0x002B34A0 (only reference)
+0x001B6620	0x001B6620-0x001B662E	the spatial deactivator's updateFromCinfo function: entry 4 of the cinfo table 0x002B34A0 (only reference)
+0x001B6630	0x001B6630-0x001B6635	the spatial deactivator's slot 3 (0x002B3210, only reference): `mov eax, 0x0037B78C; ret`

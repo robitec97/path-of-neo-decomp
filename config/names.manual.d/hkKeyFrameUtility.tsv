@@ -1,0 +1,3 @@
+address	name	kind
+# evidence: cdecl (position, rotation, 1/dt, body) from SX2KeyframeBodyAction slot 5; linear velocity (pos + R*com local - com world)/dt and angular velocity axis*angle/dt into motion slots 20/21 (Havok keyframe utility; name hypothesis)
+0x001BD840	hkKeyFrameUtility::applyHardKeyFrame	function

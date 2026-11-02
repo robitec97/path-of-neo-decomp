@@ -1,0 +1,127 @@
+address	name	kind
+# evidence: slot 5 of every motion vftable, returns 0x80 (the island sums it as the accumulator bytes)
+0x001B3320	hkRigidMotion_getSolverBlockSize_001B3320	function
+# evidence: quaternion product (cross + w1 q2 + w2 q1; w = w1 w2 - dot), called by every integration with (0.5 w, rotation)
+0x001B3330	hkQuaternion_setMul_001B3330	function
+# evidence: stores vftable 0x002B3180 (getType 6 = MOTION_KEYFRAMED, enum string 0x002A2D0C) after the base constructor 0x001AE8E0
+0x001B33F0	hkKeyframedRigidMotion_ctor_001B33F0	function
+# evidence: slot 3 of 0x002B3180: writes the 0x80-byte solver block, returns block + 0x80 (name hypothesis)
+0x001B3460	hkKeyframedRigidMotion::exportToSolver	function
+# evidence: slot 4 of 0x002B3180: position step, returns block + 0x80 (name hypothesis)
+0x001B34C0	hkKeyframedRigidMotion::importFromSolver	function
+# evidence: slot 1 of 0x002B3180: position step (the island calls slot 2 then slot 1)
+0x001B3600	hkKeyframedRigidMotion::integrate	function
+# evidence: slot 7: 1/m (0 for 0) passed to slot 8; the game's getMass reads +0x2C
+0x001B3730	hkRigidMotion::setMass	function
+# evidence: slot 8: stores +0x2C (the inverse mass the game reads)
+0x001B3770	hkRigidMotion::setMassInv	function
+# evidence: slot 15: +0x20 (w kept), world CoM via setTransformedPos (name hypothesis)
+0x001B3780	hkRigidMotion::setCenterOfMassInLocal	function
+# evidence: slot 16: transform translation, world CoM, teleport marker (name hypothesis)
+0x001B37D0	hkRigidMotion::setPosition	function
+# evidence: slot 17: quaternion +0x30, rotation from it (name hypothesis)
+0x001B3820	hkRigidMotion::setRotation	function
+# evidence: slot 18 (name hypothesis)
+0x001B3870	hkRigidMotion::setPositionAndRotation	function
+# evidence: slot 20; the game calls it as setLinearVelocity (HavokLib.h)
+0x001B38C0	hkRigidMotion::setLinearVelocity	function
+# evidence: slot 21; the game calls it as setAngularVelocity (HavokLib.h)
+0x001B38D0	hkRigidMotion::setAngularVelocity	function
+# evidence: slot 22: v + w x (p - com); the game's getPointVelocity
+0x001B38E0	hkRigidMotion::getPointVelocity	function
+# evidence: slot 23: v += invMass * impulse; the game's applyLinearImpulse
+0x001B3940	hkRigidMotion::applyLinearImpulse	function
+# evidence: slot 30: copies +0x30..+0xBF into another motion (name hypothesis)
+0x001B3980	hkRigidMotion::getMotionStateCopy	function
+# evidence: slot 19: transform, quaternion from its rotation (name hypothesis)
+0x001B39F0	hkRigidMotion::setTransform	function
+# evidence: slots 9 / 10 of the sphere vftables: 1 / +0x10 on the diagonal (name hypothesis)
+0x001B3E40	hkSphereMotion::getInertiaLocal	function
+# evidence: slot 11: inverse of the largest diagonal element (name hypothesis)
+0x001B3E70	hkSphereMotion::setInertiaLocal	function
+# evidence: slot 12: smallest diagonal element (name hypothesis)
+0x001B3ED0	hkSphereMotion::setInertiaInvLocal	function
+# evidence: slots 13 / 14 (name hypothesis)
+0x001B3F10	hkSphereMotion::getInertiaInvLocal	function
+# evidence: slot 24 (name hypothesis)
+0x001B3F40	hkSphereMotion::applyPointImpulse	function
+# evidence: slot 25 (name hypothesis)
+0x001B3FD0	hkSphereMotion::applyAngularImpulse	function
+# evidence: slot 27: force accumulator +0xC0; the game's applyForce
+0x001B4010	hkSphereMotion::applyForce	function
+# evidence: slot 26: force and torque; the game's applyForceAtPoint
+0x001B4040	hkSphereMotion::applyForceAtPoint	function
+# evidence: slot 28 (name hypothesis)
+0x001B40C0	hkSphereMotion::applyTorque	function
+# evidence: slot 2: forces, gravity, damping (the island passes the world's gravity)
+0x001B40F0	hkSphereMotion::integrateVelocity	function
+# evidence: slot 3 (name hypothesis)
+0x001B4210	hkSphereMotion::exportToSolver	function
+# evidence: slot 1
+0x001B4390	hkSphereMotion::integrate	function
+# evidence: slot 4 (name hypothesis)
+0x001B44F0	hkSphereMotion::importFromSolver	function
+# evidence: slot 29: back by -b * time, forward by a * b (name hypothesis)
+0x001B46D0	hkSphereMotion::restep	function
+# evidence: slot 4 of 0x002B26A0 (getType 3 = MOTION_STABILIZED_SPHERE_INERTIA)
+0x001B4920	hkStabilizedSphereMotion::importFromSolver	function
+# evidence: slot 4 of 0x002B3228: returns block + 0x80
+0x001B4AC0	hkFixedRigidMotion::importFromSolver	function
+# evidence: `ret 8`: keyframed / fixed slots 2, 24, 26, 29
+0x001B4AD0	hkRigidMotion_ignoreTwoArguments_001B4AD0	function
+# evidence: stores vftable 0x002B3228 (getType 7 = MOTION_FIXED) after the keyframed constructor
+0x001B4AE0	hkFixedRigidMotion_ctor_001B4AE0	function
+# evidence: slot 0 of 0x002B3228: 0x001B4B70, then memory class 0x29
+0x001B4B40	hkFixedRigidMotion_deletingDtor_001B4B40	function
+# evidence: `jmp 0x001835D0` (hkBaseObject's empty destructor)
+0x001B4B70	hkFixedRigidMotion_dtor_001B4B70	function
+# evidence: keyframed / fixed slots 9, 10, 13, 14: zero matrix
+0x001B4B80	hkRigidMotion_getZeroInertia_001B4B80	function
+# evidence: slot 3 of 0x002B3228: an all-zero block
+0x001B4BA0	hkFixedRigidMotion::exportToSolver	function
+# evidence: slot 31 of the keyframed / fixed vftables (name hypothesis)
+0x001B4BE0	hkKeyframedRigidMotion::setStoredMotion	function
+# evidence: slot 30 of 0x002B3228: as 0x001B3980 with zero velocities
+0x001B4C20	hkFixedRigidMotion::getMotionStateCopy	function
+# evidence: stores vftable 0x002B32A8 (getType 5 = MOTION_STABILIZED_BOX_INERTIA) after the box constructor
+0x001B4C90	hkStabilizedBoxMotion_ctor_001B4C90	function
+# evidence: slot 4 of 0x002B32A8
+0x001B4CB0	hkStabilizedBoxMotion::importFromSolver	function
+# evidence: slot 7 of the box vftables: 1/m through slot 8
+0x001B4E90	hkBoxMotion::setMass	function
+# evidence: slot 9 (name hypothesis)
+0x001B4EB0	hkBoxMotion::getInertiaLocal	function
+# evidence: slot 13 (name hypothesis)
+0x001B4F10	hkBoxMotion::getInertiaInvLocal	function
+# evidence: slot 14: R diag R^T via hkMatrix3::setMulInverse (name hypothesis)
+0x001B4F60	hkBoxMotion::getInertiaInvWorld	function
+# evidence: slot 10: hkMatrix3::changeBasis (name hypothesis)
+0x001B5000	hkBoxMotion::getInertiaWorld	function
+# evidence: slot 8: +0x2C and +0xEC
+0x001B5060	hkBoxMotion::setMassInv	function
+# evidence: slot 27
+0x001B5080	hkBoxMotion::applyForce	function
+# evidence: slot 26
+0x001B50B0	hkBoxMotion::applyForceAtPoint	function
+# evidence: slot 28 (name hypothesis)
+0x001B5130	hkBoxMotion::applyTorque	function
+# evidence: stores vftable 0x002B3328 (getType 4 = MOTION_BOX_INERTIA) after the base constructor
+0x001B5160	hkBoxMotion_ctor_001B5160	function
+# evidence: slot 11 (name hypothesis)
+0x001B51D0	hkBoxMotion::setInertiaLocal	function
+# evidence: slot 12 (name hypothesis)
+0x001B5220	hkBoxMotion::setInertiaInvLocal	function
+# evidence: slot 24 (name hypothesis)
+0x001B5250	hkBoxMotion::applyPointImpulse	function
+# evidence: slot 25; slot 2 calls it directly with dt * torque
+0x001B5370	hkBoxMotion::applyAngularImpulse	function
+# evidence: slot 1
+0x001B5440	hkBoxMotion::integrate	function
+# evidence: slot 2
+0x001B55A0	hkBoxMotion::integrateVelocity	function
+# evidence: slot 3 (name hypothesis)
+0x001B56E0	hkBoxMotion::exportToSolver	function
+# evidence: slot 4 (name hypothesis)
+0x001B58A0	hkBoxMotion::importFromSolver	function
+# evidence: slot 29 (name hypothesis)
+0x001B5AE0	hkBoxMotion::restep	function

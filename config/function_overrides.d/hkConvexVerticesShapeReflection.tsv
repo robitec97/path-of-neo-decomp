@@ -1,0 +1,5 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkConvexVerticesShapeReflection.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001A4160	0x001A4160-0x001A416E	reflection table 0x002B199C entry 3 (cdecl): call 0x0019B940 with the arguments, ret
+0x001A4170	0x001A4170-0x001A4175	`mov eax, 0x0037B434; ret`: slot 3 of the shape's vftable (0x002B1664)
+0x001A42D0	0x001A42D0-0x001A42D8	reflection table 0x002B199C entry 2 (cdecl): `mov ecx, [esp+4]; jmp 0x001A4240` (the info's destructor)

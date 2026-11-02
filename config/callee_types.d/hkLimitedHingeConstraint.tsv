@@ -1,0 +1,3 @@
+# address	ret	args	evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001B6F80	double		hkMath::atan2fApproximation (src/havok/hkmath/hkMath.cpp): result unrounded in ST0; the hinge's slot 9 keeps it on the x87 stack

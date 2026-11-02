@@ -1,0 +1,3 @@
+# symbol	address	note: symbols of src/havok/hkcollide/shape/hkConvexSweepShape.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkConvexSweepShape@@6B@	0x002B35B8	the convex sweep shape vftable (Havok, no RTTI; 17 slots): stored by the constructor 0x001BEBF0 and the destructor 0x001BE810; slot 0 the deleting destructor 0x001BEBA0

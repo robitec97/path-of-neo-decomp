@@ -1,0 +1,33 @@
+# Names for src/havok/hkutilities/hkGeomConvexHullMerge.cpp (address<TAB>name<TAB>kind). No strings or RTTI in
+# this range: all names are descriptive (hypotheses).
+address	name	kind
+# evidence: both hulls of one or two edges: collinearity of the unit directions against the tolerance, then setSegment of the longest side (or of the two points)
+0x001B7E90	hkGeom_mergeDegenerateHulls_001B7E90	function
+# evidence: normal of (a - b) x (0, 1, 0) (x (0, 0, 1) when degenerate), normalised; (0, -1, 0) when a and b share x and y
+0x001B8430	hkGeom_edgeSideNormal_001B8430	function
+# evidence: starts from both hulls' first edges and moves either end to a point in front of the plane (> 1e-8) until none is; writes a 20-byte wrap candidate with no parent and vertex -1
+0x001B8640	hkGeom_findBridge_001B8640	function
+# evidence: quadrant pseudo-angle (0..8) of the plane through the edge and a point around the edge; 1.7e38 for a point on the edge; returned in ST0
+0x001B8860	hkGeom_wrapAngle_001B8860	function
+# evidence: appends 20-byte candidates {edge, edge, parent, vertex, key} from two sorted angle lists within a tolerance of the smallest angle, keeping the larger key per vertex triple
+0x001B90B0	hkGeom_addWrapCandidates_001B90B0	function
+# evidence: copies edges marked 1 or 2 into the output hull, a u16 map of the new indices, then renumbers twin / next through it
+0x001BA550	hkGeom_copyKeptEdges_001BA550	function
+# evidence: hkLocalArray constructor for 2-byte elements (stack block (2n + 15) & ~15 from the memory manager, as hkWorld.cpp's instances)
+0x001BA680	hkLocalArray<u16>::hkLocalArray	function
+# evidence: the matching destructor (stack block released, owned storage freed with 2-byte elements)
+0x001BA710	hkLocalArray<u16>::~hkLocalArray	function
+# evidence: kept edges of both hulls (0x001BA550) plus three edges per band edge, linked into a ring with twin indices
+0x001BAA60	hkGeom_stitchHulls_001BAA60	function
+# evidence: when the first two angles of the list are within +0xC, re-measures the close ones about a turned axis (0x001B8860), sorts, keeps one entry
+0x001BAE10	hkGeom_resolveAngleTies_001BAE10	function
+# evidence: depth-first walk over faces through twins with an in-place stack of 128 edge pointers, setting m_info to the state; fails on a conflicting 1 / 3
+0x001BB1C0	hkGeom_floodFillEdgeInfo_001BB1C0	function
+# evidence: marks a hull's band edges 3, their other sides 1 / 2, flood fills from them (0x001BB1C0), checks every edge got a mark
+0x001BB350	hkGeom_classifySeamEdges_001BB350	function
+# evidence: angles (0x001B8860) of the edges around a vertex (ring via twin of next), sorted by 0x001B7990, ties resolved by 0x001BAE10
+0x001BB6C0	hkGeom_collectWrapAngles_001BB6C0	function
+# evidence: follows each candidate's parent chain until it returns to the candidate's edges and vertex; keeps the chain when both hulls classify (0x001BB350)
+0x001BB7E0	hkGeom_findClosedBand_001BB7E0	function
+# evidence: called by the recursive hull builder 0x001BC3F0 with its two halves; wraps candidates round by round (0x001BB6C0, 0x001B90B0, 0x001BB7E0), then 0x001BAA60
+0x001BB940	hkGeom_mergeHulls_001BB940	function

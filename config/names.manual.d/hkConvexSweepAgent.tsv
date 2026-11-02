@@ -1,0 +1,11 @@
+address	name	kind
+# evidence: create function registered by 0x001BEE50: 0x100-byte agent (memory class 0x1A), the GSK agent constructor 0x00191DA0, vftable 0x002B3694, +0xF0 = 0
+0x001BED90	hkConvexSweepAgent::createConvexSweepAgent	function
+# evidence: stored into the welder's hook 0x002E477C by 0x001BEE50: true when the dispatcher's create function for the pair is 0x001BED90, else the default 0x001883A0
+0x001BEE10	hkConvexSweepAgent::isGskAgent	function
+# evidence: registerCollisionAgent 0x00197970 for (23,1), (1,23), (23,23) with 0x001BED90 and the GSK statics 0x00191FC0 / 0x00192370 / 0x0019E350; the game's hkAgentRegisterUtil_001BEE50 (SX2Physics.cpp)
+0x001BEE50	hkConvexSweepAgent::registerAgent	function
+# evidence: slot 8 of 0x002B3694 (ret 0x14, hidden hkBool result): updates the sweep vectors of type-23 shapes, resets the GSK cache, then hkGskAgent slot 8 0x001920D0
+0x001BEEC0	hkConvexSweepAgent::getClosestPoint	function
+# evidence: slot 4 of 0x002B3694 (timer "TtConvexSweep" 0x002B36B8): the sweep update of slot 8, then hkGskAgent::processCollision 0x00192600
+0x001BF1C0	hkConvexSweepAgent::processCollision	function

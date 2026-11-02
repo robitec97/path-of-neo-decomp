@@ -35,9 +35,29 @@ PON_REF(0x002B1290, &g_hkSignMask_002B1290);
 extern const hkQuadReal g_hkSignMaskB_0029F950;
 PON_REF(0x0029F950, &g_hkSignMaskB_0029F950);
 
-// The manifold's library methods (part 2's code).
-PON_REF(0x001A1650, &hkBoxBoxManifold::addPoint);
-PON_REF(0x001A15D0, &hkBoxBoxManifold::removePoint);
+// Part 2's constants: 0, 1, 2 three times (0x002B1820: an edge separation's
+// axis of A, and from index axis + 1 / axis + 2 an axis's two others), 0, 0,
+// 0, 1, 1, 1, 2, 2, 2 (0x002B1844: its axis of B), 0.95 (0x002B1818), -2, 4,
+// 0.999 (0x00283F90, 0x00282888, 0x0029EF08) and the .data epsilon 0x002E478C
+// (FLT_EPSILON).
+extern const s32 g_hkBoxMod3_002B1820[9];
+PON_REF(0x002B1820, &g_hkBoxMod3_002B1820);
+extern const s32 g_hkBoxEdgeAxisB_002B1844[9];
+PON_REF(0x002B1844, &g_hkBoxEdgeAxisB_002B1844);
+extern const f32 g_hkBoxNormalKeep_002B1818;
+PON_REF(0x002B1818, &g_hkBoxNormalKeep_002B1818);
+extern const f32 g_hkMinusTwoF_00283F90;
+PON_REF(0x00283F90, &g_hkMinusTwoF_00283F90);
+extern const f32 g_hkFourF_00282888;
+PON_REF(0x00282888, &g_hkFourF_00282888);
+extern const f32 g_hkBoxEdgeDepthFactor_0029EF08;
+PON_REF(0x0029EF08, &g_hkBoxEdgeDepthFactor_0029EF08);
+extern f32 g_hkBoxBoxEpsilon_002E478C;
+PON_REF(0x002E478C, &g_hkBoxBoxEpsilon_002E478C);
+// A .bss flag only read here (never written in the image): completeManifold
+// also tries the edge pairs of the two faces (name hypothesis).
+extern u8 g_hkBoxBoxUseEdgeNeighbours_0037B21C;
+PON_REF(0x0037B21C, &g_hkBoxBoxUseEdgeNeighbours_0037B21C);
 
 static inline hkQuadReal hkBB_and(hkQuadReal a, hkQuadReal b) {
     return (hkQuadReal)((hkQuadInt)a & (hkQuadInt)b);
@@ -688,4 +708,581 @@ PON_FUNC(0x0019FFE0) void hkBoxBoxCollisionDetection::getSupportVertexOfB(hkBoxB
     hkQuadReal flip = hkBB_and(row + hkQuadSplat(sign) * offset, g_hkSignMask_002B1290);
     info.m_pointInB.m_quad = hkBB_xor(info.m_pointInB.m_quad, flip);
     info.m_pointInA.m_quad = hkBB_bToA(this, info.m_pointInB.m_quad);
+}
+
+// ---- the query's other methods (Havok part 2's range, 0x001A0150-0x001A16AF) ----------------------
+// The vertex bits of a support vertex: the sign bits of its x, y, z in bits
+// 4..6, the sign of the vertex's sign float in bit 11.
+static inline u16 hkBB_vertexBits(hkQuadReal point, const f32& sign) {
+    return (u16)(((hkQuadSignMask(point) & 7) << 4) | ((*(const u32*)&sign >> 20) & 0x800));
+}
+// Whether the pair is among the manifold's points (searched from the last).
+static inline bool hkBB_inManifold(const hkBoxBoxManifold& manifold, const hkFeaturePointCache& fpp) {
+    for (int i = manifold.m_numPoints - 1; i >= 0; i--) {
+        if (manifold.m_points[i].m_featureIndex == fpp.m_featureIndex &&
+            manifold.m_points[i].m_vertices == fpp.m_vertices)
+            return true;
+    }
+    return false;
+}
+// x, y, z of |p| inside the boundary.
+static inline bool hkBB_inside(hkQuadReal p, const hkVector4& boundary) {
+    return (u8)(hkQuadSignMask((hkQuadReal)(hkQuadAbs(p) < boundary.m_quad)) & 7) == 7;
+}
+// A new contact point at the end of the result's array.
+static inline hkProcessCdPoint* hkBB_appendPoint(hkProcessCollisionOutput* result) {
+    hkArray<hkProcessCdPoint>* points = result->m_contactPoints;
+    if (points->m_size == (points->m_capacityAndFlags & 0x7FFFFFFF))
+        hkArrayUtil::reserveMore(points, 0x30);
+    hkProcessCdPoint* point = &points->m_data[points->m_size];
+    points->m_size++;
+    return point;
+}
+// A point of A's space in B's: aTb's transposed rotation applied to p - t.
+static inline hkQuadReal hkBB_aToB(const hkBoxBoxCollisionDetection* d, hkQuadReal p) {
+    hkQuadReal rx, ry, rz;
+    hkTranspose3(d->m_aTb[0].m_quad, d->m_aTb[1].m_quad, d->m_aTb[2].m_quad, rx, ry, rz);
+    return hkRotateInverseDir(rx, ry, rz, p);
+}
+
+// "pts": a manifold at 0x40000100 with real features (faces of A 0..2, of B
+// 3..5, edge pairs 0x4000 | vertex | axis with B's edge in the vertices) and
+// its normal; "cps": normals and distances of the result's first four contact
+// points (0x4E200000).
+// PON_FIXTURE pts: poke=0x40000120:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002} poke=0x40000126:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002} poke=0x4000012C:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002} poke=0x40000132:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002}
+// PON_FIXTURE pts: poke=0x40000138:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002} poke=0x4000013E:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002} poke=0x40000144:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002} poke=0x4000014A:{0x00700000|0x08300001|0x00500002|0x00100003|0x08600004|0x00000005|0x00614012|0x00304070|0x00524021|0x00004002}
+// PON_FIXTURE pts: poke=0x40000150:{0|1|3|4} poke=0x40000154:{0|1|2|3|5|8} poke=0x40000158:{0|1|0x100|0x101}
+// PON_FIXTURE pts: poke=0x40000100:{0|0|0x3F19999A|0xBF800000} poke=0x40000104:{0|0x3F800000|0} poke=0x40000108:{0x3F800000|0|0x3F4CCCCD} poke=0x4000010C:0
+// PON_FIXTURE cps: poke=0x4E200010:{0|0x3E9EB852|0x3F800000|0xBF800000} poke=0x4E200014:{0|0x3F800000|0x3E99999A} poke=0x4E200018:{0x3F800000|0x3F733333|0|0x3F7FFFFF} poke=0x4E20000C:{0xBD4CCCCD|0x3C23D70A|0x3F800000|0xBF000000}
+// PON_FIXTURE cps: poke=0x4E200040:{0|0x3E9EB852|0x3F800000|0xBF800000} poke=0x4E200044:{0|0x3F800000|0x3E99999A} poke=0x4E200048:{0x3F800000|0x3F733333|0|0x3F7FFFFF} poke=0x4E20003C:{0xBD4CCCCD|0x3C23D70A|0x3F800000|0xBF000000}
+// PON_FIXTURE cps: poke=0x4E200070:{0|0x3E9EB852|0x3F800000|0xBF800000} poke=0x4E200074:{0|0x3F800000|0x3E99999A} poke=0x4E200078:{0x3F800000|0x3F733333|0|0x3F7FFFFF} poke=0x4E20006C:{0xBD4CCCCD|0x3C23D70A|0x3F800000|0xBF000000}
+// PON_FIXTURE cps: poke=0x4E2000A0:{0|0x3E9EB852|0x3F800000|0xBF800000} poke=0x4E2000A4:{0|0x3F800000|0x3E99999A} poke=0x4E2000A8:{0x3F800000|0x3F733333|0|0x3F7FFFFF} poke=0x4E20009C:{0xBD4CCCCD|0x3C23D70A|0x3F800000|0xBF000000}
+
+// A's vertex deepest along B's axis `axis` (the side by the sign of A's centre
+// in B's space; ties broken by a tiny offset against B's centre in A's).
+// PON_TEST: conv=thiscall this=0x4F000100 args=ptr,{0|1|2} ret=void use=det
+PON_FUNC(0x001A0150) void hkBoxBoxCollisionDetection::getSupportVertexOfA(hkBoxBoxVertexInfo& info, int axis) {
+    info.m_featureIndex = (u16)(axis + 3);
+    hkQuadReal column = m_aTb[axis].m_quad;
+    if (m_translationInB.m_quad[axis] < 0) {
+        *(u32*)&info.m_sign = 0xBF800000;
+        info.m_pointInA.m_quad = hkBB_xor(m_radiusA.m_quad, g_hkSignMaskB_0029F950);
+    } else {
+        *(u32*)&info.m_sign = 0x3F800000;
+        info.m_pointInA = m_radiusA;
+    }
+    f32 sign = -info.m_sign;
+    hkQuadReal positive = (hkQuadReal)(hkQuadSplat(0.0f) < m_translation.m_quad);
+    hkQuadReal eps = {hkBB_bits(0x3727C5AC), hkBB_bits(0x3727C5AC), hkBB_bits(0x3727C5AC), 0.0f};
+    hkQuadReal offset = (hkQuadReal)((hkQuadInt)hkBB_and(positive, hkQuadSplat(hkBB_bits(0xB727C5AC))) |
+                                     (~(hkQuadInt)positive & (hkQuadInt)eps));
+    hkQuadReal flip = hkBB_and(column + hkQuadSplat(sign) * offset, g_hkSignMask_002B1290);
+    info.m_pointInA.m_quad = hkBB_xor(info.m_pointInA.m_quad, flip);
+    info.m_pointInB.m_quad = hkBB_aToB(this, info.m_pointInA.m_quad - m_aTb[3].m_quad);
+}
+
+// The edge pair's normal: A's axis x B's axis (in A's space), turned towards
+// B's centre.
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40200100 ret=void use=det
+// PON_TEST: poke=0x40200138:{0|1|2|0x00010000|0x00020001|0x00020002|0x00010002|0x00020000}
+PON_FUNC(0x001A02C0) void hkBoxBoxCollisionDetection::calcEdgeNormal(hkBoxBoxVertexInfo& info) {
+    hkVector4 axis;
+    axis.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    axis.m_quad[info.m_featureIndex] = 1.0f;
+    hkQuadReal n = hkCrossM(axis.m_quad, m_aTb[info.m_featureIndexB].m_quad);
+    if (hkDot3M(n, m_translation.m_quad) < 0)
+        n = hkBB_xor(n, g_hkSignMaskB_0029F950);
+    info.m_pointInA.m_quad = n;
+    info.m_pointInB.m_quad = hkBB_aToB(this, n);
+}
+
+// The closest points of A's edge (axis i, vertex bits of m_featureIndex) and
+// B's (axis j, m_featureIndexB): parameters along both edges from the 2x2
+// system (x87, 53-bit), each strictly inside (epsilon) its edge; the unit
+// normal (edge A x edge B, against A's vertex); the distance along it.
+// PON_TEST: conv=thiscall this=0x4F000100 args=ptr,0x40200100 ret=ptr use=det
+// PON_TEST: poke=0x40200138:{0x4000|0x4071|0x4012|0x4060|0x4021|0x4052} poke=0x4020013A:{0x0000|0x0011|0x0072|0x0040|0x0031|0x0062}
+// PON_TEST: poke=0x002E478C:{0x34000000|0x34000000|0x3E800000} seeds=1000
+// PON_TEST: poke=0x4F000120:{0x3F800000|0x3F333333|0x3E99999A} poke=0x4F000124:{0x3F8CCCCD|0x3E800000|0x3F19999A}
+// PON_TEST: poke=0x4F000128:{0x3F000000|0x3F4CCCCD|0x3EE66666} poke=0x4F000130:{0x3F800000|0x3E99999A|0x3F2AAAAB}
+// PON_TEST: poke=0x4F000134:{0x3F000000|0x3FB33333|0x3E4CCCCD} poke=0x4F000138:{0x3F800000|0x3E800000|0x3F5D2F1B}
+PON_FUNC(0x001A03D0) hkBool* hkBoxBoxCollisionDetection::calcEdgeContact(hkBool* result, hkBoxBoxVertexInfo& info) {
+    int i = info.m_featureIndex & 0xF;
+    int j = info.m_featureIndexB & 0xF;
+    const hkVector4& cornerA = *(const hkVector4*)((const u8*)g_hkBoxCorners_002B1870 + (info.m_featureIndex & 0xF0));
+    const hkVector4& cornerB = *(const hkVector4*)((const u8*)g_hkBoxCorners_002B1870 + (info.m_featureIndexB & 0xF0));
+    f32 twoRadiusB = (f32)((x87)m_radiusB.m_quad[j] + m_radiusB.m_quad[j]);
+    hkVector4 pointA;
+    pointA.m_quad = cornerA.m_quad * m_radiusA.m_quad;
+    f32 edgeA = (f32)((x87)m_radiusA.m_quad[i] * g_hkMinusTwoF_00283F90);
+    hkQuadReal vertexB = cornerB.m_quad * m_radiusB.m_quad;
+    hkVector4 edgeB;
+    edgeB.m_quad = hkQuadSplat(twoRadiusB) * m_aTb[j].m_quad;
+    f32 cross = (f32)((x87)edgeA * edgeB.m_quad[i]);
+    f32 lenB2 = (f32)(((x87)m_radiusB.m_quad[j] * m_radiusB.m_quad[j]) * g_hkFourF_00282888);
+    hkVector4 d;
+    d.m_quad = hkBB_bToA(this, vertexB) - pointA.m_quad;
+    f32 det = (f32)__builtin_fabsl(((x87)edgeA * edgeA) * lenB2 - (x87)cross * cross);
+    f32 dB = hkDot3M(edgeB.m_quad, d.m_quad);
+    f32 num = (f32)(((x87)edgeA * d.m_quad[i]) * lenB2 - (x87)dB * cross);
+    f32 eps = g_hkBoxBoxEpsilon_002E478C;
+    if ((x87)eps * det >= (x87)num) {
+        result->m_bool = 0;
+        return result;
+    }
+    x87 oneMinusEps = (x87)g_hkOneF_0027ECD0 - g_hkBoxBoxEpsilon_002E478C;
+    f32 oneMinusEpsF = (f32)oneMinusEps;
+    if (oneMinusEps * det <= (x87)num) {
+        result->m_bool = 0;
+        return result;
+    }
+    x87 t = (x87)num / det;
+    f32 tF = (f32)t;
+    x87 s = t * cross - dB;
+    if (s <= (x87)g_hkBoxBoxEpsilon_002E478C * lenB2) {
+        result->m_bool = 0;
+        return result;
+    }
+    if (s >= (x87)oneMinusEpsF * lenB2) {
+        result->m_bool = 0;
+        return result;
+    }
+    pointA.m_quad[i] = (f32)((x87)tF * edgeA + pointA.m_quad[i]);
+    hkVector4 dirA;
+    dirA.m_quad = (hkQuadReal){0.0f, 0.0f, 0.0f, 0.0f};
+    dirA.m_quad[i] = (f32)((x87)edgeA * g_hkHalfF_0027EADC);
+    hkQuadReal n = hkCrossM(dirA.m_quad, edgeB.m_quad);
+    f32 lenSq = hkLengthSq3M(n);
+    f32 inv = hkInvSqrtNewtonM(lenSq);
+    f32 len = lenSq * inv;
+    n = hkQuadSplat(inv) * n;
+    if (len < m_keepRadius) {
+        result->m_bool = 0;
+        return result;
+    }
+    if (hkDot3M(n, cornerA.m_quad) < 0)
+        n = hkBB_xor(n, g_hkSignMaskB_0029F950);
+    f32 dist = hkDot3M(n, d.m_quad);
+    if (dist > m_tolerance) {
+        result->m_bool = 0;
+        return result;
+    }
+    info.m_pointInA = pointA;
+    info.m_normal.m_quad = hkBB_xor(n, g_hkSignMaskB_0029F950);
+    info.m_distance = dist;
+    result->m_bool = 1;
+    return result;
+}
+
+// The manifold's points again: a vertex still inside the other box's boundary
+// (face points) or an edge pair still in contact gets a new contact point;
+// the others are removed (with their contact points).
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000100 ret=void use=det use=pts seeds=300
+// PON_TEST: poke=0x4C000108:0x5B630008 execute=0x001A15D0 shallow=0x0019F040 shallow=0x0019F190 shallow=0x001A03D0
+// PON_TEST: poke=0x4E100008:{0|1|2|4|8} poke=0x4E100004:{0|1|2|4|9} shallow=0x0019F0F0 shallow=0x0019F260 shallow=0x0019F300
+PON_FUNC(0x001A0740) void hkBoxBoxCollisionDetection::updateManifoldPoints(hkBoxBoxManifold& manifold) {
+    int i = 0;
+    if (manifold.m_numPoints <= 0)
+        return;
+    do {
+        hkFeaturePointCache& fpp = manifold.m_points[i];
+        u16 type = fpp.m_featureIndex;
+        if (type <= 2) {
+            hkBoxBoxVertexInfo info;
+            getVertexOfB(info, fpp);
+            if (hkBB_inside(info.m_pointInA.m_quad, m_boundaryA)) {
+                int k = info.m_featureIndex;
+                info.m_distance = (f32)((x87)info.m_sign * info.m_pointInA.m_quad[k] - m_radiusA.m_quad[k]);
+                hkProcessCdPoint* point = hkBB_appendPoint(m_result);
+                setPointFromVertexOfB(*point, fpp, info);
+                i++;
+                continue;
+            }
+        } else if (type <= 5) {
+            hkBoxBoxVertexInfo info;
+            getVertexOfA(info, fpp);
+            if (hkBB_inside(info.m_pointInB.m_quad, m_boundaryB)) {
+                int k = info.m_featureIndex;
+                info.m_distance =
+                    (f32)(-((x87)info.m_sign * info.m_pointInB.m_quad[k - 3]) - m_radiusB.m_quad[k - 3]);
+                hkProcessCdPoint* point = hkBB_appendPoint(m_result);
+                setPointFromVertexOfA(*point, fpp, info);
+                i++;
+                continue;
+            }
+        } else {
+            hkBoxBoxVertexInfo info;
+            info.m_featureIndex = type;
+            info.m_featureIndexB = fpp.m_vertices;
+            hkBool ok;
+            if (calcEdgeContact(&ok, info)->m_bool) {
+                hkProcessCdPoint* point = hkBB_appendPoint(m_result);
+                setPointFromEdges(*point, fpp, info);
+                i++;
+                continue;
+            }
+        }
+        if (fpp.m_featureIndex <= 5)
+            manifold.m_faceVertexPoints--;
+        m_contactMgr->removeContactPoint(fpp.m_contactPointId);
+        manifold.removePoint(i, *m_bodyA, *m_bodyB);
+    } while (i < manifold.m_numPoints);
+}
+
+// The manifold's contact points (the last m_numPoints of the result) whose
+// normal is not within 0.95 of the manifold's normal (in world space) are
+// removed; then the normal in B's space is cached (two or more points).
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000100 ret=void use=det use=pts use=cps seeds=300
+// PON_TEST: poke=0x4C000108:0x5B630008 execute=0x001A15D0 execute=0x001B6AA0 execute=0x001B6AF0
+PON_FUNC(0x001A0980) void hkBoxBoxCollisionDetection::removeDivergentPoints(hkBoxBoxManifold& manifold) {
+    hkVector4 normal;
+    normal.setRotatedDir(*(const hkMatrix3*)m_wTa, manifold.m_normal);
+    int offset = m_result->m_contactPoints->m_size - manifold.m_numPoints;
+    int i = 0;
+    if (manifold.m_numPoints > 0) {
+        do {
+            hkProcessCdPoint* point = &m_result->m_contactPoints->m_data[offset];
+            if (hkDot3M(point->m_contact.m_separatingNormal.m_quad, normal.m_quad) < g_hkBoxNormalKeep_002B1818) {
+                hkArray<hkProcessCdPoint>* points = m_result->m_contactPoints;
+                points->m_data[offset] = points->m_data[points->m_size - 1];
+                if (manifold.m_points[i].m_featureIndex <= 5)
+                    manifold.m_faceVertexPoints--;
+                m_contactMgr->removeContactPoint(manifold.m_points[i].m_contactPointId);
+                manifold.removePoint(i, *m_bodyA, *m_bodyB);
+                m_result->m_contactPoints->m_size--;
+            } else {
+                i++;
+                offset++;
+            }
+        } while (i < manifold.m_numPoints);
+    }
+    if (manifold.m_numPoints < 2) {
+        manifold.m_normalInBValid = 0;
+        return;
+    }
+    manifold.m_normalInB.setRotatedInverseDir(*(const hkMatrix3*)&m_aTb[0], manifold.m_normal);
+    manifold.m_normalInBValid = 1;
+}
+
+// An edge pair: added unless already in the manifold, not in contact, or
+// deeper than 0.999 times minDistance.
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000100,0x40100100,{0xBF800000|0xBD4CCCCD|0x3F800000|0|0xBE800000} ret=void
+// PON_TEST: use=det use=pts seeds=300 poke=0x40100100:{0x00614012|0x00304070|0x00524021|0x00004002|0x00700000} poke=0x40100104:{7|0}
+// PON_TEST: execute=0x0019ED00 shallow=0x001A03D0 deref=0x0019F3B0:1:0x10 deref=0x0019F3B0:1@0x20:0x10 deref=0x0019F3B0:1@0x34:8
+PON_FUNC(0x001A0AF0) void hkBoxBoxCollisionDetection::tryEdgePair(hkBoxBoxManifold& manifold,
+                                                                  hkFeaturePointCache& fpp, f32 minDistance) {
+    hkBool found;
+    if (manifold.findInManifold(&found, fpp)->m_bool)
+        return;
+    hkBoxBoxVertexInfo info;
+    info.m_featureIndex = fpp.m_featureIndex;
+    info.m_featureIndexB = fpp.m_vertices;
+    if (!calcEdgeContact(&found, info)->m_bool)
+        return;
+    if ((x87)minDistance * g_hkBoxEdgeDepthFactor_0029EF08 <= (x87)info.m_distance)
+        addManifoldPoint(manifold, info, fpp);
+}
+
+// The edge pair along A's axis axisA and B's axisB with the vertices on the
+// sides of normalA / normalB (that edge's own lane set to 1), then its
+// neighbours across flipAxisA, both, and flipAxisB.
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000100,{0|1|2},{0|1|2},{0|1|2|5},{0|1|2|-1},0x40100100,0x40200100,float
+// PON_TEST: ret=void deref=0x001A0AF0:1:6
+// PON_TEST: poke=0x40100100:{0|0x3F800000|0xBF000000} poke=0x40100104:{0|0xBF800000|0x3F000000} poke=0x40100108:{0x80000000|0x3F800000|0xBF800000}
+// PON_TEST: poke=0x40200100:{0|0xBF800000|0x3F000000} poke=0x40200104:{0x3F800000|0x80000000|0xBF000000} poke=0x40200108:{0|0x3F800000|0xBF800000}
+PON_FUNC(0x001A0B70) void hkBoxBoxCollisionDetection::tryEdgeNeighbours(hkBoxBoxManifold& manifold, int axisA,
+                                                                        int axisB, int flipAxisA, int flipAxisB,
+                                                                        const hkVector4& normalA,
+                                                                        const hkVector4& normalB, f32 minDistance) {
+    hkVector4 a = normalA;
+    a.m_quad[axisA] = 1.0f;
+    hkVector4 b = normalB;
+    b.m_quad[axisB] = 1.0f;
+    hkFeaturePointCache fpp;
+    fpp.m_featureIndex = (u16)((((hkQuadSignMask(a.m_quad) & 7) + 0x400) << 4) + axisA);
+    fpp.m_vertices = (u16)(((~hkQuadSignMask(b.m_quad) & 7) << 4) + axisB);
+    fpp.m_contactPointId = 0;
+    tryEdgePair(manifold, fpp, minDistance);
+    int flipA = flipAxisA == 0 ? 0 : (flipAxisA != 1) + 1;
+    u32 bitA = 1u << (flipA + 4);
+    int flipB = flipAxisB == 0 ? 0 : (flipAxisB != 1) + 1;
+    fpp.m_featureIndex ^= (u16)bitA;
+    tryEdgePair(manifold, fpp, minDistance);
+    fpp.m_vertices ^= (u16)(1u << (flipB + 4));
+    tryEdgePair(manifold, fpp, minDistance);
+    fpp.m_featureIndex ^= (u16)bitA;
+    tryEdgePair(manifold, fpp, minDistance);
+}
+
+// From the first contact point's normal: the faces of A and B most aligned
+// with it (if within 0.98): the neighbours of B's vertex on A's face and of
+// A's vertex on B's face (not deeper than the manifold's least distance,
+// capped at 1), optionally the edge pairs, then the completeness check.
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000100,{0x00100000|0x00300002},{0x1234|0} ret=void
+// PON_TEST: use=det use=pts use=cps seeds=400 poke=0x0037B21C:{0|1|0x100} deref=0x001A0B70:5:16 deref=0x001A0B70:6:16
+PON_FUNC(0x001A0C90) void hkBoxBoxCollisionDetection::completeManifold(hkBoxBoxManifold& manifold,
+                                                                       hkFeaturePointCache fpp) {
+    int n = manifold.m_numPoints;
+    if (n < 1)
+        return;
+    hkArray<hkProcessCdPoint>* points = m_result->m_contactPoints;
+    const hkProcessCdPoint* first = &points->m_data[points->m_size - n];
+    hkQuadReal normal = first->m_contact.m_separatingNormal.m_quad;
+    hkQuadReal rx, ry, rz;
+    const hkTransform& wTb = *m_wTb;
+    hkTranspose3(wTb.m_rotation[0].m_quad, wTb.m_rotation[1].m_quad, wTb.m_rotation[2].m_quad, rx, ry, rz);
+    hkVector4 normalB;
+    normalB.m_quad = hkRotateInverseDir(rx, ry, rz, normal);
+    const hkTransform& wTa = *m_wTa;
+    hkTranspose3(wTa.m_rotation[0].m_quad, wTa.m_rotation[1].m_quad, wTa.m_rotation[2].m_quad, rx, ry, rz);
+    hkVector4 normalA;
+    normalA.m_quad = hkBB_xor(hkRotateInverseDir(rx, ry, rz, normal), g_hkSignMaskB_0029F950);
+    hkVector4 absA, absB;
+    absA.m_quad = hkQuadAbs(normalA.m_quad);
+    absB.m_quad = hkQuadAbs(normalB.m_quad);
+
+    int faceA, maskA;
+    if (absA.m_quad[0] > absA.m_quad[1]) {
+        faceA = 0;
+        maskA = 0x10;
+    } else {
+        faceA = 1;
+        maskA = 0x20;
+    }
+    if (absA.m_quad[2] > absA.m_quad[faceA]) {
+        faceA = 2;
+        maskA = 0x40;
+    }
+    int faceB, maskB;
+    if (absB.m_quad[0] > absB.m_quad[1]) {
+        faceB = 0;
+        maskB = 0x10;
+    } else {
+        faceB = 1;
+        maskB = 0x20;
+    }
+    if (absB.m_quad[2] > absB.m_quad[faceB]) {
+        faceB = 2;
+        maskB = 0x40;
+    }
+    if (absA.m_quad[faceA] < g_hkBoxNormalTolerance_002B1810)
+        return;
+    if (absB.m_quad[faceB] < g_hkBoxNormalTolerance_002B1810)
+        return;
+
+    fpp.m_vertices = hkBB_vertexBits(normalB.m_quad, m_translation.m_quad[faceA]);
+    hkFeaturePointCache fppA;
+    fppA.m_vertices = hkBB_vertexBits(normalA.m_quad, m_translationInB.m_quad[faceB]);
+    fpp.m_featureIndex = (u16)faceA;
+    fppA.m_featureIndex = (u16)(faceB + 3);
+    f32 minDistance = 1.0f;
+    const hkProcessCdPoint* p = first;
+    for (int k = manifold.m_numPoints; k != 0; k--, p++) {
+        if (p->m_contact.m_position.m_quad[3] < minDistance)
+            minDistance = p->m_contact.m_position.m_quad[3];
+    }
+    tryVertexOfBNeighbours(manifold, fpp, (u16)maskB, minDistance);
+    fppA.m_contactPointId = 0;
+    tryVertexOfANeighbours(manifold, fppA, (u16)maskA, minDistance);
+    if (manifold.m_faceVertexPoints >= 4) {
+        manifold.m_isComplete = 1;
+        return;
+    }
+    if (g_hkBoxBoxUseEdgeNeighbours_0037B21C) {
+        int a1 = g_hkBoxMod3_002B1820[faceA + 1];
+        int a2 = g_hkBoxMod3_002B1820[faceA + 2];
+        int b1 = g_hkBoxMod3_002B1820[faceB + 1];
+        int b2 = g_hkBoxMod3_002B1820[faceB + 2];
+        normalB.m_quad = hkBB_xor(normalB.m_quad, g_hkSignMaskB_0029F950);
+        tryEdgeNeighbours(manifold, a1, b1, a2, b2, normalA, normalB, minDistance);
+        tryEdgeNeighbours(manifold, a1, b2, a2, b1, normalA, normalB, minDistance);
+        tryEdgeNeighbours(manifold, a2, b1, a1, b2, normalA, normalB, minDistance);
+        tryEdgeNeighbours(manifold, a2, b2, a1, b1, normalA, normalB, minDistance);
+    }
+    checkManifoldComplete(manifold, maskA, maskB);
+}
+
+// The axis of least penetration (largest separation; up to eight tries, a
+// failed axis' separation set to -FLT_MAX): a face of A with B's support
+// vertex, a face of B with A's, or an edge pair. 1 if that feature is in the
+// manifold already, 2 if it is a contact (the vertex inside the other box's
+// boundary, the edges' closest points inside both edges), 0 after eight
+// failures.
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000100,0x40100100,0x40200100 ret=int use=det use=pts seeds=400
+// PON_TEST: execute=0x0019FFE0 execute=0x001A0150 execute=0x001A02C0 execute=0x001A03D0
+// PON_TEST: poke=0x4F0001D0:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001D4:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001D8:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001DC:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001E0:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001E4:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001E8:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001EC:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000}
+// PON_TEST: poke=0x4F0001F0:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001F4:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001F8:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F0001FC:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F000200:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F000204:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000} poke=0x4F000208:{0xBF000000|0xBE800000|0xBD4CCCCD|0xC0000000|0x3C23D70A|0xBF800000}
+PON_FUNC(0x001A1090) int hkBoxBoxCollisionDetection::findNextFeature(hkBoxBoxManifold& manifold,
+                                                                     hkFeaturePointCache& fpp,
+                                                                     hkBoxBoxVertexInfo& info) {
+    f32* separations = (f32*)((u8*)this + 0xD0);
+    int tries = 8;
+    for (;;) {
+        f32 best = separations[0];
+        int k = 0;
+        for (int i = 1; i < 15; i++) {
+            if (best < separations[i]) {
+                k = i;
+                best = separations[i];
+            }
+        }
+        if (k <= 2) {
+            fpp.m_featureIndex = (u16)k;
+            getSupportVertexOfB(info, k);
+            fpp.m_vertices = hkBB_vertexBits(info.m_pointInB.m_quad, info.m_sign);
+            if (hkBB_inManifold(manifold, fpp))
+                return 1;
+            if (hkBB_inside(info.m_pointInA.m_quad, m_boundaryA)) {
+                int f = info.m_featureIndex;
+                info.m_distance = (f32)((x87)info.m_pointInA.m_quad[f] * info.m_sign - m_radiusA.m_quad[f]);
+                return 2;
+            }
+        } else if (k <= 5) {
+            fpp.m_featureIndex = (u16)k;
+            getSupportVertexOfA(info, k - 3);
+            fpp.m_vertices = hkBB_vertexBits(info.m_pointInA.m_quad, info.m_sign);
+            if (hkBB_inManifold(manifold, fpp))
+                return 1;
+            if (hkBB_inside(info.m_pointInB.m_quad, m_boundaryB)) {
+                int f = info.m_featureIndex;
+                info.m_distance =
+                    (f32)(-((x87)info.m_pointInB.m_quad[f - 3] * info.m_sign) - m_radiusB.m_quad[f - 3]);
+                return 2;
+            }
+        } else {
+            info.m_featureIndex = (u16)g_hkBoxMod3_002B1820[k - 6];
+            info.m_featureIndexB = (u16)g_hkBoxEdgeAxisB_002B1844[k - 6];
+            calcEdgeNormal(info);
+            int axisB = info.m_featureIndexB;
+            int axisA = info.m_featureIndex;
+            hkVector4 a = info.m_pointInA;
+            a.m_quad[axisA] = 1.0f;
+            hkVector4 b = info.m_pointInB;
+            b.m_quad[axisB] = 1.0f;
+            u16 featureA = (u16)(axisA + (((hkQuadSignMask(a.m_quad) & 7) + 0x400) << 4));
+            fpp.m_featureIndex = featureA;
+            fpp.m_vertices = (u16)(((~hkQuadSignMask(b.m_quad) & 7) << 4) + axisB);
+            info.m_featureIndex = featureA;
+            info.m_featureIndexB = fpp.m_vertices;
+            if (hkBB_inManifold(manifold, fpp))
+                return 1;
+            hkBool ok;
+            calcEdgeContact(&ok, info);
+            if (ok.m_bool)
+                return 2;
+        }
+        separations[k] = hkBB_bits(0xFF7FFFFF);
+        if (--tries <= 0)
+            return 0;
+    }
+}
+
+// The closest point of the boxes (a face or edge contact), moved onto B for
+// features other than A's faces; false if the boxes are apart.
+// PON_TEST: conv=thiscall this=0x4F000100 args=ptr,0x40300100 ret=ptr use=det seeds=400
+// PON_TEST: execute=0x001A1600 execute=0x0019F850 execute=0x0019F9D0 execute=0x001A1090 execute=0x0019F0F0 execute=0x0019F260 execute=0x0019F300
+PON_FUNC(0x001A13E0) hkBool* hkBoxBoxCollisionDetection::calcClosestPoints(hkBool* result, hkCdPoint& point) {
+    hkBoxBoxManifold manifold;
+    u8 hit = 0;
+    hkFeaturePointCache fpp;
+    fpp.m_contactPointId = 0;
+    setupTransforms();
+    hkBool ok;
+    if (checkIntersection(&ok)->m_bool) {
+        hkBoxBoxVertexInfo info;
+        if (findNextFeature(manifold, fpp, info) != 2) {
+            result->m_bool = 0;
+            return result;
+        }
+        hit = 1;
+        hkProcessCdPoint contact;
+        u16 type = info.m_featureIndex;
+        if (type <= 2)
+            setPointFromVertexOfB(contact, fpp, info);
+        else if (type <= 5)
+            setPointFromVertexOfA(contact, fpp, info);
+        else
+            setPointFromEdges(contact, fpp, info);
+        hkQuadReal normal = contact.m_contact.m_separatingNormal.m_quad;
+        if (fpp.m_featureIndex > 2) {
+            f32 s = -contact.m_contact.m_position.m_quad[3];
+            contact.m_contact.m_position.m_quad = contact.m_contact.m_position.m_quad + hkQuadSplat(s) * normal;
+        }
+        // (The distance stored again is the moved position's w.)
+        point.m_contact.m_separatingNormal.m_quad = normal;
+        point.m_contact.m_position = contact.m_contact.m_position;
+        point.m_contact.m_position.m_quad[3] = contact.m_contact.m_position.m_quad[3];
+    }
+    result->m_bool = hit;
+    return result;
+}
+
+// The manifold of the boxes: the cached points are updated; unless the
+// manifold is complete and its normal has not moved, a new feature is looked
+// for (a new normal drops the points that no longer agree) and added with its
+// neighbours.
+// PON_TEST: conv=thiscall this=0x4F000100 args=0x40000100 ret=void use=det use=pts seeds=300
+// PON_TEST: out=0x0019EEB0:0:{0|1|0x100} stub=0x0019F9D0:{0x40400100} poke=0x40400100:{0|1|0x100}
+// PON_TEST: stub=0x001A1090:{0|1|2|2} out=0x001A1090:1@0:{0x00100000|0x00304070|0x08300004} deref=0x0019EE30:1:6 deref=0x0019F3B0:2:6
+PON_FUNC(0x001A14F0) void hkBoxBoxCollisionDetection::calcManifold(hkBoxBoxManifold& manifold) {
+    setupTransforms();
+    updateManifoldPoints(manifold);
+    hkBool changed;
+    manifoldNormalChanged(&changed, manifold);
+    if (manifold.m_isComplete && !changed.m_bool)
+        return;
+    hkBool ok;
+    if (!checkIntersection(&ok)->m_bool)
+        return;
+    hkFeaturePointCache fpp;
+    fpp.m_contactPointId = 0;
+    hkBoxBoxVertexInfo info;
+    int r = findNextFeature(manifold, fpp, info);
+    if (changed.m_bool && r != 0) {
+        calcSeparatingNormal(manifold.m_normal, fpp, info, r == 2);
+        if (manifold.m_normalInBValid)
+            removeDivergentPoints(manifold);
+    }
+    if (r == 2) {
+        addManifoldPoint(manifold, info, fpp);
+        completeManifold(manifold, fpp);
+    }
+}
+
+// ---- the manifold (0x001A15D0-0x001A16A6) -------------------------------------------------------
+// Removes point `index`: the last point takes its place.
+// PON_TEST: conv=thiscall this=0x4F000100 args={0|1|2|7},ptr,ptr ret=void
+// PON_TEST: poke=0x4F000154:{1|2|3|8} poke=0x4F000120:{0x00100000|0x00200001} poke=0x4F000124:{0x12345|7}
+// PON_TEST: poke=0x4F000126:{0x00500003|0x00000006} poke=0x4F00012A:{0x4321|9} poke=0x4F00014A:0x00700004 poke=0x4F00014E:0x1111
+PON_FUNC(0x001A15D0) void hkBoxBoxManifold::removePoint(int index, const hkCdBody&, const hkCdBody&) {
+    const hkFeaturePointCache& last = m_points[m_numPoints - 1];
+    m_isComplete = 0;
+    m_points[index] = last;
+    m_numPoints--;
+}
+
+// PON_TEST: conv=thiscall this=0x4F000100 ret=ptr
+PON_FUNC(0x001A1600) hkBoxBoxManifold::hkBoxBoxManifold() {
+    for (int i = 0; i < 8; i++)
+        m_points[i].m_contactPointId = 0;
+    m_numPoints = 0;
+    m_faceVertexPoints = 0;
+    m_isComplete = 0;
+}
+
+// Adds the pair at the end unless it is present or the manifold is full.
+// PON_TEST: conv=thiscall this=0x4F000100 args=ptr,ptr,0x40100100 ret=int execute=0x0019ED00
+// PON_TEST: poke=0x4F000154:{0|1|3|7|8|9|-1} poke=0x4F000120:{0x00100000|0x00200001} poke=0x4F000126:{0x00200001|0x00100000}
+// PON_TEST: poke=0x4F00012C:{0x00100000|0x00300002} poke=0x40100100:{0x00100000|0x00200001|0x00300002|0x00100001}
+// PON_TEST: poke=0x40100104:{0x1234|0}
+PON_FUNC(0x001A1650) int hkBoxBoxManifold::addPoint(const hkCdBody&, const hkCdBody&, hkFeaturePointCache& fpp) {
+    int n = m_numPoints;
+    if (n > 8)
+        return -1;
+    hkBool found;
+    if (findInManifold(&found, fpp)->m_bool || n >= 8)
+        return -1;
+    m_points[n] = fpp;
+    m_numPoints++;
+    return n;
 }

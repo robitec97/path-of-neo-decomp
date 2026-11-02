@@ -1,0 +1,5 @@
+# Fake vftable slots of the test fixtures of src/havok/hkdynamics/entity/util/hkEntityCallbackUtil.cpp: addresses outside the image that the fixtures put into stub vftables, with the bytes the real slot pops
+address	bytes	evidence
+0x5C1A0000	4	fixture listener slot 0 (collision listener: contact point added, event) (thiscall, ret 4)
+0x5C1A0004	4	fixture listener slot 1 (entity deleted: entity; contact point removed: event) (thiscall, ret 4)
+0x5C1A0008	4	fixture listener slot 2 (entity removed: entity; contact process: event) (thiscall, ret 4)

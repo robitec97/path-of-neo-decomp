@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x001A1F80	int	ptr,ptr,ptr,ptr,bool,int	hkGsk::reduceEdgeTriangle(edge, triangle, dimEdge, dimTriangle, normalFromEdge, side): the fifth word is a byte its callers write with sete into a pushed ECX (test al, al)

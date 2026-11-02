@@ -42,3 +42,35 @@ address	name	kind
 0x0019F9D0	hkBoxBoxCollisionDetection::checkIntersection	function
 # evidence: B's vertex deepest along A's axis by the translation signs; called by 0x001A1090
 0x0019FFE0	hkBoxBoxCollisionDetection::getSupportVertexOfB	function
+# evidence: (part 2) mirror of 0x0019FFE0 for A's vertex along B's axis (feature axis + 3); called by 0x001A1090
+0x001A0150	hkBoxBoxCollisionDetection::getSupportVertexOfA	function
+# evidence: cross product of A's axis and aTb's column, turned towards B's centre; called by 0x001A1090
+0x001A02C0	hkBoxBoxCollisionDetection::calcEdgeNormal	function
+# evidence: 2x2 closest points of two box edges, epsilon-inside tests, normal and distance; called by 0x001A0740 / 0x001A0AF0 / 0x001A1090
+0x001A03D0	hkBoxBoxCollisionDetection::calcEdgeContact	function
+# evidence: loops over the manifold's points, re-adds contact points (reserveMore 0x30) or removes them (manager slot 2, 0x001A15D0); called by 0x001A14F0
+0x001A0740	hkBoxBoxCollisionDetection::updateManifoldPoints	function
+# evidence: drops contact points whose normal dotted with the manifold's world normal is below 0.95; called by 0x001A14F0
+0x001A0980	hkBoxBoxCollisionDetection::removeDivergentPoints	function
+# evidence: findInManifold, calcEdgeContact, addManifoldPoint if distance >= 0.999 * minDistance; called by 0x001A0B70
+0x001A0AF0	hkBoxBoxCollisionDetection::tryEdgePair	function
+# evidence: builds an edge pair from two normals and tries it and three vertex flips; called by 0x001A0C90 (flag 0x0037B21C)
+0x001A0B70	hkBoxBoxCollisionDetection::tryEdgeNeighbours	function
+# evidence: tries the neighbours of the faces most aligned with the first point's normal, then 0x0019EBE0; called by 0x001A14F0
+0x001A0C90	hkBoxBoxCollisionDetection::completeManifold	function
+# evidence: picks the largest of the 15 separations (8 tries), support vertex / edge contact, manifold search; called by 0x001A13E0 / 0x001A14F0
+0x001A1090	hkBoxBoxCollisionDetection::findNextFeature	function
+# evidence: Havok part 1 declares it calcClosestPoints in hkBoxBoxAgent.cpp (PON_REF); called by the box-box agent's getClosestPoints
+0x001A13E0	hkBoxBoxCollisionDetection::calcClosestPoints	function
+# evidence: Havok part 1 declares it calcManifold in hkBoxBoxAgent.cpp (PON_REF); called by the box-box agent's processCollision
+0x001A14F0	hkBoxBoxCollisionDetection::calcManifold	function
+# evidence: declared removePoint in hkBoxBoxCollisionDetection.h (part 3): last point moved into the slot, count - 1
+0x001A15D0	hkBoxBoxManifold::removePoint	function
+# evidence: config/symbols.d/hkBoxBoxAgent.tsv binds ??0hkBoxBoxManifold@@QAE@XZ here; zeroes the ids and counts
+0x001A1600	hkBoxBoxManifold::hkBoxBoxManifold	function
+# evidence: declared addPoint in hkBoxBoxCollisionDetection.h (part 3): findInManifold, append
+0x001A1650	hkBoxBoxManifold::addPoint	function
+# evidence: .data float FLT_EPSILON read by 0x001A03D0 only (tunable)
+0x002E478C	g_hkBoxBoxEpsilon_002E478C	data
+# evidence: .bss byte read only by 0x001A0C90, never written in the image (name hypothesis)
+0x0037B21C	g_hkBoxBoxUseEdgeNeighbours_0037B21C	data

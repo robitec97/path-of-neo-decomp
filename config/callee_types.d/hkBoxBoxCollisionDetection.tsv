@@ -1,3 +1,4 @@
 address	ret	args	evidence
 0x0019F610		ptr,int,u16,u16,float	tryVertexOfBNeighbours(manifold, feature pair by value (6 bytes in two words), excludeMask, minDistance): only the low 16 bits of the third and fourth words are read
 0x0019F730		ptr,int,u16,u16,float	tryVertexOfANeighbours: as 0x0019F610
+0x001A0C90		ptr,int,u16	completeManifold(manifold, feature pair by value (6 bytes in two words)): only the low 16 bits of the third word are read

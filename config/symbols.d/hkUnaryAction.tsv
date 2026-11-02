@@ -1,0 +1,5 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkdynamics/action/hkUnaryAction.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkEntityListener@@6B@	0x002B1FCC	hkEntityListener's vftable (Havok, no RTTI): deleting destructor 0x001AB9E0, slots 1-3 the folded `ret 4` 0x001B60D0; stored by the inline destructor (~hkUnaryAction 0x001ABA50, ~hkConstraint)
+??_7hkUnaryAction@@6BhkSerializable@@@	0x002B1FEC	hkUnaryAction's primary vftable (Havok, no RTTI): deleting destructor 0x001ABB40, getName, slot 2, getClassType 0x001ABBB0, slot 4 0x001B60D0, applyAction _purecall, getEntities 0x001ABB70; clang names it after the base path (two vftables)
+??_7hkUnaryAction@@6BhkEntityListener@@@	0x002B1FDC	hkUnaryAction's hkEntityListener vftable (+8): thunk 0x001ABA20, 0x0016F10B, listener_vf02 0x001ABA30, 0x0016F10B

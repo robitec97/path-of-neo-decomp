@@ -1,0 +1,8 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkdynamics/phantom/hkSimpleShapePhantom.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkSimpleShapePhantom@@6B@	0x002B20D0	hkSimpleShapePhantom's vftable (Havok, no RTTI): deleting destructor 0x001AC8D0, getClassType 0x001ACBF0, getType 0x001AC3E0, calcAabb 0x001ACA80, add 0x001AC770, remove 0x001AC6E0, 0x00023ECD, slots 10-13 0x001AC4D0 / 0x001AC600 / 0x001AC670 / 0x001AC460; stored by 0x001AC810 / 0x001AC850
+??_7hkShapePhantom@@6B@	0x002B2110	hkShapePhantom's vftable (Havok, no RTTI): deleting destructor 0x001ACAF0, getClassType 0x001B32B0, slots 5 / 7 / 8 / 10-13 _purecall, calcAabb 0x001ACA80, slot 9 0x00023ECD; stored by the constructor 0x001ACB20
+?setPositionAndLinearCast@hkShapePhantom@@UAEXABUhkVector4@@ABUhkLinearCastInput@@AAVhkCdPointCollector@@PAV4@@Z	0x001FA474	hkShapePhantom vftable 0x002B2110 slot 10 is _purecall (declared non-pure in phantom/hkPhantom.h: clang traps an abstract class's deleting destructor)
+?getClosestPoints@hkShapePhantom@@UAEXAAVhkCdPointCollector@@@Z	0x001FA474	hkShapePhantom vftable 0x002B2110 slot 11 is _purecall (see slot 10)
+?getPenetrations@hkShapePhantom@@UAEXAAVhkCdBodyPairCollector@@@Z	0x001FA474	hkShapePhantom vftable 0x002B2110 slot 12 is _purecall (see slot 10)
+?setShape@hkShapePhantom@@UAEXPAVhkShape@@@Z	0x001FA474	hkShapePhantom vftable 0x002B2110 slot 13 is _purecall (see slot 10)

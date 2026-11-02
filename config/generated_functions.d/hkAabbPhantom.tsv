@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/havok/hkdynamics/phantom/hkAabbPhantom.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001ABED0	??_GhkPhantom@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x90|0xD0}	slot 0 of hkPhantom's vftable 0x002B2030: ~hkPhantom (0x001AC1E0), then the phantom operator delete (memory class 0x2C, size from +4) when flag & 1
+0x001AC010	??_GhkAabbPhantom@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x90|0xA0}	slot 0 of hkAabbPhantom's vftable 0x002B2058: ~hkAabbPhantom (0x001ABF90), then the phantom operator delete (memory class 0x2C) when flag & 1

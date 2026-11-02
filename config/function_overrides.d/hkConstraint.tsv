@@ -1,0 +1,4 @@
+# Function bodies of src/havok/hkdynamics/constraint/hkConstraint.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AD390	0x001AD390-0x001AD3A7	hkConstraint's hkEntityListener slot 2: entry 2 of the +8 vftables 0x002B21E8, 0x002B222C (ragdoll), 0x002B2418 (hinge), 0x002B2D30 (ball and socket) and the game joints' (only references); tail-calls the owner's slot 1
+0x001AD450	0x001AD450-0x001AD457	slot 0 of hkConstraint's hkEntityListener vftable 0x002B21E8 (only reference): sub ecx, 8; jmp 0x001AD500

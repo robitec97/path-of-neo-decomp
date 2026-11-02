@@ -18,21 +18,40 @@ struct hkConstraintSolverResult {
 class hkConstraint : public hkSerializable, public hkEntityListener {
 public:
     HK_DECLARE_ALLOCATOR(0x27)
+    // Library (src/havok/hkdynamics/constraint/hkConstraint.cpp; the fields
+    // +0x0C-+0x1B are seen through hkConstraintFields there).
+    hkConstraint(const struct hkConstraintCinfo& info);          // 0x001AD530
     ~hkConstraint();                                              // 0x001AD3B0 (library)
+    void updateFromCinfo(const struct hkConstraintCinfo& info);   // 0x001AD360
+    void getCinfo(struct hkConstraintCinfo& info) const;          // 0x001AD370
+    void setBodyA(hkRigidBody* body);                             // 0x001AD460
+    void setBodyB(hkRigidBody* body);                             // 0x001AD4B0
+    void listener_vf02(hkEntity* entity) override;                // 0x001AD390: tells the owner (island)
     virtual const hkConstraintSolverResult* getSolverResults();   // slot 5 (+0x14)
     virtual s32 getNumSolverResults();                            // slot 6 (+0x18)
-    virtual void vf07();
+    virtual hkBool* isValid(hkBool* result);                      // slot 7 (+0x1C): the parameters are consistent (hypothesis)
     virtual s32 getType();                                        // slot 8 (+0x20)
     virtual void vf09(void* a, void* b);                          // slot 9 (+0x24): after a solver step (hypothesis)
     virtual void getConstraintInfo(struct hkConstraintInfo& info);   // slot 10 (+0x28): what its island needs to know (hypothesis)
 };
 
-class hkRigidConstraint : public hkConstraint {};
+class hkRigidConstraint : public hkConstraint {
+public:
+    hkRigidConstraint(const struct hkConstraintCinfo& info) : hkConstraint(info) {}
+};
 
 class hkRagdollConstraint : public hkRigidConstraint {
 public:
     hkRagdollConstraint(const void* cinfo);   // 0x001AD8F0 (library)
+    // Library (src/havok/hkdynamics/constraint/hkRagdollConstraint.cpp; the
+    // fields are seen through hkRagdollConstraintFields there).
+    const hkClass* getClassType() override;                          // 0x001ADEE0
+    const hkConstraintSolverResult* getSolverResults() override;     // 0x001AD610
+    s32 getNumSolverResults() override;                              // 0x001AD620
+    hkBool* isValid(hkBool* result) override;                        // 0x001AD790
+    s32 getType() override;                                          // 0x001AD630 (folded "return 7")
     void vf09(void* a, void* b) override;     // 0x001ADBB0 (library)
+    void getConstraintInfo(struct hkConstraintInfo& info) override;  // 0x001AD740
     u8 m_0C[0xE0 - 0x0C];
 };
 PON_SIZE(hkRagdollConstraint, 0xE0);
@@ -40,7 +59,13 @@ PON_SIZE(hkRagdollConstraint, 0xE0);
 class hkLimitedHingeConstraint : public hkRigidConstraint {
 public:
     hkLimitedHingeConstraint(const void* cinfo);   // 0x001AE130 (library)
+    // Library (src/havok/hkdynamics/constraint/hkLimitedHingeConstraint.cpp).
+    // Slot 6 is the folded "return 7" 0x001AD630, slot 8 0x001ACCA0 ("return 2").
+    const hkClass* getClassType() override;                          // 0x001AE700
+    const hkConstraintSolverResult* getSolverResults() override;     // 0x001ADFF0
+    hkBool* isValid(hkBool* result) override;                        // 0x001AE1D0
     void vf09(void* a, void* b) override;          // 0x001AE3F0 (library)
+    void getConstraintInfo(struct hkConstraintInfo& info) override;  // 0x001AE100
     u8 m_0C[0xE0 - 0x0C];
 };
 PON_SIZE(hkLimitedHingeConstraint, 0xE0);

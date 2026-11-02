@@ -1,0 +1,4 @@
+# Function bodies of src/havok/hkdynamics/constraint/hkLimitedHingeConstraint.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AE6E0	0x001AE6E0-0x001AE6EE	getCinfoFunc of the hkClass function table 0x002B24F8 (only reference): push arg 2, ECX = arg 1, call 0x001AE080, ret
+0x001AE6F0	0x001AE6F0-0x001AE6FE	updateFromCinfoFunc of 0x002B24F8: the same shape calling 0x001AE3D0

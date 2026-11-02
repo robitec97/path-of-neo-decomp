@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: reflection table 0x002B199C entry 3 (member "planeEquations"): 0x0019B940 (hkConvexVerticesShape::getCinfo) with the arguments (descriptive)
+0x001A4160	hkConvexVerticesShape_getCinfoFunc	function
+# evidence: returns 0x0037B434, the description of "hkConvexVerticesShape"; slot 3 of the shape's vftable 0x002B1658
+0x001A4170	hkConvexVerticesShape_getClassType	function
+# evidence: reflection table 0x002B199C entry 0: 0xE0 bytes, memory class 0x22, the shape's info constructor 0x0019BEA0 (descriptive)
+0x001A4180	hkConvexVerticesShape_create	function
+# evidence: reflection table 0x002B199C entry 1: convex info in place, two empty arrays (capacity 0x80000000) (descriptive)
+0x001A41E0	hkConvexVerticesShapeCinfo_construct	function
+# evidence: frees the arrays at +0x14 and +0x08 (memory class 0x12); the target of entry 2's jump (descriptive)
+0x001A4240	hkConvexVerticesShapeCinfo_destructor	function
+# evidence: reflection table 0x002B199C entry 2: jumps to 0x001A4240 with the argument in ECX (descriptive)
+0x001A42D0	hkConvexVerticesShapeCinfo_destroy	function

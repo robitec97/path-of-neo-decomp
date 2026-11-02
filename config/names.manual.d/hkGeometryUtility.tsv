@@ -1,0 +1,46 @@
+# Names for src/havok/hkutilities/hkGeometryUtility.cpp (address<TAB>name<TAB>kind). No strings or RTTI in
+# this range: createConvexGeometry is the game's binding (SX2Physics.cpp), the rest are descriptive (hypotheses).
+address	name	kind
+# evidence: SX2Physics.cpp's convex shapes call it with strided vertices, a geometry and a plane array (Havok 2 hkGeometryUtility::createConvexGeometry)
+0x001B7290	hkGeometryUtility_createConvexGeometry_001B7290	function
+# evidence: copies strided vertices into hkVector4s unless already 16-byte vectors, then calls 0x001BC990
+0x001B7100	hkGeometryUtility_buildConvexHull_001B7100	function
+# evidence: up to four 0x001BC850 / 0x001BD610 attempts with tolerance blocks differing in +0, +8, +0x30
+0x001BC990	hkGeom_buildConvexHull_001BC990	function
+# evidence: copy, quicksort with 0x001B75D0, normalise, weld, then repeats the recursive build until no vertex is removed
+0x001BC850	hkGeom_buildHull_001BC850	function
+# evidence: recursive on the point range; leaves call 0x001BCAE0 / 0x001BCB40 / 0x001BCBF0 for 1-3 points, merges with 0x001BB940
+0x001BC3F0	hkGeom_buildHullRecursive_001BC3F0	function
+# evidence: constructor of the 0x410-byte hull (point base, hkArray of 8-byte edges with 128 in place)
+0x001BCFE0	hkGeomHull::hkGeomHull	function
+# evidence: empties the edges and pushes one, two (twins) or six (two faces) half edges
+0x001BCAE0	hkGeomHull::setPoint	function
+0x001BCB40	hkGeomHull::setSegment	function
+0x001BCBF0	hkGeomHull::setTriangle	function
+# evidence: hkArray::operator= of the edges then a copy of the 128 in-place edges (ret 4, returns this)
+0x001BA4B0	hkGeomEdgeArray::operator=	function
+# evidence: comparisons passed as immediates to the quicksorts (push 0x1b75d0 / 0x1b7670 / 0x1b76a0)
+0x001B75D0	hkGeom_lessXyz_001B75D0	function
+0x001B7670	hkGeom_lessAngle_001B7670	function
+0x001B76A0	hkGeom_lessKey_001B76A0	function
+# evidence: Hoare quicksorts of 16-, 20- and 8-byte elements with a comparison function pointer
+0x001B76D0	hkGeom_quickSortVectors_001B76D0	function
+0x001B77F0	hkGeom_quickSortWrapCandidates_001B77F0	function
+0x001B7990	hkGeom_quickSortEdgeAngles_001B7990	function
+# evidence: four-lane x87 subtraction, result in EAX, subtrahend in ECX
+0x001B7640	hkGeom_sub4_001B7640	function
+# evidence: per-axis min / max of a point array into two vectors
+0x001B7AA0	hkGeom_calcAabb_001B7AA0	function
+# evidence: center and extent of the box; points moved by -center and scaled by 1 / extent (0x001B7D80 undoes it)
+0x001B7BA0	hkGeom_normalizePoints_001B7BA0	function
+0x001B7D80	hkGeom_denormalizePoints_001B7D80	function
+# evidence: drops sorted points within a squared distance of an earlier kept point (x within 0.01)
+0x001B8BE0	hkGeom_weldSortedPoints_001B8BE0	function
+# evidence: keeps the points whose w is 0
+0x001B8F90	hkGeom_removeMarkedPoints_001B8F90	function
+# evidence: marks w = 1 on points collinear with hull edges and on points whose surrounding faces are coplanar
+0x001B93A0	hkGeom_removeRedundantVertices_001B93A0	function
+# evidence: one 12-byte triangle per face appended to the geometry's triangles (+0xC)
+0x001BA7B0	hkGeom_hullToGeometry_001BA7B0	function
+# evidence: marks used points w = 2, compacts them through an hkLocalArray<int> map, renumbers the edges
+0x001BA920	hkGeom_compactVertices_001BA920	function

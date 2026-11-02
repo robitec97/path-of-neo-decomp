@@ -1,0 +1,21 @@
+address	name	kind
+# evidence: Havok class name "hkCachingShapePhantom" (0x002B21CC) with its cinfo function table 0x002B21B8 and vftable 0x002B2180; RTTI SX2CharacterPhantom : hkCachingShapePhantom (its constructor / destructor call these)
+0x001AD160	hkCachingShapePhantom::hkCachingShapePhantom	function
+0x001AD1A0	hkCachingShapePhantom::~hkCachingShapePhantom	function
+0x001AD250	hkCachingShapePhantom::`scalar deleting destructor'	function
+0x001AD2A0	hkCachingShapePhantom::getClassType	function
+0x001AD2B0	hkCachingShapePhantom_createFunc	function
+0x001AD320	hkCachingShapePhantom_initCinfoFunc	function
+0x001AD310	hkCachingShapePhantomCinfo::hkCachingShapePhantomCinfo	function
+0x001AD280	hkShapePhantom_getCinfoFunc	function
+0x001AD290	hkShapePhantom_updateFromCinfoFunc	function
+0x001AD070	hkCachingShapePhantom::addOverlappingCollidable	function
+0x001ACF70	hkCachingShapePhantom::removeOverlappingCollidable	function
+# evidence: slots 9-13 call the entries' agents (slots 7 / 3 / 2 / 1) or recreate them (names hypotheses)
+0x001AD020	hkCachingShapePhantom::updateShapeCollectionFilter	function
+0x001ACDC0	hkCachingShapePhantom::setPositionAndLinearCast	function
+0x001ACED0	hkCachingShapePhantom::getClosestPoints	function
+0x001ACF20	hkCachingShapePhantom::getPenetrations	function
+0x001ACCB0	hkCachingShapePhantom::setShape	function
+# evidence: slot 5 of the caching phantom's vftable; the linker folded every `return 2` into it
+0x001ACCA0	hkCachingShapePhantom::getType	function

@@ -1,0 +1,5 @@
+# Function bodies of src/havok/hkdynamics/action/hkUnaryAction.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AB9E0	0x001AB9E0-0x001AB9FE	slot 0 of hkEntityListener's vftable 0x002B1FCC (only reference): stores the vftable, global operator delete (0x0004697B) when flag & 1, ret 4
+0x001ABA20	0x001ABA20-0x001ABA27	slot 0 of hkUnaryAction's hkEntityListener vftable 0x002B1FDC (and the game's actions' +8 vftables): sub ecx, 8; jmp 0x001ABB40
+0x001ABBB0	0x001ABBB0-0x001ABBB5	slot 3 of hkUnaryAction's vftable 0x002B1FEC (and the game's actions'): mov eax, 0x0037B48C (hkClass "hkUnaryAction"); ret

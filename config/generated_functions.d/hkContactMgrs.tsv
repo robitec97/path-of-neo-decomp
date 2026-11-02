@@ -1,0 +1,4 @@
+# Compiler-generated functions of src/havok/hkdynamics/collide/hkContactMgrs.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001B2F30	??_GhkReportContactMgr@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x18|0x20}	slot 0 of the report contact manager's vftable 0x002B304C (and of the factories' 0x002B306C / 0x002B3078 and the null contact manager's 0x002B1E68: folded): the folded empty destructor 0x001835D0, then the class operator delete (memory class 0x1D, size from +4) when flag & 1
+0x001B3180	??_GhkSimpleConstraintContactMgr@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0x120|0x130}	slot 0 of the simple constraint contact manager's vftable 0x002B3080: ~hkSimpleConstraintContactMgr (0x001B3080), then the class operator delete (memory class 0x1D, size from +4) when flag & 1

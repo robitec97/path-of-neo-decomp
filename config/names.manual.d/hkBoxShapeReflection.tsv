@@ -1,0 +1,9 @@
+address	name	kind
+# evidence: reflection table 0x002B194C entry 3 (member "halfExtents", name "hkBoxShape"): 0x0019AE00 (hkBoxShape::getCinfo) with the arguments (descriptive)
+0x001A3F90	hkBoxShape_getCinfoFunc	function
+# evidence: returns 0x0037B40C, the description of "hkBoxShape"; slot 3 of the box's vftable 0x002B1610
+0x001A3FA0	hkBoxShape_getClassType	function
+# evidence: reflection table 0x002B194C entry 0: 0x20 bytes, memory class 0x22, the box's info constructor 0x0019B130 (descriptive)
+0x001A3FB0	hkBoxShape_create	function
+# evidence: reflection table 0x002B194C entry 1: convex info in place, half extents (1, 1, 1, 0) (descriptive)
+0x001A4010	hkBoxShapeCinfo_construct	function

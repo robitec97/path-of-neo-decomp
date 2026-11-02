@@ -9,3 +9,79 @@ address	name	kind
 0x0020C280	hk3AxisSweep::~hk3AxisSweep	function
 # evidence: slot 0 of vftable 0x002BA080: destructor 0x0020C280, then deallocateChunk(this, size at +4, 0x1C)
 0x0020CBF0	hk3AxisSweep::`scalar_deleting_destructor'	function
+# evidence: deallocateChunk(p, size at +4, memory class 0x1C) like the sweep's deleting destructor 0x0020CBF0 (HK_DECLARE_ALLOCATOR(0x1C)); no reference (padding before 0x00206FB0)
+0x00206F90	hk3AxisSweep_operatorDelete_00206F90	function
+# evidence: called by slot 1 after inserting an object's end points: every node's six indices +1 above the new minimum, +1 above the new maximum (MMX)
+0x00206FB0	hk3AxisSweep::updateNodesAfterInsert	function
+# evidence: called by slot 3 after removing an object's end points: indices above its minimum / maximum -1 each (MMX)
+0x002070B0	hk3AxisSweep::updateNodesAfterRemove	function
+# evidence: binary search then linear scan for the first end point whose u16 value is not below the argument; slots 9 and 14 get the query's y / z indices with it
+0x002071B0	hkBpAxis_lowerBound_002071B0	function
+# evidence: recursive quicksort over 4-byte elements by the u16 at +0 (pivot the middle element); 0x0020A200 sorts a batch's minima with it
+0x00207210	hkBpEndPoint_quickSort_00207210	function
+# evidence: removes two end points (indices arg1 < arg2) from an axis with two rep movsd moves, size -= 2; slot 3 calls it per axis
+0x00207290	hkBpAxis_remove_00207290	function
+# evidence: slot 13 of vftable 0x002BA080: (nodes - markers) x 24 + 0x24 = three hkArray headers plus six end points per node: the size of slot 14's AABB cache (hypothesis: Havok's getAabbCacheSize)
+0x002072F0	hk3AxisSweep::getAabbCacheSize	function
+# evidence: node -> AABB: end point values x 1/scale (x87) minus the low offset; slots 7 / 8 call it
+0x00207310	hk3AxisSweep::getAabbFromNode	function
+# evidence: slot 11: calls slot 10 with -shift, adds the achieved shift to the offsets (hypothesis: Havok's shiftBroadPhase)
+0x00207410	hk3AxisSweep::shiftBroadPhase	function
+# evidence: the same quicksort over u16 elements; 0x00209600 sorts the removed end point indices with it
+0x002074B0	hkBpU16_quickSort_002074B0	function
+# evidence: the same quicksort (own recursion); slots 2 and 14 sort end points with it
+0x00207540	hkBpEndPoint_quickSort_00207540	function
+# evidence: the same quicksort (own recursion); slot 6 sorts the nodes' x minima with it
+0x002075C0	hkBpEndPoint_quickSort_002075C0	function
+# evidence: slot 5 (ret 0x14): handles[], AABBs, count, new pairs, removed pairs; called by the phantoms' setAabb code (0x001AC2A0, ...) with one object (Havok's updateAabbs)
+0x00207640	hk3AxisSweep::updateAabbs	function
+# evidence: inserts a minimum / maximum pair into an axis (moving end points up by 2 then 1) and writes their indices; slot 1 calls it per axis
+0x00208270	hkBpAxis_insert_00208270	function
+# evidence: slot 7: out.setSize(nodes) and 0x00207310 per node (Havok's getAllAabbs)
+0x00208310	hk3AxisSweep::getAllAabbs	function
+# evidence: slot 8: node = nodes[handle->+0], jmp 0x00207310 (Havok's getAabb)
+0x00208380	hk3AxisSweep::getAabb	function
+# evidence: slot 9: the world's 0x001A8430 and the game (SX2Physics) query an AABB and read pairs (NULL, handle) (Havok's querySingleAabb)
+0x002083A0	hk3AxisSweep::querySingleAabb	function
+# evidence: slot 10: rounds the shift to even end point units, shifts every end point value, clamps at the border and reports the clamped nodes' handles (Havok's shiftAllObjects)
+0x00208930	hk3AxisSweep::shiftAllObjects	function
+# evidence: constructor of a 4-byte hkLocalArray on hkMemory's stack ((n x 4 + 15) & ~15 bytes): batch minima, the active list, castRay's fractions
+0x00208AE0	hkLocalArray<hkBpEndPoint>::hkLocalArray	function
+# evidence: its destructor (frees the stack bytes)
+0x00208B70	hkLocalArray<hkBpEndPoint>::~hkLocalArray	function
+# evidence: constructor of the 4-byte local array slots 1 / 3 use as the overlap bit field
+0x00208C10	hkLocalArray<hkBpBitWord>::hkLocalArray	function
+# evidence: its destructor
+0x00208CA0	hkLocalArray<hkBpBitWord>::~hkLocalArray	function
+# evidence: constructor of a 16-byte local array: slot 6's copy of the nodes
+0x00208D40	hkLocalArray<hkBpNode>::hkLocalArray	function
+# evidence: its destructor
+0x00208DD0	hkLocalArray<hkBpNode>::~hkLocalArray	function
+# evidence: constructor of a 1-byte local array: the casts' per-node flags
+0x00208E70	hkLocalArray<hkBpCastByte>::hkLocalArray	function
+# evidence: its destructor
+0x00208F00	hkLocalArray<hkBpCastByte>::~hkLocalArray	function
+# evidence: merges an axis's sorted new end points (appended) into the old ones (copied to a local array), writing moved end points' indices into their nodes through the table 0x002EA40C; slot 2 calls it per axis
+0x00209420	hkBpAxis_merge_00209420	function
+# evidence: removes sorted end point indices from an axis, renumbering nodes through a remap; slot 4 calls it per axis
+0x00209600	hkBpAxis_compact_00209600	function
+# evidence: slot 1 (ret 0xC): the world's addEntity / addPhantom pass (handle, AABB, new pairs) (Havok's addObject)
+0x00209740	hk3AxisSweep::addObject	function
+# evidence: slot 3 (ret 8): the world's removeEntity / removePhantom pass (handle, removed pairs) (Havok's removeObject)
+0x00209C40	hk3AxisSweep::removeObject	function
+# evidence: the pairs of a batch of objects (sorted x minima, an active list of minima passed): slots 2 / 4 call it with add 1 / 0 (name hypothesis)
+0x0020A200	hk3AxisSweep::reportBatchOverlaps	function
+# evidence: slot 14: the end points of the objects overlapping an AABB, sorted into three arrays in the caller's buffer, start 0 / end 0xFFFC (Havok's calcAabbCache; castRay's input +0x1C reads such arrays)
+0x0020A600	hk3AxisSweep::calcAabbCache	function
+# evidence: slot 6 (no arguments): reorders the nodes by x minimum and renumbers everything (Havok's defragment)
+0x0020AD90	hk3AxisSweep::defragment	function
+# evidence: slot 12: hkWorldRayCaster::castRay (0x00206C80) calls it with the ray and itself as collector (Havok's castRay)
+0x0020AFD0	hk3AxisSweep::castRay	function
+# evidence: slot 15 (ret 8): from / to / half extents (+0x00 / +0x10 / +0x20), a cache (+0x30), one collector, cast index 0 (Havok's castAabb)
+0x0020B8F0	hk3AxisSweep::castAabb	function
+# evidence: slot 2 (ret 0xC): handles array, AABB array, new pairs; sorts and merges the new end points (Havok's addObjectBatch)
+0x0020C360	hk3AxisSweep::addObjectBatch	function
+# evidence: slot 4 (ret 8): handles array, removed pairs; compacts nodes and axes (Havok's removeObjectBatch)
+0x0020C820	hk3AxisSweep::removeObjectBatch	function
+# evidence: .data table {8, 0xA, 0, 4, 2, 6}: the node field offsets (min / max) of axes x, y, z; read by 0x00209420 / 0x00209600
+0x002EA40C	g_hkBpNodeFieldOffsets	data

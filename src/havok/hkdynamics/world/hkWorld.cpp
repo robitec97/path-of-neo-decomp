@@ -729,6 +729,22 @@ PON_FUNC(0x001A7840) hkBool* hkNullCollisionFilter::isCollisionEnabled(hkBool* r
 PON_FUNC(0x001A78A0) hkNullCollisionFilter::~hkNullCollisionFilter() {
 }
 
+// Slot 0 of the hkShapeCollectionFilter (+0xC) and hkRayShapeCollectionFilter
+// (+0x10) vftables 0x002B1EB0 / 0x002B1EA8: this adjustment, then the deleting
+// destructor 0x001A7870. Written out (as SX2Constraints.cpp's listener thunks):
+// clang emits no symbol for MSVC's adjustor thunks, so the port had no function
+// at these addresses.
+void* __thiscall hkNullCollisionFilter_DeletingDtor_001A7870(hkNullCollisionFilter* self, u32 flags);
+PON_REF(0x001A7870, &hkNullCollisionFilter_DeletingDtor_001A7870);
+// PON_TEST: conv=thiscall args={0|1} ret=ptr
+PON_FUNC(0x001A7850) void* __thiscall hkNullCollisionFilter_ShapeFilterDeletingDtor(void* filter, u32 flags) {
+    return hkNullCollisionFilter_DeletingDtor_001A7870((hkNullCollisionFilter*)((u8*)filter - 0xC), flags);
+}
+// PON_TEST: conv=thiscall args={0|1} ret=ptr
+PON_FUNC(0x001A7860) void* __thiscall hkNullCollisionFilter_RayShapeFilterDeletingDtor(void* filter, u32 flags) {
+    return hkNullCollisionFilter_DeletingDtor_001A7870((hkNullCollisionFilter*)((u8*)filter - 0x10), flags);
+}
+
 // ---- constraints ---------------------------------------------------------------------------
 // Adds a constraint to the island of its first body (its second body's when
 // the first is fixed; different islands are queued for merging) and activates

@@ -381,14 +381,15 @@ PON_FUNC(0x00188C10) int __thiscall hkConvexWelder_removeCovered_00188C10(void* 
 }
 
 // ---- convex against welder: processCollision ----------------------------------------------------------
-// STATUS (2026-11-01): FAILED, not finished. Full coverage, but the triangle
-// body handed to hkGskManifold_addPoint (0x0019CFF0) differs in some seeds:
-// shape 0x4B400000 in the original, 0x4B000000 (body B's shape) here; to be
-// investigated (the entries after a swap or growth of the in-place array).
-// See docs/findings/hkWeldingAgents.md.
-// "pw": three children at 0x4D000000 (GSK agents 0x4C000000 / 0x4C300000 and
-// another 0x4C100000, stub vftables); the hook, slot 8, the rotation and the
-// covering pass are stubs (their results by out= / stub=).
+// Test note: slot 8's stub sets the hkBool result with a 4-byte out= write; the
+// original's flag byte sits in an otherwise unused word, so the reconstruction
+// keeps it in a word too (a byte local let the write clobber the low bytes of
+// the spilled triangle pointer: docs/findings/hkWeldingAgents.md, Status).
+// "pw": children at 0x4D000000 (GSK agents 0x4C000000 / 0x4C300000 and
+// another 0x4C100000, stub vftables) with triangles 0x4B400000 / 0x4B410000 /
+// 0x4B420000; the hook, slot 8 and the rotation are stubs (their results by
+// out= / stub=); the covering pass runs, and the entry array grows for real
+// (reserveMore with the allocation stubbed).
 // PON_FIXTURE pw: poke=0x4F00010C:0x4D000000 poke=0x4F000110:{0|1|3|5|10} poke=0x4D000000:5 poke=0x4D000008:0x4C000000
 // PON_FIXTURE pw: poke=0x4D00000C:6 poke=0x4D000014:{0x4C100000|0x4C000000} poke=0x4D000018:7
 // PON_FIXTURE pw: poke=0x4D000020:{0x4C300000|0x4C100000} poke=0x4D000024:8 poke=0x4D00002C:0x4C000000
@@ -400,7 +401,8 @@ PON_FUNC(0x00188C10) int __thiscall hkConvexWelder_removeCovered_00188C10(void* 
 // PON_FIXTURE pw: poke=0x4C000015:{0x01|0x02|0x03|0} poke=0x4C300015:{0x02|0}
 // PON_FIXTURE pw: poke=0x4C000018:{0|1|2} poke=0x4C300018:{0|1} poke=0x4C100018:0
 // PON_FIXTURE pw: poke=0x4B10000C:0x4B300000 poke=0x4B300000:0x4A600000 poke=0x4A600034:0x5A600034
-// PON_FIXTURE pw: stub=0x5A600034:0x4B400000 poke=0x4B400000:0x4A610000 poke=0x4A610014:0x5A610014
+// PON_FIXTURE pw: stub=0x5A600034:{0x4B400000|0x4B410000|0x4B420000} poke=0x4B400000:0x4A610000
+// PON_FIXTURE pw: poke=0x4B410000:0x4A610000 poke=0x4B420000:0x4A610000 poke=0x4A610014:0x5A610014
 // PON_FIXTURE pw: stub=0x5A610014:{2|3} poke=0x40000100:0x4B500000 poke=0x4B500000:0x4A620000
 // PON_FIXTURE pw: poke=0x4A620014:0x5A620014 stub=0x5A620014:1 poke=0x40200100:0x4B600000
 // PON_FIXTURE pw: stub=0x001883A0:{0x4B900010|0x4B900010|0x4B900000} poke=0x4B900000:0 poke=0x4B900010:1
@@ -419,7 +421,7 @@ PON_FUNC(0x00188C10) int __thiscall hkConvexWelder_removeCovered_00188C10(void* 
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=welder use=pw use=params use=mem use=timer seeds=96
 // PON_TEST: stub=0x0019CD10:0x4C900000 shallow=0x001889C0 deref=0x0019CFF0:3:0x28 deref=0x0019CFF0:3@0x30:0x20
 // PON_TEST: deref=0x0019CFF0:1:0x10 deref=0x0019D230:1:0x10 deref=0x5A5F0020:2:0x10
-// PON_TEST: argmask=0x5A620014:0:0 out=0x00184D90:0@0:0x4A100000 out=0x00184D90:0@8:{16|0x80000010}
+// PON_TEST: argmask=0x5A620014:0:0 shallow=0x00184D90 execute=0x00185250 stub=0x00182EE0:0x4A100000/0x4A200000
 // PON_FIXTURE timer: poke=0x003969DC:0x4C800000 poke=0x003969E0:{0x4C800100|0x4C800000}
 PON_FUNC(0x00188E30) void __thiscall hkConvexWelderAgent_processCollision_00188E30(hkBvTreeAgentW* self,
                                                                                   const hkCdBody& bodyA,
@@ -460,7 +462,8 @@ PON_FUNC(0x00188E30) void __thiscall hkConvexWelderAgent_processCollision_00188E
         }
         hkGskAgentViewW* gsk = (hkGskAgentViewW*)c->m_agent;
         __attribute__((aligned(16))) hkConvexWeldEntryW out;
-        hkBool hasPoint;
+        u32 hasPointWord;   // an hkBool in a word (the test's stub of slot 8 writes a word)
+        hkBool& hasPoint = *(hkBool*)&hasPointWord;
         gsk->getClosestPointW(&hasPoint, bodyA, triangle, input, &out);
         entries.expandOne();
         entries.m_data[entries.m_size - 1].m_agent = gsk;

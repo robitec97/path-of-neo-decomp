@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: reference counted object stored by hkRigidBody_setDeactivator_001AEAA0 for DEACTIVATOR_NEVER (reflection "DEACTIVATOR_NEVER", class "hkFakeRigidBodyDeactivator"; vftable 0x002B314C, slot 7 0x001AC3E0 returns 1); built by the static initializer 0x0021AD20
+0x0037B70C	g_hkFakeRigidBodyDeactivator_0037B70C	data
+# evidence: the vftable the motions' base constructor 0x001AE8E0 stores (slots 1-6 _purecall, the common setters 7-30)
+0x002B25A0	g_hkRigidMotionVftable_002B25A0	data
+# evidence: stored by 0x001AEC80, which createMotion 0x001AED60 calls for MOTION_SPHERE_INERTIA (2); slot 6 0x001ACCA0 returns 2
+0x002B2620	g_hkSphereMotionVftable_002B2620	data
+# evidence: stored by 0x001AED10 (MOTION_STABILIZED_SPHERE_INERTIA, 3); slot 6 0x0019A0B0 returns 3
+0x002B26A0	g_hkStabilizedSphereMotionVftable_002B26A0	data
+# evidence: class operator delete of the spatial deactivator (memory class 0x26, size from +4); only exception-unwind funclets 0x002183A4 / 0x00218734 call it (not reconstructed)
+0x001AE8A0	hkRigidBodyDeactivator_operatorDelete_001AE8A0	function
+# evidence: class operator delete of the motions (memory class 0x29, size from +4); only exception-unwind funclets 0x002183C4-0x00218487 call it (not reconstructed)
+0x001AE8C0	hkRigidMotion_operatorDelete_001AE8C0	function

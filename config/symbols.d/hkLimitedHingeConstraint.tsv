@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkdynamics/constraint/hkLimitedHingeConstraint.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkLimitedHingeConstraint@@6BhkSerializable@@@	0x002B2428	hkLimitedHingeConstraint's primary vftable (no RTTI): deleting destructor 0x001AD980 (folded), getName, slot 2, getClassType 0x001AE700, slot 4, 0x001ADFF0, 0x001AD630, 0x001AE1D0, 0x001ACCA0, 0x001AE3F0, 0x001AE100; stored by 0x001AE130
+??_7hkLimitedHingeConstraint@@6BhkEntityListener@@@	0x002B2418	hkLimitedHingeConstraint's hkEntityListener vftable (+8): 0x001AFA40, 0x001B60D0, 0x001AD390, 0x001B60D0; stored by 0x001AE130

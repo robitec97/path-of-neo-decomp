@@ -1,0 +1,30 @@
+address	name	kind
+# evidence: Havok class name "hkSimpleShapePhantom" (0x002B215C) with its cinfo function table 0x002B2148; its vftable 0x002B20D0; SX2SimpleSpaceWarp derives from it (RTTI) and calls the constructor / destructor / slots 7 and 8
+0x001AC810	hkSimpleShapePhantom::hkSimpleShapePhantom	function
+0x001AC850	hkSimpleShapePhantom::~hkSimpleShapePhantom	function
+0x001AC8D0	hkSimpleShapePhantom::`scalar deleting destructor'	function
+0x001ACBF0	hkSimpleShapePhantom::getClassType	function
+0x001ACC00	hkSimpleShapePhantom_createFunc	function
+0x001ACC60	hkSimpleShapePhantom_initCinfoFunc	function
+0x001AC770	hkSimpleShapePhantom::addOverlappingCollidable	function
+0x001AC6E0	hkSimpleShapePhantom::removeOverlappingCollidable	function
+# evidence: slots 10-13: linear cast / closest points / penetrations through the dispatcher's tables +0x318C / +0x218C / +0x118C (hkcollide's names), slot 13 replaces the shape (names hypotheses)
+0x001AC4D0	hkSimpleShapePhantom::setPositionAndLinearCast	function
+0x001AC600	hkSimpleShapePhantom::getClosestPoints	function
+0x001AC670	hkSimpleShapePhantom::getPenetrations	function
+0x001AC460	hkSimpleShapePhantom::setShape	function
+# evidence: slot 5 of the simple phantom's vftable (the AABB phantom's is 0, the caching one's 2); the linker folded every `return 1` into it
+0x001AC3E0	hkSimpleShapePhantom::getType	function
+# evidence: stores the path at +0x10, its length at +0x24 and the tolerance at +8 of the linear cast input local (name hypothesis)
+0x001AC3F0	hkLinearCastCollisionInput::setPathAndTolerance	function
+# evidence: hkShapePhantom (RTTI base of SX2CharacterPhantom); vftable 0x002B2110 stored by the constructor; the game calls setPosition / setTransform (names hypotheses)
+0x001ACB20	hkShapePhantom::hkShapePhantom	function
+0x001AC3D0	hkShapePhantom::~hkShapePhantom	function
+0x001ACAF0	hkShapePhantom::`scalar deleting destructor'	function
+0x001ACA80	hkShapePhantom::calcAabb	function
+0x001AC980	hkShapePhantom::getCinfo	function
+0x001ACAB0	hkShapePhantom::updateFromCinfo	function
+0x001AC9C0	hkShapePhantom::setTransform	function
+0x001ACA30	hkShapePhantom::setPosition	function
+# evidence: hkMatrix3::isApproximatelyEqual (0x001B6D10) on the rotation, then the translation within epsilon (name follows hkMatrix3's)
+0x001AC900	hkTransform::isApproximatelyEqual	function

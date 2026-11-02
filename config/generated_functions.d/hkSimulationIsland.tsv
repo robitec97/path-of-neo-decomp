@@ -1,0 +1,3 @@
+# Compiler-generated functions of src/havok/hkdynamics/world/hkSimulationIsland.cpp (see config/generated_functions.tsv)
+address	symbol	spec	evidence
+0x001B1E30	??_GhkSimulationIsland@@UAEPAXI@Z	conv=thiscall args={0|1} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000104:{0xA8|0xB0}	slot 0 of the island's vftable 0x002B2FDC: ~hkSimulationIsland (0x001B10F0), then the island operator delete (memory class 0x2D, size from +4) when flag & 1

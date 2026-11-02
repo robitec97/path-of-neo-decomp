@@ -295,8 +295,12 @@ struct hkGrenadeShapeCinfo {
     hkGrenadeShapeCinfo();       // 0x001BEC70
     u8 m_00[8];
     hkShape* m_shape;            // 0x08
-    f32 m_0C;                    // 0x0C: 5.5
+    f32 m_0C;                    // 0x0C: 5.5 (library: maxLinearVelocity)
+    f32 m_10;                    // 0x10: 5.0 from the constructor (library: linearVelocityClipDiff)
 };
+// The library's hkConvexSweepShapeCinfo (hkConvexSweepShape.h) is 0x14 bytes:
+// declared 0x10 here, the constructor wrote past the local.
+PON_SIZE(hkGrenadeShapeCinfo, 0x14);
 class hkGrenadeShape : public hkShape {
 public:
     HK_DECLARE_ALLOCATOR(0x22)

@@ -1,7 +1,7 @@
 // hkBoxBoxCollisionDetection.h - Havok's box-box collision query (the stack
 // object of the box-box agent, hkBoxBoxAgent.cpp) and its contact manifold,
 // as the library code 0x0019EAF0-0x0019FFFF (hkBoxBoxCollisionDetection.cpp,
-// Havok part 3) and 0x001A0150-0x001A16AF (part 2) uses them.
+// Havok part 3) and 0x001A0150-0x001A16AF (Havok part 2's range) uses them.
 //
 // Layout from the constructor 0x00191690 (part 1) and these methods; names are
 // descriptive (hypotheses). Feature encoding (observed): a feature index 0..2
@@ -29,11 +29,14 @@ struct __attribute__((aligned(16))) hkBoxBoxManifold {
     u8 m_normalInBValid;                 // 0x59
     u8 m_5A[6];
 
+    // No points (the points' ids zeroed); 0x001A1600.
+    hkBoxBoxManifold();
     // Whether the feature pair is in the manifold (hidden result pointer
     // explicit).
     hkBool* findInManifold(hkBool* result, const hkFeaturePointCache& fpp) const;   // 0x0019ED00
-    // Library (part 2): adds the pair (its index, -1 if full or present);
-    // removes point `index` (the last one takes its place).
+    // Adds the pair (its index, -1 if full or present); removes point `index`
+    // (the last one takes its place; the manifold is no longer complete). The
+    // bodies are not used.
     int addPoint(const hkCdBody& bodyA, const hkCdBody& bodyB, hkFeaturePointCache& fpp);   // 0x001A1650
     void removePoint(int index, const hkCdBody& bodyA, const hkCdBody& bodyB);             // 0x001A15D0
 };
@@ -49,7 +52,8 @@ struct __attribute__((aligned(16))) hkBoxBoxVertexInfo {
     f32 m_sign;              // 0x30: +-1 (the side of the face)
     f32 m_distance;          // 0x34
     u16 m_featureIndex;      // 0x38
-    u8 m_3A[6];
+    u16 m_featureIndexB;     // 0x3A: edge pairs: B's edge (axis, vertex bits 4..6)
+    u8 m_3C[4];
 };
 PON_OFFSET(hkBoxBoxVertexInfo, m_sign, 0x30);
 PON_SIZE(hkBoxBoxVertexInfo, 0x40);
@@ -96,6 +100,41 @@ struct __attribute__((aligned(16))) hkBoxBoxCollisionDetection {
     // cover (`this` is not used).
     void checkManifoldComplete(hkBoxBoxManifold& manifold, int verticesA, int verticesB);
 
+    // Part 2's methods (0x001A0150-0x001A14F0).
+    // 0x001A0150: A's vertex deepest along B's axis `axis` (feature axis + 3).
+    void getSupportVertexOfA(hkBoxBoxVertexInfo& info, int axis);
+    // 0x001A02C0: the normal of the edge pair (A's axis m_featureIndex, B's
+    // axis m_featureIndexB), pointing from A to B: in A's space into
+    // m_pointInA, in B's into m_pointInB.
+    void calcEdgeNormal(hkBoxBoxVertexInfo& info);
+    // 0x001A03D0: the closest points of the edge pair (edges with vertex bits):
+    // true and the point on A's edge, the normal and the distance when the
+    // closest points lie inside both edges, the edges are not parallel and the
+    // distance is within the tolerance.
+    hkBool* calcEdgeContact(hkBool* result, hkBoxBoxVertexInfo& info);
+    // 0x001A0740: recomputes the manifold's points (contact points appended
+    // to the result); drops those no longer valid.
+    void updateManifoldPoints(hkBoxBoxManifold& manifold);
+    // 0x001A0980: drops the points whose contact normal is no longer within
+    // 0.95 of the manifold's; caches the normal in B's space.
+    void removeDivergentPoints(hkBoxBoxManifold& manifold);
+    // 0x001A0AF0 / 0x001A0B70: adds an edge pair (and its three neighbours)
+    // if not in the manifold and not deeper than minDistance.
+    void tryEdgePair(hkBoxBoxManifold& manifold, hkFeaturePointCache& fpp, f32 minDistance);
+    void tryEdgeNeighbours(hkBoxBoxManifold& manifold, int axisA, int axisB, int flipAxisA, int flipAxisB,
+                           const hkVector4& normalA, const hkVector4& normalB, f32 minDistance);
+    // 0x001A0C90: adds the neighbours of the faces most aligned with the first
+    // point's normal.
+    void completeManifold(hkBoxBoxManifold& manifold, hkFeaturePointCache fpp);
+    // 0x001A1090: the axis of least penetration's feature: 0 none, 1 already
+    // in the manifold, 2 a new one (in fpp and info).
+    int findNextFeature(hkBoxBoxManifold& manifold, hkFeaturePointCache& fpp, hkBoxBoxVertexInfo& info);
+    // 0x001A13E0: the closest point (true if the boxes are within the
+    // tolerance).
+    hkBool* calcClosestPoints(hkBool* result, hkCdPoint& point);
+    // 0x001A14F0: updates the manifold and adds new points.
+    void calcManifold(hkBoxBoxManifold& manifold);
+
     const hkCdBody* m_bodyA;              // 0x00
     const hkCdBody* m_bodyB;              // 0x04
     const hkCollisionInput* m_input;      // 0x08
@@ -109,7 +148,7 @@ struct __attribute__((aligned(16))) hkBoxBoxCollisionDetection {
     hkVector4 m_boundaryA;                // 0x40: m_radiusA + tolerance
     hkVector4 m_boundaryB;                // 0x50
     f32 m_tolerance;                      // 0x60
-    f32 m_keepRadius;                     // 0x64
+    f32 m_keepRadius;                     // 0x64: 0.01; calcEdgeContact's minimum |edge x edge|
     u8 m_68[8];
     hkVector4 m_aTb[4];                   // 0x70: B's rotation columns and translation in A's space
     hkVector4 m_translation;              // 0xB0: B's centre in A's space

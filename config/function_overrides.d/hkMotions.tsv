@@ -1,0 +1,18 @@
+# Function bodies Ghidra missed in src/havok/hkdynamics/motion/hkMotions.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001B3320	0x001B3320-0x001B3325	`mov eax, 0x80; ret`: slot 5 of every motion vftable (0x002B2634, 0x002B26B4, 0x002B3194, 0x002B323C, 0x002B32BC, 0x002B333C; only references)
+0x001B3730	0x001B3730-0x001B3767	hkMotion::setMass: slot 7 of 0x002B25A0-derived vftables (0x002B319C, 0x002B3244; only references); ends with `jmp [eax + 0x20]`
+0x001B37D0	0x001B37D0-0x001B3815	setPosition: slot 16 of the motion vftables (0x002B31C0, 0x002B3268, 0x002B32E8, 0x002B3368)
+0x001B38C0	0x001B38C0-0x001B38CD	setLinearVelocity: slot 20 of the motion vftables (0x002B31D0, 0x002B3278, 0x002B32F8, 0x002B3378)
+0x001B38D0	0x001B38D0-0x001B38DD	setAngularVelocity: slot 21 of the motion vftables (0x002B31D4, 0x002B327C, 0x002B32FC, 0x002B337C)
+0x001B3980	0x001B3980-0x001B39E6	the motion state copy: slot 30 of 0x002B31F8, 0x002B3320, 0x002B33A0
+0x001B39F0	0x001B39F0-0x001B3A49	setTransform: slot 19 of the motion vftables (0x002B31CC, 0x002B3274, 0x002B32F4, 0x002B3374)
+0x001B3E70	0x001B3E70-0x001B3ECC	the sphere motion's setInertiaLocal: slot 11 of the sphere vftables 0x002B2620 / 0x002B26A0
+0x001B3ED0	0x001B3ED0-0x001B3F0F	the sphere motion's setInertiaInvLocal: slot 12 of 0x002B2620 / 0x002B26A0
+0x001B4AC0	0x001B4AC0-0x001B4ACB	the fixed motion's slot 4 (0x002B3238, only reference): returns arg 3 + 0x80, ret 0xC
+0x001B4AD0	0x001B4AD0-0x001B4AD2	`ret 8`: keyframed / fixed motion slots 2, 24, 26, 29 (0x002B3188, 0x002B31E0, 0x002B31E8, 0x002B31F4, 0x002B3230, 0x002B3288, 0x002B3290, 0x002B329C)
+0x001B4BE0	0x001B4BE0-0x001B4C15	setStoredMotion: slot 31 of the keyframed / fixed vftables (0x002B31FC, 0x002B32A4)
+0x001B4E90	0x001B4E90-0x001B4EA5	the box motion's setMass: slot 7 of 0x002B32A8 / 0x002B3328 (0x002B32C4, 0x002B3344)
+0x001B5060	0x001B5060-0x001B5071	the box motion's setMassInv: slot 8 of 0x002B32A8 / 0x002B3328 (0x002B32C8, 0x002B3348)
+0x001B51D0	0x001B51D0-0x001B5216	the box motion's setInertiaLocal: slot 11 of 0x002B32A8 / 0x002B3328 (0x002B32D4, 0x002B3354)
+0x001B5220	0x001B5220-0x001B524C	the box motion's setInertiaInvLocal: slot 12 of 0x002B32A8 / 0x002B3328 (0x002B32D8, 0x002B3358)

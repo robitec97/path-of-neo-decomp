@@ -1,0 +1,15 @@
+address	name	kind
+# evidence: thiscall, 0x90-byte object (mass properties + transform) zeroed with an identity rotation; constructed three times by the capsule computation and pushed into an array of 0x90-byte elements
+0x001BD9A0	hkMassElement::hkMassElement	function
+# evidence: SX2PhysicsLib.h computeSphereVolumeMassProperties binding; 0.4 m r^2 and 4/3 pi r^3 (0x002B35A4); returns 0 / 1 (hkResult)
+0x001BD9F0	hkInertiaTensorComputer::computeSphereVolumeMassProperties	function
+# evidence: SX2PhysicsLib.h computeBoxVolumeMassProperties binding; m/3 (b^2 + c^2) diagonal, volume 8xyz
+0x001BDA80	hkInertiaTensorComputer::computeBoxVolumeMassProperties	function
+# evidence: parallel-axis theorem with diagonal -= m(sum of the other squares), off-diagonals += m a b; the capsule half spheres move their inertia to their centre of mass with it
+0x001BDB30	hkInertiaTensorComputer::shiftInertiaToCom	function
+# evidence: the inverse shift (diagonal +=, off-diagonal -=); combine moves each element inertia to the common centre of mass with it
+0x001BDBD0	hkInertiaTensorComputer::shiftInertiaFromCom	function
+# evidence: (array of 0x90-byte mass elements, result): sums masses and volumes, mass-weighted centre of mass, inertia changeBasis + shift + add
+0x001BDC70	hkInertiaTensorComputer::combineMassProperties	function
+# evidence: SX2PhysicsLib.h computeCylinderVolumeMassProperties binding; a cylinder element and two half-sphere elements (3/8 r centre of mass offsets 0x00288A30 / 0x002B35A8) combined: a capsule
+0x001BDE60	hkInertiaTensorComputer::computeCapsuleVolumeMassProperties	function

@@ -1,0 +1,3 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x001B7640	eax,ecx	hkGeom_sub4(out, b, a): out = a - b (four x87 lanes); reads EAX (fstp [eax]: the result) and ECX (fsub [ecx]) without setting them, a at [esp+4]; its caller 0x001B7E90 (call at 0x001B831D) sets EAX to a frame vector and ECX before pushing a (cdecl, the caller pops)

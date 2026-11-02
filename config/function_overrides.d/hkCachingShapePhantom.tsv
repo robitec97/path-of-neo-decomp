@@ -1,0 +1,5 @@
+# Function bodies of src/havok/hkdynamics/phantom/hkCachingShapePhantom.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001ACCA0	0x001ACCA0-0x001ACCA5	slot 5 of hkCachingShapePhantom's vftable 0x002B2180 (and SX2CharacterPhantom's 0x0029EE08; the folded `return 2` of many vftables): mov eax, 2; ret
+0x001AD280	0x001AD280-0x001AD28E	getCinfoFunc of the shape phantoms' hkClass function tables 0x002B2148 / 0x002B21B8 (entry 3, only references): ECX = arg 1, push arg 2, call 0x001AC980, ret
+0x001AD290	0x001AD290-0x001AD29E	updateFromCinfoFunc of 0x002B2148 / 0x002B21B8 (entry 4, only references): the same calling 0x001ACAB0

@@ -1,0 +1,3 @@
+address	name	kind
+# evidence: the vftable ~hkEntityListener stores (inline in ~hkConstraint 0x001AD3B0 and hkUnaryAction 0x001ABA00); slot 0 0x001AB9E0 deletes with the global operator delete
+0x002B1FCC	g_hkEntityListenerVftable_002B1FCC	data

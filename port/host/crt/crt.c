@@ -53,7 +53,7 @@ f64 w2c_pon_pon_crt_log10(struct w2c_pon* ctx, f64 x) { (void)ctx; return log10(
 f64 w2c_pon_pon_crt_fmod(struct w2c_pon* ctx, f64 x, f64 y) { (void)ctx; return fmod(x, y); }
 
 // time(): the Mac's clock, as a 32-bit time_t (port/libc/time.c).
-s32 w2c_pon_pon_crt_time(struct w2c_pon* ctx) {
+u32 w2c_pon_pon_crt_time(struct w2c_pon* ctx) {
     (void)ctx;
-    return (s32)time(NULL);
+    return (u32)(s32)time(NULL);   // wasm2c declares i32 results as u32
 }

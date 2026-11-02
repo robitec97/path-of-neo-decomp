@@ -1,0 +1,34 @@
+address	name	kind
+# evidence: Havok class name "hkAabbPhantom" (0x002B20B8) after its vftable 0x002B2058 and cinfo function table 0x002B20A0; RTTI SX2AntiGravityRegion / SX2LevitateContinuousAddRegion : hkAabbPhantom, hkPhantom (their constructors and destructors call these)
+0x001ABF00	hkAabbPhantom::hkAabbPhantom	function
+0x001ABF90	hkAabbPhantom::~hkAabbPhantom	function
+0x001AC010	hkAabbPhantom::`scalar deleting destructor'	function
+0x001AC060	hkAabbPhantom::getClassType	function
+0x001AC070	hkAabbPhantom_createFunc	function
+0x001AC0F0	hkAabbPhantom_initCinfoFunc	function
+0x001AC040	hkAabbPhantom_getCinfoFunc	function
+0x001AC050	hkAabbPhantom_updateFromCinfoFunc	function
+0x001AC0D0	hkAabbPhantomCinfo::hkAabbPhantomCinfo	function
+# evidence: slots 6-8 of the phantom vftables; the world's addPhantom / updatePhantomOverlaps call slot 6 for the broad phase AABB and 7 / 8 for overlaps (names hypotheses)
+0x001ABDB0	hkAabbPhantom::calcAabb	function
+0x001ABDD0	hkAabbPhantom::addOverlappingCollidable	function
+0x001ABD40	hkAabbPhantom::removeOverlappingCollidable	function
+# evidence: called by the cinfo function table's entries 3 / 4 (getCinfoFunc / updateFromCinfoFunc, member names of hkClass "CinfoFunctions")
+0x001ABC60	hkAabbPhantom::getCinfo	function
+0x001ABC90	hkAabbPhantom::updateFromCinfo	function
+# evidence: copies the AABB to +0x60 and updates the broad phase; SX2LevitateSystemController calls it (name hypothesis)
+0x001ABD20	hkAabbPhantom::setAabb	function
+# evidence: hkPhantom's vftable 0x002B2030 slot 0; ~hkPhantom tells the +0x48 listeners and frees the +0x3C / +0x48 lists (names hypotheses)
+0x001ABED0	hkPhantom::`scalar deleting destructor'	function
+0x001AC1E0	hkPhantom::~hkPhantom	function
+# evidence: call the +0x3C listeners' slot 0 / 1 with (phantom, collidable, flag[, verdict]) (names hypotheses)
+0x001ABBC0	hkPhantom::fireCollidableAdded	function
+0x001ABC20	hkPhantom::fireCollidableRemoved	function
+# evidence: SX2BroadPhaseBorder adds itself as the listener of its phantoms (game name addPhantomOverlapListener_001AC1A0)
+0x001AC1A0	hkPhantom::addPhantomOverlapListener	function
+# evidence: broad phase slot 5 with one handle and the AABB, then the dispatcher's addPairs (name hypothesis)
+0x001AC2A0	hkPhantom::updateBroadPhase	function
+# evidence: drops NULL entries of the overlap listener list after the dispatch (descriptive)
+0x001AC160	hkPhantom_removeNullOverlapListeners_001AC160	function
+# evidence: stores hkWorldObject's vftable 0x002B1E1C, the shape (reference added) and the collidable type; hkShapePhantom's constructor calls it with (shape, 2)
+0x001ABE70	hkWorldObject::hkWorldObject	function

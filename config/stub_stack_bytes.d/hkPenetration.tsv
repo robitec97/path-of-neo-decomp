@@ -1,0 +1,3 @@
+# Fake vftable slots of the test fixtures of src/havok/hkcollide/hkPenetration.cpp: addresses outside the image, with the bytes the real slot pops
+address	bytes	evidence
+0x5C001000	8	fake convex shape slot 12, getSupportingVertex(direction, vertex) (thiscall, ret 8)

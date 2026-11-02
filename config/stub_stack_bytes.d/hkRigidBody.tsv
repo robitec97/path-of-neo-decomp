@@ -1,0 +1,3 @@
+# Callees of src/havok/hkdynamics/entity/hkRigidBody.cpp's tests that end with a jump (the harness cannot see their ret N)
+address	bytes	evidence
+0x001B3730	4	hkRigidMotion::setMass (motion slot 7, thiscall, one float): ends with jmp [eax + 0x20] to slot 8 (setMassInv, ret 4)

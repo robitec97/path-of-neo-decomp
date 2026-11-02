@@ -1,0 +1,3 @@
+# /GL register conventions of src/havok/hkdynamics/entity/hkRigidBody.cpp (see config/custom_conventions.tsv)
+address	registers	evidence
+0x001AED60	ecx,edi	the motion factory reads ECX (the rotation, passed on in ESI) and EDI (the position) without setting them; its callers 0x001AEFC0 / 0x001AF260 load ECX / EDI and push the type, mass, inertia and centre of mass (add esp, 0x10)

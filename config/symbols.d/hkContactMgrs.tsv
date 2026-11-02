@@ -1,0 +1,12 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkdynamics/collide/hkContactMgrs.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkReportContactMgr@@6B@	0x002B304C	the report contact manager's vftable (no RTTI): 0x001B2F30, 0x001B2920, 0x001B2820, 0x001B2890, 0x001B30F0, 0x001B2810, 0x001B2810, 0x001B60D0; stored by 0x001B2A40
+??_7hkSimpleConstraintContactMgr@@6B@	0x002B3080	the simple constraint contact manager's vftable: 0x001B3180, 0x001B2AA0, 0x001B2CF0, 0x001B2E40, 0x001B30F0, 0x001B2DC0, 0x001B2DA0, 0x001B2E30; stored by 0x001B3100 / 0x001B3080
+??_7hkContactMgrFactory1@@6B@	0x002B3078	the quality-1 factory's vftable (0x001B2F30, createContactMgr 0x001B31B0); stored by 0x001B2F10
+??_7hkContactMgrFactory2@@6B@	0x002B306C	the quality-2 factory's vftable (0x001B2F30, createContactMgr 0x001B2A40); stored by 0x001B2A20
+??1hkReportContactMgr@@UAE@XZ	0x001835D0	the report manager's destructor reduces to hkBaseObject's vftable store: the library's folded empty destructor, which its deleting destructor 0x001B2F30 calls
+?getContactPoint@hkReportContactMgr@@UAEPAUhkContactPoint@@G@Z	0x001B2810	slot 6 of 0x002B304C: folded with slot 5 (xor eax, eax; ret 4), defined as getContactPointProperties
+?cleanup@hkReportContactMgr@@UAEXXZ	0x001B30F0	slot 4 of 0x002B304C: folded with the simple manager's (delete this)
+?getAllContactPointIds@hkReportContactMgr@@UAEXAAU?$hkArray@G@@@Z	0x001B60D0	slot 7 of 0x002B304C: the library's folded `ret 4` (hkContactConstraint.cpp)
+??_GhkContactMgrFactory1@@UAEPAXI@Z	0x001B2F30	slot 0 of 0x002B3078: folded with the report manager's deleting destructor
+??_GhkContactMgrFactory2@@UAEPAXI@Z	0x001B2F30	slot 0 of 0x002B306C: folded likewise

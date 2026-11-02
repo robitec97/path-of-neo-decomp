@@ -1,0 +1,9 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkdynamics/phantom/hkAabbPhantom.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkPhantom@@6B@	0x002B2030	hkPhantom's vftable (Havok, no RTTI): deleting destructor 0x001ABED0, getName, slot 2, getClassType 0x001B3290, 0x001B60D0, slots 5-8 _purecall, slot 9 0x00023ECD; stored by ~hkPhantom 0x001AC1E0
+??_7hkAabbPhantom@@6B@	0x002B2058	hkAabbPhantom's vftable (Havok, no RTTI): deleting destructor 0x001AC010, getClassType 0x001AC060, getType 0x001B60E0, calcAabb 0x001ABDB0, add 0x001ABDD0, remove 0x001ABD40, slot 9 0x00023ECD; stored by 0x001ABF00 / 0x001ABF90
+?getType@hkPhantom@@UAEHXZ	0x001FA474	hkPhantom vftable 0x002B2030 slot 5 is _purecall (declared non-pure in HavokLib.h: clang traps an abstract class's deleting destructor)
+?calcAabb@hkPhantom@@UAEXAAUhkAabb@@@Z	0x001FA474	hkPhantom vftable 0x002B2030 slot 6 is _purecall (see slot 5)
+?addOverlappingCollidable@hkPhantom@@UAEXPAUhkCollidable@@H@Z	0x001FA474	hkPhantom vftable 0x002B2030 slot 7 is _purecall (see slot 5)
+?removeOverlappingCollidable@hkPhantom@@UAEXPAUhkCollidable@@@Z	0x001FA474	hkPhantom vftable 0x002B2030 slot 8 is _purecall (see slot 5)
+?vf09@hkPhantom@@UAEXXZ	0x00023ECD	hkPhantom vftable 0x002B2030 slot 9: the folded empty `ret` (also hkAabbPhantom's and hkSimpleShapePhantom's slot 9)

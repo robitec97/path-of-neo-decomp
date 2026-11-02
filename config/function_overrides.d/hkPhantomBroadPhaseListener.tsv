@@ -1,0 +1,4 @@
+# Function bodies of src/havok/hkdynamics/phantom/hkPhantomBroadPhaseListener.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AFD50	0x001AFD50-0x001AFDC9	the phantom broad phase listener's addCollisionPair: slot 1 of the vftable 0x002B1E5C (only reference); ends with ret 4 at 0x001AFDC7
+0x001AFDD0	0x001AFDD0-0x001AFE30	its removeCollisionPair: slot 2 of 0x002B1E5C (only reference); ends with ret 4 at 0x001AFE2E (tail jump through the phantom's slot 8 at 0x001AFE2A)

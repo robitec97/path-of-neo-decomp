@@ -1,0 +1,4 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/hkCdCollectors.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001A3E80	0x001A3E80-0x001A3E86	slot 1 of vftable 0x002B0F4C (pair collector): `mov byte [ecx+4], 1; ret 8`
+0x001A3E90	0x001A3E90-0x001A3EC3	slot 1 of vftable 0x002B0F54 (closest point collector): compares the point's distance with +0x1C, copies the point to +0x10; ret 4

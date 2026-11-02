@@ -91,3 +91,54 @@ Reply with a short report (under 500 words): what works (with evidence from
 runs), files created, what is stubbed or approximate and why, requests for
 coordinator files, open problems. Write longer notes to
 `docs/findings/port_<module>.md`.
+
+## Havok agents (from 2026-11-02)
+
+Havok (library code linked into the XBE) is reconstructed like Shiny's code:
+behaviourally equivalent C++, every function VALIDATED by `tools/validate.py`
+against the original. So **`docs/AGENT_BRIEFING.md` applies in full**
+(rules, tools, harness lessons, test quality, names, records), together with
+`docs/RECONSTRUCTION.md` ("Parallel work"). This file's "Build and run" is
+only for the port check below.
+
+Why it matters: the Mac build links every reconstructed function into the
+game core; a Havok function that is not reconstructed is a logging stub
+(`$PON_PORT_BUILD/stubbed.txt`) or traps when called through a pointer
+(`indirect call to 0x... : no function there`). The game currently stops in
+Havok while loading its first level.
+
+- Sources: `src/havok/**`; declarations in `src/havok/hkdynamics/hkdynamics.h`,
+  `src/havok/hkcollide/{hkcollide.h,hkShapes.h}`, `src/havok/hkmath/hkmath.h`,
+  `src/Matrix/Shared/havok/HavokLib.h` (the game's view of Havok) and
+  `SX2PhysicsLib.h`. These are shared headers: re-read right before editing,
+  additive edits only, keep `PON_SIZE`; if a layout or a declaration other
+  files use changes, re-validate those files.
+- Examples: `src/havok/hkdynamics/world/hkWorld.cpp`,
+  `src/havok/hkdynamics/world/util/hkWorldCallbackUtil.cpp`,
+  `src/havok/hkcollide/agent/*.cpp`; `docs/findings/hkWorld.md` "Harness
+  notes" (vftables whose slots pop the right bytes, `out=` through stored
+  listener pointers, NULL-handle tests that need an asm barrier).
+- Your findings file(s) from the 2026-11-01 sessions hold decoded
+  semantics: build on them. The earlier sessions' scratch files (read-only):
+  `/private/tmp/claude-501/-Users-robitec-Desktop-Projects-matrix-decompile-v2/d245580b-550e-481d-b056-684b8681e4ec/scratchpad/`
+  (`havok1*`, `havok2`, `havok3`, `hkSolve`, `block204500`).
+- Skip functions reached only from exception-unwind funclets (the port has no
+  exceptions); list them in your findings with the funclet addresses.
+- Functions Ghidra missed (vftable slots, comparators passed as immediates)
+  need `config/function_overrides.d/<File>.tsv` rows (see existing ones).
+- Order: first what the port needs (your range's names in
+  `~/tools/pon-port/build/stubbed.txt`, then vftable slots and callees reached
+  from them), then the rest of the range.
+- Shared machine: 10 cores, ~12 GB free disk. Use `validate.py -j 2` at most,
+  keep scratch files small, never enable unbounded logs.
+- Port check, once near the end: build in your own
+  `PON_PORT_BUILD=~/tools/pon-port/agents/<agent-name>` (full build), check that
+  your files compile into the core and that your functions are gone from
+  `stubbed.txt` and `table_missing.txt`. Run `PathOfNeo` only if your
+  assignment says so.
+- If a usage or session limit stops you, stop; you will be resumed with your
+  transcript.
+
+Report (under 400 words): files; functions per status with addresses;
+functions skipped and why; shared headers changed and why; harness limits;
+what the port still needs from your range.

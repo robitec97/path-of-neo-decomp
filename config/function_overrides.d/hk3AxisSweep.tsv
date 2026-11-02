@@ -1,3 +1,7 @@
 # Corrections to Ghidra's function boundaries for src/havok/hkcollide/broadphase/hk3AxisSweep.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
 address	ranges	evidence
 0x00208AC0	0x00208AC0-0x00208AD6	the end point arrays' out-of-line hkArray constructor: missed by Ghidra (only pushed as the constructor argument of the eh vector constructor iterator by 0x00208FED)
+0x00206F90	0x00206F90-0x00206FA9	the class's operator delete (memory class 0x1C, size from +4): missed by Ghidra (no code reference; padding after the null collision filter's code, before 0x00206FB0)
+0x002072F0	0x002072F0-0x00207300	slot 13 of the 3-axis sweep's vftable 0x002BA080: missed by Ghidra (reached only through the vftable)
+0x00208310	0x00208310-0x0020837A	slot 7 of the 3-axis sweep's vftable 0x002BA080 (getAllAabbs, ret 4): missed by Ghidra (reached only through the vftable)
+0x00208380	0x00208380-0x00208396	slot 8 of the 3-axis sweep's vftable 0x002BA080 (getAabb: `jmp 0x00207310`): missed by Ghidra (reached only through the vftable)

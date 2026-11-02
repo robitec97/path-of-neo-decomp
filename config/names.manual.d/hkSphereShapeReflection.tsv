@@ -1,0 +1,9 @@
+address	name	kind
+# evidence: reflection table 0x002B1914 entry 3 (name "hkSphereShape" 0x002B192C): 0x0019A9C0 (hkSphereShape::getCinfo) with the arguments (descriptive)
+0x001A3ED0	hkSphereShape_getCinfoFunc	function
+# evidence: returns 0x0037B3E4, the description of "hkSphereShape"; slot 3 of the sphere's vftable 0x002B14C8
+0x001A3EE0	hkSphereShape_getClassType	function
+# evidence: reflection table 0x002B1914 entry 0: 0x10 bytes, memory class 0x22, the sphere's info constructor 0x0019AD00 (descriptive)
+0x001A3EF0	hkSphereShape_create	function
+# evidence: reflection table 0x002B1914 entry 1: placement construction of the convex info 0x0019A070 (descriptive)
+0x001A3F50	hkSphereShapeCinfo_construct	function

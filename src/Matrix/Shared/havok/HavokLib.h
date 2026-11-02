@@ -246,6 +246,10 @@ struct hkTransform {
     // w row ignored); this = a^-1 * b.
     void set4x4ColumnMajor(const f32* p);                                 // 0x001B6780
     void setMulInverseMul(const hkTransform& a, const hkTransform& b);    // 0x001B68D0
+    // Library (inline; out-of-line copy 0x001AC900, src/havok/hkdynamics/
+    // phantom/hkSimpleShapePhantom.cpp): rotation and translation (x, y, z)
+    // within epsilon. Hidden result pointer explicit.
+    hkBool* isApproximatelyEqual(hkBool* result, const hkTransform& t, f32 epsilon) const;
 };
 PON_SIZE(hkTransform, 0x40);
 PON_REF(0x001B6710, &hkTransform::get4x4ColumnMajor_001B6710);
@@ -320,8 +324,19 @@ struct hkCollidable {
 };
 PON_SIZE(hkCollidable, 0x24);
 
+// Selects the inline copy of a library constructor that the original also
+// emitted out of line (MSVC inlined it at some call sites and called the copy
+// at others).
+struct hkInlined {};
+
 class hkWorldObject : public hkSerializable {
 public:
+    // Library: a world object for a shape (NULL for AABB phantoms) and a
+    // collidable type (2: phantom), no properties. Inline; the out-of-line copy
+    // 0x001ABE70 (src/havok/hkdynamics/phantom/hkAabbPhantom.cpp) is called by
+    // hkShapePhantom's constructor, hkAabbPhantom's inlines it (hkInlined).
+    hkWorldObject(const hkShape* shape, s32 type);              // 0x001ABE70
+    hkWorldObject(const hkShape* shape, s32 type, hkInlined);
     // The value of a property, 0 if there is none (callers read the value
     // from their own result variable).
     hkPropertyValue getProperty(u32 key) const;          // 0x000FA412 (SX2AntiGravityAction.cpp)
@@ -346,6 +361,23 @@ PON_OFFSET(hkWorldObject, m_world, 0x08);
 PON_OFFSET(hkWorldObject, m_collidable, 0x0C);
 PON_OFFSET(hkWorldObject, m_properties, 0x30);
 PON_SIZE(hkWorldObject, 0x3C);
+inline hkWorldObject::hkWorldObject(const hkShape* shape, s32 type, hkInlined) {
+    m_world = NULL;
+    m_collidable.m_shape = (hkShape*)shape;
+    m_collidable.m_shapeKey = 0xFFFFFFFF;
+    m_collidable.m_motion = NULL;
+    m_collidable.m_parent = NULL;
+    m_collidable.m_broadPhaseHandle[0] = 0;
+    m_collidable.m_broadPhaseHandle[1] = 0;
+    m_collidable.m_type = type;
+    m_collidable.m_collisionFilterInfo = 0;
+    m_collidable.m_owner = this;
+    m_properties.m_data = NULL;
+    m_properties.m_size = 0;
+    m_properties.m_capacityAndFlags = (s32)0x80000000;
+    if (shape != NULL)
+        ((hkShape*)shape)->addReference();
+}
 PON_REF(0x000FA412, &hkWorldObject::getProperty);
 PON_REF(0x000FA44A, &hkWorldObject::hasProperty);
 PON_REF(0x001AB740, &hkWorldObject::removeProperty_001AB740);
@@ -787,11 +819,20 @@ public:
     virtual void listener_vf02(hkEntity* entity);   // slot 2: the entity is being removed (hypothesis)
     virtual void listener_vf03();
 };
+// Inline (the library's destructors store its vftable 0x002B1FCC themselves,
+// e.g. ~hkConstraint 0x001AD3B0; config/symbols.d/hkConstraint.tsv binds it).
+// The empty statement keeps clang's vftable store.
+inline hkEntityListener::~hkEntityListener() {
+    ;
+}
 
 // hkAction: hkSerializable, with hkEntityListener at +8. Slot 5 is
 // applyAction(stepInfo).
 class hkAction : public hkSerializable, public hkEntityListener {
 public:
+    // Memory class 0x24 (hkUnaryAction's deleting destructor 0x001ABB40; the
+    // game's actions declare the same allocator themselves).
+    HK_DECLARE_ALLOCATOR(HK_MEMCLASS_ACTION)
     virtual void applyAction(const void* stepInfo);   // slot 5
     virtual void getEntities(hkArray<hkEntity*>& entities);   // slot 6 (hkUnaryAction: 0x001ABB70)
 
@@ -800,11 +841,15 @@ public:
     u32 m_userData;       // 0x14: SX2AntiGravityAction stores its property key there
 };
 
+// Library: src/havok/hkdynamics/action/hkUnaryAction.cpp (vftables 0x002B1FEC,
+// at +8 0x002B1FDC).
 class hkUnaryAction : public hkAction {
 public:
     hkUnaryAction(hkEntity* entity);   // 0x001ABAD0
     ~hkUnaryAction();                  // 0x001ABA50
     void listener_vf02(hkEntity* entity) override;   // 0x001ABA30 (library; SX2LevitateLaunchAction calls it)
+    const hkClass* getClassType() override;                   // 0x001ABBB0 (hkClass 0x0037B48C)
+    void getEntities(hkArray<hkEntity*>& entities) override;  // 0x001ABB70
     hkEntity* m_entity;   // 0x18
 };
 PON_SIZE(hkUnaryAction, 0x1C);
@@ -823,9 +868,16 @@ inline HK_COPY_BORDER hkWorldDeletionListener::~hkWorldDeletionListener() {
 }
 
 // The event of a phantom overlap callback: the phantom, then the collidable.
+// The library's "added" event (hkPhantom::fireCollidableAdded 0x001ABBC0) adds
+// the flag it was called with and the verdict the listeners may change
+// (nonzero: the collidable is not added; it starts as flag != 0). The
+// "removed" event has the first three fields only (library header
+// havok/hkdynamics/phantom/hkPhantom.h).
 struct hkCollidableAddedEvent {
     class hkPhantom* m_phantom;
     hkCollidable* m_collidable;
+    hkBool m_alreadyOverlapping;    // 0x08 (library; name hypothesis)
+    s32 m_reject;                   // 0x0C (library; name hypothesis)
 };
 
 class hkPhantomOverlapListener {
@@ -853,26 +905,68 @@ PON_OFFSET(hkAabbPhantomCinfo, m_aabbMin, 0x20);
 PON_SIZE(hkAabbPhantomCinfo, 0x40);
 
 // hkPhantom: slots 5-9 (7/8: an overlapping collidable is added / removed).
+// Library: src/havok/hkdynamics/phantom/ (vftable 0x002B2030: slots 5-8
+// _purecall, 9 the folded empty function 0x00023ECD). The library's hkPhantom
+// ends at 0x54; this view keeps its subclasses' first fields in m_54
+// (hkAabbPhantom's AABB at 0x60; hkShapePhantom's shape type at 0x54 and
+// motion at 0x60), which the library reaches through
+// havok/hkdynamics/phantom/hkPhantom.h.
+class hkPhantomListener;
 class hkPhantom : public hkWorldObject {
 public:
-    virtual void vf05();
+    HK_DECLARE_ALLOCATOR(HK_MEMCLASS_PHANTOM)
+    // Library constructors (inline): the shape phantom's calls hkWorldObject's
+    // out-of-line copy, the AABB phantom's inlines it.
+    hkPhantom(const hkShape* shape, s32 type) : hkWorldObject(shape, type) {
+        initLists();
+    }
+    hkPhantom(const hkShape* shape, s32 type, hkInlined inl) : hkWorldObject(shape, type, inl) {
+        initLists();
+    }
+    void initLists() {
+        m_overlapListeners.m_data = NULL;
+        m_overlapListeners.m_size = 0;
+        m_overlapListeners.m_capacityAndFlags = (s32)0x80000000;
+        m_phantomListeners.m_data = NULL;
+        m_phantomListeners.m_size = 0;
+        m_phantomListeners.m_capacityAndFlags = (s32)0x80000000;
+        m_collidable.m_owner = this;   // stored again after hkWorldObject's constructor
+    }
+    ~hkPhantom();                          // 0x001AC1E0 (library)
+    virtual s32 getType();                 // slot 5: 0 AABB, 1 simple shape, 2 caching shape phantom
     virtual void calcAabb(hkAabb& aabb);   // slot 6 (the world queries the broad phase with it)
+    // Slot 7: a1 is a byte flag (the collidable may already be in the list).
     virtual void addOverlappingCollidable(hkCollidable* collidable, int a2);   // slot 7 (two words popped)
     virtual void removeOverlappingCollidable(hkCollidable* collidable);        // slot 8
-    virtual void vf09();
+    virtual void vf09();   // slot 9: the overlaps' shape collection filters are to be updated (hypothesis)
 
     // Library.
     void addPhantomOverlapListener_001AC1A0(hkPhantomOverlapListener* listener);
+    s32 fireCollidableAdded(hkCollidable* collidable, hkBool alreadyOverlapping);   // 0x001ABBC0
+    void fireCollidableRemoved(hkCollidable* collidable, hkBool found);             // 0x001ABC20
+    void updateBroadPhase(const hkAabb& aabb);                                      // 0x001AC2A0
 
-    u8 m_3C[0x80 - 0x3C];
+    hkArray<hkPhantomOverlapListener*> m_overlapListeners;   // 0x3C
+    hkArray<hkPhantomListener*> m_phantomListeners;          // 0x48: told when the phantom is destroyed
+    u8 m_54[0x80 - 0x54];
 };
 PON_REF(0x001AC1A0, &hkPhantom::addPhantomOverlapListener_001AC1A0);
+PON_OFFSET(hkPhantom, m_overlapListeners, 0x3C);
 
+// Library: src/havok/hkdynamics/phantom/hkAabbPhantom.cpp (vftable 0x002B2058;
+// slot 5 is the folded `return 0` 0x001B60E0). The AABB is at 0x60 (m_54).
 class hkAabbPhantom : public hkPhantom {
 public:
     HK_DECLARE_ALLOCATOR(HK_MEMCLASS_PHANTOM)
     hkAabbPhantom(const hkAabbPhantomCinfo* info);   // 0x001ABF00
     ~hkAabbPhantom();                                // 0x001ABF90
+    const hkClass* getClassType() override;                                     // 0x001AC060 (hkClass 0x0037B4B4)
+    void calcAabb(hkAabb& aabb) override;                                       // 0x001ABDB0
+    void addOverlappingCollidable(hkCollidable* collidable, int a2) override;   // 0x001ABDD0
+    void removeOverlappingCollidable(hkCollidable* collidable) override;        // 0x001ABD40
+    void getCinfo(hkAabbPhantomCinfo& info) const;                              // 0x001ABC60
+    void updateFromCinfo(const hkAabbPhantomCinfo& info);                       // 0x001ABC90
+    void setAabb(const hkAabb& aabb);                                           // 0x001ABD20
     hkArray<hkCollidable*> m_overlappingCollidables;   // 0x80
     u8 m_8C[0x90 - 0x8C];
 };

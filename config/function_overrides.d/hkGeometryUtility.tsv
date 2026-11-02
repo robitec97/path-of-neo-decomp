@@ -1,0 +1,5 @@
+# Function bodies Ghidra missed in src/havok/hkutilities/hkGeometryUtility.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001B75D0	0x001B75D0-0x001B7635	x, y, z lexicographic less of two hkVector4 (cdecl, hkBool result pointer): passed as an immediate to the quicksort 0x001B76D0 (push 0x1b75d0 at 0x001BA471 and 0x001BC8B0); last ret at 0x001B7635, int3 padding to 0x001B7640
+0x001B7670	0x001B7670-0x001B7692	less of the floats at +4 (an edge's angle): passed to the quicksort 0x001B7990 (push 0x1b7670 at 0x001BB118 and 0x001BB79C); ret at 0x001B7692, int3 padding to 0x001B76A0
+0x001B76A0	0x001B76A0-0x001B76C2	less of the floats at +0x10 (a wrap candidate's key): passed to the quicksort 0x001B77F0 (push 0x1b76a0 at 0x001BC18C); ret at 0x001B76C2, int3 padding to 0x001B76D0

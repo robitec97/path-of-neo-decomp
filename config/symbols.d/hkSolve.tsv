@@ -1,0 +1,3 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkconstraintsolver/hkSolve.cpp that PON_REF cannot name
+symbol	address	note
+_time	0x00211E6B	CRT time (LIBCMT: KeQuerySystemTime, minus 116444736000000000, __aulldiv by 10^7, stored through the argument if non-NULL); only caller hkTime_00211E60 (Havok's keycode check)

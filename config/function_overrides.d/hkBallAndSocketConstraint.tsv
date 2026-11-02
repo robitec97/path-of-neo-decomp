@@ -1,0 +1,6 @@
+# Function bodies of src/havok/hkdynamics/constraint/hkBallAndSocketConstraint.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AF810	0x001AF810-0x001AF81E	getCinfoFunc of the hkClass function table 0x002B2CFC (only reference): push arg 2, ECX = arg 1, call 0x001AF940, ret
+0x001AF820	0x001AF820-0x001AF82E	updateFromCinfoFunc of 0x002B2CFC: the same shape calling 0x001AFA50
+0x001AF8C0	0x001AF8C0-0x001AF924	initCinfoFunc of 0x002B2CFC (only reference): aligned frame, NULL test, the cinfo constructor inlined
+0x001AFA40	0x001AFA40-0x001AFA47	slot 0 of the +8 vftables 0x002B222C, 0x002B2418, 0x002B2D30 (only references): sub ecx, 8; jmp 0x001AD980

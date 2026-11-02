@@ -1,0 +1,22 @@
+address	name	kind
+# evidence: (all) the GJK ("Gsk") solver of the convex agents (hkGskAgent.cpp calls 0x001A16B0 / 0x001A17A0 / 0x001A3080 / 0x001A1AA0); names descriptive
+# evidence: hkGskAgent.cpp declares hkGskCache::init (PON_REF); support vertices of both shapes, ids into the 12-byte cache
+0x001A16B0	hkGskCache::init	function
+# evidence: hkGskAgent.cpp declares hkGskCache::initTriangle (PON_REF); B a triangle: ids 0, 0x10, 0x20
+0x001A17A0	hkGskCache::initTriangle	function
+# evidence: weights of a triangle's vertices set to -1 by projections; called only by 0x001A1D20 (EDI convention)
+0x001A18F0	hkGsk_selectTriangleVertex	function
+# evidence: hkGskAgent.cpp declares hkGsk::getClosestPoints (PON_REF); fills the agents' output
+0x001A1AA0	hkGsk::getClosestPoints	function
+# evidence: three edge cross products dotted with the triangle normal (movmskps & 7) into +0x160
+0x001A1B40	hkGsk::getTriangleRegion	function
+# evidence: tetrahedron face ratios (1e-6, 1.1), else 0x001A18F0; EAX/EBX convention
+0x001A1D20	hkGsk_getTetrahedronFace	function
+# evidence: 2-vertex side against 3-vertex side (plane crossing, closest segments)
+0x001A1F80	hkGsk::reduceEdgeTriangle	function
+# evidence: reduces two triangles after the penetration query to a vertex or the closest edges
+0x001A2360	hkGsk::reduceSimplex	function
+# evidence: calls 0x001A5810 (timer "TtPenetration") with the simplex, reduces the result
+0x001A25B0	hkGsk::getPenetration	function
+# evidence: hkGskAgent.cpp declares hkGsk::getClosestFeature (PON_REF); the GJK loop
+0x001A3080	hkGsk::getClosestFeature	function

@@ -1,0 +1,9 @@
+# Fake vftable slots and functions of the test fixtures of src/havok/hkdynamics/world/hkSimulationIsland.cpp (addresses outside the image), with the bytes the real ones pop
+address	bytes	evidence
+0x5C1A1010	16	fixture agent slot 4, processCollision(bodyA, bodyB, input, output) (thiscall, ret 0x10)
+0x5C1A1014	0	fixture agent slot 5, release() (thiscall, ret)
+0x5C1A110C	16	fixture contact manager slot 3, processContact(bodyA, bodyB, input, output) (thiscall, ret 0x10)
+0x5C1A1110	0	fixture contact manager slot 4, release() (thiscall, ret)
+0x5C1A1204	12	fixture contact manager factory slot 1, createContactMgr(bodyA, bodyB, input) (thiscall, ret 0xC)
+0x5C1A2014	0	fixture shape slot 5, getType() (thiscall, ret)
+0x5C1A3000	0	fixture agent creation function of the dispatcher's table (cdecl)

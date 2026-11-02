@@ -1,0 +1,4 @@
+# Callee argument types of src/havok/hkdynamics/phantom/hkAabbPhantom.cpp (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001ABBC0		ptr,bool	hkPhantom::fireCollidableAdded(collidable, hkBool): reads the byte only; 0x001ABDD0 / 0x001AC770 / 0x001AD070 push a dword whose upper bytes are a stale stack slot
+0x001ABC20		ptr,bool	hkPhantom::fireCollidableRemoved(collidable, hkBool): reads the byte only; 0x001ABD40 builds it in the argument slot (`push ecx; mov eax, esp; mov [eax], cl`)

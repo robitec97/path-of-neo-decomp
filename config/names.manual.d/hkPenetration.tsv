@@ -1,0 +1,46 @@
+address	name	kind
+# evidence: (all) the penetration depth code reached from the GJK solver 0x001A25B0 through 0x001A5810 (timer "TtPenetration" 0x002B19F8); names descriptive (hypotheses)
+# evidence: the smallest distance (+0x10) of the 0x50-byte faces (array at +0x1B0); called by 0x001A4CB0
+0x001A42E0	hkPolytope::findClosestFace	function
+# evidence: appends a support point (A, B, B in A's space) to the simplex at solver+0x48 and its difference to solver+0x50
+0x001A43C0	hkPenetrationSolver::addVertex	function
+# evidence: three linear congruential numbers (1103515245, 12345) scaled to [lo, hi); called by 0x001A4CB0 with -1e-4 / 1e-4
+0x001A4430	hkPenetrationSolver::randomVector	function
+# evidence: shape A's slot 12 along the direction, shape B's against it (aTb's inverse rotation), B's vertex into A's space
+0x001A44C0	hkPenetrationSolver::getSupport	function
+# evidence: two 0x001A44C0 calls (direction, -direction), keeps the farther along its direction
+0x001A45A0	hkPenetrationSolver::getSupportBothWays	function
+# evidence: the first support point from -translation (or (0, 1, 0)); writes the output (distance sqrt, weight 0.5) when it is at the origin
+0x001A4690	hkPenetrationSolver::start	function
+# evidence: the second support point along / against the first
+0x001A47D0	hkPenetrationSolver::growToSegment	function
+# evidence: the third support point from two directions perpendicular to the segment
+0x001A48C0	hkPenetrationSolver::growToTriangle	function
+# evidence: frees the arrays at +0x2100 (0x20-byte), +0x1B0 (0x50-byte), +0x08 (4-byte) if owned
+0x001A4AF0	hkPolytope::~hkPolytope	function
+# evidence: in-place arrays (100 face pointers at +0x14, 100 faces at +0x1C0, 55 vertices at +0x2110), four vertices, 0x001A5E80
+0x001A4BB0	hkPolytope::hkPolytope	function
+# evidence: the simplex phase (cases by the simplex count), the polytope expansion, the output; called only by 0x001A5810
+0x001A4CB0	hkPenetrationSolver::solve	function
+# evidence: timer "TtPenetration", builds the solver on the stack and calls 0x001A4CB0; called by 0x001A25B0 (cdecl)
+0x001A5810	hkPenetration_calcPenetration	function
+# evidence: a point's plane distance against a window (+0 / +4 of the polytope): 1 / 2 / 4
+0x001A58D0	hkPolytopeFace::classify	function
+# evidence: clears the faces' byte +0x44 and the vertices' +0x10
+0x001A5970	hkPolytope::resetStates	function
+# evidence: recursive flood over the faces' twins collecting horizon edges; frees the face (FLT_MAX distance, free list)
+0x001A59E0	hkPolytope::floodVisible	function
+# evidence: faces from the free list, then from the face array
+0x001A5AB0	hkPolytope::allocFaces	function
+# evidence: unit normal of the three edge vertices and its distance
+0x001A5B30	hkPolytopeFace::computePlane	function
+# evidence: walks to neighbour faces over edges the origin lies outside of (-1e-4, 0.9); called by 0x001A4CB0
+0x001A5C20	hkPolytope::descend	function
+# evidence: window (1e-5, FLT_MAX), classifies the face, then 0x001A59E0
+0x001A5D40	hkPolytope::beginHorizon	function
+# evidence: links the new faces to the horizon edges and the new vertex
+0x001A5DB0	hkPolytope::buildCone	function
+# evidence: the four faces from the table 0x002B1A20, oriented by face 3's plane
+0x001A5E80	hkPolytope::initTetrahedron	function
+# evidence: appends a vertex (+0x2100) and builds its cone (0x001A5AB0, 0x001A5DB0)
+0x001A5FD0	hkPolytope::addVertex	function

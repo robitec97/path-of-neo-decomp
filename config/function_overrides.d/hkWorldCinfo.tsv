@@ -1,0 +1,6 @@
+# Function bodies of src/havok/hkdynamics/world/hkWorldCinfo.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AF700	0x001AF700-0x001AF70E	getCinfoFunc of hkWorld's hkClass function table 0x002B2928 (only reference): push arg 2, ECX = arg 1, call 0x001A6880, ret
+0x001AF710	0x001AF710-0x001AF71E	updateFromCinfoFunc of 0x002B2928: the same shape calling 0x001A69B0
+0x001AF720	0x001AF720-0x001AF725	hkWorld slot 3 (vftable 0x002B1FB8, only reference): mov eax, 0x0037B57C (hkClass "hkWorld"); ret
+0x001AF800	0x001AF800-0x001AF80D	initCinfoFunc of 0x002B2928 (only reference): ECX = arg 1, NULL test, jmp 0x001AF730

@@ -1,0 +1,8 @@
+# Callee types for src/havok/hkcollide/broadphase/hk3AxisSweep.cpp (columns as config/callee_types.tsv)
+address	ret	args	evidence
+0x00206D10	float		hkWorldRayCaster::addBroadPhaseHandle (slot 1 of the casts' collector): returns the fraction left in ST0 (fld of the result's hit fraction); the sweep's casts compare it with x87 compares
+0x00207210		int,int,int,u8	the quicksorts' comparison object is an empty struct passed by value: callers (0x0020A200) push a dword whose low byte they zeroed (upper bytes stale)
+0x002074B0		int,int,int,u8	as 0x00207210 (caller 0x00209600)
+0x00207540		int,int,int,u8	as 0x00207210 (callers 0x0020C360, 0x0020A600)
+0x002075C0		int,int,int,u8	as 0x00207210 (caller 0x0020AD90)
+0x0020A200		int,int,int,bool	the add flag: 0x0020C360 / 0x0020C820 store 1 / 0 into the low byte of a pushed dword (upper bytes stale)

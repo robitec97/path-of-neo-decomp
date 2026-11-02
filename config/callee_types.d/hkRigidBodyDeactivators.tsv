@@ -1,0 +1,2 @@
+address	ret	args	evidence
+0x001B3C50	double		the spatial deactivator's radius from the shape: `fld dword ptr [esi + 8]` before `ret 4` (the constructor 0x001B3D20 pops it with fstp st(0))

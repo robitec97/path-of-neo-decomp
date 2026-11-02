@@ -1,0 +1,5 @@
+# address<TAB>ret<TAB>args<TAB>evidence (see config/callee_types.tsv)
+address	ret	args	evidence
+0x001BA550		ptr,bool,ptr,ptr	hkGeom_copyKeptEdges(src, hkBool flag, dst, map): 0x001BAA60 passes the flag by value as `push ecx; mov byte ptr [esp], 1 / 0` (stale upper bytes); the callee never reads it
+0x001BB350		ptr,ptr,ptr,bool,ptr	hkGeom_classifySeamEdges(result, hull, otherEdges, isLeft, band): reads only byte ptr [esp+0x3c] of the flag; 0x001BB7E0 pushes it as `push ecx; mov byte ptr [esp], 1 / 0`
+0x001B8860	double		hkGeom_wrapAngle: returns its x87 result in ST0 unrounded (2 - y / x, x / y + 4, ...); its callers store it with fstp dword

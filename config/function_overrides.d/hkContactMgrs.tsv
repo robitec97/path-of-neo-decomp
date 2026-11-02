@@ -1,0 +1,15 @@
+# Function bodies of src/havok/hkdynamics/collide/hkContactMgrs.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001B2810	0x001B2810-0x001B2814	the report contact manager's slots 5 and 6 (folded): vftable 0x002B304C entries at 0x002B3060 / 0x002B3064 (only references): xor eax, eax; ret 4
+0x001B2890	0x001B2890-0x001B291E	the report contact manager's processContact: slot 3 of 0x002B304C (only reference); ret 0x10 at 0x001B291C
+0x001B2A40	0x001B2A40-0x001B2A97	the quality-2 factory's createContactMgr: slot 1 of its vftable 0x002B306C (only reference); ret 0xC at 0x001B2A95
+0x001B2DA0	0x001B2DA0-0x001B2DB6	the simple constraint contact manager's getContactPoint: slot 6 of its vftable 0x002B3080 (only reference); ret 4 at 0x001B2DB4
+0x001B2DC0	0x001B2DC0-0x001B2DD9	its getContactPointProperties: slot 5 of 0x002B3080 (only reference); ret 4 at 0x001B2DD7
+0x001B2E30	0x001B2E30-0x001B2E37	its getAllContactPointIds: slot 7 of 0x002B3080 (only reference): add ecx, 0x30; jmp 0x001B2DE0
+0x001B2E40	0x001B2E40-0x001B2F0B	its processContact: slot 3 of 0x002B3080 (only reference); ret 0x10 at 0x001B2F09
+0x001B30F0	0x001B30F0-0x001B30FA	both contact managers' slot 4 (cleanup: delete this): entries 0x002B305C / 0x002B3090 (only references); ret at 0x001B30FA
+0x001B31B0	0x001B31B0-0x001B321C	the quality-1 factory's createContactMgr: slot 1 of its vftable 0x002B3078 (only reference); ret 0xC at 0x001B321A
+0x001B3220	0x001B3220-0x001B326E	the world's +0x250 object's slot 1: vftable 0x002B1E9C entry 0x002B1EA0 (only reference); ret 0xC at 0x001B3264-0x001B326C
+0x001B3280	0x001B3280-0x001B3285	hkConstraint's getClassType: slot 3 of its vftable 0x002B21F8 (only reference): mov eax, 0x0037B66C; ret
+0x001B3290	0x001B3290-0x001B3295	hkPhantom's getClassType: slot 3 of 0x002B2030 (only reference): mov eax, 0x0037B694; ret
+0x001B32B0	0x001B32B0-0x001B32B5	hkShapePhantom's getClassType: slot 3 of 0x002B2110 (only reference): mov eax, 0x0037B6BC; ret

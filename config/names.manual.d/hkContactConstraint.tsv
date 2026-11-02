@@ -1,0 +1,23 @@
+address	name	kind
+# evidence: `ret 4`, shared by many library vftables (folded)
+0x001B60D0	hkIgnoreOneArgument_001B60D0	function
+# evidence: `xor eax, eax; ret`, shared by many library slots and direct calls (folded)
+0x001B60E0	hkReturnZero_001B60E0	function
+# evidence: slot 8 of 0x002B33C4: returns 11
+0x001B60F0	hkContactConstraint_getType_001B60F0	function
+# evidence: removes a point by id, tells the island (slot 3) the space it gave back (name hypothesis)
+0x001B6100	hkContactConstraint_removeContactPoint_001B6100	function
+# evidence: slot 10 of 0x002B33C4 (name hypothesis)
+0x001B6200	hkContactConstraint_getConstraintInfo_001B6200	function
+# evidence: slot 9 of 0x002B33C4: calls the contact Jacobian builder 0x0020F740
+0x001B6260	hkContactConstraint_buildJacobian_001B6260	function
+# evidence: last free (0xFF) slot of the id map, else pushes one (name hypothesis)
+0x001B6290	hkContactConstraint_allocateId_001B6290	function
+# evidence: adds a point, tells the island (slot 2), returns the id (name hypothesis)
+0x001B62F0	hkContactConstraint_addContactPoint_001B62F0	function
+# evidence: stores vftables 0x002B33C4 / 0x002B33B4; called by 0x001B3100 (the quality-1 contact manager)
+0x001B6470	hkContactConstraint_ctor_001B6470	function
+# evidence: slot 0 of 0x002B33B4: this - 8, jmp 0x001B6540
+0x001B6530	hkContactConstraint_listenerDeletingDtor_001B6530	function
+# evidence: slot 0 of 0x002B33C4: 0x001B2FC0, memory class 0x27
+0x001B6540	hkContactConstraint_deletingDtor_001B6540	function

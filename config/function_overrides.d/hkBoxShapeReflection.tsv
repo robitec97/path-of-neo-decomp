@@ -1,0 +1,4 @@
+# Function bodies Ghidra missed in src/havok/hkcollide/shape/hkBoxShapeReflection.cpp (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001A3F90	0x001A3F90-0x001A3F9E	reflection table 0x002B194C entry 3 (cdecl): call 0x0019AE00 with the arguments, ret
+0x001A3FA0	0x001A3FA0-0x001A3FA5	`mov eax, 0x0037B40C; ret`: slot 3 of the box's vftable (0x002B161C)

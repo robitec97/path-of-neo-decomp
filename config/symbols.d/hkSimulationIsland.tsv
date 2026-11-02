@@ -1,0 +1,4 @@
+# symbol<TAB>address<TAB>note: symbols of src/havok/hkdynamics/world/hkSimulationIsland.cpp that PON_REF cannot name
+symbol	address	note
+??_7hkSimulationIsland@@6BhkConstraintOwner@@@	0x002B2FDC	the island's vftable (no RTTI): deleting destructor 0x001B1E30, removeConstraint 0x001AFF40, addConstraintInfo 0x001AFE40, removeConstraintInfo 0x001AFE90, 0x001AFEC0, 0x001AFED0; stored by 0x001B1030 / 0x001B10F0
+??_7hkSimulationIsland@@6BhkBroadPhaseListener@@@	0x002B2FD0	its broad phase listener vftable (+0x1C): deleting destructor thunk 0x001B10E0, addCollisionPair 0x001B0C60, removeCollisionPair 0x001AFFD0

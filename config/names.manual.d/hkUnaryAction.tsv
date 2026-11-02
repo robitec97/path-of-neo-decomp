@@ -1,0 +1,13 @@
+address	name	kind
+# evidence: Havok class name "hkUnaryAction" (0x002B2020) next to the vftables; the game's actions (RTTI: SX2AntiGravityAction : hkUnaryAction) call it as their base constructor / destructor; slot 3 returns hkClass 0x0037B48C
+0x001ABAD0	hkUnaryAction::hkUnaryAction	function
+0x001ABA50	hkUnaryAction::~hkUnaryAction	function
+0x001ABB40	hkUnaryAction::`scalar deleting destructor'	function
+0x001ABA20	hkUnaryAction_deletingDtorThunk_001ABA20	function
+0x001ABBB0	hkUnaryAction::getClassType	function
+# evidence: slot 6 of the action vftables; hkWorld::addAction (0x001A8AE0) reads the entities it appends (name hypothesis)
+0x001ABB70	hkUnaryAction::getEntities	function
+# evidence: hkEntityListener slot 2 override; removes the action from its world (0x001A6A50); SX2LevitateLaunchAction's override calls it (name hypothesis: the entity is being removed)
+0x001ABA30	hkUnaryAction::listener_vf02	function
+# evidence: slot 0 of hkEntityListener's vftable 0x002B1FCC (stores it, global delete)
+0x001AB9E0	hkEntityListener::`scalar deleting destructor'	function

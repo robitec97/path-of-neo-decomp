@@ -1,0 +1,4 @@
+# address<TAB>registers<TAB>evidence (see config/custom_conventions.tsv)
+address	registers	evidence
+0x001A18F0	edi	hkGsk_selectTriangleVertex(vertices, p, weights): reads EDI (the four vertices; mov [esp+0xc], edi; [edi+0x30]) without setting it; its only caller 0x001A1D20 keeps the vertices in EDI and pushes p and the weights (cdecl, add esp, 8)
+0x001A1D20	eax,ebx	hkGsk_getTetrahedronFace(vertices, p, sign): reads EAX (mov edi, eax: the four vertices) and EBX (movaps xmm3, [ebx]: p) without setting them; its callers 0x001A3080 / 0x001A25B0 load both and push the sign (cdecl, add esp, 4)

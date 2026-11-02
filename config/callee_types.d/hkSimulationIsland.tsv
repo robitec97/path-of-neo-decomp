@@ -1,0 +1,2 @@
+# Corrections for callees of src/havok/hkdynamics/world/hkSimulationIsland.cpp (columns as config/callee_types.tsv)
+0x001B0280	float		hkSimulationIsland_getMinDistance: the smallest point distance (or FLT_MAX) in ST0 (fld from memory, fcom, fstp st(0) / fld)

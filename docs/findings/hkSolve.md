@@ -1,116 +1,153 @@
 # hkSolve (0x0020CC20-0x0020EE3F, plus 0x00211E60)
 
-Planned file: src/havok/hkconstraintsolver/hkSolve.cpp. **Status: analysis only, no code
-written yet** (session stopped by the coordinator before the first function was coded).
-Nothing in this range is reconstructed; no config rows were added except names.
+File: src/havok/hkconstraintsolver/hkSolve.cpp. Config: config/symbols.d/hkSolve.tsv (`_time`
+0x00211E6B), config/names.manual.d/hkSolve.tsv.
 
-## Observed
+## Status
 
-### Accessors (callers: only the solver 0x0020D040)
-- 0x0020CC20: thiscall, 1 arg, `ret 4`: `return this + index * 32`.
-- 0x0020CC30: thiscall, 1 arg, `ret 4`: `return this + index * 48`.
+| Address | Function | Status |
+|---|---|---|
+| 0x0020CC20 | hkJacobianAngularRow_0020CC20::next (this + n * 0x20) | VALIDATED |
+| 0x0020CC30 | hkJacobianRow_0020CC30::next (this + n * 0x30) | VALIDATED |
+| 0x0020CC40 | hkKeycode_hash_0020CC40 | VALIDATED |
+| 0x0020CED0 | hkKeycode_check_0020CED0 | VALIDATED |
+| 0x0020D040 | hkSolveConstraints_0020D040 (the solver, 7,511 bytes) | VALIDATED |
+| 0x00211E60 | hkTime_00211E60 (`time(NULL)`) | VALIDATED |
 
-### Key hash 0x0020CC40 (cdecl, 1 arg: key string; caller 0x0020CED0 only)
-- Frame 0x184: `u32 hash` (+0x10), `u32 weights[64]` (+0x14), `char product[64]` (+0x114),
-  `char key[64]` (+0x154). Both byte buffers zeroed (64 iterations, from the end).
-- weights = {2,3,1,2,3,1,4,3,2,1,3,1,2,2,3,3} repeated 4 times (stored with movs).
-- key copied: `for (i = 0; i < 64 && s[i]; i++) key[i] = s[i]`; product likewise from
-  "rigidbodysoftcloth" (.rdata 0x002BA0D0, read by index).
-- Hash (chars are signed, sums unsigned 32-bit):
-  ```
-  hash = 0; rolling = 0xC18F77A2; mul = 1;
-  for i in 0..63:
-      x = (u32)(product[i] ^ key[i]) * 0x01010101
-      hash += mul ? x * weights[i] : x / weights[i]     // unsigned div
-      mul = 1 - mul
-      for j in 0..i-1:                                    // signed test i > 0
-          rolling = (rolling + rolling) ^ ((u32)(product[j] + key[j]) * 0x01010101)
-          hash += rolling
-  return hash
-  ```
+0x00211E6B is LIBCMT `time` (bound by name; the port has port/libc/time.c). Nothing in the
+range is reached only from exception funclets; nothing skipped.
 
-### Key check 0x0020CED0 (cdecl, no args; caller: the solver, once, while flag 0x00396A20 is 0)
-- Data: key word 0x0029FE84 = 0x6F464AB9 (non-zero: the game takes path 1); pointer
-  0x002D6F3C -> 0x0029FE88 "SHINYMATRIX2"; .rdata 0x002BA0C8 = 0x0102F7FE (read from
-  memory, not an immediate); .rdata 0x002BA0CC = "PC".
-- Path 1 (key word != 0): `if (keyWord == hash(*0x002D6F3C)) flag = 1; else
-  error(0x002BA160 "Havok client keycode is invalid ... keycode.cpp ...")`.
-- Path 2 (key word == 0, evaluation key): `now = 0x00211E60()`; find the first '-' (string
-  end -> error), then the next '-' (end -> error); the text between must equal "PC" char by
-  char (`c == 0 || d == 0 || c != d` -> error, d read from 0x002BA0CC + index; loop skipped
-  when empty); then 8 letters after the second '-': `code = sum((q[k] - 'A') << 4*(k-1))`,
-  k = 1..8 (k=8 compiled as `(c << 28) - 0x10000000`), `code ^= *(u32*)0x002BA0C8`;
-  `expiry = code - code % 86400` (signed idiv); valid if `expiry > now && expiry - now <
-  15552000` (signed; 180 days), else error(0x002BA0E8 "Havok evaluation key has expired or
-  is invalid ..."). Valid sets byte 0x00396A20 = 1.
-- Error report: 0x00182D00 (cdecl, 1 arg, part 1's hkError.cpp).
-- Three separate error call sites (0x0020D00D, 0x0020D01C, 0x0020D02C) differ only in which
-  registers they pop; one call in C.
+## The licence keycode (observed)
 
-### time 0x00211E60 / 0x00211E6B
-- 0x00211E60: `push 0; call 0x00211E6B; add esp, 4; ret` -> `return time(NULL)`.
-- 0x00211E6B is LIBCMT `time` (KeQuerySystemTime, minus 116444736000000000, `__aulldiv` by
-  10^7, store through the argument if non-NULL). **Planned binding (not yet added):**
-  `extern "C" long time(long* timer);`, row `_time	0x00211E6B	...` in
-  config/symbols.d/hkSolve.tsv; do not reconstruct 0x00211E6B (port/libc provides `time`).
-  Inventory bounds of 0x00211E60 are correct (0x00211E60-0x00211E6A); no override needed.
+- 0x0020CED0 (cdecl, no arguments; called by the solver while byte 0x00396A20 is 0).
+  Key word 0x0029FE84 = 0x6F464AB9 (.data), key string pointer 0x002D6F3C -> 0x0029FE88
+  "SHINYMATRIX2".
+- Key word != 0 (the game): `flag = (word == hash(string))`, else error 0x002BA160 ("Havok
+  client keycode is invalid", hkErrorReport 0x00182D00). **hash("SHINYMATRIX2") = 0x6F464AB9**
+  (computed from the reconstruction's algorithm, scratch hash.py), so the game passes.
+  `time()` is **not** called on this path; there is no date window.
+- Key word == 0 (evaluation keys, never in this game): `now = time(NULL)`; the string must
+  be `<anything>-<platform>-<8 letters>`; the platform text must be a prefix of "PC"
+  (0x002BA0CC; the loop stops at the second dash, so "P" and "" pass too); the letters
+  give the nibbles (`(c - 'A') << 4k`, OR, signed chars) of a time, XOR 0x0102F7FE
+  (0x002BA0C8), rounded down to a whole day (signed `%`); valid if `expiry > now` and
+  `expiry - now < 15552000` (180 days, signed). Else error 0x002BA0E8.
+- Hash 0x0020CC40: both strings copied into zeroed 64-byte buffers (signed chars, at most
+  64), weights {2,3,1,2,3,1,4,3,2,1,3,1,2,2,3,3} x 4, `x = (p[i] ^ k[i]) * 0x01010101`,
+  `hash += (i even) ? x * w[i] : x / w[i]` (unsigned), and a rolling term
+  `r = (r + r) ^ ((p[j] + k[j]) * 0x01010101)` added for every j < i (r starts 0xC18F77A2
+  and is never reset).
 
-### Solver 0x0020D040 (cdecl, 4 args, returns int 0/1; caller: solver step 0x001B5D30)
-- Inventory bodies are correct: 0x20D040-0x20EAFB, 0x20EB00-0x20EC08, 0x20EC10-0x20EDA1. The
-  three jump tables are data after the code and are not Ghidra functions (no not_functions
-  row needed): 0x0020EDA4 (17 dwords, main schema switch, index = signed byte, `ja` to
-  0x20D0B4 for > 16: the default re-dispatches the same byte, i.e. an infinite loop / compiled
-  out assert), 0x0020EDE8 (7 dwords, switch at 0x20E7FB), 0x0020EE04 (8 dwords) with the byte
-  index table 0x0020EE24 = 00 01 02 03 04 02 02 05 06 04 04 02 04 02 07 07 07 (switch at
-  0x20EC1C). 0x0020EDA2 is `mov edi, edi` padding.
-- Prologue: `and esp, -16; sub esp, 0xB4`. If byte 0x00396A20 == 0: call 0x0020CED0; if still
-  0 return 0. Normal end (0x20ED96) returns 1.
-- Arguments as the step 0x001B5D30 passes them: arg0 = solver info (its own arg1; +4, +8,
-  +0xC, +0x10 floats (tau / damping-like factors), +0x1C iteration count, loop skipped to
-  0x20EBF1 if <= 0); arg1 = schema stream in the hkSolverBuffer (instance 0x003969EC) region 3,
-  terminated by the dword 0x400 the step writes (type byte 0); arg2 = buffer start
-  (accumulators: type byte 2, a 0x80-byte zero accumulator for the fixed body, then one per
-  motion built by motion slot 3, type byte 3 at the end); arg3 = the impulse array the step
-  zeroes (info+0x18 dwords).
-- Schema record header (0x18 bytes): +4 Jacobian pointer, +0xC accumulator A, +0x10
-  accumulator B; the row records that follow are typed by their first byte.
-- Accumulator layout (from the impulse code): +0x10 linear velocity, +0x20 angular velocity,
-  +0x30 inverse mass (w) / inverse inertia (xyz).
-- Jacobian row (0x30 bytes): +0 linear, +0x10 angular A, +0x20 angular B; w lanes: +0xC rhs,
-  +0x1C / +0x2C effective-mass terms (2-row coupling uses +0x2C, +0x5C and schema +4).
-- Velocity along a row: SSE `((linA - linB) * lin) + (angA * jA + angB * jB)` summed as
-  `(v1 + v0) + v2` (shufps 0x55 / 0xAA, addss).
-- Impulse application (SSE): `imA = splat(x) * accA.invMass`, `imB = splat(x) *
-  accB.invMass`; `accA.lin += splat(imA.w) * lin`, `accB.lin -= splat(imB.w) * lin`,
-  `accA.ang += imA * jA`, `accB.ang += imB * jB`.
-- Impulse scalar math is x87 (53-bit): `r = rhs * info[4] - dot * info[8]` (or info[0xC]),
-  times effective mass, stored rounded to float for the SSE splat, but the **unrounded** x87
-  value is added into the impulse accumulator (`fadd [edi]; fstp [edi]`). Some cases round
-  intermediates to float (`fstp [esp+k]`) and keep others on the stack: copy each exactly.
-- Compares against 0.0f (0x0027ECCC): `test ah,0x41; jne skip` = `if (x > 0)`;
-  `test ah,0x41; jp` = taken for `x > 0` **or NaN** (write `!(x <= 0)`).
-- Cases read so far (by jump target): 1 -> 0x20D0A0 (next schema header); 3 -> 0x20D0C6
-  (2-row coupled unilateral pair, loops while next type == 3, stride 0x60 Jacobian / 8 bytes
-  impulse); 2 -> 0x20D697 (single unilateral row, loop while type == 2, stride 0x30 / 4); 8 ->
-  0x20D8FB (two coupled rows plus an angular row, `fsqrt` friction-cone clamp against schema
-  +0xC, scales the three stored rhs/w terms in place, stride 0x80 Jacobian / 0xC impulse /
-  0x18 schema); 7 -> 0x20DC32 (started). Unread: 0 (0x20E7C0, end: the second phase with the
-  7-way switch), 4 0x20E082, 5 0x20E63E, 6 0x20E33F, 9 0x20DE96, 10 0x20DF8E, 11 0x20E480, 12
-  0x20E155, 13 0x20E221, 14 0x20E7A6, 15 0x20E768, 16 0x20E78D, and the final pass from
-  0x20EBF1 (accumulator walk with the 8-way switch; calls 0x0020CC20 / 0x0020CC30 and
-  writes per-body results).
+**For the port (coordinator check):** the licensed path needs only the image's data: the word
+0x0029FE84, the pointer 0x002D6F3C and its string, and "rigidbodysoftcloth" at 0x002BA0D0.
+After the first solver call byte 0x00396A20 must be 1 and pon.log must show no "keycode"
+error; the solver then returns 1 (the step 0x001B5D30 tests `eax == 1` before it writes the
+results back to the bodies). The host clock does not matter.
 
-## Inferred
-- 0x0020CED0 is Havok's keycode check (string names keycode.cpp); 0x0020CC40 the keycode
-  hash. The game ships a full licence key, so path 2 (evaluation expiry) never runs in game.
-- 0x0020D040 is the iterative constraint solver (hkSolve-like): phase 1 iterates the schema
-  stream info+0x1C times applying impulses, phase 2 writes the results back.
+## The solver 0x0020D040 (observed)
 
-## Hypotheses
-- The 0x18-byte schema header is a "goto next body pair" record; type 0 (dword 0x400) ends
-  the stream. Names of the solver info floats are unknown.
+`int hkSolveConstraints_0020D040(info, schema, accumulators, impulses)`, cdecl, from the
+solver step 0x001B5D30 (arguments: the step's own argument 1, the schema stream and the
+accumulator list in the hkSolverBuffer, the impulse array the step zeroes). Returns 0 if
+the keycode is not valid, else 1.
 
-## Remaining (all addresses)
-0x0020CC20, 0x0020CC30, 0x0020CC40, 0x0020CED0, 0x0020D040, 0x00211E60 (and the
-config/symbols.d/hkSolve.tsv row for `_time` 0x00211E6B). The disassembly dumps are in the
-scratch area, subdirectory hkSolve/ (solver.asm, step.asm).
+- info: +4 rhs factor, +8 velocity factor, +0xC rhs factor of friction rows (types 6-9),
+  +0x10 factor of the right-hand sides written to the results, +0x1C iteration count
+  (`<= 0`: only the results pass runs).
+- Accumulator (0x80): +0 type (2 = body, 3 = end), +0x10 linear velocity, +0x20 angular
+  velocity, +0x30 inverse inertia xyz / inverse mass w, +0x40 / +0x50 the velocities summed
+  over the iterations (set in iteration 0, added later).
+- Schema record: byte 0 type, byte 1 size, byte 2 category (for the right-hand-side pass).
+  Type 1 header (0x18): +4 Jacobians, +8 results, +0xC body A, +0x10 body B, +0x14 result
+  stride. The first record of the stream is treated as a header without a type test (all
+  three passes).
+- Rows (built by hkJacobianBuilder.cpp): linear + angular (0x30: linear, angular A, angular B;
+  w lanes rhs +0xC, effective mass 1/D +0x1C, D = J M^-1 J^T +0x2C, replaced by the 2x2
+  block inverse's diagonal for coupled rows) and angular (0x20: w lanes effective mass +0xC,
+  rhs +0x1C).
+- Per type (record size / Jacobian / impulses):
+  2 (4 / 0x30 / 1) `r = rhs*f4 - v*f8; if r > 0: x = r*m`;
+  3 (8 / 0x60 / 2) two coupled unilateral rows: `x0 = m00*r0f + r1*c`, `x1 = r0f*c + m11*r1`
+  (rounded to float); both if both > 0, else row 1 alone with `r1*m1` if x0 <= 0 (taken for
+  NaN), else / then row 0 alone with `r0f*m0` if > 0;
+  4 (0x10 / 0x20 / 1) and 5 (0x10 / 0x30 / 1) `x = ((rhs - v) * m) * f4`, clamped to
+  [+8, +4] as `x * (limit / x)`; type 5 steps with 0x0020CC30;
+  6 (8 / 0x30 / 1) and 9 (8 / 0x20 / 1) friction: `x = (rhs*f12 - v*f8) * m`, if |x| > limit:
+  `k = limit / |x|`, x and the row's rhs scaled by k;
+  7 (0x14 / 0x60 / 2) two friction rows, circular limit: k = sqrt((f32)(max^2) / sum);
+  8 (0x18 / 0x80 / 3) two friction rows + an angular one: k = max / sqrt(sum), the third
+  impulse times record +0x14;
+  10 (0x10 / 0x20 / 1) `lo = (rhs - s4) * s12 - v*f8` (compared unrounded, used rounded),
+  else `hi = (rhs - s8) * s12 - v*f8` if < 0;
+  11 (0xC / 0x30 / 1) both sides with the same v: `(rhs - s4)*f4 - v*f8 > 0` then
+  `(rhs - s8)*f4 - v*f8 < 0`;
+  12 (4 / 0x20 / 1) and 13 (4 / 0x30 / 1) bilateral: `x = (rhs*f4 - v*f8) * m`;
+  14 callback `record[+4](jacobians, record + 8)` (cdecl), size from byte 1;
+  15 (0xC) saves f4 / f8 and sets them from +4 / +8; 16 (4) restores them (the saved copies
+  are reset from info at every iteration start);
+  0 end of a pass: velocity sums, then the right-hand-side pass by category (1 header, 2 skip,
+  3 one 0x30 row, 4 one 0x20 row, 5 two 0x30 rows, 6 two 0x30 rows + one 0x20 row, 0 end):
+  `rhs = (f32)(rhs - v)`.
+- Results pass (by type): rows' `{impulse (raw copy), (f32)(rhs * f16)}` at the header's
+  result pointer with its stride; types 7 / 8 write to their own pointer (+4) and stride
+  (+0x10); after type 8 the header's result pointer becomes 0 (a header always follows in
+  real data); types 14-16 are skipped; 0 returns 1.
+- Unknown types / categories make the original loop forever (compiled-out asserts):
+  `hkSolve_hang` (the port traps instead).
+- Velocity along a row: `z + (y + x)` of `(angA*jA + angB*jB) + (linA - linB)*lin` (SSE).
+  Impulse: `imA = splat(x) * invA`, `linA += splat(imA.w) * lin`, `linB -= splat(imB.w) * lin`,
+  `angA += imA * jA`, `angB += imB * jB` (that order). Scalars are x87 (53-bit), rounded at
+  the original's stores; impulses are applied with the rounded value and accumulated with
+  the unrounded one (`fadd [imp]; fstp [imp]`).
+- Compares (0.0f at 0x0027ECCC): `test ah,0x41; jne` = skip unless `x > 0`; `test ah,0x41; jp`
+  = taken for `x > 0` or NaN; `test ah,5; jp` = skip unless `x < 0`.
+- Code layout (no behavioural effect): case 3 exists twice (the second copy falls into case
+  8), the right-hand-side pass's pair case twice (the second falls into the triple case), and
+  several cases jump straight to the header case when the next type is 1.
+
+## Inferred / hypotheses
+
+- The record types match a sequential-impulse (projected Gauss-Seidel) solver. Confirmed by
+  the builders (hkJacobianBuilder.md): the contact builder 0x0020F740 writes 2 (0x00030402, one
+  contact point), 3 (0x00050803, a point coupled with the previous one: the word after it is
+  the 2x2 inverse's off-diagonal), 7 (0x00051407, friction pair: results pointer = runtime
+  +4, coupling, friction limit, stride 8) and 8 (0x00061808, + the angular friction row and
+  the radius); its header's results are the contact properties (stride 0x1C). 12 / 13 come
+  from the angular / ball-socket builders (0x0004040C, 0x0003040D), 9 / 10 from 0x0020EFD0 /
+  0x0020F160 (0x00040809, 0x0004100A). 4 / 5 / 6 / 11 have no builder in this range (other
+  constraint types). Names of the types and info fields are hypotheses.
+- The right-hand-side pass after each iteration turns velocity errors into position-like
+  errors for the next iteration; its role is inferred only from the arithmetic.
+
+## Harness notes
+
+- One test drives the whole solver: four constraints over four accumulators (the fixed
+  body's first), every record type, all case-to-case transitions of the duplicated code,
+  rows sharing one Jacobian block at 0x40400000, iteration counts -1..3, a NaN coupling in the
+  last constraint, and the keycode flag poked / set by the stubbed check
+  (`out=0x0020CED0:*0x00396A20`). Fixture lines are generated (scratch gen.py).
+- Inputs must keep the iteration stable (small inverse effective masses, unit-scale
+  directions): with large values the velocities reach inf / NaN after one iteration and the
+  later iterations compare nothing useful (a mutation of the `+=` velocity sum passed then).
+- The accessors run for real (`execute=0x0020CC20,0x0020CC30`).
+- Mutations that fail: NaN handling of the case-3 row-1 test, the float rounding of type 7's
+  limit, compare-unrounded vs rounded in type 10, the clamp formula of type 4, the coupling
+  term rounding in type 3, the second side's velocity in type 11, accumulating the rounded
+  impulse in type 6, the horizontal-sum order. Mutations that pass (equivalent in practice):
+  rounding type 8's limit to float before the compare, doing the right-hand-side update in
+  float (double rounding differs only in rare cases), dropping `out = 0` after type 8 (a
+  header follows in the test, as in real data).
+
+## Port
+
+- Port check (2026-11-02, `PON_PORT_BUILD=~/tools/pon-port/agents/hk-solver`, full build): all six
+  functions (and the seven of hkJacobianBuilder.cpp) are in table.tsv; none in stubbed.txt or
+  table_missing.txt.
+- The solver has no rsqrtss; its x87 math (53-bit on the Xbox) is computed in double in the
+  port (same precision; `hkFsqrt` is `sqrt`). Unknown record types trap in the port
+  (`__builtin_trap`) instead of the original's endless loop (the port drops empty asm
+  statements, which would leave a loop the optimiser may delete).
+- `hkTime_00211E60` calls port/libc's `time()`. The first build with it failed in the host:
+  port/host/crt/crt.c defined `w2c_pon_pon_crt_time` returning s32 where wasm2c declares u32
+  (the import appeared only once a caller existed); crt.c was changed to u32 at 22:37 (not by
+  this agent), after which the build succeeds. Only the evaluation-key path calls it.

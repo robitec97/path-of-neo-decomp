@@ -1,0 +1,21 @@
+address	name	kind
+# evidence: thiscall on a 32-byte face record (plane, three edge pointers at +0x10): three compare-and-swaps of the edge pointers by their u16 vertex; called by 0x001B9C10 after it fills a record (src/havok/hkutilities/hkGeomConvexHullPlanes.cpp; all names hypotheses)
+0x001B8B90	hkGeomFacePlane::sortEdges	function
+# evidence: appends to an hkArray<hkVector4> the normalised cross product of a direction and (a - b), negated when it points towards c, w = -n.a; drops it again when its squared length is <= 1e-4; called by 0x001B9C10 with the opposite face's plane and a face's vertices
+0x001B8D70	hkGeom_addEdgePlane_001B8D70	function
+# evidence: true when two edge pairs leave shared vertices towards different vertices and the pairs are not linked as opposite edges (half-edge twin / vertex tests only); called seven times per opposite face pair in 0x001B9C10
+0x001B73B0	hkGeom_matchEdgePairs_001B73B0	function
+# evidence: one plane per hull face (x87 / SSE normalised cross products, w = -n.a, squared length below the tolerance struct's +8 dropped), 32-byte face records, side planes for opposite faces of a flat hull, then quicksort 0x001B76D0 with the x,y,z comparator 0x001B75D0 and the weld 0x001B8BE0 with the tolerance at +0x10
+0x001B9C10	hkGeom_buildFacePlanes_001B9C10	function
+# evidence: wrapper of 0x001B9C10 with a local face-record array (freed, 32-byte elements); returns its flat flag through the hkBool result; createConvexGeometry 0x001B7290 passes its planes array
+0x001BA870	hkGeom_buildPlaneEquations_001BA870	function
+# evidence: compares the sorted vertices of two face records and sets three flags (edges 01, 02, 12 found in the other face); false when a flag was already set
+0x001BD060	hkGeom_markSharedEdges_001BD060	function
+# evidence: true when n.p + w < tolerance for every plane and every point of two hkArray<hkVector4> (x87 sums unrolled by four, then SSE)
+0x001BD130	hkGeom_pointsInsidePlanes_001BD130	function
+# evidence: 0x001BD130, then every face's three edges shared with another face (0x001BD060 flags); chosen by 0x001BD610 when 0x001B9C10 reports a flat hull
+0x001BD340	hkGeom_verifyFlatHull_001BD340	function
+# evidence: as 0x001BD340 plus degenerate / duplicate-face checks and faces - edges / 2 + points == 2 (Euler) past two points; chosen by 0x001BD610 for a solid hull
+0x001BD440	hkGeom_verifyClosedHull_001BD440	function
+# evidence: copies the input points, normalises both point sets (0x001B7BA0), builds the face planes (0x001B9C10), runs 0x001BD340 or 0x001BD440 with the tolerance at +0x14, denormalises (0x001B7D80); 0x001BC990 retries the hull build until it returns true
+0x001BD610	hkGeom_verifyHull_001BD610	function

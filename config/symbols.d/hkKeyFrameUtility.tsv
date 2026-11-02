@@ -1,0 +1,3 @@
+# symbol	address	note: CRT functions called by src/havok/hkutilities/hkKeyFrameUtility.cpp
+symbol	address	note
+__CIacos	0x001F9E50	CRT _CIacos: argument in ST0 (stored as a double), LIBCMT acos core 0x001F9E6D, result in ST0; the inline hkMath::acos of the hard keyframe calls it

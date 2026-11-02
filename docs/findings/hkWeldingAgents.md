@@ -60,14 +60,30 @@ header hkWeldingAgents.h), registered by 0x00187390 (capsule 7 / welder 20),
 exception-unwind funclets (0x00216E63, 0x00216FE3, 0x00217026); the port has
 no exceptions.
 
-## Status (2026-11-01, end of session)
+## Status
 
-All 60 functions of the three files are VALIDATED except
-0x00188E30 (hkConvexWelderAgent processCollision): FAILED with 100%
-coverage. In some seeds the triangle body passed to
-hkGskManifold_addPoint (0x0019CFF0, deref of argument 1) has shape
-0x4B000000 (body B's) instead of the triangle 0x4B400000: an entry's
-triangle field differs after phase 2's swaps or after the in-place array
-grows (the test stubs reserveMore with out= and executes 0x00188C10).
-The code compiles and is in the port build; treat it as unverified until
-this is resolved.
+All 60 functions of the three files are VALIDATED (0x00188E30 fixed
+2026-11-02; the other 21 functions of hkConvexWelderAgent.cpp re-validated).
+
+0x00188E30 (hkConvexWelderAgent processCollision) had FAILED with 100%
+coverage: in some seeds the triangle body passed to hkGskManifold_addPoint
+(0x0019CFF0) / processPoints (0x0019D230) had shape 0x4B000000 instead of the
+triangle 0x4B400000.
+- Observed: a test artifact, not a code difference. The original keeps the
+  GSK slot 8 result hkBool at [esp+0x28], alone in its word (reread as
+  `mov al, [esp+0x28]`; the word is reused only after the loop). The
+  reconstruction's byte local sat at [esp+0x23], just below the spilled
+  triangle pointer at [esp+0x24]; the test's `out=0x5A5F0020:0@0` (out= always
+  writes 4 bytes) zeroed that pointer's low three bytes (0x4B400000 ->
+  0x4B000000), which then reached every entry's triangle field.
+- Fix: the flag is kept in a word (`u32 hasPointWord`, as hkBoxBoxAgent.cpp's
+  `hit`); the code is otherwise unchanged.
+- Test improved: the children's triangles differ (0x4B400000 / 0x4B410000 /
+  0x4B420000, so the entry swaps are visible in the triangle bodies), and the
+  entry array grows for real (shallow reserveMore 0x00184D90, memCpy
+  0x00185250 executed, allocations stubbed 0x4A100000 / 0x4A200000) instead of
+  an out= that left the four moved entries as lazily filled garbage (garbage
+  agent pointers had made 10 seeds time out). Result: 96 seeds, 0
+  inconclusive, 100% coverage. Mutations caught: `<=` in the depth search,
+  the triangle body not taken from the entry, `k < n` dropped, and the byte
+  local itself.

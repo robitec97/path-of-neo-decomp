@@ -1,0 +1,8 @@
+# Function bodies of src/havok/hkdynamics/world/hkSimulationIsland.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AFE40	0x001AFE40-0x001AFE83	the island's addConstraintInfo: slot 2 of its vftable 0x002B2FDC (only reference); ends with ret 8 at 0x001AFE81
+0x001AFE90	0x001AFE90-0x001AFEB4	removeConstraintInfo: slot 3 of 0x002B2FDC (only reference); ret 8 at 0x001AFEB2
+0x001AFEC0	0x001AFEC0-0x001AFECE	addMotionCount (m_14 += n): slot 4 of 0x002B2FDC (only reference); ret 4 at 0x001AFECC
+0x001AFED0	0x001AFED0-0x001AFEDE	removeMotionCount (m_14 -= n): slot 5 of 0x002B2FDC (only reference); ret 4 at 0x001AFEDC
+0x001AFFD0	0x001AFFD0-0x001B0277	the island's broad phase listener removeCollisionPair: slot 2 of the vftable 0x002B2FD0 (only reference); last instruction ret 4 at 0x001B0275
+0x001B10E0	0x001B10E0-0x001B10E7	the broad phase listener's deleting destructor thunk: slot 0 of 0x002B2FD0 (only reference): this - 0x1C, jmp 0x001B1E30

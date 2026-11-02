@@ -1,0 +1,43 @@
+address	name	kind
+# evidence: slots 5 / 6 of 0x002B314C (class "hkFakeRigidBodyDeactivator", DEACTIVATOR_NEVER): result false
+0x001B3300	hkFakeRigidBodyDeactivator_shouldDeactivate_001B3300	function
+# evidence: the fake deactivator's constructor (vftable 0x002B314C); the static instance 0x0037B70C (name kept from HavokStaticInitializers.cpp)
+0x001B3310	HavokObject_Ctor_001B3310	function
+# evidence: copies +8 / +0x50..+0x5C into the cinfo whose members are "radiusSqrd", "minHighFrequencyTranslation", ... (0x002B3450)
+0x001B3A50	hkSpatialRigidBodyDeactivator_getCinfo_001B3A50	function
+# evidence: the reverse copy
+0x001B3A80	hkSpatialRigidBodyDeactivator_updateFromCinfo_001B3A80	function
+# evidence: slot 5 of 0x002B3204; uses minHighFrequencyTranslation / Rotation
+0x001B3AB0	hkSpatialRigidBodyDeactivator_shouldDeactivateHighFrequency_001B3AB0	function
+# evidence: slot 6 of 0x002B3204; uses minLowFrequencyTranslation / Rotation
+0x001B3B80	hkSpatialRigidBodyDeactivator_shouldDeactivateLowFrequency_001B3B80	function
+# evidence: stores radiusSqrd from the shape's AABB (-1 without a shape)
+0x001B3C50	hkSpatialRigidBodyDeactivator_calcRadiusSqrd_001B3C50	function
+# evidence: slot 0 of 0x002B314C / 0x002B3204: 0x001B3D10, memory class 0x26
+0x001B3CE0	hkRigidBodyDeactivator_deletingDtor_001B3CE0	function
+# evidence: `jmp 0x000FF158` (hkSerializable::~hkSerializable); folded destructor of deactivators, shapes, hkClass
+0x001B3D10	hkSerializable_Dtor_001B3D10	function
+# evidence: vftable 0x002B3204, default thresholds 0.01 / 0.005 / 0.1 / 0.2 (the cinfo init 0x001B66A0 has the same)
+0x001B3D20	hkSpatialRigidBodyDeactivator_ctor_001B3D20	function
+# evidence: the constructor from the cinfo (create function 0x001B6640)
+0x001B3DD0	hkSpatialRigidBodyDeactivator_ctor_001B3DD0	function
+# evidence: `mov eax, ecx; ret` (folded empty constructor; also the null collision filter's loaded-object constructor)
+0x001B6570	hkEmptyCtor_001B6570	function
+# evidence: calls 0x001B6570, returns this; the deactivators' initCinfo functions call it
+0x001B6580	hkRigidBodyDeactivatorCinfo_ctor_001B6580	function
+# evidence: slot 3 of 0x002B314C: returns the class 0x0037B764
+0x001B6590	hkFakeRigidBodyDeactivator_getClassType_001B6590	function
+# evidence: entry 1 of the cinfo table 0x002B341C
+0x001B65A0	hkFakeRigidBodyDeactivator_initCinfo_001B65A0	function
+# evidence: entry 0 of the cinfo table 0x002B341C
+0x001B65E0	hkFakeRigidBodyDeactivator_create_001B65E0	function
+# evidence: entry 3 of the cinfo table 0x002B34A0
+0x001B6610	hkSpatialRigidBodyDeactivator_getCinfoFunc_001B6610	function
+# evidence: entry 4 of the cinfo table 0x002B34A0
+0x001B6620	hkSpatialRigidBodyDeactivator_updateFromCinfoFunc_001B6620	function
+# evidence: slot 3 of 0x002B3204: returns the class 0x0037B78C
+0x001B6630	hkSpatialRigidBodyDeactivator_getClassType_001B6630	function
+# evidence: entry 0 of the cinfo table 0x002B34A0
+0x001B6640	hkSpatialRigidBodyDeactivator_create_001B6640	function
+# evidence: entry 1 of the cinfo table 0x002B34A0
+0x001B66A0	hkSpatialRigidBodyDeactivator_initCinfo_001B66A0	function

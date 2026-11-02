@@ -1,0 +1,9 @@
+# Function bodies of src/havok/hkdynamics/constraint/hkRagdollConstraint.cpp that Ghidra did not find (address<TAB>body ranges, inclusive ends<TAB>evidence)
+address	ranges	evidence
+0x001AD610	0x001AD610-0x001AD616	hkRagdollConstraint slot 5 (vftable 0x002B223C, only reference): lea eax, [ecx + 0x98]; ret
+0x001AD620	0x001AD620-0x001AD625	hkRagdollConstraint slot 6 (0x002B223C): mov eax, 9; ret
+0x001AD630	0x001AD630-0x001AD635	slot 8 of 0x002B223C, slot 6 of 0x002B2428 (hinge) and the fixed motion's getType (0x002B3228): mov eax, 7; ret
+0x001AD740	0x001AD740-0x001AD78B	hkRagdollConstraint slot 10 (0x002B223C, only reference): fills the four words of the island's constraint info
+0x001ADEC0	0x001ADEC0-0x001ADECE	getCinfoFunc of the hkClass function table 0x002B2328 (only reference): push arg 2, ECX = arg 1, call 0x001AD6C0, ret
+0x001ADED0	0x001ADED0-0x001ADEDE	updateFromCinfoFunc of 0x002B2328: the same shape calling 0x001AD9B0
+0x001ADEE0	0x001ADEE0-0x001ADEE5	hkRagdollConstraint slot 3 (0x002B223C): mov eax, 0x0037B52C (hkClass "hkRagdollConstraint"); ret

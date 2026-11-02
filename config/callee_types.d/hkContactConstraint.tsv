@@ -1,0 +1,3 @@
+address	ret	args	evidence
+0x001B6100		u16	removeContactPoint reads its id with movzx word ptr [esp + 0x14]
+0x001B6290	int	u8	allocateId stores its argument with mov al, byte ptr [esp + 8]; addContactPoint pushes the whole index register

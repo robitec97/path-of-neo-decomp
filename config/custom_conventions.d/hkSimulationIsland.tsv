@@ -1,0 +1,2 @@
+address	registers	evidence
+0x001B0280	eax	hkSimulationIsland_getMinDistance(output): reads EAX (mov ebx, [eax]: the output's point array) without setting it; its only caller 0x001B17C0 loads it (lea eax, [esp + 0x10]) and pushes nothing; the result in ST0

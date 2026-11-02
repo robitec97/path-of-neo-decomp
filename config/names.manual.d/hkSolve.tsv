@@ -13,3 +13,17 @@ address	name	kind
 0x00211E60	hkTime_00211E60	function
 # evidence: called once per step by the solver step 0x001B5D30 with the hkSolverBuffer's Jacobians; calls the keycode check
 0x0020D040	hkSolveConstraints_0020D040	function
+# evidence: thiscall, returns this + n * 0x20; the solver 0x0020D040 steps over 0x20-byte angular Jacobian rows with it (results pass, types 4/8/9/10/12); class name hypothesis
+0x0020CC20	hkJacobianAngularRow_0020CC20::next	function
+# evidence: thiscall, returns this + n * 0x30; the solver 0x0020D040 steps over 0x30-byte linear + angular Jacobian rows with it (type 5, results pass types 2/3/5/6/7/11/13); class name hypothesis
+0x0020CC30	hkJacobianRow_0020CC30::next	function
+# evidence: the keycode check XORs the evaluation key's 8 letter nibbles with this word (0x0102F7FE) before reading the expiry time
+0x002BA0C8	g_hkKeycodeEvalXor_002BA0C8	data
+# evidence: "PC": compared char by char with the text between the evaluation key's two dashes
+0x002BA0CC	g_hkKeycodePlatform_002BA0CC	data
+# evidence: "rigidbodysoftcloth", copied into the keycode hash's product buffer
+0x002BA0D0	g_hkKeycodeProduct_002BA0D0	data
+# evidence: "Havok evaluation key has expired or is invalid..." reported by the keycode check's evaluation path
+0x002BA0E8	g_hkKeycodeEvalError_002BA0E8	data
+# evidence: "Havok client keycode is invalid ... keycode.cpp" reported when the key word does not match the hash
+0x002BA160	g_hkKeycodeClientError_002BA160	data

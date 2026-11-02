@@ -2139,9 +2139,18 @@ static inline hkCollisionAgentConfig* hkNewAgentConfig() {
 // collision dispatcher with the contact manager factories, a null filter, the
 // collision input and agent configuration, the fixed island with the fixed
 // rigid body, the solver parameters and backstepping.
-// PON_TEST: conv=thiscall args=ptr,{0x4F4C|0x4F4D} ret=ptr
+// Test: the allocations (dispatcher, listener, factory, collision dispatcher,
+// filter, input, agent configuration, island, rigid body, +0x250) may fail
+// where the original tests for NULL (a NULL dispatcher, input or configuration
+// is then written through: both builds fault there); the factory is deleted
+// when the collision dispatcher kept no reference.
+// dead: 0x001AADAC (the filter's NULL test). The filter was stored from its
+// allocation, written to at 0x001AAC50 (NULL faults there); the stores before
+// the re-read go to the input and configuration, separate allocations.
+// PON_TEST: conv=thiscall args=ptr,{0x4F4C|0x4F4D} ret=ptr dead=0x001AADAC-0x001AADAD
 // PON_TEST: poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x0037B1A4:0x4E100000 poke=0x4E100000:0x0029F814
-// PON_TEST: stub=0x00182EE0:0x4E200100/0x4E200200/0x4E200300/0x4E200400/0x4E200500/0x4E200600/0x4E200700/0x4E200800/0x4E200900/0x4E200A00
+// PON_TEST: stub=0x00182EE0:{0x4E200100|0x4E200100|0}/{0x4E200200|0}/0x4E200300/0x4E200400/0x4E200500/{0x4E200600|0x4E200600|0}/{0x4E200700|0x4E200700|0}/0x4E200800/0x4E200900/0x4E200A00
+// PON_TEST: poke=0x4E200300:0x002B3078 poke=0x4E200306:{1|2}
 // PON_TEST: stub=0x00197BF0:0x4E200300 stub=0x0020C200:0x4E300100 stub=0x00206B20:0x4E300200 stub=0x001B1030:0x4E200800
 // PON_TEST: poke=0x40000150:{0|1} poke=0x40000151:{0|1} poke=0x40000154:{0x3F800000|0x3C23D70A} poke=0x40000158:{0x3F000000|0x3F800000}
 // PON_TEST: poke=0x4000014C:{1|4|8} poke=0x40000144:{0x3F19999A|0x3F800000} poke=0x40000114:{7|8|0xFFFFFFFF}
@@ -2305,11 +2314,21 @@ PON_FUNC(0x001AB050) void hkWorld::addObject(hkSerializable* object) {
 // listeners, releases the broad phase, dispatchers, filter, input and helper
 // objects, frees the lists, then runs hkSerializable's destructor inline
 // (unregistering a registered name).
-// PON_TEST: conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C
-// PON_TEST: poke=0x4F000124:{0|1} poke=0x4F00010C:0 poke=0x4F000118:0 poke=0x4F0001F4:{0|1} poke=0x4F0001F0:0x40200100
+// Test: the stubbed removals shrink the lists the loops work on, as the real
+// ones do: removePhantom (0x001A8D10) empties the phantom list, removeEntity
+// (0x001A9F30) the active and inactive island lists and leaves 0 or 1 entity
+// in the fixed island.
+// PON_TEST: conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000124:{0|1}
+// PON_TEST: poke=0x4F000220:0x40E00100 poke=0x4F000224:{0|1|2} poke=0x40E00100:0x40E00200 poke=0x40E00104:0x40E00300
+// PON_TEST: out=0x001A8D10:*0x4F000224:{0}
+// PON_TEST: poke=0x4F000108:0x41000100 poke=0x4F00010C:{0|1} poke=0x41000100:0x41100100 poke=0x4110013C:0x41200100
+// PON_TEST: poke=0x41200100:0x41300100 poke=0x4F000114:0x41400100 poke=0x4F000118:{0|1|0} poke=0x41400100:0x41500100
+// PON_TEST: poke=0x4150013C:0x41600100 poke=0x41600100:0x41700100
+// PON_TEST: out=0x001A9F30:*0x4F00010C:{0} out=0x001A9F30:*0x4F000118:{0} out=0x001A9F30:*0x40500140:{0|1}
+// PON_TEST: poke=0x4F0001F4:{0|1|2} poke=0x4F0001F0:0x40200100 poke=0x40200104:0x40400100
 // PON_TEST: poke=0x40200100:0x40300100 poke=0x40300100:0x0029EA34 poke=0x40300106:{1|2}
 // PON_TEST: poke=0x4F000138:0x40400100 poke=0x40400100:0x0029EA34 poke=0x40400106:{1|2}
-// PON_TEST: poke=0x4F00012C:{0|0x40500100} poke=0x40500140:0 poke=0x40500100:0x002B2FDC
+// PON_TEST: poke=0x4F00012C:0x40500100 poke=0x40500100:0x002B2FDC poke=0x4050013C:0x41800100 poke=0x41800100:0x41900100
 // PON_TEST: poke=0x4F000218:{0|1} poke=0x4F000214:0x40200100
 // PON_TEST: poke=0x4F0001C4:0x40600100 poke=0x40600100:0x002B1E48 poke=0x40600106:{1|2}
 // PON_TEST: poke=0x4F0001C8:0x40700100 poke=0x40700100:0x002B1E48 poke=0x40700106:{1|2}

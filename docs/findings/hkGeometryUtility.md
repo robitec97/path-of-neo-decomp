@@ -16,7 +16,9 @@ Files (`src/havok/hkutilities/`):
 Config: `function_overrides.d/hkGeometryUtility.tsv` (the three comparisons
 passed as immediates: 0x1B75D0-0x1B7635, 0x1B7670-0x1B7692, 0x1B76A0-0x1B76C2),
 `custom_conventions.d/hkGeometryUtility.tsv` (0x1B7640: EAX = out, ECX = b),
-`names.manual.d/{hkGeometryUtility,hkGeomConvexHullPlanes,hkGeomConvexHullMerge}.tsv`.
+`names.manual.d/{hkGeometryUtility,hkGeomConvexHullPlanes,hkGeomConvexHullMerge}.tsv`,
+`callee_types.d/hkGeomConvexHullMerge.tsv` (byte flags of 0x1BA550 / 0x1BB350,
+0x1B8860's unrounded double in ST0).
 
 Skipped: 0x1B7260 (hkArray of 8-byte elements, destructor of the member at +4),
 reached only from the unwind funclets 0x218796 / 0x2188E6 / 0x2188F1 (the port
@@ -114,7 +116,39 @@ has no exceptions). No function crosses 0x1BD840.
 
 ## The merge (hkGeomConvexHullMerge.cpp)
 
-MERGE_PLACEHOLDER
+- 0x1BB940 mergeHulls(tol, left, right, out): out->m_vertexBase = left's;
+  hulls of one or two edges are merged directly (0x1B7E90: collinear points
+  keep the longest side, else a triangle). Otherwise a bridge edge is found
+  (0x1B8640: an edge between the hulls with every point on one side of the
+  plane through it, normal from 0x1B8430) and the band of triangles around the
+  two hulls is wrapped gift-wrapping style: each round allocates a candidate
+  list (an hkInplaceArray of 16 wrap candidates, 0x150 bytes from the memory
+  manager's stack: slot 9 / 10 when the stack block is short); per candidate
+  the direction of its parent's triangle is computed (degenerate normals fall
+  back to the previous direction), 0x1BB6C0 gathers the angles of both hulls'
+  vertices around the current edge (0x1B8860: an x87 pseudo-angle in [0, 8],
+  returned unrounded in ST0, 1.7e38 when too close; ties resolved by 0x1BAE10),
+  0x1B90B0 adds candidates keyed by angle, the list is sorted (0x1B77F0 with
+  0x1B76A0) and 0x1BB7E0 looks for a closed band. After `left + right + 2`
+  rounds the wrap tolerance (+0x20) grows by 1.1 per round (and the limit by
+  one once it exceeds 1). There is no round limit: the loop ends only when a
+  band closes (return 1, "no band", happens only when the loop never runs).
+- Closing (0x1BB7E0 / 0x1BB350 / 0x1BB1C0): both hulls' edges are classified
+  by the band in m_info: 3 seam, 1 kept, 2 kept seam edge, 0 unmarked; a flood
+  fill (0x1BB1C0, a stack of 128 edges in place) fails on a conflicting mark.
+- Stitching (0x1BAA60): kept edges of both hulls are copied into out
+  (0x1BA550, with u16 index maps in hkLocalArray<u16>, 0x1BA680 / 0x1BA710),
+  then the band's 16-byte entries (two edge pointers, then three vertex
+  indices at +8, +0xC, +0xE) are turned into two new half edges each and the
+  copies rewired (twins, nexts).
+- Element types: band entry 16 bytes, wrap candidate 20 bytes (edges, parent,
+  vertex, key), edge/angle pairs 8 bytes (sorted by 0x1B7990 with 0x1B7670).
+- Unused: 0x1BA550's flag argument (pushed as a byte with stale upper bytes,
+  config/callee_types.d/hkGeomConvexHullMerge.tsv, as 0x1BB350's flag).
+- Dead code: 0x1BB940's release of the one-candidate in-place array (it never
+  grows) and the frees of the "no band" path (only reached when no round ran);
+  0x1BB350's `xor al, al` at 0x1BB667 (an all-2 band is closed under twin, so
+  the state-3 flood fill cannot fail).
 
 ## Float notes
 
@@ -142,7 +176,28 @@ MERGE_PLACEHOLDER
   build.
 - Recursion runs for real in both builds (the reconstruction's self-call binds
   to the loaded copy, the original's to itself).
-- Dead code proved: 0x1BCFE0 0x1BD023-0x1BD038 (setSize(0) after a masked
-  capacity), 0x1BC3F0 0x1BC79A-0x1BC7B1 and 0x1BC81F-0x1BC834 (at most three
-  indices into a 3-element in-place array), 0x1B73B0 0x1B74E3-0x1B74F2 and
-  0x1B7569-0x1B7572 (contradictory edge-pair conditions).
+- Dead code proved (dead= with the proof above each test): 0x1BCFE0
+  0x1BD023-0x1BD038 (setSize(0) after a masked capacity); 0x1BC3F0
+  0x1BC79A-0x1BC7B1 and 0x1BC81F-0x1BC834 (at most three indices into a
+  3-element in-place array); 0x1B73B0 0x1B74E3-0x1B74F2 and 0x1B7569-0x1B7572
+  (contradictory edge-pair conditions); 0x1BB350 0x1BB667; 0x1BB940
+  0x1BC30B-0x1BC329, 0x1BC34F-0x1BC36D, 0x1BC380-0x1BC39C, 0x1BC3B5-0x1BC3D3.
+- Mutation checks (--no-record): hkGeometryUtility.cpp 9 distinct mutants
+  (3 caught: the coplanar mark and `proj > maxProj` in 0x1B93A0, the latter
+  after a duplicate-point set was added; the first early return of 0x1BC990), planes 16 (15 caught), merge 24 (20 caught).
+  Survivors are equivalent mutants (single x87 operations on floats, which
+  round like SSE; `m != last` in 0x1B93A0, which cannot be false; wrap-limit
+  effects after the limit) or exact-equality boundaries (`<` versus `<=` at a
+  tolerance) no input hits. The remaining driver mutants (0x1BC850, 0x1BC3F0,
+  0x1B7100) were not run: each run waited minutes on the shared build lock.
+- The merge's tests use points found with a float32 model of the unit-vector
+  arithmetic (degenerate normals, an x87-versus-float sum probe in 0x1B8860);
+  loops past their in-place capacity run hkArrayUtil::reserveMore shallow.
+
+## Port
+
+Full port build (PON_PORT_BUILD=~/tools/pon-port/agents/hk-geometry,
+2026-11-02): all three files compile into the core, all 50 functions are in
+table.tsv at their original addresses, none is an import, so stubbed.txt and
+table_missing.txt list nothing from this range (createConvexGeometry was the
+range's stub). PathOfNeo was not run.

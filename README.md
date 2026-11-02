@@ -1,8 +1,80 @@
-# The Matrix: Path of Neo (Xbox, Europe) — reverse engineering, v2
+# The Matrix: Path of Neo (Xbox, Europe): reconstruction and native Mac port
 
 From-scratch reverse engineering of the original Xbox release, driven by
-[REA](https://github.com/morluto/rea) on top of Ghidra. Everything here is
-derived from the owner's own disc image; no game data is redistributed.
+[REA](https://github.com/morluto/rea) on top of Ghidra. All of Shiny's game
+code has been rebuilt as C++ that behaves like the original, and every
+function has been checked against the original binary by differential
+emulation. That source now runs **natively on Apple silicon Macs**: the
+original data is read from the owner's own disc image at run time, and the
+Xbox libraries are replaced by a platform layer on SDL3 and OpenGL. No game
+data is redistributed; the repository is private and for personal use.
+
+## Status (2026-11-02)
+
+| Milestone | State |
+|---|---|
+| Shiny's game code (`.text` `0x00011000`-`0x0017BBAC`) | **8,491 / 8,491 functions VALIDATED (1,478,536 bytes, 100%)** since 2026-10-17: every seed passes and every instruction of the original runs ([`docs/PROGRESS.md`](docs/PROGRESS.md)) |
+| Boot test on the Xbox (xemu) | the rebuilt code linked into the original XBE plays the opening through to player control (2026-10-20, [`docs/BOOT_TEST.md`](docs/BOOT_TEST.md)) |
+| Native macOS port (Apple silicon) | boots from the disc image and plays: intro movies with sound, menus, NEW GAME, the first level (`B1_Lobby_Dream`) with the keyboard, saves. First level played on 2026-11-02. Xbox controllers are supported through SDL3 but not yet tried with a real pad |
+| Havok physics (library, reconstructed for the port) | in progress: 1,296 Havok functions VALIDATED. Still being written or fixed: the 3-axis sweep broad phase, simulation islands, the convex hull builder, box-box/GSK collision utilities, 8 `hkWorld` functions. Until then, movement and collisions in the port are wrong (Neo gets stuck and walks through NPCs) |
+| Libraries replaced in the port | C runtime and zlib, files and saves, Direct3D 8 + XGRAPHICS on OpenGL 4.1, the 93 NV2A shaders translated to GLSL, DirectSound on a software mixer, CRI Sofdec movies on pl_mpeg, XInput on SDL3 gamepads and the keyboard |
+| Not started | Windows and Linux builds (same code, planned), 60 Hz pacing, resolution scaling and fullscreen, a regression suite against xemu |
+
+Plans, decisions and the detailed status of the port: [`docs/PORTING.md`](docs/PORTING.md).
+
+## How it works
+
+1. **Analysis.** `default.xbe` is wrapped in a PE that REA/Ghidra accept, with
+   every byte at its original address (below). Names come from XDK symbol
+   signatures, RTTI and evidence-backed manual names.
+2. **Reconstruction.** `src/` is compiled by clang for the i386 MSVC ABI.
+   `tools/validate.py` runs each reconstructed function and the original
+   side by side in an x86 emulator (unicorn), with the same inputs and stubbed
+   callees, and compares every call, argument, memory write and result
+   ([`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md)). The harness has its
+   own tests: deliberately broken reconstructions must fail.
+3. **Mac port.** The same source goes through clang's MSVC-ABI front end to
+   LLVM IR. An LLVM pass (`tools/port/PonPort.cpp`) binds every function and
+   global to its original address, and the IR is compiled to a 32-bit
+   WebAssembly module, which `wasm2c` turns into C compiled natively for arm64.
+   The game keeps its 32-bit Xbox layouts and addresses inside one 4 GB guest
+   memory; function pointers equal the original addresses, so the original
+   vtables and callback tables work unchanged. The host (`port/host`, C on
+   SDL3) loads the XBE's data from the disc image and implements the Xbox
+   libraries the game calls.
+
+## Play the Mac port
+
+Needs an Apple silicon Mac, Homebrew (`brew install llvm lld wabt sdl3
+pkg-config`), the Python environment of `tools/requirements.txt`, and a disc
+image of the European release (plain XISO or redump-style full image).
+
+```sh
+PY=~/tools/venv-pon/bin/python
+$PY -I tools/build_port.py                  # -> ~/tools/pon-port/build/PathOfNeo and PathOfNeo.app
+PON_ISO=/path/to/disc.iso ~/tools/pon-port/build/PathOfNeo
+```
+
+The build directory is `$PON_PORT_BUILD` (default `~/tools/pon-port/build`,
+outside iCloud). The log and the save games go to
+`~/Library/Application Support/PathOfNeo/` (`pon.log`, `U/`). Options:
+`PON_LANGUAGE=en|de|fr|es|it`, `PON_WIDESCREEN=1`.
+
+| Keyboard | Xbox controller |
+|---|---|
+| Enter / Space | A |
+| Backspace | B |
+| E / R | X / Y |
+| F / C | Black / White |
+| Esc | START |
+| Tab | BACK |
+| Arrow keys | D-pad |
+| W A S D | left stick |
+| I J K L | right stick |
+| Left Ctrl / Left Shift | left / right trigger |
+| Q / V | left / right stick click |
+
+An Xbox controller connected to the Mac is read through SDL3's gamepad API (implemented, not yet tried with a real pad).
 
 ## Target
 
@@ -29,8 +101,17 @@ tools/overview.py      one line per function in a range (callees, strings, globa
 tools/fn.py            one function: metadata, REA pseudocode, annotated disassembly; --pick to choose work
 tools/build.py         compiles src/ to i386 MSVC-ABI COFF objects (clang)
 tools/validate.py      differential validation of reconstructed functions (tools/emu/)
-src/                   reconstructed source (see docs/RECONSTRUCTION.md)
+tools/workqueue.py     address ranges and claims for parallel agents
+tools/link_xbe.py      links the rebuilt objects into the original XBE (boot test)
+tools/xemu_*.py        drive xemu: run, keys, screenshots, gdb, DirectSound traces
+tools/platform_surface.py   what the rebuilt code calls outside itself (the port's to-do list)
+tools/build_port.py    builds the Mac port: MSVC-ABI IR -> wasm32 -> wasm2c -> native (tools/port/PonPort.cpp)
+src/                   reconstructed source: Shiny's code (Matrix/, SG/, SU/, ...) and Havok (havok/)
 include/               shared headers: pon/ (annotations, CRT), xbox/ (kernel, XAPI)
+port/host/             the Mac platform layer: runtime, threads, memory, disc image, files and saves,
+                       d3d/ (Direct3D 8 on OpenGL 4.1, shaders), dsound/, movie/, input/
+port/libc/             the C runtime compiled into the game core (zlib 1.1.4 inflate, tests)
+port/third_party/      borrowed code with licences (README.md lists versions and licences)
 tests/harness/         proves the harness rejects wrong reconstructions
 config/                names.manual.tsv (hand-kept), names.tsv + function_seeds.tsv (generated),
                        xboxkrnl_exports.tsv (kernel ordinal -> name), callee_types.tsv, ...;
@@ -39,8 +120,10 @@ config/                names.manual.tsv (hand-kept), names.tsv + function_seeds.
 analysis/disc/         disc_tree.csv: every file on the disc
 analysis/binary/       pe_wrapper.json: address map of the PE wrapper
 analysis/rea/          REA Evidence and snapshots
+analysis/port/         platform_surface.json
 extracted/             files carved from the image (default.xbe, the PE wrapper)
-docs/                  setup notes and the findings ledger (docs/findings/: per-file notes from parallel work)
+docs/                  setup, reconstruction rules, findings ledger, boot test, porting plan;
+                       docs/findings/: per-file notes from parallel work
 logs/                  tool logs
 ```
 
@@ -102,10 +185,14 @@ Tool installation is described in [`docs/SETUP.md`](docs/SETUP.md).
 ## Reconstruct
 
 Goal: behaviourally equivalent C++ for all of Shiny's code (`.text`
-`0x00011000`–`0x0017BBAC`), each function proven against the original by
-differential emulation. Libraries (XDK, CRT, Havok) stay external.
-Process, conventions and harness semantics: [`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md).
-Status: [`docs/PROGRESS.md`](docs/PROGRESS.md) (generated).
+`0x00011000`-`0x0017BBAC`), each function proven against the original by
+differential emulation (done: 100%). For the port, the Havok library is
+reconstructed and validated the same way; in the Xbox build, the libraries
+(XDK, CRT, Havok) stay the original code. Process, conventions and harness
+semantics: [`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md). Status:
+[`docs/PROGRESS.md`](docs/PROGRESS.md) (generated). Parallel agents follow
+[`docs/AGENT_BRIEFING.md`](docs/AGENT_BRIEFING.md) and, for the port,
+[`docs/PORT_AGENTS.md`](docs/PORT_AGENTS.md).
 
 ```sh
 PY=~/tools/venv-pon/bin/python            # unicorn, capstone, pytest (tools/requirements.txt)
@@ -115,3 +202,24 @@ $PY -I tools/validate.py -v 0x00046AC8     # build src/ and validate against the
 $PY -m pytest tests/harness -q             # harness self-test (mutants must fail)
 $PY -I tools/refresh.py                    # re-run REA analysis after seeding/naming changes
 ```
+
+## Documentation
+
+| File | Contents |
+|---|---|
+| [`docs/SETUP.md`](docs/SETUP.md) | tool installation: Ghidra natives on Apple silicon, REA registration, git |
+| [`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md) | how functions are reconstructed and validated; the harness options |
+| [`docs/FINDINGS.md`](docs/FINDINGS.md), [`docs/findings/`](docs/findings/) | what was learned about the game, file by file |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | generated validation status |
+| [`docs/BOOT_TEST.md`](docs/BOOT_TEST.md) | the rebuilt game in xemu |
+| [`docs/PORTING.md`](docs/PORTING.md) | the port: decisions, how the core is built, guest memory, status, phases, risks |
+
+## Credits
+
+[REA](https://github.com/morluto/rea), [Ghidra](https://github.com/NationalSecurityAgency/ghidra),
+[LLVM](https://llvm.org), [wabt](https://github.com/WebAssembly/wabt) (`wasm2c`),
+[SDL3](https://github.com/libsdl-org/SDL), [unicorn](https://www.unicorn-engine.org) and
+[capstone](https://www.capstone-engine.org); code borrowed by the port (Chupathingy's Xbox
+texture code, pl_mpeg, stb_dxt, zlib, an ADPCM detail from OpenCE) is listed with its
+licence in [`port/third_party/README.md`](port/third_party/README.md). The Matrix: Path of
+Neo is by Shiny Entertainment (2005); this project contains no game data.

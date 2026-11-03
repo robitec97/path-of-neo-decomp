@@ -15,10 +15,17 @@ destruction). Its .rdata (vftables 0x002B1E1C-0x002B1FB8, timer strings
 0x002B1EDC-0x002B1F40) bounds it; the next object (hkUnaryAction, 0x001AB9D0)
 starts after 0x001AB9CF.
 
-## Status (2026-11-02 re-validation)
+## Status (2026-11-02 re-validation, stopped for the day)
 
-123 functions (PON_FUNC + generated rows), all VALIDATED in one recorded run
-of the whole file (see the end of this section for the run).
+123 functions (PON_FUNC + generated rows), all VALIDATED: 115 in the
+coordinator's re-validation, and the 8 it failed after the fixes below in one
+recorded run (2026-11-03: 0x001A9450, 0x001A9740, 0x001A9AC0, 0x001AA070,
+0x001AB110, 0x001AAFC0, 0x001AA8A0, 0x001AB860, plus getConstraints 0x001A7530
+whose test changed; all 64 seeds, 100 %, no inconclusive seeds).
+Left: one recorded run of the whole file (every PON_FUNC plus the
+generated_functions.d rows) and the port build check (not done: stopped for
+the day; no mutation runs either; validation was slowed to ~30 min per run by iCloud evicting
+build/obj, config and the PE image, disk 96 % full).
 
 Re-validation by the coordinator on 2026-11-02 failed eight functions; the
 shared-header edits made since (inline ~hkEntityListener, hkAction's

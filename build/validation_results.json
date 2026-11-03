@@ -129100,7 +129100,7 @@
   "relaxed": 0,
   "seeds": 64,
   "source": "src/havok/hkdynamics/world/hkWorld.cpp:640",
-  "spec": "args=ptr,ptr ret=void poke=0x40000100:0x40B00100 poke=0x40000104:{0|1} poke=0x40000108:{1|4} poke=0x40100108:0x40600100 poke=0x4010010C:{0|1|2} poke=0x40100114:0x40700100 poke=0x40100118:{0|1} poke=0x40600100:0x40800100 poke=0x40600104:0x40800200 poke=0x40700100:0x40800300 poke=0x40800158:0x40900100 poke=0x4080015C:{0|1|2} poke=0x40800258:0x40900100 poke=0x4080025C:{0|1} poke=0x40800358:0x40900100 poke=0x4080035C:{1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200 poke=0x40A00100:0x0029F1D0 poke=0x40A00200:0x0029F1D0 stub=0x00100BBB:{11|2|0}",
+  "spec": "args=ptr,ptr ret=void poke=0x40000100:0x40B00100 poke=0x40000104:{0|1} poke=0x40000108:{1|4} poke=0x40100108:0x40600100 poke=0x4010010C:{0|1|2} poke=0x40100114:0x40700100 poke=0x40100118:{0|1} poke=0x40600100:0x40800100 poke=0x40600104:0x40800200 poke=0x40700100:0x40800300 poke=0x40800158:0x40900100 poke=0x4080015C:{0|1|2} poke=0x40800258:0x40900100 poke=0x4080025C:{0|1} poke=0x40800358:0x40900100 poke=0x4080035C:{1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200 poke=0x40A00100:0x0029F1D0 poke=0x40A00200:0x0029F1D0 stub=0x001AD630:{11|2|7}",
   "status": "VALIDATED",
   "symbol": "?hkWorld_getConstraints_001A7530@@YAXPAU?$hkArray@PAX@@PBVhkWorld@@@Z",
   "uncovered": []
@@ -129615,78 +129615,30 @@
   "uncovered": []
  },
  "0x001A9450": {
-  "coverage": 0.9962,
-  "failures": [
-   {
-    "diffs": [
-     "outcome: original fault: Invalid memory read (UC_ERR_READ_UNMAPPED) / reconstructed trap: ('lazy-limit', 134217732)"
-    ],
-    "mode": "random",
-    "seed": 3
-   },
-   {
-    "diffs": [
-     "outcome: original timeout / reconstructed trap: ('lazy-limit', 1448546504)"
-    ],
-    "mode": "small",
-    "seed": 21
-   },
-   {
-    "diffs": [
-     "outcome: original timeout / reconstructed trap: ('lazy-limit', 3171155972)"
-    ],
-    "mode": "pointers",
-    "seed": 34
-   },
-   {
-    "diffs": [
-     "outcome: original timeout / reconstructed trap: ('lazy-limit', 2742286599)"
-    ],
-    "mode": "random",
-    "seed": 51
-   }
-  ],
-  "inconclusive": 1,
-  "inconclusive_reasons": [
-   "timeout"
-  ],
-  "passed": false,
-  "relaxed": 34,
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 20,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1693",
-  "spec": "args=ptr,ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x40000100:0x40200100 poke=0x40000104:{0|1|2|3} poke=0x40000108:{3|6|0x80000006} poke=0x40100100:0x40300100 poke=0x40100104:{0|1|2} poke=0x40200100:0x40400100 poke=0x40200104:0x40400200 poke=0x40200110:0x40400100 poke=0x40200114:0x40400300 poke=0x40200120:0x40400200 poke=0x40200124:0x40400300 poke=0x40300100:{0x40400100|0x40400200} poke=0x40300104:{0x40400200|0x40400300} poke=0x40300108:0x40500100 poke=0x40300110:0x40400200 poke=0x40300114:{0x40400200|0x40400300} poke=0x40300118:0x40500100 poke=0x40400104:1 poke=0x40400204:2 poke=0x40400304:3 poke=0x40500100:0x0029F0B0 poke=0x40500108:0x40500100 out=0x001A80F0:ecx@0:{0x40600100}",
-  "status": "FAILED",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1715",
+  "spec": "args=ptr,ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x40000100:0x40200100 poke=0x40000104:{0|1|2|3} poke=0x40000108:{1|2|3|6|0x80000006} poke=0x40100100:0x40300100 poke=0x40100104:{0|1|2} poke=0x40200100:0x40400100 poke=0x40200104:0x40400200 poke=0x40200110:0x40400100 poke=0x40200114:0x40400300 poke=0x40200120:0x40400200 poke=0x40200124:0x40400300 poke=0x40300100:{0x40400100|0x40400200} poke=0x40300104:{0x40400200|0x40400300} poke=0x40300108:0x40500100 poke=0x40300110:0x40400200 poke=0x40300114:{0x40400200|0x40400300} poke=0x40300118:0x40500100 poke=0x40400104:1 poke=0x40400204:2 poke=0x40400304:3 poke=0x40500100:0x002B0D08 poke=0x40500108:0x40500200 poke=0x40500200:0x002B3080 out=0x001A80F0:ecx@0:{0x40600100} out=0x001A80F0:ecx@4:{0} out=0x001A80F0:ecx@8:{0x80000000|0x80000001|0x80000002|0x80000003|0x80000008}",
+  "status": "VALIDATED",
   "symbol": "?hkSimulationIsland_mergeAgents_001A9450@@YAXPAU?$hkArray@UhkIslandAgentEntry@@@@PBU1@@Z",
-  "uncovered": [
-   "0x001A9504"
-  ]
+  "uncovered": []
  },
  "0x001A9740": {
   "coverage": 1.0,
-  "failures": [
-   {
-    "diffs": [
-     "call #4: 0x00184D20(0x40000158, 0x40CDF97A, 0x4) / 0x00184D20(0x40000158, 0x811AB898, 0x4)"
-    ],
-    "mode": "pointers",
-    "seed": 14
-   },
-   {
-    "diffs": [
-     "call #4: 0x00184D20(0x4000014C, 0x784FB91E, 0x4) / 0x00184D20(0x4000014C, 0xEB4B0528, 0x4)"
-    ],
-    "mode": "random",
-    "seed": 51
-   }
-  ],
+  "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
-  "passed": false,
+  "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1748",
-  "spec": "conv=thiscall args={0x40000100|0x40100100},0x40100100 ret=ptr poke=0x40000129:{0|1} poke=0x40100129:{0|1} poke=0x4000013C:0x40200100 poke=0x40000140:{0|1} poke=0x40000144:{1|2|4|0x80000001} poke=0x4010013C:0x40300100 poke=0x40100140:{0|1|2} poke=0x40300100:0x40400100 poke=0x40300104:0x40400200 poke=0x4010014C:0x40300100 poke=0x40100150:{0|1} poke=0x40100158:0x40300100 poke=0x4010015C:{0|2} poke=0x40100178:{0|1} poke=0x40100174:0x40300100 poke=0x40000178:{0|1} poke=0x4000017C:{1|2|4} poke=0x40000128:{0|1} poke=0x40100128:{0|1} poke=0x40100100:0x002B2FDC poke=0x40100124:{0|1} poke=0x4F000108:0x40500100 poke=0x4F00010C:{1|2} poke=0x40500100:0x40100100 poke=0x40500104:0x40600100",
-  "status": "FAILED",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1775",
+  "spec": "conv=thiscall args={0x40000100|0x40100100},0x40100100 ret=ptr poke=0x40000129:{0|1} poke=0x40100129:{0|1} poke=0x4000014C:0x40700100 poke=0x40000150:{0|1|2} poke=0x40000154:{1|2|4|0x80000002} poke=0x40000158:0x40700200 poke=0x4000015C:{0|1} poke=0x40000160:{1|2|0x80000001} poke=0x40000174:0x40700300 poke=0x40000108:{0|1|3} poke=0x40100108:{0|2|4} poke=0x4000013C:0x40200100 poke=0x40000140:{0|1} poke=0x40000144:{1|2|4|0x80000001} poke=0x4010013C:0x40300100 poke=0x40100140:{0|1|2} poke=0x40300100:0x40400100 poke=0x40300104:0x40400200 poke=0x4010014C:0x40300100 poke=0x40100150:{0|1} poke=0x40100158:0x40300100 poke=0x4010015C:{0|2} poke=0x40100178:{0|1} poke=0x40100174:0x40300100 poke=0x40000178:{0|1} poke=0x4000017C:{1|2|4} poke=0x40000128:{0|1} poke=0x40100128:{0|1} poke=0x40100100:0x002B2FDC poke=0x40100124:{0|1} poke=0x4F000108:0x40500100 poke=0x4F00010C:{1|2} poke=0x40500100:0x40100100 poke=0x40500104:0x40600100",
+  "status": "VALIDATED",
   "symbol": "?mergeIslands@hkWorld@@QAEPAUhkSimulationIsland@@PAU2@0@Z",
   "uncovered": []
  },
@@ -129748,103 +129700,15 @@
  },
  "0x001A9AC0": {
   "coverage": 1.0,
-  "failures": [
-   {
-    "diffs": [
-     "mem 0x4F000124: 0x00000001 / 0x00000000"
-    ],
-    "mode": "pointers",
-    "seed": 2
-   },
-   {
-    "diffs": [
-     "mem 0xD1D10008: 0x00000001 / 0x9BC994CE"
-    ],
-    "mode": "random",
-    "seed": 3
-   },
-   {
-    "diffs": [
-     "call #6: 0x00184D20(0x4F000120, 0x4, 0x8) / 0x001A7E90(0x4F000120, 0x4F000100, 0x0)",
-     "mem 0x40800100: 0x40000100 / 0x40700100",
-     "mem 0x40800110: 0x40700100 / 0x00000000",
-     "mem 0x40800114: 0x40000100 / 0x0000000C",
-     "mem 0x4F000124: 0x00000003 / 0x00000001"
-    ],
-    "mode": "small",
-    "seed": 5
-   },
-   {
-    "diffs": [
-     "mem 0x4F000124: 0x00000002 / 0x00000000",
-     "mem 0xD1D10008: 0x00000000 / 0x6E03680B"
-    ],
-    "mode": "random",
-    "seed": 7
-   },
-   {
-    "diffs": [
-     "mem 0x4F000124: 0x00000001 / 0x00000000",
-     "mem 0xD1D10008: 0x00000000 / 0x0000000B"
-    ],
-    "mode": "small",
-    "seed": 9
-   },
-   {
-    "diffs": [
-     "mem 0x4F000124: 0x00000002 / 0x00000000",
-     "mem 0xD1D10008: 0x00000000 / 0x4037C388"
-    ],
-    "mode": "pointers",
-    "seed": 10
-   },
-   {
-    "diffs": [
-     "mem 0x4F000124: 0x00000001 / 0x00000002",
-     "mem 0xD1D10008: 0x00000002 / 0x9DD60E77"
-    ],
-    "mode": "random",
-    "seed": 11
-   },
-   {
-    "diffs": [
-     "mem 0x40800108: 0x40000100 / 0x40700100",
-     "mem 0x4080010C: 0x40700100 / 0x40000100",
-     "mem 0x40800110: 0x40700100 / 0x00000000",
-     "mem 0x40800114: 0x40000100 / 0x00000000",
-     "mem 0x40800118: 0x40700100 / 0x00000000",
-     "mem 0x4080011C: 0x40000100 / 0x00000000",
-     "mem 0x4F000124: 0x00000004 / 0x00000002",
-     "mem 0xD1D10008: 0x00000001 / 0x00000000"
-    ],
-    "mode": "zero",
-    "seed": 12
-   },
-   {
-    "diffs": [
-     "mem 0x4F000124: 0x00000000 / 0x00000002",
-     "mem 0xD1D10008: 0x00000002 / 0x00000004"
-    ],
-    "mode": "small",
-    "seed": 13
-   },
-   {
-    "diffs": [
-     "mem 0x4F000124: 0x00000002 / 0x00000001",
-     "mem 0xD1D10008: 0x00000001 / 0xD416416E"
-    ],
-    "mode": "random",
-    "seed": 15
-   }
-  ],
+  "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
-  "passed": false,
-  "relaxed": 215,
+  "passed": true,
+  "relaxed": 180,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1832",
-  "spec": "conv=thiscall args=ptr,ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x4F00022C:{0|1} poke=0x40000144:0x40200100 poke=0x40200158:0x40300100 poke=0x4020015C:{0|1} poke=0x40200160:{1|4} poke=0x40200100:0x002B2FDC poke=0x40100100:0x40400100 poke=0x40100104:{0|1|2} poke=0x40400100:0x40500100 poke=0x40400104:0x40500200 poke=0x40500100:0x0029F1D0 poke=0x40500200:0x0029F1D0 poke=0x40000188:0x40600100 poke=0x4000018C:{0|1|2} poke=0x40600100:0x40500100 poke=0x40600104:0x40500200 poke=0x4050010C:{0x40000100|0x40700100} poke=0x40500110:{0x40000100|0x40700100} poke=0x40700140:{0|1} poke=0x4050020C:{0x40000100|0x40700100} poke=0x40500210:{0x40000100|0x40700100} stub=0x00100BBB:{11|2|0} poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|2} poke=0x4F000128:{1|2|4} poke=0x40000194:0x40900100 poke=0x40000198:{0|1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200 poke=0x40A00100:0x0029EAA8 poke=0x40A00200:0x0029EAA8 poke=0x4F00012C:0x40B00100 poke=0x40B0014C:0x40C00100 poke=0x40B00150:{0|1|2} poke=0x40C00100:{0x40A00100|0x40A00200} poke=0x40C00104:0x40A00200 out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:1@4:{0|1|2} poke=0x40D00100:{0x40000100|0x40700100} poke=0x40D00104:0x40700100",
-  "status": "FAILED",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1859",
+  "spec": "conv=thiscall args=ptr,ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x4F00022C:{0|1} poke=0x40000140:{0|0|1} poke=0x40000144:0x40200100 poke=0x40200158:0x40300100 poke=0x4020015C:{0|1} poke=0x40200160:{1|4} poke=0x40200100:0x002B2FDC poke=0x40100100:0x40400100 poke=0x40100104:{0|1|2} poke=0x40400100:0x40500100 poke=0x40400104:0x40500200 poke=0x40500100:0x0029F1D0 poke=0x40500200:0x0029F1D0 poke=0x40000188:0x40600100 poke=0x4000018C:{0|1|2} poke=0x40600100:0x40500100 poke=0x40600104:0x40500200 poke=0x4050010C:{0x40000100|0x40700100} poke=0x40500110:{0x40000100|0x40700100} poke=0x40700140:{0|1} poke=0x4050020C:{0x40000100|0x40700100} poke=0x40500210:{0x40000100|0x40700100} stub=0x001AD630:{11|2|7} poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|2} poke=0x4F000128:{0x80000000|1|2|4|0x80000000} poke=0x40000194:0x40900100 poke=0x40000198:{0|1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200 poke=0x40A00100:0x0029EAA8 poke=0x40A00200:0x0029EAA8 poke=0x4F00012C:0x40B00100 poke=0x40B0014C:0x40C00100 poke=0x40B00150:{0|1|2} poke=0x40C00100:{0x40A00100|0x40A00200} poke=0x40C00104:0x40A00200 out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:0@4:{0|1|2} poke=0x40D00100:{0x40000100|0x40700100} poke=0x40D00104:0x40700100",
+  "status": "VALIDATED",
   "symbol": "?moveEntityFromFixedIsland@hkWorld@@QAEXPAVhkEntity@@ABU?$hkArray@PAVhkConstraint@@@@@Z",
   "uncovered": []
  },
@@ -129908,94 +129772,15 @@
  },
  "0x001AA070": {
   "coverage": 1.0,
-  "failures": [
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x40478640 / 0x00000000"
-    ],
-    "mode": "pointers",
-    "seed": 2
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x00000000 / 0x00000002",
-     "mem 0xD1D10008: 0x00000002 / 0x00000000"
-    ],
-    "mode": "small",
-    "seed": 5
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x40C87BA8 / 0x00000000",
-     "mem 0xD1D10008: 0x00000000 / 0x0000000F"
-    ],
-    "mode": "pointers",
-    "seed": 6
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0xC501E8D7 / 0x00000000",
-     "mem 0xD1D10008: 0x00000000 / 0x6E03680B"
-    ],
-    "mode": "random",
-    "seed": 7
-   },
-   {
-    "diffs": [
-     "mem 0xD1D10008: 0x00000000 / 0x0000000B"
-    ],
-    "mode": "small",
-    "seed": 9
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x966C505B / 0x00000000",
-     "mem 0xD1D10008: 0x00000000 / 0x9DD60E77"
-    ],
-    "mode": "random",
-    "seed": 11
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x40724268 / 0x00000001",
-     "mem 0xD1D10008: 0x00000001 / 0x00000000"
-    ],
-    "mode": "pointers",
-    "seed": 14
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x64087BE4 / 0x00000001",
-     "mem 0xD1D10008: 0x00000001 / 0xD416416E"
-    ],
-    "mode": "random",
-    "seed": 15
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x00000009 / 0x00000002",
-     "mem 0xD1D10008: 0x00000002 / 0x00000000"
-    ],
-    "mode": "small",
-    "seed": 17
-   },
-   {
-    "diffs": [
-     "mem 0x4F000104: 0x00000000 / 0x00000001",
-     "mem 0xD1D10008: 0x00000001 / 0x00000000"
-    ],
-    "mode": "zero",
-    "seed": 20
-   }
-  ],
+  "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
-  "passed": false,
-  "relaxed": 184,
+  "passed": true,
+  "relaxed": 163,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1894",
-  "spec": "conv=thiscall args=ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x40000144:0x40200100 poke=0x40200158:0x40300100 poke=0x4020015C:{0|1|2} poke=0x40200100:0x002B2FDC poke=0x40300100:0x40500100 poke=0x40300104:0x40500200 poke=0x40500100:0x0029F1D0 poke=0x40500200:0x0029F1D0 poke=0x4050010C:{0x40000100|0x40700100} poke=0x40500110:{0x40000100|0x40700100} poke=0x40700140:{0|1} poke=0x4050020C:{0x40000100|0x40700100} poke=0x40500210:{0x40000100|0x40700100} poke=0x40000140:{0|1} stub=0x00100BBB:{11|2|0} poke=0x4F00012C:0x40B00100 poke=0x40B00158:0x40C00100 poke=0x40B0015C:{0|1} poke=0x40B00160:{1|4} poke=0x40B00100:0x002B2FDC poke=0x40000194:0x40900100 poke=0x40000198:{0|1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200 poke=0x40A00100:0x0029EAA8 poke=0x40A00200:0x0029EAA8 out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:1@4:{0|1|2} poke=0x40D00100:{0x40000100|0x40700100} poke=0x40D00104:0x40700100",
-  "status": "FAILED",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1921",
+  "spec": "conv=thiscall args=ptr ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4E000008:0x4D000000  poke=0x4E00000C:{0|0x10|0x40|0x400} poke=0x4E000014:{0|0x4D000000|0xFFFFFFFF} poke=0x40000144:0x40200100 poke=0x40200158:0x40300100 poke=0x4020015C:{0|1|2} poke=0x40200100:0x002B2FDC poke=0x40300100:0x40500100 poke=0x40300104:0x40500200 poke=0x40500100:0x0029F1D0 poke=0x40500200:0x0029F1D0 poke=0x4050010C:{0x40000100|0x40700100} poke=0x40500110:{0x40000100|0x40700100} poke=0x40700140:{0|1} poke=0x4050020C:{0x40000100|0x40700100} poke=0x40500210:{0x40000100|0x40700100} poke=0x40000140:{0|1} stub=0x001AD630:{11|2|7} poke=0x4F00012C:0x40B00100 poke=0x40B00158:0x40C00100 poke=0x40B0015C:{0|1} poke=0x40B00160:{1|4} poke=0x40B00100:0x002B2FDC poke=0x40000194:0x40900100 poke=0x40000198:{0|1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200 poke=0x40A00100:0x0029EAA8 poke=0x40A00200:0x0029EAA8 out=0x001A8060:ecx@0:{0x40D00100} out=0x001A8060:ecx@4:{0|1} out=0x001ABB70:0@4:{0|1|2} poke=0x40D00100:{0x40000100|0x40700100} poke=0x40D00104:0x40700100",
+  "status": "VALIDATED",
   "symbol": "?moveEntityToFixedIsland@hkWorld@@QAEXPAVhkEntity@@@Z",
   "uncovered": []
  },
@@ -130056,44 +129841,32 @@
   "uncovered": []
  },
  "0x001AA8A0": {
-  "coverage": 0.9818,
+  "coverage": 1.0,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
   "relaxed": 134,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:2122",
-  "spec": "conv=thiscall args=ptr,{0x4F4C|0x4F4D} ret=ptr poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x0037B1A4:0x4E100000 poke=0x4E100000:0x0029F814 stub=0x00182EE0:0x4E200100/0x4E200200/0x4E200300/0x4E200400/0x4E200500/0x4E200600/0x4E200700/0x4E200800/0x4E200900/0x4E200A00 stub=0x00197BF0:0x4E200300 stub=0x0020C200:0x4E300100 stub=0x00206B20:0x4E300200 stub=0x001B1030:0x4E200800 poke=0x40000150:{0|1} poke=0x40000151:{0|1} poke=0x40000154:{0x3F800000|0x3C23D70A} poke=0x40000158:{0x3F000000|0x3F800000} poke=0x4000014C:{1|4|8} poke=0x40000144:{0x3F19999A|0x3F800000} poke=0x40000114:{7|8|0xFFFFFFFF}",
-  "status": "PARTIAL",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:2158",
+  "spec": "conv=thiscall args=ptr,{0x4F4C|0x4F4D} ret=ptr dead=0x001AADAC-0x001AADAD poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x0037B1A4:0x4E100000 poke=0x4E100000:0x0029F814 stub=0x00182EE0:{0x4E200100|0x4E200100|0}/{0x4E200200|0}/0x4E200300/0x4E200400/0x4E200500/{0x4E200600|0x4E200600|0}/{0x4E200700|0x4E200700|0}/0x4E200800/0x4E200900/0x4E200A00 poke=0x4E200300:0x002B3078 poke=0x4E200306:{1|2} stub=0x00197BF0:0x4E200300 stub=0x0020C200:0x4E300100 stub=0x00206B20:0x4E300200 stub=0x001B1030:0x4E200800 poke=0x40000150:{0|1} poke=0x40000151:{0|1} poke=0x40000154:{0x3F800000|0x3C23D70A} poke=0x40000158:{0x3F000000|0x3F800000} poke=0x4000014C:{1|4|8} poke=0x40000144:{0x3F19999A|0x3F800000} poke=0x40000114:{7|8|0xFFFFFFFF}",
+  "status": "VALIDATED",
   "symbol": "??0hkWorld@@QAE@ABUhkWorldCinfo@@I@Z",
-  "uncovered": [
-   "0x001AAB5B",
-   "0x001AAB86",
-   "0x001AAC3B",
-   "0x001AAC3D",
-   "0x001AAC3F",
-   "0x001AACC4",
-   "0x001AAD18",
-   "0x001AADAC"
-  ]
+  "uncovered": []
  },
  "0x001AAFC0": {
-  "coverage": 0.9574,
+  "coverage": 1.0,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1563",
-  "spec": "conv=thiscall args={0|0x40000100},{0|1} ret=void poke=0x40000100:0x0029EFD4 poke=0x40000106:{1|2} poke=0x4F0001D0:0x40100100 poke=0x40100100:0x0029EFD4 poke=0x40100106:{1|2} poke=0x4F0001CC:0x40200100 poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E200100",
-  "status": "PARTIAL",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1578",
+  "spec": "conv=thiscall args={0|0x40000100},{0|1} ret=void poke=0x40000100:0x0029EFD4 poke=0x40000106:{1|2} poke=0x4F0001D0:0x40100100 poke=0x40100100:0x0029EFD4 poke=0x40100106:{1|2} poke=0x4F0001CC:0x40200100 poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C stub=0x00182EE0:0x4E200100 stub=0x001A77D0:{0x4E200100|0x4E200100|0}",
+  "status": "VALIDATED",
   "symbol": "?setCollisionFilter@hkWorld@@QAEXPAVhkCollisionFilter@@UhkBool@@@Z",
-  "uncovered": [
-   "0x001AB016",
-   "0x001AB030"
-  ]
+  "uncovered": []
  },
  "0x001AB050": {
   "coverage": 1.0,
@@ -130110,219 +129883,18 @@
   "uncovered": []
  },
  "0x001AB110": {
-  "coverage": 0.9509,
-  "failures": [
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #2: 0x001B2390(0x4F000100) / 0xCBBEF307(0x1)",
-     "mem 0xCBBEF000: 0x3938250F / 0xCCCCCCCC",
-     "mem 0xCBBEF004: 0xE87CD96A / 0xCCCCCCCC",
-     "mem 0xCBBEF008: 0xFD286263 / 0xCCCCCCCC",
-     "mem 0xCBBEF00C: 0x8711F1FE / 0xCCCCCCCC",
-     "mem 0xCBBEF010: 0x3BEC0D27 / 0xCCCCCCCC",
-     "mem 0xCBBEF014: 0xFADA88FD / 0xCCCCCCCC",
-     "mem 0xCBBEF018: 0x93A1FD2B / 0xCCCCCCCC",
-     "mem 0xCBBEF01C: 0x190CCD99 / 0xCCCCCCCC",
-     "mem 0xD1D10000: 0xA3FE74FA / 0xCCCCCCCC"
-    ],
-    "mode": "random",
-    "seed": 3
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #2: 0x001B2390(0x4F000100) / 0x7B01E7A4(0x1)",
-     "mem 0x7B01E000: 0x86580F25 / 0xCCCCCCCC",
-     "mem 0x7B01E004: 0x1F214514 / 0xCCCCCCCC",
-     "mem 0x7B01E008: 0xD011F126 / 0xCCCCCCCC",
-     "mem 0x7B01E00C: 0xFBDA9364 / 0xCCCCCCCC",
-     "mem 0x7B01E010: 0xF4D182AE / 0xCCCCCCCC",
-     "mem 0x7B01E014: 0x93C0455C / 0xCCCCCCCC",
-     "mem 0x7B01E018: 0x7307693E / 0xCCCCCCCC",
-     "mem 0x7B01E01C: 0xF827FBE6 / 0xCCCCCCCC",
-     "mem 0xD1D10000: 0xC30567F5 / 0xCCCCCCCC"
-    ],
-    "mode": "random",
-    "seed": 7
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #2: 0x001A7A20() / 0x00000000()",
-     "mem 0xD1D10000: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10004: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10008: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1000C: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10010: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10014: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10018: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1001C: 0x00000000 / 0xCCCCCCCC"
-    ],
-    "mode": "zero",
-    "seed": 16
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #4: 0x001A7A20() / 0xDCF21DBC()",
-     "mem 0xD1D10000: 0x33D2A755 / 0xCCCCCCCC",
-     "mem 0xD1D10004: 0xAE6789A7 / 0xCCCCCCCC",
-     "mem 0xD1D10008: 0x1521C784 / 0xCCCCCCCC",
-     "mem 0xD1D1000C: 0xFEA79D0D / 0xCCCCCCCC",
-     "mem 0xD1D10010: 0x154185D2 / 0xCCCCCCCC",
-     "mem 0xD1D10014: 0xC8206C24 / 0xCCCCCCCC",
-     "mem 0xD1D10018: 0xAE87CA6A / 0xCCCCCCCC",
-     "mem 0xD1D1001C: 0x10EF40CC / 0xCCCCCCCC",
-     "mem 0xDCF21000: 0x3FDEF3EC / 0xCCCCCCCC"
-    ],
-    "mode": "random",
-    "seed": 19
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #2: 0x001A7A20() / 0x00000000()",
-     "mem 0xD1D10000: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10004: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10008: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1000C: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10010: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10014: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10018: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1001C: 0x00000000 / 0xCCCCCCCC"
-    ],
-    "mode": "zero",
-    "seed": 20
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #3: 0x001A7A20() / 0x00000000()",
-     "mem 0xD1D10000: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10004: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10008: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1000C: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10010: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10014: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10018: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1001C: 0x00000000 / 0xCCCCCCCC"
-    ],
-    "mode": "zero",
-    "seed": 24
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #2: 0x001B2390(0x4F000100) / 0x00000000(0x1)",
-     "mem 0xD1D10000: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10004: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10008: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1000C: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10010: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10014: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10018: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1001C: 0x00000000 / 0xCCCCCCCC"
-    ],
-    "mode": "zero",
-    "seed": 32
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #2: 0x001B2390(0x4F000100) / 0x00000000(0x1)",
-     "mem 0xD1D10000: 0x0000000C / 0xCCCCCCCC",
-     "mem 0xD1D10004: 0x402B3BF0 / 0xCCCCCCCC",
-     "mem 0xD1D10008: 0x407924C8 / 0xCCCCCCCC",
-     "mem 0xD1D1000C: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10010: 0x0000000E / 0xCCCCCCCC",
-     "mem 0xD1D10014: 0x0000000D / 0xCCCCCCCC",
-     "mem 0xD1D10018: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1001C: 0x00000007 / 0xCCCCCCCC"
-    ],
-    "mode": "pointers",
-    "seed": 34
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #3: 0x001A7A20() / 0x00000000()",
-     "mem 0xD1D10000: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10004: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10008: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1000C: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10010: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10014: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D10018: 0x00000000 / 0xCCCCCCCC",
-     "mem 0xD1D1001C: 0x00000000 / 0xCCCCCCCC"
-    ],
-    "mode": "zero",
-    "seed": 44
-   },
-   {
-    "diffs": [
-     "reconstructed clobbered esi",
-     "reconstructed clobbered edi",
-     "call #3: 0x001B2390(0x4F000100) / 0x23259302(0x1)",
-     "mem 0x23259000: 0xBDD1F7D7 / 0xCCCCCCCC",
-     "mem 0x23259004: 0xF0BDB5C4 / 0xCCCCCCCC",
-     "mem 0x23259008: 0xC1E6673E / 0xCCCCCCCC",
-     "mem 0x2325900C: 0x22C2A0B4 / 0xCCCCCCCC",
-     "mem 0x23259010: 0xFD6FE61B / 0xCCCCCCCC",
-     "mem 0x23259014: 0x16E063AC / 0xCCCCCCCC",
-     "mem 0x23259018: 0x03FAD64E / 0xCCCCCCCC",
-     "mem 0x2325901C: 0x70539960 / 0xCCCCCCCC",
-     "mem 0xD1D10000: 0xB511F7E1 / 0xCCCCCCCC"
-    ],
-    "mode": "random",
-    "seed": 47
-   }
-  ],
-  "inconclusive": 31,
-  "inconclusive_reasons": [
-   "timeout"
-  ],
-  "passed": false,
-  "relaxed": 33,
+  "coverage": 1.0,
+  "failures": [],
+  "inconclusive": 0,
+  "inconclusive_reasons": [],
+  "passed": true,
+  "relaxed": 186,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:2295",
-  "spec": "conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000124:{0|1} poke=0x4F00010C:0 poke=0x4F000118:0 poke=0x4F0001F4:{0|1} poke=0x4F0001F0:0x40200100 poke=0x40200100:0x40300100 poke=0x40300100:0x0029EA34 poke=0x40300106:{1|2} poke=0x4F000138:0x40400100 poke=0x40400100:0x0029EA34 poke=0x40400106:{1|2} poke=0x4F00012C:{0|0x40500100} poke=0x40500140:0 poke=0x40500100:0x002B2FDC poke=0x4F000218:{0|1} poke=0x4F000214:0x40200100 poke=0x4F0001C4:0x40600100 poke=0x40600100:0x002B1E48 poke=0x40600106:{1|2} poke=0x4F0001C8:0x40700100 poke=0x40700100:0x002B1E48 poke=0x40700106:{1|2} poke=0x4F000350:0x40800100 poke=0x40800100:0x002B1E48 poke=0x40800106:{1|2} poke=0x4F000238:{0|0x40900100} poke=0x4F00023C:{0|0x40A00100} poke=0x40A00100:0x002B1E48 poke=0x4F0001D0:0x40B00100 poke=0x40B00100:0x0029EFD4 poke=0x40B00106:{1|2} poke=0x4F0001CC:0x40C00100 poke=0x4F000354:{0|0x40D00100} poke=0x40D00100:0x002B1E90 poke=0x4F000104:{0x260|0x8260}",
-  "status": "FAILED",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:2341",
+  "spec": "conv=thiscall ret=void poke=0x0037B1A0:0x4E000000 poke=0x4E000000:0x002B045C poke=0x4F000124:{0|1} poke=0x4F000220:0x40E00100 poke=0x4F000224:{0|1|2} poke=0x40E00100:0x40E00200 poke=0x40E00104:0x40E00300 out=0x001A8D10:*0x4F000224:{0} poke=0x4F000108:0x41000100 poke=0x4F00010C:{0|1} poke=0x41000100:0x41100100 poke=0x4110013C:0x41200100 poke=0x41200100:0x41300100 poke=0x4F000114:0x41400100 poke=0x4F000118:{0|1|0} poke=0x41400100:0x41500100 poke=0x4150013C:0x41600100 poke=0x41600100:0x41700100 out=0x001A9F30:*0x4F00010C:{0} out=0x001A9F30:*0x4F000118:{0} out=0x001A9F30:*0x40500140:{0|1} poke=0x4F0001F4:{0|1|2} poke=0x4F0001F0:0x40200100 poke=0x40200104:0x40400100 poke=0x40200100:0x40300100 poke=0x40300100:0x0029EA34 poke=0x40300106:{1|2} poke=0x4F000138:0x40400100 poke=0x40400100:0x0029EA34 poke=0x40400106:{1|2} poke=0x4F00012C:0x40500100 poke=0x40500100:0x002B2FDC poke=0x4050013C:0x41800100 poke=0x41800100:0x41900100 poke=0x4F000218:{0|1} poke=0x4F000214:0x40200100 poke=0x4F0001C4:0x40600100 poke=0x40600100:0x002B1E48 poke=0x40600106:{1|2} poke=0x4F0001C8:0x40700100 poke=0x40700100:0x002B1E48 poke=0x40700106:{1|2} poke=0x4F000350:0x40800100 poke=0x40800100:0x002B1E48 poke=0x40800106:{1|2} poke=0x4F000238:{0|0x40900100} poke=0x4F00023C:{0|0x40A00100} poke=0x40A00100:0x002B1E48 poke=0x4F0001D0:0x40B00100 poke=0x40B00100:0x0029EFD4 poke=0x40B00106:{1|2} poke=0x4F0001CC:0x40C00100 poke=0x4F000354:{0|0x40D00100} poke=0x40D00100:0x002B1E90 poke=0x4F000104:{0x260|0x8260}",
+  "status": "VALIDATED",
   "symbol": "??1hkWorld@@UAE@XZ",
-  "uncovered": [
-   "0x001AB17D",
-   "0x001AB180",
-   "0x001AB183",
-   "0x001AB185",
-   "0x001AB188",
-   "0x001AB18A",
-   "0x001AB18B",
-   "0x001AB18F",
-   "0x001AB190",
-   "0x001AB192",
-   "0x001AB197",
-   "0x001AB19A",
-   "0x001AB1A1",
-   "0x001AB1A4",
-   "0x001AB1A6",
-   "0x001AB1A9",
-   "0x001AB1AB",
-   "0x001AB1AC",
-   "0x001AB1B0",
-   "0x001AB1B1",
-   "0x001AB1B3",
-   "0x001AB1B8",
-   "0x001AB1BB"
-  ]
+  "uncovered": []
  },
  "0x001AB6D0": {
   "coverage": 1.0,
@@ -130381,20 +129953,18 @@
   "uncovered": []
  },
  "0x001AB860": {
-  "coverage": 0.9773,
+  "coverage": 1.0,
   "failures": [],
   "inconclusive": 0,
   "inconclusive_reasons": [],
   "passed": true,
   "relaxed": 0,
   "seeds": 64,
-  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1633",
-  "spec": "conv=thiscall args=ptr ret=void poke=0x4F000130:0x40300100 poke=0x4F000134:{0|1|2|3} poke=0x4F000138:{3|4|0x80000003}  poke=0x40300100:{0x10|0x20} poke=0x40300104:0x1111 poke=0x40300108:{0x20|0x30}  poke=0x4030010C:0x2222 poke=0x40300110:{0x30|0x10} poke=0x40300114:0x3333 poke=0x40000100:{0|5} poke=0x4F000128:{0|5} poke=0x4000010C:0x40400100 poke=0x40000110:{0|1|2|5}",
-  "status": "PARTIAL",
+  "source": "src/havok/hkdynamics/world/hkWorld.cpp:1648",
+  "spec": "conv=thiscall args=ptr ret=void poke=0x4F000130:0x40300100 poke=0x4F000134:{0|1|2|3} poke=0x4F000138:{3|4|0x80000003}  poke=0x40300100:{0x10|0x20} poke=0x40300104:0x1111 poke=0x40300108:{0x20|0x30}  poke=0x4030010C:0x2222 poke=0x40300110:{0x30|0x10} poke=0x40300114:0x3333 poke=0x40000100:{0|5} poke=0x4F000128:{0|5} poke=0x4000010C:0x40400100 poke=0x40000110:{0|1|2|5|8}",
+  "status": "VALIDATED",
   "symbol": "?setFromCinfo@hkWorldObject@@QAEXABUhkWorldObjectCinfo@@@Z",
-  "uncovered": [
-   "0x001AB88B"
-  ]
+  "uncovered": []
  },
  "0x001AB8D0": {
   "coverage": 1.0,

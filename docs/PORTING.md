@@ -16,45 +16,55 @@ natively on other platforms.
 | Audio issue in the xemu boot test | dropped (2026-11-01): the owner thinks it was the emulator, not the game |
 | Controller | an Xbox controller on the Mac through SDL3's gamepad API (2026-11-01) |
 
-## Status (end of 2026-11-01)
+## Status (end of 2026-11-02)
 
-**Runs natively on the Mac** (`~/tools/pon-port/build/PathOfNeo.app`, or
-`PathOfNeo`; disc image `~/tools/pon-xbox/pon.iso` or `PON_ISO`): the
-intro movies with sound, the loading screen, legal text, PRESS START, the
-autosave notice, the title and the NEW GAME menu, and the in-engine attract
-scene (depth of field, blur) render like the xemu screenshots (the owner
-watched the movies, sound and loading screen and confirmed them). The title
-scene loads a level, which starts Havok; Havok is being reconstructed, and the
-build currently (end of day) stops 1.4 s in: `hkWorld::addPhantom`
-(0x001A8BE0), called from `SX2BroadPhaseBorder`'s constructor, makes an
-indirect call through a null pointer (probably an object a still-stubbed
-Havok function should have built; `stubbed.txt` lists 80 stubs, nearly all
-Havok). The Xbox controller (SDL3) is implemented but
-not yet tried with a pad: the game has not reached a screen that takes input.
+**Plays natively on the Mac** (`~/tools/pon-port/build/PathOfNeo.app`, or
+`PathOfNeo`; disc image `~/tools/pon-xbox/pon.iso` or `PON_ISO`; the owner's
+copy for playing is `~/tools/pon-port/play/`): intro movies with sound,
+menus, NEW GAME and LOAD, the first level `B1_Lobby_Dream` (rendering,
+animation, sound, NPCs, Neo attacks), autosave and save games under
+`~/Library/Application Support/PathOfNeo/U/`. The owner played it with the
+keyboard on 2026-11-02 (several sessions of 3-4 minutes, no trap, no stub
+left: `stubbed.txt` and `table_missing.txt` are empty).
+
+**Open: Neo cannot walk and passes through NPCs** (owner's screenshot: Neo
+inside a guard). Attacks work. Found and fixed so far (all under
+`PON_PORT`, the i386 build is unchanged), **not yet tried by the owner**:
+the port's indirect calls must use the definition's exact type, because
+arm64 reads a float result from the wrong register when the caller expects
+a double (x86 returned both in ST0) and passes integers and floats in
+different registers:
+- the broad phase's cast collector slot (hk3AxisSweep.h: f32, not x87): every
+  ray cast "hit" at a fraction near 0;
+- the actor message handler at AI+0x5F0 (0x000B65AB returns x87;
+  `ControllerSettings.cpp` and `AIHeader.h` declared f32): message 0x26 is
+  read for the player's input;
+- `XBRender_Forward434` -> `Viewport_Create` (two integer arguments).
+The host now logs every mismatched indirect call with both signatures
+(`c/game_functypes.c`, generated) and a backtrace when floats are involved
+(`[FLOAT MISMATCH ...]` in the log): run, play into the level, grep the log,
+fix each one the same way. If Neo still cannot walk after that, compare the
+character controller's Havok queries (ray casts, linear casts, closest
+points) per frame between the port and xemu running the original.
 
 | Module | State |
 |---|---|
 | Build pipeline, host runtime, input, app bundle | coordinator; done |
 | libc (`port/libc`, zlib 1.1.4) | done; 6,799/6,799 checks against the XBE's LIBCMT (`port/libc/tests`) |
-| Files, saves, system queries (`port/host/files`) | done |
-| Direct3D 8 + XGRAPHICS on GL 4.1 (`port/host/d3d`) | done for menus and the attract scene; see docs/findings/port_d3d.md "Not done" |
+| Files, saves, system queries (`port/host/files`) | done; save games work |
+| Direct3D 8 + XGRAPHICS on GL 4.1 (`port/host/d3d`) | done for menus, attract scene and the first level; see docs/findings/port_d3d.md "Not done" |
 | Shaders (`port/host/d3d/shaders`) | done; all 93 disc shaders translate and match CPU models |
 | DirectSound, CRI movies (`port/host/dsound`, `movie`) | done; tests 18/18, 46/46 |
 | Static initializers, data-referenced generated functions | done (704 re-validated) |
-| Havok 0x194000-0x19FFFF (collision) | done (266 re-validated) |
-| Havok 0x182000-0x193FFF | done but one: 330/331 VALIDATED (agent's runs; coordinator re-validation pending), 0x00188E30 FAILED (docs/findings/hkWeldingAgents.md) |
-| Havok 0x1A0000-0x1AFFFF | hkWorld.cpp (119) and hkmath (20) written; 0x1A8E30/0x1A8D10 coverage fixes not re-run; remaining list in docs/findings/hkWorld.md, hkSimulationIsland.md (decoded, not written) |
-| Havok 0x1B0000-0x1BEFFF | world callbacks (18, re-validated); remaining in docs/findings/hkWorldCallbackUtil.md, hkMotions.md, hkGeometryUtility.md, hkInertiaTensorComputer.md, hkConvexSweepShape.md |
-| Havok in 0x1BF000-0x1BF6F3 and 0x206430-0x20F7FF | 32 done (re-validated): singletons, monitor, union-find, dispatcher, ray caster, null filter, sweep core; sweep slots 1-15, solver, Jacobian builders (incl. 0x0020F740), licence check remain, decoded in hk3AxisSweep.md, hkSolve.md, hkJacobianBuilder.md; 0x001BF1C0 (convex-sweep agent slot 4) has no owner yet |
+| Havok, all ranges | reconstructed; every function the port reaches exists. Re-validated by the coordinator on 2026-11-02: part 1 0x182000-0x193FFF (328, incl. the 0x00188E30 test fix), phantoms and unary action (73), motions/deactivators/contact constraint/solver step (96), keyframe/inertia/convex sweep shape (35+22 welder file), solver/key check/Jacobian builders (13), constraints/rigid body/cinfo (77), simulation island/entity callbacks/contact managers (68), 3-axis sweep (42), geometry utility (50), box-box/GSK/penetration/AABB/collectors/reflection (103 incl. neighbours); thunks 0x001A7850/0x001A7860/0x001AD450/0x001B10E0 and 0x001A7750 written out |
+| Havok `hkWorld.cpp` | the 8 functions that failed the coordinator's re-validation are VALIDATED (hk-world agent): one real bug (0x001A9AC0 queued no merge for a constraint whose second body is fixed; harmless at run time), seven test problems (docs/findings/hkWorld.md). A recorded run of the whole file (123 addresses) and mutation checks are still to do |
 
-Tomorrow's first items: coordinator re-validation of Havok part 1's 330 and
-hkWorld.cpp; the hkNullCollisionFilter adjustor thunks 0x001A7850/0x001A7860
-need explicit source like the SX2 joint thunks (`table_missing.txt`);
-`_CIacos` (0x001F9E50, argument in ST0) needs a port binding for 0x001BD840;
-then relaunch Havok agents on the remaining lists above. The game files
-affected by today's Havok header edits were re-checked: all 246 game objects
-compared with the last full validation (5f8649c); the 9 changed functions
-re-validate (8,491/8,491 VALIDATED).
+Next items:
+1. Owner test of the three float fixes (build in `~/tools/pon-port/build`).
+2. The remaining `[FLOAT MISMATCH]` lines of a run into the first level.
+3. One recorded validation run of all of hkWorld.cpp (123 addresses).
+4. `SX2CharacterController` / character proxy: if Neo still cannot walk,
+   the per-frame comparison with xemu described above.
 
 Corrected boundaries: 0x1D2000-0x1F9113 is CRI Sofdec, not Havok
 (docs/findings/havok3_scope.md); CRI starts at **0x001BF700**; the block
@@ -64,6 +74,13 @@ through data (singleton lists, vftables): the port's trap log names them
 (`indirect call to 0x... : no function there`).
 
 Notes for later:
+- iCloud: with ~10 GB free, macOS evicts project files continually (up to
+  2,600 at a time on 2026-11-02); builds and validations then stall or fail
+  with `TimeoutError` reading `function_db.csv`. Restore with
+  `find . -flags +dataless -type f -not -name '*.iso' -print0 | xargs -0 -P 32 -n 4 cat >/dev/null`
+  before long runs. Owner's fix: free space or turn off "Optimize Mac Storage".
+- Port-only type fixes for indirect calls: keep the i386 declaration in the
+  `#else` branch, so the validated objects stay byte-identical.
 - The vertical-blank callback (`0x001613BD`, one increment) runs on its own
   60 Hz host thread without the guest lock, like the Xbox interrupt:
   SwapBackBuffer spins on its counter while holding the lock.

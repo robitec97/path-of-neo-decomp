@@ -41,7 +41,7 @@ import subprocess
 import sys
 import time
 
-from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_MEM_WRITE_UNMAPPED, UC_HOOK_INTR, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_MEM_READ_UNMAPPED,
+from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_MEM_WRITE_UNMAPPED, UC_HOOK_INTR, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_MEM_READ_UNMAPPED,
                      UC_HOOK_MEM_WRITE_UNMAPPED, UC_MODE_32, Uc, UcError)
 from unicorn.x86_const import (UC_X86_REG_CR0, UC_X86_REG_CR4, UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_EAX,
                                UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI, UC_X86_REG_EDX,
@@ -93,8 +93,13 @@ def f64(v):
 
 
 # ---- captures --------------------------------------------------------------------------------
+_bases = {}
+
+
 class Dump:
-    """A page dump of port/host/replay.c: ranges in use and {page address: bytes}."""
+    """A page dump of port/host/replay.c: ranges in use and {page address: bytes}.
+    A delta dump ("BASE" after the ranges) takes the pages it does not list from
+    the run's base.dump (in the parent folder)."""
 
     def __init__(self, path):
         with open(path, "rb") as f:
@@ -107,6 +112,19 @@ class Dump:
         self.pages = {}
         mv = memoryview(data)
         o = 12 + 8 * n
+        if data[o:o + 4] == b"BASE":
+            o += 4
+            bpath = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "base.dump")
+            if bpath not in _bases:
+                _bases.clear()
+                _bases[bpath] = Dump(bpath)
+            base = _bases[bpath]
+            rs = merge(self.ranges)
+            starts = [r[0] for r in rs]
+            for a, pg in base.pages.items():
+                i = bisect.bisect_right(starts, a) - 1
+                if i >= 0 and a < rs[i][1]:
+                    self.pages[a] = pg
         while o + 4 <= len(data):
             a = u32(data, o)
             if a == 0xFFFFFFFF:
@@ -283,7 +301,7 @@ class Kernel:
 
 
 class Replay:
-    def __init__(self, cap, build, kernel, limit, trace_calls=False):
+    def __init__(self, cap, build, kernel, limit, trace_calls=False, stack_fill=0):
         self.cap, self.build, self.kernel = cap, build, kernel
         self.limit = limit
         self.stubbed = []          # (name, address, args, result)
@@ -308,6 +326,10 @@ class Replay:
                          (STACK_LO, STACK_SIZE)):
             uc.mem_map(lo, size)
         uc.mem_write(SENTINEL, b"\xF4" * PAGE)
+        if stack_fill:
+            # A second run with another fill shows which results come from
+            # uninitialised stack memory (garbage in both builds).
+            uc.mem_write(STACK_LO, bytes([stack_fill]) * STACK_SIZE)
         uc.mem_write(KTRAP, b"\xF4" * 0x2000)
         # Kernel function imports: their slots point at trap addresses (the port's
         # copy of the XBE holds the raw 0x80000000|ordinal values).
@@ -332,11 +354,18 @@ class Replay:
         uc.reg_write(UC_X86_REG_FPCW, 0x027F)
         uc.reg_write(UC_X86_REG_MXCSR, 0x1F80)
 
-        uc.hook_add(UC_HOOK_BLOCK, self._on_block)
+        self.stubs = dict(build.imports)
+        if trace_calls:
+            uc.hook_add(UC_HOOK_BLOCK, self._on_block)    # every block (counts calls; slower)
+        else:
+            # Ranged hooks only: Unicorn runs the code between them without calling Python.
+            for a in self.stubs:
+                uc.hook_add(UC_HOOK_CODE, self._on_stub, None, a, a)
+            uc.hook_add(UC_HOOK_BLOCK, self._on_block, None, 0, CODE_LO - 1)
+            uc.hook_add(UC_HOOK_BLOCK, self._on_block, None, CODE_HI, 0xFFFFFFFF)
         uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self._on_unmapped)
         uc.hook_add(UC_HOOK_MEM_FETCH_UNMAPPED, self._on_fetch_unmapped)
         uc.hook_add(UC_HOOK_INTR, self._on_intr)
-        self.stubs = dict(build.imports)
 
     # -- hooks --
     def _on_unmapped(self, uc, access, address, size, value, user):
@@ -355,6 +384,9 @@ class Replay:
     def _on_intr(self, uc, intno, user):
         self.error = f"interrupt {intno} at 0x{uc.reg_read(UC_X86_REG_EIP):08X}"
         uc.emu_stop()
+
+    def _on_stub(self, uc, address, size, user):
+        self._stub(address)
 
     def _on_block(self, uc, address, size, user):
         self.blocks += 1
@@ -482,7 +514,7 @@ class Replay:
             uc.mem_write(slot, b)
         eip = uc.reg_read(UC_X86_REG_EIP)
         if not self.error and eip != SENTINEL:
-            self.error = f"stopped at 0x{eip:08X} after {self.blocks} blocks (instruction limit {self.limit})"
+            self.error = f"stopped at 0x{eip:08X} (instruction limit {self.limit})"
         # The result as the original returns it.
         top = (uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7
         self.ret = dict(eax=uc.reg_read(UC_X86_REG_EAX), edx=uc.reg_read(UC_X86_REG_EDX),
@@ -528,7 +560,8 @@ def is_floatish(v):
 
 
 class Diff:
-    def __init__(self, lo, hi, port, orig, before, where):
+    def __init__(self, lo, hi, port, orig, before, where, cap=None, other=None):
+        """other: the original's bytes in the run with the other stack fill."""
         self.lo, self.hi, self.port, self.orig, self.before, self.where = lo, hi, port, orig, before, where
         self.words = []
         self.kind, self.rel = "int", math.inf
@@ -543,6 +576,11 @@ class Diff:
             self.rel = max(abs(f32(p) - f32(q)) / max(abs(f32(p)), abs(f32(q)), 1e-30) for _a, p, q in diffs)
         elif diffs and all(BUMP_LO <= q < BUMP_LO + BUMP_SIZE for _a, _p, q in diffs):
             self.kind, self.rel = "alloc", 0.0
+        if diffs and cap and all(cap.stack_lo <= p < cap.stack_hi and STACK_LO <= q < STACK_LO + STACK_SIZE
+                                 for _a, p, q in diffs):
+            self.kind, self.rel = "stack", 0.0      # the address of a local: each build's own stack
+        if diffs and other is not None and all(u32(other, a - lo) != q for a, _p, q in diffs if a + 4 <= hi):
+            self.kind, self.rel = "uninit", 0.0     # the original's value depends on its stack's old contents
 
 
 def word_text(v):
@@ -552,9 +590,11 @@ def word_text(v):
 
 
 class Compare:
-    def __init__(self, rp, tol):
+    def __init__(self, rp, tol, other=None):
+        """other: the same replay with another stack fill (uninitialised data check)."""
         cap, build, uc = rp.cap, rp.build, rp.uc
         self.rp, self.tol = rp, tol
+        self.other = other.uc if other else None
         self.diffs = []
         skip = [(cap.stack_lo, cap.sp), (VBLANK_COUNT, VBLANK_COUNT + 4)]
         regions = list(rp.mapped) + [(p, p + PAGE) for p, _eip, _k in rp.lazy]
@@ -584,7 +624,9 @@ class Compare:
         for s, e in runs:
             s &= ~3
             e = (e + 3) & ~3
-            self.diffs.append(Diff(page + s, page + e, port[s:e], orig[s:e], before[s:e], self.where(page + s)))
+            other = bytes(self.other.mem_read(page + s, e - s)) if self.other else None
+            self.diffs.append(Diff(page + s, page + e, port[s:e], orig[s:e], before[s:e], self.where(page + s),
+                                   self.rp.cap, other))
 
     def where(self, a):
         cap, build = self.rp.cap, self.rp.build
@@ -659,7 +701,7 @@ def report(cap, rp, cmp, top, out, words=8):
     cc, ret, params = rp.build.signature(cap.addr)
     args = ", ".join(f"{word_text(v) if s == 'i' else repr(f32(v)) if s == 'f' else hex(v)}"
                      for v, s in zip(cap.args, cap.sig))
-    p(f"   {cc}({args}) -> {ret}; replay {rp.blocks} blocks in {rp.seconds:.1f} s"
+    p(f"   {cc}({args}) -> {ret}; replay {f'{rp.blocks} blocks, ' if rp.blocks else ''}{rp.seconds:.2f} s"
       f"{'; ERROR: ' + rp.error if rp.error else ''}")
     ok, text = compare_return(cap, rp)
     p(f"   return: {'same' if ok else 'DIFFERENT' if ok is False else '-'}: {text}")
@@ -682,11 +724,13 @@ def report(cap, rp, cmp, top, out, words=8):
     real = [d for d in cmp.diffs if d.kind == "int" or (d.kind == "float" and d.rel > cmp.tol)]
     rounding = [d for d in cmp.diffs if d.kind == "float" and d.rel <= cmp.tol]
     allocs = [d for d in cmp.diffs if d.kind == "alloc"]
+    benign = [d for d in cmp.diffs if d.kind in ("stack", "uninit")]
     p(f"   memory: {len(real)} differences beyond rounding, {len(rounding)} rounding (relative <= {cmp.tol:g}), "
-      f"{len(allocs)} allocation addresses")
+      f"{len(allocs)} allocation addresses, {sum(d.kind == 'stack' for d in benign)} stack addresses, "
+      f"{sum(d.kind == 'uninit' for d in benign)} uninitialised")
     real.sort(key=lambda d: (d.kind != "int", -d.rel if d.kind == "float" else 0, d.lo))
-    for d in real[:top] + rounding[:max(0, min(5, top - len(real)))]:
-        tag = "INT  " if d.kind == "int" else f"rel {d.rel:.2g}" if d.kind == "float" else "alloc"
+    for d in real[:top] + rounding[:max(0, min(5, top - len(real)))] + benign[:max(0, min(6, top - len(real)))]:
+        tag = "INT  " if d.kind == "int" else f"rel {d.rel:.2g}" if d.kind == "float" else d.kind
         p(f"   [{tag:>9}] 0x{d.lo:08X} {d.hi - d.lo:3d} bytes  {d.where}")
         shown = [w for w in d.words if w[1] != w[2]]
         for a, pv, ov, bv in shown[:words]:
@@ -727,6 +771,8 @@ def main():
     ap.add_argument("--limit", type=int, default=50_000_000, help="instruction limit")
     ap.add_argument("--calls", action="store_true", help="count the reconstructed functions the replay runs")
     ap.add_argument("--json", help="write the results as JSON")
+    ap.add_argument("--no-uninit", action="store_true",
+                    help="skip the second run (stack filled with 0xA7) that tells uninitialised data apart")
     a = ap.parse_args()
     build = Build(a.build)
     kernel = Kernel()
@@ -739,7 +785,13 @@ def main():
             continue
         rp = Replay(cap, build, kernel, a.limit, a.calls)
         rp.run()
-        cmp = Compare(rp, a.tol)
+        other = None
+        if not a.no_uninit:
+            other = Replay(cap, build, kernel, a.limit, False, stack_fill=0xA7)
+            other.run()
+            if other.error != rp.error:
+                print(f"   (with the stack filled with 0xA7 the replay ends differently: {other.error})")
+        cmp = Compare(rp, a.tol, other)
         results.append(report(cap, rp, cmp, a.top, sys.stdout))
         sys.stdout.flush()
     if a.json:

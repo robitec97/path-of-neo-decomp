@@ -666,7 +666,7 @@ void d3d_present(u32 front) {
     d3d_targets_invalidate();   // the default framebuffer and program are bound now
 }
 
-// ---- frame pacing statistics (PON_D3D_PACING=1: one log line per 300 frames) ----------------
+// ---- frame pacing statistics (PON_D3D_PACING=1: one log line per 300 frames; =N: per N) -------
 // Per frame: the time between presents (taken when CGLFlushDrawable is called), the time
 // from the game's last vertical blank to the present, how long CGLFlushDrawable blocked,
 // and the game's blanks since the previous present (2 = its 30 fps).
@@ -696,7 +696,7 @@ static struct {
 } g_pace = {-1};
 
 static void pacing_frame(u64 present_us, u64 blank_us, u64 flush_us) {
-    if (g_pace.on < 0) g_pace.on = getenv("PON_D3D_PACING") && atoi(getenv("PON_D3D_PACING"));
+    if (g_pace.on < 0) g_pace.on = getenv("PON_D3D_PACING") ? atoi(getenv("PON_D3D_PACING")) : 0;
     if (!g_pace.on) return;
     u32 vb = g_vblank_count;
     u64 refresh = g_dl_refreshes;
@@ -711,13 +711,13 @@ static void pacing_frame(u64 present_us, u64 blank_us, u64 flush_us) {
         if (dt > 1000.0 / 30 * 1.25) g_pace.slow++;
         u32 dv = vb - g_pace.last_vblank;
         g_pace.vb_hist[dv < 5 ? dv : 5]++;
-        if (++g_pace.frames == 300) {
+        if (++g_pace.frames == (g_pace.on > 1 ? (u32)g_pace.on : 300u)) {
             const PaceStat *i = &g_pace.interval, *l = &g_pace.latency, *f = &g_pace.flush;
             pon_log("pacing",
-                    "300 frames: %.2f fps; present interval avg %.2f sd %.2f min %.2f max %.2f ms (%u over 41.7); "
+                    "%u frames: %.2f fps; present interval avg %.2f sd %.2f min %.2f max %.2f ms (%u over 41.7); "
                     "blank to present avg %.2f sd %.2f max %.2f ms; flush avg %.2f max %.2f ms; blanks per frame "
                     "1:%u 2:%u 3:%u 4:%u 5+:%u; display refreshes per frame 0:%u 1:%u 2:%u 3:%u 4+:%u",
-                    1000.0 * i->n / i->sum, i->sum / i->n, pace_sd(i), i->min, i->max, g_pace.slow, l->sum / l->n,
+                    g_pace.frames, 1000.0 * i->n / i->sum, i->sum / i->n, pace_sd(i), i->min, i->max, g_pace.slow, l->sum / l->n,
                     pace_sd(l), l->max, f->sum / f->n, f->max, g_pace.vb_hist[1], g_pace.vb_hist[2],
                     g_pace.vb_hist[3], g_pace.vb_hist[4], g_pace.vb_hist[5], g_pace.dr_hist[0], g_pace.dr_hist[1],
                     g_pace.dr_hist[2], g_pace.dr_hist[3], g_pace.dr_hist[4]);

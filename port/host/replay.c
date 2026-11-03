@@ -20,14 +20,21 @@
 //                             u32 at the current address and adds N, +N adds N (as
 //                             script.c's `watchmem`), e.g. "0 0x002EEC54 *0x144 *0x468" for
 //                             the player's character controller (the word at player actor + 0x468)
+//   SKIP, COUNT and EVERY take per-function values after the default, MATCH per-function
+//   conditions (all that apply must hold), separated by commas / semicolons:
+//     PON_REPLAY_COUNT="2,0x000B65AB:20"
+//     PON_REPLAY_MATCH="0x000FE9E3:0 0x002EEC54 *0x144 *0x468; 0x000B65AB:0 0x002D0668"
 //
 // A capture directory holds meta.txt (key=value: function, arguments and their
-// wasm types, the shadow stack, the result), pre.dump (every non-zero page of
-// the memory in use at entry: the XBE range, the module's data and the main
-// shadow stack, the guest heap's and contiguous memory's used ranges) and
-// post.dump (the pages that differ at exit). Dump format (gzip when the
-// system's libz loads, else raw): "PONRPAG1", u32 range count, (start, end)
-// pairs, then (u32 page address, 4096 bytes) records, ended by 0xFFFFFFFF.
+// wasm types, the shadow stack, the result), pre.dump (the memory in use at
+// entry: the XBE range, the module's data and the main shadow stack, the guest
+// heap's and contiguous memory's used ranges) and post.dump (the pages that
+// differ at exit). The first capture of a run also writes DIR/base.dump, every
+// non-zero page in use then; a pre.dump holds only the pages that differ from
+// the base (so a capture costs a few MB, not the 20+ MB of the whole state).
+// Dump format (gzip when the system's libz loads, else raw): "PONRPAG1", u32
+// range count, (start, end) pairs, ["BASE": pages not listed are the base's],
+// then (u32 page address, 4096 bytes) records, ended by 0xFFFFFFFF.
 //
 // Guest code runs with the guest lock held, so other guest threads are stopped
 // while a capture is written. Host threads that write guest memory without it
@@ -80,25 +87,90 @@ static void out_close(Out* o) {
 }
 
 // ---- configuration -----------------------------------------------------------------------
+#define MAX_MATCH 16
+#define MAX_OVERRIDES 32
+typedef struct {
+    u32 func;   // 0: every function
+    int arg;
+    u32 start;
+    int n;
+    char op[8];
+    u32 v[8];
+} Match;
+
+typedef struct {
+    u32 def;
+    int n;
+    u32 func[MAX_OVERRIDES], value[MAX_OVERRIDES];
+} Setting;   // a default and per-function values
+
 static struct {
     pthread_once_t once;
     bool on;
     char dir[900];
-    u32 skip, count, every;
+    Setting skip, count, every;
     char arm[1024];
     bool armed;
-    int match_arg;   // -1: none
-    u32 match_start;
-    int match_n;
-    char match_op[8];
-    u32 match_v[8];
+    Match match[MAX_MATCH];
+    int nmatch;
     u32 seq;
-} g = {.once = PTHREAD_ONCE_INIT, .match_arg = -1};
+} g = {.once = PTHREAD_ONCE_INIT};
 
 static struct {
     u32 addr, calls, captured;
 } g_funcs[MAX_FUNCS];
 static int g_nfuncs;
+
+// "N" or "N,ADDR:N,ADDR:N" (ADDR:N alone keeps the default `def`).
+static void parse_setting(Setting* st, const char* env, u32 def) {
+    st->def = def;
+    st->n = 0;
+    const char* s = getenv(env);
+    if (!s || !*s) return;
+    char buf[512], *save = NULL;
+    snprintf(buf, sizeof buf, "%s", s);
+    for (char* t = strtok_r(buf, ", \t", &save); t; t = strtok_r(NULL, ", \t", &save)) {
+        char* colon = strchr(t, ':');
+        if (!colon) st->def = (u32)strtoul(t, NULL, 0);
+        else if (st->n < MAX_OVERRIDES) {
+            st->func[st->n] = (u32)strtoul(t, NULL, 16);
+            st->value[st->n++] = (u32)strtoul(colon + 1, NULL, 0);
+        }
+    }
+}
+
+static u32 setting(const Setting* st, u32 func) {
+    for (int i = 0; i < st->n; i++)
+        if (st->func[i] == func) return st->value[i];
+    return st->def;
+}
+
+// "[ADDR:]I EXPR; [ADDR:]I EXPR ..."
+static void parse_match(const char* s) {
+    char buf[1024], *save1 = NULL;
+    snprintf(buf, sizeof buf, "%s", s);
+    for (char* item = strtok_r(buf, ";", &save1); item && g.nmatch < MAX_MATCH; item = strtok_r(NULL, ";", &save1)) {
+        Match* m = &g.match[g.nmatch];
+        memset(m, 0, sizeof *m);
+        char* save = NULL;
+        char* t = strtok_r(item, " \t", &save);
+        if (!t) continue;
+        char* colon = strchr(t, ':');
+        if (colon) {
+            m->func = (u32)strtoul(t, NULL, 16);
+            t = colon + 1;
+        }
+        m->arg = atoi(t);
+        t = strtok_r(NULL, " \t", &save);
+        if (!t) continue;
+        m->start = (u32)strtoul(t, NULL, 0);
+        while ((t = strtok_r(NULL, " \t", &save)) && (t[0] == '*' || t[0] == '+') && m->n < 8) {
+            m->op[m->n] = t[0];
+            m->v[m->n++] = (u32)strtoul(t + 1, NULL, 0);
+        }
+        g.nmatch++;
+    }
+}
 
 static void init(void) {
     const char* dir = getenv("PON_REPLAY_DIR");
@@ -106,24 +178,12 @@ static void init(void) {
     snprintf(g.dir, sizeof g.dir, "%s", dir);
     mkdir(g.dir, 0755);
     const char* s;
-    g.skip = (s = getenv("PON_REPLAY_SKIP")) ? (u32)strtoul(s, NULL, 0) : 0;
-    g.count = (s = getenv("PON_REPLAY_COUNT")) ? (u32)strtoul(s, NULL, 0) : 1;
-    g.every = (s = getenv("PON_REPLAY_EVERY")) ? (u32)strtoul(s, NULL, 0) : 1;
-    if (!g.every) g.every = 1;
+    parse_setting(&g.skip, "PON_REPLAY_SKIP", 0);
+    parse_setting(&g.count, "PON_REPLAY_COUNT", 1);
+    parse_setting(&g.every, "PON_REPLAY_EVERY", 1);
     if ((s = getenv("PON_REPLAY_ARM")) && *s) snprintf(g.arm, sizeof g.arm, "%s", s);
     else g.armed = true;
-    if ((s = getenv("PON_REPLAY_MATCH")) && *s) {
-        char buf[512], *save = NULL;
-        snprintf(buf, sizeof buf, "%s", s);
-        char* t = strtok_r(buf, " \t", &save);
-        g.match_arg = t ? atoi(t) : -1;
-        t = strtok_r(NULL, " \t", &save);
-        g.match_start = t ? (u32)strtoul(t, NULL, 0) : 0;
-        while ((t = strtok_r(NULL, " \t", &save)) && (t[0] == '*' || t[0] == '+') && g.match_n < 8) {
-            g.match_op[g.match_n] = t[0];
-            g.match_v[g.match_n++] = (u32)strtoul(t + 1, NULL, 0);
-        }
-    }
+    if ((s = getenv("PON_REPLAY_MATCH")) && *s) parse_match(s);
     void* z = dlopen("/usr/lib/libz.1.dylib", RTLD_NOW | RTLD_LOCAL);
     if (z) {
         p_gzopen = (void* (*)(const char*, const char*))dlsym(z, "gzopen");
@@ -132,14 +192,20 @@ static void init(void) {
         if (!p_gzopen || !p_gzwrite || !p_gzclose) p_gzopen = NULL;
     }
     g.on = true;
-    pon_log("replay", "capturing into %s: skip %u, count %u, every %u%s%s%s", g.dir, g.skip, g.count, g.every,
+    pon_log("replay", "capturing into %s: skip %u, count %u, every %u (%d per-function values), %d conditions%s%s%s",
+            g.dir, g.skip.def, g.count.def, g.every.def, g.skip.n + g.count.n + g.every.n, g.nmatch,
             g.arm[0] ? ", armed by " : "", g.arm, p_gzopen ? "" : " (no libz: raw dumps)");
 }
 
-static u32 eval_match(void) {
-    u32 a = g.match_start;
-    for (int i = 0; i < g.match_n; i++) a = g.match_op[i] == '*' ? rd32(a) + g.match_v[i] : a + g.match_v[i];
-    return a;
+static bool matches(u32 addr, const u64* args, u32 nargs) {
+    for (int i = 0; i < g.nmatch; i++) {
+        const Match* m = &g.match[i];
+        if (m->func && m->func != addr) continue;
+        u32 a = m->start;
+        for (int k = 0; k < m->n; k++) a = m->op[k] == '*' ? rd32(a) + m->v[k] : a + m->v[k];
+        if ((u32)m->arg >= nargs || (u32)args[m->arg] != rd32(a)) return false;
+    }
+    return true;
 }
 
 // ---- memory in use --------------------------------------------------------------------------
@@ -213,14 +279,46 @@ static void stack_bounds(u32 sp, u32* lo, u32* hi) {
 }
 
 // ---- captures ----------------------------------------------------------------------------------
+// A set of pages sorted by address (a cursor walks it in address order).
+typedef struct {
+    u32 n, cap;
+    u32* addr;
+    u8* data;
+} Snap;
+
+static void snap_add(Snap* s, u32 a, const u8* p) {
+    if (s->n == s->cap) {
+        s->cap = s->cap ? s->cap * 2 : 4096;
+        s->addr = realloc(s->addr, sizeof(u32) * s->cap);
+        s->data = realloc(s->data, (size_t)PAGE * s->cap);
+    }
+    s->addr[s->n] = a;
+    memcpy(s->data + (size_t)PAGE * s->n, p, PAGE);
+    s->n++;
+}
+
+static void snap_free(Snap* s) {
+    free(s->addr);
+    free(s->data);
+    memset(s, 0, sizeof *s);
+}
+
+// The page at `a` (NULL if the set has none); calls must come in address order.
+static const u8* snap_at(const Snap* s, u32 a, u32* cur) {
+    while (*cur < s->n && s->addr[*cur] < a) (*cur)++;
+    return *cur < s->n && s->addr[*cur] == a ? s->data + (size_t)PAGE * *cur : NULL;
+}
+
+// The run's base: the memory in use at the first capture (DIR/base.dump). Every
+// capture's pre.dump holds only the pages that differ from it.
+static Snap g_base;
+
 typedef struct {
     bool used;
     u32 addr, seq, call;
     char path[1024];
     Ranges pre;
-    u32 npages;      // non-zero pages saved at entry (sorted by address)
-    u32* page_addr;
-    u8* page_data;
+    Snap delta;      // pages at entry that differ from the base
     u64 t0;
 } Capture;
 static Capture g_active[MAX_ACTIVE];
@@ -247,9 +345,7 @@ static int begin(u32 addr, u32 call, const char* sig, const u64* args, u32 nargs
     if (slot < 0) return -1;
     Capture* c = &g_active[slot];
     memset(c, 0, offsetof(Capture, pre));
-    c->npages = 0;
-    c->page_addr = NULL;
-    c->page_data = NULL;
+    memset(&c->delta, 0, sizeof c->delta);
     c->used = true;
     c->addr = addr;
     c->call = call;
@@ -275,42 +371,52 @@ static int begin(u32 addr, u32 call, const char* sig, const u64* args, u32 nargs
     meta_line(meta, "stack_hi=0x%08X", shi);
     meta_line(meta, "heap_base=0x%08X", heap_base());
 
-    // pre.dump: every non-zero page in use, and a copy for the comparison at exit.
+    // The base (first capture of the run), then pre.dump: the pages in use that differ from it.
     used_ranges(&c->pre);
-    u32 total = 0;
-    for (u32 i = 0; i < c->pre.n; i++) total += (c->pre.r[2 * i + 1] - c->pre.r[2 * i]) / PAGE;
-    c->page_addr = malloc(sizeof(u32) * (total + 1));
-    c->page_data = NULL;
-    size_t cap = 0;
     char path[1100];
-    snprintf(path, sizeof path, "%s/pre.dump", c->path);
     Out o;
+    if (!g_base.n) {
+        snprintf(path, sizeof path, "%s/base.dump", g.dir);
+        if (!out_open(&o, path)) {
+            pon_log("replay", "cannot write %s", path);
+            c->used = false;
+            return -1;
+        }
+        write_header(&o, &c->pre);
+        for (u32 i = 0; i < c->pre.n; i++)
+            for (u32 a = c->pre.r[2 * i]; a < c->pre.r[2 * i + 1]; a += PAGE)
+                if (memcmp(gptr(a), k_zero, PAGE)) {
+                    snap_add(&g_base, a, gptr(a));
+                    write_page(&o, a, gptr(a));
+                }
+        u32 end = 0xFFFFFFFFu;
+        out_write(&o, &end, 4);
+        out_close(&o);
+        pon_log("replay", "base snapshot: %u pages (%.0f ms)", g_base.n, (pon_ticks_us() - c->t0) / 1000.0);
+    }
+    snprintf(path, sizeof path, "%s/pre.dump", c->path);
     if (!out_open(&o, path)) {
         pon_log("replay", "cannot write %s", path);
-        free(c->page_addr);
         c->used = false;
         return -1;
     }
     write_header(&o, &c->pre);
+    out_write(&o, "BASE", 4);   // (a page record at address 0x45534142 never occurs: marks a delta dump)
+    u32 cur = 0;
     for (u32 i = 0; i < c->pre.n; i++)
         for (u32 a = c->pre.r[2 * i]; a < c->pre.r[2 * i + 1]; a += PAGE) {
-            const u8* p = gptr(a);
-            if (!memcmp(p, k_zero, PAGE)) continue;
-            if ((size_t)(c->npages + 1) * PAGE > cap) {
-                cap = cap ? cap * 2 : (size_t)64 << 20;
-                c->page_data = realloc(c->page_data, cap);
-            }
-            memcpy(c->page_data + (size_t)c->npages * PAGE, p, PAGE);
-            c->page_addr[c->npages++] = a;
-            write_page(&o, a, p);
+            const u8* b = snap_at(&g_base, a, &cur);
+            if (!memcmp(gptr(a), b ? b : k_zero, PAGE)) continue;
+            snap_add(&c->delta, a, gptr(a));
+            write_page(&o, a, gptr(a));
         }
     u32 end = 0xFFFFFFFFu;
     out_write(&o, &end, 4);
     out_close(&o);
-    meta_line(meta, "pre_pages=%u", c->npages);
+    meta_line(meta, "pre_pages=%u", c->delta.n);
     meta_line(meta, "pre_ms=%.1f", (pon_ticks_us() - c->t0) / 1000.0);
-    pon_log("replay", "capture %u: %s (0x%08X) call %u, %u pages, %.0f ms", c->seq, pon_name(addr), addr, call,
-            c->npages, (pon_ticks_us() - c->t0) / 1000.0);
+    pon_log("replay", "capture %u: %s (0x%08X) call %u, %u pages differ from the base, %.0f ms", c->seq,
+            pon_name(addr), addr, call, c->delta.n, (pon_ticks_us() - c->t0) / 1000.0);
     c->t0 = pon_ticks_us();
     return slot;
 }
@@ -342,11 +448,18 @@ static void finish(Capture* c, char rt, u64 ret) {
     u32 changed = 0;
     if (out_open(&o, path)) {
         write_header(&o, &post);
-        u32 k = 0;
+        // A page's content at entry: the capture's delta, else the base, else zero;
+        // pages outside the ranges in use at entry count as zero (the replay maps
+        // only those ranges).
+        u32 kd = 0, kb = 0, kp = 0;
         for (u32 n = 0; n < all.n; n++)
             for (u32 a = all.r[2 * n]; a < all.r[2 * n + 1]; a += PAGE) {
-                while (k < c->npages && c->page_addr[k] < a) k++;
-                const u8* old = k < c->npages && c->page_addr[k] == a ? c->page_data + (size_t)k * PAGE : k_zero;
+                while (kp < c->pre.n && c->pre.r[2 * kp + 1] <= a) kp++;
+                bool in_pre = kp < c->pre.n && c->pre.r[2 * kp] <= a;
+                const u8* old = snap_at(&c->delta, a, &kd);
+                const u8* b = snap_at(&g_base, a, &kb);
+                if (!old) old = b ? b : k_zero;
+                if (!in_pre) old = k_zero;
                 const u8* cur = gptr(a);
                 if (memcmp(cur, old, PAGE)) {
                     write_page(&o, a, cur);
@@ -364,10 +477,7 @@ static void finish(Capture* c, char rt, u64 ret) {
     meta_line(meta, "body_us=%llu", (unsigned long long)t_body);
     meta_line(meta, "done=1");
     pon_log("replay", "capture %u: done, %u pages changed (function body %.2f ms)", c->seq, changed, t_body / 1000.0);
-    free(c->page_addr);
-    free(c->page_data);
-    c->page_addr = NULL;
-    c->page_data = NULL;
+    snap_free(&c->delta);
     c->used = false;
 }
 
@@ -388,11 +498,11 @@ int pon_replay_enter(u32 addr, const char* sig, const u64* args, u32 nargs) {
         if (g_nfuncs == MAX_FUNCS) return -1;
         g_funcs[g_nfuncs++].addr = addr;
     }
-    if (g.match_arg >= 0) {
-        if ((u32)g.match_arg >= nargs || (u32)args[g.match_arg] != rd32(eval_match())) return -1;
-    }
+    if (!matches(addr, args, nargs)) return -1;
     u32 call = g_funcs[f].calls++;
-    if (call < g.skip || g_funcs[f].captured >= g.count || (call - g.skip) % g.every) return -1;
+    u32 skip = setting(&g.skip, addr), every = setting(&g.every, addr);
+    if (!every) every = 1;
+    if (call < skip || g_funcs[f].captured >= setting(&g.count, addr) || (call - skip) % every) return -1;
     g_funcs[f].captured++;
     return begin(addr, call, sig, args, nargs);
 }

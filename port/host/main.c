@@ -124,10 +124,9 @@ int main(int argc, char** argv) {
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     pon_window = SDL_CreateWindow("The Matrix: Path of Neo", pon_settings.window_w, pon_settings.window_h,
-                                  SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
-                                      (pon_settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0));
+                                  SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (!pon_window) pon_fatal("SDL_CreateWindow: %s", SDL_GetError());
-    pon_window_init();
+    pon_window_init();   // fits the window to the screen, then fullscreen if the settings say so
     pon_gl = SDL_GL_CreateContext(pon_window);
     if (!pon_gl) pon_fatal("SDL_GL_CreateContext: %s", SDL_GetError());
     SDL_GL_SetSwapInterval(1);

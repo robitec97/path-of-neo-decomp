@@ -21,6 +21,8 @@ typedef struct {
     char language[8];
     float audio_volume;
     char disc_image[1024];     // "" = the default
+    bool mouse_look;           // the mouse moves the camera (right stick), buttons attack
+    float mouse_sensitivity;   // 0.1..10
 } PonSettings;
 
 extern PonSettings pon_settings;

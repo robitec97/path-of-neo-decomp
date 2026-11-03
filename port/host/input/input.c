@@ -13,9 +13,12 @@
 // Keyboard (port 0): W A S D left stick, I J K L right stick, arrows d-pad,
 // Space/Enter A, Backspace B, E X, R Y, F Black, C White, Left Shift right trigger,
 // Left Ctrl left trigger, Escape START, Tab BACK, Q left stick click, V right stick click.
+// With mouse_look (settings.ini) the mouse turns the camera and its buttons are X, Y and
+// the right stick click.
 #include <pthread.h>
 
 #include "platform.h"
+#include "settings.h"
 
 #define PORTS 4
 // The XPP device-type descriptors the game passes (in the XBE's XPP section).
@@ -234,6 +237,23 @@ u32 w2c_pon_XInputGetState(struct w2c_pon* ctx, u32 h, u32 out) {
         ly = merge_axis(ly, keys_axis(k, SDL_SCANCODE_S, SDL_SCANCODE_W));
         rx = merge_axis(rx, keys_axis(k, SDL_SCANCODE_J, SDL_SCANCODE_L));
         ry = merge_axis(ry, keys_axis(k, SDL_SCANCODE_K, SDL_SCANCODE_I));
+        if (pon_settings.mouse_look && pon_is_main_thread()) {
+            // Mouse look: motion since the last poll as right-stick deflection (about
+            // 12 points per poll at sensitivity 1 is a full push), buttons as pad buttons.
+            bool focused = (SDL_GetWindowFlags(pon_window) & SDL_WINDOW_INPUT_FOCUS) != 0;
+            if (SDL_GetWindowRelativeMouseMode(pon_window) != focused) SDL_SetWindowRelativeMouseMode(pon_window, focused);
+            float mx = 0, my = 0;
+            SDL_MouseButtonFlags mb = SDL_GetRelativeMouseState(&mx, &my);
+            if (focused) {
+                float k = 32767.0f / 12.0f * pon_settings.mouse_sensitivity;
+                int vx = (int)(mx * k), vy = (int)(-my * k);
+                rx = merge_axis(rx, (s16)(vx < -32768 ? -32768 : vx > 32767 ? 32767 : vx));
+                ry = merge_axis(ry, (s16)(vy < -32768 ? -32768 : vy > 32767 ? 32767 : vy));
+                if (mb & SDL_BUTTON_LMASK) analog[2] = 255;   // X
+                if (mb & SDL_BUTTON_RMASK) analog[3] = 255;   // Y
+                if (mb & SDL_BUTTON_MMASK) buttons |= 0x80;   // right stick click
+            }
+        }
         s16 axes[4] = {lx, ly, rx, ry};
         pon_script_merge(&buttons, analog, axes);
         lx = axes[0], ly = axes[1], rx = axes[2], ry = axes[3];

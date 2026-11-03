@@ -19,6 +19,8 @@ PonSettings pon_settings = {
     .language = "en",
     .audio_volume = 1.0f,
     .disc_image = "",
+    .mouse_look = false,
+    .mouse_sensitivity = 1.0f,
 };
 
 static char g_path[1100];
@@ -54,7 +56,14 @@ static const char kTemplate[] =
     "\n"
     "# The disc image (European release, XISO or full image). Empty: the default,\n"
     "# ~/tools/pon-xbox/pon.iso. [PON_ISO, or the --iso PATH argument]\n"
-    "disc_image =\n";
+    "disc_image =\n"
+    "\n"
+    "# Mouse look for keyboard players: the mouse turns the camera (the right stick),\n"
+    "# left button X (attack), right button Y, middle button the right stick click.\n"
+    "# The pointer is captured while the game window is in front (Cmd+Tab gives it\n"
+    "# back). [PON_MOUSE_LOOK=1]\n"
+    "mouse_look = false\n"
+    "mouse_sensitivity = 1.0\n";
 
 // ---- parsing ----------------------------------------------------------------------------
 static char* trim(char* s) {
@@ -107,6 +116,12 @@ static bool set_value(PonSettings* s, const char* key, const char* v, const char
         f = strtof(v, &end);
         ok = end != v && !*trim(end) && f >= 0.0f;
         if (ok) s->audio_volume = f > 4.0f ? 4.0f : f;
+    } else if (!strcmp(key, "mouse_look")) {
+        ok = parse_bool(v, &s->mouse_look);
+    } else if (!strcmp(key, "mouse_sensitivity")) {
+        f = strtof(v, &end);
+        ok = end != v && !*trim(end) && f > 0.0f;
+        if (ok) s->mouse_sensitivity = f < 0.1f ? 0.1f : f > 10.0f ? 10.0f : f;
     } else if (!strcmp(key, "disc_image")) {
         const char* home = getenv("HOME");
         if (v[0] == '~' && v[1] == '/' && home) snprintf(s->disc_image, sizeof s->disc_image, "%s%s", home, v + 1);
@@ -170,6 +185,7 @@ static const struct {
 } kEnv[] = {
     {"fullscreen", "PON_FULLSCREEN"}, {"render_scale", "PON_RENDER_SCALE"}, {"widescreen", "PON_WIDESCREEN"},
     {"language", "PON_LANGUAGE"},     {"audio_volume", "PON_AUDIO_VOLUME"}, {"disc_image", "PON_ISO"},
+    {"mouse_look", "PON_MOUSE_LOOK"},
 };
 
 void pon_settings_load(const char* data_dir) {

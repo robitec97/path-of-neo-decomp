@@ -75,6 +75,7 @@ overrides a value for one run.
 | `language` | `en` | `en`, `de`, `fr`, `es` or `it` | `PON_LANGUAGE` |
 | `audio_volume` | `1.0` | master volume | `PON_AUDIO_VOLUME` |
 | `disc_image` | empty (`~/tools/pon-xbox/pon.iso`) | the disc image | `PON_ISO`, `--iso PATH` |
+| `mouse_look`, `mouse_sensitivity` | `false`, `1.0` | the mouse turns the camera (right stick); left button X, right button Y, middle button right stick click; the pointer is captured while the window is in front | `PON_MOUSE_LOOK=1` |
 
 The picture keeps its shape (4:3, or 16:9 in widescreen mode) with black bars;
 the mouse pointer is hidden in fullscreen. Cmd+Q quits.

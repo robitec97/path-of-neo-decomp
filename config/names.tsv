@@ -9771,7 +9771,7 @@ address	name	source
 0x001F9FF4	_cos	manual
 0x001FA0A4	_sin	manual
 0x001FA608	_free	manual
-0x001FA764	acos	manual
+0x001FA764	asin	manual
 0x001FAA24	atof	manual
 0x001FB397	tolower	manual
 0x001FC499	strtol	manual

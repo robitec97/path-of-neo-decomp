@@ -193,7 +193,13 @@ struct SX2CharacterBrain {
     SX2CharacterBrain5C* m_5C;
 };
 
+#ifdef PON_PORT
+// The port: 0x000B65AB returns x87 (double there); an indirect call must use the
+// definition's type, or arm64 reads the result from the wrong register.
+typedef x87 (*SX2HurtFunc)(s32 type, SX2CharacterAI* ai, s32* amount);
+#else
 typedef f32 (*SX2HurtFunc)(s32 type, SX2CharacterAI* ai, s32* amount);
+#endif
 struct SX2CharacterAI {
     void PlayEffect_00080328(s32 id, f32 a, f32 b);   // (0x63B, 20, -180) when it hurts a body (hypothesis)
 

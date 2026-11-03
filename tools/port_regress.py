@@ -4,8 +4,9 @@
     python3 -I tools/port_regress.py [OUTDIR] [--build DIR] [--seconds 480]
 
 Plays tools/port_scripts/to_gameplay.txt, then
-tools/port_scripts/to_fight.txt (its run-up is the movement check), with the owner's saves copied into a private
-data folder (tools/port_run.py --saves), and checks:
+tools/port_scripts/to_fight.txt (its run-up is the movement check), with the fixed first-level save
+~/tools/pon-port/fixtures/saves_b1/U (--saves-from; the owner's own saves move on as they play) copied into a
+private data folder (tools/port_run.py), and checks:
 
   boot        the start screen level loads
   load        LOAD GAME reaches B1_Lobby_Dream
@@ -43,6 +44,8 @@ def main():
     ap.add_argument("outdir", nargs="?")
     ap.add_argument("--build", default=os.environ.get("PON_PORT_BUILD", os.path.expanduser("~/tools/pon-port/build")))
     ap.add_argument("--seconds", type=float, default=480)
+    ap.add_argument("--saves-from", default=os.path.expanduser("~/tools/pon-port/fixtures/saves_b1/U"),
+                    help="U folder whose LOAD GAME reaches B1_Lobby_Dream")
     a = ap.parse_args()
     out = os.path.abspath(a.outdir or tempfile.mkdtemp(prefix="pon-regress-"))
     os.makedirs(out, exist_ok=True)
@@ -51,7 +54,7 @@ def main():
         p = os.path.join(out, name)
         open(p, "w").write(text)
         extra.append(p)
-    cmd = [sys.executable, "-I", os.path.join(ROOT, "tools", "port_run.py"), out, "--saves", "--seconds", str(a.seconds),
+    cmd = [sys.executable, "-I", os.path.join(ROOT, "tools", "port_run.py"), out, "--saves-from", a.saves_from, "--seconds", str(a.seconds),
            "--build", a.build, "--script", os.path.join(SCRIPTS, "to_gameplay.txt"), "--append", extra[0],
            "--append", os.path.join(SCRIPTS, "to_fight.txt"), "--append", extra[1]]
     subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

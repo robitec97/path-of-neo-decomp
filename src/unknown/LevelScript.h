@@ -171,7 +171,13 @@ struct LsActorAI {               // actor+0x178 (gameRimExeAI.h's RimActorAI)
     u32 m_5E0;                   // 0x5E0: 0x800000: the player keeps its heading without a camera (CharacterScripts.cpp)
     u8 m_5E4[0x5F0 - 0x5E4];
     // 0x5F0: a callback (id, ai, a3) returning a float in ST0; CharacterScripts.cpp calls it with id 9.
+#ifdef PON_PORT
+    // The port: 0x000B65AB returns x87 (double there); an indirect call must use the
+    // definition's type, or arm64 reads the result from the wrong register.
+    x87 (*m_5F0)(s32 id, LsActorAI* ai, s32 a3);
+#else
     f32 (*m_5F0)(s32 id, LsActorAI* ai, s32 a3);
+#endif
     u8 m_5F4[0x5F8 - 0x5F4];
     u32 m_flags5F8;              // 0x5F8: 0x4000 (byte 0x5F9 bit 6): aim at the eyes instead of +0x784 / +0x790
     u8 m_5FC[0x65C - 0x5FC];

@@ -496,7 +496,13 @@ PON_OFFSET(RimActorAI864, motionLevel, 0x223);
 
 struct RimActorAI;
 // ai+0x5F0: function pointer called by command 0x20 (returns a float in ST0).
+#ifdef PON_PORT
+// The port: 0x000B65AB returns x87 (double there); an indirect call must use the
+// definition's type, or arm64 reads the result from the wrong register.
+typedef x87 (*RimAIFunc5F0)(s32 a, RimActorAI* ai, s32 c);
+#else
 typedef f32 (*RimAIFunc5F0)(s32 a, RimActorAI* ai, s32 c);
+#endif
 
 struct RimActorAI {               // actor+0x178
     u8 m_000[0x70];

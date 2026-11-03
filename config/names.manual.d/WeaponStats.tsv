@@ -47,12 +47,12 @@ address	name	kind
 0x00049E0D	Actor_HasCategory13Weapon	function
 # evidence: switch on the weapon type: class, projectile type (out-params) or the WeaponStats16.bin/GrenadeStats6.bin records into weaponFX +0x128/+0x12C; own RIMTRACE "WEAPON NOT FOUND! STATS DEFAULT TO PISTOL!!"
 0x00049EA1	Weapon_SetupStats	function
-# evidence: clamps the float to [-1, 1] and calls CRT acos (0x001FA764); same body as 0x00023F1D
+# evidence: clamps the float to [-1, 1] and calls CRT asin (0x001FA764; long taken for acos, corrected by the port replay 2026-11-03); its twin 0x00023F1D calls the acos 0x001F9E64
 0x0004AE43	Acos_0004AE43	function
 # evidence: spawns the projectile type of Weapon_SetupStats (or a brain's grenade) with a "bulletFX" (0x74) and "RibbonFX" (0xE14) block, decrements weaponFX +0x9C and drops the emptied weapon (hypothesis: firing)
 0x0004AE80	Weapon_Fire	function
-# evidence: CRT acos body (fpatan of sqrt((1+x)(1-x)), x) after __fload_withFB
-0x001FA764	acos	function
+# evidence: CRT asin body: fpatan of x over sqrt((1+x)(1-x)) (no fxch) after __fload_withFB; error name "asin" (0x002E8140)
+0x001FA764	asin	function
 # evidence: 0x0003FD5F stores the result of loading "common\misc\GrenadeStats6.bin" here; indexed in 0x90-byte records
 0x002EB710	g_grenadeStats	data
 # evidence: 0x0003FD5F stores the result of loading "common\misc\WeaponStats16.bin" here; indexed in 0xF4-byte records

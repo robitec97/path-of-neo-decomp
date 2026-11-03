@@ -2,12 +2,13 @@
 """Runs the Mac port unattended with a scripted controller and a time limit.
 
     python3 -I tools/port_run.py OUTDIR --script tools/port_scripts/to_gameplay.txt \
-        [--append EXTRA.txt] [--seconds 300] [--build DIR] [--saves] [ENV=VALUE ...]
+        [--append EXTRA.txt] [--seconds 300] [--build DIR] [--saves | --saves-from U_DIR] [ENV=VALUE ...]
 
 OUTDIR gets: script.txt (the script, plus --append files), data/ (the data folder:
 saves, settings, pon.log; --saves copies the owner's saves from
 ~/Library/Application Support/PathOfNeo/U first, so LOAD GAME works without
-touching them), stdout.log (the game's log), and whatever the script saves
+touching them; --saves-from copies another U folder instead, e.g. the fixed
+first-level save ~/tools/pon-port/fixtures/saves_b1/U that the scripts expect), stdout.log (the game's log), and whatever the script saves
 (`shot NAME.png` is relative to OUTDIR). The game runs from --build (default
 $PON_PORT_BUILD or ~/tools/pon-port/build). Only the process started here is
 stopped at the time limit; the owner's own game sessions are never touched.
@@ -35,6 +36,7 @@ def main():
     ap.add_argument("--seconds", type=float, default=300)
     ap.add_argument("--build", default=os.environ.get("PON_PORT_BUILD", os.path.join(HOME, "tools/pon-port/build")))
     ap.add_argument("--saves", action="store_true", help="copy the owner's saves into OUTDIR/data/U first")
+    ap.add_argument("--saves-from", metavar="U_DIR", help="copy this U folder into OUTDIR/data/U first (a fixed save)")
     ap.add_argument("env", nargs="*", help="extra environment, NAME=VALUE")
     a = ap.parse_args()
 
@@ -42,8 +44,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     data = os.path.join(out, "data")
     os.makedirs(data, exist_ok=True)
-    if a.saves:
-        src = os.path.join(HOME, "Library/Application Support/PathOfNeo/U")
+    if a.saves or a.saves_from:
+        src = a.saves_from or os.path.join(HOME, "Library/Application Support/PathOfNeo/U")
         dst = os.path.join(data, "U")
         if os.path.isdir(src):
             shutil.rmtree(dst, ignore_errors=True)

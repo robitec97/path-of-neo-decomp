@@ -8933,7 +8933,7 @@ address	name
 0x001F9FF4	_cos
 0x001FA0A4	_sin
 0x001FA608	_free
-0x001FA764	acos
+0x001FA764	asin
 0x001FAA24	atof
 0x001FB397	tolower
 0x001FC499	strtol

@@ -1205,7 +1205,7 @@ PON_FUNC(0x001A8AE0) hkAction* hkWorld::addAction_001A8AE0(hkAction* action) {
 // PON_TEST: conv=thiscall args=ptr ret=ptr use=stack use=bpw poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2}
 // PON_TEST: dead=0x001A8C39-0x001A8C3A
 // PON_TEST: out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
-// PON_TEST: poke=0x4F000130:{0|7} poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|3} poke=0x4F000128:{1|3|4|0x80000003}
+// PON_TEST: poke=0x4F000230:{0|7} poke=0x4F000220:0x40800100 poke=0x4F000224:{0|1|3} poke=0x4F000228:{1|3|4|0x80000003}
 PON_FUNC(0x001A8BE0) hkWorldObject* hkWorld::addPhantom_001A8BE0(hkPhantom* phantom) {
     phantom->m_world = this;
     hkLocalArray<hkBroadPhaseHandlePair> newPairs(m_broadPhaseQuerySize);
@@ -1230,7 +1230,7 @@ PON_FUNC(0x001A8BE0) hkWorldObject* hkWorld::addPhantom_001A8BE0(hkPhantom* phan
 // PON_TEST: conv=thiscall args={0x40000100|0x40000200} ret=void use=stack dead=0x001A8D55-0x001A8D56
 // PON_TEST: poke=0x40000100:0x002B20D0 poke=0x40000106:{1|2} poke=0x40000200:0x002B20D0 poke=0x40000206:{1|2}
 // PON_TEST: use=bpw out=0x001A7D60:ecx@0:{0x40600100} out=0x001A7D60:ecx@4:{0|1|2}
-// PON_TEST: poke=0x4F000120:0x40800100 poke=0x4F000124:{1|2|3} poke=0x40800100:{0x40000100|0x40000200} poke=0x40800104:{0x40000200|0x40000100}
+// PON_TEST: poke=0x4F000220:0x40800100 poke=0x4F000224:{1|2|3} poke=0x40800100:{0x40000100|0x40000200} poke=0x40800104:{0x40000200|0x40000100}
 PON_FUNC(0x001A8D10) void hkWorld::removePhantom(hkPhantom* phantom) {
     hkLocalArray<hkBroadPhaseHandlePair> delPairs(m_broadPhaseQuerySize);
     m_broadPhase->removeObject(hkBroadPhaseHandleOf(&phantom->m_collidable), delPairs);
@@ -1347,7 +1347,7 @@ PON_FUNC(0x001A8E30) void hkWorld::splitSimulationIslands() {
                     entity->m_island = newIsland;
                     entity->m_058 = k;
                     int n = entity->m_motion->vf05();
-                    island->m_14 += n;
+                    island->m_14 -= n;
                     newIsland->m_14 += n;
                     newIsland->m_entities.m_data[k] = entity;
                 }
@@ -1431,7 +1431,7 @@ PON_FUNC(0x001A99E0) void hkWorld::updateCollisionFilterOnEntity(hkEntity* entit
 // down from 0x134, others up from 0x130), an island, the broad phase entry,
 // then the world's reference and the listeners.
 // PON_TEST: conv=thiscall args=ptr ret=ptr poke=0x40000140:{0|1} poke=0x4F00022C:{0|1|0x80}
-// PON_TEST: poke=0x4F000130:{0|5} poke=0x4F000134:{0xFFFFFFFF|0x80000000}
+// PON_TEST: poke=0x4F000230:{0|5} poke=0x4F000234:{0xFFFFFFFF|0x80000000}
 PON_FUNC(0x001A9A10) hkEntity* hkWorld::addEntity(hkEntity* entity) {
     s8 locked = m_locked;
     m_locked = 1;
@@ -1481,7 +1481,7 @@ PON_FUNC(0x001A9DF0) void hkWorld::processIslandMergeRequests() {
 // PON_TEST: poke=0x4080013C:0x40900100 poke=0x40800140:{0|1|2} poke=0x4080023C:0x40900100 poke=0x40800240:{0|1}
 // PON_TEST: poke=0x4080033C:0x40900100 poke=0x40800340:{1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200
 // PON_TEST: poke=0x40A00144:0x40B00100 poke=0x40A00244:0x40B00200
-// PON_TEST: poke=0x4F000124:{0|1|2} poke=0x4F000120:0x40C00100
+// PON_TEST: poke=0x4F000224:{0|1|2} poke=0x4F000220:0x40C00100
 PON_FUNC(0x001A9E40) void hkWorld::updateCollisionFilterOnWorld() {
     for (int i = 0; i < m_activeSimulationIslands.m_size; i++) {
         hkArray<hkEntity*>& entities = m_activeSimulationIslands.m_data[i]->m_entities;
@@ -2009,10 +2009,13 @@ static inline void hkWorld_setStepInfo(hkWorld* w, const hkStepInfo& info, bool 
 
 // Collision detection of all active islands (the world locked; pending merges
 // before and after), then the deferred removals and the post-collide listeners.
+// Test: the world's lock and in-collide bytes (+0x12C / +0x12D) are compared at
+// the island post-collide callback (the flag is cleared around it).
 // PON_TEST: conv=thiscall args=ptr ret=void use=timers poke=0x4F0001CC:0x40200100
 // PON_TEST: poke=0x40000100:{0x3C888889|0x3F800000} poke=0x40000104:{0x42700000|0x3F800000}
-// PON_TEST: poke=0x4F000180:{0x3E800000|0x3EAAAAAB} poke=0x4F00017C:{4|3}
+// PON_TEST: poke=0x4F000280:{0x3E800000|0x3EAAAAAB} poke=0x4F00027C:{4|3}
 // PON_TEST: poke=0x4F000124:{0|1} poke=0x4F000108:0x40300100 poke=0x4F00010C:{0|1|2} poke=0x4F0001AC:{0|1}
+// PON_TEST: deref=0x001B2780:*0x4F00022C:2
 // PON_TEST: poke=0x4F0001F4:{0|1} poke=0x4F000200:{0|1}
 PON_FUNC(0x001AA3B0) void hkWorld::collide(const hkStepInfo& info) {
     hkMonitorTimer(g_hkTimerLtSimulate_002B1F04);
@@ -2056,10 +2059,11 @@ PON_FUNC(0x001AA3B0) void hkWorld::collide(const hkStepInfo& info) {
 // Integration of the active islands (last first): an island that should sleep
 // is deactivated, the others integrate; then the islands split, the deferred
 // removals and clean-ups run, and the post-simulate listeners.
+// Test: one dword poke sets both flags (+0x23C islands, +0x23D deactivation).
 // PON_TEST: conv=thiscall args=ptr ret=void use=timers
 // PON_TEST: poke=0x40000100:{0x3C888889|0x3F800000} poke=0x40000104:{0x42700000|0x3F800000}
-// PON_TEST: poke=0x4F000180:{0x3E800000|0x3EAAAAAB} poke=0x4F00017C:{4|3}
-// PON_TEST: poke=0x4F000124:{0|1} poke=0x4F00020C:{0|1} poke=0x4F00023D:{0|1} poke=0x4F00023C:{0|1}
+// PON_TEST: poke=0x4F000280:{0x3E800000|0x3EAAAAAB} poke=0x4F00027C:{4|3}
+// PON_TEST: poke=0x4F000124:{0|1} poke=0x4F00020C:{0|1} poke=0x4F00033C:{0|0x101|0x100|1}
 // PON_TEST: poke=0x4F000108:0x40300100 poke=0x4F00010C:{0|1|2} poke=0x4F0001A0:{0|1}
 // PON_TEST: stub=0x001B09F0:0x40500100 poke=0x40500100:{0|1}
 // PON_TEST: poke=0x4F0001F4:{0|1} poke=0x4F000200:{0|1} poke=0x4F000218:{0|1} poke=0x4F000214:0x40600100

@@ -1,0 +1,16 @@
+# boot -> intro movies (START/A skip them) -> the menus; screenshots; quit.
+# No saves needed. The Linux/Windows smoke test (docs/PORTING.md, "Building for Linux
+# and Windows"); about 30 s on the Mac.
+timeout 150
+until StartScreen.lvl_3
+wait 4
+shot movie.png
+# the main menu's render targets are made when it opens
+pressuntil START,A 1.5 render target 720x480
+wait 5
+shot menu.png
+# without saves: the autosave notice first ("Press A to continue"), then the main menu
+press A
+wait 4
+shot main.png
+quit 0

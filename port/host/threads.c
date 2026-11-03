@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+#include "os/os.h"
 #include "runtime.h"
 #include "threads.h"
 
@@ -22,13 +23,17 @@ void pon_lock_guest(void) {
 }
 
 void pon_unlock_guest(void) {
-    if (--t_gil_depth == 0) pthread_mutex_unlock(&g_gil);
+    if (--t_gil_depth == 0) {
+        pon_gl_on_block();   // Linux, Windows: the GL context goes with the guest lock (os/os.h)
+        pthread_mutex_unlock(&g_gil);
+    }
 }
 
 // Gives the lock up completely around a blocking host call; returns the depth to restore.
 int pon_block_begin(void) {
     int d = t_gil_depth;
     if (d) {
+        pon_gl_on_block();   // Linux, Windows: the GL context goes with the guest lock (os/os.h)
         t_gil_depth = 0;
         pthread_mutex_unlock(&g_gil);
     }

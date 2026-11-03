@@ -514,8 +514,8 @@ static bool list_dir(const PonPath* dir, Collect* c, u32* err) {
         if (stat(full, &st) != 0) continue;
         bool isdir = S_ISDIR(st.st_mode);
         collect_add(c, de->d_name, isdir ? PON_FILE_ATTRIBUTE_DIRECTORY : PON_FILE_ATTRIBUTE_NORMAL,
-                    isdir ? 0 : (u64)st.st_size, filetime(st.st_birthtimespec), filetime(st.st_atimespec),
-                    filetime(st.st_mtimespec));
+                    isdir ? 0 : (u64)st.st_size, filetime(PON_ST_BIRTHTIME(st)), filetime(PON_ST_ATIME(st)),
+                    filetime(PON_ST_MTIME(st)));
     }
     closedir(d);
     return true;

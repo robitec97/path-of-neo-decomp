@@ -15,17 +15,52 @@ destruction). Its .rdata (vftables 0x002B1E1C-0x002B1FB8, timer strings
 0x002B1EDC-0x002B1F40) bounds it; the next object (hkUnaryAction, 0x001AB9D0)
 starts after 0x001AB9CF.
 
-## Status (2026-11-02 re-validation, stopped for the day)
+## Status (2026-11-03: finished)
 
-123 functions (PON_FUNC + generated rows), all VALIDATED: 115 in the
-coordinator's re-validation, and the 8 it failed after the fixes below in one
-recorded run (2026-11-03: 0x001A9450, 0x001A9740, 0x001A9AC0, 0x001AA070,
-0x001AB110, 0x001AAFC0, 0x001AA8A0, 0x001AB860, plus getConstraints 0x001A7530
-whose test changed; all 64 seeds, 100 %, no inconclusive seeds).
-Left: one recorded run of the whole file (every PON_FUNC plus the
-generated_functions.d rows) and the port build check (not done: stopped for
-the day; no mutation runs either; validation was slowed to ~30 min per run by iCloud evicting
-build/obj, config and the PE image, disk 96 % full).
+123 functions (112 PON_FUNC + 11 config/generated_functions.d rows), all
+VALIDATED in one recorded run of the whole file (2026-11-03, `-j 2`, 64 seeds,
+100 % coverage each). The only inconclusive seeds are 2 of
+splitSimulationIslands (0x001A8E30; a timeout or page limit in both builds,
+the other 62 pass).
+
+Test fixes on 2026-11-03 (the code was right). Six tests still poked world
+fields at 0x4F000000 + offset instead of 0x4F000100 + offset, so they ran on
+random memory:
+- addEntity 0x001A9A10 (ids +0x130 / +0x134) and addPhantom 0x001A8BE0 (id
+  +0x130, phantoms +0x120);
+- removePhantom 0x001A8D10 and updateCollisionFilterOnWorld 0x001A9E40
+  (phantoms +0x120; this caused their 13 / 14 inconclusive seeds, now 0);
+- collide 0x001AA3B0 and simulate 0x001AA5F0 (solver iterations +0x17C /
+  +0x180; simulate's enable flags +0x23C / +0x23D, now one dword poke because
+  a dword poke at +0x23C overwrote the byte poked at +0x23D).
+collide's test now also compares the lock / in-collide bytes (+0x12C, 2
+bytes) at the island post-collide callback (`deref=0x001B2780`).
+
+The source keeps `island->m_14 -= n` in splitSimulationIslands (0x001A907F is
+`sub [esi+0x14], eax` on the old island, then `add` on the new one); the
+committed version cf748cb had `+=`, which the test rejects (mutation M6).
+
+Mutation checks (`--no-record`, the source restored byte-identical afterwards
+and compared with a copy): 21 mutations in 23 runs; with the final tests 20
+FAIL as they should. Mutated
+were moveEntityFromFixedIsland (the old constraint skip), mergeIslands (+0x28
+flag, the +0x18 sum), mergeAgents (duplicate count, duplicate test),
+splitSimulationIslands (sign of the +0x14 move, first group index), simulate
+(clearing the deactivation list), collide (the in-collide flag around the
+callback; it survived first, so the deref was added), hkWorld(cinfo) (`/ 2`
+to `>> 1` of the half query size, the 0.99 constant), ~hkWorld (delete the
+fixed island), addIslandMergeRequest (reserve size), hkArray insertAt (copy
+direction), removeProperty (the missing value), updatePhantomOverlaps (the
+phantom type test), moveEntityToFixedIsland (the fixed test), removePhantom
+(index), addEntity (pre-increment of the id), addPhantom (no increment).
+The one survivor is equivalent: ~hkWorld's memory class argument to
+deallocateChunk (0x1A to 0x1B); hkMemory slot 5 (0x001830A0) reads only the
+pointer and the size, so the harness does not compare it.
+
+Port check (2026-11-03, `PON_PORT_BUILD=~/tools/pon-port/agents/hk-world-final`,
+full build): hkWorld.cpp compiles into the core
+(`bc/havok__hkdynamics__world__hkWorld.bc`), all 123 addresses are in
+`table.tsv`, `stubbed.txt` and `table_missing.txt` are empty.
 
 Re-validation by the coordinator on 2026-11-02 failed eight functions; the
 shared-header edits made since (inline ~hkEntityListener, hkAction's

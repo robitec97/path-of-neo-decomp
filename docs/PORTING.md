@@ -386,10 +386,77 @@ of the Xbox build, so the harness and the xemu hybrid stay valid.
 
 ### Phase 5: Windows and Linux
 
-The same host code and generated C, built with clang for Windows x64
-(MSVC libraries through `xwin`) and Linux x64/arm64; CI on GitHub Actions
-runners. Testing on Windows when a PC is available (Wine on the Mac in the
-meantime).
+Status 2026-11-03: **the Linux and Windows builds run.** linux-arm64 (in a VM on
+the Mac) and windows-x64 (under Wine on the Mac) play into `B1_Lobby_Dream`
+(LOAD GAME, the level, the intro, player control, Neo walks); linux-x64 (under
+Rosetta in the VM) reaches the main menu. Not yet run on a real Linux or
+Windows machine. Notes, differences and open items: docs/findings/port_platforms.md.
+
+#### Building for Linux and Windows
+
+The game core's C is generated on the Mac (it needs the owner's XBE); the other
+platforms are built from it, cross-compiled on the Mac:
+
+```sh
+PY=~/tools/venv-pon/bin/python3
+$PY -I tools/build_port.py                                # the core's C in $PON_PORT_BUILD
+$PY -I tools/build_port_cross.py --target linux-arm64     # or linux-x64, windows-x64, all
+```
+
+- **Toolchain**: `zig cc` (clang with glibc and mingw-w64 for any target, lld)
+  and SDL3 3.4.14 built from source per target as a static library; both are
+  fetched and checksummed by the script into `$PON_CROSS`
+  (`~/tools/pon-port/cross`, outside iCloud), with Ubuntu 24.04 headers for
+  SDL3's Linux back ends. Needs `cmake ninja pkg-config xz zstd` (Homebrew).
+  First build per target about 4 minutes (SDL3), then about a minute.
+- **Output**: `$PON_CROSS/out/<target>/PathOfNeo` (Linux: one binary, glibc
+  2.31 or newer, X11/XWayland, OpenGL 4.1, ALSA/PulseAudio/PipeWire) or
+  `PathOfNeo.exe` + `PathOfNeo.pdb` (Windows 10/11, x64), plus `names.tsv`
+  (diagnostics). Copy these to the machine; the disc image is `pon.iso` in the
+  data folder (`~/.local/share/PathOfNeo` on Linux, `%APPDATA%\PathOfNeo` on
+  Windows) unless `PON_ISO`, `--iso` or settings.ini `disc_image` say otherwise.
+  Saves, settings.ini and pon.log are in the same folder.
+- **Windows ABI: mingw-w64 (GNU) with the UCRT**, not MSVC: the host is POSIX C
+  (pthreads, dirent, unistd), which mingw-w64 provides (winpthreads linked
+  statically); it cross-compiles without the Windows SDK; the core is plain C.
+  The exe imports only system DLLs. GUI subsystem: the log goes to pon.log.
+- **Platform code** is in `port/host/os/`: `os.h` (data folder, default disc
+  image, directories, SHA-256), `gl.h` (OpenGL: Apple's framework on macOS;
+  elsewhere Khronos `glcorearb.h` and a loader for every GL 1.0-4.1 function),
+  `linux/compat.h` and `win32/` (force-included by the cross build: what glibc
+  and mingw-w64 lack). Host code stays POSIX; `#ifdef __APPLE__` only around
+  CGL/CoreVideo in d3d_device.c and CommonCrypto in xbe.c.
+- **The GL context follows the guest lock** on Linux and Windows: GLX/WGL let a
+  context be current on one thread only, and two guest threads draw (the game
+  and the loading screen). A thread that gives the guest lock up releases the
+  context (threads.c calls `pon_gl_on_block`), the next `d3d_enter` makes it
+  current on the drawing thread (os/gl.c). On macOS nothing changes.
+
+Testing on the Mac, with a scripted controller (`port/host/input/script.c`):
+- **Linux**: a Lima VM (Ubuntu 24.04 arm64, Mesa llvmpipe under Xvfb, Rosetta
+  for the x64 build; about 2.7 GB while it exists; `tools/port_linux_vm.yaml`
+  has the recipe and the commands to create and delete it; the disc image is
+  mounted read-only) and `tools/port_vm_run.sh`. llvmpipe is slow: use
+  `PON_VM_ENV=PON_RENDER_SCALE=1` and longer waits than the Mac's scripts
+  (`to_gameplay.txt` with `wait 8` for `wait 3` reached gameplay).
+- **Windows**: Wine 11 for macOS (Gcenx's build: Homebrew's cask is disabled;
+  ~850 MB + a 330 MB prefix; x86_64 through Rosetta 2, OpenGL 4.1 through
+  Wine's macOS driver) and `tools/port_wine_run.sh` (its header has the setup).
+
+```sh
+tools/port_vm_run.sh linux-arm64 menu tools/port_scripts/to_menu.txt 150
+tools/port_vm_run.sh linux-x64 menu-x64 tools/port_scripts/to_menu.txt 200
+tools/port_wine_run.sh menu-win tools/port_scripts/to_menu.txt 120
+```
+
+Results (2026-11-03): all three reach the main menu with `to_menu.txt` (intro
+movies, autosave notice, main menu; the screenshots match the Mac's);
+linux-arm64 and windows-x64 also played `to_gameplay.txt` to player control
+and walked (Wine: unchanged script, 170 s as on the Mac); the loading-screen
+thread takes the GL context and gives it back on GLX and WGL.
+Not yet: real Linux and Windows machines, Wayland, controllers and audio
+devices on Linux (the VM has none), a display-synchronised vertical blank off
+the Mac, packaging.
 
 ## Risks
 

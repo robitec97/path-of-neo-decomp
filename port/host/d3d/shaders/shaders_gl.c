@@ -1,7 +1,6 @@
 // shaders_gl.c - compiling, linking and caching the generated GLSL (OpenGL 4.1 core).
 // Not thread-safe: call from the thread that owns the GL context.
-#define GL_SILENCE_DEPRECATION
-#include <OpenGL/gl3.h>
+#include "os/gl.h"   // OpenGL 4.1 core on macOS, Linux and Windows
 
 #include "shaders_internal.h"
 

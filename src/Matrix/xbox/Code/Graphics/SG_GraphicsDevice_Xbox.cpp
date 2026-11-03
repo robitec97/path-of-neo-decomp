@@ -50,6 +50,11 @@ __forceinline void sgDeviceThrow(const char* message, const DkThrowInfo* info) {
 
 // ---- externals: XDK (D3D8, XAPI; symbols in config/symbols.d/SG_GraphicsDevice_Xbox.tsv) ----
 extern "C" void __stdcall D3DDevice_SetRenderStateNotInline(u32 state, u32 value);
+#ifdef PON_PORT
+// Host (port/host/d3d/d3d_device.c): returns once *count is no longer `seen`
+// (the next vertical blank), with the guest lock released meanwhile.
+extern "C" void PonPort_WaitVBlank(volatile u32* count, u32 seen);
+#endif
 extern "C" void __stdcall D3DDevice_SetTextureStageStateNotInline(u32 stage, u32 state, u32 value);
 extern "C" void __stdcall D3DDevice_SetPixelShader(u32 handle);
 extern "C" void __stdcall D3DDevice_SetPixelShaderConstant(int reg, const void* data, u32 count);
@@ -867,9 +872,20 @@ PON_FUNC(0x00161208) void sgGraphicsDevice_Xbox::SwapBackBuffer() {
     int elapsed = g_sgVBlankCount - last;
     int blanks;
     if (!(g_sgGamePointers_002EEC54->flags & 0x2000)) {
+#ifdef PON_PORT
+        // Port: sleep until the next blank instead of spinning with the guest lock
+        // held (one core at 100%, the other guest threads blocked).
+        for (;;) {
+            blanks = g_sgVBlankCount - last;
+            if (!(blanks == elapsed || blanks < 2 || blanks == 3))
+                break;
+            PonPort_WaitVBlank(&g_sgVBlankCount, last + (u32)blanks);
+        }
+#else
         do
             blanks = g_sgVBlankCount - last;
         while (blanks == elapsed || blanks < 2 || blanks == 3);
+#endif
     } else {
         blanks = g_sgVBlankCount - last;
     }

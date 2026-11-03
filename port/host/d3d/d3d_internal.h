@@ -19,8 +19,7 @@
 // the main thread and from the loading-screen thread. g_d3d_lock serialises all GL use
 // and the context is made current on the calling thread when it changes.
 #pragma once
-#define GL_SILENCE_DEPRECATION
-#include <OpenGL/gl3.h>
+#include "os/gl.h"   // OpenGL 4.1 core on macOS, Linux and Windows
 #include <pthread.h>
 #include <stddef.h>
 #include <stdlib.h>

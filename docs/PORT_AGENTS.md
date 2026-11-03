@@ -85,6 +85,24 @@ prototypes), `report.txt`, `table.tsv` (functions at original addresses),
   (it opens a window and steals focus); screenshots of the original are in
   `~/tools/pon-xbox/*.png`.
 
+## Keeping the host portable (Linux, Windows)
+
+The same host code builds for Linux and Windows (`tools/build_port_cross.py`,
+docs/PORTING.md "Building for Linux and Windows"); check with
+`$PY -I tools/build_port_cross.py --target all` when you touch platform things.
+- Write POSIX C as before (pthreads, `open`/`pread`, dirent, `mkdir(path, 0755)`):
+  glibc has it, and `port/host/os/win32/` fills mingw-w64's gaps. macOS-only APIs
+  (CGL, CoreVideo, CommonCrypto, Mach, `st_*timespec`, QoS) only under
+  `#ifdef __APPLE__` with a fallback; paths and other differences go through
+  `port/host/os/os.h`; `struct stat` times through `PON_ST_*` (files/files.h).
+- OpenGL: include `os/gl.h`, never `<OpenGL/...>`; any GL 4.1 core function
+  works everywhere (a loader fills them on Linux and Windows). Use GL only inside
+  `d3d_enter`/`d3d_leave`: on Linux and Windows the context is current on one
+  thread at a time and follows the guest lock.
+- On Windows `<windows.h>` is in every file (through wasm-rt.h): avoid
+  identifiers that are Win32 macros or types (`ERROR`, `DELETE`, `BIN_COUNT`,
+  `near`, `far`, ...).
+
 ## Finishing
 
 Reply with a short report (under 500 words): what works (with evidence from

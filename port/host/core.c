@@ -33,6 +33,7 @@ static u64 g_t0;
 void pon_vlog(const char* sys, const char* fmt, va_list ap) {
     char line[2048];
     vsnprintf(line, sizeof line, fmt, ap);
+    if (!g_t0) g_t0 = pon_ticks_us();   // lines before pon_module_init: time from the first line
     double t = (pon_ticks_us() - g_t0) / 1e6;
     pthread_mutex_lock(&g_log_lock);
     fprintf(stderr, "[%9.3f %-6s] %s\n", t, sys, line);
@@ -156,7 +157,7 @@ const char* pon_name(u32 addr) {
 
 // ---- the module --------------------------------------------------------------------------
 void pon_module_init(void) {
-    g_t0 = pon_ticks_us();
+    if (!g_t0) g_t0 = pon_ticks_us();
     wasm_rt_init();
     wasm_rt_allocate_memory(&g_memory, 65536, 65536, false, WASM_DEFAULT_PAGE_SIZE);   // all 4 GB, committed lazily
     pon_mem = g_memory.data;

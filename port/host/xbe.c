@@ -1,10 +1,13 @@
 // xbe.c - loads the owner's default.xbe into guest memory at its original
 // addresses: the data the reconstruction expects (globals, vtables, tables).
 // Its code is never run.
+#ifdef __APPLE__
 #include <CommonCrypto/CommonDigest.h>
+#endif
 #include <stdlib.h>
 
 #include "iso.h"
+#include "os/os.h"
 #include "runtime.h"
 
 // The Europe release (title 4947007C, version 3) the reconstruction was made from.
@@ -20,8 +23,12 @@ void pon_xbe_load(void) {
     u32 size = 0;
     u8* x = pon_iso_read_file("default.xbe", &size);
     if (!x) pon_fatal("default.xbe not found on the disc image %s", pon_iso_path());
-    u8 digest[CC_SHA256_DIGEST_LENGTH];
+    u8 digest[32];
+#ifdef __APPLE__
     CC_SHA256(x, size, digest);
+#else
+    pon_sha256(x, size, digest);   // (os/sha256.c)
+#endif
     char hex[65];
     for (int i = 0; i < 32; i++) snprintf(hex + 2 * i, 3, "%02x", digest[i]);
     if (strcmp(hex, kXbeSha256) != 0)

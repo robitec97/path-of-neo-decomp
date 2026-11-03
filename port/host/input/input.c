@@ -212,7 +212,7 @@ u32 w2c_pon_XInputGetState(struct w2c_pon* ctx, u32 h, u32 out) {
     analog[6] = trigger(gp, SDL_GAMEPAD_AXIS_LEFT_TRIGGER);
     analog[7] = trigger(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
 
-    if (p == 0) {
+    if (p == 0 && !(SDL_GetModState() & SDL_KMOD_GUI)) {   // Cmd+key belongs to the Mac (Cmd+Tab, Cmd+F, ...)
         const bool* k = SDL_GetKeyboardState(NULL);
         if (k[SDL_SCANCODE_UP]) buttons |= 0x01;
         if (k[SDL_SCANCODE_DOWN]) buttons |= 0x02;

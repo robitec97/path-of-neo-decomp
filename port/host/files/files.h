@@ -48,6 +48,22 @@ enum {
 #define PON_INVALID_HANDLE 0xFFFFFFFFu
 #define PON_PATH_MAX 1024
 
+// A struct stat's times as struct timespec. Linux has no birth time in struct stat (the
+// status change time instead); Windows has whole seconds (its st_ctime is the creation).
+#if defined(__APPLE__)
+#define PON_ST_BIRTHTIME(st) ((st).st_birthtimespec)
+#define PON_ST_ATIME(st) ((st).st_atimespec)
+#define PON_ST_MTIME(st) ((st).st_mtimespec)
+#elif defined(_WIN32)
+#define PON_ST_BIRTHTIME(st) ((struct timespec){(time_t)(st).st_ctime, 0})
+#define PON_ST_ATIME(st) ((struct timespec){(time_t)(st).st_atime, 0})
+#define PON_ST_MTIME(st) ((struct timespec){(time_t)(st).st_mtime, 0})
+#else
+#define PON_ST_BIRTHTIME(st) ((st).st_ctim)
+#define PON_ST_ATIME(st) ((st).st_atim)
+#define PON_ST_MTIME(st) ((st).st_mtim)
+#endif
+
 // Win32 values.
 #define PON_GENERIC_READ 0x80000000u
 #define PON_GENERIC_WRITE 0x40000000u

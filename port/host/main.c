@@ -3,7 +3,9 @@
 //   PathOfNeo [--iso PATH]      (or PON_ISO=PATH, or settings.ini disc_image; default
 //                               ~/tools/pon-xbox/pon.iso)
 //   PON_DATA=DIR                saves, settings and pon.log in DIR instead of
-//                               ~/Library/Application Support/PathOfNeo
+//                               ~/Library/Application Support/PathOfNeo (Linux:
+//                               ~/.local/share/PathOfNeo, Windows: %APPDATA%\PathOfNeo;
+//                               there the default disc image is pon.iso in it: os/os.h)
 //   settings.ini in that folder (port/host/settings.c): fullscreen, window size,
 //                               render scale, widescreen, language, volume, disc image
 //   PON_INPUT_SCRIPT=FILE       scripted controller input (port/host/input/script.c)
@@ -18,6 +20,7 @@
 #include <sys/stat.h>
 
 #include "iso.h"
+#include "os/os.h"
 #include "platform.h"
 #include "settings.h"
 #include "threads.h"
@@ -63,17 +66,16 @@ void pon_pump_events(void) {
 }
 
 static void paths_init(int argc, char** argv) {
-    const char* home = getenv("HOME");
     const char* data = getenv("PON_DATA");   // another data folder (test runs)
     if (data && *data) snprintf(g_data, sizeof g_data, "%s", data);
-    else snprintf(g_data, sizeof g_data, "%s/Library/Application Support/PathOfNeo", home);
-    mkdir(g_data, 0755);
+    else pon_os_default_data_dir(g_data, sizeof g_data);
+    pon_os_mkdirs(g_data);
     pon_settings_load(g_data);   // settings.ini; sets PON_ISO from disc_image unless set
     const char* iso = getenv("PON_ISO");
     for (int i = 1; i + 1 < argc; i++)
         if (!strcmp(argv[i], "--iso")) iso = argv[i + 1];
     if (iso) snprintf(g_iso, sizeof g_iso, "%s", iso);
-    else snprintf(g_iso, sizeof g_iso, "%s/tools/pon-xbox/pon.iso", home);
+    else pon_os_default_iso(g_data, g_iso, sizeof g_iso);
 }
 
 // The CRT's static initializers (_cinit's two tables): C initializers (all CRT
@@ -129,6 +131,7 @@ int main(int argc, char** argv) {
     pon_window_init();   // fits the window to the screen, then fullscreen if the settings say so
     pon_gl = SDL_GL_CreateContext(pon_window);
     if (!pon_gl) pon_fatal("SDL_GL_CreateContext: %s", SDL_GetError());
+    pon_gl_load();   // Linux, Windows: the GL functions (os/gl.h)
     SDL_GL_SetSwapInterval(1);
     pon_audio_init();
 

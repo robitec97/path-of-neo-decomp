@@ -1,0 +1,967 @@
+// gl_funcs.h - every OpenGL 1.0-4.1 core function (479), for the loader in os/gl.c
+// (Linux and Windows). Generated from port/third_party/khronos/GL/glcorearb.h: the
+// GLAPI declarations in its GL_VERSION_1_0 ... GL_VERSION_4_1 sections.
+//
+// With PON_GL(type, name) defined: one PON_GL line per function. Without it: the
+// #defines that route each call through the loaded pointer pon_<name>.
+#ifdef PON_GL
+PON_GL(PFNGLCULLFACEPROC, glCullFace)
+PON_GL(PFNGLFRONTFACEPROC, glFrontFace)
+PON_GL(PFNGLHINTPROC, glHint)
+PON_GL(PFNGLLINEWIDTHPROC, glLineWidth)
+PON_GL(PFNGLPOINTSIZEPROC, glPointSize)
+PON_GL(PFNGLPOLYGONMODEPROC, glPolygonMode)
+PON_GL(PFNGLSCISSORPROC, glScissor)
+PON_GL(PFNGLTEXPARAMETERFPROC, glTexParameterf)
+PON_GL(PFNGLTEXPARAMETERFVPROC, glTexParameterfv)
+PON_GL(PFNGLTEXPARAMETERIPROC, glTexParameteri)
+PON_GL(PFNGLTEXPARAMETERIVPROC, glTexParameteriv)
+PON_GL(PFNGLTEXIMAGE1DPROC, glTexImage1D)
+PON_GL(PFNGLTEXIMAGE2DPROC, glTexImage2D)
+PON_GL(PFNGLDRAWBUFFERPROC, glDrawBuffer)
+PON_GL(PFNGLCLEARPROC, glClear)
+PON_GL(PFNGLCLEARCOLORPROC, glClearColor)
+PON_GL(PFNGLCLEARSTENCILPROC, glClearStencil)
+PON_GL(PFNGLCLEARDEPTHPROC, glClearDepth)
+PON_GL(PFNGLSTENCILMASKPROC, glStencilMask)
+PON_GL(PFNGLCOLORMASKPROC, glColorMask)
+PON_GL(PFNGLDEPTHMASKPROC, glDepthMask)
+PON_GL(PFNGLDISABLEPROC, glDisable)
+PON_GL(PFNGLENABLEPROC, glEnable)
+PON_GL(PFNGLFINISHPROC, glFinish)
+PON_GL(PFNGLFLUSHPROC, glFlush)
+PON_GL(PFNGLBLENDFUNCPROC, glBlendFunc)
+PON_GL(PFNGLLOGICOPPROC, glLogicOp)
+PON_GL(PFNGLSTENCILFUNCPROC, glStencilFunc)
+PON_GL(PFNGLSTENCILOPPROC, glStencilOp)
+PON_GL(PFNGLDEPTHFUNCPROC, glDepthFunc)
+PON_GL(PFNGLPIXELSTOREFPROC, glPixelStoref)
+PON_GL(PFNGLPIXELSTOREIPROC, glPixelStorei)
+PON_GL(PFNGLREADBUFFERPROC, glReadBuffer)
+PON_GL(PFNGLREADPIXELSPROC, glReadPixels)
+PON_GL(PFNGLGETBOOLEANVPROC, glGetBooleanv)
+PON_GL(PFNGLGETDOUBLEVPROC, glGetDoublev)
+PON_GL(PFNGLGETERRORPROC, glGetError)
+PON_GL(PFNGLGETFLOATVPROC, glGetFloatv)
+PON_GL(PFNGLGETINTEGERVPROC, glGetIntegerv)
+PON_GL(PFNGLGETSTRINGPROC, glGetString)
+PON_GL(PFNGLGETTEXIMAGEPROC, glGetTexImage)
+PON_GL(PFNGLGETTEXPARAMETERFVPROC, glGetTexParameterfv)
+PON_GL(PFNGLGETTEXPARAMETERIVPROC, glGetTexParameteriv)
+PON_GL(PFNGLGETTEXLEVELPARAMETERFVPROC, glGetTexLevelParameterfv)
+PON_GL(PFNGLGETTEXLEVELPARAMETERIVPROC, glGetTexLevelParameteriv)
+PON_GL(PFNGLISENABLEDPROC, glIsEnabled)
+PON_GL(PFNGLDEPTHRANGEPROC, glDepthRange)
+PON_GL(PFNGLVIEWPORTPROC, glViewport)
+PON_GL(PFNGLDRAWARRAYSPROC, glDrawArrays)
+PON_GL(PFNGLDRAWELEMENTSPROC, glDrawElements)
+PON_GL(PFNGLGETPOINTERVPROC, glGetPointerv)
+PON_GL(PFNGLPOLYGONOFFSETPROC, glPolygonOffset)
+PON_GL(PFNGLCOPYTEXIMAGE1DPROC, glCopyTexImage1D)
+PON_GL(PFNGLCOPYTEXIMAGE2DPROC, glCopyTexImage2D)
+PON_GL(PFNGLCOPYTEXSUBIMAGE1DPROC, glCopyTexSubImage1D)
+PON_GL(PFNGLCOPYTEXSUBIMAGE2DPROC, glCopyTexSubImage2D)
+PON_GL(PFNGLTEXSUBIMAGE1DPROC, glTexSubImage1D)
+PON_GL(PFNGLTEXSUBIMAGE2DPROC, glTexSubImage2D)
+PON_GL(PFNGLBINDTEXTUREPROC, glBindTexture)
+PON_GL(PFNGLDELETETEXTURESPROC, glDeleteTextures)
+PON_GL(PFNGLGENTEXTURESPROC, glGenTextures)
+PON_GL(PFNGLISTEXTUREPROC, glIsTexture)
+PON_GL(PFNGLDRAWRANGEELEMENTSPROC, glDrawRangeElements)
+PON_GL(PFNGLTEXIMAGE3DPROC, glTexImage3D)
+PON_GL(PFNGLTEXSUBIMAGE3DPROC, glTexSubImage3D)
+PON_GL(PFNGLCOPYTEXSUBIMAGE3DPROC, glCopyTexSubImage3D)
+PON_GL(PFNGLACTIVETEXTUREPROC, glActiveTexture)
+PON_GL(PFNGLSAMPLECOVERAGEPROC, glSampleCoverage)
+PON_GL(PFNGLCOMPRESSEDTEXIMAGE3DPROC, glCompressedTexImage3D)
+PON_GL(PFNGLCOMPRESSEDTEXIMAGE2DPROC, glCompressedTexImage2D)
+PON_GL(PFNGLCOMPRESSEDTEXIMAGE1DPROC, glCompressedTexImage1D)
+PON_GL(PFNGLCOMPRESSEDTEXSUBIMAGE3DPROC, glCompressedTexSubImage3D)
+PON_GL(PFNGLCOMPRESSEDTEXSUBIMAGE2DPROC, glCompressedTexSubImage2D)
+PON_GL(PFNGLCOMPRESSEDTEXSUBIMAGE1DPROC, glCompressedTexSubImage1D)
+PON_GL(PFNGLGETCOMPRESSEDTEXIMAGEPROC, glGetCompressedTexImage)
+PON_GL(PFNGLBLENDFUNCSEPARATEPROC, glBlendFuncSeparate)
+PON_GL(PFNGLMULTIDRAWARRAYSPROC, glMultiDrawArrays)
+PON_GL(PFNGLMULTIDRAWELEMENTSPROC, glMultiDrawElements)
+PON_GL(PFNGLPOINTPARAMETERFPROC, glPointParameterf)
+PON_GL(PFNGLPOINTPARAMETERFVPROC, glPointParameterfv)
+PON_GL(PFNGLPOINTPARAMETERIPROC, glPointParameteri)
+PON_GL(PFNGLPOINTPARAMETERIVPROC, glPointParameteriv)
+PON_GL(PFNGLBLENDCOLORPROC, glBlendColor)
+PON_GL(PFNGLBLENDEQUATIONPROC, glBlendEquation)
+PON_GL(PFNGLGENQUERIESPROC, glGenQueries)
+PON_GL(PFNGLDELETEQUERIESPROC, glDeleteQueries)
+PON_GL(PFNGLISQUERYPROC, glIsQuery)
+PON_GL(PFNGLBEGINQUERYPROC, glBeginQuery)
+PON_GL(PFNGLENDQUERYPROC, glEndQuery)
+PON_GL(PFNGLGETQUERYIVPROC, glGetQueryiv)
+PON_GL(PFNGLGETQUERYOBJECTIVPROC, glGetQueryObjectiv)
+PON_GL(PFNGLGETQUERYOBJECTUIVPROC, glGetQueryObjectuiv)
+PON_GL(PFNGLBINDBUFFERPROC, glBindBuffer)
+PON_GL(PFNGLDELETEBUFFERSPROC, glDeleteBuffers)
+PON_GL(PFNGLGENBUFFERSPROC, glGenBuffers)
+PON_GL(PFNGLISBUFFERPROC, glIsBuffer)
+PON_GL(PFNGLBUFFERDATAPROC, glBufferData)
+PON_GL(PFNGLBUFFERSUBDATAPROC, glBufferSubData)
+PON_GL(PFNGLGETBUFFERSUBDATAPROC, glGetBufferSubData)
+PON_GL(PFNGLMAPBUFFERPROC, glMapBuffer)
+PON_GL(PFNGLUNMAPBUFFERPROC, glUnmapBuffer)
+PON_GL(PFNGLGETBUFFERPARAMETERIVPROC, glGetBufferParameteriv)
+PON_GL(PFNGLGETBUFFERPOINTERVPROC, glGetBufferPointerv)
+PON_GL(PFNGLBLENDEQUATIONSEPARATEPROC, glBlendEquationSeparate)
+PON_GL(PFNGLDRAWBUFFERSPROC, glDrawBuffers)
+PON_GL(PFNGLSTENCILOPSEPARATEPROC, glStencilOpSeparate)
+PON_GL(PFNGLSTENCILFUNCSEPARATEPROC, glStencilFuncSeparate)
+PON_GL(PFNGLSTENCILMASKSEPARATEPROC, glStencilMaskSeparate)
+PON_GL(PFNGLATTACHSHADERPROC, glAttachShader)
+PON_GL(PFNGLBINDATTRIBLOCATIONPROC, glBindAttribLocation)
+PON_GL(PFNGLCOMPILESHADERPROC, glCompileShader)
+PON_GL(PFNGLCREATEPROGRAMPROC, glCreateProgram)
+PON_GL(PFNGLCREATESHADERPROC, glCreateShader)
+PON_GL(PFNGLDELETEPROGRAMPROC, glDeleteProgram)
+PON_GL(PFNGLDELETESHADERPROC, glDeleteShader)
+PON_GL(PFNGLDETACHSHADERPROC, glDetachShader)
+PON_GL(PFNGLDISABLEVERTEXATTRIBARRAYPROC, glDisableVertexAttribArray)
+PON_GL(PFNGLENABLEVERTEXATTRIBARRAYPROC, glEnableVertexAttribArray)
+PON_GL(PFNGLGETACTIVEATTRIBPROC, glGetActiveAttrib)
+PON_GL(PFNGLGETACTIVEUNIFORMPROC, glGetActiveUniform)
+PON_GL(PFNGLGETATTACHEDSHADERSPROC, glGetAttachedShaders)
+PON_GL(PFNGLGETATTRIBLOCATIONPROC, glGetAttribLocation)
+PON_GL(PFNGLGETPROGRAMIVPROC, glGetProgramiv)
+PON_GL(PFNGLGETPROGRAMINFOLOGPROC, glGetProgramInfoLog)
+PON_GL(PFNGLGETSHADERIVPROC, glGetShaderiv)
+PON_GL(PFNGLGETSHADERINFOLOGPROC, glGetShaderInfoLog)
+PON_GL(PFNGLGETSHADERSOURCEPROC, glGetShaderSource)
+PON_GL(PFNGLGETUNIFORMLOCATIONPROC, glGetUniformLocation)
+PON_GL(PFNGLGETUNIFORMFVPROC, glGetUniformfv)
+PON_GL(PFNGLGETUNIFORMIVPROC, glGetUniformiv)
+PON_GL(PFNGLGETVERTEXATTRIBDVPROC, glGetVertexAttribdv)
+PON_GL(PFNGLGETVERTEXATTRIBFVPROC, glGetVertexAttribfv)
+PON_GL(PFNGLGETVERTEXATTRIBIVPROC, glGetVertexAttribiv)
+PON_GL(PFNGLGETVERTEXATTRIBPOINTERVPROC, glGetVertexAttribPointerv)
+PON_GL(PFNGLISPROGRAMPROC, glIsProgram)
+PON_GL(PFNGLISSHADERPROC, glIsShader)
+PON_GL(PFNGLLINKPROGRAMPROC, glLinkProgram)
+PON_GL(PFNGLSHADERSOURCEPROC, glShaderSource)
+PON_GL(PFNGLUSEPROGRAMPROC, glUseProgram)
+PON_GL(PFNGLUNIFORM1FPROC, glUniform1f)
+PON_GL(PFNGLUNIFORM2FPROC, glUniform2f)
+PON_GL(PFNGLUNIFORM3FPROC, glUniform3f)
+PON_GL(PFNGLUNIFORM4FPROC, glUniform4f)
+PON_GL(PFNGLUNIFORM1IPROC, glUniform1i)
+PON_GL(PFNGLUNIFORM2IPROC, glUniform2i)
+PON_GL(PFNGLUNIFORM3IPROC, glUniform3i)
+PON_GL(PFNGLUNIFORM4IPROC, glUniform4i)
+PON_GL(PFNGLUNIFORM1FVPROC, glUniform1fv)
+PON_GL(PFNGLUNIFORM2FVPROC, glUniform2fv)
+PON_GL(PFNGLUNIFORM3FVPROC, glUniform3fv)
+PON_GL(PFNGLUNIFORM4FVPROC, glUniform4fv)
+PON_GL(PFNGLUNIFORM1IVPROC, glUniform1iv)
+PON_GL(PFNGLUNIFORM2IVPROC, glUniform2iv)
+PON_GL(PFNGLUNIFORM3IVPROC, glUniform3iv)
+PON_GL(PFNGLUNIFORM4IVPROC, glUniform4iv)
+PON_GL(PFNGLUNIFORMMATRIX2FVPROC, glUniformMatrix2fv)
+PON_GL(PFNGLUNIFORMMATRIX3FVPROC, glUniformMatrix3fv)
+PON_GL(PFNGLUNIFORMMATRIX4FVPROC, glUniformMatrix4fv)
+PON_GL(PFNGLVALIDATEPROGRAMPROC, glValidateProgram)
+PON_GL(PFNGLVERTEXATTRIB1DPROC, glVertexAttrib1d)
+PON_GL(PFNGLVERTEXATTRIB1DVPROC, glVertexAttrib1dv)
+PON_GL(PFNGLVERTEXATTRIB1FPROC, glVertexAttrib1f)
+PON_GL(PFNGLVERTEXATTRIB1FVPROC, glVertexAttrib1fv)
+PON_GL(PFNGLVERTEXATTRIB1SPROC, glVertexAttrib1s)
+PON_GL(PFNGLVERTEXATTRIB1SVPROC, glVertexAttrib1sv)
+PON_GL(PFNGLVERTEXATTRIB2DPROC, glVertexAttrib2d)
+PON_GL(PFNGLVERTEXATTRIB2DVPROC, glVertexAttrib2dv)
+PON_GL(PFNGLVERTEXATTRIB2FPROC, glVertexAttrib2f)
+PON_GL(PFNGLVERTEXATTRIB2FVPROC, glVertexAttrib2fv)
+PON_GL(PFNGLVERTEXATTRIB2SPROC, glVertexAttrib2s)
+PON_GL(PFNGLVERTEXATTRIB2SVPROC, glVertexAttrib2sv)
+PON_GL(PFNGLVERTEXATTRIB3DPROC, glVertexAttrib3d)
+PON_GL(PFNGLVERTEXATTRIB3DVPROC, glVertexAttrib3dv)
+PON_GL(PFNGLVERTEXATTRIB3FPROC, glVertexAttrib3f)
+PON_GL(PFNGLVERTEXATTRIB3FVPROC, glVertexAttrib3fv)
+PON_GL(PFNGLVERTEXATTRIB3SPROC, glVertexAttrib3s)
+PON_GL(PFNGLVERTEXATTRIB3SVPROC, glVertexAttrib3sv)
+PON_GL(PFNGLVERTEXATTRIB4NBVPROC, glVertexAttrib4Nbv)
+PON_GL(PFNGLVERTEXATTRIB4NIVPROC, glVertexAttrib4Niv)
+PON_GL(PFNGLVERTEXATTRIB4NSVPROC, glVertexAttrib4Nsv)
+PON_GL(PFNGLVERTEXATTRIB4NUBPROC, glVertexAttrib4Nub)
+PON_GL(PFNGLVERTEXATTRIB4NUBVPROC, glVertexAttrib4Nubv)
+PON_GL(PFNGLVERTEXATTRIB4NUIVPROC, glVertexAttrib4Nuiv)
+PON_GL(PFNGLVERTEXATTRIB4NUSVPROC, glVertexAttrib4Nusv)
+PON_GL(PFNGLVERTEXATTRIB4BVPROC, glVertexAttrib4bv)
+PON_GL(PFNGLVERTEXATTRIB4DPROC, glVertexAttrib4d)
+PON_GL(PFNGLVERTEXATTRIB4DVPROC, glVertexAttrib4dv)
+PON_GL(PFNGLVERTEXATTRIB4FPROC, glVertexAttrib4f)
+PON_GL(PFNGLVERTEXATTRIB4FVPROC, glVertexAttrib4fv)
+PON_GL(PFNGLVERTEXATTRIB4IVPROC, glVertexAttrib4iv)
+PON_GL(PFNGLVERTEXATTRIB4SPROC, glVertexAttrib4s)
+PON_GL(PFNGLVERTEXATTRIB4SVPROC, glVertexAttrib4sv)
+PON_GL(PFNGLVERTEXATTRIB4UBVPROC, glVertexAttrib4ubv)
+PON_GL(PFNGLVERTEXATTRIB4UIVPROC, glVertexAttrib4uiv)
+PON_GL(PFNGLVERTEXATTRIB4USVPROC, glVertexAttrib4usv)
+PON_GL(PFNGLVERTEXATTRIBPOINTERPROC, glVertexAttribPointer)
+PON_GL(PFNGLUNIFORMMATRIX2X3FVPROC, glUniformMatrix2x3fv)
+PON_GL(PFNGLUNIFORMMATRIX3X2FVPROC, glUniformMatrix3x2fv)
+PON_GL(PFNGLUNIFORMMATRIX2X4FVPROC, glUniformMatrix2x4fv)
+PON_GL(PFNGLUNIFORMMATRIX4X2FVPROC, glUniformMatrix4x2fv)
+PON_GL(PFNGLUNIFORMMATRIX3X4FVPROC, glUniformMatrix3x4fv)
+PON_GL(PFNGLUNIFORMMATRIX4X3FVPROC, glUniformMatrix4x3fv)
+PON_GL(PFNGLCOLORMASKIPROC, glColorMaski)
+PON_GL(PFNGLGETBOOLEANI_VPROC, glGetBooleani_v)
+PON_GL(PFNGLGETINTEGERI_VPROC, glGetIntegeri_v)
+PON_GL(PFNGLENABLEIPROC, glEnablei)
+PON_GL(PFNGLDISABLEIPROC, glDisablei)
+PON_GL(PFNGLISENABLEDIPROC, glIsEnabledi)
+PON_GL(PFNGLBEGINTRANSFORMFEEDBACKPROC, glBeginTransformFeedback)
+PON_GL(PFNGLENDTRANSFORMFEEDBACKPROC, glEndTransformFeedback)
+PON_GL(PFNGLBINDBUFFERRANGEPROC, glBindBufferRange)
+PON_GL(PFNGLBINDBUFFERBASEPROC, glBindBufferBase)
+PON_GL(PFNGLTRANSFORMFEEDBACKVARYINGSPROC, glTransformFeedbackVaryings)
+PON_GL(PFNGLGETTRANSFORMFEEDBACKVARYINGPROC, glGetTransformFeedbackVarying)
+PON_GL(PFNGLCLAMPCOLORPROC, glClampColor)
+PON_GL(PFNGLBEGINCONDITIONALRENDERPROC, glBeginConditionalRender)
+PON_GL(PFNGLENDCONDITIONALRENDERPROC, glEndConditionalRender)
+PON_GL(PFNGLVERTEXATTRIBIPOINTERPROC, glVertexAttribIPointer)
+PON_GL(PFNGLGETVERTEXATTRIBIIVPROC, glGetVertexAttribIiv)
+PON_GL(PFNGLGETVERTEXATTRIBIUIVPROC, glGetVertexAttribIuiv)
+PON_GL(PFNGLVERTEXATTRIBI1IPROC, glVertexAttribI1i)
+PON_GL(PFNGLVERTEXATTRIBI2IPROC, glVertexAttribI2i)
+PON_GL(PFNGLVERTEXATTRIBI3IPROC, glVertexAttribI3i)
+PON_GL(PFNGLVERTEXATTRIBI4IPROC, glVertexAttribI4i)
+PON_GL(PFNGLVERTEXATTRIBI1UIPROC, glVertexAttribI1ui)
+PON_GL(PFNGLVERTEXATTRIBI2UIPROC, glVertexAttribI2ui)
+PON_GL(PFNGLVERTEXATTRIBI3UIPROC, glVertexAttribI3ui)
+PON_GL(PFNGLVERTEXATTRIBI4UIPROC, glVertexAttribI4ui)
+PON_GL(PFNGLVERTEXATTRIBI1IVPROC, glVertexAttribI1iv)
+PON_GL(PFNGLVERTEXATTRIBI2IVPROC, glVertexAttribI2iv)
+PON_GL(PFNGLVERTEXATTRIBI3IVPROC, glVertexAttribI3iv)
+PON_GL(PFNGLVERTEXATTRIBI4IVPROC, glVertexAttribI4iv)
+PON_GL(PFNGLVERTEXATTRIBI1UIVPROC, glVertexAttribI1uiv)
+PON_GL(PFNGLVERTEXATTRIBI2UIVPROC, glVertexAttribI2uiv)
+PON_GL(PFNGLVERTEXATTRIBI3UIVPROC, glVertexAttribI3uiv)
+PON_GL(PFNGLVERTEXATTRIBI4UIVPROC, glVertexAttribI4uiv)
+PON_GL(PFNGLVERTEXATTRIBI4BVPROC, glVertexAttribI4bv)
+PON_GL(PFNGLVERTEXATTRIBI4SVPROC, glVertexAttribI4sv)
+PON_GL(PFNGLVERTEXATTRIBI4UBVPROC, glVertexAttribI4ubv)
+PON_GL(PFNGLVERTEXATTRIBI4USVPROC, glVertexAttribI4usv)
+PON_GL(PFNGLGETUNIFORMUIVPROC, glGetUniformuiv)
+PON_GL(PFNGLBINDFRAGDATALOCATIONPROC, glBindFragDataLocation)
+PON_GL(PFNGLGETFRAGDATALOCATIONPROC, glGetFragDataLocation)
+PON_GL(PFNGLUNIFORM1UIPROC, glUniform1ui)
+PON_GL(PFNGLUNIFORM2UIPROC, glUniform2ui)
+PON_GL(PFNGLUNIFORM3UIPROC, glUniform3ui)
+PON_GL(PFNGLUNIFORM4UIPROC, glUniform4ui)
+PON_GL(PFNGLUNIFORM1UIVPROC, glUniform1uiv)
+PON_GL(PFNGLUNIFORM2UIVPROC, glUniform2uiv)
+PON_GL(PFNGLUNIFORM3UIVPROC, glUniform3uiv)
+PON_GL(PFNGLUNIFORM4UIVPROC, glUniform4uiv)
+PON_GL(PFNGLTEXPARAMETERIIVPROC, glTexParameterIiv)
+PON_GL(PFNGLTEXPARAMETERIUIVPROC, glTexParameterIuiv)
+PON_GL(PFNGLGETTEXPARAMETERIIVPROC, glGetTexParameterIiv)
+PON_GL(PFNGLGETTEXPARAMETERIUIVPROC, glGetTexParameterIuiv)
+PON_GL(PFNGLCLEARBUFFERIVPROC, glClearBufferiv)
+PON_GL(PFNGLCLEARBUFFERUIVPROC, glClearBufferuiv)
+PON_GL(PFNGLCLEARBUFFERFVPROC, glClearBufferfv)
+PON_GL(PFNGLCLEARBUFFERFIPROC, glClearBufferfi)
+PON_GL(PFNGLGETSTRINGIPROC, glGetStringi)
+PON_GL(PFNGLISRENDERBUFFERPROC, glIsRenderbuffer)
+PON_GL(PFNGLBINDRENDERBUFFERPROC, glBindRenderbuffer)
+PON_GL(PFNGLDELETERENDERBUFFERSPROC, glDeleteRenderbuffers)
+PON_GL(PFNGLGENRENDERBUFFERSPROC, glGenRenderbuffers)
+PON_GL(PFNGLRENDERBUFFERSTORAGEPROC, glRenderbufferStorage)
+PON_GL(PFNGLGETRENDERBUFFERPARAMETERIVPROC, glGetRenderbufferParameteriv)
+PON_GL(PFNGLISFRAMEBUFFERPROC, glIsFramebuffer)
+PON_GL(PFNGLBINDFRAMEBUFFERPROC, glBindFramebuffer)
+PON_GL(PFNGLDELETEFRAMEBUFFERSPROC, glDeleteFramebuffers)
+PON_GL(PFNGLGENFRAMEBUFFERSPROC, glGenFramebuffers)
+PON_GL(PFNGLCHECKFRAMEBUFFERSTATUSPROC, glCheckFramebufferStatus)
+PON_GL(PFNGLFRAMEBUFFERTEXTURE1DPROC, glFramebufferTexture1D)
+PON_GL(PFNGLFRAMEBUFFERTEXTURE2DPROC, glFramebufferTexture2D)
+PON_GL(PFNGLFRAMEBUFFERTEXTURE3DPROC, glFramebufferTexture3D)
+PON_GL(PFNGLFRAMEBUFFERRENDERBUFFERPROC, glFramebufferRenderbuffer)
+PON_GL(PFNGLGETFRAMEBUFFERATTACHMENTPARAMETERIVPROC, glGetFramebufferAttachmentParameteriv)
+PON_GL(PFNGLGENERATEMIPMAPPROC, glGenerateMipmap)
+PON_GL(PFNGLBLITFRAMEBUFFERPROC, glBlitFramebuffer)
+PON_GL(PFNGLRENDERBUFFERSTORAGEMULTISAMPLEPROC, glRenderbufferStorageMultisample)
+PON_GL(PFNGLFRAMEBUFFERTEXTURELAYERPROC, glFramebufferTextureLayer)
+PON_GL(PFNGLMAPBUFFERRANGEPROC, glMapBufferRange)
+PON_GL(PFNGLFLUSHMAPPEDBUFFERRANGEPROC, glFlushMappedBufferRange)
+PON_GL(PFNGLBINDVERTEXARRAYPROC, glBindVertexArray)
+PON_GL(PFNGLDELETEVERTEXARRAYSPROC, glDeleteVertexArrays)
+PON_GL(PFNGLGENVERTEXARRAYSPROC, glGenVertexArrays)
+PON_GL(PFNGLISVERTEXARRAYPROC, glIsVertexArray)
+PON_GL(PFNGLDRAWARRAYSINSTANCEDPROC, glDrawArraysInstanced)
+PON_GL(PFNGLDRAWELEMENTSINSTANCEDPROC, glDrawElementsInstanced)
+PON_GL(PFNGLTEXBUFFERPROC, glTexBuffer)
+PON_GL(PFNGLPRIMITIVERESTARTINDEXPROC, glPrimitiveRestartIndex)
+PON_GL(PFNGLCOPYBUFFERSUBDATAPROC, glCopyBufferSubData)
+PON_GL(PFNGLGETUNIFORMINDICESPROC, glGetUniformIndices)
+PON_GL(PFNGLGETACTIVEUNIFORMSIVPROC, glGetActiveUniformsiv)
+PON_GL(PFNGLGETACTIVEUNIFORMNAMEPROC, glGetActiveUniformName)
+PON_GL(PFNGLGETUNIFORMBLOCKINDEXPROC, glGetUniformBlockIndex)
+PON_GL(PFNGLGETACTIVEUNIFORMBLOCKIVPROC, glGetActiveUniformBlockiv)
+PON_GL(PFNGLGETACTIVEUNIFORMBLOCKNAMEPROC, glGetActiveUniformBlockName)
+PON_GL(PFNGLUNIFORMBLOCKBINDINGPROC, glUniformBlockBinding)
+PON_GL(PFNGLDRAWELEMENTSBASEVERTEXPROC, glDrawElementsBaseVertex)
+PON_GL(PFNGLDRAWRANGEELEMENTSBASEVERTEXPROC, glDrawRangeElementsBaseVertex)
+PON_GL(PFNGLDRAWELEMENTSINSTANCEDBASEVERTEXPROC, glDrawElementsInstancedBaseVertex)
+PON_GL(PFNGLMULTIDRAWELEMENTSBASEVERTEXPROC, glMultiDrawElementsBaseVertex)
+PON_GL(PFNGLPROVOKINGVERTEXPROC, glProvokingVertex)
+PON_GL(PFNGLFENCESYNCPROC, glFenceSync)
+PON_GL(PFNGLISSYNCPROC, glIsSync)
+PON_GL(PFNGLDELETESYNCPROC, glDeleteSync)
+PON_GL(PFNGLCLIENTWAITSYNCPROC, glClientWaitSync)
+PON_GL(PFNGLWAITSYNCPROC, glWaitSync)
+PON_GL(PFNGLGETINTEGER64VPROC, glGetInteger64v)
+PON_GL(PFNGLGETSYNCIVPROC, glGetSynciv)
+PON_GL(PFNGLGETINTEGER64I_VPROC, glGetInteger64i_v)
+PON_GL(PFNGLGETBUFFERPARAMETERI64VPROC, glGetBufferParameteri64v)
+PON_GL(PFNGLFRAMEBUFFERTEXTUREPROC, glFramebufferTexture)
+PON_GL(PFNGLTEXIMAGE2DMULTISAMPLEPROC, glTexImage2DMultisample)
+PON_GL(PFNGLTEXIMAGE3DMULTISAMPLEPROC, glTexImage3DMultisample)
+PON_GL(PFNGLGETMULTISAMPLEFVPROC, glGetMultisamplefv)
+PON_GL(PFNGLSAMPLEMASKIPROC, glSampleMaski)
+PON_GL(PFNGLBINDFRAGDATALOCATIONINDEXEDPROC, glBindFragDataLocationIndexed)
+PON_GL(PFNGLGETFRAGDATAINDEXPROC, glGetFragDataIndex)
+PON_GL(PFNGLGENSAMPLERSPROC, glGenSamplers)
+PON_GL(PFNGLDELETESAMPLERSPROC, glDeleteSamplers)
+PON_GL(PFNGLISSAMPLERPROC, glIsSampler)
+PON_GL(PFNGLBINDSAMPLERPROC, glBindSampler)
+PON_GL(PFNGLSAMPLERPARAMETERIPROC, glSamplerParameteri)
+PON_GL(PFNGLSAMPLERPARAMETERIVPROC, glSamplerParameteriv)
+PON_GL(PFNGLSAMPLERPARAMETERFPROC, glSamplerParameterf)
+PON_GL(PFNGLSAMPLERPARAMETERFVPROC, glSamplerParameterfv)
+PON_GL(PFNGLSAMPLERPARAMETERIIVPROC, glSamplerParameterIiv)
+PON_GL(PFNGLSAMPLERPARAMETERIUIVPROC, glSamplerParameterIuiv)
+PON_GL(PFNGLGETSAMPLERPARAMETERIVPROC, glGetSamplerParameteriv)
+PON_GL(PFNGLGETSAMPLERPARAMETERIIVPROC, glGetSamplerParameterIiv)
+PON_GL(PFNGLGETSAMPLERPARAMETERFVPROC, glGetSamplerParameterfv)
+PON_GL(PFNGLGETSAMPLERPARAMETERIUIVPROC, glGetSamplerParameterIuiv)
+PON_GL(PFNGLQUERYCOUNTERPROC, glQueryCounter)
+PON_GL(PFNGLGETQUERYOBJECTI64VPROC, glGetQueryObjecti64v)
+PON_GL(PFNGLGETQUERYOBJECTUI64VPROC, glGetQueryObjectui64v)
+PON_GL(PFNGLVERTEXATTRIBDIVISORPROC, glVertexAttribDivisor)
+PON_GL(PFNGLVERTEXATTRIBP1UIPROC, glVertexAttribP1ui)
+PON_GL(PFNGLVERTEXATTRIBP1UIVPROC, glVertexAttribP1uiv)
+PON_GL(PFNGLVERTEXATTRIBP2UIPROC, glVertexAttribP2ui)
+PON_GL(PFNGLVERTEXATTRIBP2UIVPROC, glVertexAttribP2uiv)
+PON_GL(PFNGLVERTEXATTRIBP3UIPROC, glVertexAttribP3ui)
+PON_GL(PFNGLVERTEXATTRIBP3UIVPROC, glVertexAttribP3uiv)
+PON_GL(PFNGLVERTEXATTRIBP4UIPROC, glVertexAttribP4ui)
+PON_GL(PFNGLVERTEXATTRIBP4UIVPROC, glVertexAttribP4uiv)
+PON_GL(PFNGLMINSAMPLESHADINGPROC, glMinSampleShading)
+PON_GL(PFNGLBLENDEQUATIONIPROC, glBlendEquationi)
+PON_GL(PFNGLBLENDEQUATIONSEPARATEIPROC, glBlendEquationSeparatei)
+PON_GL(PFNGLBLENDFUNCIPROC, glBlendFunci)
+PON_GL(PFNGLBLENDFUNCSEPARATEIPROC, glBlendFuncSeparatei)
+PON_GL(PFNGLDRAWARRAYSINDIRECTPROC, glDrawArraysIndirect)
+PON_GL(PFNGLDRAWELEMENTSINDIRECTPROC, glDrawElementsIndirect)
+PON_GL(PFNGLUNIFORM1DPROC, glUniform1d)
+PON_GL(PFNGLUNIFORM2DPROC, glUniform2d)
+PON_GL(PFNGLUNIFORM3DPROC, glUniform3d)
+PON_GL(PFNGLUNIFORM4DPROC, glUniform4d)
+PON_GL(PFNGLUNIFORM1DVPROC, glUniform1dv)
+PON_GL(PFNGLUNIFORM2DVPROC, glUniform2dv)
+PON_GL(PFNGLUNIFORM3DVPROC, glUniform3dv)
+PON_GL(PFNGLUNIFORM4DVPROC, glUniform4dv)
+PON_GL(PFNGLUNIFORMMATRIX2DVPROC, glUniformMatrix2dv)
+PON_GL(PFNGLUNIFORMMATRIX3DVPROC, glUniformMatrix3dv)
+PON_GL(PFNGLUNIFORMMATRIX4DVPROC, glUniformMatrix4dv)
+PON_GL(PFNGLUNIFORMMATRIX2X3DVPROC, glUniformMatrix2x3dv)
+PON_GL(PFNGLUNIFORMMATRIX2X4DVPROC, glUniformMatrix2x4dv)
+PON_GL(PFNGLUNIFORMMATRIX3X2DVPROC, glUniformMatrix3x2dv)
+PON_GL(PFNGLUNIFORMMATRIX3X4DVPROC, glUniformMatrix3x4dv)
+PON_GL(PFNGLUNIFORMMATRIX4X2DVPROC, glUniformMatrix4x2dv)
+PON_GL(PFNGLUNIFORMMATRIX4X3DVPROC, glUniformMatrix4x3dv)
+PON_GL(PFNGLGETUNIFORMDVPROC, glGetUniformdv)
+PON_GL(PFNGLGETSUBROUTINEUNIFORMLOCATIONPROC, glGetSubroutineUniformLocation)
+PON_GL(PFNGLGETSUBROUTINEINDEXPROC, glGetSubroutineIndex)
+PON_GL(PFNGLGETACTIVESUBROUTINEUNIFORMIVPROC, glGetActiveSubroutineUniformiv)
+PON_GL(PFNGLGETACTIVESUBROUTINEUNIFORMNAMEPROC, glGetActiveSubroutineUniformName)
+PON_GL(PFNGLGETACTIVESUBROUTINENAMEPROC, glGetActiveSubroutineName)
+PON_GL(PFNGLUNIFORMSUBROUTINESUIVPROC, glUniformSubroutinesuiv)
+PON_GL(PFNGLGETUNIFORMSUBROUTINEUIVPROC, glGetUniformSubroutineuiv)
+PON_GL(PFNGLGETPROGRAMSTAGEIVPROC, glGetProgramStageiv)
+PON_GL(PFNGLPATCHPARAMETERIPROC, glPatchParameteri)
+PON_GL(PFNGLPATCHPARAMETERFVPROC, glPatchParameterfv)
+PON_GL(PFNGLBINDTRANSFORMFEEDBACKPROC, glBindTransformFeedback)
+PON_GL(PFNGLDELETETRANSFORMFEEDBACKSPROC, glDeleteTransformFeedbacks)
+PON_GL(PFNGLGENTRANSFORMFEEDBACKSPROC, glGenTransformFeedbacks)
+PON_GL(PFNGLISTRANSFORMFEEDBACKPROC, glIsTransformFeedback)
+PON_GL(PFNGLPAUSETRANSFORMFEEDBACKPROC, glPauseTransformFeedback)
+PON_GL(PFNGLRESUMETRANSFORMFEEDBACKPROC, glResumeTransformFeedback)
+PON_GL(PFNGLDRAWTRANSFORMFEEDBACKPROC, glDrawTransformFeedback)
+PON_GL(PFNGLDRAWTRANSFORMFEEDBACKSTREAMPROC, glDrawTransformFeedbackStream)
+PON_GL(PFNGLBEGINQUERYINDEXEDPROC, glBeginQueryIndexed)
+PON_GL(PFNGLENDQUERYINDEXEDPROC, glEndQueryIndexed)
+PON_GL(PFNGLGETQUERYINDEXEDIVPROC, glGetQueryIndexediv)
+PON_GL(PFNGLRELEASESHADERCOMPILERPROC, glReleaseShaderCompiler)
+PON_GL(PFNGLSHADERBINARYPROC, glShaderBinary)
+PON_GL(PFNGLGETSHADERPRECISIONFORMATPROC, glGetShaderPrecisionFormat)
+PON_GL(PFNGLDEPTHRANGEFPROC, glDepthRangef)
+PON_GL(PFNGLCLEARDEPTHFPROC, glClearDepthf)
+PON_GL(PFNGLGETPROGRAMBINARYPROC, glGetProgramBinary)
+PON_GL(PFNGLPROGRAMBINARYPROC, glProgramBinary)
+PON_GL(PFNGLPROGRAMPARAMETERIPROC, glProgramParameteri)
+PON_GL(PFNGLUSEPROGRAMSTAGESPROC, glUseProgramStages)
+PON_GL(PFNGLACTIVESHADERPROGRAMPROC, glActiveShaderProgram)
+PON_GL(PFNGLCREATESHADERPROGRAMVPROC, glCreateShaderProgramv)
+PON_GL(PFNGLBINDPROGRAMPIPELINEPROC, glBindProgramPipeline)
+PON_GL(PFNGLDELETEPROGRAMPIPELINESPROC, glDeleteProgramPipelines)
+PON_GL(PFNGLGENPROGRAMPIPELINESPROC, glGenProgramPipelines)
+PON_GL(PFNGLISPROGRAMPIPELINEPROC, glIsProgramPipeline)
+PON_GL(PFNGLGETPROGRAMPIPELINEIVPROC, glGetProgramPipelineiv)
+PON_GL(PFNGLPROGRAMUNIFORM1IPROC, glProgramUniform1i)
+PON_GL(PFNGLPROGRAMUNIFORM1IVPROC, glProgramUniform1iv)
+PON_GL(PFNGLPROGRAMUNIFORM1FPROC, glProgramUniform1f)
+PON_GL(PFNGLPROGRAMUNIFORM1FVPROC, glProgramUniform1fv)
+PON_GL(PFNGLPROGRAMUNIFORM1DPROC, glProgramUniform1d)
+PON_GL(PFNGLPROGRAMUNIFORM1DVPROC, glProgramUniform1dv)
+PON_GL(PFNGLPROGRAMUNIFORM1UIPROC, glProgramUniform1ui)
+PON_GL(PFNGLPROGRAMUNIFORM1UIVPROC, glProgramUniform1uiv)
+PON_GL(PFNGLPROGRAMUNIFORM2IPROC, glProgramUniform2i)
+PON_GL(PFNGLPROGRAMUNIFORM2IVPROC, glProgramUniform2iv)
+PON_GL(PFNGLPROGRAMUNIFORM2FPROC, glProgramUniform2f)
+PON_GL(PFNGLPROGRAMUNIFORM2FVPROC, glProgramUniform2fv)
+PON_GL(PFNGLPROGRAMUNIFORM2DPROC, glProgramUniform2d)
+PON_GL(PFNGLPROGRAMUNIFORM2DVPROC, glProgramUniform2dv)
+PON_GL(PFNGLPROGRAMUNIFORM2UIPROC, glProgramUniform2ui)
+PON_GL(PFNGLPROGRAMUNIFORM2UIVPROC, glProgramUniform2uiv)
+PON_GL(PFNGLPROGRAMUNIFORM3IPROC, glProgramUniform3i)
+PON_GL(PFNGLPROGRAMUNIFORM3IVPROC, glProgramUniform3iv)
+PON_GL(PFNGLPROGRAMUNIFORM3FPROC, glProgramUniform3f)
+PON_GL(PFNGLPROGRAMUNIFORM3FVPROC, glProgramUniform3fv)
+PON_GL(PFNGLPROGRAMUNIFORM3DPROC, glProgramUniform3d)
+PON_GL(PFNGLPROGRAMUNIFORM3DVPROC, glProgramUniform3dv)
+PON_GL(PFNGLPROGRAMUNIFORM3UIPROC, glProgramUniform3ui)
+PON_GL(PFNGLPROGRAMUNIFORM3UIVPROC, glProgramUniform3uiv)
+PON_GL(PFNGLPROGRAMUNIFORM4IPROC, glProgramUniform4i)
+PON_GL(PFNGLPROGRAMUNIFORM4IVPROC, glProgramUniform4iv)
+PON_GL(PFNGLPROGRAMUNIFORM4FPROC, glProgramUniform4f)
+PON_GL(PFNGLPROGRAMUNIFORM4FVPROC, glProgramUniform4fv)
+PON_GL(PFNGLPROGRAMUNIFORM4DPROC, glProgramUniform4d)
+PON_GL(PFNGLPROGRAMUNIFORM4DVPROC, glProgramUniform4dv)
+PON_GL(PFNGLPROGRAMUNIFORM4UIPROC, glProgramUniform4ui)
+PON_GL(PFNGLPROGRAMUNIFORM4UIVPROC, glProgramUniform4uiv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX2FVPROC, glProgramUniformMatrix2fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX3FVPROC, glProgramUniformMatrix3fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX4FVPROC, glProgramUniformMatrix4fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX2DVPROC, glProgramUniformMatrix2dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX3DVPROC, glProgramUniformMatrix3dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX4DVPROC, glProgramUniformMatrix4dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX2X3FVPROC, glProgramUniformMatrix2x3fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX3X2FVPROC, glProgramUniformMatrix3x2fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX2X4FVPROC, glProgramUniformMatrix2x4fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX4X2FVPROC, glProgramUniformMatrix4x2fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX3X4FVPROC, glProgramUniformMatrix3x4fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX4X3FVPROC, glProgramUniformMatrix4x3fv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX2X3DVPROC, glProgramUniformMatrix2x3dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX3X2DVPROC, glProgramUniformMatrix3x2dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX2X4DVPROC, glProgramUniformMatrix2x4dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX4X2DVPROC, glProgramUniformMatrix4x2dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX3X4DVPROC, glProgramUniformMatrix3x4dv)
+PON_GL(PFNGLPROGRAMUNIFORMMATRIX4X3DVPROC, glProgramUniformMatrix4x3dv)
+PON_GL(PFNGLVALIDATEPROGRAMPIPELINEPROC, glValidateProgramPipeline)
+PON_GL(PFNGLGETPROGRAMPIPELINEINFOLOGPROC, glGetProgramPipelineInfoLog)
+PON_GL(PFNGLVERTEXATTRIBL1DPROC, glVertexAttribL1d)
+PON_GL(PFNGLVERTEXATTRIBL2DPROC, glVertexAttribL2d)
+PON_GL(PFNGLVERTEXATTRIBL3DPROC, glVertexAttribL3d)
+PON_GL(PFNGLVERTEXATTRIBL4DPROC, glVertexAttribL4d)
+PON_GL(PFNGLVERTEXATTRIBL1DVPROC, glVertexAttribL1dv)
+PON_GL(PFNGLVERTEXATTRIBL2DVPROC, glVertexAttribL2dv)
+PON_GL(PFNGLVERTEXATTRIBL3DVPROC, glVertexAttribL3dv)
+PON_GL(PFNGLVERTEXATTRIBL4DVPROC, glVertexAttribL4dv)
+PON_GL(PFNGLVERTEXATTRIBLPOINTERPROC, glVertexAttribLPointer)
+PON_GL(PFNGLGETVERTEXATTRIBLDVPROC, glGetVertexAttribLdv)
+PON_GL(PFNGLVIEWPORTARRAYVPROC, glViewportArrayv)
+PON_GL(PFNGLVIEWPORTINDEXEDFPROC, glViewportIndexedf)
+PON_GL(PFNGLVIEWPORTINDEXEDFVPROC, glViewportIndexedfv)
+PON_GL(PFNGLSCISSORARRAYVPROC, glScissorArrayv)
+PON_GL(PFNGLSCISSORINDEXEDPROC, glScissorIndexed)
+PON_GL(PFNGLSCISSORINDEXEDVPROC, glScissorIndexedv)
+PON_GL(PFNGLDEPTHRANGEARRAYVPROC, glDepthRangeArrayv)
+PON_GL(PFNGLDEPTHRANGEINDEXEDPROC, glDepthRangeIndexed)
+PON_GL(PFNGLGETFLOATI_VPROC, glGetFloati_v)
+PON_GL(PFNGLGETDOUBLEI_VPROC, glGetDoublei_v)
+#else
+#define glCullFace pon_glCullFace
+#define glFrontFace pon_glFrontFace
+#define glHint pon_glHint
+#define glLineWidth pon_glLineWidth
+#define glPointSize pon_glPointSize
+#define glPolygonMode pon_glPolygonMode
+#define glScissor pon_glScissor
+#define glTexParameterf pon_glTexParameterf
+#define glTexParameterfv pon_glTexParameterfv
+#define glTexParameteri pon_glTexParameteri
+#define glTexParameteriv pon_glTexParameteriv
+#define glTexImage1D pon_glTexImage1D
+#define glTexImage2D pon_glTexImage2D
+#define glDrawBuffer pon_glDrawBuffer
+#define glClear pon_glClear
+#define glClearColor pon_glClearColor
+#define glClearStencil pon_glClearStencil
+#define glClearDepth pon_glClearDepth
+#define glStencilMask pon_glStencilMask
+#define glColorMask pon_glColorMask
+#define glDepthMask pon_glDepthMask
+#define glDisable pon_glDisable
+#define glEnable pon_glEnable
+#define glFinish pon_glFinish
+#define glFlush pon_glFlush
+#define glBlendFunc pon_glBlendFunc
+#define glLogicOp pon_glLogicOp
+#define glStencilFunc pon_glStencilFunc
+#define glStencilOp pon_glStencilOp
+#define glDepthFunc pon_glDepthFunc
+#define glPixelStoref pon_glPixelStoref
+#define glPixelStorei pon_glPixelStorei
+#define glReadBuffer pon_glReadBuffer
+#define glReadPixels pon_glReadPixels
+#define glGetBooleanv pon_glGetBooleanv
+#define glGetDoublev pon_glGetDoublev
+#define glGetError pon_glGetError
+#define glGetFloatv pon_glGetFloatv
+#define glGetIntegerv pon_glGetIntegerv
+#define glGetString pon_glGetString
+#define glGetTexImage pon_glGetTexImage
+#define glGetTexParameterfv pon_glGetTexParameterfv
+#define glGetTexParameteriv pon_glGetTexParameteriv
+#define glGetTexLevelParameterfv pon_glGetTexLevelParameterfv
+#define glGetTexLevelParameteriv pon_glGetTexLevelParameteriv
+#define glIsEnabled pon_glIsEnabled
+#define glDepthRange pon_glDepthRange
+#define glViewport pon_glViewport
+#define glDrawArrays pon_glDrawArrays
+#define glDrawElements pon_glDrawElements
+#define glGetPointerv pon_glGetPointerv
+#define glPolygonOffset pon_glPolygonOffset
+#define glCopyTexImage1D pon_glCopyTexImage1D
+#define glCopyTexImage2D pon_glCopyTexImage2D
+#define glCopyTexSubImage1D pon_glCopyTexSubImage1D
+#define glCopyTexSubImage2D pon_glCopyTexSubImage2D
+#define glTexSubImage1D pon_glTexSubImage1D
+#define glTexSubImage2D pon_glTexSubImage2D
+#define glBindTexture pon_glBindTexture
+#define glDeleteTextures pon_glDeleteTextures
+#define glGenTextures pon_glGenTextures
+#define glIsTexture pon_glIsTexture
+#define glDrawRangeElements pon_glDrawRangeElements
+#define glTexImage3D pon_glTexImage3D
+#define glTexSubImage3D pon_glTexSubImage3D
+#define glCopyTexSubImage3D pon_glCopyTexSubImage3D
+#define glActiveTexture pon_glActiveTexture
+#define glSampleCoverage pon_glSampleCoverage
+#define glCompressedTexImage3D pon_glCompressedTexImage3D
+#define glCompressedTexImage2D pon_glCompressedTexImage2D
+#define glCompressedTexImage1D pon_glCompressedTexImage1D
+#define glCompressedTexSubImage3D pon_glCompressedTexSubImage3D
+#define glCompressedTexSubImage2D pon_glCompressedTexSubImage2D
+#define glCompressedTexSubImage1D pon_glCompressedTexSubImage1D
+#define glGetCompressedTexImage pon_glGetCompressedTexImage
+#define glBlendFuncSeparate pon_glBlendFuncSeparate
+#define glMultiDrawArrays pon_glMultiDrawArrays
+#define glMultiDrawElements pon_glMultiDrawElements
+#define glPointParameterf pon_glPointParameterf
+#define glPointParameterfv pon_glPointParameterfv
+#define glPointParameteri pon_glPointParameteri
+#define glPointParameteriv pon_glPointParameteriv
+#define glBlendColor pon_glBlendColor
+#define glBlendEquation pon_glBlendEquation
+#define glGenQueries pon_glGenQueries
+#define glDeleteQueries pon_glDeleteQueries
+#define glIsQuery pon_glIsQuery
+#define glBeginQuery pon_glBeginQuery
+#define glEndQuery pon_glEndQuery
+#define glGetQueryiv pon_glGetQueryiv
+#define glGetQueryObjectiv pon_glGetQueryObjectiv
+#define glGetQueryObjectuiv pon_glGetQueryObjectuiv
+#define glBindBuffer pon_glBindBuffer
+#define glDeleteBuffers pon_glDeleteBuffers
+#define glGenBuffers pon_glGenBuffers
+#define glIsBuffer pon_glIsBuffer
+#define glBufferData pon_glBufferData
+#define glBufferSubData pon_glBufferSubData
+#define glGetBufferSubData pon_glGetBufferSubData
+#define glMapBuffer pon_glMapBuffer
+#define glUnmapBuffer pon_glUnmapBuffer
+#define glGetBufferParameteriv pon_glGetBufferParameteriv
+#define glGetBufferPointerv pon_glGetBufferPointerv
+#define glBlendEquationSeparate pon_glBlendEquationSeparate
+#define glDrawBuffers pon_glDrawBuffers
+#define glStencilOpSeparate pon_glStencilOpSeparate
+#define glStencilFuncSeparate pon_glStencilFuncSeparate
+#define glStencilMaskSeparate pon_glStencilMaskSeparate
+#define glAttachShader pon_glAttachShader
+#define glBindAttribLocation pon_glBindAttribLocation
+#define glCompileShader pon_glCompileShader
+#define glCreateProgram pon_glCreateProgram
+#define glCreateShader pon_glCreateShader
+#define glDeleteProgram pon_glDeleteProgram
+#define glDeleteShader pon_glDeleteShader
+#define glDetachShader pon_glDetachShader
+#define glDisableVertexAttribArray pon_glDisableVertexAttribArray
+#define glEnableVertexAttribArray pon_glEnableVertexAttribArray
+#define glGetActiveAttrib pon_glGetActiveAttrib
+#define glGetActiveUniform pon_glGetActiveUniform
+#define glGetAttachedShaders pon_glGetAttachedShaders
+#define glGetAttribLocation pon_glGetAttribLocation
+#define glGetProgramiv pon_glGetProgramiv
+#define glGetProgramInfoLog pon_glGetProgramInfoLog
+#define glGetShaderiv pon_glGetShaderiv
+#define glGetShaderInfoLog pon_glGetShaderInfoLog
+#define glGetShaderSource pon_glGetShaderSource
+#define glGetUniformLocation pon_glGetUniformLocation
+#define glGetUniformfv pon_glGetUniformfv
+#define glGetUniformiv pon_glGetUniformiv
+#define glGetVertexAttribdv pon_glGetVertexAttribdv
+#define glGetVertexAttribfv pon_glGetVertexAttribfv
+#define glGetVertexAttribiv pon_glGetVertexAttribiv
+#define glGetVertexAttribPointerv pon_glGetVertexAttribPointerv
+#define glIsProgram pon_glIsProgram
+#define glIsShader pon_glIsShader
+#define glLinkProgram pon_glLinkProgram
+#define glShaderSource pon_glShaderSource
+#define glUseProgram pon_glUseProgram
+#define glUniform1f pon_glUniform1f
+#define glUniform2f pon_glUniform2f
+#define glUniform3f pon_glUniform3f
+#define glUniform4f pon_glUniform4f
+#define glUniform1i pon_glUniform1i
+#define glUniform2i pon_glUniform2i
+#define glUniform3i pon_glUniform3i
+#define glUniform4i pon_glUniform4i
+#define glUniform1fv pon_glUniform1fv
+#define glUniform2fv pon_glUniform2fv
+#define glUniform3fv pon_glUniform3fv
+#define glUniform4fv pon_glUniform4fv
+#define glUniform1iv pon_glUniform1iv
+#define glUniform2iv pon_glUniform2iv
+#define glUniform3iv pon_glUniform3iv
+#define glUniform4iv pon_glUniform4iv
+#define glUniformMatrix2fv pon_glUniformMatrix2fv
+#define glUniformMatrix3fv pon_glUniformMatrix3fv
+#define glUniformMatrix4fv pon_glUniformMatrix4fv
+#define glValidateProgram pon_glValidateProgram
+#define glVertexAttrib1d pon_glVertexAttrib1d
+#define glVertexAttrib1dv pon_glVertexAttrib1dv
+#define glVertexAttrib1f pon_glVertexAttrib1f
+#define glVertexAttrib1fv pon_glVertexAttrib1fv
+#define glVertexAttrib1s pon_glVertexAttrib1s
+#define glVertexAttrib1sv pon_glVertexAttrib1sv
+#define glVertexAttrib2d pon_glVertexAttrib2d
+#define glVertexAttrib2dv pon_glVertexAttrib2dv
+#define glVertexAttrib2f pon_glVertexAttrib2f
+#define glVertexAttrib2fv pon_glVertexAttrib2fv
+#define glVertexAttrib2s pon_glVertexAttrib2s
+#define glVertexAttrib2sv pon_glVertexAttrib2sv
+#define glVertexAttrib3d pon_glVertexAttrib3d
+#define glVertexAttrib3dv pon_glVertexAttrib3dv
+#define glVertexAttrib3f pon_glVertexAttrib3f
+#define glVertexAttrib3fv pon_glVertexAttrib3fv
+#define glVertexAttrib3s pon_glVertexAttrib3s
+#define glVertexAttrib3sv pon_glVertexAttrib3sv
+#define glVertexAttrib4Nbv pon_glVertexAttrib4Nbv
+#define glVertexAttrib4Niv pon_glVertexAttrib4Niv
+#define glVertexAttrib4Nsv pon_glVertexAttrib4Nsv
+#define glVertexAttrib4Nub pon_glVertexAttrib4Nub
+#define glVertexAttrib4Nubv pon_glVertexAttrib4Nubv
+#define glVertexAttrib4Nuiv pon_glVertexAttrib4Nuiv
+#define glVertexAttrib4Nusv pon_glVertexAttrib4Nusv
+#define glVertexAttrib4bv pon_glVertexAttrib4bv
+#define glVertexAttrib4d pon_glVertexAttrib4d
+#define glVertexAttrib4dv pon_glVertexAttrib4dv
+#define glVertexAttrib4f pon_glVertexAttrib4f
+#define glVertexAttrib4fv pon_glVertexAttrib4fv
+#define glVertexAttrib4iv pon_glVertexAttrib4iv
+#define glVertexAttrib4s pon_glVertexAttrib4s
+#define glVertexAttrib4sv pon_glVertexAttrib4sv
+#define glVertexAttrib4ubv pon_glVertexAttrib4ubv
+#define glVertexAttrib4uiv pon_glVertexAttrib4uiv
+#define glVertexAttrib4usv pon_glVertexAttrib4usv
+#define glVertexAttribPointer pon_glVertexAttribPointer
+#define glUniformMatrix2x3fv pon_glUniformMatrix2x3fv
+#define glUniformMatrix3x2fv pon_glUniformMatrix3x2fv
+#define glUniformMatrix2x4fv pon_glUniformMatrix2x4fv
+#define glUniformMatrix4x2fv pon_glUniformMatrix4x2fv
+#define glUniformMatrix3x4fv pon_glUniformMatrix3x4fv
+#define glUniformMatrix4x3fv pon_glUniformMatrix4x3fv
+#define glColorMaski pon_glColorMaski
+#define glGetBooleani_v pon_glGetBooleani_v
+#define glGetIntegeri_v pon_glGetIntegeri_v
+#define glEnablei pon_glEnablei
+#define glDisablei pon_glDisablei
+#define glIsEnabledi pon_glIsEnabledi
+#define glBeginTransformFeedback pon_glBeginTransformFeedback
+#define glEndTransformFeedback pon_glEndTransformFeedback
+#define glBindBufferRange pon_glBindBufferRange
+#define glBindBufferBase pon_glBindBufferBase
+#define glTransformFeedbackVaryings pon_glTransformFeedbackVaryings
+#define glGetTransformFeedbackVarying pon_glGetTransformFeedbackVarying
+#define glClampColor pon_glClampColor
+#define glBeginConditionalRender pon_glBeginConditionalRender
+#define glEndConditionalRender pon_glEndConditionalRender
+#define glVertexAttribIPointer pon_glVertexAttribIPointer
+#define glGetVertexAttribIiv pon_glGetVertexAttribIiv
+#define glGetVertexAttribIuiv pon_glGetVertexAttribIuiv
+#define glVertexAttribI1i pon_glVertexAttribI1i
+#define glVertexAttribI2i pon_glVertexAttribI2i
+#define glVertexAttribI3i pon_glVertexAttribI3i
+#define glVertexAttribI4i pon_glVertexAttribI4i
+#define glVertexAttribI1ui pon_glVertexAttribI1ui
+#define glVertexAttribI2ui pon_glVertexAttribI2ui
+#define glVertexAttribI3ui pon_glVertexAttribI3ui
+#define glVertexAttribI4ui pon_glVertexAttribI4ui
+#define glVertexAttribI1iv pon_glVertexAttribI1iv
+#define glVertexAttribI2iv pon_glVertexAttribI2iv
+#define glVertexAttribI3iv pon_glVertexAttribI3iv
+#define glVertexAttribI4iv pon_glVertexAttribI4iv
+#define glVertexAttribI1uiv pon_glVertexAttribI1uiv
+#define glVertexAttribI2uiv pon_glVertexAttribI2uiv
+#define glVertexAttribI3uiv pon_glVertexAttribI3uiv
+#define glVertexAttribI4uiv pon_glVertexAttribI4uiv
+#define glVertexAttribI4bv pon_glVertexAttribI4bv
+#define glVertexAttribI4sv pon_glVertexAttribI4sv
+#define glVertexAttribI4ubv pon_glVertexAttribI4ubv
+#define glVertexAttribI4usv pon_glVertexAttribI4usv
+#define glGetUniformuiv pon_glGetUniformuiv
+#define glBindFragDataLocation pon_glBindFragDataLocation
+#define glGetFragDataLocation pon_glGetFragDataLocation
+#define glUniform1ui pon_glUniform1ui
+#define glUniform2ui pon_glUniform2ui
+#define glUniform3ui pon_glUniform3ui
+#define glUniform4ui pon_glUniform4ui
+#define glUniform1uiv pon_glUniform1uiv
+#define glUniform2uiv pon_glUniform2uiv
+#define glUniform3uiv pon_glUniform3uiv
+#define glUniform4uiv pon_glUniform4uiv
+#define glTexParameterIiv pon_glTexParameterIiv
+#define glTexParameterIuiv pon_glTexParameterIuiv
+#define glGetTexParameterIiv pon_glGetTexParameterIiv
+#define glGetTexParameterIuiv pon_glGetTexParameterIuiv
+#define glClearBufferiv pon_glClearBufferiv
+#define glClearBufferuiv pon_glClearBufferuiv
+#define glClearBufferfv pon_glClearBufferfv
+#define glClearBufferfi pon_glClearBufferfi
+#define glGetStringi pon_glGetStringi
+#define glIsRenderbuffer pon_glIsRenderbuffer
+#define glBindRenderbuffer pon_glBindRenderbuffer
+#define glDeleteRenderbuffers pon_glDeleteRenderbuffers
+#define glGenRenderbuffers pon_glGenRenderbuffers
+#define glRenderbufferStorage pon_glRenderbufferStorage
+#define glGetRenderbufferParameteriv pon_glGetRenderbufferParameteriv
+#define glIsFramebuffer pon_glIsFramebuffer
+#define glBindFramebuffer pon_glBindFramebuffer
+#define glDeleteFramebuffers pon_glDeleteFramebuffers
+#define glGenFramebuffers pon_glGenFramebuffers
+#define glCheckFramebufferStatus pon_glCheckFramebufferStatus
+#define glFramebufferTexture1D pon_glFramebufferTexture1D
+#define glFramebufferTexture2D pon_glFramebufferTexture2D
+#define glFramebufferTexture3D pon_glFramebufferTexture3D
+#define glFramebufferRenderbuffer pon_glFramebufferRenderbuffer
+#define glGetFramebufferAttachmentParameteriv pon_glGetFramebufferAttachmentParameteriv
+#define glGenerateMipmap pon_glGenerateMipmap
+#define glBlitFramebuffer pon_glBlitFramebuffer
+#define glRenderbufferStorageMultisample pon_glRenderbufferStorageMultisample
+#define glFramebufferTextureLayer pon_glFramebufferTextureLayer
+#define glMapBufferRange pon_glMapBufferRange
+#define glFlushMappedBufferRange pon_glFlushMappedBufferRange
+#define glBindVertexArray pon_glBindVertexArray
+#define glDeleteVertexArrays pon_glDeleteVertexArrays
+#define glGenVertexArrays pon_glGenVertexArrays
+#define glIsVertexArray pon_glIsVertexArray
+#define glDrawArraysInstanced pon_glDrawArraysInstanced
+#define glDrawElementsInstanced pon_glDrawElementsInstanced
+#define glTexBuffer pon_glTexBuffer
+#define glPrimitiveRestartIndex pon_glPrimitiveRestartIndex
+#define glCopyBufferSubData pon_glCopyBufferSubData
+#define glGetUniformIndices pon_glGetUniformIndices
+#define glGetActiveUniformsiv pon_glGetActiveUniformsiv
+#define glGetActiveUniformName pon_glGetActiveUniformName
+#define glGetUniformBlockIndex pon_glGetUniformBlockIndex
+#define glGetActiveUniformBlockiv pon_glGetActiveUniformBlockiv
+#define glGetActiveUniformBlockName pon_glGetActiveUniformBlockName
+#define glUniformBlockBinding pon_glUniformBlockBinding
+#define glDrawElementsBaseVertex pon_glDrawElementsBaseVertex
+#define glDrawRangeElementsBaseVertex pon_glDrawRangeElementsBaseVertex
+#define glDrawElementsInstancedBaseVertex pon_glDrawElementsInstancedBaseVertex
+#define glMultiDrawElementsBaseVertex pon_glMultiDrawElementsBaseVertex
+#define glProvokingVertex pon_glProvokingVertex
+#define glFenceSync pon_glFenceSync
+#define glIsSync pon_glIsSync
+#define glDeleteSync pon_glDeleteSync
+#define glClientWaitSync pon_glClientWaitSync
+#define glWaitSync pon_glWaitSync
+#define glGetInteger64v pon_glGetInteger64v
+#define glGetSynciv pon_glGetSynciv
+#define glGetInteger64i_v pon_glGetInteger64i_v
+#define glGetBufferParameteri64v pon_glGetBufferParameteri64v
+#define glFramebufferTexture pon_glFramebufferTexture
+#define glTexImage2DMultisample pon_glTexImage2DMultisample
+#define glTexImage3DMultisample pon_glTexImage3DMultisample
+#define glGetMultisamplefv pon_glGetMultisamplefv
+#define glSampleMaski pon_glSampleMaski
+#define glBindFragDataLocationIndexed pon_glBindFragDataLocationIndexed
+#define glGetFragDataIndex pon_glGetFragDataIndex
+#define glGenSamplers pon_glGenSamplers
+#define glDeleteSamplers pon_glDeleteSamplers
+#define glIsSampler pon_glIsSampler
+#define glBindSampler pon_glBindSampler
+#define glSamplerParameteri pon_glSamplerParameteri
+#define glSamplerParameteriv pon_glSamplerParameteriv
+#define glSamplerParameterf pon_glSamplerParameterf
+#define glSamplerParameterfv pon_glSamplerParameterfv
+#define glSamplerParameterIiv pon_glSamplerParameterIiv
+#define glSamplerParameterIuiv pon_glSamplerParameterIuiv
+#define glGetSamplerParameteriv pon_glGetSamplerParameteriv
+#define glGetSamplerParameterIiv pon_glGetSamplerParameterIiv
+#define glGetSamplerParameterfv pon_glGetSamplerParameterfv
+#define glGetSamplerParameterIuiv pon_glGetSamplerParameterIuiv
+#define glQueryCounter pon_glQueryCounter
+#define glGetQueryObjecti64v pon_glGetQueryObjecti64v
+#define glGetQueryObjectui64v pon_glGetQueryObjectui64v
+#define glVertexAttribDivisor pon_glVertexAttribDivisor
+#define glVertexAttribP1ui pon_glVertexAttribP1ui
+#define glVertexAttribP1uiv pon_glVertexAttribP1uiv
+#define glVertexAttribP2ui pon_glVertexAttribP2ui
+#define glVertexAttribP2uiv pon_glVertexAttribP2uiv
+#define glVertexAttribP3ui pon_glVertexAttribP3ui
+#define glVertexAttribP3uiv pon_glVertexAttribP3uiv
+#define glVertexAttribP4ui pon_glVertexAttribP4ui
+#define glVertexAttribP4uiv pon_glVertexAttribP4uiv
+#define glMinSampleShading pon_glMinSampleShading
+#define glBlendEquationi pon_glBlendEquationi
+#define glBlendEquationSeparatei pon_glBlendEquationSeparatei
+#define glBlendFunci pon_glBlendFunci
+#define glBlendFuncSeparatei pon_glBlendFuncSeparatei
+#define glDrawArraysIndirect pon_glDrawArraysIndirect
+#define glDrawElementsIndirect pon_glDrawElementsIndirect
+#define glUniform1d pon_glUniform1d
+#define glUniform2d pon_glUniform2d
+#define glUniform3d pon_glUniform3d
+#define glUniform4d pon_glUniform4d
+#define glUniform1dv pon_glUniform1dv
+#define glUniform2dv pon_glUniform2dv
+#define glUniform3dv pon_glUniform3dv
+#define glUniform4dv pon_glUniform4dv
+#define glUniformMatrix2dv pon_glUniformMatrix2dv
+#define glUniformMatrix3dv pon_glUniformMatrix3dv
+#define glUniformMatrix4dv pon_glUniformMatrix4dv
+#define glUniformMatrix2x3dv pon_glUniformMatrix2x3dv
+#define glUniformMatrix2x4dv pon_glUniformMatrix2x4dv
+#define glUniformMatrix3x2dv pon_glUniformMatrix3x2dv
+#define glUniformMatrix3x4dv pon_glUniformMatrix3x4dv
+#define glUniformMatrix4x2dv pon_glUniformMatrix4x2dv
+#define glUniformMatrix4x3dv pon_glUniformMatrix4x3dv
+#define glGetUniformdv pon_glGetUniformdv
+#define glGetSubroutineUniformLocation pon_glGetSubroutineUniformLocation
+#define glGetSubroutineIndex pon_glGetSubroutineIndex
+#define glGetActiveSubroutineUniformiv pon_glGetActiveSubroutineUniformiv
+#define glGetActiveSubroutineUniformName pon_glGetActiveSubroutineUniformName
+#define glGetActiveSubroutineName pon_glGetActiveSubroutineName
+#define glUniformSubroutinesuiv pon_glUniformSubroutinesuiv
+#define glGetUniformSubroutineuiv pon_glGetUniformSubroutineuiv
+#define glGetProgramStageiv pon_glGetProgramStageiv
+#define glPatchParameteri pon_glPatchParameteri
+#define glPatchParameterfv pon_glPatchParameterfv
+#define glBindTransformFeedback pon_glBindTransformFeedback
+#define glDeleteTransformFeedbacks pon_glDeleteTransformFeedbacks
+#define glGenTransformFeedbacks pon_glGenTransformFeedbacks
+#define glIsTransformFeedback pon_glIsTransformFeedback
+#define glPauseTransformFeedback pon_glPauseTransformFeedback
+#define glResumeTransformFeedback pon_glResumeTransformFeedback
+#define glDrawTransformFeedback pon_glDrawTransformFeedback
+#define glDrawTransformFeedbackStream pon_glDrawTransformFeedbackStream
+#define glBeginQueryIndexed pon_glBeginQueryIndexed
+#define glEndQueryIndexed pon_glEndQueryIndexed
+#define glGetQueryIndexediv pon_glGetQueryIndexediv
+#define glReleaseShaderCompiler pon_glReleaseShaderCompiler
+#define glShaderBinary pon_glShaderBinary
+#define glGetShaderPrecisionFormat pon_glGetShaderPrecisionFormat
+#define glDepthRangef pon_glDepthRangef
+#define glClearDepthf pon_glClearDepthf
+#define glGetProgramBinary pon_glGetProgramBinary
+#define glProgramBinary pon_glProgramBinary
+#define glProgramParameteri pon_glProgramParameteri
+#define glUseProgramStages pon_glUseProgramStages
+#define glActiveShaderProgram pon_glActiveShaderProgram
+#define glCreateShaderProgramv pon_glCreateShaderProgramv
+#define glBindProgramPipeline pon_glBindProgramPipeline
+#define glDeleteProgramPipelines pon_glDeleteProgramPipelines
+#define glGenProgramPipelines pon_glGenProgramPipelines
+#define glIsProgramPipeline pon_glIsProgramPipeline
+#define glGetProgramPipelineiv pon_glGetProgramPipelineiv
+#define glProgramUniform1i pon_glProgramUniform1i
+#define glProgramUniform1iv pon_glProgramUniform1iv
+#define glProgramUniform1f pon_glProgramUniform1f
+#define glProgramUniform1fv pon_glProgramUniform1fv
+#define glProgramUniform1d pon_glProgramUniform1d
+#define glProgramUniform1dv pon_glProgramUniform1dv
+#define glProgramUniform1ui pon_glProgramUniform1ui
+#define glProgramUniform1uiv pon_glProgramUniform1uiv
+#define glProgramUniform2i pon_glProgramUniform2i
+#define glProgramUniform2iv pon_glProgramUniform2iv
+#define glProgramUniform2f pon_glProgramUniform2f
+#define glProgramUniform2fv pon_glProgramUniform2fv
+#define glProgramUniform2d pon_glProgramUniform2d
+#define glProgramUniform2dv pon_glProgramUniform2dv
+#define glProgramUniform2ui pon_glProgramUniform2ui
+#define glProgramUniform2uiv pon_glProgramUniform2uiv
+#define glProgramUniform3i pon_glProgramUniform3i
+#define glProgramUniform3iv pon_glProgramUniform3iv
+#define glProgramUniform3f pon_glProgramUniform3f
+#define glProgramUniform3fv pon_glProgramUniform3fv
+#define glProgramUniform3d pon_glProgramUniform3d
+#define glProgramUniform3dv pon_glProgramUniform3dv
+#define glProgramUniform3ui pon_glProgramUniform3ui
+#define glProgramUniform3uiv pon_glProgramUniform3uiv
+#define glProgramUniform4i pon_glProgramUniform4i
+#define glProgramUniform4iv pon_glProgramUniform4iv
+#define glProgramUniform4f pon_glProgramUniform4f
+#define glProgramUniform4fv pon_glProgramUniform4fv
+#define glProgramUniform4d pon_glProgramUniform4d
+#define glProgramUniform4dv pon_glProgramUniform4dv
+#define glProgramUniform4ui pon_glProgramUniform4ui
+#define glProgramUniform4uiv pon_glProgramUniform4uiv
+#define glProgramUniformMatrix2fv pon_glProgramUniformMatrix2fv
+#define glProgramUniformMatrix3fv pon_glProgramUniformMatrix3fv
+#define glProgramUniformMatrix4fv pon_glProgramUniformMatrix4fv
+#define glProgramUniformMatrix2dv pon_glProgramUniformMatrix2dv
+#define glProgramUniformMatrix3dv pon_glProgramUniformMatrix3dv
+#define glProgramUniformMatrix4dv pon_glProgramUniformMatrix4dv
+#define glProgramUniformMatrix2x3fv pon_glProgramUniformMatrix2x3fv
+#define glProgramUniformMatrix3x2fv pon_glProgramUniformMatrix3x2fv
+#define glProgramUniformMatrix2x4fv pon_glProgramUniformMatrix2x4fv
+#define glProgramUniformMatrix4x2fv pon_glProgramUniformMatrix4x2fv
+#define glProgramUniformMatrix3x4fv pon_glProgramUniformMatrix3x4fv
+#define glProgramUniformMatrix4x3fv pon_glProgramUniformMatrix4x3fv
+#define glProgramUniformMatrix2x3dv pon_glProgramUniformMatrix2x3dv
+#define glProgramUniformMatrix3x2dv pon_glProgramUniformMatrix3x2dv
+#define glProgramUniformMatrix2x4dv pon_glProgramUniformMatrix2x4dv
+#define glProgramUniformMatrix4x2dv pon_glProgramUniformMatrix4x2dv
+#define glProgramUniformMatrix3x4dv pon_glProgramUniformMatrix3x4dv
+#define glProgramUniformMatrix4x3dv pon_glProgramUniformMatrix4x3dv
+#define glValidateProgramPipeline pon_glValidateProgramPipeline
+#define glGetProgramPipelineInfoLog pon_glGetProgramPipelineInfoLog
+#define glVertexAttribL1d pon_glVertexAttribL1d
+#define glVertexAttribL2d pon_glVertexAttribL2d
+#define glVertexAttribL3d pon_glVertexAttribL3d
+#define glVertexAttribL4d pon_glVertexAttribL4d
+#define glVertexAttribL1dv pon_glVertexAttribL1dv
+#define glVertexAttribL2dv pon_glVertexAttribL2dv
+#define glVertexAttribL3dv pon_glVertexAttribL3dv
+#define glVertexAttribL4dv pon_glVertexAttribL4dv
+#define glVertexAttribLPointer pon_glVertexAttribLPointer
+#define glGetVertexAttribLdv pon_glGetVertexAttribLdv
+#define glViewportArrayv pon_glViewportArrayv
+#define glViewportIndexedf pon_glViewportIndexedf
+#define glViewportIndexedfv pon_glViewportIndexedfv
+#define glScissorArrayv pon_glScissorArrayv
+#define glScissorIndexed pon_glScissorIndexed
+#define glScissorIndexedv pon_glScissorIndexedv
+#define glDepthRangeArrayv pon_glDepthRangeArrayv
+#define glDepthRangeIndexed pon_glDepthRangeIndexed
+#define glGetFloati_v pon_glGetFloati_v
+#define glGetDoublei_v pon_glGetDoublei_v
+#endif

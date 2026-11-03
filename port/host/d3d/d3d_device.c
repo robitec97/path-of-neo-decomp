@@ -12,7 +12,10 @@
 // a global that SwapBackBuffer spin-waits on while it holds the guest lock, so the callback
 // runs like the Xbox's vertical blank interrupt: on a host thread of its own, preempting
 // whatever guest thread runs (it takes no guest lock; a lock would deadlock with the spin).
+#ifdef __APPLE__
+#define GL_SILENCE_DEPRECATION
 #include <OpenGL/OpenGL.h>
+#endif
 #include <math.h>
 #include <sys/stat.h>
 #include <time.h>
@@ -23,7 +26,9 @@
 D3DState g_d3d;
 pthread_mutex_t g_d3d_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 
+#ifdef __APPLE__
 static CGLContextObj g_cgl;
+#endif
 static pthread_t g_gl_owner;
 static bool g_gl_owner_set;
 static int g_lock_depth;
@@ -33,8 +38,12 @@ static int g_drawable_w, g_drawable_h;
 void d3d_enter(void) {
     pthread_mutex_lock(&g_d3d_lock);
     g_lock_depth++;
+#ifndef __APPLE__
+    pon_gl_enter();   // Linux, Windows: the context follows the guest lock (os/gl.h)
+#endif
     pthread_t self = pthread_self();
     if (!g_gl_owner_set || !pthread_equal(self, g_gl_owner)) {
+#ifdef __APPLE__
         if (!g_cgl) {
             // The first GL user: SDL made the context current on the main thread.
             if (!CGLGetCurrentContext()) SDL_GL_MakeCurrent(pon_window, pon_gl);
@@ -43,6 +52,7 @@ void d3d_enter(void) {
         } else {
             CGLSetCurrentContext(g_cgl);
         }
+#endif
         if (g_gl_owner_set) pon_log_once("d3d-thread-switch", "d3d: GL context moved to another thread (loading screen)");
         g_gl_owner = self;
         g_gl_owner_set = true;
@@ -52,6 +62,9 @@ void d3d_enter(void) {
 
 void d3d_leave(void) {
     g_lock_depth--;
+#ifndef __APPLE__
+    pon_gl_leave();
+#endif
     pthread_mutex_unlock(&g_d3d_lock);
 }
 
@@ -123,6 +136,7 @@ static volatile u64 g_dl_refreshes;   // display refreshes seen by the link
 static u32 g_dl_div;                  // refreshes per game blank; 0: the timer
 static bool g_dl_on;                  // the link runs (also with the timer: pacing statistics)
 
+#ifdef __APPLE__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 #include <CoreVideo/CoreVideo.h>
@@ -176,17 +190,54 @@ static u32 display_link_start(double hz) {
     return div;
 }
 #pragma clang diagnostic pop
+#else
+// Linux, Windows: no display link here yet; the 60 Hz timer.
+static u32 display_link_start(double hz) {
+    (void)g_dl_on;
+    pon_log("d3d", "vertical blank: a %.0f Hz timer", hz);
+    return 0;
+}
+#endif
+
+// Guest threads waiting for the game's next blank (PonPort_WaitVBlank).
+static pthread_mutex_t g_blank_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_blank_cond = PTHREAD_COND_INITIALIZER;
 
 static void vblank_tick(void) {
     g_vblank_us = pon_ticks_us();
     g_vblank_count++;
     u32 cb = g_d3d.vblank_cb;
     if (cb) pon_callv1(cb, 0);   // as the interrupt: no guest lock (see the file comment)
+    pthread_mutex_lock(&g_blank_lock);
+    pthread_cond_broadcast(&g_blank_cond);
+    pthread_mutex_unlock(&g_blank_lock);
+}
+
+// Port-only import (SwapBackBuffer under PON_PORT): returns once the guest counter at
+// `count` (the game's blank count, advanced by its callback above) is no longer `seen`,
+// sleeping with the guest lock released instead of the original's spin. A 50 ms
+// timeout re-checks in case a blank was missed.
+void w2c_pon_PonPort_WaitVBlank(struct w2c_pon* ctx, u32 count, u32 seen) {
+    (void)ctx;
+    if (rd32(count) != seen) return;
+    int depth = pon_block_begin();
+    pthread_mutex_lock(&g_blank_lock);
+    for (int i = 0; i < 4 && rd32(count) == seen; i++) {
+        struct timespec dl;
+        clock_gettime(CLOCK_REALTIME, &dl);
+        dl.tv_nsec += 50 * 1000000L;
+        if (dl.tv_nsec >= 1000000000L) dl.tv_sec++, dl.tv_nsec -= 1000000000L;
+        pthread_cond_timedwait(&g_blank_cond, &g_blank_lock, &dl);
+    }
+    pthread_mutex_unlock(&g_blank_lock);
+    pon_block_end(depth);
 }
 
 static void* vblank_main(void* unused) {
     (void)unused;
+#ifdef __APPLE__
     pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
     // The callback is guest code: this thread gets wasm2c thread state and a shadow stack.
     wasm_rt_init_thread();
     u32 stack = pon_heap_alloc(64 * 1024, 16);
@@ -780,7 +831,11 @@ void w2c_pon_D3DDevice_Swap(struct w2c_pon* ctx, u32 flags) {
         int depth = pon_block_begin();
         u64 blank_us = g_vblank_us;   // (read first: a blank may come during the flush)
         u64 flush_t0 = pon_ticks_us();
+#ifdef __APPLE__
         CGLFlushDrawable(g_cgl);
+#else
+        SDL_GL_SwapWindow(pon_window);   // (the context is released at d3d_leave: os/gl.h)
+#endif
         u64 flush_us = pon_ticks_us() - flush_t0;
         d3d_leave();
         pon_block_end(depth);

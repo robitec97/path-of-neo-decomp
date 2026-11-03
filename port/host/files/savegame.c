@@ -315,9 +315,9 @@ u32 w2c_pon_XFindFirstSaveGame(struct w2c_pon* ctx, u32 root, u32 data) {
         u32 len = 0;
         if (!meta_read_name(dir, e.name, &len)) continue;
         snprintf(e.dir, sizeof e.dir, "%s", de->d_name);
-        e.ctime = filetime(st.st_birthtimespec);
-        e.atime = filetime(st.st_atimespec);
-        e.mtime = filetime(st.st_mtimespec);
+        e.ctime = filetime(PON_ST_BIRTHTIME(st));
+        e.atime = filetime(PON_ST_ATIME(st));
+        e.mtime = filetime(PON_ST_MTIME(st));
         if (s->count == cap) s->e = realloc(s->e, (cap = cap ? cap * 2 : 8) * sizeof *s->e);
         s->e[s->count++] = e;
     }

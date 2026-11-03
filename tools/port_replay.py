@@ -3,8 +3,8 @@
 memory the Mac port captured at the function's entry, and compares the result
 with what the port computed (docs/findings/port_replay.md).
 
-  port_replay.py CAPTURE_DIR [CAPTURE_DIR ...] [--build DIR] [--top N] [--tol R]
-                 [--limit INSNS] [--calls] [--json OUT]
+  port_replay.py CAPTURE_DIR [CAPTURE_DIR ...] [--build DIR] [-j N] [--quiet] [--top N]
+                 [--tol R] [--limit INSNS] [--calls] [--no-uninit] [--json OUT]
 
 CAPTURE_DIR is one capture (NNN_ADDR/ with meta.txt, pre.dump, post.dump) or a
 folder of them (port/host/replay.c writes them; how to capture: the header of
@@ -19,7 +19,8 @@ and the original code at the original address runs with its real callees
 (game code, Havok, CRT maths are all in the image). Library functions the port
 replaces by host code (report.txt imports: XAPI, D3D, DSOUND, CRT heap and
 files) and kernel imports are stubbed: the CRT heap by a bump allocator,
-everything else returns 0; every stubbed call is listed.
+everything else returns 0; every stubbed call is listed. An allocation gets the
+block the port's own call allocated (so both builds hold the same pointers).
 
 Then: the return value, and every memory difference with the port's
 post-state outside the two stacks (the replay's x86 stack, the port's shadow
@@ -101,7 +102,8 @@ class Dump:
     A delta dump ("BASE" after the ranges) takes the pages it does not list from
     the run's base.dump (in the parent folder)."""
 
-    def __init__(self, path):
+    def __init__(self, path, ref=None):
+        """ref(page address) -> the page an "XOR1" dump's records are XOR-ed with."""
         with open(path, "rb") as f:
             gz = f.read(2) == b"\x1f\x8b"
         data = (gzip.open(path) if gz else open(path, "rb")).read()
@@ -112,9 +114,20 @@ class Dump:
         self.pages = {}
         mv = memoryview(data)
         o = 12 + 8 * n
-        if data[o:o + 4] == b"BASE":
+        xor_ref = None
+        if data[o:o + 4] == b"XOR1":
             o += 4
-            bpath = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "base.dump")
+            xor_ref = ref
+        elif data[o:o + 4] in (b"BASE", b"BAS2", b"BAS3"):
+            run_dir = os.path.dirname(os.path.dirname(os.path.abspath(path)))
+            if data[o:o + 4] in (b"BAS2", b"BAS3"):
+                bpath = os.path.join(run_dir, f"base_{u32(data, o + 4)}.dump")
+                if data[o:o + 4] == b"BAS3":
+                    xor_ref = "base"
+                o += 8
+            else:
+                bpath = os.path.join(run_dir, "base.dump")
+                o += 4
             if bpath not in _bases:
                 _bases.clear()
                 _bases[bpath] = Dump(bpath)
@@ -129,7 +142,12 @@ class Dump:
             a = u32(data, o)
             if a == 0xFFFFFFFF:
                 break
-            self.pages[a] = mv[o + 4:o + 4 + PAGE]
+            page = mv[o + 4:o + 4 + PAGE]
+            if xor_ref is not None:
+                r = base.pages.get(a) if xor_ref == "base" else xor_ref(a)
+                if r is not None:
+                    page = (int.from_bytes(page, "little") ^ int.from_bytes(r, "little")).to_bytes(PAGE, "little")
+            self.pages[a] = page
             o += 4 + PAGE
         else:
             print(f"warning: {path} is truncated (the run stopped during the capture?)")
@@ -148,7 +166,7 @@ class Capture:
         self.sig = self.meta["sig"]
         self.args = [int(self.meta[f"arg{i}"], 16) for i in range(len(self.sig))]
         self.pre = Dump(os.path.join(path, "pre.dump"))
-        self.post = Dump(os.path.join(path, "post.dump"))
+        self.post = Dump(os.path.join(path, "post.dump"), lambda a: self.pre.pages.get(a, ZERO))
         self.sp = int(self.meta["sp"], 16)
         self.stack_lo = int(self.meta["stack_lo"], 16)
         self.stack_hi = int(self.meta["stack_hi"], 16)
@@ -161,6 +179,21 @@ class Capture:
 
     def port_before(self, page):
         return self.pre.pages.get(page, ZERO)
+
+    def heap_changes(self):
+        """The port's heap headers (port/host/memory.c: magic, usable size, block start,
+        class) that the call changed: [(header address, usable size, header bytes at
+        exit, new)]. new: a block the call allocated (no header there at entry)."""
+        out = []
+        magic = struct.pack("<I", HEAP_MAGIC)
+        for page in sorted(self.post.pages):
+            after = bytes(self.post.pages[page])
+            before = bytes(self.port_before(page))
+            for o in range(0, PAGE, 16):
+                was, now = before[o:o + 4] == magic, after[o:o + 4] == magic
+                if (was or now) and before[o:o + 16] != after[o:o + 16]:
+                    out.append((page + o, u32(after, o + 4) if now else 0, after[o:o + 16], now and not was))
+        return out
 
 
 # ---- the build: names, signatures, host functions -----------------------------------------------
@@ -205,6 +238,53 @@ class Build:
                 regs, _, ret = row[1].partition("->")
                 self.custom[int(row[0], 16)] = ([r for r in regs.split(",") if r], ret or None)
         self._sigs = {}
+        self.types = {}     # IR struct types seen in llvm-extract outputs: name -> body
+
+    def size_align(self, ty):
+        """(size, alignment) of an IR type on i386 (MSVC data layout)."""
+        ty = ty.strip()
+        simple = {"i1": (1, 1), "i8": (1, 1), "i16": (2, 2), "i32": (4, 4), "float": (4, 4), "ptr": (4, 4),
+                  "i64": (8, 8), "double": (8, 8)}
+        if ty in simple:
+            return simple[ty]
+        if ty.startswith("%"):
+            body = self.types.get(ty)
+            if body is None or body == "opaque":
+                raise SystemExit(f"type {ty}: no layout")
+            return self.size_align(body)
+        m = re.match(r"^\[(\d+) x (.*)\]$", ty)
+        if m:
+            n, (sz, al) = int(m.group(1)), self.size_align(m.group(2))
+            return n * sz, al
+        m = re.match(r"^<(\d+) x (.*)>$", ty)
+        if m:
+            n, (sz, _al) = int(m.group(1)), self.size_align(m.group(2))
+            return n * sz, n * sz
+        packed = ty.startswith("<{")
+        if ty.startswith("{") or packed:
+            inner = ty[2:-2] if packed else ty[1:-1]
+            fields, depth, cur = [], 0, ""
+            for ch in inner:
+                if ch in "{[<(":
+                    depth += 1
+                elif ch in "}]>)":
+                    depth -= 1
+                if ch == "," and depth == 0:
+                    fields.append(cur)
+                    cur = ""
+                else:
+                    cur += ch
+            if cur.strip():
+                fields.append(cur)
+            off, maxal = 0, 1
+            for f in fields:
+                sz, al = self.size_align(f)
+                if packed:
+                    al = 1
+                off = (off + al - 1) // al * al + sz
+                maxal = max(maxal, al)
+            return (off + maxal - 1) // maxal * maxal, maxal
+        raise SystemExit(f"type {ty}: unknown layout")
 
     def name(self, a):
         n = self.names.get(a)
@@ -226,6 +306,10 @@ class Build:
         res = subprocess.run(f"{LLVM}/llvm-extract --func='{ir}' {self.path}/game.i386.bc -o - | {LLVM}/llvm-dis",
                              shell=True, capture_output=True, text=True)
         line = next((ln for ln in res.stdout.splitlines() if ln.startswith("define ")), None)
+        for ln in res.stdout.splitlines():
+            m = re.match(r"^(%[\w.\"$:<>-]+) = type (.*)$", ln)
+            if m:
+                self.types[m.group(1)] = m.group(2).strip()
         if line is None:
             raise SystemExit(f"0x{a:08X}: no definition of {ir} in game.i386.bc\n{res.stderr}")
         head, _, rest = line.partition(' @"' if ' @"' in line else " @")
@@ -309,6 +393,8 @@ class Replay:
         self.bump = BUMP_LO
         self.allocs = []           # (address, size)
         self.alloc_size = {}
+        self.paired = 0
+        self.port_blocks = [(h, usable, hdr) for h, usable, hdr, new in cap.heap_changes() if new]
         self.error = None
         self.blocks = 0
         self.trace_calls = trace_calls
@@ -419,6 +505,24 @@ class Replay:
         uc.reg_write(UC_X86_REG_EIP, ret)
 
     def _alloc(self, size, align=16):
+        # The block the port's own call allocated for this request, if there is one
+        # (smallest usable size that fits, then lowest address), so that both
+        # builds hold the same pointers; its header as the port wrote it.
+        fits = [b for b in self.port_blocks if b[1] >= size and not (b[0] + 16) % align]
+        if fits:
+            h, usable, hdr = min(fits, key=lambda b: (b[1], b[0]))
+            self.port_blocks.remove((h, usable, hdr))
+            for page in range(h & ~(PAGE - 1), ((h + 16 + max(size, 1) - 1) & ~(PAGE - 1)) + PAGE, PAGE):
+                if not any(lo <= page < hi for lo, hi in self.mapped) and \
+                        not any(pg == page for pg, _e, _k in self.lazy):
+                    self.uc.mem_map(page, PAGE)
+                    self.uc.mem_write(page, bytes(self.cap.port_before(page)))
+                    self.mapped.append((page, page + PAGE))
+            self.uc.mem_write(h, hdr)
+            self.allocs.append((h + 16, size))
+            self.alloc_size[h + 16] = size
+            self.paired += 1
+            return h + 16
         a = (self.bump + align - 1) & ~(align - 1)
         if a + size > BUMP_LO + BUMP_SIZE:
             return 0
@@ -479,8 +583,16 @@ class Replay:
         regs, stack = {}, []
         inreg = [UC_X86_REG_ECX, UC_X86_REG_EDX]
         for i, ((ty, text), v, s) in enumerate(zip(params, cap.args, cap.sig)):
-            if "byval" in text or "inalloca" in text:
-                raise SystemExit(f"0x{cap.addr:08X}: argument {i} is passed by value ({text}): not supported")
+            if "inalloca" in text:
+                raise SystemExit(f"0x{cap.addr:08X}: argument {i} is passed with inalloca ({text}): not supported")
+            m = re.search(r"byval\((%[^)]+|[^)]+)\)", text)
+            if m:
+                # By value: the x86 caller copies the struct onto the stack; the port
+                # passes a pointer to its copy (in the captured memory).
+                size, _al = build.size_align(m.group(1))
+                data = bytes(uc.mem_read(v & 0xFFFFFFFF, size)) + bytes(-size % 4)
+                stack += [u32(data, o) for o in range(0, len(data), 4)]
+                continue
             if i < len(custom_regs):
                 regs[REGS[custom_regs[i]]] = v
             elif cc == "thiscall" and i == 0:
@@ -596,7 +708,10 @@ class Compare:
         self.rp, self.tol = rp, tol
         self.other = other.uc if other else None
         self.diffs = []
-        skip = [(cap.stack_lo, cap.sp), (VBLANK_COUNT, VBLANK_COUNT + 4)]
+        # Heap headers the port's allocator changed (allocations, frees): the
+        # replay's heap functions do not write them.
+        skip = [(cap.stack_lo, cap.sp), (VBLANK_COUNT, VBLANK_COUNT + 4)] + \
+            [(h, h + 16) for h, _u, _hdr, _new in cap.heap_changes()]
         regions = list(rp.mapped) + [(p, p + PAGE) for p, _eip, _k in rp.lazy]
         for lo, hi in regions:
             data = bytes(uc.mem_read(lo, hi - lo))
@@ -640,8 +755,9 @@ class Compare:
         if blk:
             start, size, vt = blk
             what = f" {build.name(vt)}" if vt and CODE_LO <= vt < 0x004AB000 else ""
-            return f"heap block 0x{start:08X} (0x{size:X} bytes{what})+0x{a - start:X}"
-        return f"0x{a:08X}"
+            kind = "contiguous block" if a >= 0x80000000 else "heap block"
+            return f"{kind} 0x{start:08X} (0x{size:X} bytes{what})+0x{a - start:X}"
+        return f"contiguous memory 0x{a:08X}" if a >= 0x80000000 else f"0x{a:08X}"
 
     def heap_block(self, a):
         cap = self.rp.cap
@@ -703,6 +819,9 @@ def report(cap, rp, cmp, top, out, words=8):
                      for v, s in zip(cap.args, cap.sig))
     p(f"   {cc}({args}) -> {ret}; replay {f'{rp.blocks} blocks, ' if rp.blocks else ''}{rp.seconds:.2f} s"
       f"{'; ERROR: ' + rp.error if rp.error else ''}")
+    if m.get("interleaved") == "1":
+        p("   interleaved: another guest thread ran during the call (it blocked); its writes are in the port's "
+          "exit state too")
     ok, text = compare_return(cap, rp)
     p(f"   return: {'same' if ok else 'DIFFERENT' if ok is False else '-'}: {text}")
     if rp.stubbed:
@@ -718,9 +837,11 @@ def report(cap, rp, cmp, top, out, words=8):
         p(f"   memory outside the capture touched (zero pages, as in the port): " +
           ", ".join(f"0x{pg:08X} ({k} at 0x{eip:08X})" for pg, eip, k in rp.lazy[:8]) +
           (f" and {len(rp.lazy) - 8} more" if len(rp.lazy) > 8 else ""))
+    if rp.allocs:
+        p(f"   allocations: {len(rp.allocs)} in the replay, {rp.paired} of them given the block the port's call "
+          f"allocated" + (f"; {len(rp.allocs) - rp.paired} at 0x{BUMP_LO:08X}+" if len(rp.allocs) > rp.paired else ""))
     if cmp.port_new:
-        p(f"   the port wrote {len(cmp.port_new)} pages outside the memory in use at entry (its allocations; "
-          f"the replay allocated {len(rp.allocs)} blocks at 0x{BUMP_LO:08X}+)")
+        p(f"   the port wrote {len(cmp.port_new)} pages outside the memory in use at entry")
     real = [d for d in cmp.diffs if d.kind == "int" or (d.kind == "float" and d.rel > cmp.tol)]
     rounding = [d for d in cmp.diffs if d.kind == "float" and d.rel <= cmp.tol]
     allocs = [d for d in cmp.diffs if d.kind == "alloc"]
@@ -744,7 +865,8 @@ def report(cap, rp, cmp, top, out, words=8):
             f"{rp.build.name(a)} x{n}" for a, n in sorted(rp.called.items(), key=lambda kv: -kv[1])[:40]))
     return dict(capture=os.path.basename(cap.path), addr=f"0x{cap.addr:08X}", name=m.get("name"),
                 error=rp.error, ret_same=ok, ret=text, real=len(real), rounding=len(rounding),
-                stubbed=sorted({s[0] for s in rp.stubbed}),
+                stubbed=sorted({s[0] for s in rp.stubbed}), lazy=len(rp.lazy),
+                interleaved=m.get("interleaved") == "1", uninit=sum(d.kind == "uninit" for d in benign),
                 diffs=[dict(addr=f"0x{d.lo:08X}", size=d.hi - d.lo, where=d.where, kind=d.kind,
                             rel=None if math.isinf(d.rel) else d.rel,
                             words=[(f"0x{a:08X}", pv, ov) for a, pv, ov, _b in d.words if pv != ov])
@@ -762,6 +884,48 @@ def captures(paths):
     return out
 
 
+_W = None   # (build, kernel, args) of a worker process
+
+
+def _init_worker(build_path, args):
+    global _W
+    _W = (Build(build_path), Kernel(), args)
+
+
+def replay_one(path):
+    """(report text, result dict or None) for one capture folder."""
+    import io
+    build, kernel, a = _W
+    out = io.StringIO()
+    try:
+        cap = Capture(path)
+    except (ValueError, SystemExit) as e:
+        return f"== {os.path.basename(path)}: {e}\n", None
+    try:
+        rp = Replay(cap, build, kernel, a.limit, a.calls)
+        rp.run()
+        other = None
+        if not a.no_uninit:
+            other = Replay(cap, build, kernel, a.limit, False, stack_fill=0xA7)
+            other.run()
+        cmp = Compare(rp, a.tol, other)
+        res = report(cap, rp, cmp, a.top, out)
+        if other is not None and other.error != rp.error:
+            out.write(f"   (with the stack filled with 0xA7 the replay ends differently: {other.error})\n")
+    except SystemExit as e:
+        return f"== {os.path.basename(path)}: 0x{cap.addr:08X} {cap.meta.get('name')}: {e}\n", \
+            dict(capture=os.path.basename(path), addr=f"0x{cap.addr:08X}", name=cap.meta.get("name"),
+                 error=str(e), ret_same=None, real=0, rounding=0, stubbed=[], diffs=[])
+    return out.getvalue(), res
+
+
+def notable(res):
+    benign = ("malloc", "free", "_aligned", "realloc", "_nh", "kernel RtlEnterCriticalSection",
+              "kernel RtlLeaveCriticalSection", "GetCurrentThreadId")
+    return res is None or res["error"] or res["ret_same"] is False or res["real"] or res["rounding"] or \
+        any(not s.startswith(benign) for s in res["stubbed"]) or res.get("lazy")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("captures", nargs="+")
@@ -773,27 +937,27 @@ def main():
     ap.add_argument("--json", help="write the results as JSON")
     ap.add_argument("--no-uninit", action="store_true",
                     help="skip the second run (stack filled with 0xA7) that tells uninitialised data apart")
+    ap.add_argument("-j", "--jobs", type=int, default=1, help="replay captures in N processes")
+    ap.add_argument("--quiet", action="store_true", help="report only captures with differences, errors or stubs")
     a = ap.parse_args()
-    build = Build(a.build)
-    kernel = Kernel()
+    paths = captures(a.captures)
     results = []
-    for path in captures(a.captures):
-        try:
-            cap = Capture(path)
-        except ValueError as e:
-            print(f"== {os.path.basename(path)}: {e}")
-            continue
-        rp = Replay(cap, build, kernel, a.limit, a.calls)
-        rp.run()
-        other = None
-        if not a.no_uninit:
-            other = Replay(cap, build, kernel, a.limit, False, stack_fill=0xA7)
-            other.run()
-            if other.error != rp.error:
-                print(f"   (with the stack filled with 0xA7 the replay ends differently: {other.error})")
-        cmp = Compare(rp, a.tol, other)
-        results.append(report(cap, rp, cmp, a.top, sys.stdout))
-        sys.stdout.flush()
+    if a.jobs > 1:
+        import multiprocessing
+        pool = multiprocessing.Pool(a.jobs, _init_worker, (a.build, a))
+        it = pool.imap(replay_one, paths)
+    else:
+        _init_worker(a.build, a)
+        it = map(replay_one, paths)
+    for text, res in it:
+        if res is not None:
+            results.append(res)
+        if not a.quiet or notable(res):
+            sys.stdout.write(text)
+            sys.stdout.flush()
+    same = sum(1 for r in results if not notable(r))
+    print(f"== {len(paths)} captures: {same} identical to the original (beyond stack addresses and "
+          f"uninitialised data), {len(results) - same} with differences, errors or stubbed calls")
     if a.json:
         json.dump(results, open(a.json, "w"), indent=1)
 

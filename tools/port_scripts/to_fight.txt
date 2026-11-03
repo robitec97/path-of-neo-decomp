@@ -1,0 +1,95 @@
+# Append after to_gameplay.txt: runs down the lobby hall into the guards'
+# cutscene, skips it, and fights (stick toward the guards, X attacks) for ~20 s.
+log --- forward to the guards
+hold LY 32767
+wait 8
+release LY
+untilmem 0x002EEC5C *0x4C8 == 1
+log --- guard cutscene
+pressuntil A 2 mem 0x002EEC5C *0x4C8 == 0
+log --- fight
+hold LY 32767
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+release LY
+hold LX 32767
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+release all
+log --- fight script done

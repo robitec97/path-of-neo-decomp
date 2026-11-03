@@ -8,7 +8,7 @@
 #include "unknown/RimTrace.h"
 #include "unknown/SXAlloc.h"
 
-extern "C" double acos(double x);   // CRT 0x001FA764 (config/symbols.d/WeaponStats.tsv)
+extern "C" double asin(double x);   // CRT 0x001FA764 (config/symbols.d/WeaponStats.tsv)
 
 // ---- externals -------------------------------------------------------------------------
 PON_REF(0x002EB710, &g_grenadeStats);
@@ -631,15 +631,17 @@ PON_FUNC(0x00049EA1) void Weapon_SetupStats(WeaponActor* weapon, s32* outProject
 #undef WEAPON_GUN
 #undef WEAPON_PLAIN
 
-// acos(x) with x clamped to [-1, 1]; returns the CRT's ST0 result. Same body
-// as 0x00023F1D (another copy, hypothesis: a header function emitted per file).
+// The CRT's asin of x clamped to [-1, 1] (its ST0 result), despite the name: the
+// CRT function it calls, 0x001FA764, is asin (fpatan of x over sqrt(1 - x^2), error
+// name "asin"); it was taken for acos until the port's differential replay showed
+// asin results (docs/findings/port_replay.md). Its twin 0x00023F1D calls the acos (0x001F9E64).
 // PON_TEST: args={0x3F800000|0x3F800001|0xBF800000|0xBF800001|0x3F000000|0x00000000|0x7FC00000|0xFF800000|0x7F800000} ret=double
 PON_FUNC(0x0004AE43) x87 Acos_0004AE43(f32 x) {
     if (-1.0f > x)
         x = -1.0f;
     else if (x > 1.0f)
         x = 1.0f;
-    return acos(x);
+    return asin(x);
 }
 
 // ---- firing ----------------------------------------------------------------------------

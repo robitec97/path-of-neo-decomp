@@ -2643,7 +2643,7 @@ static inline void Ss_PlaySound(s32 sound, const Vec3* p, LsActor* actor, LsActo
 // PON_FIXTURE hit: poke=0x40C00010:{0x0009FFFF|0x00080001} poke=0x40C00014:0x000B000A poke=0x408002A0:0x40D00000
 // PON_FIXTURE hit: stub=0x0002CC5D:{0|1|3|10}
 // PON_TEST: args={0xC4|0xC3|0xC0|0xCA|0xC8|0xC9|0xC5|0xC1|0xC7|0xC2|0xBF|0xC6|0x10},float,float,float,ptr,ptr,int
-// PON_TEST: ret=void seeds=512 use=hit
+// PON_TEST: ret=void seeds=512 use=hit deref=0x0002B6B9:1:12 deref=0x0002B6B9:3:64 execute=0x001101ED
 PON_FUNC(0x0002CD9D) void Ss_PlayHitEffects_0002CD9D(s32 type, f32 x, f32 y, f32 z, LsActor* actor, LsActor* other,
                                                     s32 a7) {
     Vec3 p;
@@ -2691,11 +2691,11 @@ PON_FUNC(0x0002CD9D) void Ss_PlayHitEffects_0002CD9D(s32 type, f32 x, f32 y, f32
     u8* effects = g_ssHitEffects_002EB6B0 + row * 36;
     Mat4 m;
     m = *(Mat4*)obj->matrix;
-    Vec3 copy;
-    copy.x = p.x;
-    copy.y = p.y;
-    copy.z = p.z;
-    (void)copy;
+    // The effects start at the hit: the matrix's translation is the hit point
+    // (found by the port's differential replay; the test now compares the matrix).
+    m.m[12] = p.x;
+    m.m[13] = p.y;
+    m.m[14] = p.z;
     s32 e = *(s16*)(effects + fx * 2 + 8);
     if (e != -1)
         Script_StartParticle_0002B6B9(e, &p, 0, (s32)&m, 0x48000000, (s32)obj->zone, NULL);

@@ -1,3 +1,3 @@
 # symbol<TAB>address<TAB>note: symbols of src/unknown/WeaponStats.cpp that PON_REF cannot name
 symbol	address	note
-_acos	0x001FA764	CRT acos: __fload_withFB, then fld1/fadd/fld1/fsub/fmulp/fsqrt/fpatan = atan2(sqrt((1+x)(1-x)), x); Acos_0004AE43 calls it
+_asin	0x001FA764	CRT asin: __fload_withFB, then fld1/fadd/fld1/fsub/fmulp/fsqrt/fpatan = atan2(x, sqrt((1+x)(1-x))) (no fxch: fpatan takes ST1/ST0), error name "asin" (0x002E8140); the CRT acos is 0x001F9E64 (fxch before fpatan, "acos"). Acos_0004AE43 calls it

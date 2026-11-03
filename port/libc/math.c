@@ -44,11 +44,15 @@ FN1(cos, host_cos(x))
 FN1(Crt_cos_001F9FF4, host_cos(x))
 FN1(tan, host_tan(x))
 FN1(Crt_tan_001FA8D8, host_tan(x))
-// acos (0x001FA764) and its x87-argument twin _CIacos (0x001F9E64)
+// acos (0x001F9E64) and its x87-argument twin _CIacos (0x001F9E50)
 FN1(acos, host_acos(x))
-FN1(Crt_acos_001FA764, host_acos(x))
 FN1(Crt_Acos_001F9E64, host_acos(x))
 FN1(Ms_CIacos_001F9E64, host_acos(x))
+// asin (0x001FA764, long taken for acos: docs/findings/port_replay.md) as LIBCMT
+// computes it for |x| < 1: fpatan(x, sqrt((1 + x)(1 - x))); +-1 gives +-pi/2, |x| > 1 NaN.
+static double crt_asin(double x) { return host_atan2(x, __builtin_sqrt((1.0 + x) * (1.0 - x))); }
+FN1(asin, crt_asin(x))
+FN1(Crt_asin_001FA764, crt_asin(x))
 // atan (0x001FA81C), atan2 (0x001F9FCC)
 FN1(atan, host_atan(x))
 FN1(Crt_atan_001FA81C, host_atan(x))

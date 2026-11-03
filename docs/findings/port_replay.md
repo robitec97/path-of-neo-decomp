@@ -24,8 +24,27 @@ $PY -I tools/port_run.py RUN --saves --seconds 330 --script tools/port_scripts/t
     --append my_lines.txt PON_REPLAY_DIR=RUN/cap PON_REPLAY_ARM=RUN/arm.png \
     PON_REPLAY_COUNT=2 PON_REPLAY_EVERY=10 "PON_REPLAY_MATCH=0 0x002EEC54 *0x144 *0x468"
 # 3. replay every capture (or one capture folder)
-$PY -I tools/port_replay.py RUN/cap [-j 4] [--quiet] [--calls] [--top 30] [--tol 1e-5] [--json out.json]
+$PY -I tools/port_replay.py RUN/cap [-j 4] [--quiet] [--summary] [--calls] [--top 30] [--tol 1e-5] [--json out.json]
 ```
+
+A whole-game sweep (the "second validation" below): wrap ~5,000 functions per
+build (`PON_REPLAY_FUNCS=@FILE`), arm several stages from the input script and
+let each stage capture for a short window of game time:
+
+```sh
+PON_REPLAY_FUNCS=@batch.txt $PY -I tools/build_port.py --from c
+$PY -I tools/port_run.py RUN --saves --seconds 1500 --script tools/port_scripts/to_gameplay.txt \
+    --append fight_replay.txt PON_REPLAY_DIR=RUN/cap \
+    PON_REPLAY_ARM=RUN/arm1.png,RUN/arm2.png,RUN/arm3.png,RUN/arm4.png PON_REPLAY_WINDOW=0.3 \
+    "PON_REPLAY_COUNT=1,0x000B65AB:6" "PON_REPLAY_MATCH=0x000B65AB:0 0x002D0668"
+$PY -I tools/port_replay.py RUN/cap -j 4 --quiet --summary --json RUN.json
+```
+
+`fight_replay.txt` (in `~/tools/pon-port/agents/replay/runs/`) is
+`tools/port_scripts/to_fight.txt` with `shot armN.png` / `until stage N settled`
+around its parts: after each arming the game stalls while the burst of first
+calls is written (10-25 s for 1,000-1,400 captures); the log line
+`replay: stage N settled` (no capture for 3 s) lets the script go on.
 
 Sweeps: `PON_REPLAY_FUNCS=@FILE` takes a list of addresses (one or more per line,
 `#` comments); 1,684 wrappers build in about 1.5 minutes (`--from c`). With
@@ -39,11 +58,14 @@ Run-time settings (all in the header of `port/host/replay.c`):
 |---|---|
 | `PON_REPLAY_DIR` | where captures go; nothing is captured without it |
 | `PON_REPLAY_SKIP`, `PON_REPLAY_COUNT`, `PON_REPLAY_EVERY` | calls to let pass, captures per function, then every E-th call; per-function values after the default: `"2,0x000B65AB:8"` |
-| `PON_REPLAY_ARM=FILE` | count calls only once FILE exists (the input script's `shot FILE` makes it) |
+| `PON_REPLAY_ARM=FILE[,FILE...]` | count calls only once FILE exists (the input script's `shot FILE` makes it); each further file starts a new stage (counts start again); a host thread polls every 20 ms |
+| `PON_REPLAY_WINDOW=SECONDS` | after each arming, capture only for this much game time (time spent writing captures not counted); functions with a per-function COUNT are exempt |
 | `PON_REPLAY_FUNCS` (build) | addresses, comma-separated, or `@FILE` |
 | `PON_REPLAY_MATCH` | `"[ADDR:]I EXPR; ..."`: argument I must equal the u32 at EXPR (`watchmem` syntax: `0x002EEC54 *0x144 *0x468` is the word at player actor + 0x468, the player's character controller); `ADDR:` limits a condition to one function, e.g. `0x000B65AB:0 0x002D0668` (the AI message handler, hurt messages only) |
 
-`--calls` lists the reconstructed functions the original run went through
+`--summary` ends with the per-function table: each function's worst capture
+class (real, rounding, host, interleaved, not replayable, never returned,
+identical) and the real differences ranked. `--calls` lists the reconstructed functions the original run went through
 (slower: a Python hook per basic block). The replay runs twice, the second time
 with its stack filled with 0xA7, to tell results that come from uninitialised
 stack memory apart (`--no-uninit` skips that).
@@ -69,6 +91,14 @@ stack memory apart (`--no-uninit` skips that).
   only the pages that differ from the base (typically 1-260 pages, 5-15 ms).
 - `post.dump`: the pages that differ at exit.
 Compression is gzip through the system's libz (`dlopen`, no link flag).
+Pages are stored XOR their reference (the base's page in `pre.dump`, the entry
+page in `post.dump`): mostly zeros, so a capture takes 5-50 kB. A base is
+replaced when a capture differs from it in more than 128 pages; later bases are
+stored as the pages that differ from the previous one (`base_N.dump`, "BASD").
+4,500 captures of a run took 530 MB, 46 bases included. Captures record
+`interleaved=1` when another guest thread ran guest code during the call (the
+function blocked and gave the guest lock up), and the capturing thread's id
+(the replay's `GetCurrentThreadId` answers it).
 
 **Replay** (`tools/port_replay.py`): Unicorn x86-32 maps every range in use and
 writes the captured pages; the calling convention comes from the i386 front
@@ -76,7 +106,9 @@ end's IR (`llvm-extract` of `game.i386.bc`: `x86_thiscallcc`, `x86_stdcallcc`,
 `x86_fastcallcc` with `inreg`, cdecl; `config/custom_conventions*` for /GL
 register conventions); arguments go to ECX/EDX/the stack (f32 as 4 bytes,
 f64/i64 as 8; a `byval` struct is copied onto the stack from the port's pointer
-argument, its size from the IR type), the return address is a sentinel page,
+argument, its size from the IR type; the variable arguments of a `...` function,
+which wasm32 passes as a pointer to a buffer, are copied onto the stack, 16
+words), the return address is a sentinel page,
 the stack is fresh (0x7E000000). FPU control word 0x027F (53-bit precision, the CRT's setting),
 MXCSR 0x1F80. The original code runs at its original address with all its real
 callees (game code, Havok, CRT maths). Library functions the port replaces by
@@ -85,8 +117,11 @@ CRT files) are stubbed (return 0, `ret N` popped) and listed in the report;
 the CRT heap (`malloc`, `_nh_malloc`, `free`, `realloc`, `_aligned_malloc`,
 `_aligned_offset_malloc`, `_aligned_free`) is emulated: an allocation gets the
 block the port's own call allocated (a heap header that appeared during the
-call, smallest usable size that fits), so both builds hold the same pointers,
-else a bump allocator at 0x74000000; heap headers the call changed (the port's
+call), so both builds hold the same pointers: the request's size class as
+port/host/memory.c computes it, and within it the allocator's own order (the
+free list as linked in the entry memory from its head, then fresh slab blocks
+by address); else the smallest that fits, else a bump allocator at 0x74000000;
+`GetCurrentThreadId` answers the capturing thread's id; heap headers the call changed (the port's
 allocations and frees) are not compared;
 kernel imports: their thunk slots point at trap addresses (the port's copy of
 the XBE holds the raw `0x80000000|ordinal`), stubbed with the stack size of
@@ -209,6 +244,79 @@ SX2PhantomLimbCollider::addCdPoint and no hurt message happened in the
 scripted runs. Testing those needs a save at a fight (or a later part of the
 level) and a script that reaches it; the wrappers and `PON_REPLAY_MATCH`
 settings above are ready for it.
+
+## Second validation: Shiny's game code at run time (2026-11-03)
+
+PORTING.md's "second validation" (does the port's compiler give the behaviour
+the i386 build was validated for?) done at run time instead of with the
+harness fixtures: all 8,491 game functions (0x00011000-0x0017BBAD) wrapped in
+two builds (batch 1: 4,244 functions 0x00011000-0x000EF8A9; batch 2: the
+other 4,247 plus the 1,304 Havok and 376 Havok-glue functions and, again, the
+functions fixed after batch 1), each captured at its first call after each
+arming, in B1_Lobby_Dream from player control through the guards' fight
+(`to_gameplay.txt` + `to_fight.txt`, armed at gameplay start / fight start /
+mid-fight), replayed against the original code.
+
+Batch 1 is complete (its fixes below). Batch 2 was interrupted at 15:25 on
+2026-11-03: `port_replay.py -j 4` had four workers at 10-12 GB resident each
+(about 46 GB on the 16 GB Mac); swap filled the disk, WindowServer stopped
+checking in for 136 s and the watchdog panicked the kernel. **Run the replay
+with `-j 1` (at most `-j 2`) until a worker's memory is bounded.** The
+per-function table for batch 2 is still to be produced.
+
+### Fixed (real reconstruction bugs; i386 build re-validated)
+
+1. **asin taken for acos** (`Acos_0004AE43`, `CTargetLockCamera::Update`
+   0x0004FEC0). The CRT function at 0x001FA764 is asin: it runs `fpatan` on
+   x over sqrt((1+x)(1-x)) without the `fxch` the acos at 0x001F9E64 has, and
+   its error name is "asin" (0x002E8140; acos's is at 0x002E8130).
+   `config/symbols.d/WeaponStats.tsv` bound `_acos` to it, so the i386 build
+   called the right address under a wrong name, and the port called the
+   host's real acos. Replay: `Acos_0004AE43(0.010829)` returned 1.55997 in the
+   port and 0.010829 in the original. Its callers (`Mat4_ToEulerDegrees`, so
+   `SkAI_BuildPose` and `SkAI_UpdateSkeleton`: skeleton poses; the camera's
+   target lock) were affected. Fix: `_asin` in the config,
+   `asin` in WeaponStats.cpp, `Crt_asin_001FA764` in Camera.cpp, `asin` and
+   `Crt_asin_001FA764` in port/libc/math.c as LIBCMT computes it
+   (atan2(x, sqrt((1+x)(1-x)))). `validate.py 0x0004AE43 0x0004FEC0`:
+   VALIDATED. After the rebuild the replay of `Acos_0004AE43` and
+   `Mat4_ToEulerDegrees` is identical.
+2. **SkAI_BlendFocus 0x0006E8F0 measured from the wrong position.** Cases 1
+   and 2 subtract the translation of the matrix at `self+0x00` (`[ecx+0x30]`,
+   the placement before this frame's move); the reconstruction used
+   `self->pos` (`+0x70`, the current one). The fixture poked equal values at
+   +0x30 and +0x70, so the test could not see it. Replay: the focus point
+   `self+0x2D0` x 0.0720 (port) vs 0.1023 (original), and from there the
+   actors' AI, `SkAI_Update`, `Actors_UpdateAll`, `SX2Game_StepPre/PostPhysics`
+   and the broad phase. Fix: `m[12..14]`; the fixture now gives +0x70 other
+   values (the old code FAILS it, the fix is VALIDATED and recorded).
+3. **Ss_PlayHitEffects_0002CD9D: hit effects at the weapon, not at the hit.**
+   The original copies the weapon's matrix (`obj+0x40`) and writes the hit
+   point into its translation (`[ebp-0x1C..-0x14]` = `m[12..14]`) before
+   `Script_StartParticle`; the reconstruction wrote the point into a dead
+   local (`Vec3 copy; (void)copy;`). The test did not compare the matrix
+   handed to the particle start. Replay (fight): the effect created by
+   `particleEngineCreateEffect` (identical on its own) at (674.9, ., 1747.9)
+   in the port for a hit at (670.9, ., 1805.0). Fix: `m.m[12..14] = p`; the
+   test gains `deref=0x0002B6B9:1:12 deref=0x0002B6B9:3:64
+   execute=0x001101ED` (the old code FAILS it, the fix is VALIDATED and
+   recorded).
+
+All three were wrong in the i386 reconstruction too (the validated objects did
+the same as the port: same source); the fixes change three objects, the
+validation records were renewed (`validate.py`: 8,491 / 8,491 VALIDATED).
+
+### Explained (not bugs)
+
+| Kind | Functions | Why |
+|---|---|---|
+| vptr reset of a destroyed object | 19 destructors (`CNP3*`, `CAudioMan*`, `sfFileBase`, `CDiskManRequest*`) | the original's last store resets the vptr to the base class's vftable (`CHeapBase` etc.); clang's code omits that dead store on the destroyed object |
+| struct padding | `Level_DrawSectors`, `Render_DrawWorld`, `Actors_PrepareFrame`, `Actor_PrepareDraw`, `SGBg_DrawSector`, `sgBackgroundObject::Draw`, `SG_DrawActorPatch`, `particleEngineUpdate` | `sgRenderList::Add` builds `{u32; u16 key; u32}` on its stack and writes only the low half of the key's dword; the high half is each build's stack garbage (the original's comes from earlier calls, so the stack-fill check does not see it) |
+| Init's lane w | `Actor_Create`, `Actor_SpawnMarker`, `SX2Physics_CreateCharacterController`, `SX2CharacterController::SX2CharacterController`/`Init` | as above (Init leaves `position.m_quad[3]` unset; left as it is) |
+| time | `sgSwapCallback`, `XB_ReadTimeStamp` (`rdtsc`), every function with `GetTickCount` / `QueryPerformanceCounter` / DirectSound positions | host values |
+| random | `Random_Float`, `FightAI::RandomBelow` / `RandomStatRange` / `DecideMove` / `PerformMove`, `SkAI_StartAnim` | LIBCMT's `rand` keeps its seed in the thread's CRT data (`_getptd`), which the port does not have; the port's libc has its own; the replay reads zeros there |
+| rendering | `mgDisplayGame::RenderScene` and the draw path below it (not replayable: calls into objects the host's D3D created; 39 functions), the rest with D3D stubs | host state |
+| rounding | `NP3_ScalarToDb_000E38D6` | relative 2e-16 (x87 vs double) |
 
 ## Limits
 

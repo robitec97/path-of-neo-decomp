@@ -3694,7 +3694,7 @@ static inline void Sk_FocusVector(Vec3* out, const Vec3* v, f32 minY, f32 blend)
 // PON_FIXTURE focus: poke=0x4F000100:0x3F800000 poke=0x4F000104:0x3DCCCCCD poke=0x4F000108:0 poke=0x4F000110:0
 // PON_FIXTURE focus: poke=0x4F000114:0x3F800000 poke=0x4F000118:0x3E99999A poke=0x4F000120:0xBE4CCCCD poke=0x4F000124:0
 // PON_FIXTURE focus: poke=0x4F000128:0x3F800000 poke=0x4F000130:0x41200000 poke=0x4F000134:0x3F800000 poke=0x4F000138:0xC1200000
-// PON_FIXTURE focus: poke=0x4F000170:0x41200000 poke=0x4F000174:0x3F800000 poke=0x4F000178:0xC1200000
+// PON_FIXTURE focus: poke=0x4F000170:{0x41200000|0x41300000} poke=0x4F000174:{0x3F800000|0x40000000} poke=0x4F000178:{0xC1200000|0xC1300000}
 // PON_FIXTURE focus: poke=0x4F0006F8:{0|0x4000} poke=0x4F000860:0x42C80000 poke=0x4F000864:0x42F00000 poke=0x4F000868:0x41A00000
 // PON_FIXTURE focus: poke=0x4F0008CC:0x41200000 poke=0x4F0008D0:0x42480000 poke=0x4F0008D4:{0x3F800000|0x42C80000}
 // PON_FIXTURE focus: poke=0x4F0008D8:0xC1A00000 poke=0x4F0008DC:0x42200000 poke=0x4F0008E0:{0x41000000|0x43160000}
@@ -3703,6 +3703,9 @@ static inline void Sk_FocusVector(Vec3* out, const Vec3* v, f32 minY, f32 blend)
 // PON_FIXTURE focus: poke=0x40100000:0x41000000 poke=0x40100004:{0x41F00000|0} poke=0x40100008:0xC0A00000
 // PON_TEST: conv=thiscall args=0x40100000,{0|1|2|3|4|5|-1},{0x41200000|0|0x42C80000},{0x3F000000|0|0x3F800000|0xBDCCCCCD|0x7FC00000}
 // PON_TEST: ret=void use=focus seeds=512
+// (Cases 1 and 2 measure from the translation of the matrix at +0x00 (m[12..14], the
+// placement before this frame's move), not from `pos` (+0x70): found by the port's
+// differential replay; the fixture now gives +0x70 other values.)
 PON_FUNC(0x0006E8F0) void __thiscall SkAI_BlendFocus(SkAI* self, Vec3* out, s32 kind, f32 minY, f32 blend) {
     const f32* m = (const f32*)self;
     switch (kind) {
@@ -3715,9 +3718,9 @@ PON_FUNC(0x0006E8F0) void __thiscall SkAI_BlendFocus(SkAI* self, Vec3* out, s32 
             return;
         }
         Vec3 p = SK_FIELD(Vec3, self, 0x760);
-        f32 dx = p.x - self->pos.x;
-        f32 dy = p.y - self->pos.y;
-        f32 dz = p.z - self->pos.z;
+        f32 dx = p.x - m[12];
+        f32 dy = p.y - m[13];
+        f32 dz = p.z - m[14];
         f32 lx = m[2] * dz + m[1] * dy + m[0] * dx;
         f32 ly = m[6] * dz + m[4] * dx + m[5] * dy;
         f32 lz = m[10] * dz + m[8] * dx + m[9] * dy;
@@ -3744,16 +3747,16 @@ PON_FUNC(0x0006E8F0) void __thiscall SkAI_BlendFocus(SkAI* self, Vec3* out, s32 
             return;
         }
         Vec3 p = SK_FIELD(Vec3, self, 0x7D8);
-        f32 dx = p.x - self->pos.x;
-        f32 dy = p.y - self->pos.y;
-        f32 dz = p.z - self->pos.z;
+        f32 dx = p.x - m[12];
+        f32 dy = p.y - m[13];
+        f32 dz = p.z - m[14];
         f32 ax = m[0] * dx + dz * m[2] + dy * m[1];
         f32 ay = m[4] * dx + m[6] * dz + m[5] * dy;
         f32 az = m[10] * dz + m[9] * dy + dx * m[8];
         p = SK_FIELD(Vec3, self, 0x7CC);
-        dx = p.x - self->pos.x;
-        dy = p.y - self->pos.y;
-        dz = p.z - self->pos.z;
+        dx = p.x - m[12];
+        dy = p.y - m[13];
+        dz = p.z - m[14];
         f32 bx = m[0] * dx + dz * m[2] + dy * m[1];
         f32 by = m[4] * dx + m[6] * dz + m[5] * dy + ay;
         f32 bz = m[10] * dz + m[9] * dy + dx * m[8];

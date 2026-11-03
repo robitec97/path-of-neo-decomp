@@ -44,9 +44,10 @@ double cos(double x);   // 0x001F9FF4
 // The CRT atan through its one-jump thunk (0x001FA81C -> 0x001FA836); result in ST0.
 x87 Crt_atan_001FA81C(double x);
 PON_REF(0x001FA81C, &Crt_atan_001FA81C);
-// The CRT acos and tan (results in ST0).
-x87 Crt_acos_001FA764(double x);
-PON_REF(0x001FA764, &Crt_acos_001FA764);
+// The CRT asin (0x001FA764: fpatan of x over sqrt(1 - x^2), error name "asin") and tan
+// (results in ST0).
+x87 Crt_asin_001FA764(double x);
+PON_REF(0x001FA764, &Crt_asin_001FA764);
 x87 Crt_tan_001FA8D8(double x);
 PON_REF(0x001FA8D8, &Crt_tan_001FA8D8);
 // acos(x) with x clamped to [-1, 1] (another file); the CRT's ST0 result.
@@ -3858,7 +3859,7 @@ PON_FUNC(0x0004FEC0) void CTargetLockCamera::Update(SX2ActorAI* ai, int reset) {
         f32 radAf = (f32)radA;
         f32 c1 = (f32)(cos((double)radA) * se);
         x87 sn = sin((double)radAf) * se / sp;
-        x87 b = Crt_acos_001FA764((double)sn) * kTLRadToDeg;
+        x87 b = Crt_asin_001FA764((double)sn) * kTLRadToDeg;
         f32 bdeg = (f32)b;
         x87 bradx = b * kTLDegToRad;
         f32 brad = (f32)bradx;

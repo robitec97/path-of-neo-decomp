@@ -414,6 +414,7 @@ class Replay:
         self.alloc_size = {}
         self.paired = 0
         self.port_blocks = [(h, usable, hdr) for h, usable, hdr, new in cap.heap_changes() if new]
+        self.port_order = port_alloc_order(cap, self.port_blocks)
         self.error = None
         self.blocks = 0
         self.trace_calls = trace_calls
@@ -524,13 +525,20 @@ class Replay:
         uc.reg_write(UC_X86_REG_EIP, ret)
 
     def _alloc(self, size, align=16):
-        # The block the port's own call allocated for this request, if there is one
-        # (smallest usable size that fits, then lowest address), so that both
-        # builds hold the same pointers; its header as the port wrote it.
+        # The block the port's own call allocated for this request, so that both
+        # builds hold the same pointers (its header as the port wrote it): the next
+        # one of the request's size class in the port allocator's order, else the
+        # smallest that fits.
+        order = self.port_order.get(port_usable(size, align))
         fits = [b for b in self.port_blocks if b[1] >= size and not (b[0] + 16) % align]
-        if fits:
-            h, usable, hdr = min(fits, key=lambda b: (b[1], b[0]))
-            self.port_blocks.remove((h, usable, hdr))
+        pick = order[0] if order else min(fits, key=lambda b: (b[1], b[0])) if fits else None
+        if pick is not None:
+            h, usable, hdr = pick
+            if pick in self.port_blocks:
+                self.port_blocks.remove(pick)
+            for lst in self.port_order.values():
+                if pick in lst:
+                    lst.remove(pick)
             for page in range(h & ~(PAGE - 1), ((h + 16 + max(size, 1) - 1) & ~(PAGE - 1)) + PAGE, PAGE):
                 if not any(lo <= page < hi for lo, hi in self.mapped) and \
                         not any(pg == page for pg, _e, _k in self.lazy):
@@ -584,8 +592,11 @@ class Replay:
             self.stubbed.append((kind, a, args[:2], r))
             return self._return(r, 0)
         pop = ret_bytes(self.uc, a)
-        self.stubbed.append((name, a, args[:max(pop // 4, 2)], 0))
-        self._return(0, pop)
+        r = 0
+        if name == "GetCurrentThreadId":
+            r = int(self.cap.meta.get("thread", "0"))     # the capturing thread's id, as the port answered
+        self.stubbed.append((name, a, args[:max(pop // 4, 2)], r))
+        self._return(r, pop)
 
     def _kernel(self, ordinal):
         name, kind, n = self.kernel.by_ordinal.get(ordinal, (f"ordinal{ordinal}", "stdcall", 0))
@@ -596,6 +607,11 @@ class Replay:
     def run(self):
         cap, build, uc = self.cap, self.build, self.uc
         cc, ret, params = build.signature(cap.addr)
+        variadic = bool(params) and params[-1][0] == "..."
+        if variadic:
+            # wasm32 passes the variable arguments as a pointer to a buffer in the
+            # caller's frame (the last argument); x86 has them on the stack.
+            params = params[:-1] + [("...", "...")]
         if len(params) != len(cap.args):
             raise SystemExit(f"0x{cap.addr:08X}: {len(params)} IR parameters, {len(cap.args)} captured arguments")
         custom_regs, custom_ret = build.custom.get(cap.addr, ([], None))
@@ -604,6 +620,12 @@ class Replay:
         for i, ((ty, text), v, s) in enumerate(zip(params, cap.args, cap.sig)):
             if "inalloca" in text:
                 raise SystemExit(f"0x{cap.addr:08X}: argument {i} is passed with inalloca ({text}): not supported")
+            if ty == "...":
+                # (4-byte variable arguments as they are; a double after an int would sit
+                # 8-aligned in the wasm buffer: not handled)
+                data = bytes(uc.mem_read(v & 0xFFFFFFFF, 64))
+                stack += [u32(data, o) for o in range(0, 64, 4)]
+                continue
             m = re.search(r"byval\((%[^)]+|[^)]+)\)", text)
             if m:
                 # By value: the x86 caller copies the struct onto the stack; the port
@@ -651,6 +673,54 @@ class Replay:
         self.ret = dict(eax=uc.reg_read(UC_X86_REG_EAX), edx=uc.reg_read(UC_X86_REG_EDX),
                         st0=x87_value(uc.reg_read(UC_X86_REG_FP0 + top)), xmm0=uc.reg_read(UC_X86_REG_XMM0),
                         ret_type=ret, custom_ret=custom_ret)
+
+
+# port/host/memory.c's size classes: a request of `size` bytes (alignment 16) gets a
+# block whose usable size is the class size - 16 (small) or the page-rounded total - 16.
+_PORT_CLASSES = []
+_s = 16
+while _s <= 32768 and len(_PORT_CLASSES) < 48:
+    _PORT_CLASSES.append(_s)
+    _s = _s + 16 if _s < 128 else (_s + _s // 4 + 15) & ~15
+_PORT_CLASSES[-1] = 32768
+
+
+def port_usable(size, align=16):
+    total = ((size or 1) + 15 & ~15) + 16 + (align if align > 16 else 0)
+    for c in _PORT_CLASSES:
+        if c >= total:
+            return c - 16
+    return ((total + PAGE - 1) & ~(PAGE - 1)) - 16
+
+
+def port_alloc_order(cap, blocks):
+    """{usable size: [blocks in the order the port's allocator handed them out]}: per
+    class, the blocks that were on its free list at entry (their old header words
+    still say this class; the first word links to the next free block) from the
+    list's head on, then fresh slab blocks by address."""
+    groups = {}
+    for b in blocks:
+        groups.setdefault(b[1], []).append(b)
+    out = {}
+    for usable, lst in groups.items():
+        pre = {}
+        for h, _u, hdr in lst:
+            page = bytes(cap.port_before(h & ~(PAGE - 1)))
+            pre[h] = page[h & (PAGE - 1):(h & (PAGE - 1)) + 16]
+        members = [b for b in lst if u32(pre[b[0]], 4) == usable and u32(pre[b[0]], 12) == u32(b[2], 12)]
+        fresh = sorted((b for b in lst if b not in members), key=lambda b: b[0])
+        nxt = {b[0]: u32(pre[b[0]], 0) for b in members}
+        pointed = {nxt[h] for h in nxt if nxt[h] in nxt}
+        ordered, seen = [], set()
+        for head in sorted(h for h in nxt if h not in pointed):
+            h = head
+            while h in nxt and h not in seen:
+                seen.add(h)
+                ordered.append(next(b for b in members if b[0] == h))
+                h = nxt[h]
+        ordered += sorted((b for b in members if b[0] not in seen), key=lambda b: b[0])
+        out[usable] = ordered + fresh
+    return out
 
 
 def merge(ranges):
@@ -796,7 +866,7 @@ class Compare:
 
 
 # ---- report -------------------------------------------------------------------------------------
-def compare_return(cap, rp):
+def compare_return(cap, rp, tol=1e-5):
     rt, r = cap.meta.get("ret_type"), rp.ret
     port = int(cap.meta.get("ret", "0"), 16)
     ty = r["ret_type"]
@@ -817,6 +887,8 @@ def compare_return(cap, rp):
             ov_r = ov
         ok = pv == ov_r or (math.isnan(pv) and math.isnan(ov))
         rel = abs(pv - ov) / max(abs(pv), abs(ov), 1e-30) if not (math.isnan(pv) or math.isnan(ov)) else 0.0
+        if not ok and rel <= tol:
+            ok = "rounding"
         return ok, f"port {pv!r}, original ST0 {ov!r} (relative difference {rel:.3g})"
     if ty in ("i1", "i8"):
         return (port & 0xFF) == (r["eax"] & 0xFF), f"port 0x{port & 0xFF:X}, original AL 0x{r['eax'] & 0xFF:X}"
@@ -841,8 +913,8 @@ def report(cap, rp, cmp, top, out, words=8):
     if m.get("interleaved") == "1":
         p("   interleaved: another guest thread ran during the call (it blocked); its writes are in the port's "
           "exit state too")
-    ok, text = compare_return(cap, rp)
-    p(f"   return: {'same' if ok else 'DIFFERENT' if ok is False else '-'}: {text}")
+    ok, text = compare_return(cap, rp, cmp.tol)
+    p(f"   return: {'rounding' if ok == 'rounding' else 'same' if ok else 'DIFFERENT' if ok is False else '-'}: {text}")
     if rp.stubbed:
         counts = {}
         for name, a, args, r in rp.stubbed:
@@ -960,7 +1032,7 @@ def classify(res):
         return "not replayable"
     differs = res["ret_same"] is False or res["real"]
     if not differs:
-        return "rounding" if res["rounding"] else "identical"
+        return "rounding" if res["rounding"] or res["ret_same"] == "rounding" else "identical"
     if res.get("interleaved"):
         return "interleaved"
     if any(not st.startswith(BENIGN_STUBS) for st in res["stubbed"]) or res.get("lazy"):

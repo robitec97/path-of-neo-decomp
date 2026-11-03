@@ -81,7 +81,15 @@ public:
     virtual void vf05();
     virtual void vf06();
     virtual void vf07();
+#ifdef PON_PORT
+    // The port: slot 8 is defined with the float's bits as an s32 (SX2RigidBody::vf08 0x000FA16F,
+    // SX2ObjHeaderBody::vf08 0x0010D220); an indirect call must use the definition's type, or
+    // arm64 passes the float in a register the callee does not read.
+    virtual bool vf08Bits(s32 a, s32 bBits);
+    bool vf08(s32 a, f32 b) { return vf08Bits(a, __builtin_bit_cast(s32, b)); }
+#else
     virtual bool vf08(s32 a, f32 b);
+#endif
 
     u8 m_04[0xB4 - 0x04];
     s32 m_B4;                     // 0xB4

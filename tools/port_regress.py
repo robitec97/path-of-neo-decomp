@@ -14,7 +14,8 @@ private data folder (tools/port_run.py), and checks:
   moves       the stick moves the player at least 300 units in the first 3 s of the run-up
   fight       the fight script runs to its end
   separation  no other character comes closer than 20 units (horizontal) during the fight
-  traps       no wasm trap, no missing function, no float mismatch
+  traps       no wasm trap, no missing function, no float mismatch (except into functions that
+              read no arguments: 0x001B4AD0)
   fps         median presents per second in gameplay >= 28
 
 Prints one line per check and exits 1 if any fails. Screenshots: OUTDIR/r*.png.
@@ -93,7 +94,12 @@ def main():
     check("fight", t_f0 is not None and t_f1 is not None, f"fight {t_f0}-{t_f1} s")
     near = [w[4] for w in watch if t_f0 and t_f1 and t_f0 <= w[0] <= t_f1 and w[4] > 0]
     check("separation", bool(near) and min(near) >= 20, f"closest {min(near):.1f} units" if near else "no samples")
-    bad = [l for l in log if " trap " in l or "no function there" in l or "FLOAT MISMATCH" in l]
+    # FLOAT MISMATCH lines whose callee reads none of its arguments are harmless:
+    # 0x001B4AD0 is the empty function the linker folded into four hkRigidMotion
+    # slots, one of which passes two floats.
+    benign = ("indirect call to 0x001B4AD0 ",)
+    bad = [l for l in log if " trap " in l or "no function there" in l
+           or ("FLOAT MISMATCH" in l and not any(b in l for b in benign))]
     check("traps", not bad, bad[0][:120] if bad else "none")
     g = [w for w in watch if t_ctl and w[0] > t_ctl]
     rates = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(g, g[1:]) if b[0] > a[0]]

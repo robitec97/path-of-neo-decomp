@@ -1,0 +1,21 @@
+# boot -> LOAD GAME slot 1 -> GAME MENU -> every chapter unlocked -> LEVEL SELECT (cursor on
+# the first cell, "Ever Had a Dream, Neo?"). About 30 s. Then tools/port_level.py adds the
+# lines that load a level (or: RIGHT/DOWN move the cursor, RT/LT change the page, A loads).
+timeout 120
+until StartScreen.lvl_3
+pressuntil A,START 1 Matrix PON Game 1
+wait 3
+# START -> LOAD GAME -> the slot list -> slot 1 -> GAME MENU (Continue Game, Level Select, Extras, Quit)
+press LEFT
+wait 1.5
+press A
+wait 3
+press A
+wait 3
+# LOAD GAME replaced the save game: mark every chapter played (script.c `unlockall`)
+unlockall
+press DOWN
+wait 1.5
+press A
+wait 3
+log --- level select

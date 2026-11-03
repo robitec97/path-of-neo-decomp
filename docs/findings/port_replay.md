@@ -469,8 +469,8 @@ rebuild with bug 4 fixed, 1,518 captures of 442 functions: 432 identical,
 `Ss_Weapon_Shoot_0002AE3B`, `WS_WeaponShot`, `SX2Game_StepPostPhysics` and
 `CTargetLockCamera::Update` all identical, the rest explained (drift copy,
 padding, two last-bit roundings). Reports: `replay2/evidence/aim.txt`, `aim3.txt`,
-`aim4.txt` (and `.json`); captures kept: `replay2/runs/p1`, `p2` (B1) and `a4`
-(B5, after the fix), with `--build ~/tools/pon-port/agents/replay2`.
+`aim4.txt` (and `.json`). The captures of these runs were deleted after
+the replay (the reports keep the results).
 
 **The original's `rand`.** LIBCMT's `_getptd` (0x001FE2B4) finds the thread data
 through `fs:[0x28]` (the KTHREAD; no TLS: the static slot 0x0049FDCC); in the
@@ -494,6 +494,61 @@ sets the six words for the run and puts the captured ones back before the
 comparison (`CRT_INIT`). And the stub of `OutputDebugStringA` popped no
 argument: `ret_bytes` stopped at the `int3` of `int 0x2d; int3; leave;
 ret 4` (it now reads past an `int3` that follows `int 0x2d`).
+
+## Later levels (2026-11-03 night)
+
+Nothing past B1_Lobby_Dream had been compared, and the one gun capture in
+B5_Lobby found bug 4. So: the replay in the other levels, reached with the
+levels agent's Level Select tool. Build `~/tools/pon-port/agents/replay2` with
+**every game and Havok function wrapped** (9,793: batch 1 + batch 2's lists,
+`replay2/all_funcs.txt`); per level one run of `replay2/runs/capture_level.sh
+LEVEL RUN` (`tools/port_level.py ... --no-play --append level_capture.txt`,
+`PON_REPLAY_COUNT=1` with the hurt-message handler at 6, `PON_REPLAY_WINDOW=1.0`)
+armed three times: at player control, in a fight (moving, X/Y, after waiting 8 s
+for enemies) and locked on and firing (`poke 0x002EF594 *0x1AC u32 1` to unlock
+every move, LT held, X). Then `port_replay.py RUN/cap -j 2 --summary --resume`,
+triage, and the captures deleted (the reports stay in `replay2/evidence/`).
+
+Status when the work stopped for the day: the build is ready (with the
+shooting fix), and one level is captured, not yet replayed:
+
+| Level | Run | Captures (functions) | Replayed |
+|---|---|---|---|
+| B4_Lafayette_Hotel | `replay2/runs/L_B4_Lafayette_Hotel` (control after 112 s; stages at 1,593 / 3,483 / 5,467 captures; no trap, no float mismatch) | 5,467 (2,070) | no |
+
+5,467 captures are about 1-2 hours of replay with `-j 2`, too slow per level.
+`replay2/runs/select.py RUN/cap OUT.txt KNOWN.json...` picks every capture of a
+function no earlier replay found identical and only the last capture (the
+firing stage) of the others; for B4: 283 functions never compared (579
+captures) plus 1,787 known ones, 2,366 captures in
+`replay2/runs/L_B4_Lafayette_Hotel.sel.txt`. `port_replay.py --from-list FILE`
+replays such a list. `replay2/runs/tag.py RESULTS.json BUILD` lists the
+non-identical functions and marks the known explanations (padding, vptr
+reset, Init's lane w, timers, the aim drift copy) so that only the rest
+(`!!`) needs reading.
+
+### Next (later levels)
+
+1. Replay B4: `port_replay.py --from-list replay2/runs/L_B4_Lafayette_Hotel.sel.txt
+   --build ~/tools/pon-port/agents/replay2 -j 2 --quiet --summary --resume
+   replay2/evidence/L_B4.jsonl --json replay2/evidence/L_B4.json`, then `tag.py`,
+   triage the `!!` lines, delete the captures. (If src/ changed in between,
+   rebuild replay2 first with `PON_REPLAY_FUNCS=@replay2/all_funcs.txt` and
+   recapture: replay against the build the captures came from.)
+2. Then one level at a time (`replay2/runs/capture_level.sh LEVEL L_LEVEL`,
+   about 4-6 minutes; captures about 400 MB per level, delete after the replay),
+   in this order: guns B5_Ascent_Rooftop, B3_Gunrunners; weapons and melee
+   B3_Axe_Army, B3_Dojo; vehicles and special B5_Helicopter,
+   B6_Subway_Showdown, B6_Train_Station; later chapters B7_Chinatown,
+   B7_Club_Hel, B8_Restaurant_Bar; the final levels B12_5_Bane, B13_Mega_Smith.
+   Pass the earlier levels' result JSONs to `select.py` as known too.
+3. Levels where `level_capture.txt` does not fit (no enemies near the start,
+   vehicles, scripted fights): check the stage screenshots (`armN.png`) and
+   the `actors` lines, and adapt the waits or moves per level.
+4. Fix the real bugs as before (validate.py VALIDATED with a test the old code
+   fails, the i386 object compare), rebuild replay2, recapture the level and
+   confirm.
+
 
 ## Limits
 

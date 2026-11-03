@@ -1,0 +1,82 @@
+# Append once the player has control (tools/port_level.py): about 30 s of movement in the four
+# directions, attacks, then standing still so enemies engage, more attacks; screenshots
+# play0..play5.png. The player's position is logged every 30 frames (`watch`). Before each
+# part, `untilcontrol A 1.5 any` (at most 30 s) presses A through tutorial prompts ("Press A to
+# continue", which pause the frame) and cutscenes the movement started.
+log --- play
+watch 30
+ontimeout continue
+timeout 30
+shot play0.png
+untilcontrol A 1.5 any
+hold LY 32767
+wait 7
+release LY
+shot play1.png
+untilcontrol A 1.5 any
+hold LX 32767
+wait 7
+release LX
+untilcontrol A 1.5 any
+hold LY-
+wait 7
+release LY-
+shot play2.png
+untilcontrol A 1.5 any
+hold LX-
+wait 7
+release LX-
+untilcontrol A 1.5 any
+log --- attack
+hold LY 16000
+press X
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+release all
+shot play3.png
+actors 2500
+untilcontrol A 1.5 any
+log --- idle
+wait 12
+shot play4.png
+untilcontrol A 1.5 any
+log --- attack again
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+press X
+wait 0.4
+press Y
+wait 0.4
+press X
+wait 0.4
+wait 2
+actors 2500
+shot play5.png
+log --- play done
+wait 1
+quit 0

@@ -2858,7 +2858,15 @@ public:
     virtual void vf05();
     virtual void vf06();
     virtual void vf07();
+#ifdef PON_PORT
+    // The port: slot 8 is defined with the float's bits as an s32 (SX2RigidBody::vf08 0x000FA16F,
+    // SX2ObjHeaderBody::vf08 0x0010D220); an indirect call must use the definition's type, or
+    // arm64 passes the float in a register the callee does not read.
+    virtual bool CanPushBits(s32 a1, s32 forceBits);   // 8
+    bool CanPush(s32 a1, f32 force) { return CanPushBits(a1, __builtin_bit_cast(s32, force)); }
+#else
     virtual bool CanPush(s32 a1, f32 force);   // 8
+#endif
 };
 PON_DATA(0x002D4E50) f32 g_levelExplosionImpulse = 0.01f;   // impulse per damage and force
 

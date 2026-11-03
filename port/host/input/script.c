@@ -8,6 +8,8 @@
 //   until TEXT                wait until a log line contains TEXT (gives up after
 //                             `timeout` seconds and quits with exit code 3)
 //   timeout SECONDS           for the following `until`s (default 300)
+//   ontimeout continue|quit   what a timed-out until/pressuntil/untilmem does: go on with the
+//                             next line (logged), or quit with exit code 3 (the default)
 //   press BUTTON [SECONDS]    hold a button, then release it (default 0.15 s)
 //   pressuntil BUTTON[,BUTTON...] INTERVAL TEXT   press the buttons in turn, one every
 //                             INTERVAL seconds, until a log line contains TEXT
@@ -25,7 +27,20 @@
 //   shot PATH                 save the next presented frame as PNG
 //   actors [RADIUS]           log the actors (GamePointers lists) near the player
 //   log TEXT                  write TEXT to the log (marks a step)
+//   poke ADDR STEP... TYPE VALUE   write guest memory at the next frame (guest lock held);
+//                             STEP as in watchmem, TYPE u8 u16 u32 f32. E.g. the debug
+//                             setting that unlocks every move: poke 0x002EF594 *0x1AC u32 1
+//   unlockall                 Level Select: marks every chapter as played (at the next frame;
+//                             after LOAD GAME, which replaces the save game). The environment
+//                             variable PON_UNLOCK_ALL=1 does the same without a script, in the
+//                             front end (StartScreen) whenever a chapter is still locked.
+//   untilcontrol [BUTTON[,BUTTON...] INTERVAL [any]]   wait (`timeout`) until the player has had
+//                             control for 1 s (in_control() below); while the letterbox bars of a
+//                             cutscene are on (`any`: whenever there is no control), press the
+//                             buttons in turn, one every INTERVAL seconds (A skips cutscene lines)
 //   quit [CODE]               exit the game
+//
+// PON_SCRIPT_ONLY=1: the script is port 0's only input (keyboard and gamepads ignored).
 //
 // Buttons: A B X Y BLACK WHITE LT RT (analog, 255 when held), UP DOWN LEFT RIGHT
 // START BACK LS RS (digital), LX LY RX RY (thumb axes, VALUE -32768..32767; the
@@ -211,10 +226,20 @@ static void sleep_s(double s) {
     while (nanosleep(&ts, &ts)) {}
 }
 
+// PON_SCRIPT_ONLY=1: port 0 is the script alone (the keyboard and gamepads are ignored), so
+// keys typed into another window that the game's window took the focus from cannot disturb
+// an unattended run.
+static bool g_exclusive;
+
 // Called by input.c for port 0: adds the script's state.
 void pon_script_merge(u16* buttons, u8 analog[8], s16 axes[4]) {
     if (!g_active) return;
     pthread_mutex_lock(&g_lock);
+    if (g_exclusive) {
+        *buttons = 0;
+        memset(analog, 0, 8);
+        memset(axes, 0, 4 * sizeof axes[0]);
+    }
     *buttons |= g_buttons;
     for (int i = 0; i < 8; i++)
         if (g_analog[i] > analog[i]) analog[i] = g_analog[i];
@@ -301,9 +326,115 @@ static void log_actors(void) {
     pon_log("actors", "%d actors, %d within %.0f", n, shown, g_actors_radius);
 }
 
+// ---- Level Select -----------------------------------------------------------------------
+// The save game (SaveGame, 0x002EFB60, src/Matrix/Shared/General/SX2Game.h) holds one record per
+// chapter: levels[51] at +0x98C, 0x8C bytes each (SaveGameLevelSpecific: s16 pending level,
+// pending load point, level, load point, then the player's state). A record whose level (+4)
+// is 0 is a chapter not played yet (LouieHook_IsChapterPlayed 0x0013D7EC); choosing a chapter
+// (LouieHook_LoadChapter 0x0013D917) restores its record and loads its level / load point.
+// The game's chapter table (g_loadSaveLevels 0x00282A50, LoadSaveManager.cpp: 50 x {s16 text
+// id, level, load point, pad; s32 chapter}) names each chapter's level and load point.
+// unlock_all() fills every unplayed record as SaveGame_Init (0x00042878) fills the first one:
+// no pending level (-1, -1), the chapter's level and load point, the rest 0 (no weapons or
+// health carried over: the level starts with its defaults). Returns the records filled.
+#define SAVEGAME_LEVELS (0x002EFB60u + 0x98Cu)
+#define SAVEGAME_RECORD 0x8Cu
+#define CHAPTER_TABLE 0x00282A50u
+#define CHAPTER_COUNT 50
+
+static int unlock_all(void) {
+    int filled = 0;
+    for (int i = 0; i < CHAPTER_COUNT; i++) {
+        u32 t = CHAPTER_TABLE + 12u * (u32)i;
+        u16 level = rd16(t + 2), loadpoint = rd16(t + 4);
+        s32 chapter = (s32)rd32(t + 8);
+        if (chapter < 0 || chapter >= 51 || level == 0) continue;
+        u32 r = SAVEGAME_LEVELS + SAVEGAME_RECORD * (u32)chapter;
+        if (rd16(r + 4) != 0) continue;   // played (or filled by an earlier table row: chapter 34 twice)
+        memset(gptr(r), 0, SAVEGAME_RECORD);
+        wr16(r + 0, 0xFFFF);
+        wr16(r + 2, 0xFFFF);
+        wr16(r + 4, level);
+        wr16(r + 6, loadpoint);
+        filled++;
+    }
+    return filled;
+}
+
+// PON_UNLOCK_ALL=1: in the front end (GamePointers level 19, load point 2: StartScreen), fill
+// the unplayed chapters whenever there are any (LOAD GAME and NEW GAME replace the save game).
+static bool g_unlock_env;
+static void unlock_env_frame(void) {
+    u32 gp = rd32(0x002EEC54);
+    if (!gp || rd32(gp + 0x120) != 19 || rd32(gp + 0x124) != 2) return;
+    int n = unlock_all();
+    if (n) pon_log("script", "PON_UNLOCK_ALL: %d chapters unlocked", n);
+}
+
+// Whether the player has control (read from the script thread; racy reads of words are fine):
+// a player actor (GamePointers +0x144) controlled by a pad (actor +0x8A bit 2), none of the
+// GamePointers flags a movie, a cutscene (NIM: 0x10, its camera 0x100/0x200) or loading /
+// pausing (0x2000) set (seen in B2_Rat_Maze: 0x8009 during the level's movie, 0x8330 during
+// its cutscene, 0x8000 in play), no letterbox bars (viewport +0x4C4 2.35:1, +0x4C8 16:9), and
+// the frame not paused (0x002EED30 bit 0: SX2Game_PauseFrame, e.g. under a tutorial prompt
+// "Press A to continue" or the pause menu).
+#define CONTROL_GP_MASK 0x2339u
+static bool in_control(u32* gp_flags) {
+    u32 gp = rd32(0x002EEC54), vp = rd32(0x002EEC5C);
+    if (!gp || !vp) return false;
+    u32 player = rd32(gp + 0x144);
+    *gp_flags = rd32(gp);
+    return player >= 0x10000 && (rd8(player + 0x8A) & 2) && !(*gp_flags & CONTROL_GP_MASK) && !rd32(vp + 0x4C4) &&
+           !rd32(vp + 0x4C8) && !(rd32(0x002EED30) & 1);
+}
+
+// `poke`s waiting for the next frame.
+#define MAX_POKES 16
+static struct {
+    MemExpr e;
+    char type;   // 'b' u8, 'h' u16, 'w' u32, 'f' f32
+    u32 value;
+    f32 fvalue;
+} g_pokes[MAX_POKES];
+static volatile int g_npokes;
+static volatile unsigned g_poke_queued, g_poke_applied;   // sequence numbers
+static volatile int g_unlock_pending;
+
+static void apply_pending(void) {
+    // Copied out first: pon_log runs pon_script_on_log, which takes g_lock.
+    pthread_mutex_lock(&g_lock);
+    int n = g_npokes;
+    __typeof__(g_pokes[0]) pokes[MAX_POKES];
+    memcpy(pokes, g_pokes, sizeof(pokes[0]) * (size_t)n);
+    g_npokes = 0;
+    unsigned seq = g_poke_queued;
+    pthread_mutex_unlock(&g_lock);
+    for (int i = 0; i < n; i++) {
+        u32 a = eval_expr(&pokes[i].e);
+        if (!a) {
+            pon_log("script", "poke: null pointer on the way (start 0x%08X); nothing written", pokes[i].e.start);
+            continue;
+        }
+        switch (pokes[i].type) {
+        case 'b': wr8(a, (u8)pokes[i].value); break;
+        case 'h': wr16(a, (u16)pokes[i].value); break;
+        case 'f': wrf32(a, pokes[i].fvalue); break;
+        default: wr32(a, pokes[i].value); break;
+        }
+        pon_log("script", "poke 0x%08X = 0x%X", a, pokes[i].value);
+    }
+    g_poke_applied = seq;   // the script thread waits for this
+    if (g_unlock_pending) {
+        g_unlock_pending = 0;
+        pon_log("script", "unlockall: %d chapters unlocked", unlock_all());
+    }
+}
+
 // Called by d3d_device.c after each presented frame (guest lock held).
 void pon_script_on_frame(void) {
+    if (g_unlock_env) unlock_env_frame();
     if (!g_active) return;
+    if (g_npokes || g_unlock_pending) apply_pending();
     g_frames++;
     if (g_actors_pending) {
         g_actors_pending = 0;
@@ -314,6 +445,10 @@ void pon_script_on_frame(void) {
         log_watches();
     }
 }
+
+// `ontimeout continue`: an `until`, `pressuntil` or `untilmem` that times out logs it and the
+// script goes on (`ontimeout quit`, the default: the game exits with code 3).
+static bool g_timeout_continue;
 
 static void run_line(char* line, int lineno) {
     char* hash = strchr(line, '#');
@@ -350,10 +485,14 @@ static void run_line(char* line, int lineno) {
         g_until[0] = 0;
         pthread_mutex_unlock(&g_lock);
         if (!hit) {
-            pon_log("script", "line %d: no log line with \"%s\" within %.0f s; quitting", lineno, text, timeout);
+            pon_log("script", "line %d: no log line with \"%s\" within %.0f s; %s", lineno, text, timeout,
+                    g_timeout_continue ? "continuing" : "quitting");
+            if (g_timeout_continue) return;
             exit(3);
         }
         pon_log("script", "line %d: seen \"%s\"", lineno, text);
+    } else if (!strcmp(cmd, "ontimeout")) {
+        g_timeout_continue = arg && !strcmp(arg, "continue");
     } else if (!strcmp(cmd, "pressuntil")) {
         // pressuntil BUTTON INTERVAL TEXT: press BUTTON every INTERVAL seconds until a log
         // line contains TEXT.
@@ -414,7 +553,9 @@ static void run_line(char* line, int lineno) {
         g_until[0] = 0;
         pthread_mutex_unlock(&g_lock);
         if (!hit) {
-            pon_log("script", "line %d: no log line with \"%s\" within %.0f s; quitting", lineno, text_start, timeout);
+            pon_log("script", "line %d: no log line with \"%s\" within %.0f s; %s", lineno, text_start, timeout,
+                    g_timeout_continue ? "continuing" : "quitting");
+            if (g_timeout_continue) return;
             exit(3);
         }
         pon_log("script", "line %d: seen \"%s\"", lineno, text_start);
@@ -478,12 +619,51 @@ static void run_line(char* line, int lineno) {
         for (;;) {
             if (cond_met(&c)) break;
             if ((pon_ticks_us() - t0) / 1e6 >= timeout) {
-                pon_log("script", "line %d: untilmem not met within %.0f s; quitting", lineno, timeout);
+                pon_log("script", "line %d: untilmem not met within %.0f s; %s", lineno, timeout,
+                        g_timeout_continue ? "continuing" : "quitting");
+                if (g_timeout_continue) return;
                 exit(3);
             }
             sleep_s(0.05);
         }
         pon_log("script", "line %d: memory condition met", lineno);
+    } else if (!strcmp(cmd, "untilcontrol")) {
+        // untilcontrol [BUTTON[,BUTTON...] INTERVAL [any]]: the buttons in turn while the bars
+        // are on (or, with `any`, whenever the player has no control)
+        int list[8], nlist = 0, turn = 0;
+        for (char *bsave = NULL, *bn = arg ? strtok_r(arg, ",", &bsave) : NULL; bn && nlist < 8;
+             bn = strtok_r(NULL, ",", &bsave))
+            if ((list[nlist] = find_button(bn)) >= 0) nlist++;
+        char* mode = strtok_r(NULL, " \t\r\n", &save);
+        bool any = mode && !strcmp(mode, "any");
+        double every = arg2 ? atof(arg2) : 2, since_press = 0, held = 0;
+        u64 t0 = pon_ticks_us();
+        u32 flags = 0;
+        for (;;) {
+            if (in_control(&flags)) {
+                if ((held += 0.05) >= 1.0) break;
+            } else {
+                held = 0;
+                u32 vp = rd32(0x002EEC5C);
+                bool bars = vp && (rd32(vp + 0x4C4) || rd32(vp + 0x4C8));
+                if (nlist && (bars || any) && (since_press += 0.05) >= every) {
+                    since_press = 0;
+                    int b = list[turn++ % nlist];
+                    set_button(b, true, 32767);
+                    sleep_s(0.15);
+                    set_button(b, false, 0);
+                }
+            }
+            if ((pon_ticks_us() - t0) / 1e6 >= timeout) {
+                pon_log("script", "line %d: no player control within %.0f s (GamePointers flags %08X); %s", lineno,
+                        timeout, flags, g_timeout_continue ? "continuing" : "quitting");
+                if (g_timeout_continue) return;
+                exit(3);
+            }
+            sleep_s(0.05);
+        }
+        pon_log("script", "line %d: player control after %.1f s (GamePointers flags %08X)", lineno,
+                (pon_ticks_us() - t0) / 1e6, flags);
     } else if (!strcmp(cmd, "actors")) {
         g_actors_radius = arg ? strtof(arg, NULL) : 1e9f;
         g_actors_pending = 1;
@@ -503,6 +683,36 @@ static void run_line(char* line, int lineno) {
             }
         }
         pon_log("script", "%s", text);
+    } else if (!strcmp(cmd, "poke")) {
+        // poke ADDR STEP... TYPE VALUE
+        if (!arg) return;
+        char text[256];
+        char* rest = strtok_r(NULL, "\r\n", &save);
+        snprintf(text, sizeof text, "%s %s %s", arg, arg2 ? arg2 : "", rest ? rest : "");
+        char *psave = NULL, *first = strtok_r(text, " \t\r\n", &psave);
+        MemExpr e;
+        char* type = first ? parse_expr(&e, first, &psave) : NULL;
+        char* val = strtok_r(NULL, " \t\r\n", &psave);
+        char t = !type ? 0 : !strcmp(type, "u8") ? 'b' : !strcmp(type, "u16") ? 'h' : !strcmp(type, "u32") ? 'w'
+                                                       : !strcmp(type, "f32") ? 'f' : 0;
+        if (!t || !val) {
+            pon_log("script", "line %d: poke ADDR STEP... u8|u16|u32|f32 VALUE", lineno);
+            return;
+        }
+        pthread_mutex_lock(&g_lock);
+        if (g_npokes < MAX_POKES) {
+            g_pokes[g_npokes].e = e;
+            g_pokes[g_npokes].type = t;
+            g_pokes[g_npokes].value = (u32)strtoul(val, NULL, 0);
+            g_pokes[g_npokes].fvalue = strtof(val, NULL);
+            g_npokes++;
+        }
+        unsigned seq = ++g_poke_queued;
+        pthread_mutex_unlock(&g_lock);
+        for (int i = 0; i < 40 && (int)(g_poke_applied - seq) < 0; i++) sleep_s(0.05);   // written at the next frame
+    } else if (!strcmp(cmd, "unlockall")) {
+        g_unlock_pending = 1;
+        for (int i = 0; i < 40 && g_unlock_pending; i++) sleep_s(0.05);
     } else if (!strcmp(cmd, "quit")) {
         if (g_shot[0]) {   // a pending `shot` first (taken at the next frame, then written)
             for (int i = 0; i < 40 && g_shot[0]; i++) sleep_s(0.05);
@@ -526,6 +736,9 @@ static void* script_thread(void* arg) {
 }
 
 void pon_script_start(void) {
+    const char* unlock = getenv("PON_UNLOCK_ALL");
+    g_unlock_env = unlock && *unlock && strcmp(unlock, "0") != 0;
+    if (g_unlock_env) pon_log("script", "PON_UNLOCK_ALL: every chapter of Level Select is unlocked in the front end");
     const char* path = getenv("PON_INPUT_SCRIPT");
     if (!path || !*path) return;
     FILE* f = fopen(path, "r");
@@ -534,7 +747,9 @@ void pon_script_start(void) {
         return;
     }
     g_active = true;
-    pon_log("script", "running %s", path);
+    const char* only = getenv("PON_SCRIPT_ONLY");
+    g_exclusive = only && *only && strcmp(only, "0") != 0;
+    pon_log("script", "running %s%s", path, g_exclusive ? " (script input only)" : "");
     pthread_t t;
     pthread_create(&t, NULL, script_thread, f);
     pthread_detach(t);

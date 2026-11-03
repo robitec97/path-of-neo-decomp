@@ -16,10 +16,24 @@ fight, no traps, 30 fps): `python3 -I tools/port_regress.py [OUTDIR]` (about
 4 minutes; exit code 1 on a failure).
 
 Commands: `port/host/input/script.c` (wait, until, pressuntil, press/hold/release,
-watch, watchmem, untilmem, shot, log, quit).
+watch, watchmem, untilmem, shot, log, quit; since 2026-11-03 also `untilcontrol`,
+`ontimeout continue|quit`, `poke`, `unlockall`). `PON_SCRIPT_ONLY=1` makes the
+script port 0's only input (keys typed into another window cannot leak in);
+`PON_UNLOCK_ALL=1` unlocks every chapter of Level Select without a script.
+
+Every level from Level Select (boot, LOAD GAME, Level Select, the level, its movie
+and cutscene, player control, movement, attacks, enemies; summary of traps, float
+mismatches, frame rate): `tools/port_level.py OUTDIR LEVEL` (`--list` names the
+levels; `--no-play` stops at control). Results: docs/findings/port_levels.md.
+
+```sh
+python3 -I tools/port_level.py /tmp/b3 B3_Dojo --build ~/tools/pon-port/agents/levels2
+```
 
 | Script | What it does | Needs |
 |---|---|---|
+| `to_level_select.txt` | boot, LOAD GAME slot 1, GAME MENU, every chapter unlocked (`unlockall`), LEVEL SELECT with the cursor on the first cell (RIGHT/DOWN move it, RT/LT change the page, A loads); about 30 s. `tools/port_level.py` adds the lines that load any level | `--saves-from ~/tools/pon-port/fixtures/saves_b1/U` |
+| `level_play.txt` | append once the player has control: ~30 s of movement (forward, right, back, left), attacks, 12 s idle for enemies, attacks; `play0`..`play5.png` | control (`untilcontrol`) |
 | `to_fight.txt` | append after `to_gameplay.txt`: runs into the guards' cutscene and fights them for ~20 s (closest approach to a guard in a coordinator run: 70 units) | `to_gameplay.txt` first |
 | `to_gameplay.txt` | boot, LOAD GAME slot 1, Continue Game, `B1_Lobby_Dream`, intro cutscenes skipped with A, the red pill, until the player has control (viewport letterbox flag `0x002EEC5C -> +0x4C8` back to 0); about 3-4 minutes | `--saves-from ~/tools/pon-port/fixtures/saves_b1/U` ("Matrix PON Game 1" in `B1_Lobby_Dream`) |
 | `to_menu.txt` | boot, the intro movies skipped, the first menu screen (`menu.png`: the autosave notice without saves, the main menu with `--saves`), A, `main.png`; about 30 s. The Linux/Windows smoke test (docs/PORTING.md, "Building for Linux and Windows") | nothing |

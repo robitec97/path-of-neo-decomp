@@ -16,6 +16,60 @@ natively on other platforms.
 | Audio issue in the xemu boot test | dropped (2026-11-01): the owner thinks it was the emulator, not the game |
 | Controller | an Xbox controller on the Mac through SDL3's gamepad API (2026-11-01) |
 
+## Status (end of 2026-11-03)
+
+**The owner played the Mac build** with keyboard and a real Xbox Series X
+controller ("graphic super smooth", combat works), through B1_Lobby_Dream into
+B2_Rat_Maze; their save is now in B2. They reported Neo's head bending while
+walking and a wrong camera when aiming at an enemy with a weapon (both from
+the asin/acos bug below, fixed in the owner's copy, not yet re-tried by them)
+and thought the right stick did not move the camera: it does (scripted test in
+B1, the follow camera orbits); B2's office part uses fixed overhead cameras.
+
+**15:25 kernel panic** (WindowServer watchdog): `port_replay.py -j 4` workers
+at 10-12 GB each exhausted memory and swap. Fixed in the replay (workers
+0.4-0.6 GB, `--max-mem` guard); rules: one game instance per agent, build with
+`--jobs 4` when agents run in parallel, notes in docs/findings (a reboot wipes
+/tmp), check `memory_pressure` before heavy runs.
+
+Fixed today evening (all re-validated by the coordinator where the i386 build
+changed; port-only fixes under `#ifdef PON_PORT`, i386 objects identical apart
+from the COFF timestamp):
+- Reconstruction bugs found by the differential replay (the Xbox rebuild had
+  them too): CRT 0x001FA764 is asin, not acos (`Acos_0004AE43` ->
+  skeleton poses; `CTargetLockCamera::Update`); `SkAI_BlendFocus` 0x0006E8F0
+  measured from the matrix translation; `Ss_PlayHitEffects_0002CD9D` effects at
+  the hit; `Ss_Weapon_Shoot_0002AE3B` bullets from the muzzle toward the target
+  (184cb18, 015ff1b).
+- Port: the actors' message handler 0x000B65AB through three more f32 pointer
+  types (112ab4d); breakable objects' slot 8 (0x000FA16F / 0x0010D220) called
+  with a float where the definition takes its bits as s32 (`Level_DamageObjects`,
+  `RimBg_PhysicsImpulse`).
+- Second validation batch 2 complete (docs/findings/port_replay.md); a sweep of
+  skeleton, cameras, fight AI, weapons and the controller in B1 found nothing new.
+
+**Levels** (docs/findings/port_levels.md): `unlockall` / `PON_UNLOCK_ALL=1`,
+`tools/port_level.py LEVEL` (any level, also those without a Level Select cell).
+13 of 15 levels tried reach control and play at 30 fps with no trap: B1, the
+three B2, the six B3, B4_Lafayette_Hotel, B4_Sewer_Underground, B5_Lobby.
+Open: **B5_Ascent_Rooftop does not load** (one run: nothing after the front end
+is freed), **B5_Helicopter** control never detected in 220 s (not hung).
+B6-B13 and Credits not run yet.
+
+Test tooling: `tools/port_run.py --saves-from ~/tools/pon-port/fixtures/saves_b1/U`
+(fixed first-level save; the owner's own save moves on), `PON_SCRIPT_ONLY=1`
+(the script is port 0's only input: the owner's pad reaches every instance),
+script commands `poke`, `unlockall`, `untilcontrol`, `ontimeout`.
+`tools/port_regress.py` uses the fixed save.
+
+Next (when the owner says continue):
+1. B5_Ascent_Rooftop load stall and B5_Helicopter control (port_levels.md "Next").
+2. The remaining levels B6-B13 and Credits (`runs/batch.sh` list in port_levels.md).
+3. Replay in the later levels: B4_Lafayette_Hotel is captured (replay2 build),
+   then guns/melee/vehicles/later chapters (port_replay.md "Next (later levels)").
+4. A host switch to fast-forward level movies (each costs ~1.5 min per test run).
+5. Owner feedback on the head and aim camera in the new build.
+
 ## Status (2026-11-03, midday)
 
 **Neo walks, runs and fights.** Scripted runs (below) reach player control

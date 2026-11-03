@@ -1262,7 +1262,8 @@ def notable(res):
 def main():
     sys.setrecursionlimit(20000)   # chained bases load recursively
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("captures", nargs="+")
+    ap.add_argument("captures", nargs="*")
+    ap.add_argument("--from-list", metavar="FILE", help="more capture folders, one per line")
     ap.add_argument("--build", default=os.path.expanduser(os.environ.get("PON_PORT_BUILD", "~/tools/pon-port/build")))
     ap.add_argument("--top", type=int, default=30)
     ap.add_argument("--tol", type=float, default=1e-5)
@@ -1284,7 +1285,9 @@ def main():
     ap.add_argument("--quiet", action="store_true", help="report only captures with differences, errors or stubs")
     ap.add_argument("--summary", action="store_true", help="the per-function second-validation table at the end")
     a = ap.parse_args()
-    paths = captures(a.captures)
+    paths = captures(a.captures + ([ln.strip() for ln in open(a.from_list) if ln.strip()] if a.from_list else []))
+    if not paths:
+        ap.error("no captures")
     done = {}
     if a.resume and os.path.exists(a.resume):
         for line in open(a.resume):

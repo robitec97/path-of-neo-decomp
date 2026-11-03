@@ -23,6 +23,7 @@
 //                             compare the u32 there, f> or f< the float there,
 //                             `in LO HI` the float there within [LO, HI]
 //   shot PATH                 save the next presented frame as PNG
+//   actors [RADIUS]           log the actors (GamePointers lists) near the player
 //   log TEXT                  write TEXT to the log (marks a step)
 //   quit [CODE]               exit the game
 //
@@ -257,15 +258,57 @@ static void log_player(void) {
         pon_log("watch", "frame %llu: no player", (unsigned long long)g_frames);
         return;
     }
-    pon_log("watch", "frame %llu: player 0x%08X pos %.3f %.3f %.3f world %.3f %.3f %.3f buttons %08X",
+    // The nearest other actor of GamePointers' lists (horizontal distance).
+    f32 px = rdf32(actor + 0xCC), pz = rdf32(actor + 0xD4), best = 1e30f;
+    u32 nearest = 0;
+    int n = 0;
+    for (u32 list = 0x14C; list <= 0x150; list += 4)
+        for (u32 a = rd32(gp + list); a >= 0x10000 && n < 2000; a = rd32(a + 0x80), n++) {
+            if (a == actor || !rd32(a + 0x178)) continue;   // the player; actors without AI
+            f32 dx = rdf32(a + 0xCC) - px, dz = rdf32(a + 0xD4) - pz;
+            f32 d = __builtin_sqrtf(dx * dx + dz * dz);
+            if (d < best) best = d, nearest = a;
+        }
+    pon_log("watch", "frame %llu: player 0x%08X pos %.3f %.3f %.3f world %.3f %.3f %.3f buttons %08X nearest %08X %.1f",
             (unsigned long long)g_frames, actor, rdf32(actor + 0xCC), rdf32(actor + 0xD0), rdf32(actor + 0xD4),
-            rdf32(actor + 0x70), rdf32(actor + 0x74), rdf32(actor + 0x78), rd32(actor + 0xA0));
+            rdf32(actor + 0x70), rdf32(actor + 0x74), rdf32(actor + 0x78), rd32(actor + 0xA0), nearest,
+            nearest ? best : -1.0f);
+}
+
+// The actors of GamePointers' two lists (+0x14C, +0x150; linked through actor +0x80)
+// within `radius` of the player: address, id (+0x14C), flags (+0x88), position
+// (+0xCC), distance. Runs at the next frame (guest lock held).
+static volatile int g_actors_pending;
+static float g_actors_radius;
+
+static void log_actors(void) {
+    u32 gp = rd32(0x002EEC54);
+    if (!gp) return;
+    u32 player = rd32(gp + 0x144);
+    f32 px = player ? rdf32(player + 0xCC) : 0, py = player ? rdf32(player + 0xD0) : 0,
+        pz = player ? rdf32(player + 0xD4) : 0;
+    int n = 0, shown = 0;
+    for (u32 list = 0x14C; list <= 0x150; list += 4)
+        for (u32 a = rd32(gp + list); a >= 0x10000 && n < 2000; a = rd32(a + 0x80), n++) {
+            f32 x = rdf32(a + 0xCC), y = rdf32(a + 0xD0), z = rdf32(a + 0xD4);
+            f32 dx = x - px, dy = y - py, dz = z - pz;
+            f32 d = __builtin_sqrtf(dx * dx + dy * dy + dz * dz);
+            if (d > g_actors_radius) continue;
+            shown++;
+            pon_log("actors", "%s 0x%08X id %d flags %08X ai %08X pos %.1f %.1f %.1f dist %.1f%s", list == 0x14C ? "A" : "B",
+                    a, (s32)rd32(a + 0x14C), rd32(a + 0x88), rd32(a + 0x178), x, y, z, d, a == player ? " PLAYER" : "");
+        }
+    pon_log("actors", "%d actors, %d within %.0f", n, shown, g_actors_radius);
 }
 
 // Called by d3d_device.c after each presented frame (guest lock held).
 void pon_script_on_frame(void) {
     if (!g_active) return;
     g_frames++;
+    if (g_actors_pending) {
+        g_actors_pending = 0;
+        log_actors();
+    }
     if (g_watch && g_frames % g_watch == 0) {
         log_player();
         log_watches();
@@ -441,6 +484,10 @@ static void run_line(char* line, int lineno) {
             sleep_s(0.05);
         }
         pon_log("script", "line %d: memory condition met", lineno);
+    } else if (!strcmp(cmd, "actors")) {
+        g_actors_radius = arg ? strtof(arg, NULL) : 1e9f;
+        g_actors_pending = 1;
+        for (int i = 0; i < 40 && g_actors_pending; i++) sleep_s(0.05);
     } else if (!strcmp(cmd, "shot")) {
         if (!arg) return;
         pthread_mutex_lock(&g_lock);

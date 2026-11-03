@@ -16,10 +16,10 @@
 //   PON_REPLAY_ARM=FILE       count calls only once FILE exists (e.g. a PNG written by the
 //                             input script's `shot`, to start at a chosen moment)
 //   PON_REPLAY_MATCH="I EXPR" only calls whose argument I (0 = first, `this` for methods)
-//                             equals EXPR: an address then steps, *N reads the u32 at the
-//                             current address and adds N, +N adds N (as script.c's
-//                             `watchmem`), e.g. "0 0x002EEC54 *0x144 *0x468" for the
-//                             player's character controller
+//                             equals the u32 at EXPR: an address then steps, *N reads the
+//                             u32 at the current address and adds N, +N adds N (as
+//                             script.c's `watchmem`), e.g. "0 0x002EEC54 *0x144 *0x468" for
+//                             the player's character controller (the word at player actor + 0x468)
 //
 // A capture directory holds meta.txt (key=value: function, arguments and their
 // wasm types, the shadow stack, the result), pre.dump (every non-zero page of
@@ -389,7 +389,7 @@ int pon_replay_enter(u32 addr, const char* sig, const u64* args, u32 nargs) {
         g_funcs[g_nfuncs++].addr = addr;
     }
     if (g.match_arg >= 0) {
-        if ((u32)g.match_arg >= nargs || (u32)args[g.match_arg] != eval_match()) return -1;
+        if ((u32)g.match_arg >= nargs || (u32)args[g.match_arg] != rd32(eval_match())) return -1;
     }
     u32 call = g_funcs[f].calls++;
     if (call < g.skip || g_funcs[f].captured >= g.count || (call - g.skip) % g.every) return -1;

@@ -16,6 +16,49 @@ natively on other platforms.
 | Audio issue in the xemu boot test | dropped (2026-11-01): the owner thinks it was the emulator, not the game |
 | Controller | an Xbox controller on the Mac through SDL3's gamepad API (2026-11-01) |
 
+## Status (2026-11-03, midday)
+
+**Neo walks, runs and fights.** Scripted runs (below) reach player control
+in `B1_Lobby_Dream`: the stick moves him in every direction, walls stop him,
+the guards' cutscene triggers and the fight works (closest approach to a guard
+in 20 s of fighting: 70 units, no interpenetration). The owner's copy in
+`~/tools/pon-port/play/` has this build (yesterday's kept as
+`PathOfNeo.2026-11-02`).
+
+Root causes (x86 behaviour the port had lost; all fixed in
+`tools/port/PonPort.cpp` for every function, not per call site):
+- **Struct results returned in EAX.** MSVC returns the hidden result pointer
+  of a function returning a structure by value (`sret`) in EAX, and game code
+  uses it: `SX2CharacterController::Move`/`Init` call `GameToHavokMatrix`
+  through `Mat4* GameMatrixToHavok(Mat4* result, const Mat4*)`;
+  `hkGskAgent::getClosestPoint` and `getEarlyOut` return `hkBool` by value and
+  callers read it through the pointer; `AIHeader::Backward/Left`, the navmesh
+  projections, `Vec3_Lerp`, `Quat::Rotate` and 40 more. The port's call adapter
+  gave such callers NULL, so the character controller read its target matrix
+  from guest address 0 (Neo pulled toward the origin, collision results lost).
+  `sretReturns()` makes every defined `sret` function return its pointer and
+  every indirect `sret` call expect it.
+- **ECX ignored by non-thiscall callees.** A direct call declared `thiscall`
+  to a function that is not (x86: `this` in ECX, ignored; the arguments on the
+  stack) shifted every argument by one in the port (`WsActor::Hit` ->
+  `Script_HurtActor`, the melee and bullet hits). `adaptCalls()` now drops the
+  ECX argument (or supplies `this = 0` the other way round), from the
+  conventions recorded before they are erased (39 sites, 2 that mattered).
+- Four reconstructed functions now return what the original leaves in EAX and
+  callers use (`Vec3_ClampToSphere`, `Level_ClampToTrigger` and
+  `mgPositioned::GetPosition` return `out`, `CAudioManWave::setIsLooping`
+  TRUE): re-VALIDATED with `ret=` checks; the i386 objects of these four
+  changed accordingly.
+- Yesterday's three float-type fixes stay (they are needed too).
+
+**Unattended test runs**: `PON_INPUT_SCRIPT` drives controller port 0 from a
+script (`port/host/input/script.c`: wait, until LOGTEXT, untilmem/pressuntil on
+memory conditions, press/hold/release, watch/watchmem, actors, shot, quit),
+`PON_DATA` gives a private data folder, `tools/port_run.py` runs a script with
+a time limit (only its own process) and copies the owner's saves with
+`--saves`; `tools/port_scripts/to_gameplay.txt` goes from boot through LOAD
+GAME and the intro to player control in about 170 s.
+
 ## Status (end of 2026-11-02)
 
 **Plays natively on the Mac** (`~/tools/pon-port/build/PathOfNeo.app`, or
@@ -59,7 +102,7 @@ points) per frame between the port and xemu running the original.
 | Havok, all ranges | reconstructed; every function the port reaches exists. Re-validated by the coordinator on 2026-11-02: part 1 0x182000-0x193FFF (328, incl. the 0x00188E30 test fix), phantoms and unary action (73), motions/deactivators/contact constraint/solver step (96), keyframe/inertia/convex sweep shape (35+22 welder file), solver/key check/Jacobian builders (13), constraints/rigid body/cinfo (77), simulation island/entity callbacks/contact managers (68), 3-axis sweep (42), geometry utility (50), box-box/GSK/penetration/AABB/collectors/reflection (103 incl. neighbours); thunks 0x001A7850/0x001A7860/0x001AD450/0x001B10E0 and 0x001A7750 written out |
 | Havok `hkWorld.cpp` | the 8 functions that failed the coordinator's re-validation are VALIDATED (hk-world agent): one real bug (0x001A9AC0 queued no merge for a constraint whose second body is fixed; harmless at run time), seven test problems (docs/findings/hkWorld.md). A recorded run of the whole file (123 addresses) and mutation checks are still to do |
 
-Next items:
+Next items (2026-11-02; items 1, 2 and 4 done on 2026-11-03, see above):
 1. Owner test of the three float fixes (build in `~/tools/pon-port/build`).
 2. The remaining `[FLOAT MISMATCH]` lines of a run into the first level.
 3. One recorded validation run of all of hkWorld.cpp (123 addresses).

@@ -9,16 +9,17 @@ original data is read from the owner's own disc image at run time, and the
 Xbox libraries are replaced by a platform layer on SDL3 and OpenGL. No game
 data is redistributed; the repository is private and for personal use.
 
-## Status (2026-11-02)
+## Status (2026-11-03)
 
 | Milestone | State |
 |---|---|
-| Shiny's game code (`.text` `0x00011000`-`0x0017BBAC`) | **8,491 / 8,491 functions VALIDATED (1,478,536 bytes, 100%)** since 2026-10-17: every seed passes and every instruction of the original runs ([`docs/PROGRESS.md`](docs/PROGRESS.md)) |
+| Shiny's game code (`.text` `0x00011000`-`0x0017BBAC`) | **8,491 / 8,491 functions VALIDATED (100%)** since 2026-10-17: every seed passes and every instruction of the original runs ([`docs/PROGRESS.md`](docs/PROGRESS.md)) |
 | Boot test on the Xbox (xemu) | the rebuilt code linked into the original XBE plays the opening through to player control (2026-10-20, [`docs/BOOT_TEST.md`](docs/BOOT_TEST.md)) |
-| Native macOS port (Apple silicon) | boots from the disc image and plays: intro movies with sound, menus, NEW GAME, the first level (`B1_Lobby_Dream`) with the keyboard, saves. First level played on 2026-11-02. Xbox controllers are supported through SDL3 but not yet tried with a real pad |
-| Havok physics (library, reconstructed for the port) | in progress: 1,296 Havok functions VALIDATED. Still being written or fixed: the 3-axis sweep broad phase, simulation islands, the convex hull builder, box-box/GSK collision utilities, 8 `hkWorld` functions. Until then, movement and collisions in the port are wrong (Neo gets stuck and walks through NPCs) |
+| Havok physics (library, reconstructed for the port) | every function the port reaches is reconstructed and VALIDATED against the original (`src/havok/`; `hkWorld.cpp` finished with mutation checks on 2026-11-03) |
+| Native macOS port (Apple silicon) | **playable**: intro movies with sound, menus, NEW GAME / LOAD, the first level `B1_Lobby_Dream` with Neo walking, running, fighting the guards, collisions with walls and characters; saves; 30 fps as on the Xbox, frame pacing locked to the display, fullscreen, a settings file, rendering at 2x (up to 4x) resolution. Keyboard or Xbox controller (SDL3; not yet tried with a real pad) |
+| Linux and Windows | builds from the Mac (`tools/build_port_cross.py`): linux-arm64 in a VM and windows-x64 under Wine reach player control in the first level; linux-x64 reaches the menus. Not yet run on real hardware |
+| Port checks | scripted unattended runs (`tools/port_run.py`, `tools/port_scripts/`) and a differential replay tool that runs the original x86 code on the port's memory and compares (`tools/port_replay.py`) |
 | Libraries replaced in the port | C runtime and zlib, files and saves, Direct3D 8 + XGRAPHICS on OpenGL 4.1, the 93 NV2A shaders translated to GLSL, DirectSound on a software mixer, CRI Sofdec movies on pl_mpeg, XInput on SDL3 gamepads and the keyboard |
-| Not started | Windows and Linux builds (same code, planned), 60 Hz pacing, resolution scaling and fullscreen, a regression suite against xemu |
 
 Plans, decisions and the detailed status of the port: [`docs/PORTING.md`](docs/PORTING.md).
 

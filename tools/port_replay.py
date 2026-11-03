@@ -97,6 +97,13 @@ def f64(v):
 _bases = {}
 
 
+def load_base(path):
+    """A run's base dump (cached: chained bases share their parents' pages)."""
+    if path not in _bases:
+        _bases[path] = Dump(path)
+    return _bases[path]
+
+
 class Dump:
     """A page dump of port/host/replay.c: ranges in use and {page address: bytes}.
     A delta dump ("BASE" after the ranges) takes the pages it does not list from
@@ -115,7 +122,19 @@ class Dump:
         mv = memoryview(data)
         o = 12 + 8 * n
         xor_ref = None
-        if data[o:o + 4] == b"XOR1":
+        if data[o:o + 4] == b"BASD":
+            # A chained base: the previous base's pages (within these ranges), then
+            # the pages that differ, stored XOR the previous base's page.
+            parent = load_base(os.path.join(os.path.dirname(os.path.abspath(path)), f"base_{u32(data, o + 4)}.dump"))
+            o += 8
+            rs = merge(self.ranges)
+            starts = [r[0] for r in rs]
+            for a, pg in parent.pages.items():
+                i = bisect.bisect_right(starts, a) - 1
+                if i >= 0 and a < rs[i][1]:
+                    self.pages[a] = pg
+            xor_ref = parent.pages.get
+        elif data[o:o + 4] == b"XOR1":
             o += 4
             xor_ref = ref
         elif data[o:o + 4] in (b"BASE", b"BAS2", b"BAS3"):
@@ -128,10 +147,7 @@ class Dump:
             else:
                 bpath = os.path.join(run_dir, "base.dump")
                 o += 4
-            if bpath not in _bases:
-                _bases.clear()
-                _bases[bpath] = Dump(bpath)
-            base = _bases[bpath]
+            base = load_base(bpath)
             rs = merge(self.ranges)
             starts = [r[0] for r in rs]
             for a, pg in base.pages.items():
@@ -147,7 +163,10 @@ class Dump:
                 r = base.pages.get(a) if xor_ref == "base" else xor_ref(a)
                 if r is not None:
                     page = (int.from_bytes(page, "little") ^ int.from_bytes(r, "little")).to_bytes(PAGE, "little")
-            self.pages[a] = page
+            if page == ZERO and xor_ref is not None and xor_ref != "base" and a in self.pages:
+                del self.pages[a]          # (a chained base: the page became zero)
+            else:
+                self.pages[a] = page
             o += 4 + PAGE
         else:
             print(f"warning: {path} is truncated (the run stopped during the capture?)")
@@ -900,7 +919,17 @@ def replay_one(path):
     try:
         cap = Capture(path)
     except (ValueError, SystemExit) as e:
-        return f"== {os.path.basename(path)}: {e}\n", None
+        meta = {}
+        try:
+            for line in open(os.path.join(path, "meta.txt")):
+                k, _, v = line.rstrip("\n").partition("=")
+                meta[k] = v
+        except OSError:
+            pass
+        return f"== {os.path.basename(path)}: {e}\n", \
+            dict(capture=os.path.basename(path), addr=meta.get("addr", "?"), name=meta.get("name"),
+                 error="never returned" if "exit state" in str(e) else str(e), noexit="exit state" in str(e),
+                 ret_same=None, real=0, rounding=0, stubbed=[], diffs=[])
     try:
         rp = Replay(cap, build, kernel, a.limit, a.calls)
         rp.run()
@@ -919,14 +948,64 @@ def replay_one(path):
     return out.getvalue(), res
 
 
+BENIGN_STUBS = ("malloc", "free", "_aligned", "realloc", "_nh", "kernel RtlEnterCriticalSection",
+                "kernel RtlLeaveCriticalSection", "GetCurrentThreadId")
+
+
+def classify(res):
+    """identical | rounding | real | host | interleaved | not replayable | never returned."""
+    if res.get("noexit"):
+        return "never returned"
+    if res["error"]:
+        return "not replayable"
+    differs = res["ret_same"] is False or res["real"]
+    if not differs:
+        return "rounding" if res["rounding"] else "identical"
+    if res.get("interleaved"):
+        return "interleaved"
+    if any(not st.startswith(BENIGN_STUBS) for st in res["stubbed"]) or res.get("lazy"):
+        return "host"
+    return "real"
+
+
+def summarize(results):
+    """The second-validation table: per function, the worst class of its captures."""
+    order = ["real", "rounding", "host", "interleaved", "not replayable", "never returned", "identical"]
+    per = {}
+    for r in results:
+        c = classify(r)
+        k = (r["addr"], r["name"])
+        if k not in per or order.index(c) < order.index(per[k]):
+            per[k] = c
+    counts = {c: sum(1 for v in per.values() if v == c) for c in order}
+    capc = {c: sum(1 for r in results if classify(r) == c) for c in order}
+    print(f"== second validation: {len(per)} functions captured ({len(results)} captures)")
+    for c in order:
+        print(f"   {c:15s} {counts[c]:5d} functions  {capc[c]:5d} captures")
+    real = [r for r in results if classify(r) in ("real", "rounding")]
+
+    def severity(r):
+        ints = sum(1 for d in r["diffs"] if d["kind"] == "int")
+        rel = max([d["rel"] or 0 for d in r["diffs"] if d["kind"] == "float"] + [0])
+        return (r["ret_same"] is False, ints, rel)
+    real.sort(key=severity, reverse=True)
+    if real:
+        print("== differences beyond rounding / rounding only, ranked:")
+    for r in real:
+        d0 = r["diffs"][0] if r["diffs"] else None
+        first = f"{d0['where']}: port {d0['words'][0][1]:#x} original {d0['words'][0][2]:#x}" \
+            if d0 and d0["words"] and d0["words"][0][1] is not None and d0["words"][0][2] is not None else ""
+        print(f"   {r['addr']} {r['name']} [{r['capture']}] {classify(r)}: return "
+              f"{'DIFFERENT' if r['ret_same'] is False else 'same'}, {r['real']} groups; {first}")
+    return per
+
+
 def notable(res):
-    benign = ("malloc", "free", "_aligned", "realloc", "_nh", "kernel RtlEnterCriticalSection",
-              "kernel RtlLeaveCriticalSection", "GetCurrentThreadId")
-    return res is None or res["error"] or res["ret_same"] is False or res["real"] or res["rounding"] or \
-        any(not s.startswith(benign) for s in res["stubbed"]) or res.get("lazy")
+    return res is None or classify(res) != "identical"
 
 
 def main():
+    sys.setrecursionlimit(20000)   # chained bases load recursively
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("captures", nargs="+")
     ap.add_argument("--build", default=os.path.expanduser(os.environ.get("PON_PORT_BUILD", "~/tools/pon-port/build")))
@@ -939,6 +1018,7 @@ def main():
                     help="skip the second run (stack filled with 0xA7) that tells uninitialised data apart")
     ap.add_argument("-j", "--jobs", type=int, default=1, help="replay captures in N processes")
     ap.add_argument("--quiet", action="store_true", help="report only captures with differences, errors or stubs")
+    ap.add_argument("--summary", action="store_true", help="the per-function second-validation table at the end")
     a = ap.parse_args()
     paths = captures(a.captures)
     results = []
@@ -958,6 +1038,8 @@ def main():
     same = sum(1 for r in results if not notable(r))
     print(f"== {len(paths)} captures: {same} identical to the original (beyond stack addresses and "
           f"uninitialised data), {len(results) - same} with differences, errors or stubbed calls")
+    if a.summary:
+        summarize(results)
     if a.json:
         json.dump(results, open(a.json, "w"), indent=1)
 

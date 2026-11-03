@@ -17,6 +17,9 @@
 //                             the input script's `shot`, to start at a chosen moment); each
 //                             further file that appears starts a new stage: the call and
 //                             capture counts start again (a host thread polls every 20 ms)
+//   PON_REPLAY_WINDOW=SECONDS after each arming, capture only for this much game time
+//                             (time spent writing captures not counted); functions with a
+//                             per-function COUNT are exempt (0 = no limit, the default)
 //   PON_REPLAY_MATCH="I EXPR" only calls whose argument I (0 = first, `this` for methods)
 //                             equals the u32 at EXPR: an address then steps, *N reads the
 //                             u32 at the current address and adds N, +N adds N (as
@@ -35,7 +38,8 @@
 // non-zero page in use then; a pre.dump holds only the pages that differ from
 // the base (so a capture costs a few kB to MB, not the 20+ MB of the whole
 // state). When a capture differs from the base in more than REBASE_PAGES pages,
-// the next capture that is not nested in another writes a new base (base_N).
+// the next capture that is not nested in another writes a new base (base_N),
+// itself stored as the pages that differ from base_N-1 ("BASD", u32 N-1).
 // Dump format (gzip when the system's libz loads, else raw): "PONRPAG1", u32
 // range count, (start, end) pairs, then a marker: "BAS3", u32 N (pre.dump: pages
 // not listed are those of base_N.dump; a listed page is stored XOR the base's
@@ -73,7 +77,7 @@ u32 w2c_pon_GetCurrentThreadId(struct w2c_pon* ctx);              // threads.c
 #define FUNC_SLOTS 32768   // open addressing; up to ~20,000 wrapped functions
 #define MAX_ACTIVE 32
 #define STACK_SIZE 0x00100000u  // the main thread's shadow stack (tools/build_port.py)
-#define REBASE_PAGES 400u
+#define REBASE_PAGES 128u
 #define MAX_ARMS 8
 
 // ---- gzip through the system's libz (no link flag needed) --------------------------------
@@ -128,6 +132,7 @@ static struct {
     int narm;
     volatile int stage;   // arm files seen so far (the poll thread)
     volatile u64 stage_us, last_capture_us;
+    u64 window_us, cost_us, stage_seen_us, stage_cost_us;   // capture window, time spent capturing
     int cur_stage;        // the stage the counters belong to
     Match match[MAX_MATCH];
     int nmatch;
@@ -166,6 +171,12 @@ static void parse_setting(Setting* st, const char* env, u32 def) {
             st->value[st->n++] = (u32)strtoul(colon + 1, NULL, 0);
         }
     }
+}
+
+static bool has_setting(const Setting* st, u32 func) {
+    for (int i = 0; i < st->n; i++)
+        if (st->func[i] == func) return true;
+    return false;
 }
 
 static u32 setting(const Setting* st, u32 func) {
@@ -241,6 +252,7 @@ static void init(void) {
         g.stage = g.cur_stage = 1;
     }
     if ((s = getenv("PON_REPLAY_MATCH")) && *s) parse_match(s);
+    if ((s = getenv("PON_REPLAY_WINDOW")) && *s) g.window_us = (u64)(atof(s) * 1e6);
     void* z = dlopen("/usr/lib/libz.1.dylib", RTLD_NOW | RTLD_LOCAL);
     if (z) {
         p_gzopen = (void* (*)(const char*, const char*))dlsym(z, "gzopen");
@@ -411,6 +423,7 @@ static void meta_line(const char* path, const char* fmt, ...) {
 }
 
 static int begin(u32 addr, u32 call, const char* sig, const u64* args, u32 nargs) {
+    u64 t_begin = pon_ticks_us();
     int slot = -1;
     for (int i = 0; i < MAX_ACTIVE; i++)
         if (!g_active[i].used) {
@@ -452,26 +465,40 @@ static int begin(u32 addr, u32 call, const char* sig, const u64* args, u32 nargs
     char path[1100];
     Out o;
     if (!g_have_base || (g_last_delta > REBASE_PAGES && g_nactive == 0)) {
-        if (g_have_base) g_base_index++;
-        snap_free(&g_base);
-        g_have_base = true;
-        snprintf(path, sizeof path, "%s/base_%u.dump", g.dir, g_base_index);
+        // A new base: the first one whole, later ones as the pages that differ from the previous base.
+        u32 index = g_have_base ? g_base_index + 1 : 0;
+        snprintf(path, sizeof path, "%s/base_%u.dump", g.dir, index);
         if (!out_open(&o, path)) {
             pon_log("replay", "cannot write %s", path);
             c->used = false;
             return -1;
         }
         write_header(&o, &c->pre);
+        if (g_have_base) {
+            out_write(&o, "BASD", 4);
+            out_write(&o, &g_base_index, 4);
+        }
+        Snap nb;
+        memset(&nb, 0, sizeof nb);
+        u32 cur = 0, written = 0;
         for (u32 i = 0; i < c->pre.n; i++)
-            for (u32 a = c->pre.r[2 * i]; a < c->pre.r[2 * i + 1]; a += PAGE)
-                if (memcmp(gptr(a), k_zero, PAGE)) {
-                    snap_add(&g_base, a, gptr(a));
-                    write_page(&o, a, gptr(a));
+            for (u32 a = c->pre.r[2 * i]; a < c->pre.r[2 * i + 1]; a += PAGE) {
+                const u8* parent = g_have_base ? snap_at(&g_base, a, &cur) : NULL;
+                bool nonzero = memcmp(gptr(a), k_zero, PAGE) != 0;
+                if (nonzero) snap_add(&nb, a, gptr(a));
+                if (memcmp(gptr(a), parent ? parent : k_zero, PAGE)) {
+                    write_page_xor(&o, a, gptr(a), parent);
+                    written++;
                 }
+            }
         u32 end = 0xFFFFFFFFu;
         out_write(&o, &end, 4);
         out_close(&o);
-        pon_log("replay", "base snapshot %u: %u pages (%.0f ms)", g_base_index, g_base.n,
+        snap_free(&g_base);
+        g_base = nb;
+        g_base_index = index;
+        g_have_base = true;
+        pon_log("replay", "base snapshot %u: %u pages, %u written (%.0f ms)", g_base_index, g_base.n, written,
                 (pon_ticks_us() - c->t0) / 1000.0);
     }
     snprintf(path, sizeof path, "%s/pre.dump", c->path);
@@ -502,11 +529,13 @@ static int begin(u32 addr, u32 call, const char* sig, const u64* args, u32 nargs
     pon_log("replay", "capture %u: %s (0x%08X) call %u, %u pages differ from the base, %.0f ms", c->seq,
             pon_name(addr), addr, call, c->delta.n, (pon_ticks_us() - c->t0) / 1000.0);
     c->t0 = g.last_capture_us = pon_ticks_us();
+    g.cost_us += c->t0 - t_begin;
     return slot;
 }
 
 static void finish(Capture* c, char rt, u64 ret) {
-    u64 t_body = pon_ticks_us() - c->t0;
+    u64 t_finish = pon_ticks_us();
+    u64 t_body = t_finish - c->t0;
     char meta[1100], path[1100];
     snprintf(meta, sizeof meta, "%s/meta.txt", c->path);
     snprintf(path, sizeof path, "%s/post.dump", c->path);
@@ -567,6 +596,7 @@ static void finish(Capture* c, char rt, u64 ret) {
     c->used = false;
     g_nactive--;
     g.last_capture_us = pon_ticks_us();
+    g.cost_us += g.last_capture_us - t_finish;
 }
 
 // ---- the hooks the generated wrappers call -----------------------------------------------------
@@ -588,8 +618,13 @@ int pon_replay_enter(u32 addr, const char* sig, const u64* args, u32 nargs) {
     if (stage != g.cur_stage) {
         g.cur_stage = stage;
         for (u32 i = 0; i < FUNC_SLOTS; i++) g_funcs[i].calls = g_funcs[i].captured = 0;
+        g.stage_seen_us = pon_ticks_us();
+        g.stage_cost_us = g.cost_us;
         pon_log("replay", "armed: stage %d (%s exists)", stage, g.narm ? g.arm[stage - 1] : "");
     }
+    if (g.window_us && !has_setting(&g.count, addr) &&
+        pon_ticks_us() - g.stage_seen_us - (g.cost_us - g.stage_cost_us) > g.window_us)
+        return -1;   // the stage's capture window is over
     int f = func_slot(addr);
     if (f < 0) return -1;
     if (!matches(addr, args, nargs)) return -1;

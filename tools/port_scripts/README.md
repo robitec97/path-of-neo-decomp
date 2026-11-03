@@ -8,6 +8,10 @@ python3 -I tools/port_run.py /tmp/run1 --saves --seconds 330 \
     --script tools/port_scripts/to_gameplay.txt --append my_test.txt
 ```
 
+Regression test of the whole path (boot, LOAD GAME, control, movement, the
+fight, no traps, 30 fps): `python3 -I tools/port_regress.py [OUTDIR]` (about
+4 minutes; exit code 1 on a failure).
+
 Commands: `port/host/input/script.c` (wait, until, pressuntil, press/hold/release,
 watch, watchmem, untilmem, shot, log, quit).
 

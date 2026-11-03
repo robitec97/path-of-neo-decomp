@@ -95,7 +95,13 @@ struct CtlActorAI {
     u32 m_5D4;                  // 0x5D4: 0x50 fixes the camera (yaw 180, actor 0); 0x80, 0x80000
     u32 m_5D8;                  // 0x5D8: 0xFE4000 tested
     u8 m_5DC[0x5F0 - 0x5DC];
+#ifdef PON_PORT
+    // The port: 0x000B65AB returns x87 (double there); an indirect call must use the
+    // definition's type, or arm64 reads the result from the wrong register.
+    x87 (*message)(s32 id, CtlActorAI* ai, s32 a3);
+#else
     f32 (*message)(s32 id, CtlActorAI* ai, s32 a3);  // 0x5F0: 0x000B65AB; message 0x26 returns a float
+#endif
     u8 m_5F4[0x680 - 0x5F4];
     void* m_680;                // 0x680
     void* m_684;                // 0x684

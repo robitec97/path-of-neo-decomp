@@ -1708,7 +1708,8 @@ static inline bool hkAgentEntryLess(const hkIslandAgentEntry& a, const hkIslandA
 // PON_TEST: poke=0x40200120:0x40400200 poke=0x40200124:0x40400300
 // PON_TEST: poke=0x40300100:{0x40400100|0x40400200} poke=0x40300104:{0x40400200|0x40400300} poke=0x40300108:0x40500100
 // PON_TEST: poke=0x40300110:0x40400200 poke=0x40300114:{0x40400200|0x40400300} poke=0x40300118:0x40500100
-// PON_TEST: poke=0x40400104:1 poke=0x40400204:2 poke=0x40400304:3 poke=0x40500100:0x0029F0B0 poke=0x40500108:0x40500100
+// PON_TEST: poke=0x40400104:1 poke=0x40400204:2 poke=0x40400304:3 poke=0x40500100:0x002B0D08 poke=0x40500108:0x40500200
+// PON_TEST: poke=0x40500200:0x002B3080
 // PON_TEST: out=0x001A80F0:ecx@0:{0x40600100} out=0x001A80F0:ecx@4:{0}
 // PON_TEST: out=0x001A80F0:ecx@8:{0x80000000|0x80000001|0x80000002|0x80000003|0x80000008}
 PON_FUNC(0x001A9450) void hkSimulationIsland_mergeAgents_001A9450(hkArray<hkIslandAgentEntry>* dst,
@@ -1841,7 +1842,7 @@ static inline void hkWorld_queueIslandMerge(hkWorld* world, hkEntity* a, hkEntit
 // meanwhile), takes the given constraints, queues merges with the non-fixed
 // bodies of its constraints and actions, and takes over its actions from the
 // fixed island. The entities of the actions accumulate in one local list.
-// PON_TEST: conv=thiscall args=ptr,ptr ret=void use=stack poke=0x4F00022C:{0|1} poke=0x40000140:{0|1}
+// PON_TEST: conv=thiscall args=ptr,ptr ret=void use=stack poke=0x4F00022C:{0|1} poke=0x40000140:{0|0|1}
 // PON_TEST: poke=0x40000144:0x40200100 poke=0x40200158:0x40300100 poke=0x4020015C:{0|1} poke=0x40200160:{1|4}
 // PON_TEST: poke=0x40200100:0x002B2FDC poke=0x40100100:0x40400100 poke=0x40100104:{0|1|2}
 // PON_TEST: poke=0x40400100:0x40500100 poke=0x40400104:0x40500200 poke=0x40500100:0x0029F1D0 poke=0x40500200:0x0029F1D0
@@ -1849,7 +1850,7 @@ static inline void hkWorld_queueIslandMerge(hkWorld* world, hkEntity* a, hkEntit
 // PON_TEST: poke=0x4050010C:{0x40000100|0x40700100} poke=0x40500110:{0x40000100|0x40700100} poke=0x40700140:{0|1}
 // PON_TEST: poke=0x4050020C:{0x40000100|0x40700100} poke=0x40500210:{0x40000100|0x40700100}
 // PON_TEST: stub=0x001AD630:{11|2|7}
-// PON_TEST: poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|2} poke=0x4F000128:{1|2|4}
+// PON_TEST: poke=0x4F000120:0x40800100 poke=0x4F000124:{0|1|2} poke=0x4F000128:{0x80000000|1|2|4|0x80000000}
 // PON_TEST: poke=0x40000194:0x40900100 poke=0x40000198:{0|1|2} poke=0x40900100:0x40A00100 poke=0x40900104:0x40A00200
 // PON_TEST: poke=0x40A00100:0x0029EAA8 poke=0x40A00200:0x0029EAA8 poke=0x4F00012C:0x40B00100
 // PON_TEST: poke=0x40B0014C:0x40C00100 poke=0x40B00150:{0|1|2} poke=0x40C00100:{0x40A00100|0x40A00200} poke=0x40C00104:0x40A00200

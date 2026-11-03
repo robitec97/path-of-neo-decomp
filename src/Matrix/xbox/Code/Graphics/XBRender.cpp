@@ -163,7 +163,16 @@ PON_FUNC(0x00177DE4) void XBRender_DisplaySlot3() {
 // Platform slot 0x2EF28C: forwards five floats to the slot at 0x2EF434.
 // PON_TEST: args=float,float,float,float,float ret=void seeds=16 poke=0x002EF434:0x00123450
 PON_FUNC(0x00177DEF) void XBRender_Forward434(f32 a, f32 b, f32 c, f32 d, f32 e) {
+#ifdef PON_PORT
+    // The port: the slot holds Viewport_Create (0x000A7306), whose second and
+    // third arguments are integers. x86 copied five stack words whatever their
+    // type; arm64 passes floats and integers in different registers, so the
+    // integers' bits are moved over explicitly.
+    ((void (*)(f32, s32, s32, f32, f32))g_xbPlatformFn_002EF434)(a, __builtin_bit_cast(s32, b),
+                                                                 __builtin_bit_cast(s32, c), d, e);
+#else
     g_xbPlatformFn_002EF434(a, b, c, d, e);
+#endif
 }
 
 // Platform slot 0x2EF294: forwards (int, four floats) to the slot at 0x2EF43C.

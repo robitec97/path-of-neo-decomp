@@ -3,6 +3,7 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include "runtime.h"
@@ -214,9 +215,18 @@ bool pon_call_indirect_miss(const wasm_rt_funcref_table_t* table, wasm_rt_func_t
         return false;
     }
     snprintf(key, sizeof key, "sig:%08X", index);
-    (void)expected;
-    pon_log_once(key, "indirect call to 0x%08X (%s) with another signature than its definition; called anyway",
-                 index, pon_name(index));
+    // Integer-only mismatches (extra or missing i32 arguments, an ignored i32
+    // result) behave as on x86. A float in either signature that the other
+    // does not have in the same place (f32 vs f64, int vs float) is read from
+    // the wrong register on arm64: logged with the caller's backtrace.
+    const char* want = pon_func_type_name(expected);
+    const char* have = pon_func_type_name(table->data[index].func_type);
+    bool floats = strchr(want, 'f') || strchr(have, 'f');
+    if (once(key)) {
+        pon_log("once", "indirect call to 0x%08X (%s) as %s, defined as %s%s; called anyway", index, pon_name(index),
+                want, have, floats ? " [FLOAT MISMATCH: wrong values on arm64]" : "");
+        if (floats) backtrace_log();
+    }
     return true;
 }
 

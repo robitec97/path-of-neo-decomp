@@ -15,27 +15,63 @@ destruction). Its .rdata (vftables 0x002B1E1C-0x002B1FB8, timer strings
 0x002B1EDC-0x002B1F40) bounds it; the next object (hkUnaryAction, 0x001AB9D0)
 starts after 0x001AB9CF.
 
-## Status (end of session)
+## Status (2026-11-02 re-validation)
 
-119 functions (PON_FUNC + generated rows). All were VALIDATED in
-individual runs during the session except:
+123 functions (PON_FUNC + generated rows), all VALIDATED in one recorded run
+of the whole file (see the end of this section for the run).
 
-- 0x001A8E30 splitSimulationIslands: no failures; the last run was PARTIAL
-  (97 %: the target islands' constraint `reserveMore` and the dead agent
-  `setSize` growth). The test was fixed (constraint sizes poked, the dead
-  range 0x001A93AE-0x001A93C1 declared); re-validation was running at the
-  end of the session.
-- 0x001A8D10 removePhantom: PARTIAL 99 % with the old (wrong) broad phase
-  vftable; the test now uses the "bpw" fixture; re-validation was running.
-- Several batches were stopped before they recorded: a final recorded run of
-  the whole file was started (`validate.py -j 4` over every address); check
-  build/validation_results.json for its outcome.
+Re-validation by the coordinator on 2026-11-02 failed eight functions; the
+shared-header edits made since (inline ~hkEntityListener, hkAction's
+allocator, hkWorldObject constructors, broad phase slot 5 `updateAabbs`,
+hkSimulationIsland's full declaration) changed none of hkWorld's code paths
+(the island deletes stay virtual calls of slot 0). Findings:
+
+- 0x001A9AC0 moveEntityFromFixedIsland: **reconstruction bug** (behaviour).
+  For each of the entity's constraints the original tests
+  `A == entity && !B->m_fixed` and otherwise falls through to `!A->m_fixed`
+  (0x001A9BF7 jumps to 0x001A9C3B), so a constraint whose first body is the
+  entity and whose second body is fixed queues the merge request
+  (entity, entity) when the entity is not fixed, which is always the case
+  here (hkRigidBody's setMotionType clears m_fixed before the call). The
+  reconstruction skipped such constraints. A self-merge is harmless at run
+  time (processIslandMergeRequests skips pairs in one island), so this does not explain
+  the port's "stuck" symptom, but the request list differed. The test also
+  missed it: entity->m_fixed was not poked, and getEntities' `out=` used
+  argument index 1 (stale stack: it wrote into the world's +0x04 in one build
+  and elsewhere in the other) instead of 0.
+- The other seven were test problems (the code was right):
+  - 0x001A9450 mergeAgents: the local copy's stubbed constructor left its
+    size and capacity as stale stack (now `out=` ecx@4 / ecx@8); the agent's
+    vftable 0x0029F0B0 has _purecall in slot 5, whose stub pops a guessed
+    byte count (now the GSK agent 0x002B0D08 and the simple constraint
+    contact manager 0x002B3080, both slots `ret`).
+  - 0x001A9740 mergeIslands: a's actions / constraints / pending pairs were
+    random memory; a capacity of 2^30 or more doubles past INT_MAX, where
+    MSVC's signed `jl` and clang's `cmova` (signed overflow is undefined)
+    differ. No array can have such a capacity; the arrays are now poked.
+  - 0x001AA070 moveEntityToFixedIsland: the getEntities `out=` index (as above).
+  - 0x001AB110 ~hkWorld: the phantom size poke hit the island merge request
+    count (0x4F000124 is world + 0x24; the phantoms are at + 0x120), so the
+    stubbed removePhantom loop never ended (31 inconclusive seeds), and the
+    active / inactive island loops never ran. The stubs now shrink the lists
+    (`out=` on removePhantom / removeEntity), the fixed island is never NULL.
+  - 0x001AAFC0 setCollisionFilter: the null filter constructor's stub also
+    answers NULL, which runs the two NULL tests of the filter.
+  - 0x001AA8A0 hkWorld(cinfo): the allocations now fail per seed where the
+    original tests them, and the contact manager factory is deleted when its
+    count drops to 0; 0x001AADAC is dead (proof in the test comment).
+  - 0x001AB860 setFromCinfo: more properties than twice the capacity.
+- The constraint type tests (getConstraints 0x001A7530 and both motion type
+  moves) stubbed SX2BreakableBallSocket's slot 9 (0x00100BBB) instead of slot
+  8 (0x001AD630), so type 11 never came up; fixed (passed before by luck of
+  the default stub values).
 
 Not reconstructed (EH-unwind-only, unreachable from code): operator deletes
 0x001A6780 / 0x001A67A0 / 0x001A67F0 / 0x001A6840, array destructors
-0x001A76F0 / 0x001A7720 / 0x001A7750 (the port's stubbed.txt lists
-`hkArray_destruct_001A7750`: something in the port references it), and
-0x001A6810 (the cast collector base's deleting destructor, never emitted).
+0x001A76F0 / 0x001A7720, and 0x001A6810 (the cast collector base's deleting
+destructor, never emitted). 0x001A7750 (the 4-byte array destructor) is
+reconstructed: the 3-axis sweep's vector destructor iterator reaches it, so
+it is not EH-only.
 
 ## Folded functions and shared bodies
 
@@ -72,6 +108,17 @@ Not reconstructed (EH-unwind-only, unreachable from code): operator deletes
   clang drops the test.
 - `&object->m_collidable` NULL tests (only for object 0xFFFFFFF4) are
   declared dead with that proof.
+- Constraints with SX2BreakableBallSocket's vftable 0x0029F1D0: getType
+  (slot 8) is 0x001AD630, getConstraintInfo (slot 10) 0x001AD740. Island
+  agents: the GSK agent 0x002B0D08 (slot 5 0x00191D70) with the simple
+  constraint contact manager 0x002B3080 (slot 4 0x001B30F0); avoid vftables
+  with _purecall in a called slot (its stub pops a guessed byte count).
+- Stubbed local-array constructors (0x001A80F0, 0x001A8060, ...) leave the
+  array on stale stack: give data, size and (when the function reads it) the
+  capacity with `out=...:ecx@0/@4/@8`.
+- Loops `while (list.m_size > 0) remove(list[0])` around a stubbed remover
+  need `out=remover:*0xADDR:{0}` on the list's size (~hkWorld), else they
+  never end (inconclusive seeds).
 
 ## Names and open questions
 
@@ -85,21 +132,8 @@ Not reconstructed (EH-unwind-only, unreachable from code): operator deletes
 - hkMotion slot 5 returns a count (0x80 for the motions seen) that the island
   sums at +0x14; slots 1 / 2 are the integration steps (names hypotheses).
 
-## Remaining in Havok part 2's range (0x001A0000-0x001AFFFF, plus hkSimulationIsland.cpp)
+## Rest of Havok part 2's range
 
-Not started (priority for the port: island, rigid body, phantoms, cinfo):
-- hkSimulationIsland.cpp 0x001AFE40-0x001B1E5F: analysed, see hkSimulationIsland.md.
-- 0x001AFD50 / 0x001AFDD0: the world's phantom broad phase listener (vftable
-  0x002B1E5C), and hkEntityCallbackUtil 0x001AFAE0-0x001AFD4F; cinfo
-  constructors 0x001AFA90 / 0x001AFAC0.
-- 0x001AB9D0-0x001ABBBF hkUnaryAction; 0x001ABBC0-0x001AD35F phantoms
-  (hkAabbPhantom, hkShapePhantom, hkSimpleShapePhantom, hkCachingShapePhantom);
-  0x001AD360-0x001AE7FF constraints (ragdoll / limited hinge and their data
-  cinfo functions); 0x001AE800-0x001AF69F hkRigidBody; 0x001AF6A0-0x001AFA8F
-  hkWorldCinfo / class functions / constraint cinfo functions.
-- 0x001A0000-0x001A607F: shape utilities (box-box manifold removePoint
-  0x001A15D0 / addPoint 0x001A1650, declared in
-  src/havok/hkcollide/hkBoxBoxCollisionDetection.h; the hit-flag collectors'
-  slot 1 0x001A3E80 / 0x001A3E90; hkAabbUtil 0x001A4070, ...). The boundary
-  with the object that starts before 0x001A0000 (0x001A0150-0x001A1650) is to
-  be confirmed.
+Reconstructed and validated by other agents (2026-11-02): see hkGsk.md,
+hkPenetration.md, hkPhantoms.md, hkConstraints.md, hkRigidBody.md,
+hkEntityCallbackUtil.md, hkSimulationIsland.md and hkContactMgrs.md.

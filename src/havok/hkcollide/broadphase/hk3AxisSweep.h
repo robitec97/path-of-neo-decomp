@@ -89,7 +89,14 @@ struct hkBpCastAabbInput {
 class hkBpCastCollector {
 public:
     virtual void vf00();
+#ifdef PON_PORT
+    // The port: x87 is double there, and an indirect call must use the
+    // definition's exact type (hkWorldRayCaster 0x00206D10 returns f32): a
+    // double read of an f32 result gives a fraction near 0, every cast "hits".
+    virtual f32 addBroadPhaseHandle(const void* handle, int castIndex);
+#else
     virtual x87 addBroadPhaseHandle(const void* handle, int castIndex);
+#endif
 };
 
 class hk3AxisSweep : public hkReferencedObject {

@@ -90,6 +90,8 @@ void pon_callv1(u32 addr, u32 a);
 void pon_callv2(u32 addr, u32 a, u32 b);
 // Name of an original address (config/names.tsv), for diagnostics.
 const char* pon_name(u32 addr);
+// The signature of a wasm2c function type, e.g. "(i32,f32)->f64" (generated c/game_functypes.c).
+const char* pon_func_type_name(const char* type);
 
 // Runs fn(arg) with a trap handler: a wasm trap (bad memory access, missing
 // table entry, unreachable) is reported with the host backtrace (the generated

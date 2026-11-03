@@ -558,7 +558,13 @@ struct AIActorAI {
     u8 m_420[0x5D4 - 0x420];
     u32 m_5D4;                  // 0x5D4: 4 (engaged), 0x200 (dead), 0x80000 (aiming)
     u8 m_5D8[0x5F0 - 0x5D8];
+#ifdef PON_PORT
+    // The port: 0x000B65AB returns x87 (double there); an indirect call must use the
+    // definition's type, or arm64 reads the result from the wrong register.
+    x87 (*message)(s32 id, AIActorAI* ai, s32 a3);
+#else
     f32 (*message)(s32 id, AIActorAI* ai, s32 a3);  // 0x5F0: 0x000B65AB (the actor's message handler)
+#endif
     u8 m_5F4[0x660 - 0x5F4];
     AIActorAI* m_660;           // 0x660: the AI of the target it adopted
     u8 m_664[4];

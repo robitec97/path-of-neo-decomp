@@ -247,6 +247,9 @@ static int begin(u32 addr, u32 call, const char* sig, const u64* args, u32 nargs
     if (slot < 0) return -1;
     Capture* c = &g_active[slot];
     memset(c, 0, offsetof(Capture, pre));
+    c->npages = 0;
+    c->page_addr = NULL;
+    c->page_data = NULL;
     c->used = true;
     c->addr = addr;
     c->call = call;

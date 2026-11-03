@@ -1,0 +1,750 @@
+#!/usr/bin/env python3
+"""Differential replay: runs the ORIGINAL x86 code of a function on the guest
+memory the Mac port captured at the function's entry, and compares the result
+with what the port computed (docs/findings/port_replay.md).
+
+  port_replay.py CAPTURE_DIR [CAPTURE_DIR ...] [--build DIR] [--top N] [--tol R]
+                 [--limit INSNS] [--calls] [--json OUT]
+
+CAPTURE_DIR is one capture (NNN_ADDR/ with meta.txt, pre.dump, post.dump) or a
+folder of them (port/host/replay.c writes them; how to capture: the header of
+port/host/replay.c). --build: the port build the capture came from (default
+$PON_PORT_BUILD): table.tsv, names.tsv, report.txt, game.i386.bc.
+
+The pre-state is mapped into Unicorn (x86-32) at the same addresses, the call
+gets its arguments in the function's calling convention (from the i386
+front end's IR: thiscall/stdcall/fastcall/cdecl, config/custom_conventions*
+for /GL register conventions), a fresh stack and a sentinel return address,
+and the original code at the original address runs with its real callees
+(game code, Havok, CRT maths are all in the image). Library functions the port
+replaces by host code (report.txt imports: XAPI, D3D, DSOUND, CRT heap and
+files) and kernel imports are stubbed: the CRT heap by a bump allocator,
+everything else returns 0; every stubbed call is listed.
+
+Then: the return value, and every memory difference with the port's
+post-state outside the two stacks (the replay's x86 stack, the port's shadow
+stack below the entry SP) and the vertical-blank counter, grouped, named
+(names.tsv; heap blocks by their header and vftable) and shown as hex and as
+floats, ranked by size: integer/pointer differences first, then floats by
+relative difference. Differences below --tol (relative, default 1e-5) are
+counted as rounding (x87 80-bit vs double) and listed last.
+"""
+import argparse
+import bisect
+import gzip
+import json
+import math
+import os
+import re
+import struct
+import subprocess
+import sys
+import time
+
+from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_MEM_WRITE_UNMAPPED, UC_HOOK_INTR, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_MEM_READ_UNMAPPED,
+                     UC_HOOK_MEM_WRITE_UNMAPPED, UC_MODE_32, Uc, UcError)
+from unicorn.x86_const import (UC_X86_REG_CR0, UC_X86_REG_CR4, UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_EAX,
+                               UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX, UC_X86_REG_EDI, UC_X86_REG_EDX,
+                               UC_X86_REG_EIP, UC_X86_REG_ES, UC_X86_REG_ESI, UC_X86_REG_ESP, UC_X86_REG_FP0,
+                               UC_X86_REG_FPCW, UC_X86_REG_FPSW, UC_X86_REG_FS, UC_X86_REG_GDTR, UC_X86_REG_GS,
+                               UC_X86_REG_MXCSR, UC_X86_REG_SS, UC_X86_REG_XMM0)
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from emu import config  # noqa: E402
+
+LLVM = os.environ.get("PON_LLVM", "/opt/homebrew/opt/llvm/bin")
+PAGE = 0x1000
+ZERO = bytes(PAGE)
+CODE_LO, CODE_HI = 0x00011000, 0x0027E600       # .text .. XPP of default.xbe
+VBLANK_COUNT = 0x00328328                       # g_sgVBlankCount: a host thread increments it
+HEAP_MAGIC = 0x484E4F50                         # port/host/memory.c block header
+
+# Replay-only memory, outside every guest range the port uses (heap < 0x70000000,
+# contiguous memory >= 0x80000000).
+BUMP_LO, BUMP_SIZE = 0x74000000, 0x04000000     # malloc & co
+KTRAP = 0x7C000000                              # kernel import slot k -> KTRAP + 4 * ordinal
+SENTINEL = 0x7D000000                           # return address of the replayed call
+GDT_ADDR = 0x7D001000
+KPCR = 0x7D100000                               # FS base (Xbox code reads fs:[...])
+STACK_LO, STACK_SIZE = 0x7E000000, 0x00200000
+STACK_TOP = STACK_LO + STACK_SIZE - 0x1000
+
+REGS = {"eax": UC_X86_REG_EAX, "ebx": UC_X86_REG_EBX, "ecx": UC_X86_REG_ECX, "edx": UC_X86_REG_EDX,
+        "esi": UC_X86_REG_ESI, "edi": UC_X86_REG_EDI, "ebp": UC_X86_REG_EBP}
+REGS.update({f"xmm{i}": UC_X86_REG_XMM0 + i for i in range(8)})
+
+# CRT heap entry points of the original (config/symbols.tsv): the port's are host functions.
+ALLOC = {0x001FA569: "malloc", 0x001FA53D: "_nh_malloc", 0x001FA608: "free", 0x001FA660: "realloc",
+         0x001FC5B4: "_aligned_malloc", 0x001FC524: "_aligned_offset_malloc", 0x001FC59F: "_aligned_free"}
+PURECALL = 0x001FA474
+
+
+def u32(b, o=0):
+    return struct.unpack_from("<I", b, o)[0]
+
+
+def f32(v):
+    return struct.unpack("<f", struct.pack("<I", v & 0xFFFFFFFF))[0]
+
+
+def f64(v):
+    return struct.unpack("<d", struct.pack("<Q", v & 0xFFFFFFFFFFFFFFFF))[0]
+
+
+# ---- captures --------------------------------------------------------------------------------
+class Dump:
+    """A page dump of port/host/replay.c: ranges in use and {page address: bytes}."""
+
+    def __init__(self, path):
+        with open(path, "rb") as f:
+            gz = f.read(2) == b"\x1f\x8b"
+        data = (gzip.open(path) if gz else open(path, "rb")).read()
+        if data[:8] != b"PONRPAG1":
+            raise SystemExit(f"{path}: not a replay dump")
+        n = u32(data, 8)
+        self.ranges = [(u32(data, 12 + 8 * i), u32(data, 16 + 8 * i)) for i in range(n)]
+        self.pages = {}
+        mv = memoryview(data)
+        o = 12 + 8 * n
+        while o + 4 <= len(data):
+            a = u32(data, o)
+            if a == 0xFFFFFFFF:
+                break
+            self.pages[a] = mv[o + 4:o + 4 + PAGE]
+            o += 4 + PAGE
+        else:
+            print(f"warning: {path} is truncated (the run stopped during the capture?)")
+
+
+class Capture:
+    def __init__(self, path):
+        self.path = path
+        self.meta = {}
+        for line in open(os.path.join(path, "meta.txt")):
+            k, _, v = line.rstrip("\n").partition("=")
+            self.meta[k] = v
+        if self.meta.get("done") != "1":
+            raise ValueError(f"{path}: the capture has no exit state (the call never returned)")
+        self.addr = int(self.meta["addr"], 16)
+        self.sig = self.meta["sig"]
+        self.args = [int(self.meta[f"arg{i}"], 16) for i in range(len(self.sig))]
+        self.pre = Dump(os.path.join(path, "pre.dump"))
+        self.post = Dump(os.path.join(path, "post.dump"))
+        self.sp = int(self.meta["sp"], 16)
+        self.stack_lo = int(self.meta["stack_lo"], 16)
+        self.stack_hi = int(self.meta["stack_hi"], 16)
+
+    def port_after(self, page):
+        p = self.post.pages.get(page)
+        if p is None:
+            p = self.pre.pages.get(page, ZERO)
+        return p
+
+    def port_before(self, page):
+        return self.pre.pages.get(page, ZERO)
+
+
+# ---- the build: names, signatures, host functions -----------------------------------------------
+class Build:
+    def __init__(self, path):
+        self.path = path
+        self.table = {}
+        for line in open(os.path.join(path, "table.tsv")):
+            a, export, ir = line.rstrip("\n").split("\t")
+            self.table[int(a, 16)] = ir
+        names = {}
+        for line in open(os.path.join(path, "names.tsv")):
+            a, _, n = line.rstrip("\n").partition("\t")
+            names[int(a, 16)] = n
+        # Original data the reconstruction names (bind.tsv: IR name, "data", address).
+        bind = os.path.join(path, "bind.tsv")
+        if os.path.exists(bind):
+            for line in open(bind):
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 3 and f[1] == "data":
+                    a = int(f[2], 16)
+                    if a not in names:
+                        m = re.match(r"^\??([^@?]+)", f[0])
+                        names[a] = m.group(1) if m else f[0]
+        self.names = names
+        self.name_addrs = sorted(names)
+        # Library functions the port replaces by host functions.
+        self.imports = {}
+        sec = None
+        for line in open(os.path.join(path, "report.txt")):
+            if line.startswith("== "):
+                sec = line
+                continue
+            m = re.match(r"^  0x([0-9A-F]{8}) (\S+)", line)
+            if m and sec and sec.startswith("== import (") and "no original address" not in sec:
+                a = int(m.group(1), 16)
+                if a != PURECALL:
+                    self.imports.setdefault(a, m.group(2))
+        self.custom = {}
+        for row in config.rows(ROOT, "custom_conventions.tsv"):
+            if len(row) >= 2 and row[0].startswith("0x"):
+                regs, _, ret = row[1].partition("->")
+                self.custom[int(row[0], 16)] = ([r for r in regs.split(",") if r], ret or None)
+        self._sigs = {}
+
+    def name(self, a):
+        n = self.names.get(a)
+        if n is not None:
+            return n
+        i = bisect.bisect_right(self.name_addrs, a) - 1
+        if i >= 0 and a - self.name_addrs[i] < 0x1000:
+            b = self.name_addrs[i]
+            return f"{self.names[b]}+0x{a - b:X}"
+        return f"0x{a:08X}"
+
+    def signature(self, a):
+        """The i386 IR definition: (cc, return type, [(type, attributes)])."""
+        if a in self._sigs:
+            return self._sigs[a]
+        ir = self.table.get(a)
+        if ir is None:
+            raise SystemExit(f"0x{a:08X}: not in table.tsv")
+        res = subprocess.run(f"{LLVM}/llvm-extract --func='{ir}' {self.path}/game.i386.bc -o - | {LLVM}/llvm-dis",
+                             shell=True, capture_output=True, text=True)
+        line = next((ln for ln in res.stdout.splitlines() if ln.startswith("define ")), None)
+        if line is None:
+            raise SystemExit(f"0x{a:08X}: no definition of {ir} in game.i386.bc\n{res.stderr}")
+        head, _, rest = line.partition(' @"' if ' @"' in line else " @")
+        cc = next((c for c in ("x86_thiscallcc", "x86_stdcallcc", "x86_fastcallcc", "x86_vectorcallcc")
+                   if c in head.split()), "cdecl")
+        ret = head.split()[-1]
+        params_text = rest[rest.index("(") + 1:]
+        depth, cur, params = 0, "", []
+        for ch in params_text:
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                if depth == 0:
+                    break
+                depth -= 1
+            if ch == "," and depth == 0:
+                params.append(cur.strip())
+                cur = ""
+            else:
+                cur += ch
+        if cur.strip():
+            params.append(cur.strip())
+        out = []
+        for p in params:
+            toks = p.split()
+            out.append((toks[0], p))
+        self._sigs[a] = (cc.replace("x86_", "").replace("cc", ""), ret, out)
+        return self._sigs[a]
+
+
+# ---- the replay ---------------------------------------------------------------------------------
+def gdt_entry(base, limit, access, flags):
+    return struct.pack("<HHBBBB", limit & 0xFFFF, base & 0xFFFF, (base >> 16) & 0xFF, access,
+                       ((limit >> 16) & 0xF) | (flags << 4), (base >> 24) & 0xFF)
+
+
+def x87_value(reg):
+    mantissa, se = reg
+    sign, exp = se >> 15, se & 0x7FFF
+    if exp == 0x7FFF:
+        v = float("nan") if mantissa & ((1 << 63) - 1) else float("inf")
+    elif mantissa == 0:
+        v = 0.0
+    else:
+        try:
+            v = math.ldexp(mantissa, exp - 16383 - 63)
+        except OverflowError:
+            v = float("inf")
+    return -v if sign else v
+
+
+class Kernel:
+    """Kernel imports: thunk slots, names, conventions."""
+
+    def __init__(self):
+        from xbe import Xbe
+        names = {}
+        for line in open(os.path.join(ROOT, "config", "xboxkrnl_exports.tsv")):
+            if line[:1].isdigit():
+                o, n = line.rstrip("\n").split("\t")
+                names[int(o)] = n
+        sigs = {}
+        for row in config.rows(ROOT, "kernel_signatures.tsv"):
+            if len(row) >= 3 and row[2].isdigit():
+                sigs[row[0]] = (row[1], int(row[2]))
+        xbe = Xbe(open(os.path.join(ROOT, "extracted", "disc", "default.xbe"), "rb").read())
+        self.slots = []                       # (slot address, ordinal, name, kind, stack bytes)
+        for slot, ordinal in xbe.kernel_imports():
+            name = names.get(ordinal, f"ordinal{ordinal}")
+            kind, n = sigs.get(name, ("stdcall", 0))
+            self.slots.append((slot, ordinal, name, kind, n))
+        self.by_ordinal = {o: (name, kind, n) for _s, o, name, kind, n in self.slots}
+
+
+class Replay:
+    def __init__(self, cap, build, kernel, limit, trace_calls=False):
+        self.cap, self.build, self.kernel = cap, build, kernel
+        self.limit = limit
+        self.stubbed = []          # (name, address, args, result)
+        self.lazy = []             # pages mapped on first access (not in the capture)
+        self.bump = BUMP_LO
+        self.allocs = []           # (address, size)
+        self.alloc_size = {}
+        self.error = None
+        self.blocks = 0
+        self.trace_calls = trace_calls
+        self.called = {}
+        uc = self.uc = Uc(UC_ARCH_X86, UC_MODE_32)
+
+        # The captured memory: each range in use, its non-zero pages.
+        self.mapped = []
+        for lo, hi in merge(cap.pre.ranges):
+            uc.mem_map(lo, hi - lo)
+            self.mapped.append((lo, hi))
+        for a in sorted(cap.pre.pages):
+            uc.mem_write(a, bytes(cap.pre.pages[a]))
+        for lo, size in ((BUMP_LO, BUMP_SIZE), (KTRAP, 0x2000), (SENTINEL, 0x2000), (KPCR, 0x2000),
+                         (STACK_LO, STACK_SIZE)):
+            uc.mem_map(lo, size)
+        uc.mem_write(SENTINEL, b"\xF4" * PAGE)
+        uc.mem_write(KTRAP, b"\xF4" * 0x2000)
+        # Kernel function imports: their slots point at trap addresses (the port's
+        # copy of the XBE holds the raw 0x80000000|ordinal values).
+        self.slot_bytes = {}
+        for slot, ordinal, _name, kind, _n in kernel.slots:
+            if kind != "data":
+                self.slot_bytes[slot] = bytes(uc.mem_read(slot, 4))
+                uc.mem_write(slot, struct.pack("<I", KTRAP + 4 * ordinal))
+        # Flat segments, FS -> a zeroed fake KPCR.
+        gdt = bytes(8) + gdt_entry(0, 0xFFFFF, 0x9A, 0xC) + gdt_entry(0, 0xFFFFF, 0x92, 0xC) \
+            + gdt_entry(KPCR, 0xFFFFF, 0x92, 0xC)
+        uc.mem_write(GDT_ADDR, gdt)
+        uc.reg_write(UC_X86_REG_GDTR, (0, GDT_ADDR, len(gdt) - 1, 0))
+        uc.reg_write(UC_X86_REG_CS, 0x08)
+        for reg in (UC_X86_REG_DS, UC_X86_REG_ES, UC_X86_REG_SS, UC_X86_REG_GS):
+            uc.reg_write(reg, 0x10)
+        uc.reg_write(UC_X86_REG_FS, 0x18)
+        uc.reg_write(UC_X86_REG_CR0, (uc.reg_read(UC_X86_REG_CR0) & ~0x4) | 0x2)
+        uc.reg_write(UC_X86_REG_CR4, uc.reg_read(UC_X86_REG_CR4) | 0x600)
+        # A game thread's FPU: 53-bit precision, exceptions masked (the CRT's
+        # _controlfp(_PC_53)); SSE exceptions masked, round to nearest.
+        uc.reg_write(UC_X86_REG_FPCW, 0x027F)
+        uc.reg_write(UC_X86_REG_MXCSR, 0x1F80)
+
+        uc.hook_add(UC_HOOK_BLOCK, self._on_block)
+        uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED, self._on_unmapped)
+        uc.hook_add(UC_HOOK_MEM_FETCH_UNMAPPED, self._on_fetch_unmapped)
+        uc.hook_add(UC_HOOK_INTR, self._on_intr)
+        self.stubs = dict(build.imports)
+
+    # -- hooks --
+    def _on_unmapped(self, uc, access, address, size, value, user):
+        for page in range(address & ~(PAGE - 1), ((address + max(size, 1) - 1) & ~(PAGE - 1)) + PAGE, PAGE):
+            try:
+                uc.mem_map(page, PAGE)       # the port reads zeros there (all 4 GB are guest memory)
+            except UcError:
+                continue
+            self.lazy.append((page, uc.reg_read(UC_X86_REG_EIP), "write" if access == UC_MEM_WRITE_UNMAPPED else "read"))
+        return True
+
+    def _on_fetch_unmapped(self, uc, access, address, size, value, user):
+        self.error = f"execution at unmapped 0x{address:08X}"
+        return False
+
+    def _on_intr(self, uc, intno, user):
+        self.error = f"interrupt {intno} at 0x{uc.reg_read(UC_X86_REG_EIP):08X}"
+        uc.emu_stop()
+
+    def _on_block(self, uc, address, size, user):
+        self.blocks += 1
+        if CODE_LO <= address < CODE_HI:
+            if address in self.stubs:
+                self._stub(address)
+            elif self.trace_calls and address in self.build.table:
+                self.called[address] = self.called.get(address, 0) + 1
+            return
+        if address == SENTINEL:
+            uc.emu_stop()
+        elif KTRAP <= address < KTRAP + 0x2000:
+            self._kernel((address - KTRAP) // 4)
+        else:
+            self.error = f"execution outside the code at 0x{address:08X}"
+            uc.emu_stop()
+
+    def _read(self, a, n):
+        return bytes(self.uc.mem_read(a, n))
+
+    def _arg(self, i):
+        return u32(self._read(self.uc.reg_read(UC_X86_REG_ESP) + 4 + 4 * i, 4))
+
+    def _return(self, eax, pop):
+        uc = self.uc
+        esp = uc.reg_read(UC_X86_REG_ESP)
+        ret = u32(self._read(esp, 4))
+        uc.reg_write(UC_X86_REG_EAX, eax & 0xFFFFFFFF)
+        uc.reg_write(UC_X86_REG_ESP, esp + 4 + pop)
+        uc.reg_write(UC_X86_REG_EIP, ret)
+
+    def _alloc(self, size, align=16):
+        a = (self.bump + align - 1) & ~(align - 1)
+        if a + size > BUMP_LO + BUMP_SIZE:
+            return 0
+        self.bump = a + max(size, 1)
+        self.allocs.append((a, size))
+        self.alloc_size[a] = size
+        return a
+
+    def _old_size(self, p):
+        if p in self.alloc_size:
+            return self.alloc_size[p]
+        try:
+            h = self._read(p - 16, 8)
+            if u32(h) == HEAP_MAGIC:
+                return u32(h, 4)
+        except UcError:
+            pass
+        return 0
+
+    def _stub(self, a):
+        name = self.stubs[a]
+        args = [self._arg(i) for i in range(4)]
+        kind = ALLOC.get(a)
+        if kind in ("malloc", "_nh_malloc"):
+            r = self._alloc(args[0])
+            self.stubbed.append((kind, a, args[:1], r))
+            return self._return(r, 0)
+        if kind in ("_aligned_malloc", "_aligned_offset_malloc"):
+            r = self._alloc(args[0], max(args[1], 16) if args[1] and not args[1] & (args[1] - 1) else 16)
+            self.stubbed.append((kind, a, args[:2], r))
+            return self._return(r, 0)
+        if kind in ("free", "_aligned_free"):
+            self.stubbed.append((kind, a, args[:1], 0))
+            return self._return(0, 0)
+        if kind == "realloc":
+            r = self._alloc(args[1]) if args[1] else 0
+            if r and args[0]:
+                n = min(self._old_size(args[0]), args[1])
+                self.uc.mem_write(r, self._read(args[0], n))
+            self.stubbed.append((kind, a, args[:2], r))
+            return self._return(r, 0)
+        pop = ret_bytes(self.uc, a)
+        self.stubbed.append((name, a, args[:max(pop // 4, 2)], 0))
+        self._return(0, pop)
+
+    def _kernel(self, ordinal):
+        name, kind, n = self.kernel.by_ordinal.get(ordinal, (f"ordinal{ordinal}", "stdcall", 0))
+        self.stubbed.append((f"kernel {name}", KTRAP + 4 * ordinal, [self._arg(i) for i in range(max(n // 4, 1))], 0))
+        self._return(0, n if kind in ("stdcall", "fastcall") else 0)
+
+    # -- the call --
+    def run(self):
+        cap, build, uc = self.cap, self.build, self.uc
+        cc, ret, params = build.signature(cap.addr)
+        if len(params) != len(cap.args):
+            raise SystemExit(f"0x{cap.addr:08X}: {len(params)} IR parameters, {len(cap.args)} captured arguments")
+        custom_regs, custom_ret = build.custom.get(cap.addr, ([], None))
+        regs, stack = {}, []
+        inreg = [UC_X86_REG_ECX, UC_X86_REG_EDX]
+        for i, ((ty, text), v, s) in enumerate(zip(params, cap.args, cap.sig)):
+            if "byval" in text or "inalloca" in text:
+                raise SystemExit(f"0x{cap.addr:08X}: argument {i} is passed by value ({text}): not supported")
+            if i < len(custom_regs):
+                regs[REGS[custom_regs[i]]] = v
+            elif cc == "thiscall" and i == 0:
+                regs[UC_X86_REG_ECX] = v
+            elif cc == "fastcall" and " inreg " in f" {text} " and inreg:
+                regs[inreg.pop(0)] = v
+            elif s in "Id":
+                stack += [v & 0xFFFFFFFF, v >> 32]
+            else:
+                stack.append(v & 0xFFFFFFFF)
+        esp = STACK_TOP
+        for w in reversed(stack):
+            esp -= 4
+            uc.mem_write(esp, struct.pack("<I", w))
+        esp -= 4
+        uc.mem_write(esp, struct.pack("<I", SENTINEL))
+        uc.reg_write(UC_X86_REG_ESP, esp)
+        uc.reg_write(UC_X86_REG_EBP, 0)
+        for r, v in regs.items():
+            if r >= UC_X86_REG_XMM0:
+                uc.reg_write(r, v)
+            else:
+                uc.reg_write(r, v & 0xFFFFFFFF)
+        t0 = time.time()
+        try:
+            uc.emu_start(cap.addr, SENTINEL, count=self.limit)
+        except UcError as e:
+            self.error = self.error or f"{e} at 0x{uc.reg_read(UC_X86_REG_EIP):08X}"
+        self.seconds = time.time() - t0
+        for slot, b in self.slot_bytes.items():       # the captured slot values again, for the comparison
+            uc.mem_write(slot, b)
+        eip = uc.reg_read(UC_X86_REG_EIP)
+        if not self.error and eip != SENTINEL:
+            self.error = f"stopped at 0x{eip:08X} after {self.blocks} blocks (instruction limit {self.limit})"
+        # The result as the original returns it.
+        top = (uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7
+        self.ret = dict(eax=uc.reg_read(UC_X86_REG_EAX), edx=uc.reg_read(UC_X86_REG_EDX),
+                        st0=x87_value(uc.reg_read(UC_X86_REG_FP0 + top)), xmm0=uc.reg_read(UC_X86_REG_XMM0),
+                        ret_type=ret, custom_ret=custom_ret)
+
+
+def merge(ranges):
+    out = []
+    for lo, hi in sorted(ranges):
+        if out and lo <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], hi))
+        else:
+            out.append((lo, hi))
+    return out
+
+
+_ret_cache = {}
+
+
+def ret_bytes(uc, a):
+    """Bytes a library function pops (`ret N` of its first return)."""
+    if a not in _ret_cache:
+        from capstone import CS_ARCH_X86, CS_MODE_32, Cs
+        md = Cs(CS_ARCH_X86, CS_MODE_32)
+        n = 0
+        for ins in md.disasm(bytes(uc.mem_read(a, 0x2000)), a):
+            if ins.mnemonic == "ret":
+                n = int(ins.op_str, 16) if ins.op_str else 0
+                break
+            if ins.mnemonic in ("int3", "hlt"):
+                break
+        _ret_cache[a] = n
+    return _ret_cache[a]
+
+
+# ---- comparison ---------------------------------------------------------------------------------
+def is_floatish(v):
+    if v == 0 or v == 0x80000000:
+        return True
+    e = (v >> 23) & 0xFF
+    return 0x40 <= e <= 0xBE          # about 1e-19 .. 1e19
+
+
+class Diff:
+    def __init__(self, lo, hi, port, orig, before, where):
+        self.lo, self.hi, self.port, self.orig, self.before, self.where = lo, hi, port, orig, before, where
+        self.words = []
+        self.kind, self.rel = "int", math.inf
+        for o in range(0, hi - lo, 4):
+            p = u32(port, o) if o + 4 <= len(port) else None
+            q = u32(orig, o) if o + 4 <= len(orig) else None
+            b = u32(before, o) if o + 4 <= len(before) else None
+            self.words.append((lo + o, p, q, b))
+        diffs = [(a, p, q) for a, p, q, _b in self.words if p is not None and p != q]
+        if diffs and all(is_floatish(p) and is_floatish(q) for _a, p, q in diffs):
+            self.kind = "float"
+            self.rel = max(abs(f32(p) - f32(q)) / max(abs(f32(p)), abs(f32(q)), 1e-30) for _a, p, q in diffs)
+        elif diffs and all(BUMP_LO <= q < BUMP_LO + BUMP_SIZE for _a, _p, q in diffs):
+            self.kind, self.rel = "alloc", 0.0
+
+
+def word_text(v):
+    if v is None:
+        return "-"
+    return f"0x{v:08X} ({f32(v):.9g})" if is_floatish(v) and v not in (0,) else f"0x{v:08X}"
+
+
+class Compare:
+    def __init__(self, rp, tol):
+        cap, build, uc = rp.cap, rp.build, rp.uc
+        self.rp, self.tol = rp, tol
+        self.diffs = []
+        skip = [(cap.stack_lo, cap.sp), (VBLANK_COUNT, VBLANK_COUNT + 4)]
+        regions = list(rp.mapped) + [(p, p + PAGE) for p, _eip, _k in rp.lazy]
+        for lo, hi in regions:
+            data = bytes(uc.mem_read(lo, hi - lo))
+            for a in range(lo, hi, PAGE):
+                mine = data[a - lo:a - lo + PAGE]
+                theirs = bytes(cap.port_after(a))
+                if mine == theirs:
+                    continue
+                self._page_diffs(a, theirs, mine, bytes(cap.port_before(a)), skip)
+        # Pages the port's call wrote outside the memory in use at entry (its own
+        # allocations): the replay's allocations are elsewhere (BUMP_LO).
+        self.port_new = sorted(a for a in cap.post.pages if not any(lo <= a < hi for lo, hi in regions))
+
+    def _page_diffs(self, page, port, orig, before, skip):
+        idx = [i for i in range(PAGE) if port[i] != orig[i]]
+        runs = []
+        for i in idx:
+            a = page + i
+            if any(lo <= a < hi for lo, hi in skip):
+                continue
+            if runs and i - runs[-1][1] <= 4:
+                runs[-1][1] = i + 1
+            else:
+                runs.append([i, i + 1])
+        for s, e in runs:
+            s &= ~3
+            e = (e + 3) & ~3
+            self.diffs.append(Diff(page + s, page + e, port[s:e], orig[s:e], before[s:e], self.where(page + s)))
+
+    def where(self, a):
+        cap, build = self.rp.cap, self.rp.build
+        if a < 0x004AB000:
+            return build.name(a)
+        if cap.sp <= a < cap.stack_hi:
+            return f"caller's frame (shadow stack sp+0x{a - cap.sp:X})"
+        if 0x00500000 <= a < 0x01000000:
+            return f"module data 0x{a:08X}"
+        blk = self.heap_block(a)
+        if blk:
+            start, size, vt = blk
+            what = f" {build.name(vt)}" if vt and CODE_LO <= vt < 0x004AB000 else ""
+            return f"heap block 0x{start:08X} (0x{size:X} bytes{what})+0x{a - start:X}"
+        return f"0x{a:08X}"
+
+    def heap_block(self, a):
+        cap = self.rp.cap
+        h = (a - 16) & ~15
+        for _ in range(0x10000):
+            page = h & ~(PAGE - 1)
+            data = cap.port_before(page)
+            o = h - page
+            if u32(data, o) == HEAP_MAGIC:
+                size = u32(data, o + 4)
+                if h + 16 <= a < h + 16 + size:
+                    vt = u32(cap.port_before((h + 16) & ~(PAGE - 1)), (h + 16) & (PAGE - 1))
+                    return h + 16, size, vt
+                return None
+            h -= 16
+        return None
+
+
+# ---- report -------------------------------------------------------------------------------------
+def compare_return(cap, rp):
+    rt, r = cap.meta.get("ret_type"), rp.ret
+    port = int(cap.meta.get("ret", "0"), 16)
+    ty = r["ret_type"]
+    if rt == "v":
+        return None, "void"
+    if r["custom_ret"] == "xmm0":
+        orig = r["xmm0"] & 0xFFFFFFFF
+        return (port & 0xFFFFFFFF) == orig, f"port {word_text(port)}, original xmm0 {word_text(orig)}"
+    if ty in ("float", "double"):
+        pv = f32(port) if rt == "f" else f64(port)
+        ov = r["st0"]
+        if rt == "f":
+            try:
+                ov_r = struct.unpack("<f", struct.pack("<f", ov))[0]
+            except OverflowError:
+                ov_r = math.copysign(math.inf, ov)
+        else:
+            ov_r = ov
+        ok = pv == ov_r or (math.isnan(pv) and math.isnan(ov))
+        rel = abs(pv - ov) / max(abs(pv), abs(ov), 1e-30) if not (math.isnan(pv) or math.isnan(ov)) else 0.0
+        return ok, f"port {pv!r}, original ST0 {ov!r} (relative difference {rel:.3g})"
+    if ty in ("i1", "i8"):
+        return (port & 0xFF) == (r["eax"] & 0xFF), f"port 0x{port & 0xFF:X}, original AL 0x{r['eax'] & 0xFF:X}"
+    if ty == "i16":
+        return (port & 0xFFFF) == (r["eax"] & 0xFFFF), f"port 0x{port & 0xFFFF:X}, original AX 0x{r['eax'] & 0xFFFF:X}"
+    if ty == "i64":
+        orig = r["eax"] | (r["edx"] << 32)
+        return port == orig, f"port 0x{port:X}, original EDX:EAX 0x{orig:X}"
+    return (port & 0xFFFFFFFF) == r["eax"], f"port 0x{port & 0xFFFFFFFF:X}, original EAX 0x{r['eax']:X}"
+
+
+def report(cap, rp, cmp, top, out, words=8):
+    p = lambda *a: print(*a, file=out)  # noqa: E731
+    m = cap.meta
+    p(f"== {os.path.basename(cap.path)}: 0x{cap.addr:08X} {m.get('name')} call {m.get('call')} "
+      f"(thread {m.get('thread')})")
+    cc, ret, params = rp.build.signature(cap.addr)
+    args = ", ".join(f"{word_text(v) if s == 'i' else repr(f32(v)) if s == 'f' else hex(v)}"
+                     for v, s in zip(cap.args, cap.sig))
+    p(f"   {cc}({args}) -> {ret}; replay {rp.blocks} blocks in {rp.seconds:.1f} s"
+      f"{'; ERROR: ' + rp.error if rp.error else ''}")
+    ok, text = compare_return(cap, rp)
+    p(f"   return: {'same' if ok else 'DIFFERENT' if ok is False else '-'}: {text}")
+    if rp.stubbed:
+        counts = {}
+        for name, a, args, r in rp.stubbed:
+            counts.setdefault(name, []).append((args, r))
+        p(f"   stubbed calls: " + ", ".join(f"{n} x{len(v)}" for n, v in counts.items()))
+        for name, calls in counts.items():
+            if not name.startswith(("malloc", "free", "_aligned", "realloc", "_nh")):
+                for args, r in calls[:3]:
+                    p(f"      {name}({', '.join(hex(x) for x in args)})")
+    if rp.lazy:
+        p(f"   memory outside the capture touched (zero pages, as in the port): " +
+          ", ".join(f"0x{pg:08X} ({k} at 0x{eip:08X})" for pg, eip, k in rp.lazy[:8]) +
+          (f" and {len(rp.lazy) - 8} more" if len(rp.lazy) > 8 else ""))
+    if cmp.port_new:
+        p(f"   the port wrote {len(cmp.port_new)} pages outside the memory in use at entry (its allocations; "
+          f"the replay allocated {len(rp.allocs)} blocks at 0x{BUMP_LO:08X}+)")
+    real = [d for d in cmp.diffs if d.kind == "int" or (d.kind == "float" and d.rel > cmp.tol)]
+    rounding = [d for d in cmp.diffs if d.kind == "float" and d.rel <= cmp.tol]
+    allocs = [d for d in cmp.diffs if d.kind == "alloc"]
+    p(f"   memory: {len(real)} differences beyond rounding, {len(rounding)} rounding (relative <= {cmp.tol:g}), "
+      f"{len(allocs)} allocation addresses")
+    real.sort(key=lambda d: (d.kind != "int", -d.rel if d.kind == "float" else 0, d.lo))
+    for d in real[:top] + rounding[:max(0, min(5, top - len(real)))]:
+        tag = "INT  " if d.kind == "int" else f"rel {d.rel:.2g}" if d.kind == "float" else "alloc"
+        p(f"   [{tag:>9}] 0x{d.lo:08X} {d.hi - d.lo:3d} bytes  {d.where}")
+        shown = [w for w in d.words if w[1] != w[2]]
+        for a, pv, ov, bv in shown[:words]:
+            p(f"        0x{a:08X}: port {word_text(pv)}  original {word_text(ov)}  (before {word_text(bv)})")
+        if len(shown) > words:
+            p(f"        ... {len(shown) - words} more words")
+    if len(real) > top:
+        p(f"   ... {len(real) - top} more")
+    if rp.called:
+        p("   functions run (original code): " + ", ".join(
+            f"{rp.build.name(a)} x{n}" for a, n in sorted(rp.called.items(), key=lambda kv: -kv[1])[:40]))
+    return dict(capture=os.path.basename(cap.path), addr=f"0x{cap.addr:08X}", name=m.get("name"),
+                error=rp.error, ret_same=ok, ret=text, real=len(real), rounding=len(rounding),
+                stubbed=sorted({s[0] for s in rp.stubbed}),
+                diffs=[dict(addr=f"0x{d.lo:08X}", size=d.hi - d.lo, where=d.where, kind=d.kind,
+                            rel=None if math.isinf(d.rel) else d.rel,
+                            words=[(f"0x{a:08X}", pv, ov) for a, pv, ov, _b in d.words if pv != ov])
+                       for d in real[:top]])
+
+
+def captures(paths):
+    out = []
+    for p in paths:
+        if os.path.exists(os.path.join(p, "meta.txt")):
+            out.append(p)
+        else:
+            out += sorted(os.path.join(p, d) for d in os.listdir(p)
+                          if os.path.exists(os.path.join(p, d, "meta.txt")))
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("captures", nargs="+")
+    ap.add_argument("--build", default=os.path.expanduser(os.environ.get("PON_PORT_BUILD", "~/tools/pon-port/build")))
+    ap.add_argument("--top", type=int, default=30)
+    ap.add_argument("--tol", type=float, default=1e-5)
+    ap.add_argument("--limit", type=int, default=50_000_000, help="instruction limit")
+    ap.add_argument("--calls", action="store_true", help="count the reconstructed functions the replay runs")
+    ap.add_argument("--json", help="write the results as JSON")
+    a = ap.parse_args()
+    build = Build(a.build)
+    kernel = Kernel()
+    results = []
+    for path in captures(a.captures):
+        try:
+            cap = Capture(path)
+        except ValueError as e:
+            print(f"== {os.path.basename(path)}: {e}")
+            continue
+        rp = Replay(cap, build, kernel, a.limit, a.calls)
+        rp.run()
+        cmp = Compare(rp, a.tol)
+        results.append(report(cap, rp, cmp, a.top, sys.stdout))
+        sys.stdout.flush()
+    if a.json:
+        json.dump(results, open(a.json, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1347,7 +1347,7 @@ PON_FUNC(0x001A8E30) void hkWorld::splitSimulationIslands() {
                     entity->m_island = newIsland;
                     entity->m_058 = k;
                     int n = entity->m_motion->vf05();
-                    island->m_14 -= n;
+                    island->m_14 += n;
                     newIsland->m_14 += n;
                     newIsland->m_entities.m_data[k] = entity;
                 }

@@ -106,21 +106,136 @@ u64 d3d_hash(const void* p, size_t n) {
 }
 
 // ---- the vertical blank -----------------------------------------------------------------------
+// The game's blanks follow the display's refresh when it is 60 Hz or a multiple (120 Hz:
+// every second refresh), through a CoreVideo display link; otherwise, and whenever the
+// link stops (display asleep), a 60 Hz timer. A free-running timer drifts against the
+// display: the game presents right after its blank (SwapBackBuffer), so presents then
+// wander across the display's refreshes and frames are shown for 1 or 3 refreshes
+// instead of 2 at times (judder). CoreVideo is loaded at run time (the app does not link
+// it); PON_VBLANK=timer turns the display link off.
 static pthread_t g_vblank_thread;
 static volatile u32 g_vblank_count;
+static volatile u64 g_vblank_us;      // time of the last blank (pacing statistics)
+
+static pthread_mutex_t g_dl_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_dl_cond = PTHREAD_COND_INITIALIZER;
+static volatile u64 g_dl_refreshes;   // display refreshes seen by the link
+static u32 g_dl_div;                  // refreshes per game blank; 0: the timer
+static bool g_dl_on;                  // the link runs (also with the timer: pacing statistics)
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+#include <CoreVideo/CoreVideo.h>
+#include <dlfcn.h>
+
+static CVReturn dl_callback(CVDisplayLinkRef link, const CVTimeStamp* now, const CVTimeStamp* out, CVOptionFlags fin,
+                            CVOptionFlags* fout, void* user) {
+    (void)link, (void)now, (void)out, (void)fin, (void)fout, (void)user;
+    pthread_mutex_lock(&g_dl_lock);
+    g_dl_refreshes++;
+    pthread_cond_broadcast(&g_dl_cond);
+    pthread_mutex_unlock(&g_dl_lock);
+    return kCVReturnSuccess;
+}
+
+// Starts a display link on the main display; returns the refreshes per 60 Hz blank, or 0
+// (the timer; the link still runs for the pacing statistics).
+static u32 display_link_start(double hz) {
+    const char* mode = getenv("PON_VBLANK");
+    bool timer = mode && !strcmp(mode, "timer");
+    void* cv = dlopen("/System/Library/Frameworks/CoreVideo.framework/CoreVideo", RTLD_LAZY);
+    void* cg = dlopen("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics", RTLD_LAZY);
+    __typeof__(&CVDisplayLinkCreateWithActiveCGDisplays) create = cv ? dlsym(cv, "CVDisplayLinkCreateWithActiveCGDisplays") : NULL;
+    __typeof__(&CVDisplayLinkSetCurrentCGDisplay) set_display = cv ? dlsym(cv, "CVDisplayLinkSetCurrentCGDisplay") : NULL;
+    __typeof__(&CVDisplayLinkSetOutputCallback) set_cb = cv ? dlsym(cv, "CVDisplayLinkSetOutputCallback") : NULL;
+    __typeof__(&CVDisplayLinkGetNominalOutputVideoRefreshPeriod) period = cv ? dlsym(cv, "CVDisplayLinkGetNominalOutputVideoRefreshPeriod") : NULL;
+    __typeof__(&CVDisplayLinkStart) start = cv ? dlsym(cv, "CVDisplayLinkStart") : NULL;
+    __typeof__(&CGMainDisplayID) main_display = cg ? dlsym(cg, "CGMainDisplayID") : NULL;
+    if (!create || !set_display || !set_cb || !period || !start || !main_display) {
+        pon_log("d3d", "vertical blank: no CoreVideo display link; a %.0f Hz timer", hz);
+        return 0;
+    }
+    CVDisplayLinkRef link = NULL;
+    if (create(&link) != kCVReturnSuccess || !link) return 0;
+    set_display(link, main_display());
+    CVTime p = period(link);
+    double refresh = (p.flags & kCVTimeIsIndefinite) || !p.timeValue ? 0 : (double)p.timeScale / (double)p.timeValue;
+    u32 div = refresh > 0 ? (u32)(refresh / hz + 0.5) : 0;
+    set_cb(link, dl_callback, NULL);
+    g_dl_on = start(link) == kCVReturnSuccess;
+    if (!g_dl_on) return 0;
+    if (!div || fabs(refresh / div - hz) > hz * 0.02) {
+        pon_log("d3d", "vertical blank: the display refreshes at %.2f Hz, not a multiple of %.0f Hz; a timer", refresh, hz);
+        return 0;
+    }
+    if (timer) {
+        pon_log("d3d", "vertical blank: a %.0f Hz timer (PON_VBLANK=timer; the display refreshes at %.2f Hz)", hz, refresh);
+        return 0;
+    }
+    pon_log("d3d", "vertical blank: every %u. refresh of the display (%.2f Hz, display link)", div, refresh);
+    return div;
+}
+#pragma clang diagnostic pop
+
+static void vblank_tick(void) {
+    g_vblank_us = pon_ticks_us();
+    g_vblank_count++;
+    u32 cb = g_d3d.vblank_cb;
+    if (cb) pon_callv1(cb, 0);   // as the interrupt: no guest lock (see the file comment)
+}
 
 static void* vblank_main(void* unused) {
     (void)unused;
+    pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
     // The callback is guest code: this thread gets wasm2c thread state and a shadow stack.
     wasm_rt_init_thread();
     u32 stack = pon_heap_alloc(64 * 1024, 16);
     pon_guest_sp = stack + 64 * 1024;
     u32 hz = g_d3d.pp_refresh ? g_d3d.pp_refresh : 60;
     u64 period_ns = 1000000000ull / hz;
+    g_dl_div = display_link_start(hz);
+    u64 seen = 0, stall_mark = 0;
+    bool stalled = false;   // the link stopped (display asleep): timer blanks until it runs again
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
     u64 next = (u64)now.tv_sec * 1000000000ull + (u64)now.tv_nsec + period_ns;
     for (;;) {
+        if (g_dl_div && stalled) {
+            pthread_mutex_lock(&g_dl_lock);
+            if (g_dl_refreshes != stall_mark) {
+                stalled = false;
+                seen = g_dl_refreshes;
+            }
+            pthread_mutex_unlock(&g_dl_lock);
+        }
+        if (g_dl_div && !stalled) {
+            // the next g_dl_div refreshes; none within two blanks: the timer takes over
+            pthread_mutex_lock(&g_dl_lock);
+            if (!seen) seen = g_dl_refreshes;
+            struct timespec dl;
+            clock_gettime(CLOCK_REALTIME, &dl);
+            u64 t = (u64)dl.tv_nsec + 2 * period_ns;
+            dl.tv_sec += (time_t)(t / 1000000000ull);
+            dl.tv_nsec = (long)(t % 1000000000ull);
+            int rc = 0;
+            while (g_dl_refreshes < seen + g_dl_div && rc == 0) rc = pthread_cond_timedwait(&g_dl_cond, &g_dl_lock, &dl);
+            bool ok = g_dl_refreshes >= seen + g_dl_div;
+            if (ok) {
+                seen += g_dl_div;
+                if (g_dl_refreshes - seen >= g_dl_div) seen = g_dl_refreshes;   // fell behind: no burst
+            } else {
+                stalled = true;
+                stall_mark = g_dl_refreshes;
+            }
+            pthread_mutex_unlock(&g_dl_lock);
+            if (!ok) {
+                pon_log_once("d3d-vblank-stall", "d3d: no display refresh for two blanks (display asleep?): timer blanks meanwhile");
+                clock_gettime(CLOCK_MONOTONIC, &now);
+                next = (u64)now.tv_sec * 1000000000ull + (u64)now.tv_nsec + period_ns;
+            }
+            vblank_tick();
+            continue;
+        }
         clock_gettime(CLOCK_MONOTONIC, &now);
         u64 t = (u64)now.tv_sec * 1000000000ull + (u64)now.tv_nsec;
         if (next > t) {
@@ -131,9 +246,7 @@ static void* vblank_main(void* unused) {
             next = t;   // fell far behind (debugger, sleep): no burst of blanks
         }
         next += period_ns;
-        g_vblank_count++;
-        u32 cb = g_d3d.vblank_cb;
-        if (cb) pon_callv1(cb, 0);   // as the interrupt: no guest lock (see the file comment)
+        vblank_tick();
     }
     return NULL;
 }
@@ -196,6 +309,27 @@ static void default_states(void) {
         for (int i = 0; i < 256; i++) g_d3d.gamma[c][i] = (u16)i;
 }
 
+// The app's icon (Dock, app switcher): the game's dashboard title image, the XBE's
+// $$XTIMAGE section (loaded at 0x004A6F60): an XPR0 bundle {"XPR0", total size, header
+// size, texture header {Common, Data, Lock, Format, Size}}, the texels at header size +
+// Data; 128x128 DXT1 with transparent corners.
+#define XBE_TITLE_IMAGE 0x004A6F60u
+
+static void set_app_icon(void) {
+    if (!pon_is_main_thread() || memcmp(gptr(XBE_TITLE_IMAGE), "XPR0", 4)) return;
+    u32 hdr = rd32(XBE_TITLE_IMAGE + 8), tex = XBE_TITLE_IMAGE + 12;
+    xt_desc d;
+    xt_describe(rd32(tex + XB_RES_FORMAT), rd32(tex + XB_RES_SIZE), &d);
+    if (!d.compressed || d.width > 512 || d.height > 512 || hdr + rd32(tex + XB_RES_DATA) >= 0x2800) return;
+    u32* px = malloc((size_t)d.width * d.height * 4);
+    if (!px) return;
+    xt_dxt_decode_level(d.kind, gptr(XBE_TITLE_IMAGE + hdr + rd32(tex + XB_RES_DATA)), d.width, d.height, px);
+    SDL_Surface* icon = SDL_CreateSurfaceFrom((int)d.width, (int)d.height, SDL_PIXELFORMAT_ARGB8888, px, (int)d.width * 4);
+    if (icon && SDL_SetWindowIcon(pon_window, icon)) pon_log("d3d", "app icon: the title image (%ux%u)", d.width, d.height);
+    if (icon) SDL_DestroySurface(icon);
+    free(px);
+}
+
 // Direct3D_CreateDevice(adapter, type, window, flags, D3DPRESENT_PARAMETERS*, IDirect3DDevice8**).
 // The game gives its own frame/back/depth surfaces (BufferSurfaces, DepthStencilSurface).
 u32 w2c_pon_Direct3D_CreateDevice(struct w2c_pon* ctx, u32 adapter, u32 type, u32 window, u32 flags, u32 pp,
@@ -241,6 +375,7 @@ u32 w2c_pon_Direct3D_CreateDevice(struct w2c_pon* ctx, u32 adapter, u32 type, u3
     }
     D3D_LEAVE();
     vblank_start();
+    set_app_icon();
     return 0;
 }
 
@@ -426,10 +561,42 @@ bool d3d_save_texture_png(GLuint tex, u32 w, u32 h, const char* path) {
     return ok;
 }
 
-static void dump_frame(GLuint tex, u32 w, u32 h) {
+// The window's picture as presented (black bars included); rows flipped to top-down.
+static bool save_window_png(int w, int h, const char* path) {
+    u8* px = malloc((size_t)w * h * 4);
+    if (!px) return false;
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    glReadBuffer(GL_BACK);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, px);
+    u8* row = malloc((size_t)w * 4);
+    for (int y = 0; row && y < h / 2; y++) {
+        memcpy(row, px + (size_t)y * w * 4, (size_t)w * 4);
+        memcpy(px + (size_t)y * w * 4, px + (size_t)(h - 1 - y) * w * 4, (size_t)w * 4);
+        memcpy(px + (size_t)(h - 1 - y) * w * 4, row, (size_t)w * 4);
+    }
+    free(row);
+    for (size_t i = 0; i < (size_t)w * h; i++) px[i * 4 + 3] = 255;
+    SDL_Surface* s = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_ABGR8888, px, w * 4);
+    bool ok = s && SDL_SavePNG(s, path);
+    if (s) SDL_DestroySurface(s);
+    free(px);
+    return ok;
+}
+
+// Script shots (`shot PATH`) and PON_DUMP_FRAMES. PON_SHOT_WINDOW=1: a script shot also
+// saves the window (PATH with _window before .png).
+static void dump_frame(GLuint tex, u32 w, u32 h, int dw, int dh) {
     const char* shot = pon_script_take_shot();
     if (shot) pon_log("d3d", "frame %llu saved to %s%s", (unsigned long long)g_d3d.frame, shot,
                       d3d_save_texture_png(tex, w, h, shot) ? "" : " (failed)");
+    if (shot && getenv("PON_SHOT_WINDOW") && atoi(getenv("PON_SHOT_WINDOW"))) {
+        char path[1200];
+        size_t n = strlen(shot);
+        if (n > 4 && !strcmp(shot + n - 4, ".png")) snprintf(path, sizeof path, "%.*s_window.png", (int)(n - 4), shot);
+        else snprintf(path, sizeof path, "%s_window.png", shot);
+        pon_log("d3d", "window %dx%d saved to %s%s", dw, dh, path, save_window_png(dw, dh, path) ? "" : " (failed)");
+    }
     if (!g_dump_dir || g_dumped >= g_dump_max || g_d3d.frame < g_dump_from) return;
     if (g_d3d.frame % g_dump_every) return;
     char path[1200];
@@ -437,8 +604,9 @@ static void dump_frame(GLuint tex, u32 w, u32 h) {
     if (d3d_save_texture_png(tex, w, h, path)) g_dumped++;
 }
 
-// Shows a surface in the window: scaled to fit (4:3, or 16:9 with the widescreen flag),
-// flipped (the surface's row 0 is the top), through the gamma ramp.
+// Shows a surface in the window: scaled to fit (4:3, or 16:9 with the widescreen flag) with
+// black bars, flipped (the surface's row 0 is the top), through the gamma ramp. Frame dumps
+// and script shots are the surface at its GL size (the render scale).
 void d3d_present(u32 front) {
     dump_init();
     if (!g_present_prog) present_init();
@@ -492,56 +660,75 @@ void d3d_present(u32 front) {
         glUniform1i(g_present_loc_use_gamma, !g_d3d.gamma_identity);
         glBindVertexArray(g_present_vao);
         glDrawArrays(GL_TRIANGLES, 0, 3);
-        dump_frame(tex, sw, sh);
+        dump_frame(tex, sw, sh, dw, dh);
     }
     d3d_log_gl_errors("present");
     d3d_targets_invalidate();   // the default framebuffer and program are bound now
 }
 
 // ---- frame pacing statistics (PON_D3D_PACING=1: one log line per 300 frames) ----------------
-// Per frame: the time between presents, the time CGLFlushDrawable blocked (display vsync)
-// and the game's vertical blanks since the previous present (2 = its 30 fps).
+// Per frame: the time between presents (taken when CGLFlushDrawable is called), the time
+// from the game's last vertical blank to the present, how long CGLFlushDrawable blocked,
+// and the game's blanks since the previous present (2 = its 30 fps).
+typedef struct {
+    u32 n;
+    double sum, sum2, min, max;
+} PaceStat;
+
+static void pace_add(PaceStat* p, double v) {
+    if (!p->n || v < p->min) p->min = v;
+    if (!p->n || v > p->max) p->max = v;
+    p->sum += v;
+    p->sum2 += v * v;
+    p->n++;
+}
+
+static double pace_sd(const PaceStat* p) {
+    double avg = p->sum / p->n, var = p->sum2 / p->n - avg * avg;
+    return var > 0 ? sqrt(var) : 0.0;
+}
+
 static struct {
     int on;
-    u64 last_us, last_vblank;
-    u32 n, hitches, vb_hist[6];
-    double sum, sum2, min, max, flush_sum, flush_max;
+    u64 last_us, last_refresh;
+    u32 last_vblank, frames, slow, vb_hist[6], dr_hist[5];
+    PaceStat interval, latency, flush;
 } g_pace = {-1};
 
-static void pacing_frame(u64 flush_us) {
+static void pacing_frame(u64 present_us, u64 blank_us, u64 flush_us) {
     if (g_pace.on < 0) g_pace.on = getenv("PON_D3D_PACING") && atoi(getenv("PON_D3D_PACING"));
     if (!g_pace.on) return;
-    u64 now = pon_ticks_us();
     u32 vb = g_vblank_count;
+    u64 refresh = g_dl_refreshes;
     if (g_pace.last_us) {
-        double dt = (now - g_pace.last_us) / 1000.0;
-        u32 dv = vb - (u32)g_pace.last_vblank;
-        if (!g_pace.n || dt < g_pace.min) g_pace.min = dt;
-        if (dt > g_pace.max) g_pace.max = dt;
-        g_pace.sum += dt;
-        g_pace.sum2 += dt * dt;
-        if (dt > 1000.0 / 30 * 1.25) g_pace.hitches++;
+        // display refreshes between two presents: 2 = each frame shown for two refreshes
+        u64 dr = refresh - g_pace.last_refresh;
+        g_pace.dr_hist[dr < 4 ? dr : 4]++;
+        double dt = (present_us - g_pace.last_us) / 1000.0;
+        pace_add(&g_pace.interval, dt);
+        pace_add(&g_pace.latency, (double)(present_us - blank_us) / 1000.0);
+        pace_add(&g_pace.flush, flush_us / 1000.0);
+        if (dt > 1000.0 / 30 * 1.25) g_pace.slow++;
+        u32 dv = vb - g_pace.last_vblank;
         g_pace.vb_hist[dv < 5 ? dv : 5]++;
-        double f = flush_us / 1000.0;
-        g_pace.flush_sum += f;
-        if (f > g_pace.flush_max) g_pace.flush_max = f;
-        if (++g_pace.n == 300) {
-            double avg = g_pace.sum / g_pace.n;
-            double var = g_pace.sum2 / g_pace.n - avg * avg;
+        if (++g_pace.frames == 300) {
+            const PaceStat *i = &g_pace.interval, *l = &g_pace.latency, *f = &g_pace.flush;
             pon_log("pacing",
-                    "frames %u: %.2f fps, interval avg %.2f sd %.2f min %.2f max %.2f ms, %u over 41.7 ms; "
-                    "flush avg %.2f max %.2f ms; game vblanks per frame 0:%u 1:%u 2:%u 3:%u 4:%u 5+:%u",
-                    g_pace.n, 1000.0 / avg, avg, var > 0 ? sqrt(var) : 0.0, g_pace.min, g_pace.max, g_pace.hitches,
-                    g_pace.flush_sum / g_pace.n, g_pace.flush_max, g_pace.vb_hist[0], g_pace.vb_hist[1],
-                    g_pace.vb_hist[2], g_pace.vb_hist[3], g_pace.vb_hist[4], g_pace.vb_hist[5]);
-            u64 keep_us = g_pace.last_us;
+                    "300 frames: %.2f fps; present interval avg %.2f sd %.2f min %.2f max %.2f ms (%u over 41.7); "
+                    "blank to present avg %.2f sd %.2f max %.2f ms; flush avg %.2f max %.2f ms; blanks per frame "
+                    "1:%u 2:%u 3:%u 4:%u 5+:%u; display refreshes per frame 0:%u 1:%u 2:%u 3:%u 4+:%u",
+                    1000.0 * i->n / i->sum, i->sum / i->n, pace_sd(i), i->min, i->max, g_pace.slow, l->sum / l->n,
+                    pace_sd(l), l->max, f->sum / f->n, f->max, g_pace.vb_hist[1], g_pace.vb_hist[2],
+                    g_pace.vb_hist[3], g_pace.vb_hist[4], g_pace.vb_hist[5], g_pace.dr_hist[0], g_pace.dr_hist[1],
+                    g_pace.dr_hist[2], g_pace.dr_hist[3], g_pace.dr_hist[4]);
+            int on = g_pace.on;
             memset(&g_pace, 0, sizeof g_pace);
-            g_pace.on = 1;
-            g_pace.last_us = keep_us;
+            g_pace.on = on;
         }
     }
-    g_pace.last_us = now;
+    g_pace.last_us = present_us;
     g_pace.last_vblank = vb;
+    g_pace.last_refresh = refresh;
 }
 
 // D3DDevice_Swap(flags): see the file comment. Returns nothing to the game (the XDK
@@ -565,8 +752,9 @@ void w2c_pon_D3DDevice_Swap(struct w2c_pon* ctx, u32 flags) {
                     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo[1]);
                     glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, f->tex, 0);
                     glDisable(GL_SCISSOR_TEST);
-                    glBlitFramebuffer(0, 0, (GLint)b->width, (GLint)b->height, 0, 0, (GLint)f->width,
-                                      (GLint)f->height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
+                    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+                    glBlitFramebuffer(0, 0, (GLint)b->sw, (GLint)b->sh, 0, 0, (GLint)f->sw, (GLint)f->sh,
+                                      GL_COLOR_BUFFER_BIT, GL_LINEAR);
                     f->rendered = true;
                     d3d_targets_invalidate();
                 }
@@ -590,12 +778,13 @@ void w2c_pon_D3DDevice_Swap(struct w2c_pon* ctx, u32 flags) {
         // Show it (vsync) with the guest lock given up; the renderer lock is released
         // before the guest lock is taken back (lock order: guest, then renderer).
         int depth = pon_block_begin();
+        u64 blank_us = g_vblank_us;   // (read first: a blank may come during the flush)
         u64 flush_t0 = pon_ticks_us();
         CGLFlushDrawable(g_cgl);
         u64 flush_us = pon_ticks_us() - flush_t0;
         d3d_leave();
         pon_block_end(depth);
-        pacing_frame(flush_us);
+        pacing_frame(flush_t0, blank_us, flush_us);
         g_d3d.swap_count++;
         g_d3d.frame++;
         if (g_d3d.swap_cb) pon_callv1(g_d3d.swap_cb, 0);

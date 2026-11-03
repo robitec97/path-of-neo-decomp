@@ -309,7 +309,24 @@ void pon_settings_save(void) { save_values(true); }
 // ---- the window ----------------------------------------------------------------------------------
 void pon_window_init(void) {
     SDL_SetWindowMinimumSize(pon_window, 320, 240);
-    if (SDL_GetWindowFlags(pon_window) & SDL_WINDOW_FULLSCREEN) SDL_HideCursor();
+    if (SDL_GetWindowFlags(pon_window) & SDL_WINDOW_FULLSCREEN) {
+        SDL_HideCursor();
+        return;
+    }
+    // A window larger than the screen's usable area (the 1280x960 default on a 13" screen,
+    // where macOS would cut it to another shape) shrinks to fit, keeping its shape.
+    SDL_Rect ub;
+    SDL_DisplayID d = SDL_GetDisplayForWindow(pon_window);
+    if (!d || !SDL_GetDisplayUsableBounds(d, &ub)) return;
+    int w = pon_settings.window_w, h = pon_settings.window_h;
+    int max_w = ub.w, max_h = ub.h - 32;   // the title bar
+    if (w <= max_w && h <= max_h) return;
+    double f = (double)max_w / w < (double)max_h / h ? (double)max_w / w : (double)max_h / h;
+    w = (int)(w * f);
+    h = (int)(h * f);
+    SDL_SetWindowSize(pon_window, w, h);
+    SDL_SetWindowPosition(pon_window, SDL_WINDOWPOS_CENTERED_DISPLAY(d), SDL_WINDOWPOS_CENTERED_DISPLAY(d));
+    pon_log("main", "window %dx%d (the screen's usable area is %dx%d)", w, h, ub.w, ub.h);
 }
 
 static void toggle_fullscreen(void) {

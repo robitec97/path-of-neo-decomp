@@ -1,8 +1,11 @@
 // main.c - The Matrix: Path of Neo on the Mac: startup and the event pump.
 //
-//   PathOfNeo [--iso PATH]      (or PON_ISO=PATH; default ~/tools/pon-xbox/pon.iso)
+//   PathOfNeo [--iso PATH]      (or PON_ISO=PATH, or settings.ini disc_image; default
+//                               ~/tools/pon-xbox/pon.iso)
 //   PON_DATA=DIR                saves, settings and pon.log in DIR instead of
 //                               ~/Library/Application Support/PathOfNeo
+//   settings.ini in that folder (port/host/settings.c): fullscreen, window size,
+//                               render scale, widescreen, language, volume, disc image
 //   PON_INPUT_SCRIPT=FILE       scripted controller input (port/host/input/script.c)
 //
 // 1. SDL (window with an OpenGL 4.1 core context, gamepads, audio)
@@ -16,6 +19,7 @@
 
 #include "iso.h"
 #include "platform.h"
+#include "settings.h"
 #include "threads.h"
 
 SDL_Window* pon_window;
@@ -42,9 +46,11 @@ void pon_pump_events(void) {
     if (!pon_is_main_thread()) return;
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
+        if (pon_window_on_event(&e)) continue;   // fullscreen shortcuts (settings.c)
         switch (e.type) {
-        case SDL_EVENT_QUIT:
+        case SDL_EVENT_QUIT:   // Cmd+Q, the window's close button, SIGTERM
             pon_log("main", "quit");
+            pon_settings_save();
             exit(0);
         case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
             pon_render_on_resize(e.window.data1, e.window.data2);
@@ -57,16 +63,17 @@ void pon_pump_events(void) {
 }
 
 static void paths_init(int argc, char** argv) {
-    const char* iso = getenv("PON_ISO");
-    for (int i = 1; i + 1 < argc; i++)
-        if (!strcmp(argv[i], "--iso")) iso = argv[i + 1];
     const char* home = getenv("HOME");
-    if (iso) snprintf(g_iso, sizeof g_iso, "%s", iso);
-    else snprintf(g_iso, sizeof g_iso, "%s/tools/pon-xbox/pon.iso", home);
     const char* data = getenv("PON_DATA");   // another data folder (test runs)
     if (data && *data) snprintf(g_data, sizeof g_data, "%s", data);
     else snprintf(g_data, sizeof g_data, "%s/Library/Application Support/PathOfNeo", home);
     mkdir(g_data, 0755);
+    pon_settings_load(g_data);   // settings.ini; sets PON_ISO from disc_image unless set
+    const char* iso = getenv("PON_ISO");
+    for (int i = 1; i + 1 < argc; i++)
+        if (!strcmp(argv[i], "--iso")) iso = argv[i + 1];
+    if (iso) snprintf(g_iso, sizeof g_iso, "%s", iso);
+    else snprintf(g_iso, sizeof g_iso, "%s/tools/pon-xbox/pon.iso", home);
 }
 
 // The CRT's static initializers (_cinit's two tables): C initializers (all CRT
@@ -116,9 +123,11 @@ int main(int argc, char** argv) {
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-    pon_window = SDL_CreateWindow("The Matrix: Path of Neo", 1280, 960,
-                                  SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    pon_window = SDL_CreateWindow("The Matrix: Path of Neo", pon_settings.window_w, pon_settings.window_h,
+                                  SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
+                                      (pon_settings.fullscreen ? SDL_WINDOW_FULLSCREEN : 0));
     if (!pon_window) pon_fatal("SDL_CreateWindow: %s", SDL_GetError());
+    pon_window_init();
     pon_gl = SDL_GL_CreateContext(pon_window);
     if (!pon_gl) pon_fatal("SDL_GL_CreateContext: %s", SDL_GetError());
     SDL_GL_SetSwapInterval(1);

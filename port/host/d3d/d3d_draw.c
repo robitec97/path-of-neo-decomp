@@ -87,14 +87,15 @@ static GLenum gl_stencilop(u32 v) {
 
 void d3d_apply_state(u32 rt_w, u32 rt_h) {
     const u32* rs = g_d3d.rs;
-    // The vertex program writes screen coordinates: the GL viewport is the whole target;
-    // the D3D viewport clips.
-    glViewport(0, 0, (GLsizei)rt_w, (GLsizei)rt_h);
+    const u32 sc = g_d3d_scale;
+    // The vertex program writes screen coordinates (guest pixels; the shader divides by the
+    // guest size): the GL viewport is the whole target at its GL size; the D3D viewport clips.
+    glViewport(0, 0, (GLsizei)(rt_w * sc), (GLsizei)(rt_h * sc));
     XbViewport vp = g_d3d.vp;
     u32 x0 = vp.x < rt_w ? vp.x : rt_w, y0 = vp.y < rt_h ? vp.y : rt_h;
     u32 x1 = vp.x + vp.w < rt_w ? vp.x + vp.w : rt_w, y1 = vp.y + vp.h < rt_h ? vp.y + vp.h : rt_h;
     glEnable(GL_SCISSOR_TEST);
-    glScissor((GLint)x0, (GLint)y0, (GLsizei)(x1 - x0), (GLsizei)(y1 - y0));
+    glScissor((GLint)(x0 * sc), (GLint)(y0 * sc), (GLsizei)((x1 - x0) * sc), (GLsizei)((y1 - y0) * sc));
     // depth
     u32 zenable = rs[XRS_ZENABLE];
     if (zenable) {
@@ -106,7 +107,8 @@ void d3d_apply_state(u32 rt_w, u32 rt_h) {
     glDepthMask(rs[XRS_ZWRITEENABLE] ? GL_TRUE : GL_FALSE);
     float zbias = (float)rs[XRS_ZBIAS];
     if (rs[XRS_SOLIDOFFSETENABLE] || rs[XRS_WIREFRAMEOFFSETENABLE] || rs[XRS_POINTOFFSETENABLE] || zbias != 0.0f) {
-        float slope = rs[XRS_SOLIDOFFSETENABLE] ? u2f(rs[XRS_POLYGONOFFSETZSLOPESCALE]) : 0.0f;
+        // the slope term is per pixel: N x the pixels, 1/N of the depth slope each
+        float slope = rs[XRS_SOLIDOFFSETENABLE] ? u2f(rs[XRS_POLYGONOFFSETZSLOPESCALE]) * (float)sc : 0.0f;
         float units = rs[XRS_SOLIDOFFSETENABLE] ? u2f(rs[XRS_POLYGONOFFSETZOFFSET]) : 0.0f;
         glEnable(GL_POLYGON_OFFSET_FILL);
         glEnable(GL_POLYGON_OFFSET_LINE);
@@ -541,16 +543,17 @@ void w2c_pon_D3DDevice_Clear(struct w2c_pon* ctx, u32 count, u32 rects, u32 flag
             mask |= GL_STENCIL_BUFFER_BIT;
         }
         glEnable(GL_SCISSOR_TEST);
+        const s32 sc = (s32)g_d3d_scale;   // guest pixels -> GL pixels
         if (count && rects) {
             for (u32 i = 0; i < count; i++) {
                 s32 x1 = (s32)rd32(rects + 16 * i), y1 = (s32)rd32(rects + 16 * i + 4);
                 s32 x2 = (s32)rd32(rects + 16 * i + 8), y2 = (s32)rd32(rects + 16 * i + 12);
-                glScissor(x1, y1, x2 - x1, y2 - y1);
+                glScissor(x1 * sc, y1 * sc, (x2 - x1) * sc, (y2 - y1) * sc);
                 glClear(mask);
             }
         } else {
             XbViewport vp = g_d3d.vp;
-            glScissor((GLint)vp.x, (GLint)vp.y, (GLsizei)vp.w, (GLsizei)vp.h);
+            glScissor((GLint)vp.x * sc, (GLint)vp.y * sc, (GLsizei)vp.w * sc, (GLsizei)vp.h * sc);
             glClear(mask);
         }
         d3d_target_drawn();

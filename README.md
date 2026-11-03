@@ -57,8 +57,26 @@ PON_ISO=/path/to/disc.iso ~/tools/pon-port/build/PathOfNeo
 
 The build directory is `$PON_PORT_BUILD` (default `~/tools/pon-port/build`,
 outside iCloud). The log and the save games go to
-`~/Library/Application Support/PathOfNeo/` (`pon.log`, `U/`). Options:
-`PON_LANGUAGE=en|de|fr|es|it`, `PON_WIDESCREEN=1`.
+`~/Library/Application Support/PathOfNeo/` (`pon.log`, `U/`, `settings.ini`).
+
+### Settings
+
+`settings.ini` in that folder is created with the defaults and comments on the
+first run; edit it while the game is not running. An environment variable
+overrides a value for one run.
+
+| Key | Default | Meaning | Environment |
+|---|---|---|---|
+| `fullscreen` | `false` | fullscreen (Cmd+F or Option+Enter toggles it; the last choice is kept) | `PON_FULLSCREEN` |
+| `window_width`, `window_height` | `1280`, `960` | window size in points (the last size is kept) | |
+| `render_scale` | `2` | internal resolution: the game's 640x480 picture and its effects at N times the size (1 = original, up to 4) | `PON_RENDER_SCALE` |
+| `widescreen` | `false` | the game's 16:9 mode | `PON_WIDESCREEN=1` |
+| `language` | `en` | `en`, `de`, `fr`, `es` or `it` | `PON_LANGUAGE` |
+| `audio_volume` | `1.0` | master volume | `PON_AUDIO_VOLUME` |
+| `disc_image` | empty (`~/tools/pon-xbox/pon.iso`) | the disc image | `PON_ISO`, `--iso PATH` |
+
+The picture keeps its shape (4:3, or 16:9 in widescreen mode) with black bars;
+the mouse pointer is hidden in fullscreen. Cmd+Q quits.
 
 | Keyboard | Xbox controller |
 |---|---|

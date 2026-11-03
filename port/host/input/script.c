@@ -20,7 +20,8 @@
 //                             or xK (K words). E.g. the player's position:
 //                             watchmem pos 0x002EEC54 *0x144 *0xCC f3
 //   untilmem ADDR STEP... OP VALUE   wait until memory says so (`timeout`): OP == or !=
-//                             compare the u32 there, f> or f< the float there
+//                             compare the u32 there, f> or f< the float there,
+//                             `in LO HI` the float there within [LO, HI]
 //   shot PATH                 save the next presented frame as PNG
 //   log TEXT                  write TEXT to the log (marks a step)
 //   quit [CODE]               exit the game
@@ -96,9 +97,9 @@ static u32 eval_expr(const MemExpr* e) {
 // f< (the float there).
 typedef struct {
     MemExpr e;
-    char op;   // '=', '!', '>', '<'
+    char op;   // '=', '!', '>', '<', 'i' (in LO HI)
     u32 want;
-    f32 fwant;
+    f32 fwant, fhigh;
 } MemCond;
 
 static bool parse_cond(const char* text, MemCond* c) {
@@ -112,9 +113,15 @@ static bool parse_cond(const char* text, MemCond* c) {
     else if (!strcmp(opr, "!=")) c->op = '!';
     else if (!strcmp(opr, "f>")) c->op = '>';
     else if (!strcmp(opr, "f<")) c->op = '<';
+    else if (!strcmp(opr, "in")) c->op = 'i';
     else return false;
     c->want = (u32)strtoul(val, NULL, 0);
     c->fwant = strtof(val, NULL);
+    if (c->op == 'i') {
+        char* hi = strtok_r(NULL, " \t\r\n", &msave);
+        if (!hi) return false;
+        c->fhigh = strtof(hi, NULL);
+    }
     return true;
 }
 
@@ -125,6 +132,7 @@ static bool cond_met(const MemCond* c) {
     case '=': return rd32(a) == c->want;
     case '!': return rd32(a) != c->want;
     case '>': return rdf32(a) > c->fwant;
+    case 'i': return rdf32(a) >= c->fwant && rdf32(a) <= c->fhigh;
     default: return rdf32(a) < c->fwant;
     }
 }
@@ -449,6 +457,10 @@ static void run_line(char* line, int lineno) {
         }
         pon_log("script", "%s", text);
     } else if (!strcmp(cmd, "quit")) {
+        if (g_shot[0]) {   // a pending `shot` first (taken at the next frame, then written)
+            for (int i = 0; i < 40 && g_shot[0]; i++) sleep_s(0.05);
+            sleep_s(0.5);
+        }
         pon_log("script", "quit");
         exit(arg ? atoi(arg) : 0);
     } else {

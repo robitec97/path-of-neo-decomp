@@ -258,26 +258,38 @@ Value* coerce(IRBuilder<>& b, Value* v, Type* to) {
 
 // Direct calls with another function type than the callee's: call the callee
 // with its own type. Returns the number of calls adapted (each logged).
-unsigned adaptCalls(Module& m, raw_ostream* log) {
+//
+// ccShift: direct calls whose x86 calling convention differed from the callee's
+// (recorded before the conventions are erased). -1: the call was thiscall and the
+// callee is not (x86 ignored ECX: the callee's first parameter is the call's
+// second argument); +1: the callee is thiscall and the call is not (ECX held
+// whatever it held: the callee's `this` is 0).
+unsigned adaptCalls(Module& m, raw_ostream* log, const DenseMap<CallInst*, int>& ccShift) {
     std::vector<CallInst*> todo;
     for (auto& f : m.functions())
         for (auto& bb : f)
             for (auto& inst : bb)
                 if (auto* ci = dyn_cast<CallInst>(&inst))
                     if (auto* callee = dyn_cast<Function>(ci->getCalledOperand()->stripPointerCasts()))
-                        if (!callee->isIntrinsic() && ci->getFunctionType() != callee->getFunctionType())
+                        if (!callee->isIntrinsic() &&
+                            (ci->getFunctionType() != callee->getFunctionType() || ccShift.count(ci)))
                             todo.push_back(ci);
     for (CallInst* ci : todo) {
         auto* callee = cast<Function>(ci->getCalledOperand()->stripPointerCasts());
         FunctionType* ft = callee->getFunctionType();
         IRBuilder<> b(ci);
+        std::vector<Value*> given(ci->arg_begin(), ci->arg_end());
+        auto sh = ccShift.find(ci);
+        if (sh != ccShift.end() && sh->second < 0 && !given.empty()) given.erase(given.begin());
+        if (sh != ccShift.end() && sh->second > 0) given.insert(given.begin(), nullptr);
         std::vector<Value*> args;
         for (unsigned i = 0; i < ft->getNumParams(); i++) {
             Type* pt = ft->getParamType(i);
-            args.push_back(i < ci->arg_size() ? coerce(b, ci->getArgOperand(i), pt) : Constant::getNullValue(pt));
+            args.push_back(i < given.size() && given[i] ? coerce(b, given[i], pt) : Constant::getNullValue(pt));
         }
         if (ft->isVarArg())
-            for (unsigned i = ft->getNumParams(); i < ci->arg_size(); i++) args.push_back(ci->getArgOperand(i));
+            for (unsigned i = ft->getNumParams(); i < given.size(); i++)
+                if (given[i]) args.push_back(given[i]);
         CallInst* nc = b.CreateCall(ft, callee, args);
         nc->setCallingConv(ci->getCallingConv());
         Type* rt = ci->getType();
@@ -291,7 +303,9 @@ unsigned adaptCalls(Module& m, raw_ostream* log) {
             ci->getFunctionType()->print(as);
             ft->print(cs);
             *log << ci->getFunction()->getName() << "\t" << callee->getName() << "\tcall " << as.str() << "\tdef "
-                 << cs.str() << "\n";
+                 << cs.str();
+            if (sh != ccShift.end()) *log << (sh->second < 0 ? "\tthiscall call, ECX dropped" : "\tthiscall callee, this = 0");
+            *log << "\n";
         }
         ci->eraseFromParent();
     }
@@ -523,6 +537,22 @@ struct PonPort : PassInfoMixin<PonPort> {
             f->eraseFromParent();
         }
 
+        // x86 conventions of direct calls that differ from the callee's in where the
+        // first argument goes (thiscall: ECX; the others: the stack).
+        DenseMap<CallInst*, int> ccShift;
+        for (auto& f : m.functions())
+            for (auto& bb : f)
+                for (auto& inst : bb)
+                    if (auto* ci = dyn_cast<CallInst>(&inst))
+                        if (auto* callee = dyn_cast<Function>(ci->getCalledOperand()->stripPointerCasts()))
+                            if (!callee->isIntrinsic() && !ci->isInlineAsm()) {
+                                bool callThis = ci->getCallingConv() == CallingConv::X86_ThisCall;
+                                bool defThis = callee->getCallingConv() == CallingConv::X86_ThisCall;
+                                bool fast = ci->getCallingConv() == CallingConv::X86_FastCall ||
+                                            callee->getCallingConv() == CallingConv::X86_FastCall;
+                                if (callThis != defThis && !fast) ccShift[ci] = callThis ? -1 : +1;
+                            }
+
         // Calls: inline asm, calling conventions, inalloca, musttail.
         for (auto& f : m.functions()) {
             for (auto& bb : f) {
@@ -575,7 +605,7 @@ struct PonPort : PassInfoMixin<PonPort> {
             std::unique_ptr<raw_fd_ostream> log;
             if (const char* lp = getenv("PON_ADAPT_LOG")) log = std::make_unique<raw_fd_ostream>(lp, ec);
             sretReturns(m, &errs());
-            adaptCalls(m, log.get());
+            adaptCalls(m, log.get(), ccShift);
         }
 
         m.setTargetTriple(Triple(kWasmTriple));

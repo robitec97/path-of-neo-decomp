@@ -14,18 +14,11 @@ until B1_Lobby_Dream.mmp_63
 timeout 200
 untilmem 0x002EEC5C *0x4C8 == 1
 log --- intro cutscene
-pressuntil A 2.5 mem 0x002EEC5C *0x4C8 == 0
-log --- pill choice
-wait 2
-press A
-wait 1.5
-press LX- 0.4
-wait 1.5
-press A
-pressuntil LX-,A 1.5 mem 0x002EEC5C *0x4C8 == 1
-log --- after the choice
-pressuntil A 2.5 mem 0x002EEC5C *0x4C8 == 0
-# the player stands in the lobby (x about 399; near 0 while the intro still moves him)
-untilmem 0x002EEC54 *0x144 *0xCC f> 100
+# A skips the lines; LEFT picks the red pill. The player starts in the lobby at
+# x = 399 (the intro moves him around x = 0 and x = 12750).
+timeout 300
+pressuntil A,LEFT 1.5 mem 0x002EEC54 *0x144 *0xCC in 300 500
+# he walks in during the last letterboxed shot; control (and the HUD) after it
+untilmem 0x002EEC5C *0x4C8 == 0
 log --- gameplay
 wait 2

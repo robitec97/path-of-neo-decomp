@@ -43,7 +43,7 @@ public:
     // The linker kept one body per bit for every class with such a setter:
     // three of the copies are here, the others in earlier files.
     void setIsStreaming(BOOL on);    // 0x000C99F1
-    void setIsLooping(BOOL on);      // 0x000E3EBC
+    BOOL setIsLooping(BOOL on);      // 0x000E3EBC: returns TRUE (EAX stays 1)
     void setIsQueueable(BOOL on);    // 0x000D3454
     void setIsBudgeted(BOOL on);     // 0x000E3ED2
     void setIsPriority9(BOOL on);    // 0x000E3EE8

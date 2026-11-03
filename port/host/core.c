@@ -46,6 +46,7 @@ void pon_vlog(const char* sys, const char* fmt, va_list ap) {
         fflush(g_logfile);
     }
     pthread_mutex_unlock(&g_log_lock);
+    pon_script_on_log(line);
 }
 
 void pon_log(const char* sys, const char* fmt, ...) {
@@ -202,6 +203,36 @@ void pon_callv2(u32 addr, u32 a, u32 b) {
     if (f) ((void (*)(void*, u32, u32))f->func)(f->module_instance, a, b);
 }
 
+// Splits "(i32,f32)->f64" into parameter types and the result type ("" for none).
+static int split_sig(const char* sig, char params[16][4], char ret[4]) {
+    int n = 0;
+    const char* p = strchr(sig, '(');
+    ret[0] = 0;
+    if (!p) return 0;
+    p++;
+    while (*p && *p != ')' && n < 16) {
+        int k = 0;
+        while (*p && *p != ',' && *p != ')' && k < 3) params[n][k++] = *p++;
+        params[n][k] = 0;
+        if (k) n++;
+        while (*p && *p != ',' && *p != ')') p++;
+        if (*p == ',') p++;
+    }
+    const char* r = strstr(sig, "->");
+    if (r && r[2] != '(') snprintf(ret, 4, "%.3s", r + 2);
+    return n;
+}
+
+// True when the caller's and the callee's types disagree about a float (see below).
+static bool float_mismatch(const char* want, const char* have) {
+    char pw[16][4], ph[16][4], rw[4], rh[4];
+    int nw = split_sig(want, pw, rw), nh = split_sig(have, ph, rh);
+    for (int i = 0; i < nw && i < nh; i++)
+        if (strcmp(pw[i], ph[i]) && (pw[i][0] == 'f' || ph[i][0] == 'f')) return true;
+    if (rw[0] && strcmp(rw, rh) && (rw[0] == 'f' || rh[0] == 'f')) return true;
+    return false;
+}
+
 // An indirect call the module's type check rejected (tools/build_port.py routes
 // wasm2c's slow path here). A missing function traps; a signature mismatch is
 // logged once per target and the call goes ahead, as it did on x86 (extra
@@ -214,15 +245,17 @@ bool pon_call_indirect_miss(const wasm_rt_funcref_table_t* table, wasm_rt_func_t
         wasm_rt_trap(WASM_RT_TRAP_CALL_INDIRECT);
         return false;
     }
-    snprintf(key, sizeof key, "sig:%08X", index);
     // Integer-only mismatches (extra or missing i32 arguments, an ignored i32
-    // result) behave as on x86. A float in either signature that the other
-    // does not have in the same place (f32 vs f64, int vs float) is read from
-    // the wrong register on arm64: logged with the caller's backtrace.
+    // result) behave as on x86. A float the other side types differently in the
+    // same argument position (f32 vs f64, int vs float), or a float result read
+    // with another type, gives wrong values on arm64 (floats travel in their own
+    // registers; x86 had them in stack slots and ST0): logged with a backtrace.
+    // Logged once per target and caller type.
     const char* want = pon_func_type_name(expected);
     const char* have = pon_func_type_name(table->data[index].func_type);
-    bool floats = strchr(want, 'f') || strchr(have, 'f');
+    snprintf(key, sizeof key, "sig:%08X:%p", index, (const void*)expected);
     if (once(key)) {
+        bool floats = float_mismatch(want, have);
         pon_log("once", "indirect call to 0x%08X (%s) as %s, defined as %s%s; called anyway", index, pon_name(index),
                 want, have, floats ? " [FLOAT MISMATCH: wrong values on arm64]" : "");
         if (floats) backtrace_log();

@@ -84,17 +84,16 @@ Notes for later:
 - The vertical-blank callback (`0x001613BD`, one increment) runs on its own
   60 Hz host thread without the guest lock, like the Xbox interrupt:
   SwapBackBuffer spins on its counter while holding the lock.
-- Data declared with the wrong size in `src/` (harmless for both builds, to
-  fix in a cleanup): `0x002D07AC` in ControllerSettings.cpp is a std::string,
-  not `s32[6]`; `g_sgParticleBatch` has 104 elements (not 100),
-  `g_sgParticleElements` 6004 (not 6000).
-- `tools/platform_surface.py`: classify 0x1BF700-0x1F9113 (and CRI code in
-  0x2103B0-0x211DF0) as CRI.
 - Harness limits met by the agents: ECX compared only for callees known as
   thiscall (`config/callee_conventions.d` fixes it); `deref=` follows one
   pointer only; `out=` always writes 4 bytes.
 - Precision: the port computes `rsqrtss` exactly (a few Havok results can
   differ in the last bits) and maths functions through the Mac's libm.
+- Done 2026-11-03: data sizes fixed (`0x002D07AC` a 0x1C-byte std::string in
+  ControllerSettings.cpp, `g_sgParticleBatch[104]`, `g_sgParticleElements`
+  6004; code unchanged, 36 functions re-validated); platform_surface.py
+  classifies 0x1BF700-0x1F9113 and 0x2103B0-0x211E2F as CRI ("What the port
+  must replace" updated).
 
 ## Why a 32-bit game core
 
@@ -209,11 +208,11 @@ every row needs a replacement, not just the XDK:
 | XInput (XPP) | 10 functions + 2 device-type globals | SDL3 gamepad |
 | XAPI | 44 (Win32-style files, threads, events, time; saves, signatures, video flags, language, launch) | host calls, a virtual disc file system, a saves folder |
 | Kernel imports | 3 (critical sections) | host critical sections |
-| CRT, zlib | 67 + 4 | a small libc inside the module (musl math, as OpenCE uses for identical results everywhere), zlib from source |
+| CRT, zlib | 70 + 5 (zlib's 3 inflate entry points, plus `time` and an ASCII lower-casing from the same block) | a small libc inside the module (musl math, as OpenCE uses for identical results everywhere), zlib from source |
 | CRI Sofdec (movies) | 14 | pl_mpeg: the `.sfd` files are MPEG-1 video 512x256 without audio streams (checked `Atari.sfd`, `B10_Trns_B11_27.sfd`) |
-| Havok | 130 entry points; ~970 functions (~225 KB) reachable from them | **reconstructed** with the existing pipeline (Phase 2) |
-| Compiler-generated (247) and too-short (36) functions | called and pointed to by data | source |
-| Original data | 424 vtables, ~1,900 `.data`/`.bss` + ~40 `.rdata` globals | the owner's XBE, loaded at the original addresses in guest memory |
+| Havok | 46 entry points (130 before its reconstruction; now mostly deleting destructors); ~1,050 functions (~200 KB) reachable from them | **reconstructed** with the existing pipeline (Phase 2) |
+| Compiler-generated (6) and too-short (50) functions | called and pointed to by data | source |
+| Original data | 517 vtables, ~2,150 `.data`/`.bss` + ~220 `.rdata` globals | the owner's XBE, loaded at the original addresses in guest memory |
 
 Graphics memory: game code computes Xbox physical addresses itself
 (`address & 0x7FFFFFFF` for the GPU, `| 0x80000000` for the CPU view;

@@ -231,3 +231,27 @@ void pon_heap_stats(u32* used, u32* free_bytes) {
     *free_bytes = (u32)((g_heap.hi - g_heap.lo) - g_heap.used);
     pthread_mutex_unlock(&g_lock);
 }
+
+// The page ranges in use (handed out, not free) of the guest heap (contig = 0) or
+// contiguous memory (contig = 1), in address order: out[2i] = start, out[2i+1] =
+// end (exclusive). Returns the number of ranges (up to max_ranges are written).
+// For tools that snapshot guest memory (port/host/replay.c).
+u32 pon_heap_used_ranges(int contig, u32* out, u32 max_ranges) {
+    Arena* a = contig ? &g_contig : &g_heap;
+    pthread_mutex_lock(&g_lock);
+    arena_init(a);
+    u32 n = 0, prev = a->lo;
+    for (size_t i = 0; i <= a->n; i++) {
+        u32 start = i < a->n ? a->free[i].start : a->hi;
+        if (start > prev) {
+            if (n < max_ranges) {
+                out[2 * n] = prev;
+                out[2 * n + 1] = start;
+            }
+            n++;
+        }
+        if (i < a->n) prev = a->free[i].start + a->free[i].size;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return n;
+}

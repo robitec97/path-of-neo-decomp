@@ -234,6 +234,9 @@ u32 w2c_pon_XInputGetState(struct w2c_pon* ctx, u32 h, u32 out) {
         ly = merge_axis(ly, keys_axis(k, SDL_SCANCODE_S, SDL_SCANCODE_W));
         rx = merge_axis(rx, keys_axis(k, SDL_SCANCODE_J, SDL_SCANCODE_L));
         ry = merge_axis(ry, keys_axis(k, SDL_SCANCODE_K, SDL_SCANCODE_I));
+        s16 axes[4] = {lx, ly, rx, ry};
+        pon_script_merge(&buttons, analog, axes);
+        lx = axes[0], ly = axes[1], rx = axes[2], ry = axes[3];
     }
     pthread_mutex_unlock(&g_lock);
 

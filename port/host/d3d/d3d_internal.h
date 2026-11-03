@@ -256,6 +256,14 @@ void d3d_leave(void);
 #define D3D_ENTER() d3d_enter()
 #define D3D_LEAVE() d3d_leave()
 
+// The render scale (settings.ini render_scale, PON_RENDER_SCALE): every render target's GL
+// texture is g_d3d_scale times the surface's size; GL viewports, scissors and clear
+// rectangles are scaled with it. The shaders and the game keep the guest sizes (the
+// vertex programs write guest pixels, textures are sampled with normalized coordinates),
+// and guest memory always holds guest-size pictures (read-backs are box-filtered,
+// uploads into targets replicate pixels). Set once, at the first GL use.
+extern u32 g_d3d_scale;
+
 // Texture unit for uploads and helper passes (the shaders use units 0-3).
 #define D3D_SCRATCH_UNIT GL_TEXTURE7
 void d3d_target_drawn(void);
@@ -268,6 +276,7 @@ void d3d_log_gl_errors(const char* where);
 typedef struct RtEntry {
     u32 gpu;           // physical address of the surface memory
     u32 width, height;
+    u32 sw, sh;        // the GL texture's size: width, height x the render scale
     u32 format;        // D3DFORMAT of the surface
     u32 pitch;
     bool depth, linear;

@@ -112,6 +112,8 @@ void pon_handle_close(u32 h);
 // ---- the host ------------------------------------------------------------------------
 void pon_log(const char* sys, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
 void pon_vlog(const char* sys, const char* fmt, va_list ap);
+// Sees every log line (port/host/input/script.c: `until`).
+void pon_script_on_log(const char* line);
 // Logs once per (key) — for stubs and unexpected arguments.
 void pon_log_once(const char* key, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
 _Noreturn void pon_fatal(const char* fmt, ...) __attribute__((format(printf, 1, 2)));

@@ -42,11 +42,16 @@ GAME_TEXT = link_xbe.GAME_TEXT
 # Library code inside .text, by address (approximate boundaries; see the module doc).
 LIB_RANGES = [
     (0x0017BBAD, 0x00182000, "xapi"),       # XAPI, kernel wrappers, CRT startup (_cinit, _rtinit)
-    (0x00182000, 0x001BF1C0, "havok"),      # Havok (a few CRT routines linked in between)
-    (0x001BF1C0, 0x001D2000, "cri"),        # CRI Sofdec (criMw*)
-    (0x001D2000, 0x001F9000, "havok?"),     # Havok vtable slots up to 0x001E65B0; rest unnamed
-    (0x001F9000, 0x002045C0, "crt"),        # LIBCMT / LIBCPMT
-    (0x002045C0, 0x0021BD00, "zlib+?"),     # zlib inflate at 0x002045CF; rest unnamed
+    (0x00182000, 0x001BF700, "havok"),      # Havok (a few CRT routines linked in between)
+    # CRI Sofdec/ADX (criMw*, MWSFD, SFD, MPV, SFX, CFT/DCT); its last function 0x001F8840
+    # ends at 0x001F9113 (docs/findings/havok3_scope.md, block_204500_scope.md "Addition")
+    (0x001BF700, 0x001F9114, "cri"),
+    (0x001F9114, 0x002045C0, "crt"),        # LIBCMT / LIBCPMT (std::_Xran 0x001F9114)
+    # zlib inflate at 0x002045CF, CRT/XAPI tail, Havok 0x00206430-0x0020F7FF
+    # (docs/findings/block_204500_scope.md)
+    (0x002045C0, 0x002103B0, "zlib+?"),
+    (0x002103B0, 0x00211E30, "cri"),        # CRI ADX/Sofdec helpers (0x002103B0-0x00211DF0)
+    (0x00211E30, 0x0021BD00, "zlib+?"),     # lower-casing, CRT time(), exception-unwind funclets
 ]
 XDK_SECTIONS = ("D3D", "XGRPH", "DSOUND", "PSFD_I", "PSFD_B", "PSFD_P", "PSFD00", "XPP", "DOLBY")
 

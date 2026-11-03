@@ -232,11 +232,26 @@ void Hud_PadInput_0013D23C(CtlPadInput* in);   // Louie: pad input for a held ob
 PON_REF(0x0013D23C, &Hud_PadInput_0013D23C);
 
 // ---- data ---------------------------------------------------------------------------------
-// .data 0x002D07A4-0x002D080F. 0x002D07A8-0x002D07C4 are not referenced.
+// .data 0x002D07A4-0x002D080F. 0x002D07A8-0x002D07C7 are not referenced here.
 PON_DATA(0x002D07A4) s32 g_ctlLockOnEnabled = 1;    // also read by 0x00023F76, 0x0002AE3B, 0x00051A6F
 PON_DATA(0x002D07A8) f32 g_ctlUnused7A8 = 5.0f;
-PON_DATA(0x002D07AC) s32 g_ctlUnused7AC[6] = {0, 0, 0, 0, 0, 0};
-PON_DATA(0x002D07C4) s32 g_ctlUnused7C4 = 15;
+// 0x002D07AC: this unit's std::string (the per-file header string, see
+// StaticInitializers.cpp): empty, capacity 15, initialised statically; its
+// atexit destructor is 0x0021B064. Declared by its bytes in DkString's layout
+// (SU/DkString.h), because a DkString definition would give this file a
+// dynamic initializer (DkString() is out of line).
+struct CtlStaticString {
+    u8 m_alval;              // 0x00
+    union {
+        char buf[16];
+        char* ptr;
+    } m_bx;                  // 0x04
+    u32 m_size;              // 0x14
+    u32 m_res;               // 0x18: capacity
+};
+PON_SIZE(CtlStaticString, 0x1C);
+PON_OFFSET(CtlStaticString, m_res, 0x18);
+PON_DATA(0x002D07AC) CtlStaticString g_ctlString = {0, {{0}}, 0, 15};
 PON_DATA(0x002D07C8) s32 g_ctlLockDelayInit = 15;   // g_ctlLockDelay restarts from here
 PON_DATA(0x002D07CC) s32 g_ctlLockDelay = -1;       // counts down; -1 = off
 PON_DATA(0x002D07D0) s32 g_ctlHoldFrames = 5;       // frames since button 0 was released before holding counts

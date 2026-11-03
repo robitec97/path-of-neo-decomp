@@ -29,12 +29,13 @@ static inline __attribute__((always_inline)) void waveReset(CAudioManWave* self)
     self->m_flags &= ~0xFFu;
 }
 
-// PON_TEST: conv=thiscall args={0|1|2|-1} ret=void poke=0x4F000104:{0|4|0xFF|0xFFFFFFFF}
-PON_FUNC(0x000E3EBC) void CAudioManWave::setIsLooping(BOOL on) {
+// PON_TEST: conv=thiscall args={0|1|2|-1} ret=int poke=0x4F000104:{0|4|0xFF|0xFFFFFFFF}
+PON_FUNC(0x000E3EBC) BOOL CAudioManWave::setIsLooping(BOOL on) {
     if (on == TRUE)
         m_flags |= FLAG_LOOPING;
     else
         m_flags &= ~(u32)FLAG_LOOPING;
+    return TRUE;
 }
 
 // PON_TEST: conv=thiscall args={0|1|2|-1} ret=void poke=0x4F000104:{0|0x10|0xFF|0xFFFFFFFF}

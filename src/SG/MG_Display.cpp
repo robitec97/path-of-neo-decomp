@@ -147,13 +147,14 @@ PON_FUNC(0x00157908) sgShaderUtility* mgGetShaderUtility() {
 struct mgPositioned {
     u8 m_00[0x10];
     Vec3 pos;                           // 0x10
-    void GetPosition(Vec3* out);                                // 0x0015790E
+    Vec3* GetPosition(Vec3* out);                               // 0x0015790E: returns out (EAX)
 };
-// PON_TEST: conv=thiscall args=ptr ret=void
-PON_FUNC(0x0015790E) void mgPositioned::GetPosition(Vec3* out) {
+// PON_TEST: conv=thiscall args=ptr ret=ptr
+PON_FUNC(0x0015790E) Vec3* mgPositioned::GetPosition(Vec3* out) {
     out->x = (f32)(x87)pos.x;   // through the x87 stack (fld / fstp)
     out->y = pos.y;
     out->z = pos.z;
+    return out;
 }
 
 // PON_TEST: conv=cdecl ret=void poke=0x003282D8:0x40000000 poke=0x40000000:0x002AD89C

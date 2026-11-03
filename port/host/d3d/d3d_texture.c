@@ -6,12 +6,16 @@
 // the back buffer drawn into the frame buffer) the render target's GL texture is used,
 // unless the CPU wrote that memory since (its hash changed): then memory wins again.
 // LockRect reads a drawn target back into guest memory (swizzled if its format is).
+// Render scale: a target's GL texture is g_d3d_scale times its size (d3d_internal.h);
+// what goes between GL and guest memory is converted at the boundary (put_pixels,
+// d3d_rt_readback).
 //
 // Textures: keyed by (physical address, Format, Size); the guest memory is hashed once per
 // frame while a texture is in use and re-uploaded when it changed (the game writes texture
 // memory with the CPU: movies, fonts, generated textures). DXT goes to GL as S3TC; other
 // formats are converted to BGRA8 (chupathingy/xbox_texels.c).
 #include "d3d_internal.h"
+#include "settings.h"
 
 #ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
 #define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
@@ -58,6 +62,40 @@ static u32 rt_bytes(const RtEntry* e) {
 static void surface_desc(u32 res, xt_desc* d) { xt_describe(rd32(res + XB_RES_FORMAT), rd32(res + XB_RES_SIZE), d); }
 
 static void rt_upload_from_memory(RtEntry* e);
+
+u32 g_d3d_scale = 1;
+
+// Guest pixels (w x h, BGRA words) into `level` of `tex` (`face`: GL_TEXTURE_2D or a cube
+// face) whose size is dw x dh: directly when the sizes agree, otherwise (render scale)
+// through a scratch texture blitted with GL_NEAREST, i.e. each pixel replicated.
+static GLuint g_up_tex, g_up_fbo[2];
+
+static void put_pixels(GLenum face, GLuint tex, GLint level, u32 dw, u32 dh, const u32* px, u32 w, u32 h) {
+    glActiveTexture(D3D_SCRATCH_UNIT);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    if (dw == w && dh == h) {
+        glBindTexture(face == GL_TEXTURE_2D ? GL_TEXTURE_2D : GL_TEXTURE_CUBE_MAP, tex);
+        glTexSubImage2D(face, level, 0, 0, (GLsizei)w, (GLsizei)h, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, px);
+        return;
+    }
+    if (!g_up_tex) {
+        glGenTextures(1, &g_up_tex);
+        glGenFramebuffers(2, g_up_fbo);
+    }
+    glBindTexture(GL_TEXTURE_2D, g_up_tex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)w, (GLsizei)h, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, px);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, g_up_fbo[0]);
+    glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_up_tex, 0);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, g_up_fbo[1]);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, face, tex, level);
+    glDisable(GL_SCISSOR_TEST);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    glBlitFramebuffer(0, 0, (GLint)w, (GLint)h, 0, 0, (GLint)dw, (GLint)dh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+    g_target_dirty = true;   // the framebuffer bindings changed
+}
 
 static RtSlot* rt_lookup(u32 gpu, u32 w, u32 h, bool depth) {
     for (int i = 0; i < MAX_RT; i++)
@@ -112,6 +150,8 @@ static RtSlot* rt_create(u32 gpu, const xt_desc* d) {
     e->gpu = gpu;
     e->width = d->width;
     e->height = d->height;
+    e->sw = d->width * g_d3d_scale;
+    e->sh = d->height * g_d3d_scale;
     e->format = d->format;
     e->pitch = d->linear ? d->pitch : d->width * d->bytes;
     e->depth = d->depth_format;
@@ -124,10 +164,10 @@ static RtSlot* rt_create(u32 gpu, const xt_desc* d) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     if (e->depth) {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, (GLsizei)e->width, (GLsizei)e->height, 0,
-                     GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, NULL);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, (GLsizei)e->sw, (GLsizei)e->sh, 0, GL_DEPTH_STENCIL,
+                     GL_UNSIGNED_INT_24_8, NULL);
     } else {
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)e->width, (GLsizei)e->height, 0, GL_BGRA,
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)e->sw, (GLsizei)e->sh, 0, GL_BGRA,
                      GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
         rt_upload_from_memory(e);
     }
@@ -153,12 +193,7 @@ static void rt_upload_from_memory(RtEntry* e) {
     u32* px = malloc((size_t)e->width * e->height * 4);
     if (!px) return;
     xt_decode_level(&d, 0, gptr(xb_cpu(e->gpu)), px);
-    glActiveTexture(D3D_SCRATCH_UNIT);
-    glBindTexture(GL_TEXTURE_2D, e->tex);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, (GLsizei)e->width, (GLsizei)e->height, GL_BGRA,
-                    GL_UNSIGNED_INT_8_8_8_8_REV, px);
+    put_pixels(GL_TEXTURE_2D, e->tex, 0, e->sw, e->sh, px, e->width, e->height);
     free(px);
 }
 
@@ -176,8 +211,8 @@ RtEntry* d3d_rt_for_surface(u32 surface) {
 GLuint d3d_surface_texture(u32 surface, u32* w, u32* h) {
     RtEntry* e = d3d_rt_for_surface(surface);
     if (!e) return 0;
-    *w = e->width;
-    *h = e->height;
+    *w = e->sw;
+    *h = e->sh;
     return e->tex;
 }
 
@@ -269,7 +304,7 @@ static void colour_to_depth(RtSlot* c, RtSlot* z) {
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, z->e.tex, 0);
     glDrawBuffer(GL_NONE);
     glReadBuffer(GL_NONE);
-    glViewport(0, 0, (GLsizei)z->e.width, (GLsizei)z->e.height);
+    glViewport(0, 0, (GLsizei)z->e.sw, (GLsizei)z->e.sh);
     glDepthRange(0.0, 1.0);
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_STENCIL_TEST);
@@ -343,12 +378,28 @@ void d3d_rt_readback(u32 gpu, u32 width, u32 height) {
         if (!s->used || s->e.gpu != gpu || !s->e.rendered || s->e.depth) continue;
         if (width && (s->e.width != width || s->e.height != height)) continue;
         RtEntry* e = &s->e;
-        u32* px = malloc((size_t)e->width * e->height * 4);
+        u32* px = malloc((size_t)e->sw * e->sh * 4);
         if (!px) return;
         glActiveTexture(D3D_SCRATCH_UNIT);
         glBindTexture(GL_TEXTURE_2D, e->tex);
         glPixelStorei(GL_PACK_ALIGNMENT, 1);
         glGetTexImage(GL_TEXTURE_2D, 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, px);
+        if (e->sw != e->width || e->sh != e->height) {
+            // render scale: each guest pixel is the average of its sx x sy block
+            u32 sx = e->sw / e->width, sy = e->sh / e->height, n = sx * sy;
+            for (u32 y = 0; y < e->height; y++)
+                for (u32 x = 0; x < e->width; x++) {
+                    u32 sum[4] = {0, 0, 0, 0};
+                    for (u32 j = 0; j < sy; j++)
+                        for (u32 i = 0; i < sx; i++) {
+                            u32 v = px[(size_t)(y * sy + j) * e->sw + x * sx + i];
+                            for (int c = 0; c < 4; c++) sum[c] += (v >> (8 * c)) & 0xFF;
+                        }
+                    u32 o = 0;
+                    for (int c = 0; c < 4; c++) o |= ((sum[c] + n / 2) / n) << (8 * c);
+                    px[(size_t)y * e->width + x] = o;   // never ahead of what is still to be read
+                }
+        }
         u8* mem = gptr(xb_cpu(e->gpu));
         u32 kind, bytes;
         bool linear;
@@ -367,7 +418,9 @@ void d3d_rt_readback(u32 gpu, u32 width, u32 height) {
         free(px);
         s->mem_hash = d3d_hash(mem, rt_bytes(e));
         s->hash_frame = g_d3d.frame + 1;
-        e->rendered = false;   // memory and GL agree now
+        // Memory and GL agree now; with a render scale the GL texture stays the picture
+        // (sharper than memory) until the CPU writes the memory (the hash check at binding).
+        if (e->sw == e->width && e->sh == e->height) e->rendered = false;
         return;
     }
 }
@@ -567,7 +620,7 @@ static GLuint depth_as_colour(RtSlot* z) {
     if (!z->as_colour) {
         glGenTextures(1, &z->as_colour);
         glBindTexture(GL_TEXTURE_2D, z->as_colour);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)z->e.width, (GLsizei)z->e.height, 0, GL_BGRA,
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, (GLsizei)z->e.sw, (GLsizei)z->e.sh, 0, GL_BGRA,
                      GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
     }
@@ -603,7 +656,7 @@ static GLuint depth_as_colour(RtSlot* z) {
     glGetIntegerv(GL_CURRENT_PROGRAM, &prev_prog);
     glBindFramebuffer(GL_FRAMEBUFFER, g_dc_fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, z->as_colour, 0);
-    glViewport(0, 0, (GLsizei)z->e.width, (GLsizei)z->e.height);
+    glViewport(0, 0, (GLsizei)z->e.sw, (GLsizei)z->e.sh);
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_STENCIL_TEST);
@@ -631,6 +684,13 @@ static GLuint depth_as_colour(RtSlot* z) {
 // level was drawn into since.
 static GLuint g_mip_fbo[2];
 
+// Level l of a GL mip chain whose level 0 is the scaled top level (GL's own rule, which
+// differs from "scale x the guest level" once one side of a non-square texture is 1).
+static u32 gl_level_dim(u32 guest_dim, u32 l) {
+    u32 v = (guest_dim * g_d3d_scale) >> l;
+    return v ? v : 1;
+}
+
 static GLuint mip_chain(RtSlot* top, const xt_desc* d) {
     u32 levels = d->levels;
     RtSlot* lv[16] = {0};
@@ -647,8 +707,8 @@ static GLuint mip_chain(RtSlot* top, const xt_desc* d) {
         if (!top->mips) glGenTextures(1, &top->mips);
         glBindTexture(GL_TEXTURE_2D, top->mips);
         for (u32 l = 0; l < levels; l++)
-            glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA8, (GLsizei)xt_level_dim(d->width, l),
-                         (GLsizei)xt_level_dim(d->height, l), 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+            glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA8, (GLsizei)gl_level_dim(d->width, l),
+                         (GLsizei)gl_level_dim(d->height, l), 0, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, (GLint)levels - 1);
         top->mip_levels = levels;
@@ -657,6 +717,7 @@ static GLuint mip_chain(RtSlot* top, const xt_desc* d) {
     u32* px = NULL;
     for (u32 l = 0; l < levels; l++) {
         u32 w = xt_level_dim(d->width, l), h = xt_level_dim(d->height, l);
+        u32 gw = gl_level_dim(d->width, l), gh = gl_level_dim(d->height, l);
         if (lv[l] && lv[l]->e.rendered) {
             glBindFramebuffer(GL_READ_FRAMEBUFFER, g_mip_fbo[0]);
             glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, lv[l]->e.tex, 0);
@@ -664,18 +725,13 @@ static GLuint mip_chain(RtSlot* top, const xt_desc* d) {
             glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, top->mips, (GLint)l);
             glDisable(GL_SCISSOR_TEST);
             glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-            glBlitFramebuffer(0, 0, (GLint)lv[l]->e.width, (GLint)lv[l]->e.height, 0, 0, (GLint)w, (GLint)h,
+            glBlitFramebuffer(0, 0, (GLint)lv[l]->e.sw, (GLint)lv[l]->e.sh, 0, 0, (GLint)gw, (GLint)gh,
                               GL_COLOR_BUFFER_BIT, GL_NEAREST);
         } else {
             if (!px) px = malloc((size_t)d->width * d->height * 4);
             if (!px) continue;
             xt_decode_level(d, l, gptr(xb_cpu(top->e.gpu) + xt_level_offset(d, l)), px);
-            glActiveTexture(D3D_SCRATCH_UNIT);
-            glBindTexture(GL_TEXTURE_2D, top->mips);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-            glTexSubImage2D(GL_TEXTURE_2D, (GLint)l, 0, 0, (GLsizei)w, (GLsizei)h, GL_BGRA,
-                            GL_UNSIGNED_INT_8_8_8_8_REV, px);
+            put_pixels(GL_TEXTURE_2D, top->mips, (GLint)l, gw, gh, px, w, h);
         }
     }
     free(px);
@@ -697,17 +753,18 @@ static GLuint cube_from_faces(RtSlot* face0, const xt_desc* d) {
         f[i] = i == 0 ? face0 : rt_lookup(face0->e.gpu + i * face_size, d->width, d->height, false);
         sig = sig * 31 + (f[i] && f[i]->e.rendered ? f[i]->draws + 1 : 0);
     }
-    if (face0->cube && face0->cube_size == d->width && face0->cube_sig == sig) return face0->cube;
+    u32 edge = d->width * g_d3d_scale;   // the faces' targets are scaled
+    if (face0->cube && face0->cube_size == edge && face0->cube_sig == sig) return face0->cube;
     glActiveTexture(D3D_SCRATCH_UNIT);
-    if (!face0->cube || face0->cube_size != d->width) {
+    if (!face0->cube || face0->cube_size != edge) {
         if (!face0->cube) glGenTextures(1, &face0->cube);
         glBindTexture(GL_TEXTURE_CUBE_MAP, face0->cube);
         for (u32 i = 0; i < 6; i++)
-            glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGBA8, (GLsizei)d->width, (GLsizei)d->height, 0,
-                         GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
+            glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGBA8, (GLsizei)edge, (GLsizei)edge, 0, GL_BGRA,
+                         GL_UNSIGNED_INT_8_8_8_8_REV, NULL);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_BASE_LEVEL, 0);
         glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAX_LEVEL, 0);
-        face0->cube_size = d->width;
+        face0->cube_size = edge;
     }
     if (!g_mip_fbo[0]) glGenFramebuffers(2, g_mip_fbo);
     u32* px = NULL;
@@ -720,18 +777,13 @@ static GLuint cube_from_faces(RtSlot* face0, const xt_desc* d) {
                                    face0->cube, 0);
             glDisable(GL_SCISSOR_TEST);
             glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-            glBlitFramebuffer(0, 0, (GLint)d->width, (GLint)d->height, 0, 0, (GLint)d->width, (GLint)d->height,
+            glBlitFramebuffer(0, 0, (GLint)f[i]->e.sw, (GLint)f[i]->e.sh, 0, 0, (GLint)edge, (GLint)edge,
                               GL_COLOR_BUFFER_BIT, GL_NEAREST);
         } else {
             if (!px) px = malloc((size_t)d->width * d->height * 4);
             if (!px) continue;
             xt_decode_level(d, 0, gptr(xb_cpu(face0->e.gpu) + i * face_size), px);
-            glActiveTexture(D3D_SCRATCH_UNIT);
-            glBindTexture(GL_TEXTURE_CUBE_MAP, face0->cube);
-            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-            glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-            glTexSubImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, 0, 0, (GLsizei)d->width, (GLsizei)d->height,
-                            GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, px);
+            put_pixels(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, face0->cube, 0, edge, edge, px, d->width, d->height);
         }
     }
     free(px);
@@ -857,5 +909,7 @@ void d3d_gl_init(void) {
     const char* ver = (const char*)glGetString(GL_VERSION);
     const char* ren = (const char*)glGetString(GL_RENDERER);
     pon_log("d3d", "OpenGL %s on %s", ver ? ver : "?", ren ? ren : "?");
+    g_d3d_scale = pon_settings.render_scale >= 1 && pon_settings.render_scale <= 4 ? (u32)pon_settings.render_scale : 1;
+    pon_log("d3d", "render scale %u: render targets at %u x their size", g_d3d_scale, g_d3d_scale);
     d3d_draw_init();
 }

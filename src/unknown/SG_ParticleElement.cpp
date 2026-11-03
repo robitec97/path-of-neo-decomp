@@ -136,8 +136,11 @@ PON_DATA(0x0032C6DC) s32 g_sgParticleBatchCount;        // vertices in the batch
 PON_DATA(0x0032C6E0) s32 g_sgParticleQuadsDrawn;        // oriented quads, streaks, ribbons drawn
 PON_DATA(0x0032C6E4) s32 g_sgParticleBillboardsDrawn;   // camera-facing quads drawn
 PON_DATA(0x0032C6E8) f32 g_sgParticleUV[8];             // the four corners' (u, v)
-PON_DATA(0x0032C708) u32 g_sgParticleElements[6000 * 3];   // sgParticleElement[6000] (built at start-up)
-PON_DATA(0x0033E078) sgParticleVertex g_sgParticleBatch[100];
+// sgParticleElement[6004] (constructed at start-up by 0x00219FFF; the code uses 6000)
+PON_DATA(0x0032C708) u32 g_sgParticleElements[6004 * 3];
+// 104 vertices (initialised by 0x0021A026); a batch holds 100, the colour of a
+// vertex past a full batch goes to slot 100.
+PON_DATA(0x0033E078) sgParticleVertex g_sgParticleBatch[104];
 
 // The definition's words at +0x1DA / +0x1DE (a texture sub-rectangle's size;
 // ParticleEffect.h leaves them unnamed).

@@ -80,7 +80,7 @@ bool Vec3_InCone(const Vec3* point, const Vec3* apex, const Vec3* axis,
                  f32 maxDegrees, f32 maxDistance);                       // 0x001140BD
 bool Vec3_ClosestOnSegment(Vec3* out, const Vec3* p, const Vec3* a,
                            const Vec3* b);                               // 0x00114138: false if clamped to an end
-void Vec3_ClampToSphere(Vec3* out, const Vec3* p, const Vec3* center, f32 radius);  // 0x00114221
+Vec3* Vec3_ClampToSphere(Vec3* out, const Vec3* p, const Vec3* center, f32 radius);  // 0x00114221: returns out (EAX)
 void Vec3_ClampToTriangle(Vec3* out, const Vec3* p, const Vec3* a, const Vec3* b,
                           const Vec3* c);                                // 0x0011432F
 bool Vec3_SegmentWithinDistance(const Vec3* p, const Vec3* a, const Vec3* b,

@@ -2250,8 +2250,8 @@ static inline f32 Level_X87Copy(f32 v) {
 // PON_FIXTURE ct: poke=0x4C00001C:{0xC2C80000|0x3F800000} poke=0x4C000028:{0x3F800000|0x3F000000} poke=0x4C00002C:0xC2C80000
 // PON_FIXTURE ct: poke=0x4C00003C:{0xC2C80000|0x3F800000} poke=0x4C00004C:0xC2C80000 poke=0x4C00005C:{0x3F800000|0xC2C80000}
 // PON_FIXTURE ct: poke=0x40000100:float poke=0x40000104:float poke=0x40000108:float
-// PON_TEST: args=0x40200100,0x40000100,0x40100100 ret=void seeds=256 use=ct execute=0x001F91A8
-PON_FUNC(0x000C29E3) void Level_ClampToTrigger(Vec3* out, const Vec3* p, LevelTriggerShape* t) {
+// PON_TEST: args=0x40200100,0x40000100,0x40100100 ret=ptr seeds=256 use=ct execute=0x001F91A8
+PON_FUNC(0x000C29E3) Vec3* Level_ClampToTrigger(Vec3* out, const Vec3* p, LevelTriggerShape* t) {
     Vec3 r = *p;
     Vec3 c = *p;
     switch (t->m_flags & 0xF) {
@@ -2268,7 +2268,7 @@ PON_FUNC(0x000C29E3) void Level_ClampToTrigger(Vec3* out, const Vec3* p, LevelTr
             out->x = Level_X87Copy(p->x);
             out->y = p->y;
             out->z = p->z;
-            return;
+            return out;
         }
         f32 k = radius / len;
         f32 x = k * d.x;
@@ -2295,6 +2295,7 @@ PON_FUNC(0x000C29E3) void Level_ClampToTrigger(Vec3* out, const Vec3* p, LevelTr
     }
     }
     *out = r;
+    return out;
 }
 
 // How far a point lies outside a sphere (1: the L1 length of the radius

@@ -616,21 +616,21 @@ PON_FUNC(0x00114138) bool Vec3_ClosestOnSegment(Vec3* out, const Vec3* p, const 
 }
 
 // Moves p onto the sphere if it is outside (p itself if inside or at the centre).
-// PON_TEST: args=ptr,ptr,ptr,{0|0x3F800000|0x3F000000|0x40000000|0xBF800000|0x7FC00000|0x447A0000} ret=void seeds=128 use=b use=c
-PON_FUNC(0x00114221) void Vec3_ClampToSphere(Vec3* out, const Vec3* p, const Vec3* center, f32 radius) {
+// PON_TEST: args=ptr,ptr,ptr,{0|0x3F800000|0x3F000000|0x40000000|0xBF800000|0x7FC00000|0x447A0000} ret=ptr seeds=128 use=b use=c
+PON_FUNC(0x00114221) Vec3* Vec3_ClampToSphere(Vec3* out, const Vec3* p, const Vec3* center, f32 radius) {
     Vec3 inside = *p;
     Vec3 d;
     Vec3_SubTo(&d, p, center);
     f32 distanceSq = d.z * d.z + d.y * d.y + d.x * d.x;
     if (radius * radius > distanceSq) {
         *out = inside;
-        return;
+        return out;
     }
     x87 distance = sqrt(distanceSq);
     f32 distanceF = (f32)distance;
     if (distance <= 0) {
         *out = *p;
-        return;
+        return out;
     }
     f32 s = radius / distanceF;
     f32 ox = center->x + s * d.x;
@@ -639,6 +639,7 @@ PON_FUNC(0x00114221) void Vec3_ClampToSphere(Vec3* out, const Vec3* p, const Vec
     out->x = ox;
     out->y = oy;
     out->z = oz;
+    return out;
 }
 
 // Pushes p inside the prism over triangle abc: for each edge, the in-plane

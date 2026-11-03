@@ -1,0 +1,31 @@
+# boot -> LOAD GAME slot 1 -> Continue Game -> B1_Lobby_Dream -> red pill -> gameplay
+timeout 120
+until StartScreen.lvl_3
+pressuntil A,START 1 Matrix PON Game 1
+wait 3
+press LEFT
+wait 1.5
+press A
+wait 3
+press A
+wait 3
+press A
+until B1_Lobby_Dream.mmp_63
+timeout 200
+untilmem 0x002EEC5C *0x4C8 == 1
+log --- intro cutscene
+pressuntil A 2.5 mem 0x002EEC5C *0x4C8 == 0
+log --- pill choice
+wait 2
+press A
+wait 1.5
+press LX- 0.4
+wait 1.5
+press A
+pressuntil LX-,A 1.5 mem 0x002EEC5C *0x4C8 == 1
+log --- after the choice
+pressuntil A 2.5 mem 0x002EEC5C *0x4C8 == 0
+# the player stands in the lobby (x about 399; near 0 while the intro still moves him)
+untilmem 0x002EEC54 *0x144 *0xCC f> 100
+log --- gameplay
+wait 2

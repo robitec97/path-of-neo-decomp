@@ -1,6 +1,9 @@
 // main.c - The Matrix: Path of Neo on the Mac: startup and the event pump.
 //
 //   PathOfNeo [--iso PATH]      (or PON_ISO=PATH; default ~/tools/pon-xbox/pon.iso)
+//   PON_DATA=DIR                saves, settings and pon.log in DIR instead of
+//                               ~/Library/Application Support/PathOfNeo
+//   PON_INPUT_SCRIPT=FILE       scripted controller input (port/host/input/script.c)
 //
 // 1. SDL (window with an OpenGL 4.1 core context, gamepads, audio)
 // 2. the game core (wasm2c module) on a 4 GB guest memory
@@ -60,7 +63,9 @@ static void paths_init(int argc, char** argv) {
     const char* home = getenv("HOME");
     if (iso) snprintf(g_iso, sizeof g_iso, "%s", iso);
     else snprintf(g_iso, sizeof g_iso, "%s/tools/pon-xbox/pon.iso", home);
-    snprintf(g_data, sizeof g_data, "%s/Library/Application Support/PathOfNeo", home);
+    const char* data = getenv("PON_DATA");   // another data folder (test runs)
+    if (data && *data) snprintf(g_data, sizeof g_data, "%s", data);
+    else snprintf(g_data, sizeof g_data, "%s/Library/Application Support/PathOfNeo", home);
     mkdir(g_data, 0755);
 }
 
@@ -129,6 +134,7 @@ int main(int argc, char** argv) {
     if (!pon_iso_open(g_iso)) pon_fatal("cannot open the disc image %s (set PON_ISO or pass --iso)", g_iso);
     pon_xbe_load();
 
+    pon_script_start();
     pon_lock_guest();
     pon_guard(run_initializers, NULL, "static initializers");
     pon_log("main", "starting the game");

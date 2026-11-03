@@ -13,6 +13,7 @@
 // runs like the Xbox's vertical blank interrupt: on a host thread of its own, preempting
 // whatever guest thread runs (it takes no guest lock; a lock would deadlock with the spin).
 #include <OpenGL/OpenGL.h>
+#include <math.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
@@ -426,6 +427,9 @@ bool d3d_save_texture_png(GLuint tex, u32 w, u32 h, const char* path) {
 }
 
 static void dump_frame(GLuint tex, u32 w, u32 h) {
+    const char* shot = pon_script_take_shot();
+    if (shot) pon_log("d3d", "frame %llu saved to %s%s", (unsigned long long)g_d3d.frame, shot,
+                      d3d_save_texture_png(tex, w, h, shot) ? "" : " (failed)");
     if (!g_dump_dir || g_dumped >= g_dump_max || g_d3d.frame < g_dump_from) return;
     if (g_d3d.frame % g_dump_every) return;
     char path[1200];
@@ -494,6 +498,52 @@ void d3d_present(u32 front) {
     d3d_targets_invalidate();   // the default framebuffer and program are bound now
 }
 
+// ---- frame pacing statistics (PON_D3D_PACING=1: one log line per 300 frames) ----------------
+// Per frame: the time between presents, the time CGLFlushDrawable blocked (display vsync)
+// and the game's vertical blanks since the previous present (2 = its 30 fps).
+static struct {
+    int on;
+    u64 last_us, last_vblank;
+    u32 n, hitches, vb_hist[6];
+    double sum, sum2, min, max, flush_sum, flush_max;
+} g_pace = {-1};
+
+static void pacing_frame(u64 flush_us) {
+    if (g_pace.on < 0) g_pace.on = getenv("PON_D3D_PACING") && atoi(getenv("PON_D3D_PACING"));
+    if (!g_pace.on) return;
+    u64 now = pon_ticks_us();
+    u32 vb = g_vblank_count;
+    if (g_pace.last_us) {
+        double dt = (now - g_pace.last_us) / 1000.0;
+        u32 dv = vb - (u32)g_pace.last_vblank;
+        if (!g_pace.n || dt < g_pace.min) g_pace.min = dt;
+        if (dt > g_pace.max) g_pace.max = dt;
+        g_pace.sum += dt;
+        g_pace.sum2 += dt * dt;
+        if (dt > 1000.0 / 30 * 1.25) g_pace.hitches++;
+        g_pace.vb_hist[dv < 5 ? dv : 5]++;
+        double f = flush_us / 1000.0;
+        g_pace.flush_sum += f;
+        if (f > g_pace.flush_max) g_pace.flush_max = f;
+        if (++g_pace.n == 300) {
+            double avg = g_pace.sum / g_pace.n;
+            double var = g_pace.sum2 / g_pace.n - avg * avg;
+            pon_log("pacing",
+                    "frames %u: %.2f fps, interval avg %.2f sd %.2f min %.2f max %.2f ms, %u over 41.7 ms; "
+                    "flush avg %.2f max %.2f ms; game vblanks per frame 0:%u 1:%u 2:%u 3:%u 4:%u 5+:%u",
+                    g_pace.n, 1000.0 / avg, avg, var > 0 ? sqrt(var) : 0.0, g_pace.min, g_pace.max, g_pace.hitches,
+                    g_pace.flush_sum / g_pace.n, g_pace.flush_max, g_pace.vb_hist[0], g_pace.vb_hist[1],
+                    g_pace.vb_hist[2], g_pace.vb_hist[3], g_pace.vb_hist[4], g_pace.vb_hist[5]);
+            u64 keep_us = g_pace.last_us;
+            memset(&g_pace, 0, sizeof g_pace);
+            g_pace.on = 1;
+            g_pace.last_us = keep_us;
+        }
+    }
+    g_pace.last_us = now;
+    g_pace.last_vblank = vb;
+}
+
 // D3DDevice_Swap(flags): see the file comment. Returns nothing to the game (the XDK
 // returns the swap count; the game ignores it).
 void w2c_pon_D3DDevice_Swap(struct w2c_pon* ctx, u32 flags) {
@@ -540,12 +590,16 @@ void w2c_pon_D3DDevice_Swap(struct w2c_pon* ctx, u32 flags) {
         // Show it (vsync) with the guest lock given up; the renderer lock is released
         // before the guest lock is taken back (lock order: guest, then renderer).
         int depth = pon_block_begin();
+        u64 flush_t0 = pon_ticks_us();
         CGLFlushDrawable(g_cgl);
+        u64 flush_us = pon_ticks_us() - flush_t0;
         d3d_leave();
         pon_block_end(depth);
+        pacing_frame(flush_us);
         g_d3d.swap_count++;
         g_d3d.frame++;
         if (g_d3d.swap_cb) pon_callv1(g_d3d.swap_cb, 0);
+        pon_script_on_frame();
         pon_pump_events();
         D3D_ENTER();
         g_d3d.rt = g_d3d.pp_buffers[0];

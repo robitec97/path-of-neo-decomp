@@ -298,6 +298,84 @@ unsigned adaptCalls(Module& m, raw_ostream* log) {
     return todo.size();
 }
 
+// MSVC on x86 returns the hidden result pointer of a function that returns a
+// structure by value (the IR's `sret` parameter) in EAX, and game code relies on
+// it: declarations such as `Mat4* GameMatrixToHavok(Mat4* result, const Mat4*)`
+// call definitions written as `Mat4 GameToHavokMatrix(const Mat4*)`, and virtual
+// calls test `getClosestPoint(...)->m_bool` through the returned pointer. In
+// wasm a `void` function returns nothing (the call adapter would give the caller
+// NULL), so every function defined here with an `sret` parameter and no result
+// is rewritten to return that parameter, and every indirect call with such a
+// type expects it (direct calls with other types are adapted by adaptCalls).
+// Declarations stay as they are: imports and port/libc keep their C types.
+unsigned sretReturns(Module& m, raw_ostream* log) {
+    LLVMContext& ctx = m.getContext();
+    Type* ptrTy = PointerType::getUnqual(ctx);
+    auto sretIndex = [](const AttributeList& al, unsigned n) -> int {
+        for (unsigned i = 0; i < n; i++)
+            if (al.hasParamAttr(i, Attribute::StructRet)) return (int)i;
+        return -1;
+    };
+    std::vector<Function*> todo;
+    for (auto& f : m.functions())
+        if (!f.isDeclaration() && !f.isIntrinsic() && !f.isVarArg() && f.getReturnType()->isVoidTy() &&
+            sretIndex(f.getAttributes(), f.arg_size()) >= 0)
+            todo.push_back(&f);
+    for (Function* f : todo) {
+        int si = sretIndex(f->getAttributes(), f->arg_size());
+        FunctionType* ot = f->getFunctionType();
+        FunctionType* nt = FunctionType::get(ptrTy, ot->params(), false);
+        Function* nf = Function::Create(nt, f->getLinkage(), f->getAddressSpace(), "", &m);
+        nf->copyAttributesFrom(f);
+        nf->setComdat(f->getComdat());
+        SmallVector<std::pair<unsigned, MDNode*>, 4> mds;
+        f->getAllMetadata(mds);
+        for (auto& [k, md] : mds) nf->setMetadata(k, md);
+        nf->takeName(f);
+        nf->splice(nf->begin(), f);
+        for (unsigned i = 0; i < f->arg_size(); i++) {
+            Argument* oa = f->getArg(i);
+            Argument* na = nf->getArg(i);
+            oa->replaceAllUsesWith(na);
+            na->takeName(oa);
+        }
+        nf->removeParamAttr(si, Attribute::StructRet);   // the verifier wants sret functions void
+        Value* sret = nf->getArg(si);
+        for (auto& bb : *nf)
+            if (auto* ri = dyn_cast<ReturnInst>(bb.getTerminator()); ri && !ri->getReturnValue()) {
+                ReturnInst::Create(ctx, sret, ri->getIterator());
+                ri->eraseFromParent();
+            }
+        f->replaceAllUsesWith(nf);   // calls keep their own (old) type: adaptCalls adapts them
+        f->eraseFromParent();
+    }
+    std::vector<CallInst*> calls;
+    for (auto& f : m.functions())
+        for (auto& bb : f)
+            for (auto& inst : bb)
+                if (auto* ci = dyn_cast<CallInst>(&inst))
+                    if (!ci->isInlineAsm() && !isa<Function>(ci->getCalledOperand()->stripPointerCasts()) &&
+                        ci->getType()->isVoidTy() && !ci->getFunctionType()->isVarArg() &&
+                        sretIndex(ci->getAttributes(), ci->arg_size()) >= 0)
+                        calls.push_back(ci);
+    for (CallInst* ci : calls) {
+        FunctionType* nt = FunctionType::get(ptrTy, ci->getFunctionType()->params(), false);
+        SmallVector<Value*, 8> args(ci->args());
+        SmallVector<OperandBundleDef, 1> bundles;
+        ci->getOperandBundlesAsDefs(bundles);
+        CallInst* nc = CallInst::Create(nt, ci->getCalledOperand(), args, bundles, "", ci->getIterator());
+        nc->setAttributes(ci->getAttributes());
+        nc->removeParamAttr(sretIndex(ci->getAttributes(), ci->arg_size()), Attribute::StructRet);
+        nc->setCallingConv(ci->getCallingConv());
+        nc->setTailCallKind(ci->getTailCallKind());
+        nc->setDebugLoc(ci->getDebugLoc());
+        ci->eraseFromParent();
+    }
+    if (log) *log << "sret: " << todo.size() << " functions return their result pointer, " << calls.size()
+                  << " indirect calls expect it\n";
+    return todo.size();
+}
+
 struct PonPort : PassInfoMixin<PonPort> {
     PreservedAnalyses run(Module& m, ModuleAnalysisManager&) {
         const char* path = getenv("PON_BIND");
@@ -496,6 +574,7 @@ struct PonPort : PassInfoMixin<PonPort> {
             std::error_code ec;
             std::unique_ptr<raw_fd_ostream> log;
             if (const char* lp = getenv("PON_ADAPT_LOG")) log = std::make_unique<raw_fd_ostream>(lp, ec);
+            sretReturns(m, &errs());
             adaptCalls(m, log.get());
         }
 

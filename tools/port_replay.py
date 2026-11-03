@@ -4,7 +4,13 @@ memory the Mac port captured at the function's entry, and compares the result
 with what the port computed (docs/findings/port_replay.md).
 
   port_replay.py CAPTURE_DIR [CAPTURE_DIR ...] [--build DIR] [-j N] [--quiet] [--top N]
-                 [--tol R] [--limit INSNS] [--calls] [--no-uninit] [--json OUT]
+                 [--tol R] [--limit INSNS] [--calls] [--no-uninit] [--json OUT] [--summary]
+                 [--resume FILE.jsonl] [--max-mem MB] [--max-stubs N] [--base-cache N]
+
+The replays run in worker processes (also with -j 1), 250-550 MB each; a worker
+whose memory passes --max-mem (default 3072 MB) stops with a message, and the
+results so far are still reported; --resume FILE.jsonl keeps every result and
+skips the captures already in it (docs/findings/port_replay.md, "Memory").
 
 CAPTURE_DIR is one capture (NNN_ADDR/ with meta.txt, pre.dump, post.dump) or a
 folder of them (port/host/replay.c writes them; how to capture: the header of
@@ -21,6 +27,9 @@ replaces by host code (report.txt imports: XAPI, D3D, DSOUND, CRT heap and
 files) and kernel imports are stubbed: the CRT heap by a bump allocator,
 everything else returns 0; every stubbed call is listed. An allocation gets the
 block the port's own call allocated (so both builds hold the same pointers).
+The original's C runtime state the port never sets up is supplied: printf's float
+conversion table (CRT_INIT) and the thread data with rand's seed, taken from the
+port's own seed (Capture.port_rand_seed).
 
 Then: the return value, and every memory difference with the port's
 post-state outside the two stacks (the replay's x86 stack, the port's shadow
@@ -79,6 +88,21 @@ REGS.update({f"xmm{i}": UC_X86_REG_XMM0 + i for i in range(8)})
 ALLOC = {0x001FA569: "malloc", 0x001FA53D: "_nh_malloc", 0x001FA608: "free", 0x001FA660: "realloc",
          0x001FC5B4: "_aligned_malloc", 0x001FC524: "_aligned_offset_malloc", 0x001FC59F: "_aligned_free"}
 PURECALL = 0x001FA474
+# CRT start-up state the port never sets up (it runs the game's initializers, not
+# LIBCMT's): _cfltcvt_init (0x001F924E) points printf's float conversions
+# (_cfltcvt_tab, 0x002E820C) at _cfltcvt & co; in the XBE image they still point
+# at _fptrap, and the original's printf("%f") ends in R6002 "floating point not
+# loaded". The replay sets them for the run and puts the captured words back
+# before the comparison.
+CRT_INIT = {0x002E820C: 0x001FD80B, 0x002E8210: 0x001FD4B8, 0x002E8214: 0x001FD51D,
+            0x002E8218: 0x001FD460, 0x002E821C: 0x001FD503, 0x002E8220: 0x001FD80B}
+# LIBCMT's per-thread data (_getptd 0x001FE2B4): fs:[0x28] is the current KTHREAD; with no
+# TLS (KTHREAD+0x28 == 0) the pointer lives at 0x0049FDCC; rand (0x001F9A11) keeps its seed
+# at +0x14. The port's libc keeps its own (port/host/crt/crt.c: a 16-byte guest heap block
+# per thread, the seed at +0). The replay gives the original a thread-data block seeded
+# with the port's seed (found as the word the call advanced by the same generator), so
+# that functions that draw random numbers compare like the others.
+PTD_SLOT, FAKE_PTD, FAKE_KTHREAD = 0x0049FDCC, 0x7D101000, 0x7D101800
 
 
 def u32(b, o=0):
@@ -93,15 +117,94 @@ def f64(v):
     return struct.unpack("<d", struct.pack("<Q", v & 0xFFFFFFFFFFFFFFFF))[0]
 
 
+# ---- memory -----------------------------------------------------------------------------------
+# A run holds one base dump per 20-30 captures (4,500 captures: 46 bases; batch 2 of
+# the second validation: 161), each a full page map of 45-70 MB of guest memory, and
+# every replay maps that much into Unicorn twice. Kept unbounded, four workers grew to
+# 10-12 GB each and the Mac ran out of memory (2026-11-03). So: a few bases cached,
+# Unicorn instances closed after each capture, stubbed calls counted (not listed), and
+# a guard thread that stops a worker passing --max-mem.
+
+def memory_mb():
+    """This process's memory in MB: on macOS the physical footprint (what Activity
+    Monitor shows: resident + compressed, the figure that fills swap), else the
+    resident size."""
+    if sys.platform == "darwin":
+        try:
+            import ctypes
+            libc = _mach()
+            buf = (ctypes.c_uint32 * 128)()
+            count = ctypes.c_uint32(128)
+            # task_info(mach_task_self(), TASK_VM_INFO = 22, ...): phys_footprint at byte 144
+            if libc.task_info(ctypes.c_uint32.in_dll(libc, "mach_task_self_"), 22, buf, ctypes.byref(count)) == 0 \
+                    and count.value >= 38:
+                b = bytes(buf)
+                return max(struct.unpack_from("<Q", b, 144)[0], struct.unpack_from("<Q", b, 16)[0]) >> 20
+        except (OSError, ValueError, AttributeError):
+            pass
+    else:
+        try:
+            with open("/proc/self/statm") as f:
+                return int(f.read().split()[1]) * os.sysconf("SC_PAGE_SIZE") >> 20
+        except OSError:
+            pass
+    try:
+        return int(subprocess.run(["ps", "-o", "rss=", "-p", str(os.getpid())], capture_output=True,
+                                  text=True).stdout.strip() or 0) >> 10
+    except (OSError, ValueError):
+        return 0
+
+
+_libc = None
+
+
+def _mach():
+    global _libc
+    if _libc is None:
+        import ctypes
+        _libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+    return _libc
+
+
+_current = None     # the capture this process is replaying (for the guard's message)
+_peak_mb = 0        # the highest memory the guard saw
+
+
+def start_memory_guard(limit_mb, interval=0.25):
+    """A thread that stops this process (exit status 3) once its memory passes
+    limit_mb, with a message naming the capture, instead of letting it grow."""
+    import threading
+
+    def watch():
+        global _peak_mb
+        while True:
+            mb = memory_mb()
+            _peak_mb = max(_peak_mb, mb)
+            if mb > limit_mb:
+                sys.stdout.flush()
+                sys.stderr.write(f"\nport_replay: process {os.getpid()} uses {mb} MB, more than the limit of "
+                                 f"{limit_mb} MB (--max-mem), while replaying {_current or '-'}: stopping\n")
+                sys.stderr.flush()
+                os._exit(3)
+            time.sleep(interval)
+    threading.Thread(target=watch, daemon=True, name="memory-guard").start()
+
+
 # ---- captures --------------------------------------------------------------------------------
-_bases = {}
+_bases = {}         # path -> Dump, most recently used last
+BASE_CACHE = 3      # bases kept: captures come in run order, so the next base's parent is cached
 
 
 def load_base(path):
-    """A run's base dump (cached: chained bases share their parents' pages)."""
-    if path not in _bases:
-        _bases[path] = Dump(path)
-    return _bases[path]
+    """A run's base dump. Chained bases share their parents' pages; only the last
+    BASE_CACHE are kept (a chained base whose parent is gone loads it again)."""
+    d = _bases.pop(path, None)
+    if d is None:
+        d = Dump(path)
+    _bases[path] = d
+    while len(_bases) > BASE_CACHE:
+        del _bases[next(iter(_bases))]
+    return d
 
 
 class Dump:
@@ -198,6 +301,28 @@ class Capture:
 
     def port_before(self, page):
         return self.pre.pages.get(page, ZERO)
+
+    def port_rand_seed(self, max_steps=1 << 20):
+        if not hasattr(self, "_rand_seed"):
+            self._rand_seed = self._find_rand_seed(max_steps)
+        return self._rand_seed
+
+    def _find_rand_seed(self, max_steps):
+        """(address, seed at entry, seed at exit, draws) of the port's rand seed if the
+        call drew random numbers: the first word of a 16-byte heap block (port/host/crt/crt.c's
+        thread data) whose exit value is the entry value advanced by LIBCMT's generator."""
+        magic = struct.pack("<I", HEAP_MAGIC)
+        for page in sorted(self.post.pages):
+            after, before = bytes(self.post.pages[page]), bytes(self.port_before(page))
+            for o in range(16, PAGE, 16):
+                if after[o:o + 4] == before[o:o + 4] or before[o - 16:o - 12] != magic or u32(before, o - 12) != 16:
+                    continue
+                x, want = u32(before, o), u32(after, o)
+                for k in range(1, max_steps):
+                    x = (x * 214013 + 2531011) & 0xFFFFFFFF
+                    if x == want:
+                        return page + o, u32(before, o), want, k
+        return None
 
     def heap_changes(self):
         """The port's heap headers (port/host/memory.c: magic, usable size, block start,
@@ -404,10 +529,12 @@ class Kernel:
 
 
 class Replay:
-    def __init__(self, cap, build, kernel, limit, trace_calls=False, stack_fill=0):
+    def __init__(self, cap, build, kernel, limit, trace_calls=False, stack_fill=0, max_stubs=100_000):
         self.cap, self.build, self.kernel = cap, build, kernel
         self.limit = limit
-        self.stubbed = []          # (name, address, args, result)
+        self.stubbed = {}          # name -> [calls, [(args, result) of the first 3]]
+        self.stub_calls = 0
+        self.max_stubs = max_stubs
         self.lazy = []             # pages mapped on first access (not in the capture)
         self.bump = BUMP_LO
         self.allocs = []           # (address, size)
@@ -444,6 +571,19 @@ class Replay:
             if kind != "data":
                 self.slot_bytes[slot] = bytes(uc.mem_read(slot, 4))
                 uc.mem_write(slot, struct.pack("<I", KTRAP + 4 * ordinal))
+        for a, v in CRT_INIT.items():
+            self.slot_bytes[a] = bytes(uc.mem_read(a, 4))
+            uc.mem_write(a, struct.pack("<I", v))
+        # The original's thread data, seeded with the port's rand seed (when the call drew).
+        self.rand = cap.port_rand_seed()
+        uc.mem_write(KPCR + 0x28, struct.pack("<I", FAKE_KTHREAD))     # KTHREAD, TlsData (+0x28) 0
+        ptd = bytearray(0x88)
+        struct.pack_into("<IiI", ptd, 0, int(cap.meta.get("thread", "0")), -1, 0)
+        struct.pack_into("<I", ptd, 0x14, self.rand[1] if self.rand else 1)
+        struct.pack_into("<I", ptd, 0x54, 0x002E8A00)
+        uc.mem_write(FAKE_PTD, bytes(ptd))
+        self.slot_bytes[PTD_SLOT] = bytes(uc.mem_read(PTD_SLOT, 4))
+        uc.mem_write(PTD_SLOT, struct.pack("<I", FAKE_PTD))
         # Flat segments, FS -> a zeroed fake KPCR.
         gdt = bytes(8) + gdt_entry(0, 0xFFFFF, 0x9A, 0xC) + gdt_entry(0, 0xFFFFF, 0x92, 0xC) \
             + gdt_entry(KPCR, 0xFFFFF, 0x92, 0xC)
@@ -569,38 +709,62 @@ class Replay:
             pass
         return 0
 
+    def _note_stub(self, name, args, result):
+        rec = self.stubbed.get(name)
+        if rec is None:
+            rec = self.stubbed[name] = [0, []]
+        rec[0] += 1
+        if len(rec[1]) < 3:
+            rec[1].append((args, result))
+        self.stub_calls += 1
+        if self.stub_calls >= self.max_stubs and not self.error:
+            # A thread's wait loop on host state (files, events, the GPU): it would
+            # only spin until the instruction limit.
+            self.error = f"{self.stub_calls} stubbed calls (a loop waiting on host state?)"
+            self.uc.emu_stop()
+
+    def close(self):
+        """Free Unicorn's memory now (the instance and its hooks form a cycle with
+        this object that only a full garbage collection would free)."""
+        uc, self.uc = self.uc, None
+        if uc is not None:
+            fin = getattr(uc, "_Uc__finalizer", None)
+            if fin is not None:
+                fin()                               # uc_close: guest memory, translated code
+            getattr(uc, "_callbacks", {}).clear()
+
     def _stub(self, a):
         name = self.stubs[a]
         args = [self._arg(i) for i in range(4)]
         kind = ALLOC.get(a)
         if kind in ("malloc", "_nh_malloc"):
             r = self._alloc(args[0])
-            self.stubbed.append((kind, a, args[:1], r))
+            self._note_stub(kind, args[:1], r)
             return self._return(r, 0)
         if kind in ("_aligned_malloc", "_aligned_offset_malloc"):
             r = self._alloc(args[0], max(args[1], 16) if args[1] and not args[1] & (args[1] - 1) else 16)
-            self.stubbed.append((kind, a, args[:2], r))
+            self._note_stub(kind, args[:2], r)
             return self._return(r, 0)
         if kind in ("free", "_aligned_free"):
-            self.stubbed.append((kind, a, args[:1], 0))
+            self._note_stub(kind, args[:1], 0)
             return self._return(0, 0)
         if kind == "realloc":
             r = self._alloc(args[1]) if args[1] else 0
             if r and args[0]:
                 n = min(self._old_size(args[0]), args[1])
                 self.uc.mem_write(r, self._read(args[0], n))
-            self.stubbed.append((kind, a, args[:2], r))
+            self._note_stub(kind, args[:2], r)
             return self._return(r, 0)
         pop = ret_bytes(self.uc, a)
         r = 0
         if name == "GetCurrentThreadId":
             r = int(self.cap.meta.get("thread", "0"))     # the capturing thread's id, as the port answered
-        self.stubbed.append((name, a, args[:max(pop // 4, 2)], r))
+        self._note_stub(name, args[:max(pop // 4, 2)], r)
         self._return(r, pop)
 
     def _kernel(self, ordinal):
         name, kind, n = self.kernel.by_ordinal.get(ordinal, (f"ordinal{ordinal}", "stdcall", 0))
-        self.stubbed.append((f"kernel {name}", KTRAP + 4 * ordinal, [self._arg(i) for i in range(max(n // 4, 1))], 0))
+        self._note_stub(f"kernel {name}", [self._arg(i) for i in range(max(n // 4, 1))], 0)
         self._return(0, n if kind in ("stdcall", "fastcall") else 0)
 
     # -- the call --
@@ -663,8 +827,11 @@ class Replay:
         except UcError as e:
             self.error = self.error or f"{e} at 0x{uc.reg_read(UC_X86_REG_EIP):08X}"
         self.seconds = time.time() - t0
-        for slot, b in self.slot_bytes.items():       # the captured slot values again, for the comparison
+        for slot, b in self.slot_bytes.items():       # the captured slot/CRT values again, for the comparison
             uc.mem_write(slot, b)
+        if self.rand:
+            # The original's seed where the port keeps its own: equal when both drew as often.
+            uc.mem_write(self.rand[0], bytes(uc.mem_read(FAKE_PTD + 0x14, 4)))
         eip = uc.reg_read(UC_X86_REG_EIP)
         if not self.error and eip != SENTINEL:
             self.error = f"stopped at 0x{eip:08X} (instruction limit {self.limit})"
@@ -741,13 +908,16 @@ def ret_bytes(uc, a):
     if a not in _ret_cache:
         from capstone import CS_ARCH_X86, CS_MODE_32, Cs
         md = Cs(CS_ARCH_X86, CS_MODE_32)
-        n = 0
+        n, prev = 0, None
         for ins in md.disasm(bytes(uc.mem_read(a, 0x2000)), a):
             if ins.mnemonic == "ret":
                 n = int(ins.op_str, 16) if ins.op_str else 0
                 break
-            if ins.mnemonic in ("int3", "hlt"):
+            # (int3 after `int 0x2d` is the debug service's breakpoint, e.g. in
+            # OutputDebugStringA: `int 0x2d; int3; leave; ret 4`, not the end)
+            if ins.mnemonic in ("int3", "hlt") and not (prev and prev.mnemonic == "int" and prev.op_str == "0x2d"):
                 break
+            prev = ins
         _ret_cache[a] = n
     return _ret_cache[a]
 
@@ -916,11 +1086,8 @@ def report(cap, rp, cmp, top, out, words=8):
     ok, text = compare_return(cap, rp, cmp.tol)
     p(f"   return: {'rounding' if ok == 'rounding' else 'same' if ok else 'DIFFERENT' if ok is False else '-'}: {text}")
     if rp.stubbed:
-        counts = {}
-        for name, a, args, r in rp.stubbed:
-            counts.setdefault(name, []).append((args, r))
-        p(f"   stubbed calls: " + ", ".join(f"{n} x{len(v)}" for n, v in counts.items()))
-        for name, calls in counts.items():
+        p(f"   stubbed calls: " + ", ".join(f"{n} x{v[0]}" for n, v in rp.stubbed.items()))
+        for name, (_n, calls) in rp.stubbed.items():
             if not name.startswith(("malloc", "free", "_aligned", "realloc", "_nh")):
                 for args, r in calls[:3]:
                     p(f"      {name}({', '.join(hex(x) for x in args)})")
@@ -956,7 +1123,7 @@ def report(cap, rp, cmp, top, out, words=8):
             f"{rp.build.name(a)} x{n}" for a, n in sorted(rp.called.items(), key=lambda kv: -kv[1])[:40]))
     return dict(capture=os.path.basename(cap.path), addr=f"0x{cap.addr:08X}", name=m.get("name"),
                 error=rp.error, ret_same=ok, ret=text, real=len(real), rounding=len(rounding),
-                stubbed=sorted({s[0] for s in rp.stubbed}), lazy=len(rp.lazy),
+                stubbed=sorted(rp.stubbed), lazy=len(rp.lazy),
                 interleaved=m.get("interleaved") == "1", uninit=sum(d.kind == "uninit" for d in benign),
                 diffs=[dict(addr=f"0x{d.lo:08X}", size=d.hi - d.lo, where=d.where, kind=d.kind,
                             rel=None if math.isinf(d.rel) else d.rel,
@@ -970,8 +1137,10 @@ def captures(paths):
         if os.path.exists(os.path.join(p, "meta.txt")):
             out.append(p)
         else:
-            out += sorted(os.path.join(p, d) for d in os.listdir(p)
-                          if os.path.exists(os.path.join(p, d, "meta.txt")))
+            # In capture order (NNN_ADDR: "1000_" after "999_"): the bases are used in that order.
+            seq = lambda d: (int(d.split("_")[0]) if d.split("_")[0].isdigit() else 1 << 30, d)  # noqa: E731
+            out += [os.path.join(p, d) for d in sorted(os.listdir(p), key=seq)
+                    if os.path.exists(os.path.join(p, d, "meta.txt"))]
     return out
 
 
@@ -979,14 +1148,19 @@ _W = None   # (build, kernel, args) of a worker process
 
 
 def _init_worker(build_path, args):
-    global _W
+    global _W, BASE_CACHE
     _W = (Build(build_path), Kernel(), args)
+    BASE_CACHE = max(1, args.base_cache)
+    if args.max_mem:
+        start_memory_guard(args.max_mem)
 
 
 def replay_one(path):
     """(report text, result dict or None) for one capture folder."""
     import io
+    global _current
     build, kernel, a = _W
+    _current = path
     out = io.StringIO()
     try:
         cap = Capture(path)
@@ -1002,21 +1176,30 @@ def replay_one(path):
             dict(capture=os.path.basename(path), addr=meta.get("addr", "?"), name=meta.get("name"),
                  error="never returned" if "exit state" in str(e) else str(e), noexit="exit state" in str(e),
                  ret_same=None, real=0, rounding=0, stubbed=[], diffs=[])
+    rp = other = None
     try:
-        rp = Replay(cap, build, kernel, a.limit, a.calls)
+        rp = Replay(cap, build, kernel, a.limit, a.calls, max_stubs=a.max_stubs)
         rp.run()
-        other = None
         if not a.no_uninit:
-            other = Replay(cap, build, kernel, a.limit, False, stack_fill=0xA7)
+            other = Replay(cap, build, kernel, a.limit, False, stack_fill=0xA7, max_stubs=a.max_stubs)
             other.run()
         cmp = Compare(rp, a.tol, other)
         res = report(cap, rp, cmp, a.top, out)
         if other is not None and other.error != rp.error:
             out.write(f"   (with the stack filled with 0xA7 the replay ends differently: {other.error})\n")
-    except SystemExit as e:
+    except (SystemExit, Exception) as e:      # (one capture's failure does not end a long run)
+        if not isinstance(e, SystemExit):
+            import traceback
+            e = f"{type(e).__name__}: {e} ({traceback.extract_tb(e.__traceback__)[-1].lineno})"
         return f"== {os.path.basename(path)}: 0x{cap.addr:08X} {cap.meta.get('name')}: {e}\n", \
             dict(capture=os.path.basename(path), addr=f"0x{cap.addr:08X}", name=cap.meta.get("name"),
                  error=str(e), ret_same=None, real=0, rounding=0, stubbed=[], diffs=[])
+    finally:
+        for r in (rp, other):
+            if r is not None:
+                r.close()
+    res["mem_mb"] = memory_mb()
+    res["peak_mb"] = max(_peak_mb, res["mem_mb"])
     return out.getvalue(), res
 
 
@@ -1084,36 +1267,79 @@ def main():
     ap.add_argument("--top", type=int, default=30)
     ap.add_argument("--tol", type=float, default=1e-5)
     ap.add_argument("--limit", type=int, default=50_000_000, help="instruction limit")
+    ap.add_argument("--max-stubs", type=int, default=100_000,
+                    help="stop a replay after this many stubbed calls (a wait loop on host state)")
     ap.add_argument("--calls", action="store_true", help="count the reconstructed functions the replay runs")
     ap.add_argument("--json", help="write the results as JSON")
     ap.add_argument("--no-uninit", action="store_true",
                     help="skip the second run (stack filled with 0xA7) that tells uninitialised data apart")
-    ap.add_argument("-j", "--jobs", type=int, default=1, help="replay captures in N processes")
+    ap.add_argument("-j", "--jobs", type=int, default=1, help="replay captures in N worker processes")
+    ap.add_argument("--max-mem", type=int, default=3072,
+                    help="MB: a worker using more stops with an error (0: no limit); default 3072")
+    ap.add_argument("--base-cache", type=int, default=3, help="base dumps a worker keeps loaded")
+    ap.add_argument("--recycle", type=int, default=0,
+                    help="replace a worker after N captures (0: never)")
+    ap.add_argument("--resume", metavar="FILE.jsonl",
+                    help="append each capture's result to FILE; captures already in it are not replayed again")
     ap.add_argument("--quiet", action="store_true", help="report only captures with differences, errors or stubs")
     ap.add_argument("--summary", action="store_true", help="the per-function second-validation table at the end")
     a = ap.parse_args()
     paths = captures(a.captures)
-    results = []
-    if a.jobs > 1:
-        import multiprocessing
-        pool = multiprocessing.Pool(a.jobs, _init_worker, (a.build, a))
-        it = pool.imap(replay_one, paths)
-    else:
-        _init_worker(a.build, a)
-        it = map(replay_one, paths)
-    for text, res in it:
+    done = {}
+    if a.resume and os.path.exists(a.resume):
+        for line in open(a.resume):
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue                     # (a line cut by a stop)
+            done[rec["path"]] = (rec["text"], rec["res"])
+    todo = [p for p in paths if os.path.abspath(p) not in done]
+    if done:
+        print(f"== resuming: {len(paths) - len(todo)} of {len(paths)} captures already replayed ({a.resume})")
+    log = open(a.resume, "a") if a.resume else None
+
+    # The replays run in worker processes (also with -j 1): a worker that passes
+    # --max-mem stops, and this process still reports what was done.
+    import concurrent.futures
+    import multiprocessing
+    from concurrent.futures.process import BrokenProcessPool
+    ex = concurrent.futures.ProcessPoolExecutor(
+        max(1, a.jobs), mp_context=multiprocessing.get_context("spawn"), initializer=_init_worker,
+        initargs=(a.build, a), max_tasks_per_child=a.recycle or None)
+    fresh = iter(ex.map(replay_one, todo, chunksize=1))
+    results, stopped, peak = [], None, 0
+    for p in paths:
+        key = os.path.abspath(p)
+        if key in done:
+            text, res = done[key]
+        else:
+            try:
+                text, res = next(fresh)
+            except BrokenProcessPool as e:
+                stopped = f"a worker process stopped ({e}; its message is above) at or after {os.path.basename(p)}"
+                break
+            if log:
+                log.write(json.dumps(dict(path=key, text=text, res=res)) + "\n")
+                log.flush()
         if res is not None:
             results.append(res)
+            peak = max(peak, res.get("mem_mb") or 0, res.get("peak_mb") or 0)
         if not a.quiet or notable(res):
             sys.stdout.write(text)
             sys.stdout.flush()
+    ex.shutdown(wait=not stopped, cancel_futures=True)
     same = sum(1 for r in results if not notable(r))
-    print(f"== {len(paths)} captures: {same} identical to the original (beyond stack addresses and "
-          f"uninitialised data), {len(results) - same} with differences, errors or stubbed calls")
+    print(f"== {len(results)} of {len(paths)} captures: {same} identical to the original (beyond stack addresses and "
+          f"uninitialised data), {len(results) - same} with differences, errors or stubbed calls"
+          f"{f'; worker memory peak {peak} MB' if peak else ''}")
+    if stopped:
+        print(f"== STOPPED: {stopped}" + (f"; run again with --resume {a.resume} to go on" if a.resume else ""))
     if a.summary:
         summarize(results)
     if a.json:
         json.dump(results, open(a.json, "w"), indent=1)
+    if stopped:
+        sys.exit(3)
 
 
 if __name__ == "__main__":

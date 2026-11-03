@@ -1287,7 +1287,7 @@ static inline void Ss_TagProjectile(LsActor* weapon, LsActor* shot) {
 // PON_FIXTURE shot: stub=0x000B5077:{0|1|1} stub=0x000B5059:{0|1} poke=0x40A00460:{0|1} poke=0x40B00460:{1|0}
 // PON_FIXTURE shot: execute=0x00023E46,0x00019E36,0x001F91A8 execute=0x0002AD8B stub=0x0004BDBB:{5|40000}
 // PON_FIXTURE shot: deref=0x00047263:0:12 deref=0x00047263:1:12 deref=0x000B2128:3:64 deref=0x00044F93:1:12
-// PON_TEST: conv=thiscall args={1|2},{0|1|0x100},ptr ret=ptr seeds=256 use=shot
+// PON_TEST: conv=thiscall args={1|2},{0|1|0x100},ptr ret=ptr seeds=256 use=shot execute=0x001101ED,0x001115A2
 PON_FUNC(0x0002AE3B) LsActor* __thiscall Ss_Weapon_Shoot_0002AE3B(LsActor* weapon, s32 type, u8 aim, const Vec3* muzzle) {
     f32 step = g_lsViewport_002EEC5C->m_2B0 / g_ssFrameRate_002EECA4;
     LsActor* player = g_lsGame_002EEC54->player;
@@ -1300,14 +1300,19 @@ PON_FUNC(0x0002AE3B) LsActor* __thiscall Ss_Weapon_Shoot_0002AE3B(LsActor* weapo
     Mat4* wm = (Mat4*)weapon->matrix;
     Mat4 m;
     Vec3 p;
-    Vec3 start;
     Vec3 dir;
-    Vec3 dirCopy;
+    // The shot's matrix is the weapon's with the muzzle's world position as its
+    // translation (m[12..14]) and the aim direction as its third row (m[8..10]):
+    // the original keeps both in m's frame slots ([ebp+0x30], [ebp+0x20]). Found
+    // by the port's differential replay (bullets left from the weapon's origin
+    // along its own axis); the test now gives the weapon a matrix and a target.
     if (holder != player) {
         m = *wm;
         p = *muzzle;
         Mat4_TransformPoint(muzzle, &p, wm);
-        start = p;
+        m.m[12] = p.x;
+        m.m[13] = p.y;
+        m.m[14] = p.z;
         if (weapon->holder->brain->m_1B4 != NULL && aim) {
             LsActorTarget* t = weapon->m_3E8;
             dir.x = t->pos.x - p.x;
@@ -1320,7 +1325,9 @@ PON_FUNC(0x0002AE3B) LsActor* __thiscall Ss_Weapon_Shoot_0002AE3B(LsActor* weapo
         }
         dir.Normalize_00023E46();
         Vec3 from = p;
-        dirCopy = dir;
+        m.m[8] = dir.x;
+        m.m[9] = dir.y;
+        m.m[10] = dir.z;
         p.x = dir.x * 50.0f + from.x;
         p.y = dir.y * 50.0f + from.y;
         p.z = dir.z * 50.0f + from.z;
@@ -1333,7 +1340,9 @@ PON_FUNC(0x0002AE3B) LsActor* __thiscall Ss_Weapon_Shoot_0002AE3B(LsActor* weapo
         m = *wm;
         p = *muzzle;
         Mat4_TransformPoint(muzzle, &p, wm);
-        start = p;
+        m.m[12] = p.x;
+        m.m[13] = p.y;
+        m.m[14] = p.z;
         u32 targetSlot = (u32)&weapon->holder->target;
         if (targetSlot != 0 && weapon->holder->target != NULL && aim) {
             LsActorTarget* t = weapon->holder->target;
@@ -1346,15 +1355,16 @@ PON_FUNC(0x0002AE3B) LsActor* __thiscall Ss_Weapon_Shoot_0002AE3B(LsActor* weapo
             dir.z = p.z - wm->m[14];
         }
         dir.Normalize_00023E46();
-        dirCopy = dir;
+        m.m[8] = dir.x;
+        m.m[9] = dir.y;
+        m.m[10] = dir.z;
     }
-    (void)dirCopy;
     Mat4 jittered;
     if (g_ssLiftNearEdge_002D07A4 == 0)
         Ss_JitterMatrix(&jittered, &m, 15.0f, 15.0f, 15.0f);
     else
         Ss_JitterMatrix(&jittered, &m, 0.0f, 0.0f, 0.0f);
-    LsZone* zone = Ss_TraceSegment_00044F93(&holder->m_0D8, &start, holder->zone, 0);
+    LsZone* zone = Ss_TraceSegment_00044F93(&holder->m_0D8, (const Vec3*)&m.m[12], holder->zone, 0);
     Mat4* shotMatrix = (Mat4*)weapon->weaponFX->shotMatrix;
     *shotMatrix = weapon->cls->id == 0xBB ? m : jittered;
     LsActor* shot = Ss_SpawnProjectile_000B2128(holder, type, zone->number, (Mat4*)weapon->weaponFX->shotMatrix, 0, 0, 0);

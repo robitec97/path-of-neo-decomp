@@ -24,7 +24,8 @@ $PY -I tools/port_run.py RUN --saves --seconds 330 --script tools/port_scripts/t
     --append my_lines.txt PON_REPLAY_DIR=RUN/cap PON_REPLAY_ARM=RUN/arm.png \
     PON_REPLAY_COUNT=2 PON_REPLAY_EVERY=10 "PON_REPLAY_MATCH=0 0x002EEC54 *0x144 *0x468"
 # 3. replay every capture (or one capture folder)
-$PY -I tools/port_replay.py RUN/cap [-j 4] [--quiet] [--summary] [--calls] [--top 30] [--tol 1e-5] [--json out.json]
+$PY -I tools/port_replay.py RUN/cap [-j 1] [--quiet] [--summary] [--calls] [--top 30] [--tol 1e-5] [--json out.json] \
+    [--resume RUN.jsonl] [--max-mem 3072] [--max-stubs 100000]
 ```
 
 A whole-game sweep (the "second validation" below): wrap ~5,000 functions per
@@ -37,7 +38,7 @@ $PY -I tools/port_run.py RUN --saves --seconds 1500 --script tools/port_scripts/
     --append fight_replay.txt PON_REPLAY_DIR=RUN/cap \
     PON_REPLAY_ARM=RUN/arm1.png,RUN/arm2.png,RUN/arm3.png,RUN/arm4.png PON_REPLAY_WINDOW=0.3 \
     "PON_REPLAY_COUNT=1,0x000B65AB:6" "PON_REPLAY_MATCH=0x000B65AB:0 0x002D0668"
-$PY -I tools/port_replay.py RUN/cap -j 4 --quiet --summary --json RUN.json
+$PY -I tools/port_replay.py RUN/cap -j 2 --quiet --summary --resume RUN.jsonl --json RUN.json > RUN.txt
 ```
 
 `fight_replay.txt` (in `~/tools/pon-port/agents/replay/runs/`) is
@@ -49,7 +50,7 @@ calls is written (10-25 s for 1,000-1,400 captures); the log line
 Sweeps: `PON_REPLAY_FUNCS=@FILE` takes a list of addresses (one or more per line,
 `#` comments); 1,684 wrappers build in about 1.5 minutes (`--from c`). With
 `PON_REPLAY_COUNT=1` every wrapped function is captured at its first call after
-arming; `port_replay.py -j 4 --quiet` then prints only the captures that differ
+arming; `port_replay.py -j 2 --quiet` then prints only the captures that differ
 and a summary line.
 
 Run-time settings (all in the header of `port/host/replay.c`):
@@ -62,6 +63,35 @@ Run-time settings (all in the header of `port/host/replay.c`):
 | `PON_REPLAY_WINDOW=SECONDS` | after each arming, capture only for this much game time (time spent writing captures not counted); functions with a per-function COUNT are exempt |
 | `PON_REPLAY_FUNCS` (build) | addresses, comma-separated, or `@FILE` |
 | `PON_REPLAY_MATCH` | `"[ADDR:]I EXPR; ..."`: argument I must equal the u32 at EXPR (`watchmem` syntax: `0x002EEC54 *0x144 *0x468` is the word at player actor + 0x468, the player's character controller); `ADDR:` limits a condition to one function, e.g. `0x000B65AB:0 0x002D0668` (the AI message handler, hurt messages only) |
+
+**Memory** (since 2026-11-03 evening): the replays run in worker processes (`-j N`,
+default 1), each using 250-500 MB whatever the number of captures; a worker
+whose memory passes `--max-mem` (MB, default 3072; on macOS the physical
+footprint from `task_info`, elsewhere the resident size) stops with a message
+naming the capture, and the main process prints what was done. `--resume
+FILE.jsonl` appends every result as it comes and skips captures already in
+the file, so a stopped run goes on where it was. `-j 2` is fine on the 16 GB
+Mac when `memory_pressure | tail -1` shows more than 50 % free; do not go
+higher while a game runs. What used the memory before (four workers at
+10-12 GB each, the kernel panic of 15:25): every `Uc` instance (69 MB mapped,
+about 45 MB written, two per capture) formed a reference cycle with its hook
+callbacks and was freed only by a full garbage collection, which rarely ran;
+a wait loop on host state (the disk manager's thread procedures) recorded
+every one of its ~1 million stubbed calls with its arguments, 1.5-2 GB per
+capture; and every base of the run (161 in batch 2) stayed loaded. Now each
+replay closes its `Uc` when done, stubbed calls are counted (three examples
+kept), a replay stops after `--max-stubs` stubbed calls (default 100,000:
+"a loop waiting on host state?", not replayable as before, 20 s instead of
+2 x 60 s), and a worker keeps its last three bases (`--base-cache`).
+Measured with `/usr/bin/time -l`: 59 captures of batch 2 (four wait loops
+among them), maximum resident 423 MB, 101 s (before: 2.0 GB after the first
+wait loop, still growing); 148 captures spread over all 161 bases of batch 2,
+563 MB; the whole of batch 2 with `-j 2`, 456 MB per worker at most. The
+guard, tried with `--max-mem 330`: the worker stopped at 367 MB naming the
+capture, the main process printed the 3 of 5 results done and "STOPPED ...
+run again with --resume", exit status 3; the second run went on from the
+file. A capture whose replay raises an unexpected Python error is reported
+as not replayable (with the error) instead of ending the run.
 
 `--summary` ends with the per-function table: each function's worst capture
 class (real, rounding, host, interleaved, not replayable, never returned,
@@ -155,7 +185,7 @@ replayed. Reports: `~/tools/pon-port/agents/replay/evidence/` (`move_prefix.txt`
 `move_postfix.txt`, `fight1.txt`, `sweep.txt`/`.json`, `fight4.txt`/`.json`);
 one capture set kept as an example: `~/tools/pon-port/agents/replay/runs/fight/cap`
 (20 captures of the controller path, 25 MB):
-`port_replay.py ~/tools/pon-port/agents/replay/runs/fight/cap --build ~/tools/pon-port/agents/replay -j 4`.
+`port_replay.py ~/tools/pon-port/agents/replay/runs/fight/cap --build ~/tools/pon-port/agents/replay`.
 (The build there now has the 1,684 sweep wrappers; rebuild `--from c` without
 `PON_REPLAY_FUNCS` for a plain build.)
 
@@ -257,12 +287,56 @@ arming, in B1_Lobby_Dream from player control through the guards' fight
 (`to_gameplay.txt` + `to_fight.txt`, armed at gameplay start / fight start /
 mid-fight), replayed against the original code.
 
-Batch 1 is complete (its fixes below). Batch 2 was interrupted at 15:25 on
-2026-11-03: `port_replay.py -j 4` had four workers at 10-12 GB resident each
-(about 46 GB on the 16 GB Mac); swap filled the disk, WindowServer stopped
-checking in for 136 s and the watchdog panicked the kernel. **Run the replay
-with `-j 1` (at most `-j 2`) until a worker's memory is bounded.** The
-per-function table for batch 2 is still to be produced.
+Both batches are complete. Batch 2's replay was interrupted once (15:25, a
+kernel panic: four replay workers at 10-12 GB each, see "Memory" under Usage)
+and redone after the memory fix with `-j 2` (worker peak 456 MB, 3,722
+captures in about 75 minutes). Batch 2's captures came from a build of 14:33,
+which already had the asin and SkAI_BlendFocus fixes but not the hit-effects
+fix (15:02) nor 112ab4d (port-only types of three pointers to 0x000B65AB,
+whose results those callers ignore); every other function was unchanged, so
+the captures stayed usable. Per function, the worst class of its captures
+(`port_replay.py --summary`; evidence in `~/tools/pon-port/agents/replay/evidence/`:
+`b1.txt`/`.json`, `b2full.txt`/`.json`/`.jsonl`):
+
+| Class | Batch 1: functions (captures) | Batch 2: functions (captures) |
+|---|---|---|
+| identical | 1,426 (4,353) | 741 (3,386) |
+| real | 32 (92) | 22 (80) |
+| rounding | 1 (1) | 0 |
+| host | 37 (88) | 36 (118) |
+| not replayable | 1 (4) | 37 (138) |
+| interleaved, never returned | 0 | 0 |
+| **captured** | **1,497 of 4,244 wrapped (4,538 captures)** | **836 of 5,563 wrapped (3,722 captures)** |
+
+Batch 2 wrapped 4,259 game functions (the other half of 0x00011000-0x0017BBAD,
+with the 376 Havok-glue functions and 14 re-checks of batch 1's fixes) and
+1,304 Havok functions; captured were 768 game functions (52 of them glue) and
+68 Havok functions, **all 68 Havok functions identical** (hkWorld stepping,
+collision agents, the broad phase, the solver as far as the lobby fight
+reaches) and 49 of the 52 glue functions (the other 3: Init's lane w).
+
+Batch 2's 22 "real" functions, each explained:
+
+| Explanation | Functions |
+|---|---|
+| the batch 1 bug, fixed after this build (confirmed on the current build below) | `Ss_PlayHitEffects_0002CD9D` (17 of 24 captures) |
+| struct padding (`sgRenderList::Add`'s key dword; checked over every difference group with `--top 3000`: in all 63 captures the low 16 bits agree, only the high half differs) | `mgBuildShadowRenderList`, `SG_SubmitActor`, `SG_DrawActorPatch`, `Level_DrawSectors`, `SGBg_DrawSector`, `SGBg_DrawObjectFlat`, `sgBackgroundObject::Draw`, `sgUpdateParticles`, `particleEngineUpdate`, `ParticleEffect::vf04` |
+| time (`rdtsc`, timers) | `XB_ReadTimeStamp`, `XBTimer::GetSeconds`, `XBRender_GetFrameTime`, `sgSwapCallback` |
+| vptr reset of a destroyed object (to `CHeapBase::vftable`) | `CDiskManRequest::~CDiskManRequest`, `CDiskManRequestFront::~...`, `CDiskManRequestBack::~...` |
+| Init's lane w | `SX2CharacterController::Init`, its constructor, `SX2Physics_CreateCharacterController`, `RimAI_Spawn` |
+
+The 36 "host" functions: the disk manager and its ticker (`GetTickCount`,
+`SetFilePointer`), `suTimer`/`mgUpdateFrameRate` (`QueryPerformanceCounter`),
+`CDialogMan::SoundCallback`, `XBInput_PollControllers`/`XBInput_Update` (the
+pads), the render-state setters whose D3D calls the port's host implements
+(`D3D_g_RenderState` written by the host, not by the replay's stubs), and
+`mgDisplayGame::UpdateEffects` (the particles' `rand`, CRT per-thread data).
+The 37 "not replayable": the render path through objects the host's D3D
+created (`execution outside the code at 0x01ABA5E0` and the like), and loops
+waiting on host state (the disk manager's `CDiskManFile::read` /
+`CDiskManCacheSlot::fetch`, `SwapBackBuffer`/`BeginScene` spinning on the
+vertical blank), now cut by `--max-stubs` or the instruction limit.
+**No new reconstruction or port bug in batch 2.**
 
 ### Fixed (real reconstruction bugs; i386 build re-validated)
 
@@ -306,6 +380,29 @@ All three were wrong in the i386 reconstruction too (the validated objects did
 the same as the port: same source); the fixes change three objects, the
 validation records were renewed (`validate.py`: 8,491 / 8,491 VALIDATED).
 
+4. **Ss_Weapon_Shoot_0002AE3B: bullets from the weapon's origin along its own
+   axis** (found 2026-11-03 evening in B5_Lobby, where Neo starts with guns;
+   batch 1 and 2 never fired a gun). The original's frame overlaps its locals:
+   after `m = *weapon->matrix` it stores the muzzle's world point (`start`) at
+   `[ebp+0x30..0x38]` and the normalised aim direction at `[ebp+0x20..0x28]`,
+   which are `m.m[12..14]` and `m.m[8..10]`, before `Ss_JitterMatrix(&jittered,
+   &m, ...)` builds the shot's matrix (both branches, player and AI). The
+   reconstruction kept `start` and `dirCopy` as separate locals
+   (`(void)dirCopy;`), so the projectile started at the weapon's origin with the
+   weapon's own third row instead of at the muzzle toward the target. Replay:
+   the shot's matrix (`weaponFX+0x134`, and the projectile's) row 2
+   (-0.205, -0.083, -0.975) in the port vs (-0.112, 0.015, -0.994), translation
+   (316.6, 118.3, 3077.4) vs (311.6, 120.5, 3057.5); the same in its caller
+   `WS_WeaponShot` and, through the shots' collisions, in `SX2Game_StepPostPhysics`
+   and `Actors_UpdateAll` (Havok pool counters, a new contact's vectors). The test
+   could not see it: `Mat4::operator=` (0x001101ED) was stubbed, so neither
+   `m = *wm` nor `*shotMatrix = jittered` copied anything in either build. Fix:
+   `m.m[12..14] = p`, `m.m[8..10] = dir`; the test gains
+   `execute=0x001101ED,0x001115A2`; the old code FAILS it (row 2 and the
+   translation of the matrix handed to `Ss_SpawnProjectile`), the fix is
+   VALIDATED and recorded (8,491 / 8,491). Only this function's code changed in
+   ScriptSetup's i386 object (77 functions compared).
+
 ### Explained (not bugs)
 
 | Kind | Functions | Why |
@@ -314,9 +411,89 @@ validation records were renewed (`validate.py`: 8,491 / 8,491 VALIDATED).
 | struct padding | `Level_DrawSectors`, `Render_DrawWorld`, `Actors_PrepareFrame`, `Actor_PrepareDraw`, `SGBg_DrawSector`, `sgBackgroundObject::Draw`, `SG_DrawActorPatch`, `particleEngineUpdate` | `sgRenderList::Add` builds `{u32; u16 key; u32}` on its stack and writes only the low half of the key's dword; the high half is each build's stack garbage (the original's comes from earlier calls, so the stack-fill check does not see it) |
 | Init's lane w | `Actor_Create`, `Actor_SpawnMarker`, `SX2Physics_CreateCharacterController`, `SX2CharacterController::SX2CharacterController`/`Init` | as above (Init leaves `position.m_quad[3]` unset; left as it is) |
 | time | `sgSwapCallback`, `XB_ReadTimeStamp` (`rdtsc`), every function with `GetTickCount` / `QueryPerformanceCounter` / DirectSound positions | host values |
-| random | `Random_Float`, `FightAI::RandomBelow` / `RandomStatRange` / `DecideMove` / `PerformMove`, `SkAI_StartAnim` | LIBCMT's `rand` keeps its seed in the thread's CRT data (`_getptd`), which the port does not have; the port's libc has its own; the replay reads zeros there |
+| random (batch 1, before the replay seeded `rand`) | `Random_Float`, `FightAI::RandomBelow` / `RandomStatRange` / `DecideMove` / `PerformMove`, `SkAI_StartAnim`, `SX2GameMain`, `Render_Frame`, `SX3PostFX*` | LIBCMT's `rand` keeps its seed in the thread's CRT data (`_getptd`), which the original's replay did not have (it read zeros near address 0). Since the evening the replay gives the original the port's seed (below), and these compare: in the priority sweep `FightAI::DecideMove`/`RandomBelow`/`RandomStatRange`, `SkAI_StartAnim`, `Actors_UpdateAll`, `SX2AIHeader::TryMelee`/`EnterMelee` are identical. Batch 1's captures were deleted, so its own rand-class functions were not replayed again |
 | rendering | `mgDisplayGame::RenderScene` and the draw path below it (not replayable: calls into objects the host's D3D created; 39 functions), the rest with D3D stubs | host state |
-| rounding | `NP3_ScalarToDb_000E38D6` | relative 2e-16 (x87 vs double) |
+| rounding | `NP3_ScalarToDb_000E38D6`, `Acos_00023F1D`, `Vec3_HeadingXDegrees` | relative 1-2e-16 (x87 `fpatan`/acos vs the host's libm in double) |
+| a field copied from stale stack in both builds | `AI_UpdatePlayerLock` and its callers (`Script_UpdateLockMode`, `SX2Actor_FrameTick`, ...; B5_Lobby with lock-on) | `AI_LockWeapons`' player branch fills a local `SX2AIAimData` without +0x74 (the aim drift) and `CSX3Player::SetStoredData` copies all of it (the original too: `[ebp+0x58]` is never written; its slot holds the target pointer an earlier callee left, so the stack-fill check cannot see it). No effect: `SetStoredData` also sets `m_60` to 0, and `AI_UpdateHitChance` then resets the drift to 0. The copied matrix (+0x18..+0x57) is stale in both, too |
+| vptr reset of a destroyed Havok object | `SX2CharacterController::~SX2CharacterController`, `SX2Physics_DeleteCharacterController`, `SX2CharacterPhantom::~SX2CharacterPhantom`, `SX2Physics_RemoveRagdoll`, `AI_DeleteHeader` (B5_Lobby) | as the first row: the original's destructors store the base classes' vftables into the dying objects |
+| stores into memory the same call frees | `SX2Actor::SetLTF` (priority sweep) | `~LTFCurve` sets `m_times`/`m_values` to NULL after deleting them and the curve array is freed right after (`LTFFile::Release`); clang drops those dead stores, the original keeps them (zeros in freed memory, stale pointers in the port's: only a use-after-free could tell) |
+
+### Priority sweep on the current source (2026-11-03 evening)
+
+A deeper look at the areas the owner notices, on a build of the current tree
+(asin, SkAI_BlendFocus and hit-effect fixes, 112ab4d):
+`~/tools/pon-port/agents/replay2` with 1,402 functions wrapped (every
+PON_FUNC of Skeleton.cpp, Camera.cpp, FightAI.cpp, FlightFight.cpp,
+WeaponStats.cpp, WeaponScript.cpp, ControllerSettings.cpp,
+SX2CharacterController.cpp, MainScript.cpp, ScriptSetup.cpp, AIHeader.cpp,
+SX2AI.cpp, SX2Actor.cpp, SX2AnimPlayerCallback.cpp, gameRimExeCamera.cpp,
+gameRimExeAI.cpp, CharacterScripts.cpp, plus batch 1's re-checks; list in
+`replay2/prio_funcs.txt`), two captures per function and stage (the first
+call and the 30th after it, `PON_REPLAY_COUNT=2 PON_REPLAY_EVERY=29
+PON_REPLAY_WINDOW=1.5`) in five stages: walking at gameplay start, walking up
+the hall (run `p1`, script `replay2/runs/prio_capture.txt`), the fight's
+start, the fight with RT held (lock-on button of the default scheme), and
+other moves (run `p2`, `prio_fight.txt`). 2,549 captures of 434 functions:
+**408 identical** (among them `SkAI_BuildPose`, `SkAI_UpdateSkeleton`,
+`Mat4_ToEulerDegrees`, `Acos_0004AE43`, `SkAI_BlendFocus`,
+`Ss_PlayHitEffects_0002CD9D` in 3 captures, the follow camera, the fight AI,
+the controller path), 10 "real" (padding: `Actor_PrepareDraw`,
+`Actors_PrepareFrame`, `Level_DrawSectors`; Init's lane w: `Actor_Create`,
+`Actor_SpawnMarker`, the controller's creation, `RimAI_Spawn`; dead stores
+into freed memory: `SX2Actor::SetLTF`), 2 rounding (`Acos_00023F1D`,
+`Vec3_HeadingXDegrees`, last bit of a double), 12 host (the CRT's `rand` in
+the fight AI and animation starts) and 2 not replayable, which turned out to
+be replay artifacts, now fixed in the tool (below); replayed again, both
+identical. **No new bug** in B1_Lobby_Dream. `CTargetLockCamera::Update` was
+not reached there (RT is not the lock button; see the B5 runs below). Reports:
+`~/tools/pon-port/agents/replay2/evidence/prio.txt`/`.json`.
+
+**Aiming with guns (B5_Lobby).** B1_Lobby_Dream has no gun to pick up (two
+exploration runs: the guards hold nothing, the level's actor lists hold no
+pickup), so the aim path was captured in B5_Lobby, where Neo starts with
+pistols, through the levels agent's Level Select tool
+(`tools/port_level.py ... B5_Lobby --no-play --append aim_captureN.txt`, the same
+replay2 build and settings). Lock-on needs LT (the default scheme's button 0
+held: lock mode 2; RT is not the lock button) and, with a gun, the move flag
+0x20 (`IsFlag98Set(0x20)` in `Script_UpdateLockMode`), which the first-level save
+lacks: `poke 0x002EF594 *0x1AC u32 1` (the debug setting that unlocks every move)
+before holding LT gives lock mode 3 and the target-lock camera. Runs (scripts in
+`replay2/runs/`): `a1` standing, firing (X) and moving, 2,401 captures of 505
+functions: 491 identical, the new bug 4 above (`Ss_Weapon_Shoot_0002AE3B`,
+`WS_WeaponShot`, and through the shots `SX2Game_StepPostPhysics`,
+`Actors_UpdateAll`), Havok destructors' vptr resets, padding; `a3` locked on
+(LT, every move unlocked) and firing, 1,528 captures of 448 functions: 436
+identical, **`CTargetLockCamera::Update` identical in 4 captures** (the asin fix
+holds on the aim camera), the drift copy above; `a4`, the same after the
+rebuild with bug 4 fixed, 1,518 captures of 442 functions: 432 identical,
+`Ss_Weapon_Shoot_0002AE3B`, `WS_WeaponShot`, `SX2Game_StepPostPhysics` and
+`CTargetLockCamera::Update` all identical, the rest explained (drift copy,
+padding, two last-bit roundings). Reports: `replay2/evidence/aim.txt`, `aim3.txt`,
+`aim4.txt` (and `.json`); captures kept: `replay2/runs/p1`, `p2` (B1) and `a4`
+(B5, after the fix), with `--build ~/tools/pon-port/agents/replay2`.
+
+**The original's `rand`.** LIBCMT's `_getptd` (0x001FE2B4) finds the thread data
+through `fs:[0x28]` (the KTHREAD; no TLS: the static slot 0x0049FDCC); in the
+replay both were zero, so `rand` read and wrote near address 0 and every function
+that draws a random number differed ("host"). The replay now gives the original a
+thread-data block (0x88 bytes in replay-only memory, `fs:[0x28]` a fake KTHREAD)
+seeded with the port's own seed, which it finds in the capture as the word the
+port's call advanced by LIBCMT's generator (a 16-byte heap block, port/host/crt's
+thread data; `Capture.port_rand_seed`), and afterwards writes the original's
+final seed there, so the comparison checks that both drew as often. Batch 2's
+non-identical captures replayed again with it: no change except
+`mgDisplayGame::UpdateEffects` (now only padding and a timing word).
+
+Replay fixes found on the way (`SkAI_TakeHit`, `SX2Actor::Hurt`): their
+`RimTrace("%s Health is now %f")` runs the original's printf, which reaches
+float formatting through `_cfltcvt_tab` (0x002E820C); LIBCMT's
+`_cfltcvt_init` (0x001F924E) fills it at start-up, the port never runs that,
+so in the captured memory it pointed at `_fptrap` and the original replay
+ended in R6002 "floating point not loaded" (`_amsg_exit`). The replay now
+sets the six words for the run and puts the captured ones back before the
+comparison (`CRT_INIT`). And the stub of `OutputDebugStringA` popped no
+argument: `ret_bytes` stopped at the `int3` of `int 0x2d; int3; leave;
+ret 4` (it now reads past an `int3` that follows `int 0x2d`).
 
 ## Limits
 

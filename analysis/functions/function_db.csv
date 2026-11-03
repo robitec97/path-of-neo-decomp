@@ -11463,7 +11463,7 @@ address,size,blocks,name,region,owner_class,source_file,status,reconstructed_in,
 0x001FA660,223,23,FUN_001fa660,library,,,EXTERNAL,,undefined FUN_001fa660()
 0x001FA707,9,1,FUN_001fa707,library,,,EXTERNAL,,undefined FUN_001fa707()
 0x001FA750,20,1,FUN_001fa750,library,,,EXTERNAL,,undefined FUN_001fa750()
-0x001FA764,9,1,acos,library,,,EXTERNAL,,undefined FUN_001fa764()
+0x001FA764,9,1,asin,library,,,EXTERNAL,,undefined FUN_001fa764()
 0x001FA76D,174,17,FUN_001fa76d,library,,,EXTERNAL,,undefined FUN_001fa76d()
 0x001FA81C,2,1,thunk_FUN_001fa836,library,,,EXTERNAL,,undefined thunk_FUN_001fa836()
 0x001FA836,134,13,FUN_001fa836,library,,,EXTERNAL,,undefined FUN_001fa836()

@@ -6,8 +6,10 @@
 // contended critical section, file reads, the frame swap). This keeps the
 // original's memory-ordering assumptions (one core, x86) on a multi-core arm64.
 #include <pthread.h>
+#include <stdatomic.h>
 #include <setjmp.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #include "os/os.h"
@@ -18,8 +20,77 @@
 static pthread_mutex_t g_gil = PTHREAD_MUTEX_INITIALIZER;
 static _Thread_local int t_gil_depth;   // >0 while this thread holds the lock
 
+// Preemption (tools/port/PonPort.cpp insertPreemptPoints): the Xbox scheduler preempts a
+// thread that spins waiting for another guest thread; here only the lock holder runs guest
+// code, so such a spin would never end. Every loop back-edge of the game code reads the
+// word at PREEMPT_FLAG; a watchdog sets it when a thread has waited for the guest lock
+// while the holder kept it longer than a quantum (PON_PREEMPT_MS, default 20; PON_PREEMPT=0:
+// off), and the holder's next back-edge calls pon.Preempt, which hands the lock over.
+// Threads that block give the lock up as before; this only ends long runs without a block.
+#define PREEMPT_FLAG 0x004AF000u   // guest memory between the XBE (ends 0x004AA760) and the module data
+static _Atomic int g_gil_waiters;
+static _Atomic u64 g_gil_since;      // when the holder took the lock
+static _Atomic u32 g_gil_gen;        // acquisitions so far
+static _Atomic u32 g_preempt_count;
+static u64 g_preempt_quantum_us = 20000;
+static pthread_once_t g_watchdog_once = PTHREAD_ONCE_INIT;
+
+static void* preempt_watchdog(void* arg) {
+    (void)arg;
+    for (;;) {
+        usleep(2000);
+        if (atomic_load(&g_gil_waiters) > 0 && pon_ticks_us() - atomic_load(&g_gil_since) > g_preempt_quantum_us &&
+            rd32(PREEMPT_FLAG) == 0)
+            wr32(PREEMPT_FLAG, 1);
+    }
+    return NULL;
+}
+
+static void start_watchdog(void) {
+    const char* e = getenv("PON_PREEMPT");
+    if (e && !strcmp(e, "0")) {
+        pon_log("threads", "PON_PREEMPT=0: no preemption of guest threads");
+        return;
+    }
+    const char* q = getenv("PON_PREEMPT_MS");
+    if (q && atoi(q) > 0) g_preempt_quantum_us = (u64)atoi(q) * 1000u;
+    pthread_t th;
+    pthread_create(&th, NULL, preempt_watchdog, NULL);
+    pthread_detach(th);
+}
+
+static void gil_take(void) {
+    if (pthread_mutex_trylock(&g_gil) != 0) {
+        pthread_once(&g_watchdog_once, start_watchdog);
+        atomic_fetch_add(&g_gil_waiters, 1);
+        pthread_mutex_lock(&g_gil);
+        atomic_fetch_sub(&g_gil_waiters, 1);
+    }
+    atomic_store(&g_gil_since, pon_ticks_us());
+    atomic_fetch_add(&g_gil_gen, 1);
+}
+
+// pon.Preempt: a loop back-edge of the game code saw PREEMPT_FLAG set.
+void w2c_pon_Preempt(struct w2c_pon* ctx) {
+    (void)ctx;
+    if (t_gil_depth == 0) return;   // a host thread running guest code without the lock (vertical blank)
+    wr32(PREEMPT_FLAG, 0);
+    if (atomic_load(&g_gil_waiters) == 0) return;
+    u32 gen = atomic_load(&g_gil_gen);
+    u64 held = pon_ticks_us() - atomic_load(&g_gil_since);
+    int d = pon_block_begin();
+    // let a waiter take the lock (pthread mutexes are not fair): until one did, or 2 ms
+    u64 t0 = pon_ticks_us();
+    while (atomic_load(&g_gil_gen) == gen && atomic_load(&g_gil_waiters) > 0 && pon_ticks_us() - t0 < 2000)
+        sched_yield();
+    pon_block_end(d);
+    u32 n = atomic_fetch_add(&g_preempt_count, 1) + 1;
+    if (n <= 3 || n % 1000 == 0)
+        pon_log("threads", "preempted a guest thread that held the lock %.1f ms (%u so far)", held / 1000.0, n);
+}
+
 void pon_lock_guest(void) {
-    if (t_gil_depth++ == 0) pthread_mutex_lock(&g_gil);
+    if (t_gil_depth++ == 0) gil_take();
 }
 
 void pon_unlock_guest(void) {
@@ -42,7 +113,7 @@ int pon_block_begin(void) {
 
 void pon_block_end(int depth) {
     if (depth) {
-        pthread_mutex_lock(&g_gil);
+        gil_take();
         t_gil_depth = depth;
     }
 }

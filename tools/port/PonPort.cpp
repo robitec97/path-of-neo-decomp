@@ -24,6 +24,8 @@
 // COFF sections/comdat kinds/DLL storage removed, wasm32 triple and data layout.
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/DataLayout.h"
+#include "llvm/IR/Dominators.h"
+#include "llvm/IR/MDBuilder.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/InlineAsm.h"
 #include "llvm/IR/Instructions.h"
@@ -36,6 +38,7 @@
 #include "llvm/Support/FileSystem.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/Transforms/Utils/BasicBlockUtils.h"
 
 #include <functional>
 #include <map>
@@ -390,6 +393,51 @@ unsigned sretReturns(Module& m, raw_ostream* log) {
     return todo.size();
 }
 
+// Preemption points. The Xbox scheduler preempts a thread that spins waiting for another
+// one (SX3ResourceLock's spin on the loading screen's lock, retry loops around loads); in the
+// port only the thread holding the guest lock runs guest code, so such a spin never ends
+// (docs/findings/port_levels_b5.md). Every loop back-edge of the game code reads the word at
+// kPreemptFlag (guest memory between the XBE and the module data, zero unless the host's
+// watchdog sets it: a thread has waited for the guest lock longer than a quantum) and, when
+// it is set, calls the host import pon.Preempt, which hands the guest lock over and takes it
+// back (port/host/threads.c). One volatile load and an unlikely branch per iteration.
+const uint32_t kPreemptFlag = 0x004AF000;
+
+unsigned insertPreemptPoints(Module& m) {
+    LLVMContext& ctx = m.getContext();
+    Type* ptrTy = PointerType::getUnqual(ctx);
+    FunctionCallee preempt = m.getOrInsertFunction("pon_Preempt", FunctionType::get(Type::getVoidTy(ctx), false));
+    auto* pf = cast<Function>(preempt.getCallee());
+    pf->addFnAttr("wasm-import-module", "pon");
+    pf->addFnAttr("wasm-import-name", "Preempt");
+    Constant* flagAddr = addrConst(m, kPreemptFlag, ptrTy);
+    MDNode* unlikely = MDBuilder(ctx).createBranchWeights(1, 1u << 20);
+    unsigned n = 0;
+    for (auto& f : m.functions()) {
+        if (f.isDeclaration() || &f == pf) continue;
+        DominatorTree dt(f);
+        SmallVector<BasicBlock*, 16> latches;
+        for (auto& bb : f) {
+            if (!dt.isReachableFromEntry(&bb)) continue;
+            for (BasicBlock* succ : successors(&bb))
+                if (dt.dominates(succ, &bb)) {   // bb -> succ is a back-edge
+                    latches.push_back(&bb);
+                    break;
+                }
+        }
+        for (BasicBlock* bb : latches) {
+            Instruction* term = bb->getTerminator();
+            IRBuilder<> b(term);
+            Value* flag = b.CreateLoad(b.getInt32Ty(), flagAddr, /*isVolatile=*/true, "pon.preempt.flag");
+            Value* set = b.CreateICmpNE(flag, b.getInt32(0));
+            Instruction* then = SplitBlockAndInsertIfThen(set, term, false, unlikely);
+            IRBuilder<>(then).CreateCall(preempt);
+            n++;
+        }
+    }
+    return n;
+}
+
 struct PonPort : PassInfoMixin<PonPort> {
     PreservedAnalyses run(Module& m, ModuleAnalysisManager&) {
         const char* path = getenv("PON_BIND");
@@ -606,6 +654,10 @@ struct PonPort : PassInfoMixin<PonPort> {
             if (const char* lp = getenv("PON_ADAPT_LOG")) log = std::make_unique<raw_fd_ostream>(lp, ec);
             sretReturns(m, &errs());
             adaptCalls(m, log.get(), ccShift);
+        }
+        if (!getenv("PON_NO_PREEMPT_POINTS")) {
+            unsigned n = insertPreemptPoints(m);
+            errs() << "pon-port: " << n << " preemption points (loop back-edges)\n";
         }
 
         m.setTargetTriple(Triple(kWasmTriple));

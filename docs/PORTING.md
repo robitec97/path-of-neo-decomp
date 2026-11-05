@@ -278,6 +278,7 @@ comparing sections, relocations and symbols of all 244 objects.
 | Guest addresses | Contents |
 |---|---|
 | `0x00010000`-`0x004AA760` | `default.xbe` from the owner's disc image (SHA-256 checked), sections at their original addresses; its code is never run |
+| `0x004AF000` | the preemption flag (below): one word, set by the host's watchdog, read by every loop back-edge |
 | `0x00500000`- | the module's own data, then the main thread's shadow stack |
 | `0x01000000`-`0x70000000` | guest heap (`malloc`, `VirtualAlloc`, thread stacks): `port/host/memory.c` |
 | `0x80000000`-`0x88000000` | contiguous memory (`XPhysicalAlloc`, `D3D_AllocContiguousMemory`); GPU address = `A & 0x7FFFFFFF` |
@@ -285,6 +286,25 @@ comparing sections, relocations and symbols of all 244 objects.
 Guest threads run on host threads but hold one **guest lock** while they run
 guest code (the Xbox had one CPU; the game's synchronisation was written for
 it). Host functions that block release it (`port/host/threads.h`).
+
+**Preemption** (2026-11-05). The Xbox scheduler preempts a thread that spins
+waiting for another one; with one guest lock such a spin never ends (the level
+switch freeze: `SX3ResourceLock` spun on the loading screen's lock while that
+thread waited for the guest lock, docs/findings/port_levels_b5.md). So
+`tools/port/PonPort.cpp` (`insertPreemptPoints`) puts at every loop back-edge of
+the game code (6,431 in the C) a volatile load of the word at `0x004AF000` and,
+when it is set, a call to the host import `pon.Preempt`; a watchdog thread in
+`port/host/threads.c` sets the word when a thread has waited for the guest lock
+while the holder kept it longer than 20 ms (`PON_PREEMPT_MS`), and `Preempt`
+hands the lock to the waiter and takes it back. Off: `PON_PREEMPT=0` (the points
+stay, the flag is never set); without the points: build with
+`PON_NO_PREEMPT_POINTS=1`. Lock order is guest lock, then the renderer lock, and
+no host code runs guest code while holding a host lock, so a preemption cannot
+deadlock. Test: with lv-b5's targeted `Sleep(1)` removed and the presenting
+thread's time outside the guest lock widened (60 ms), Continue Game from the B6
+chapter-end save froze with `PON_PREEMPT=0` (265 s, no level loaded) and reached
+B6_Train_Station in 75 s with preemption; B3_KungFu_Compound plays at 30 fps as
+before (1676 units moved, no trap).
 
 Startup (`port/host/main.c`): SDL window with an OpenGL 4.1 core context, the
 module on a 4 GB memory, `default.xbe` from the image, the original C++

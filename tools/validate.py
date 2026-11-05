@@ -40,6 +40,9 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
            several for one address: one sequence per seed
   guard    0xADDR[-0xEND]: the first write into these pages stops the run (a trap: calls
            and memory up to it are compared)
+  stackfill 0xNN: the stack below the entry starts filled with this byte instead of zeros
+           (both builds), so a local the original sets and the reconstruction leaves
+           uninitialised differs even where the original stores 0
 
 Mutation experiments: run with --no-record so the shared results stay clean.
   use      name of a `// PON_FIXTURE name: ...` defined in the same file (spec text)

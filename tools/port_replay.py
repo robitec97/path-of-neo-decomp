@@ -200,11 +200,42 @@ def load_base(path):
     BASE_CACHE are kept (a chained base whose parent is gone loads it again)."""
     d = _bases.pop(path, None)
     if d is None:
+        # A long chain (thousands of bases when every capture differs from the last
+        # base in many pages) is loaded from its oldest missing parent up, so that no
+        # Dump has to load its parent recursively.
+        chain = []
+        p = path
+        while p not in _bases:
+            parent = _base_parent(p)
+            if parent is None:
+                break
+            chain.append(parent)
+            p = parent
+        for q in reversed(chain):
+            if q not in _bases:
+                _bases[q] = Dump(q)
+                while len(_bases) > BASE_CACHE:
+                    del _bases[next(iter(_bases))]
         d = Dump(path)
     _bases[path] = d
     while len(_bases) > BASE_CACHE:
         del _bases[next(iter(_bases))]
     return d
+
+
+def _base_parent(path):
+    """The parent of a chained base ("BASD", u32 N: base_N.dump next to it), else None."""
+    with open(path, "rb") as f:
+        gz = f.read(2) == b"\x1f\x8b"
+    with (gzip.open(path) if gz else open(path, "rb")) as f:
+        head = f.read(12)
+        if head[:8] != b"PONRPAG1":
+            return None
+        f.read(8 * u32(head, 8))
+        mark = f.read(8)
+    if mark[:4] != b"BASD":
+        return None
+    return os.path.join(os.path.dirname(os.path.abspath(path)), f"base_{u32(mark, 4)}.dump")
 
 
 class Dump:
@@ -540,6 +571,7 @@ class Replay:
         self.allocs = []           # (address, size)
         self.alloc_size = {}
         self.paired = 0
+        self.freed = {}            # usable size -> [(header, usable, header bytes)]: blocks freed during the call
         self.port_blocks = [(h, usable, hdr) for h, usable, hdr, new in cap.heap_changes() if new]
         self.port_order = port_alloc_order(cap, self.port_blocks)
         self.error = None
@@ -669,6 +701,18 @@ class Replay:
         # builds hold the same pointers (its header as the port wrote it): the next
         # one of the request's size class in the port allocator's order, else the
         # smallest that fits.
+        # A block of the request's class that the call freed earlier comes first: the
+        # port's allocator pushes a freed block onto its class's free list and pops the
+        # most recent one (port/host/memory.c), so e.g. a string's free-then-malloc gets
+        # the same block back (no header appears there, so it is not in port_blocks).
+        reuse = self.freed.get(port_usable(size, align)) if align <= 16 else None
+        if reuse:
+            h, _usable, hdr = reuse.pop()
+            self.uc.mem_write(h, hdr)
+            self.allocs.append((h + 16, size))
+            self.alloc_size[h + 16] = size
+            self.paired += 1
+            return h + 16
         order = self.port_order.get(port_usable(size, align))
         fits = [b for b in self.port_blocks if b[1] >= size and not (b[0] + 16) % align]
         pick = order[0] if order else min(fits, key=lambda b: (b[1], b[0])) if fits else None
@@ -697,6 +741,17 @@ class Replay:
         self.allocs.append((a, size))
         self.alloc_size[a] = size
         return a
+
+    def _freed_push(self, p):
+        """A small block of the port's heap (16-byte aligned: the header right before
+        it, the block starting there) freed by the call: reusable by a later
+        allocation of its class (see _alloc)."""
+        try:
+            hdr = self._read(p - 16, 16)
+        except UcError:
+            return
+        if u32(hdr) == HEAP_MAGIC and u32(hdr, 8) == p - 16 and u32(hdr, 12) != 0xFFFFFFFF:
+            self.freed.setdefault(u32(hdr, 4), []).append((p - 16, u32(hdr, 4), hdr))
 
     def _old_size(self, p):
         if p in self.alloc_size:
@@ -746,6 +801,8 @@ class Replay:
             self._note_stub(kind, args[:2], r)
             return self._return(r, 0)
         if kind in ("free", "_aligned_free"):
+            if kind == "free" and args[0]:
+                self._freed_push(args[0])
             self._note_stub(kind, args[:1], 0)
             return self._return(0, 0)
         if kind == "realloc":
@@ -787,7 +844,10 @@ class Replay:
             if ty == "...":
                 # (4-byte variable arguments as they are; a double after an int would sit
                 # 8-aligned in the wasm buffer: not handled)
-                data = bytes(uc.mem_read(v & 0xFFFFFFFF, 64))
+                try:
+                    data = bytes(uc.mem_read(v & 0xFFFFFFFF, 64))
+                except UcError:
+                    data = bytes(64)    # no variable arguments (the port passed NULL)
                 stack += [u32(data, o) for o in range(0, 64, 4)]
                 continue
             m = re.search(r"byval\((%[^)]+|[^)]+)\)", text)
@@ -999,8 +1059,10 @@ class Compare:
             s &= ~3
             e = (e + 3) & ~3
             other = bytes(self.other.mem_read(page + s, e - s)) if self.other else None
-            self.diffs.append(Diff(page + s, page + e, port[s:e], orig[s:e], before[s:e], self.where(page + s),
-                                   self.rp.cap, other))
+            d = Diff(page + s, page + e, port[s:e], orig[s:e], before[s:e], self.where(page + s), self.rp.cap, other)
+            if d.kind in ("int", "float") and self.free_at_exit(page + s, page + e):
+                d.kind, d.rel = "freed", 0.0        # memory the port's heap holds as free after the call
+            self.diffs.append(d)
 
     def where(self, a):
         cap, build = self.rp.cap, self.rp.build
@@ -1017,6 +1079,27 @@ class Compare:
             kind = "contiguous block" if a >= 0x80000000 else "heap block"
             return f"{kind} 0x{start:08X} (0x{size:X} bytes{what})+0x{a - start:X}"
         return f"contiguous memory 0x{a:08X}" if a >= 0x80000000 else f"0x{a:08X}"
+
+    def free_at_exit(self, lo, hi):
+        """Whether [lo, hi) lies in a small block of the port's heap that is free when
+        the call returns: port/host/memory.c's free_in() clears the magic and links the
+        block into its class's free list through its first word (the header's), the
+        rest of the header stays (usable size, block start = the header, class). Such
+        memory holds whatever the last user left (e.g. a temporary buffer the call
+        allocated and freed, which the original's replay got elsewhere)."""
+        cap = self.rp.cap
+        h = (lo - 16) & ~15
+        for _ in range(_PORT_CLASSES[-1] // 16 + 1):
+            page = h & ~(PAGE - 1)
+            data = cap.port_after(page)
+            o = h - page
+            if u32(data, o) == HEAP_MAGIC:
+                return False
+            c = u32(data, o + 12)
+            if u32(data, o + 8) == h and c < len(_PORT_CLASSES) and u32(data, o + 4) == _PORT_CLASSES[c] - 16:
+                return h + 16 <= lo and hi <= h + _PORT_CLASSES[c]
+            h -= 16
+        return False
 
     def heap_block(self, a):
         cap = self.rp.cap
@@ -1103,10 +1186,11 @@ def report(cap, rp, cmp, top, out, words=8):
     real = [d for d in cmp.diffs if d.kind == "int" or (d.kind == "float" and d.rel > cmp.tol)]
     rounding = [d for d in cmp.diffs if d.kind == "float" and d.rel <= cmp.tol]
     allocs = [d for d in cmp.diffs if d.kind == "alloc"]
-    benign = [d for d in cmp.diffs if d.kind in ("stack", "uninit")]
+    benign = [d for d in cmp.diffs if d.kind in ("stack", "uninit", "freed")]
+    nfreed = sum(d.kind == "freed" for d in benign)
     p(f"   memory: {len(real)} differences beyond rounding, {len(rounding)} rounding (relative <= {cmp.tol:g}), "
       f"{len(allocs)} allocation addresses, {sum(d.kind == 'stack' for d in benign)} stack addresses, "
-      f"{sum(d.kind == 'uninit' for d in benign)} uninitialised")
+      f"{sum(d.kind == 'uninit' for d in benign)} uninitialised" + (f", {nfreed} in blocks free after the call" if nfreed else ""))
     real.sort(key=lambda d: (d.kind != "int", -d.rel if d.kind == "float" else 0, d.lo))
     for d in real[:top] + rounding[:max(0, min(5, top - len(real)))] + benign[:max(0, min(6, top - len(real)))]:
         tag = "INT  " if d.kind == "int" else f"rel {d.rel:.2g}" if d.kind == "float" else d.kind

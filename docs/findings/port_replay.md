@@ -549,6 +549,218 @@ reset, Init's lane w, timers, the aim drift copy) so that only the rest
    fails, the i386 object compare), rebuild replay2, recapture the level and
    confirm.
 
+## Later levels (2026-11-05)
+
+Agent replay3. Build `~/tools/pon-port/agents/replay2`, all 9,793 functions wrapped: for
+B4_Lafayette_Hotel to B3_Dojo the build of 2026-11-03 (nothing in `src/`, `config/`,
+`port/libc` or `tools/port` had changed since, checked with `find -newer game.i386.bc`);
+from B5_Helicopter on rebuilt at 18:01 with bug 5 fixed (and the tree of that time;
+`PON_REPLAY_FUNCS=@replay2/all_funcs.txt tools/build_port.py --jobs 4`). Capture script
+`replay2/runs/capture_level.sh`, from B5_Helicopter on `capture_level2.sh` (the same plus
+`PON_MOVIE_SKIP=2`; captures start at player control, after the movies). Same selection
+(`select.py`, every earlier result JSON as known: `replay2/runs/known.lst`, each
+replayed level appended). Replays `-j 2 --max-mem 3072`, worker peak about 450 MB.
+New helpers in `replay2/runs/`: `tag2.py` (like `tag.py`, but each difference group
+is tagged, so a capture counts as explained only when all its groups are; reads
+`.json` or a running `.jsonl`), `newnonid.py` (host / not-replayable functions no
+earlier replay had in that class). Reports: `replay2/evidence/L_<level>.txt/.json/.jsonl`.
+Captures deleted after each replay.
+
+New explanations (not bugs):
+
+| Kind | Functions | Why |
+|---|---|---|
+| uninitialised vertex fields copied | `SX2Game_UpdateViewport`, `Render_Frame` (`s_clipVerts` 0x002F3288) | `Clip_Quad` copies whole `ScreenVertex`es (0x54 bytes) from the caller's stack locals, of which only the position is set; the other fields (colour, u/v, screen position) are each build's stack garbage (the original's partly deterministic, so `INT`, partly `uninit`). Only the positions are used (the sector rectangle planes) |
+| vptr reset with a base vftable that has no name | `hkIslandPairCollector::~hkIslandPairCollector` 0x001A83D0 | `mov [esi], 0x2B1E48` before returning, the same dead store as the other destructors |
+
+| Level | Captures (functions) | Replayed | Identical | Result |
+|---|---|---|---|---|
+| B4_Lafayette_Hotel | 5,467 (2,070) | 2,366 selected (283 functions new) | 1,932 of 2,070 functions | nothing new: 55 "real" all explained (padding, vptr resets, timers, LTF stores into freed memory, the two above), 3 rounding (`Vec3_HeadingXDegrees`, `Atan2_00027528`, `NP3_ScalarToDb`), 44 host (D3D render state, `GetTickCount`), 36 not replayable (the render path, disk waits) |
+| B3_Gunrunners | 6,083 (2,585) | 2,796 (451 new) | 2,412 of 2,585 | Havok collision differs: `hkWorld::collide` (and its callers `hkWorld::stepDeltaTime`, `SX2Physics::Step`) in stage 3, see "hkWorld::collide in B3_Gunrunners" below; the rest explained (vptr resets of the levitation and constraint objects destroyed when shot, the aim drift copy, `s_clipVerts`, NaN sign in `Mat4_FromDirectionTransposed`) |
+| B5_Ascent_Rooftop | 6,936 (2,648) | 2,963 (306 new) | 2,497 of 2,648 | nothing new: 44 "real" explained (padding, vptr, timers), 6 rounding (`hkQuaternion::getAngle`, `hkMath_acos`, `Ms_Acosf_00023E24`, `Vec2::HeadingDegrees`, `SX2Game_StepPostPhysics`, `NP3_ScalarToDb`: last bits of x87 results), 59 host, 42 not replayable (render path); 7 functions (`SUString::Set`/`operator=`, `LouieLayerGroup::Start`/`Restart`, `LouieFile::Restart`, `CWeaponSelectorOverlay::SetAmmoText`) differed only through a replay artifact, fixed in the tool (below) and identical when replayed again |
+| B3_Axe_Army | 6,531 (2,464) | 2,686 (190 new) | 2,301 of 2,464 | nothing new beyond the Havok cases: 57 "real" explained (padding, vptr, LTF and `SpaceWarp::~SpaceWarp` stores into memory being freed, NaN sign in `FightCom::RankFreeSlots`, `hkSimulationIsland_backstep` = the welder's uninitialised entries, see below), `SUString::Format` a replay artifact (now the `freed` class), 9 rounding (Louie events, `Mat4::YawDegrees`, `NP3_ScalarToDb`: x87 last bits), 64 host, 33 not replayable |
+| B3_Dojo | 6,056 (2,122) | 2,297 (100 new) | 2,007 of 2,122 | nothing new: 37 "real" explained (padding, vptr, timers, `s_clipVerts`), 1 rounding, 42 host, 35 not replayable (the scripted Morpheus fight) |
+| B5_Helicopter | 6,956 (2,460) | 2,676 (150 new) | 2,319 of 2,460 | first level on the rebuilt replay2 (with bug 5 fixed); nothing new: 49 "real" explained (padding, vptr, timers, `s_clipVerts`, LTF), 4 rounding (`Vec3_AngleDegrees`, `Vec2::HeadingDegreesUnit`, `Acos_00023F1D`, `NP3_ScalarToDb`), 51 host, 36 not replayable. Control from Level Select after 42 s (GamePointers flags 0x8100: the chain gun), stage 3 locked on with the turret |
+| B6_Subway_Showdown | 6,350 (2,377) | 2,584 (124 new) | 2,249 of 2,377 | nothing new (the fight with Smith): 38 "real" explained (padding, vptr, timers, `s_clipVerts`), 54 host, 36 not replayable; `RimTrace` was not replayable through a tool bug (its variable-argument pointer NULL), fixed, identical |
+| B6_Train_Station | 5,574 (2,255) | 2,475 (164 new) | 2,094 of 2,255 | nothing new: 77 "real" explained: vptr resets, padding, timers, `s_clipVerts`; Havok (`hkWorld::collide`, `stepDeltaTime`, `SX2Physics::Step`, `hkSimulationIsland_backstep`) only in one freed weld-array chunk with `uninit` groups (item 2 of the investigation); `SX3Critter::Cohesion` / `Separation` (the rats' flocking) differ in EAX only: the original leaves `GetParams`' result there and its callers read the result from their local (as the function's test notes); 1 rounding, 47 host, 36 not replayable |
+| B7_Chinatown | 4,576 (1,989) | 2,134 (111 new) | 1,854 of 1,989 | nothing new: 51 "real" explained (padding, vptr, timers, `s_clipVerts`), 1 rounding, 48 host, 35 not replayable (no fight near the start, as port_levels_mid.md says) |
+| B7_Club_Hel | 5,905 (2,341) | 2,516 (191 new) | 2,200 of 2,341 | nothing new: 64 "real" explained (padding, vptr, timers, `s_clipVerts`; `hkSimulationIsland_backstep` only in weld-array chunks, entries at a 0x80 stride with `uninit` groups: the welder's uninitialised entries), 41 host, 36 not replayable |
+| B8_Restaurant_Bar | 6,126 (2,309) | 2,478 (114 new) | 2,162 of 2,309 | nothing new: 57 "real" explained (padding, vptr, timers, `s_clipVerts`), 1 rounding, 51 host, 38 not replayable |
+| B12_5_Bane | 5,539 (2,085) | 2,315 (129 new) | 1,963 of 2,085 | nothing new: 36 "real" explained (padding, vptr, timers, `s_clipVerts`), 48 host, 38 not replayable (stage 2 fell into the Bane / Smiths cutscene; new among them the rain's draw path, `sgWeatherSystem::Draw`, `mgDisplayGame::DrawParticleVolumes`, `sgShader_ParticleVolume_Draw`: calls into objects the host's D3D created, as the other render paths) |
+| B13_Mega_Smith | 5,087 (2,016) | 2,223 (133 new) | 1,902 of 2,016 | nothing new (the giant Smith fight): 34 "real" explained (padding, vptr, timers, `s_clipVerts`), 42 host, 38 not replayable |
+| B3_Gunrunners again (rebuilt replay2, bug 5 fixed) | 6,216 (2,773) | 2,924 (164 new) | 2,604 of 2,773 | **`hkWorld::collide`, `hkWorld::stepDeltaTime`, `SX2Physics::Step`, `hkGskAgent::processCollision` identical** in all their captures (before the fix: different in the firing stage); `hkSimulationIsland_backstep` differs only in a freed weld-array chunk with `uninit` groups (item 2); the rest explained as before (78 "real", 3 rounding: `Vec3_HeadingXDegrees`, `Vec2::HeadingDegreesUnit`, `Acos_00023F1D`) |
+
+More explanations: the NaN sign (`Mat4_FromDirectionTransposed` 0x00113B87 in the particle
+draw path, a zero-length direction: x87's default NaN is 0xFFC00000, arm64's 0x7FC00000; both
+builds compute NaN, only the sign bit differs).
+
+**Replay tool fix** (`tools/port_replay.py`): a block that the call frees and then allocates
+again. The port's allocator pushes a freed small block onto its class's free list and the
+next allocation of that class pops it (port/host/memory.c), so a string's free-then-malloc
+(`SUString::operator=`) gets the same block back; no heap header appears there, so the replay
+did not find it among the port's new blocks and gave the original's `malloc` a bump-allocator
+block: the string landed elsewhere ("allocations: 1 in the replay, 0 of them given the block
+the port's call allocated"). The replay now keeps the blocks the original frees (port header
+intact, 16-byte aligned, small class) per class and hands the most recent one back first
+(`Replay._freed_push`, `_alloc`). The 5 B5_Ascent_Rooftop captures that showed it are identical
+now (21 of 21 allocations paired).
+
+**Level Select load stall seen once** (for the levels agents): a diagnosis run of
+B3_Gunrunners (`replay2/runs/D_weld_stall`, replay2 build of 2026-11-03) stopped after the
+Level Select pokes and A at 31.1 s: no `.lvl_3` file opened in 150 s, no log line at all (as
+port_levels.md describes for B5_Ascent_Rooftop). The same level loaded in two other runs of
+the same build, and B5_Ascent_Rooftop loaded in `L_B5_Ascent_Rooftop` (control after 139.6 s):
+the stall is intermittent, not tied to a level.
+
+**Second replay tool fix**: differences inside a block of the port's heap that is free when
+the call returns (port/host/memory.c's `free_in` clears the magic and links the block through
+its first word; usable size, block start and class stay in the header) are now their own
+class, `freed`, counted with the benign ones (`Compare.free_at_exit`). Case: `SUString::Format`
+(B3_Axe_Army) formats into a temporary 100-byte buffer it frees again; the port's buffer
+came from its free list (no header appears: allocated and freed within the call), the
+original's replay got a bump block, so the text "4:28" stood in a free port block only.
+
+**Fourth replay tool fix**: a variadic function called without variable arguments (the port
+passes a NULL buffer pointer, e.g. `RimTrace(fmt)`) made the replay read 64 bytes at address 0
+(`UcError`, "not replayable"); it now pushes zeros.
+
+**Preemption points (commit cdac692, 18:47)**: PonPort.cpp now puts a volatile load of guest
+word 0x004AF000 and, when it is non-zero, a call to the host's `pon.Preempt` at every loop
+back-edge. The replay is not affected by the loads (the word lies between the XBE and the
+module data, outside the captured ranges, and the comparison looks at writes), but a
+preemption inside a captured call would let other guest threads run (`interleaved=1`).
+Build replay builds with `PON_NO_PREEMPT_POINTS=1` from now on. replay2 (built 18:01) has no
+preemption points (`imports.tsv` has no `Preempt`), so every capture of this section is
+unaffected.
+
+**Third replay tool fix**: a run whose captures each differ from the last base in more than
+128 pages (the diagnosis runs: thousands of small captures over minutes of play) chains
+thousands of bases (`D_pen`: 2,273); `load_base` loaded a base's parent recursively and hit
+Python's recursion limit. It now walks the chain to the nearest cached base and loads it from
+there upwards, keeping only the last three (`_base_parent`).
+
+**Note**: `~/tools/pon-port/agents/replay` (the 2026-11-03 build with the evidence files
+`b1.json`, `b2full.json`, `sweep.json`, `fight4.json`) was gone by 19:15 (removed to free disk,
+not by this agent); the selections from then on use the remaining result files
+(`replay2/runs/known.lst`). The numbers recorded above for those runs stand.
+
+**Environment (for the coordinator)**: with the disk at 96 % (8-9 GB free) macOS evicts
+iCloud Desktop files: at 18:00 566 files of `src/`, 253 of `docs/`, 74 of `tools/` and 837 of
+`build/obj` were `dataless` (`ls -lO`), and reading one blocks until iCloud has fetched it
+(a `grep` of a just-written source hung for minutes; `validate.py` of six functions took
+40 minutes, most of it in `read` of build/obj files). Every agent's build reads `src/`.
+Freeing disk space (or keeping the tree out of iCloud) avoids it.
+
+### hkWorld::collide in B3_Gunrunners (investigation)
+
+`hkWorld::collide` 0x001AA3B0 differed in the firing stage (and with it `stepDeltaTime`,
+`SX2Physics::Step`). Its first-call captures of every callee were identical, so the later
+calls inside one collide had to be compared. Method (scripts in the scratchpad, see below):
+diagnosis runs of B3_Gunrunners with only a few functions captured, every call
+(`replay2/runs/diag_level.sh LEVEL RUN "0,0xADDR:N,..."`: PON_REPLAY_COUNT default 0, a
+per-function count per stage), then a **bisection inside one outer capture**: the original's
+`hkWorld::collide` runs in Unicorn and, at each entry of a function that has nested captures,
+the original's memory is compared with the port's memory at that call (the nested capture's
+pre-state, stacks excluded). The first nested call whose entry already differs brackets the
+divergence; a write watch on the first differing word then names the original's instruction.
+
+Runs: `D_gsk` (GSK functions; 40 of 120 collide captures differ), `D_weld` (welder, array,
+pool functions; 35 of 120), `D_gcp` (every `hkGskAgent::getClosestPoint`; 89 of 180), `D_proc`
+(GSK `processCollision`, `processPoints`, `addPoint`, backstep). Results so far:
+
+1. Every nested GSK call (`hkGskAgent::getClosestPoint`, `hkGsk::getClosestFeature`,
+   `hkGsk::getPenetration`; 102 calls in `D_gsk` 3489) replays identically on its own, and the
+   memory at each entry matches the original's until the convex welder grows its entry array.
+2. **Uninitialised welder entries (original Havok code, both builds).** `hkConvexWeldArrayW::expandOne`
+   0x001889C0 appends a copy of a local entry of which only `m_hasPoint`/`m_weldable` are set
+   (original: `mov byte [esp+0x8c/0x8d], 0`, then `operator=` copies all 0x80 bytes). For a child
+   without a closest point the welder (0x00188E30) fills nothing else, then reads that entry's
+   `m_distance` twice: as the starting `best` of its sort by depth and as `minDistance - offset`
+   for `hkGskManifold_processPoints` (which keeps a cached point only while `dist > minDistance`).
+   In the original these are stack leftovers (traced: -17.8, 4.73, 43.8, 643.9, 0 ...), in the
+   port other leftovers, so the scratch copies of the array differ (`D_weld`: all differences of
+   35 collides are in the freed array chunks, 0x8270A980 and 0x82728xxx) and, through
+   `processPoints`, stale manifold points may be kept by one build and dropped by the other.
+   Not a reconstruction bug; nothing the port can match.
+3. In `D_gcp` 132 the first divergence came before any welder call: the island's first agent
+   (a plain `hkGskAgent`, 0x827770E0, one cached point) got `getClosestFeature` = 0 and a point
+   at -0.167 in the original (so the backstep count went 1 -> 2 and
+   `hkSimulationIsland_backstep` ran), while the port ended with no point (count 0). `D_proc`
+   (every `hkGskAgent::processCollision`) then gave single calls that differ on their own: 2 of
+   709 (`D_proc`), 29 of 1,115 (`D_pen`), always the original finding a contact the port drops.
+   Inside them the nested `hkGsk::getClosestFeature` capture replayed identically (both return
+   3), yet the original inside `processCollision` returned 0 after running the penetration
+   query: the memory outside the stacks matched at that call (bisection), so the difference was
+   in the hkGsk object on the stack. That is **bug 5** below.
+
+5. **hkGskAgent: the GJK solver's `m_skipPenetration` never set (bug, both builds).** The six
+   callers of `hkGsk::getClosestFeature` 0x001A3080 store the flag at `hkGsk+0x0C` right before
+   the call: 1 in the overlap queries `hkGskAgent::getPenetrations` 0x00191EB0 and
+   `staticGetPenetrations` 0x00191FC0 (`mov byte [esp+0x90], 1` at 0x00191F32 / 0x00192060),
+   0 in `getClosestPoint` 0x001920D0, `staticGetClosestPoints` 0x00192370, `processCollision`
+   0x00192600 and `getClosestPoints` 0x00192990 (0x001921FD, 0x00192427, 0x00192755,
+   0x00192AE2). The reconstruction declared the object as 0x170 opaque bytes and never set the
+   flag (hkGsk.cpp even said "never set by the callers (stack contents)"), so it was stack
+   garbage: when non-zero in the closest-point and collision queries, shapes whose cores touch
+   returned 3 at once instead of running the penetration query, and `processCollision` emptied
+   the manifold: a penetrating pair (a box pushed into another, debris on a crate) lost its
+   contact points for that step, which the original keeps (backstepping included); with 0 in the
+   overlap queries they ran the full penetration query. The validation could not see it: the
+   harness's stack is zero-filled and the overlap tests stubbed `getClosestFeature` without
+   looking at the object. Fix (`src/havok/hkcollide/agent/hkGskAgent.cpp`): the field named in
+   the local `hkGsk` (`m_00[0x0C]`, `m_skipPenetration`, `m_0D[...]`, `PON_SIZE` 0x170) and set in
+   each caller before the call; the comment in hkGsk.cpp corrected. Test: each of the six gains
+   `deref=0x001A3080:ecx@0xC:1 stackfill=0xA7` (the byte compared at the call; `stackfill`, new
+   in the harness, starts the stack filled with 0xA7 instead of zeros, see below). The old code
+   FAILS all six (`validate.py --no-record`: 0x00191EB0, 0x00191FC0, 0x001920D0, 0x00192370,
+   0x00192600, 0x00192990 FAILED, cov 100 %); the fix is VALIDATED (`validate.py -j 2` of the six:
+   all VALIDATED, cov 100 %, recorded; the whole game 8,491 / 8,491 VALIDATED). i386 objects: in
+   hkGskAgent.obj exactly these six functions changed (one store each, 12 functions compared);
+   hkGsk.obj identical apart from the COFF timestamp.
+
+   **Confirmed in the port**: replay2 rebuilt with the fix (all 9,793 wrappers), a diagnosis run
+   of B3_Gunrunners capturing every `hkGskAgent::processCollision` and 60 `hkWorld::collide`
+   per stage (`D_fix`): **1,718 of 1,718 `processCollision` calls identical** to the original
+   (before the fix 29 of 1,115 and 2 of 709 differed). `hkWorld::collide`: 103 of 180
+   identical; the other 77 differ almost only in the freed weld-array chunks (pages 0x8270A,
+   0x8272E-0x82731) plus a few words of contact data, as item 2 explains (the welder's
+   uninitialised entries). Evidence: `replay2/evidence/D_fix/`.
+
+**Harness option** (`tools/emu/differential.py`, documented in `tools/validate.py`):
+`stackfill=0xNN` fills the stack below the entry with that byte in both builds before each
+seed (default: zeros, as before). Opt-in; only the six tests above use it.
+
+### Files changed (replay3, 2026-11-05)
+
+| File | Why |
+|---|---|
+| `src/havok/hkcollide/agent/hkGskAgent.cpp` | bug 5: `hkGsk::m_skipPenetration` set by the six callers; tests gain the `deref`/`stackfill` check |
+| `src/havok/hkcollide/hkGsk.cpp` | comment on `m_skipPenetration` corrected (object unchanged) |
+| `tools/emu/differential.py`, `tools/validate.py` | opt-in `stackfill=` test key |
+| `tools/port_replay.py` | freed-block reuse, `freed` class, iterative base chains, NULL varargs |
+| `docs/findings/port_replay.md` | this section |
+
+Own files outside the tree: `replay2/runs/{tag2.py,newnonid.py,diag_level.sh,capture_level2.sh,replay_queue.sh,known.lst}`,
+reports in `replay2/evidence/` (`L_<level>.txt/.json/.jsonl/.tag.txt`, `D_*` diagnosis results).
+The bisection / tracing scripts used for the Havok investigation (`bisect.py`, `watchw.py`,
+`trace.py`, `agent.py`, `gskpc.py`, `backstep.py`, `garbage.py`) are in the session scratchpad
+(`.../scratchpad/r3/`, lost at reboot); the method is described above.
+
+### Next (after 2026-11-05)
+
+1. Not yet replayed: B2_*, B3_KungFu_Compound / Bamboo_Forest / Japanese_winter,
+   B4_Sewer_Underground, B6_Urban_Sprawl, B6_5_Hotel_Hallway, the other B7/B8 levels, B9-B11,
+   B12_Television_Superstore / Old_Church / Senate_Floor, B13_Crater / Street / Canyon /
+   Building_Interior / Sky. Same recipe (`capture_level2.sh`, `replay_queue.sh`); rebuild the
+   replay build first (with `PON_NO_PREEMPT_POINTS=1`) since src/ has moved on.
+2. Bug 5's class (a local the original sets right before a call and the reconstruction leaves
+   uninitialised) is invisible to the zero-filled harness. A sweep: re-validate with
+   `stackfill=0xA7` added to every test (`validate.py --no-record`; both builds then read the
+   same 0xA7 garbage wherever both leave a local unset, so only such one-sided omissions should
+   fail), starting with Havok, and look at the failures.
+3. The convex welder's uninitialised entries (item 2) stay a source of port-vs-original
+   differences in contact handling on triangle meshes; nothing to fix unless the owner sees
+   physics differences there.
 
 ## Limits
 

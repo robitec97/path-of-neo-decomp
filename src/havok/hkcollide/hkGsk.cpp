@@ -60,7 +60,7 @@ struct __attribute__((aligned(16))) hkGsk {
     s32 m_dimA;                         // 0x00
     s32 m_dimB;                         // 0x04
     s32 m_normalDimB;                   // 0x08: m_dimB when the direction was set
-    u8 m_skipPenetration;               // 0x0C: never set by the callers (stack contents)
+    u8 m_skipPenetration;               // 0x0C: set by every caller (hkGskAgent.cpp): 1 = touching returns 3
     u8 m_0D[3];
     s32 m_blockedSide;                  // 0x10: 1 / -1: no new vertex of A / B this iteration
     u8 m_14[0x0C];

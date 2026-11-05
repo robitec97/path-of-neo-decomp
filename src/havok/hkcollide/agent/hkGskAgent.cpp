@@ -66,8 +66,15 @@ struct __attribute__((aligned(16))) hkGsk {
     int getClosestFeature(const hkShape* shapeA, const hkShape* shapeB, const hkTransform& aTb, hkGskCache* cache,
                           hkVector4& separation);                                    // 0x001A3080
     void getClosestPoints(hkGskCache* cache, const hkVector4& separation, hkGskOutput& output);   // 0x001A1AA0
-    u8 m_data[0x170];
+    u8 m_00[0x0C];
+    // 0x0C: set by every caller right before getClosestFeature: 1 (the overlap
+    // queries) makes touching shapes return 3 at once, 0 runs the penetration
+    // query (`mov byte [esp+0x90], 1` at 0x00191F32 / 0x00192060; `..., 0` at
+    // 0x001921FD, 0x00192427, 0x00192755, 0x00192AE2).
+    u8 m_skipPenetration;
+    u8 m_0D[0x170 - 0x0D];
 };
+PON_SIZE(hkGsk, 0x170);
 PON_REF(0x001A3080, &hkGsk::getClosestFeature);
 PON_REF(0x001A1AA0, &hkGsk::getClosestPoints);
 
@@ -216,6 +223,7 @@ static inline void hkGsk_getPenetrations(const hkCdBody& bodyA, const hkCdBody& 
     hkTransform_setMulInverseMul_001B68D0(&aTb, &bodyA.getTransform(), &bodyB.getTransform());
     hkVector4 separation;
     hkGsk gsk;
+    gsk.m_skipPenetration = 1;
     int r = gsk.getClosestFeature(shapeA, shapeB, aTb, cache, separation);
     hkMonitorTimer(g_hkTimerEnd_002B0B44);
     if (r == 0) {
@@ -228,6 +236,7 @@ static inline void hkGsk_getPenetrations(const hkCdBody& bodyA, const hkCdBody& 
 // Slot 1.
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=timer use=bodies use=pairs use=sep seeds=128
 // PON_TEST: stub=0x001A3080:{0|0|1} deref=0x001A3080:2:0x40
+// PON_TEST: deref=0x001A3080:ecx@0xC:1 stackfill=0xA7
 PON_FUNC(0x00191EB0) void hkGskAgent::getPenetrations(const hkCdBody& bodyA, const hkCdBody& bodyB,
                                                       const hkCollisionInput&, hkCdBodyPairCollector& collector) {
     hkGsk_getPenetrations(bodyA, bodyB, &m_cache, collector);
@@ -236,6 +245,7 @@ PON_FUNC(0x00191EB0) void hkGskAgent::getPenetrations(const hkCdBody& bodyA, con
 // PON_TEST: args=ptr,ptr,ptr,ptr ret=void use=timer use=bodies use=pairs use=sep seeds=128
 // PON_TEST: stub=0x001A3080:{0|0|1} deref=0x001A3080:2:0x40
 // PON_TEST: poke=0x4B200000:0x4A600000 poke=0x4A600014:0x5A710014 stub=0x5A710014:{5|1}
+// PON_TEST: deref=0x001A3080:ecx@0xC:1 stackfill=0xA7
 PON_FUNC(0x00191FC0) void hkGskAgent::staticGetPenetrations(const hkCdBody& bodyA, const hkCdBody& bodyB,
                                                             const hkCollisionInput&,
                                                             hkCdBodyPairCollector& collector) {
@@ -248,6 +258,7 @@ PON_FUNC(0x00191FC0) void hkGskAgent::staticGetPenetrations(const hkCdBody& body
     hkGskCache_setup(cache, shapeA, shapeB, aTb);
     hkVector4 separation;
     hkGsk gsk;
+    gsk.m_skipPenetration = 1;
     int r = gsk.getClosestFeature(shapeA, shapeB, aTb, &cache, separation);
     hkMonitorTimer(g_hkTimerEnd_002B0B44);
     if (r == 0) {
@@ -262,6 +273,7 @@ PON_FUNC(0x00191FC0) void hkGskAgent::staticGetPenetrations(const hkCdBody& body
 // the separating plane is remembered (when the input enables it).
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr,ptr ret=ptr use=timer use=bodies use=input use=plane use=gskout seeds=256
 // PON_TEST: deref=0x001A3080:2:0x40 deref=0x001A1AA0:1:0x10
+// PON_TEST: deref=0x001A3080:ecx@0xC:1 stackfill=0xA7
 PON_FUNC(0x001920D0) hkBool hkGskAgent::getClosestPoint(const hkCdBody& bodyA, const hkCdBody& bodyB,
                                                         const hkCollisionInput& input, hkGskOutput& output) {
     const hkShape* shapeA = bodyA.m_shape;
@@ -275,6 +287,7 @@ PON_FUNC(0x001920D0) hkBool hkGskAgent::getClosestPoint(const hkCdBody& bodyA, c
     hkTransform_setMulInverseMul_001B68D0(&aTb, &bodyA.getTransform(), &bodyB.getTransform());
     hkVector4 separation;
     hkGsk gsk;
+    gsk.m_skipPenetration = 0;
     if (gsk.getClosestFeature(shapeA, shapeB, aTb, &m_cache, separation) != 0)
         return false;
     gsk.getClosestPoints(&m_cache, separation, output);
@@ -312,6 +325,7 @@ static inline void hkGsk_reportPoint(const hkCdBody& bodyA, const hkCdBody& body
 // PON_TEST: args=ptr,ptr,ptr,ptr ret=void use=timer use=bodies use=input use=gskout use=collector seeds=1024
 // PON_TEST: deref=0x001A3080:2:0x40 deref=0x001A1AA0:1:0x10 deref=0x5A510004:0:0x28
 // PON_TEST: poke=0x4B200000:0x4A600000 poke=0x4A600014:0x5A710014 stub=0x5A710014:{5|1}
+// PON_TEST: deref=0x001A3080:ecx@0xC:1 stackfill=0xA7
 PON_FUNC(0x00192370) void hkGskAgent::staticGetClosestPoints(const hkCdBody& bodyA, const hkCdBody& bodyB,
                                                              const hkCollisionInput& input,
                                                              hkCdPointCollector& collector) {
@@ -324,6 +338,7 @@ PON_FUNC(0x00192370) void hkGskAgent::staticGetClosestPoints(const hkCdBody& bod
     hkGskCache_setup(cache, shapeA, shapeB, aTb);
     hkVector4 separation;
     hkGsk gsk;
+    gsk.m_skipPenetration = 0;
     if (gsk.getClosestFeature(shapeA, shapeB, aTb, &cache, separation) == 0) {
         hkGskOutput out;
         gsk.getClosestPoints(&cache, separation, out);
@@ -346,6 +361,7 @@ PON_FUNC(0x00192370) void hkGskAgent::staticGetClosestPoints(const hkCdBody& bod
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=timer use=bodies use=input use=plane use=gskout seeds=256
 // PON_TEST: poke=0x4F000108:0x4C800000 deref=0x001A3080:2:0x40 deref=0x001A1AA0:1:0x10
 // PON_TEST: deref=0x0019CFF0:3@0x10:0x14 deref=0x0019CFF0:3@0x30:0x10
+// PON_TEST: deref=0x001A3080:ecx@0xC:1 stackfill=0xA7
 PON_FUNC(0x00192600) void hkGskAgent::processCollision(const hkCdBody& bodyA, const hkCdBody& bodyB,
                                                        const hkCollisionInput& input,
                                                        hkProcessCollisionOutput& result) {
@@ -358,6 +374,7 @@ PON_FUNC(0x00192600) void hkGskAgent::processCollision(const hkCdBody& bodyA, co
         hkTransform_setMulInverseMul_001B68D0(&aTb, &bodyA.getTransform(), &bodyB.getTransform());
         hkVector4 separation;
         hkGsk gsk;
+        gsk.m_skipPenetration = 0;
         if (gsk.getClosestFeature(shapeA, shapeB, aTb, &m_cache, separation) == 0) {
             hkGskOutput out;
             gsk.getClosestPoints(&m_cache, separation, out);
@@ -400,6 +417,7 @@ PON_FUNC(0x00192950) void hkGskAgent::registerAgent(hkCollisionDispatcher* dispa
 // Slot 2: with the agent's cache and separating plane.
 // PON_TEST: conv=thiscall args=ptr,ptr,ptr,ptr ret=void use=timer use=bodies use=input use=plane use=gskout
 // PON_TEST: use=collector seeds=1024 deref=0x001A3080:2:0x40 deref=0x001A1AA0:1:0x10 deref=0x5A510004:0:0x28
+// PON_TEST: deref=0x001A3080:ecx@0xC:1 stackfill=0xA7
 PON_FUNC(0x00192990) void hkGskAgent::getClosestPoints(const hkCdBody& bodyA, const hkCdBody& bodyB,
                                                        const hkCollisionInput& input,
                                                        hkCdPointCollector& collector) {
@@ -412,6 +430,7 @@ PON_FUNC(0x00192990) void hkGskAgent::getClosestPoints(const hkCdBody& bodyA, co
         hkTransform_setMulInverseMul_001B68D0(&aTb, &bodyA.getTransform(), &bodyB.getTransform());
         hkVector4 separation;
         hkGsk gsk;
+        gsk.m_skipPenetration = 0;
         if (gsk.getClosestFeature(shapeA, shapeB, aTb, &m_cache, separation) == 0) {
             hkGskOutput out;
             gsk.getClosestPoints(&m_cache, separation, out);

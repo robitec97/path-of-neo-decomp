@@ -264,6 +264,12 @@ class Differential:
                     m.site_args = site_args
                     m.is_original = True
                 self._poke(m, spec, seed)
+                if spec.get("stackfill"):
+                    # The frames' stack below the entry filled with a byte instead of zeros
+                    # (both builds): a local the original sets and the reconstruction
+                    # leaves uninitialised then shows (a zero stack hides it when the
+                    # original stores 0).
+                    m.uc.mem_write(STACK_BASE, bytes([int(spec["stackfill"], 0) & 0xFF]) * (INIT_ESP - STACK_BASE))
                 try:
                     outcome = m.run(entry, allowed, regs, stack, alias)
                 except Inconclusive as e:

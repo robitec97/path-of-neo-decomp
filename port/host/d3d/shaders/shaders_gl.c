@@ -137,6 +137,12 @@ void pon_shader_cache_clear(void) {
     map_clear(&g_fs, 0);
 }
 
+void pon_shader_cache_counts(unsigned* vs, unsigned* fs, unsigned* programs) {
+    *vs = g_vs.used;
+    *fs = g_fs.used;
+    *programs = g_prog.used;
+}
+
 unsigned pon_shader_program(uint64_t vkey, const uint32_t* program, uint32_t ninstr, const PonVshInfo* vinfo,
                             uint64_t pkey, const PonPshDef* def, const PonPshState* pstate) {
     if (!vkey) vkey = pon_vsh_key(program, ninstr, vinfo);

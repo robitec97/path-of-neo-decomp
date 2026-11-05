@@ -23,6 +23,8 @@
 
 #include "d3d_internal.h"
 
+void pon_soak_frame(void);   // port/host/soak/soak.c (PON_SOAK_STATS)
+
 D3DState g_d3d;
 pthread_mutex_t g_d3d_lock = PTHREAD_RECURSIVE_MUTEX_INITIALIZER;
 
@@ -844,6 +846,7 @@ void w2c_pon_D3DDevice_Swap(struct w2c_pon* ctx, u32 flags) {
         g_d3d.frame++;
         if (g_d3d.swap_cb) pon_callv1(g_d3d.swap_cb, 0);
         pon_script_on_frame();
+        pon_soak_frame();   // PON_SOAK_STATS (port/host/soak/soak.c)
         pon_pump_events();
         D3D_ENTER();
         g_d3d.rt = g_d3d.pp_buffers[0];

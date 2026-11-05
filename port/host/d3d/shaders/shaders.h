@@ -276,6 +276,8 @@ unsigned pon_shader_program(uint64_t vkey, const uint32_t* program, uint32_t nin
                             uint64_t pkey, const PonPshDef* def, const PonPshState* pstate);
 // Deletes every cached program (context loss).
 void pon_shader_cache_clear(void);
+// The cache's sizes: vertex shaders, fragment shaders, programs (port/host/soak).
+void pon_shader_cache_counts(unsigned* vs, unsigned* fs, unsigned* programs);
 
 #ifdef __cplusplus
 }

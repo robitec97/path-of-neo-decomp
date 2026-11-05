@@ -16,6 +16,7 @@
 // formats are converted to BGRA8 (chupathingy/xbox_texels.c).
 #include "d3d_internal.h"
 #include "settings.h"
+#include "shaders/shaders.h"
 
 #ifndef GL_TEXTURE_MAX_ANISOTROPY_EXT
 #define GL_TEXTURE_MAX_ANISOTROPY_EXT 0x84FE
@@ -557,6 +558,36 @@ void d3d_texture_stats(char* buf, size_t n) {
     for (int i = 0; i < MAX_RT; i++) rts += g_rt[i].used;
     snprintf(buf, n, "%u textures, %d render targets, %d FBOs; this frame %u uploads (%u KB), %u KB hashed",
              g_tex_count, rts, g_fbo_n, g_uploads_frame, g_upload_bytes_frame >> 10, g_hashed_bytes_frame >> 10);
+}
+
+// Totals for the soak statistics (port/host/soak/soak.c; takes the renderer lock).
+void d3d_soak_totals(u32* textures, u64* tex_bytes, u32* targets, u64* target_bytes, u32* fbos, u32* programs) {
+    D3D_ENTER();
+    u64 tb = 0, rb = 0;
+    u32 nt = 0, nr = 0;
+    for (u32 b = 0; b < TEX_BUCKETS; b++)
+        for (TexEntry* t = g_tex[b]; t; t = t->next) {
+            nt++;
+            tb += t->bytes;
+        }
+    for (int i = 0; i < MAX_RT; i++) {
+        if (!g_rt[i].used) continue;
+        nr++;
+        u64 one = (u64)g_rt[i].e.sw * g_rt[i].e.sh * 4;
+        rb += one;
+        if (g_rt[i].as_colour) rb += one;
+        if (g_rt[i].mips) rb += one + one / 3;
+        if (g_rt[i].cube) rb += (u64)g_rt[i].cube_size * g_rt[i].cube_size * 4 * 6;
+    }
+    unsigned vs, fs, progs;
+    pon_shader_cache_counts(&vs, &fs, &progs);
+    *textures = nt;
+    *tex_bytes = tb;
+    *targets = nr;
+    *target_bytes = rb;
+    *fbos = (u32)g_fbo_n;
+    *programs = progs;
+    D3D_LEAVE();
 }
 
 // ---- samplers -----------------------------------------------------------------------------------

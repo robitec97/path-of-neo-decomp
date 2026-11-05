@@ -41,6 +41,13 @@ after the play part (or after control with `--no-play`):
 python3 -I tools/port_level.py /tmp/b5 B5_Lobby --no-play --finish-chain 3 --seconds 1200 PON_MOVIE_SKIP=2
 ```
 
+Long sessions (resources sampled every minute, leaks, hangs): `tools/port_soak.py OUTDIR long
+LEVEL --minutes 60`, `... loads L1,L2,... --rounds 2` (Level Select, play, EXIT TO MENU, again),
+`... saves --rounds 6` (level-end autosave, LOAD GAME, Continue Game), `... summary`; the game logs a
+`soak` line every `PON_SOAK_STATS` seconds. Results: docs/findings/port_soak.md. Script lesson: a
+`shot` stalls the game's thread for the PNG (~0.2 s at render scale 2), so a 0.15 s `press` right
+after it can be lost: wait ~1.5 s after a shot before pressing.
+
 | Script | What it does | Needs |
 |---|---|---|
 | `to_level_select.txt` | boot, LOAD GAME slot 1, GAME MENU, every chapter unlocked (`unlockall`), LEVEL SELECT with the cursor on the first cell (RIGHT/DOWN move it, RT/LT change the page, A loads); about 30 s. `tools/port_level.py` adds the lines that load any level | `--saves-from ~/tools/pon-port/fixtures/saves_b1/U` |

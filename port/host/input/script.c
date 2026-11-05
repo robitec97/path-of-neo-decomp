@@ -38,6 +38,24 @@
 //                             control for 1 s (in_control() below); while the letterbox bars of a
 //                             cutscene are on (`any`: whenever there is no control), press the
 //                             buttons in turn, one every INTERVAL seconds (A skips cutscene lines)
+//   rimscan                   log the REQUESTLOADLEVEL commands (RIM GLOBAL 0x1E) of the level's
+//                             loaded RIM scripts ("rim" lines: script, frame, target, running or not)
+//   finish [N | LEVEL/LP] [now]   end the level the game's way (at the next frame): the script holding
+//                             a REQUESTLOADLEVEL (the N-th of rimscan, the first to LEVEL/LP, default
+//                             the first to another level that is not the front end 19/2) jumps to
+//                             that command's frame and runs (`now`: the command alone, through its
+//                             handler; also after 15 s without the request: a WAIT or IF earlier in
+//                             the record held it). Level / load point changes and load requests are logged
+//                             ("level" lines) whenever a script runs. Quits (code 3) when nothing
+//                             matches, unless `ontimeout continue`.
+//   loadlevel LEVEL/LP [via19]   ScheduleLoadLevel(LEVEL, LP) at the next frame, as REQUESTLOADLEVEL
+//                             calls it (via19: through the chapter end 19/1, the target kept for it)
+//   nextlevel [BUTTON[,BUTTON...] INTERVAL]   wait (`timeout`) until the game is in another level
+//                             than the one `finish` ended (without `finish`: in a level other than
+//                             the front end, e.g. after Continue Game), past the chapter end 19/1 (the upgrade
+//                             screen: shot chapter_end.png; by default the upgrade points are spent
+//                             on the first items that can be bought, then START leaves; with
+//                             buttons: those in turn every INTERVAL s)
 //   quit [CODE]               exit the game
 //
 // PON_SCRIPT_ONLY=1: the script is port 0's only input (keyboard and gamepads ignored).
@@ -371,14 +389,234 @@ static void unlock_env_frame(void) {
     if (n) pon_log("script", "PON_UNLOCK_ALL: %d chapters unlocked", n);
 }
 
+// ---- Level transitions (`rimscan`, `finish`) ----------------------------------------------
+// A level hands over to the next one through its RIM scripts: RIM GLOBAL command 0x1E
+// REQUESTLOADLEVEL (RimGlb_RequestLoadLevel 0x001242B7, params level, load point, -, -, via19)
+// calls ScheduleLoadLevel (0x001383B3), which sets the request 0x002EED4C / 0x002EED50; with
+// via19 the target is kept in 0x002EFB54 / 0x002EFB58 and level 19 load point 1 (the chapter
+// end: save prompt) loads it with command 0xAB (RimGlb_LoadStoredLevel 0x0012637A).
+// The level's scripts (docs/findings/gameRimExeRim.md, rimRunTime.md): GamePointers +0x13C
+// (level) +0x4C zones, +0x9C zone records (0xF0 bytes: +0x5C script count, +0x98 scripts of
+// 0x7C bytes: name, +0x44 CRim, +0x68 handle); the global scripts at 0x0030F7B8 (count) /
+// 0x0030F7BC; CRim +0x04 flags, +0x0C frame, +0x0E previous frame, +0x10 frame record,
+// +0x16 record count, +0x1C records (8 bytes: frame, command count, commands), +0x20 the record
+// executed last; commands 16 bytes (class type, id, flags, parameter count, parameters (8 bytes
+// each: type, value), track). The runner (GamePointers +0x410): +0x04 active list (nodes next,
+// prev, CRim), +0x28 executors by type (+0x04 handler count, +0x08 handlers).
+#define RIM_MAX_REQ 32
+typedef struct {
+    u32 header, rim, cmd;   // script header, its CRim, the command
+    u32 rec, ncmd;          // the frame record holding it (index), its command index
+    u16 frame;
+    s32 level, loadpoint, via19;
+    int zone;               // -1: a global script, -2: the level's own
+    bool active;
+} RimReq;
+
+static bool rim_active(u32 runner, u32 rim) {
+    int n = 0;
+    for (u32 node = rd32(runner + 4); node >= 0x10000 && n < 4096; node = rd32(node), n++)
+        if (rd32(node + 8) == rim) return true;
+    return false;
+}
+
+static void rim_scan_script(u32 runner, u32 header, int zone, RimReq* out, int* nout) {
+    u32 rim = rd32(header + 0x44);
+    if (rim < 0x10000) return;
+    u32 frames = rd32(rim + 0x1C);
+    u16 nframes = rd16(rim + 0x16);
+    if (frames < 0x10000) return;
+    for (u32 r = 0; r < nframes; r++) {
+        u32 fr = frames + 8 * r, cmds = rd32(fr + 4);
+        u16 n = rd16(fr + 2);
+        if (cmds < 0x10000) continue;
+        for (u32 c = 0; c < n; c++) {
+            u32 cmd = cmds + 16 * c, params = rd32(cmd + 8);
+            if (rd16(cmd) != 0 || rd16(cmd + 2) != 0x1E || params < 0x10000 || *nout >= RIM_MAX_REQ) continue;
+            RimReq* q = &out[(*nout)++];
+            q->header = header, q->rim = rim, q->cmd = cmd, q->rec = r, q->ncmd = c, q->frame = rd16(fr);
+            q->level = (s32)rd32(params + 4), q->loadpoint = (s32)rd32(params + 12);
+            q->via19 = rd16(cmd + 6) > 4 ? (s32)rd32(params + 4 * 8 + 4) : 0;
+            q->zone = zone, q->active = rim_active(runner, rim);
+        }
+    }
+}
+
+// Every REQUESTLOADLEVEL of the level's loaded scripts and of the global scripts.
+static int rim_scan(RimReq* out) {
+    int n = 0;
+    u32 gp = rd32(0x002EEC54);
+    if (!gp) return 0;
+    u32 runner = rd32(gp + 0x410), level = rd32(gp + 0x13C);
+    if (runner < 0x10000) return 0;
+    if (level >= 0x10000) {
+        // the level's own scripts (+0x54 count, +0xB4 records: Level_Free 0x000C5124), then the zones'
+        u32 own = rd32(level + 0xB4);
+        s32 no = (s32)rd32(level + 0x54);
+        for (s32 s = 0; own >= 0x10000 && s < no && s < 4096; s++) rim_scan_script(runner, own + 0x7C * (u32)s, -2, out, &n);
+        u32 zones = rd32(level + 0x9C);
+        s32 nz = (s32)rd32(level + 0x4C);
+        for (s32 z = 0; zones >= 0x10000 && z < nz && z < 4096; z++) {
+            u32 zone = zones + 0xF0 * (u32)z, scripts = rd32(zone + 0x98);
+            s32 ns = (s32)rd32(zone + 0x5C);
+            for (s32 s = 0; scripts >= 0x10000 && s < ns && s < 4096; s++)
+                rim_scan_script(runner, scripts + 0x7C * (u32)s, z, out, &n);
+        }
+    }
+    u32 globals = rd32(0x0030F7BC);
+    s32 ng = (s32)rd32(0x0030F7B8);
+    for (s32 s = 0; globals >= 0x10000 && s < ng && s < 4096; s++) rim_scan_script(runner, globals + 0x7C * (u32)s, -1, out, &n);
+    return n;
+}
+
+static void rim_log_req(const RimReq* q, int i) {
+    char name[0x45];
+    memcpy(name, gptr(q->header), 0x44);
+    name[0x44] = 0;
+    u32 rim = q->rim;
+    pon_log("rim", "#%d '%s' (handle %08X, %s %d) frame %u (record %u of %u, command %u): REQUESTLOADLEVEL %d/%d%s; "
+            "script %s at frame %d",
+            i, name, rd32(q->header + 0x68), q->zone == -1 ? "global" : q->zone == -2 ? "level" : "zone", q->zone, q->frame, q->rec,
+            rd16(rim + 0x16), q->ncmd, q->level, q->loadpoint, q->via19 ? " via the chapter end (19/1)" : "",
+            q->active ? "running" : "not running", (s16)rd16(rim + 0xC));
+}
+
+// `finish [N | LEVEL/LOADPOINT] [now]` at the next frame: picks a REQUESTLOADLEVEL (the N-th of
+// rim_scan, the first to LEVEL/LOADPOINT, or by default the first whose target is neither the
+// current level / load point nor the front end 19/2) and lets the game run it. Default: the
+// script jumps to the frame record holding the command (as RIM GLOBAL 0x37 GOTOFRAME does) and is
+// started if it is not running, so the runner executes that record from its first command (the
+// level's own end: fades, goals, the request). When no request follows within FINISH_FALLBACK
+// frames (a WAIT or IF earlier in the record holds it: B2_Scaffolding's B2SC_EndLevel), the
+// command runs alone through its handler, as `now` does at once.
+#define FINISH_FALLBACK 450   // frames (15 s at 30 fps)
+static volatile int g_finish_pending;
+static int g_finish_index = -1, g_finish_level = -1, g_finish_lp = -1;
+static bool g_finish_now;
+static volatile int g_finish_result;   // 1 done, -1 nothing found
+static volatile s32 g_finish_from_level = -1, g_finish_from_lp = -1;   // the level `finish` ended (`nextlevel`)
+static u32 g_finish_cmd, g_finish_rim, g_finish_frames;   // a jump waiting for its request
+static s32 g_finish_watch_level, g_finish_watch_lp;         // in this level
+
+// The handler of a command (0 when none): the runner's executor of its type, its id's slot.
+static u32 rim_handler(u32 cmd) {
+    u32 gp = rd32(0x002EEC54), runner = gp ? rd32(gp + 0x410) : 0;
+    u32 type = rd16(cmd), exec = runner >= 0x10000 && type < 0x21 ? rd32(runner + 0x28 + 4 * type) : 0;
+    return exec >= 0x10000 && rd16(cmd + 2) < rd32(exec + 4) ? rd32(rd32(exec + 8) + 4 * rd16(cmd + 2)) : 0;
+}
+
+// Runs one command through its handler (track, no object, the command, no result), with the
+// current script set as while the runner executes it.
+static bool rim_run_command(u32 cmd, u32 rim) {
+    u32 handler = rim_handler(cmd);
+    const wasm_rt_funcref_t* f = handler ? pon_func(handler) : NULL;
+    if (!f) return false;
+    u32 saved = rd32(0x0030F77C);
+    wr32(0x0030F77C, rim);   // g_currentRim
+    pon_log("rim", "finish: %s(track %08X, cmd %08X) alone", pon_name(handler), rd32(cmd + 12), cmd);
+    ((u32(*)(void*, u32, u32, u32, u32))f->func)(f->module_instance, rd32(cmd + 12), 0, cmd, 0);
+    wr32(0x0030F77C, saved);
+    return true;
+}
+
+static void rim_finish(void) {
+    RimReq q[RIM_MAX_REQ];
+    int n = rim_scan(q);
+    u32 gp = rd32(0x002EEC54);
+    s32 cur_level = (s32)rd32(gp + 0x120), cur_lp = (s32)rd32(gp + 0x124);
+    for (int i = 0; i < n; i++) rim_log_req(&q[i], i);
+    int pick = -1;
+    for (int i = 0; i < n && pick < 0; i++) {
+        if (g_finish_index >= 0) {
+            if (i == g_finish_index) pick = i;
+        } else if (g_finish_level >= 0) {
+            if (q[i].level == g_finish_level && q[i].loadpoint == g_finish_lp) pick = i;
+        } else if (!(q[i].level == cur_level && q[i].loadpoint == cur_lp) && !(q[i].level == 19 && q[i].loadpoint == 2)) {
+            pick = i;
+        }
+    }
+    if (pick < 0) {
+        pon_log("rim", "finish: no matching REQUESTLOADLEVEL among %d in level %d/%d", n, cur_level, cur_lp);
+        g_finish_result = -1;
+        return;
+    }
+    RimReq* r = &q[pick];
+    u32 runner = rd32(gp + 0x410), rim = r->rim;
+    g_finish_from_level = cur_level, g_finish_from_lp = cur_lp;
+    // the record's commands (type, id, flags, handler), for the log
+    u32 rec = rd32(rim + 0x1C) + 8 * r->rec, cmds = rd32(rec + 4);
+    for (u32 c = 0; c < rd16(rec + 2) && c < 24; c++) {
+        u32 cmd = cmds + 16 * c, h = rim_handler(cmd);
+        pon_log("rim", "  record %u command %u: type %u id 0x%X flags 0x%X %s", r->rec, c, rd16(cmd), rd16(cmd + 2),
+                rd16(cmd + 4), rd16(cmd + 4) & 4 ? "(WAIT / SKIPNEXTWAIT)" : h ? pon_name(h) : "?");
+    }
+    if (g_finish_now) {
+        if (!rim_run_command(r->cmd, rim)) {
+            pon_log("rim", "finish: no handler for the command");
+            g_finish_result = -1;
+            return;
+        }
+    } else {
+        // GOTOFRAME's state: frame, previous frame (no record search), record, nothing executed yet;
+        // not waiting (2), not stopped (0x10), restartable (4).
+        wr16(rim + 0xC, r->frame);
+        wr16(rim + 0xE, r->frame);
+        wr16(rim + 0x10, (u16)r->rec);
+        wr32(rim + 0x20, 0);
+        wr16(rim + 4, rd16(rim + 4) & (u16)~0x16);
+        bool started = r->active || pon_call2(0x0012BF73, runner, rim);   // CRimExecute::Start
+        pon_log("rim", "finish: #%d: the script jumps to frame %u (record %u)%s", pick, r->frame, r->rec,
+                r->active ? "" : started ? ", started" : ", NOT started");
+        g_finish_cmd = r->cmd, g_finish_rim = rim, g_finish_frames = 0;
+        g_finish_watch_level = cur_level, g_finish_watch_lp = cur_lp;
+    }
+    g_finish_result = 1;
+}
+
+// After a jump: the request seen (or another level) ends the watch; none within FINISH_FALLBACK
+// frames runs the command alone.
+static void finish_watch(void) {
+    u32 gp = rd32(0x002EEC54);
+    if (!gp || rd32(0x002EED4C) != 0xFFFFFFFFu || rd32(0x002EFB54) != 0xFFFFFFFFu ||
+        (s32)rd32(gp + 0x120) != g_finish_watch_level || (s32)rd32(gp + 0x124) != g_finish_watch_lp) {
+        g_finish_cmd = 0;
+        return;
+    }
+    if (++g_finish_frames < FINISH_FALLBACK) return;
+    u32 rim = g_finish_rim, cmd = g_finish_cmd;
+    g_finish_cmd = 0;
+    pon_log("rim", "finish: no request %u frames after the jump (script at frame %d, record %u, flags 0x%X): the command alone",
+            FINISH_FALLBACK, (s16)rd16(rim + 0xC), rd16(rim + 0x10), rd16(rim + 4));
+    rim_run_command(cmd, rim);
+}
+
+// GamePointers level / load point and the load request, logged when they change (every frame
+// while a script runs; "level" lines).
+static void watch_level(void) {
+    static s32 last_level = -2, last_lp = -2, last_req = -2, last_reqlp = -2, last_stored = -2;
+    u32 gp = rd32(0x002EEC54);
+    if (!gp) return;
+    s32 level = (s32)rd32(gp + 0x120), lp = (s32)rd32(gp + 0x124);
+    s32 req = (s32)rd32(0x002EED4C), reqlp = (s32)rd32(0x002EED50), stored = (s32)rd32(0x002EFB54);
+    if (level != last_level || lp != last_lp)
+        pon_log("level", "now %d/%d (was %d/%d)", level, lp, last_level, last_lp);
+    if (req != last_req || reqlp != last_reqlp)
+        pon_log("level", "load request %d/%d", req, reqlp);
+    if (stored != last_stored)
+        pon_log("level", "stored request (after 19/1) %d/%d", stored, (s32)rd32(0x002EFB58));
+    last_level = level, last_lp = lp, last_req = req, last_reqlp = reqlp, last_stored = stored;
+}
+
 // Whether the player has control (read from the script thread; racy reads of words are fine):
 // a player actor (GamePointers +0x144) controlled by a pad (actor +0x8A bit 2), none of the
-// GamePointers flags a movie, a cutscene (NIM: 0x10, its camera 0x100/0x200) or loading /
-// pausing (0x2000) set (seen in B2_Rat_Maze: 0x8009 during the level's movie, 0x8330 during
-// its cutscene, 0x8000 in play), no letterbox bars (viewport +0x4C4 2.35:1, +0x4C8 16:9), and
-// the frame not paused (0x002EED30 bit 0: SX2Game_PauseFrame, e.g. under a tutorial prompt
-// "Press A to continue" or the pause menu).
-#define CONTROL_GP_MASK 0x2339u
+// GamePointers flags a movie, a cutscene (NIM: 0x10) or loading / pausing (0x2000) set (seen in
+// B2_Rat_Maze: 0x8009 during the level's movie, 0x8330 during its cutscene, 0x8000 in play), no
+// letterbox bars (viewport +0x4C4 2.35:1, +0x4C8 16:9), and the frame not paused (0x002EED30
+// bit 0: SX2Game_PauseFrame, e.g. under a tutorial prompt "Press A to continue" or the pause
+// menu). Flags 0x100 / 0x200 (RIM GLOBAL 0x80 / 0x82, RimGlb_Flag100) do not count: B5_Helicopter
+// keeps 0x100 on while the player shoots the chain gun (turret mode, 0x8100), and the game's own
+// pad input test (SX2Game_UpdatePadInput 0x00040C5A: flags8A & 2 and not 0x10) reads only 0x10.
+#define CONTROL_GP_MASK 0x2039u
 static bool in_control(u32* gp_flags) {
     u32 gp = rd32(0x002EEC54), vp = rd32(0x002EEC5C);
     if (!gp || !vp) return false;
@@ -435,6 +673,32 @@ void pon_script_on_frame(void) {
     if (g_unlock_env) unlock_env_frame();
     if (!g_active) return;
     if (g_npokes || g_unlock_pending) apply_pending();
+    watch_level();
+    if (g_finish_cmd) finish_watch();
+    if (g_finish_pending) {
+        g_finish_pending = 0;
+        if (g_finish_index == -2) {   // `rimscan`
+            RimReq q[RIM_MAX_REQ];
+            int n = rim_scan(q);
+            for (int i = 0; i < n; i++) rim_log_req(&q[i], i);
+            pon_log("rim", "%d REQUESTLOADLEVEL commands", n);
+            g_finish_result = 1;
+        } else if (g_finish_index == -3) {   // `loadlevel L/P [via19]`: ScheduleLoadLevel as REQUESTLOADLEVEL calls it
+            const wasm_rt_funcref_t* f = pon_func(0x001383B3);
+            u32 gp = rd32(0x002EEC54);
+            if (gp) g_finish_from_level = (s32)rd32(gp + 0x120), g_finish_from_lp = (s32)rd32(gp + 0x124);
+            if (g_finish_now) {   // via19: the target kept in 0x002EFB54 / 0x002EFB58, level 19/1 first
+                wr32(0x002EFB54, (u32)g_finish_level), wr32(0x002EFB58, (u32)g_finish_lp);
+                if (f) ((void (*)(void*, u32, u32, u32, u32))f->func)(f->module_instance, 0x13, 1, 0, 0);
+            } else if (f) {
+                ((void (*)(void*, u32, u32, u32, u32))f->func)(f->module_instance, (u32)g_finish_level, (u32)g_finish_lp, 0, 0);
+            }
+            pon_log("rim", "loadlevel: ScheduleLoadLevel(%d, %d)%s", g_finish_level, g_finish_lp, g_finish_now ? " via 19/1" : "");
+            g_finish_result = 1;
+        } else {
+            rim_finish();
+        }
+    }
     g_frames++;
     if (g_actors_pending) {
         g_actors_pending = 0;
@@ -444,6 +708,79 @@ void pon_script_on_frame(void) {
         log_player();
         log_watches();
     }
+}
+
+// The chapter end's upgrade screen (level 19/1, RpgInterface g_rpgInterface 0x002EEC14: +0 points,
+// +6 item menu open, +7 yes/no prompt, +8 exit prompt (START with points left: only B closes it),
+// +9 locked prompt, +0xC prompt choice (1 yes), +0x10 item menu choice (1 buy), +0x34 the page node
+// (+0x28 its current item node, data at +8: flag +0x14, prerequisite +0x18); pad indices 2 / 4 =
+// UP / DOWN choose in the menus and change the page (ring) otherwise, 3 = RIGHT the next item).
+// RpgInterface::Open (0x0003F504) gives one point when an item can be bought: its flag set in the
+// player's flagsC0 (CSX3Player at *0x002CF220, +0xC0: 128 bits and an "all" byte at +0x10), its
+// prerequisite (or -1) in flags98 (+0x98), the item itself not in flags98. The game lets the
+// player leave (START) only once the points are spent. This buys such an item: RIGHT until the
+// current one can be bought (DOWN, the next ring, after a full turn; UP once DOWN stops changing
+// it), then A (its menu), DOWN ("buy"; special items have none), A, UP ("yes"), A; then START.
+static struct {
+    s32 last_points;
+    int tries, moves, page_dir, menu_steps;
+    u32 first_item, last_page, last_item;
+} g_up;
+
+static bool player_flag(u32 off, s32 bit) {
+    u32 pl = rd32(0x002CF220);
+    if (pl < 0x10000 || bit < 0 || bit >= 128) return false;
+    return rd8(pl + off + 0x10) || (rd32(pl + off + 4 * (u32)(bit >> 5)) >> (bit & 31)) & 1;
+}
+
+static const char* upgrade_step_(void) {
+    const u32 r = 0x002EEC14;
+    s32 points = (s32)rd32(r);
+    u32 page = rd32(r + 0x34), node = page >= 0x10000 ? rd32(page + 0x28) : 0, item = node >= 0x10000 ? node + 8 : 0;
+    if (points != g_up.last_points) {
+        pon_log("script", "chapter end: %d upgrade point%s to spend", points, points == 1 ? "" : "s");
+        g_up.last_points = points;
+        g_up.tries = g_up.moves = 0;
+        g_up.first_item = 0;
+    }
+    if (rd8(r + 8) || rd8(r + 9)) return "B";                  // exit / locked prompt
+    if (rd8(r + 7)) return rd32(r + 0xC) == 0 ? "UP" : "A";   // yes / no: yes, then accept
+    if (rd8(r + 6)) {                                         // the item's menu
+        if (points <= 0 || ++g_up.menu_steps > 4) return "B";
+        return rd32(r + 0x10) == 0 && g_up.menu_steps == 1 ? "DOWN" : "A";
+    }
+    g_up.menu_steps = 0;
+    if (points <= 0) return "START";
+    s32 flag = item ? (s32)rd32(item + 0x14) : -1, prereq = item ? (s32)rd32(item + 0x18) : -1;
+    bool buyable = item && player_flag(0xC0, flag) && (prereq == -1 || player_flag(0x98, prereq)) && !player_flag(0x98, flag);
+    if (buyable && g_up.tries < 4) {
+        g_up.tries++;
+        return "A";
+    }
+    g_up.tries = 0;
+    bool moved = item != g_up.last_item;   // RIGHT does nothing while the ring's camera still moves
+    g_up.last_item = item;
+    if (!g_up.first_item) g_up.first_item = item;
+    else if (moved && item == g_up.first_item && g_up.moves > 1) {   // a full turn of this ring: the next ring
+        g_up.first_item = 0;
+        g_up.moves = 0;
+        if (page == g_up.last_page) g_up.page_dir = !g_up.page_dir;   // the last ring: back the other way
+        g_up.last_page = page;
+        return g_up.page_dir ? "UP" : "DOWN";
+    }
+    if (moved) g_up.moves++;
+    return "RIGHT";
+}
+
+static const char* upgrade_step(void) {
+    const u32 r = 0x002EEC14;
+    const char* b = upgrade_step_();
+    u32 page = rd32(r + 0x34), node = page >= 0x10000 ? rd32(page + 0x28) : 0, item = node >= 0x10000 ? node + 8 : 0;
+    s32 flag = item ? (s32)rd32(item + 0x14) : -1;
+    pon_log("script", "upgrade: points %d menu %d yes/no %d exit %d locked %d choice %d/%d page %08X item %08X flag %d "
+            "(C0 %d 98 %d) -> %s", (s32)rd32(r), rd8(r + 6), rd8(r + 7), rd8(r + 8), rd8(r + 9), (s32)rd32(r + 0xC),
+            (s32)rd32(r + 0x10), page, item, flag, player_flag(0xC0, flag), player_flag(0x98, flag), b);
+    return b;
 }
 
 // `ontimeout continue`: an `until`, `pressuntil` or `untilmem` that times out logs it and the
@@ -713,6 +1050,78 @@ static void run_line(char* line, int lineno) {
     } else if (!strcmp(cmd, "unlockall")) {
         g_unlock_pending = 1;
         for (int i = 0; i < 40 && g_unlock_pending; i++) sleep_s(0.05);
+    } else if (!strcmp(cmd, "rimscan") || !strcmp(cmd, "finish") || !strcmp(cmd, "loadlevel")) {
+        // rimscan: log the level's REQUESTLOADLEVEL commands; finish [N | LEVEL/LP] [now];
+        // loadlevel LEVEL/LP [via19]
+        g_finish_index = !strcmp(cmd, "rimscan") ? -2 : !strcmp(cmd, "loadlevel") ? -3 : -1;
+        g_finish_level = g_finish_lp = -1;
+        g_finish_now = false;
+        for (char* a = arg; a; a = a == arg ? arg2 : NULL) {
+            int l, p;
+            if (!strcmp(a, "now") || !strcmp(a, "via19")) g_finish_now = true;
+            else if (sscanf(a, "%d/%d", &l, &p) == 2) g_finish_level = l, g_finish_lp = p;
+            else if (g_finish_index == -1) g_finish_index = atoi(a);
+        }
+        if (g_finish_index == -3 && g_finish_level < 0) {
+            pon_log("script", "line %d: loadlevel LEVEL/LOADPOINT [via19]", lineno);
+            return;
+        }
+        g_finish_result = 0;
+        g_finish_pending = 1;
+        for (int i = 0; i < 100 && g_finish_pending; i++) sleep_s(0.05);
+        if (g_finish_result < 0 && !g_timeout_continue) {
+            pon_log("script", "line %d: %s found nothing; quitting", lineno, cmd);
+            exit(3);
+        }
+    } else if (!strcmp(cmd, "nextlevel")) {
+        // nextlevel [BUTTON[,BUTTON...] INTERVAL]: wait (`timeout`) until the game is in a level other
+        // than the one `finish` ended (without `finish`: the front end 19/2) and other than the chapter
+        // end 19/1, with no load request pending. In 19/1
+        // (the upgrade screen after a chapter, RpgInterface.cpp), after a shot chapter_end.png: by
+        // default upgrade_step() every second (spends the points, then START), else the buttons in
+        // turn every INTERVAL (4) s.
+        int list[8], nlist = 0, turn = 0;
+        memset(&g_up, 0, sizeof g_up);
+        g_up.last_points = -1000;
+        for (char *bsave = NULL, *bn = arg ? strtok_r(arg, ",", &bsave) : NULL; bn && nlist < 8; bn = strtok_r(NULL, ",", &bsave))
+            if ((list[nlist] = find_button(bn)) >= 0) nlist++;
+        double every = arg2 ? atof(arg2) : nlist ? 4 : 1, since = 0;
+        u32 gp = rd32(0x002EEC54);
+        s32 from_level = g_finish_from_level, from_lp = g_finish_from_lp;
+        if (from_level < 0) from_level = 19, from_lp = 2;   // without `finish`: past the front end too
+        g_finish_from_level = g_finish_from_lp = -1;
+        u64 t0 = pon_ticks_us();
+        int shots = 0, steps = 0;
+        for (;;) {
+            gp = rd32(0x002EEC54);
+            s32 level = gp ? (s32)rd32(gp + 0x120) : -1, lp = gp ? (s32)rd32(gp + 0x124) : -1;
+            if (gp && !(level == from_level && lp == from_lp) && !(level == 19 && lp == 1) && rd32(0x002EED4C) == 0xFFFFFFFFu)
+                break;
+            if (level == 19 && lp == 1 && (since += 0.05) >= every) {
+                since = 0;
+                if (shots < 8 && steps++ % 6 == 0) {   // chapter_end.png, then every 6 steps _1.._7
+                    pthread_mutex_lock(&g_lock);
+                    if (shots) snprintf(g_shot, sizeof g_shot, "chapter_end_%d.png", shots);
+                    else snprintf(g_shot, sizeof g_shot, "chapter_end.png");
+                    pthread_mutex_unlock(&g_lock);
+                    shots++;
+                    sleep_s(0.5);
+                }
+                int b = nlist ? list[turn++ % nlist] : find_button(upgrade_step());
+                set_button(b, true, 32767);
+                sleep_s(0.15);
+                set_button(b, false, 0);
+            }
+            if ((pon_ticks_us() - t0) / 1e6 >= timeout) {
+                pon_log("script", "line %d: still in level %d/%d after %.0f s (from %d/%d); %s", lineno, level, lp, timeout,
+                        from_level, from_lp, g_timeout_continue ? "continuing" : "quitting");
+                if (g_timeout_continue) return;
+                exit(3);
+            }
+            sleep_s(0.05);
+        }
+        pon_log("script", "line %d: next level %d/%d after %.1f s (from %d/%d)", lineno, (s32)rd32(gp + 0x120),
+                (s32)rd32(gp + 0x124), (pon_ticks_us() - t0) / 1e6, from_level, from_lp);
     } else if (!strcmp(cmd, "quit")) {
         if (g_shot[0]) {   // a pending `shot` first (taken at the next frame, then written)
             for (int i = 0; i < 40 && g_shot[0]; i++) sleep_s(0.05);

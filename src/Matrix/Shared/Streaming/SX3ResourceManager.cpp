@@ -1086,12 +1086,26 @@ template <> PON_FUNC(0x0014AAC7) SULinkNode<SX3FileResource>::~SULinkNode() {
 
 // ---- SX3ResourceLock ----------------------------------------------------------------------------
 
+#ifdef PON_PORT
+extern "C" void __stdcall Sleep(DWORD milliseconds);   // XAPI 0x0017C0DD: the port gives the guest lock up
+#endif
+
 // Spins until the platform manager grants lock `id`.
 // PON_TEST: conv=thiscall args={0|1|0x1FF} ret=ptr poke=0x0030FDE8:0x40100000 stub=0x0016AACE:{0|0|1}
 PON_FUNC(0x0014AACF) SX3ResourceLock::SX3ResourceLock(u8 id) {
     m_id = id;
     ResPlatformManager* manager = (ResPlatformManager*)g_resourceManager;
     while (!manager->TryLock_0016AACE(m_id)) {
+#ifdef PON_PORT
+        // The lock is a flag (0x0033EBEC) the loading screen thread holds while it draws
+        // (SG_UpdateLoadingScreen 0x0016AE1E). On the Xbox the scheduler preempts this spin and
+        // the holder gets to its Unlock. In the port only the thread holding the guest lock runs
+        // guest code, and this spin never gave it up: level switches froze for good when the
+        // loading screen thread was in its present (docs/findings/port_levels_b5.md). Wait 1 ms
+        // with the guest lock released instead.
+        Sleep(1);
+#else
+#endif
     }
 }
 

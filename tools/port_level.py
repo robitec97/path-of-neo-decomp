@@ -2,7 +2,9 @@
 """Plays one level of the Mac port from Level Select and summarises the run.
 
     python3 -I tools/port_level.py OUTDIR LEVEL [--build DIR] [--seconds 600] [--saves-from U_DIR]
-                                   [--no-play] [--append EXTRA.txt] [ENV=VALUE ...]
+                                   [--no-play] [--append EXTRA.txt] [--finish | --finish-chain COUNT]
+                                   [--finish-args ARGS]
+                                   [ENV=VALUE ...]
     python3 -I tools/port_level.py --list
 
 LEVEL: a level file name (B3_Dojo, case-insensitive), a chapter (c5) or LEVEL/LOADPOINT (5/5).
@@ -16,6 +18,11 @@ The script (OUTDIR/script.txt, run by tools/port_run.py with a private data fold
   untilcontrol A 2 any                     the level's movie and cutscene (A skips cutscene lines)
                                            until the player has control
   tools/port_scripts/level_play.txt        movement, attacks, enemies, screenshots (unless --no-play)
+  --finish, --finish-chain COUNT           then once / COUNT times: `finish` (the level's own RIM script runs
+                                           its REQUESTLOADLEVEL: the game ends the level its way),
+                                           `nextlevel` (past the chapter end 19/1: the offered upgrade
+                                           bought, START), control in the next level, shots next<i>.png
+                                           (docs/findings/port_levels_b5.md)
 
 Prints: loaded, control, movement, traps, missing functions, float mismatches, guest asserts,
 frame rate, screenshots; also OUTDIR/summary.txt. Exit code: port_run.py's (0 = the script ran
@@ -104,6 +111,24 @@ ontimeout quit
 """
 
 
+def finish_lines(count, args, no_play):
+    text = "shot control.png\nwait 1\n" if no_play else ""
+    for i in range(1, count + 1):
+        text += f"""log --- finish {i}
+ontimeout continue
+rimscan
+finish {args}
+timeout 420
+nextlevel
+log --- next level {i}
+shot next{i}.png
+untilcontrol A 2 any
+shot next{i}_control.png
+wait 1
+"""
+    return text + "quit 0\n"
+
+
 def summarise(out, name):
     lines = open(os.path.join(out, "stdout.log"), errors="replace").read().splitlines()
     res = {}
@@ -123,6 +148,9 @@ def summarise(out, name):
     res["movies"] = [re.sub(r"^\[[^\]]*\]\s*", "", l).split(":")[0] for l in lines if re.search(r"movie\s*\] Movies", l)]
     res["script"] = [re.sub(r"^\[[^\]]*\]\s*", "", l) for l in lines if "script]" in l and ("---" in l or "quit" in l or "continuing" in l or "quitting" in l)]
     res["shots"] = [l.split("saved to ")[-1] for l in lines if "saved to" in l]
+    res["levels"] = [re.sub(r"^\[[^\]]*\]\s*", "", l) for l in lines if re.search(r"level\s*\] now ", l)]
+    res["finish"] = [re.sub(r"^\[[^\]]*\]\s*", "", l) for l in lines
+                     if re.search(r"rim\s*\] (finish|loadlevel)", l) or ("script]" in l and ("next level" in l or "still in level" in l))]
     # movement after "--- play": the largest horizontal distance from the first position
     play_t = next((t_of(l) for l in lines if "--- play" in l), None)
     pos, frames = [], []
@@ -151,6 +179,11 @@ def main():
     ap.add_argument("--saves-from", default=os.path.join(HOME, "tools/pon-port/fixtures/saves_b1/U"))
     ap.add_argument("--no-play", action="store_true", help="stop at player control (a screenshot, then quit)")
     ap.add_argument("--append", action="append", default=[], help="more script lines after control (before the play)")
+    ap.add_argument("--finish", action="store_const", const=1, default=0,
+                    help="after the play (or control): end the level the game's way (script `finish`), then the next level")
+    ap.add_argument("--finish-chain", type=int, dest="finish", metavar="COUNT",
+                    help="as --finish, COUNT levels in a row")
+    ap.add_argument("--finish-args", default="", help="arguments of each `finish` (N | LEVEL/LP, `now`)")
     ap.add_argument("--summary-only", action="store_true", help="summarise an earlier run in OUTDIR")
     a, env = ap.parse_known_args()
     if a.list:
@@ -172,7 +205,17 @@ def main():
                "--script", os.path.join(SCRIPTS, "to_level_select.txt"), "--append", go]
         for p in a.append:
             cmd += ["--append", p]
-        cmd += ["--append", tail if a.no_play else os.path.join(SCRIPTS, "level_play.txt")]
+        if a.finish:
+            if not a.no_play:   # the play part without its quit
+                play = os.path.join(out, "play.txt")
+                open(play, "w").write("".join(l for l in open(os.path.join(SCRIPTS, "level_play.txt"))
+                                              if not l.startswith("quit")))
+                cmd += ["--append", play]
+            fin = os.path.join(out, "finish.txt")
+            open(fin, "w").write(finish_lines(a.finish, a.finish_args, a.no_play))
+            cmd += ["--append", fin]
+        else:
+            cmd += ["--append", tail if a.no_play else os.path.join(SCRIPTS, "level_play.txt")]
         cmd += ["PON_RENDER_SCALE=1", "PON_SCRIPT_ONLY=1"] + env
         code = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
     else:
@@ -191,6 +234,8 @@ def main():
            f"guest     {r['guest']} debug lines",
            f"quit      {r['quit'] or '-'}",
            f"script    " + " | ".join(r["script"][-8:]),
+           f"levels    " + " | ".join(r["levels"]),
+           f"finish    " + "".join("\n          " + l[:200] for l in r["finish"]),
            f"shots     {' '.join(r['shots'])}",
            f"last      {r['last'][:200]}"]
     text = "\n".join(rep)

@@ -17,7 +17,8 @@ fight, no traps, 30 fps): `python3 -I tools/port_regress.py [OUTDIR]` (about
 
 Commands: `port/host/input/script.c` (wait, until, pressuntil, press/hold/release,
 watch, watchmem, untilmem, shot, log, quit; since 2026-11-03 also `untilcontrol`,
-`ontimeout continue|quit`, `poke`, `unlockall`). `PON_SCRIPT_ONLY=1` makes the
+`ontimeout continue|quit`, `poke`, `unlockall`; since 2026-11-05 `rimscan`, `finish`, `nextlevel`,
+`loadlevel`, and "level" log lines for every level change). `PON_SCRIPT_ONLY=1` makes the
 script port 0's only input (keys typed into another window cannot leak in);
 `PON_UNLOCK_ALL=1` unlocks every chapter of Level Select without a script.
 
@@ -28,6 +29,16 @@ levels; `--no-play` stops at control). Results: docs/findings/port_levels.md.
 
 ```sh
 python3 -I tools/port_level.py /tmp/b3 B3_Dojo --build ~/tools/pon-port/agents/levels2
+```
+
+Level-to-level transitions the game's way (docs/findings/port_levels_b5.md, recipe at the top):
+`finish` makes the level's own RIM script run its REQUESTLOADLEVEL (the end of the level),
+`nextlevel` waits for the next level (past the chapter end 19/1: autosave, then the upgrade
+screen, where it buys the offered upgrade and leaves with START; also after Continue Game). `tools/port_level.py OUTDIR LEVEL --finish` (or `--finish-chain COUNT`) appends them
+after the play part (or after control with `--no-play`):
+
+```sh
+python3 -I tools/port_level.py /tmp/b5 B5_Lobby --no-play --finish-chain 3 --seconds 1200 PON_MOVIE_SKIP=2
 ```
 
 | Script | What it does | Needs |

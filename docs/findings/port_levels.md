@@ -76,45 +76,45 @@ GamePointers level / load point -> file (ScriptSetup.cpp `Ss_BuildLevelLists`).
 | 8 | 5/5 | B3_Dojo | yes (30 s) | moved 2110 u; the scripted Morpheus fight (X prompt) lost -> movie `B3_DO_006S` -> "Training program aborted" (expected for a scripted loss) | - |
 | 9 | 6/0 | B4_Lafayette_Hotel | yes (movie `B3_Trns_B4_012`, control after 113 s) | moved 1193 u, 30 fps, no mismatch | - |
 | 10 | 6/2 | B4_Sewer_Underground | yes (movie `B4_LH_013S`, 57 s) | moved 2138 u, three companions on the HUD, 30 fps | - |
-| 11 | 7/0 | B5_Lobby | yes (movie `B4_Trns_B5_014`, 113 s) | moved 3139 u, the lobby shoot-out with Trinity (dust, SMG), 30 fps | - |
-| 12 | 7/1 | B5_Ascent_Rooftop | **no** (one run) | after A in Level Select the front end is freed (`SGBg_FreeLevelMemory` logged at +1.7 s), then nothing: no file opened, no log line for 150 s (the script gave up). Hang or a load waiting forever; not yet sampled | open |
-| 13 | 7/2 | B5_Helicopter | loads (`B5_Helicopter.lvl_3`), control not detected within 220 s | stopped at the owner's wrap-up. A stack sample at +250 s shows normal frames (render, particles, shadows), so not hung; at +253 s the movie system was set up again (a movie or the next part). The player may not be "pad-controlled" here (Neo on a helicopter rope / gunship): check `untilcontrol` on this level | open (script) |
-| 14 | 8/0 | B6_Subway_Showdown | | | |
-| 15 | 8/1 | B6_Train_Station | | | |
-| 16 | 8/3 | B6_Urban_Sprawl | | | |
-| 17 | 9/0 | B6_5_Hotel_Hallway | | | |
-| 37 | 10/1 | B7_Hallway_Warehouse_Loft | | | |
-| 38 | 10/2 | B7_Chinatown | | | |
-| 39 | 10/3 | B7_Library_Meuseum | | | |
-| 36 | 10/5 | B7_Church_Tower | | | |
-| 40 | 10/8 | B7_Club_Hel | | | |
-| 18 | 10/9 | B7_Red_Pill_Interface | | | |
-| 19 | 11/0 | B8_Captains_Meeting | | | |
-| 42 | 11/1 | B8_AI_Tutorial | | | |
-| 44 | 11/2 | B8_Sewer_Junction | | | |
-| 41 | 11/3 | B8_Dilapidated_Warehouse | | | |
-| 43 | 11/4 | B8_Restaurant_Bar | | | |
-| 20 | 11/7 | B8_Captains_Interface | | | |
-| 21 | 12/0 | B9_Teahouse | | | |
-| 47 | 12/1 | B9_Teahouse_Part2 | | | |
-| 45 | 12/2 | B9_Chinese_Market | | | |
-| 46 | 12/3 | B9_Movie_Theatre | | | |
-| 22 | 13/0 | B10_Big_Brawl | | | |
-| 23 | 14/0 | B11_Great_Hall | | | |
-| 24 | 14/1 | B11_Endless_Chambers_A | | | |
-| 25 | 14/2 | B11_Endless_Chambers_B | | | |
-| 26 | 14/3 | B11_Endless_Chambers_C | | | |
-| 27 | 15/0 | B12_Television_Superstore | | | |
-| 28 | 15/1 | B12_Old_Church | | | |
-| 29 | 15/2 | B12_Senate_Floor | | | |
-| 34 | 16/0 | B12_5_Bane | | | |
-| - | 17/0 | B13_Crater (no chapter) | | | |
-| 30 | 17/1 | B13_Street | | | |
-| 48 | 17/2 | B13_Canyon | | | |
-| - | 17/3 | B13_Building_Interior (no chapter) | | | |
-| 31 | 17/4 | B13_Sky | | | |
-| 32 | 17/5 | B13_Mega_Smith | | | |
-| 33 | 19/3 | Credits | | | |
+| 11 | 7/0 | B5_Lobby | yes (movie `B4_Trns_B5_014`, 113 s) | moved 3139 u, the lobby shoot-out with Trinity (dust, SMG), 30 fps. 2026-11-05 (lv-b5): ends the game's way (`finish`: `RIM_End` -> chapter end 19/1, autosave, upgrade screen -> 7/1) | - |
+| 12 | 7/1 | B5_Ascent_Rooftop | yes (2026-11-05: 12 of 12 Level Select loads, 6 of them with real movies after the fix; control after 59 s; also from B5_Lobby's end) | the 2026-11-03 freeze after `SGBg_FreeLevelMemory` was a livelock in `SX3ResourceLock`'s spin against the loading screen thread (reproduced 2026-11-05 at a 19/1 -> 8/1 switch, `sample`d): port-only fix in SX3ResourceManager.cpp (port_levels_b5.md). Rooftop fight with Trinity and an agent renders fine; `LevelEndRIM` -> 7/2 | fixed (lv-b5) |
+| 13 | 7/2 | B5_Helicopter | yes (control after 43-44 s, GamePointers flags 0x8100) | the chain gun level: the player aims (LS) and fires (RT) from the flying helicopter at SWAT and agents on the roofs; plays and renders fine. `untilcontrol` counted flag 0x100 (set by RIM GLOBAL 0x80 all through this level) as a cutscene: mask now 0x2039 (script.c). The 2026-11-03 "nothing after criMw_Init" was most likely a restart after being shot down. `MorpheusPowerJump` -> 8/0 B6_Subway_Showdown | fixed (script, lv-b5) |
+| 14 | 8/0 | B6_Subway_Showdown | yes (movie `B5_Trns_B6_018`, 4 s) (lv-mid 2026-11-05) | moved 3920 u, the fight with Agent Smith, 30 fps; the script loses -> Mission failed -> reload works; `finish` -> 19/1 (Saving...) -> B6_Train_Station, the pistol carried over | - |
+| 15 | 8/1 | B6_Train_Station | yes (13 s) | moved 1455 u, sewer with rats, no enemy in 60 s, 30 fps; `finish` (RIM_Exit) -> 19/1 -> B6_Urban_Sprawl. Before lv-b5's resource-lock fix this hand-over froze (19/1 -> 8/3, sampled: the `SX3ResourceLock` spin) | fixed by lv-b5 (SX3ResourceManager.cpp) |
+| 16 | 8/3 | B6_Urban_Sprawl | yes (movie `B6_TS_019S`, 14-19 s) | moved 3336 u, 30 fps; agents shoot from the start, the idle script dies -> reload works; `finish` -> B6_5_Hotel_Hallway directly | - |
+| 17 | 9/0 | B6_5_Hotel_Hallway | yes (movie `B6_Trns_B65_020S`, 18 s) | moved 1249 u, the fight with three agents, 30 fps; `finish` -> 19/1 -> B7_Red_Pill_Interface | - |
+| 37 | 10/1 | B7_Hallway_Warehouse_Loft | yes (61 s intro cutscene) | moved 3902 u, 30 fps; enemies kill the script player in 15 s; one reload froze in the first run (the same resource-lock spin), 6 later reloads fine; `finish` -> 19/1 -> B7_Red_Pill_Interface | fixed by lv-b5 |
+| 38 | 10/2 | B7_Chinatown | yes (12 s) | moved 910 u, alleys, no fight in 60 s, 30 fps; `finish` -> B7_Red_Pill_Interface directly | - |
+| 39 | 10/3 | B7_Library_Meuseum | yes (60 s) | moved 3098 u, agents and riot police in the library, 30 fps; `finish` -> 19/1 -> B7_Red_Pill_Interface | - |
+| 36 | 10/5 | B7_Church_Tower | yes (73 s) | moved 612 u in the dark tower, no enemy near, 30 fps; `finish` -> 19/1 -> B7_Red_Pill_Interface | - |
+| 40 | 10/8 | B7_Club_Hel | yes (34 s load, 128 s intro cutscene) | moved 1421 u with the companion, 30 fps; `finish` -> 19/1 -> B7_Red_Pill_Interface | - |
+| 18 | 10/9 | B7_Red_Pill_Interface | mission select (no pad player) | Neo flies over the city, CHOOSE MISSION with the D-pad, A: the chosen level loads (Chinatown, The Librarian ...); each B7 mission's end returns here until all its player bits (`m_bits24`) are set, then 19/1 -> B8_Captains_Meeting (checked with the bits poked: port_levels_mid.md) | - |
+| 19 | 11/0 | B8_Captains_Meeting | yes (movie `B7_Trns_B8_023`, 18 s) | moved 696 u, the fight with three agents, dies -> reload works, 30 fps; `finish` -> B8_Captains_Interface directly | - |
+| 42 | 11/1 | B8_AI_Tutorial | yes (10 s) | moved 490 u on night rooftops, 30 fps; `finish` -> 19/1 -> B8_Captains_Interface | - |
+| 44 | 11/2 | B8_Sewer_Junction | yes (39 s) | moved 1262 u, a fight, an SMG, a cutscene, agents arrive, 30 fps; `finish` -> 19/1 -> B8_Captains_Interface | - |
+| 41 | 11/3 | B8_Dilapidated_Warehouse | yes (29 s) | moved 2447 u, 30 fps; "You failed to protect Roland" (escort) -> reload works; `finish` -> 19/1 -> B8_Captains_Interface | - |
+| 43 | 11/4 | B8_Restaurant_Bar | yes (29 s) | moved 1552 u, a fight, 30 fps, no float mismatch at all; `finish` -> 19/1 -> B8_Captains_Interface | - |
+| 20 | 11/7 | B8_Captains_Interface | mission select (no pad player) | the same flight interface (Captain Roland, Morpheus and Trinity, ...); A loads the chosen level (B8_Dilapidated_Warehouse, B8_AI_Tutorial seen); with every `m_bits28` bit set a B8 mission's end goes 19/1 -> B9_Teahouse | - |
+| 21 | 12/0 | B9_Teahouse | yes (12 s) | lv-late 2026-11-05: moved 1486 u, Seraph fight, 30 fps, no trap / mismatch (docs/findings/port_levels_late.md) | - |
+| 47 | 12/1 | B9_Teahouse_Part2 | yes (24 s) | moved 1852 u, Seraph fight (scripted play loses: "not the One", expected) | - |
+| 45 | 12/2 | B9_Chinese_Market | yes (23 s) | moved 1648 u, pole fight above fire | - |
+| 46 | 12/3 | B9_Movie_Theatre | yes (39 s) | moved 1188 u; the movie `serpahfight_256` is a projector light: projected onto the fighters in its beam (they look "re-costumed") and, clamped, as streaks on the screen; movie texture and projector target checked correct (port_levels_late.md), believed as on the Xbox | - |
+| 22 | 13/0 | B10_Big_Brawl | yes (5 s) | moved 3252 u, Burly Brawl, 30 fps | - |
+| 23 | 14/0 | B11_Great_Hall | yes (4 s) | moved 2072 u; Neo killed while idle -> Mission failed -> RELOAD LEVEL works | - |
+| 24 | 14/1 | B11_Endless_Chambers_A | yes (2 s) | moved 2830 u, door corridors, no enemy near | - |
+| 25 | 14/2 | B11_Endless_Chambers_B | yes (31 s) | moved 1186 u | - |
+| 26 | 14/3 | B11_Endless_Chambers_C | yes (40 s) | moved 2571 u, armoury hall | - |
+| 27 | 15/0 | B12_Television_Superstore | yes (41 s) | moved 1975 u, TV wall with Smith's face | - |
+| 28 | 15/1 | B12_Old_Church | yes (19 s) | moved 2210 u, no enemy near in 30 s | - |
+| 29 | 15/2 | B12_Senate_Floor | yes (94 s) | moved 3693 u, staff fight with agents; once "free of 0x4CBEBC20: not a heap block" (a double free, ignored by the port) | - |
+| 34 | 16/0 | B12_5_Bane | no player control by design | an 81 s in-engine cutscene, then the game loads 17/1 B13_Street itself (same with or without A) | - |
+| - | 17/0 | B13_Crater (no chapter) | yes (13 s) | Smith fight; Neo killed -> Mission failed -> RELOAD LEVEL loaded 17/4 B13_Sky (see port_levels_late.md) | - |
+| 30 | 17/1 | B13_Street | yes (47 s) | moved 2631 u, rain, rows of Smiths | - |
+| 48 | 17/2 | B13_Canyon | yes (4 s) | flying chase; ends itself after ~76 s -> 17/3 B13_Building_Interior | - |
+| - | 17/3 | B13_Building_Interior (no chapter) | yes (2 s) | moved 3899 u, Smith fight | - |
+| 31 | 17/4 | B13_Sky | yes (2 s) | flying fight above the city | - |
+| 32 | 17/5 | B13_Mega_Smith | yes (4 s) | the giant Smith, flying | - |
+| 33 | 19/3 | Credits | (no control) | plays 355 s to its end, then the GAME MENU; A skips it | - |
 
 ## Benign float mismatch
 

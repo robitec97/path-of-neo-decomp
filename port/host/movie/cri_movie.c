@@ -157,10 +157,28 @@ static bool open_movie(Movie* m) {
 }
 
 // ---- the clock --------------------------------------------------------------------------
+// PON_MOVIE_SKIP=SECONDS (test runs): every movie ends after that much movie time, as if it
+// had played to its last frame; the game goes on as after a whole movie. Unset or 0: off.
+static double movie_skip_seconds(void) {
+    static double s = -1;
+    if (s < 0) {
+        const char* e = getenv("PON_MOVIE_SKIP");
+        s = e ? atof(e) : 0;
+        if (!(s > 0)) s = 0;
+        if (s > 0) pon_log("movie", "PON_MOVIE_SKIP: movies end after %.2f s", s);
+    }
+    return s;
+}
+
 static void tick(Movie* m) {
     u64 now = pon_ticks_us();
     if (m->status == ST_PLAYING && !m->paused && m->last_us) m->clock += (now - m->last_us) / 1e6;
     m->last_us = now;
+    double skip = movie_skip_seconds();
+    if (skip > 0 && m->status == ST_PLAYING && m->clock >= skip) {
+        pon_log("movie", "%s: skipped at %.2f s (PON_MOVIE_SKIP)", m->path, m->clock);
+        m->status = ST_END;
+    }
 }
 
 // Decodes up to the frame due now; true when a new one is due (a 512x256

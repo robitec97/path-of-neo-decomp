@@ -809,6 +809,7 @@ INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
   <key>LSApplicationCategoryType</key><string>public.app-category.action-games</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>GCSupportsControllerUserInteraction</key><true/>
+  <key>CFBundleIconFile</key><string>PathOfNeo</string>
 </dict>
 </plist>
 """
@@ -827,6 +828,12 @@ def stage_app():
     exe = os.path.join(macos, APP)
     shutil.copy2(os.path.join(OUT, APP), exe)
     shutil.copy2(os.path.join(OUT, "names.tsv"), res)
+    # the Finder icon: the XBE's title image (tools/port_icon.py), made once per build directory
+    icns, xbe = os.path.join(OUT, "PathOfNeo.icns"), os.path.join(ROOT, "extracted", "disc", "default.xbe")
+    if not os.path.exists(icns) and os.path.exists(xbe):
+        subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "port_icon.py"), xbe, icns])
+    if os.path.exists(icns):
+        shutil.copy2(icns, res)
     deps = run(["otool", "-L", exe]).stdout.split("\n")[1:]
     for line in deps:
         lib = line.strip().split(" (")[0]

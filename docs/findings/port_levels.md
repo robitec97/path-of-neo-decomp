@@ -107,9 +107,9 @@ GamePointers level / load point -> file (ScriptSetup.cpp `Ss_BuildLevelLists`).
 | 27 | 15/0 | B12_Television_Superstore | yes (41 s) | moved 1975 u, TV wall with Smith's face | - |
 | 28 | 15/1 | B12_Old_Church | yes (19 s) | moved 2210 u, no enemy near in 30 s | - |
 | 29 | 15/2 | B12_Senate_Floor | yes (94 s) | moved 3693 u, staff fight with agents; once "free of 0x4CBEBC20: not a heap block" (a double free, ignored by the port) | - |
-| 34 | 16/0 | B12_5_Bane | no player control by design | an 81 s in-engine cutscene, then the game loads 17/1 B13_Street itself (same with or without A) | - |
+| 34 | 16/0 | B12_5_Bane | no player control by design | an 81 s in-engine cutscene, then the game loads 17/1 B13_Street itself (same with or without A); after the chapter end it starts from blocks preloaded in 19/1 (see B13_Street) | - |
 | - | 17/0 | B13_Crater (no chapter) | yes (13 s) | Smith fight; Neo killed -> Mission failed -> RELOAD LEVEL loaded 17/4 B13_Sky (see port_levels_late.md) | - |
-| 30 | 17/1 | B13_Street | yes (47 s) | moved 2631 u, rain, rows of Smiths | - |
+| 30 | 17/1 | B13_Street | yes (47 s) | moved 2631 u, rain, rows of Smiths. Reached Senate -> 19/1 -> Bane -> Street it sometimes had no transition movie, ~135 s black, a white Smith crowd and a trap in `~SX3ActorEntry` when unloaded. Cause: the space-warp phantoms' `hkShapePhantomCinfo` was never constructed in the port (a library header's implicit inline constructor took the original's name), its destructor freed stack garbage into SXAlloc heap 0, which then failed every allocation from the next level change on (port_levels_late.md "Root cause") | fixed (PON_PORT, SX2SimpleSpaceWarp.cpp) |
 | 48 | 17/2 | B13_Canyon | yes (4 s) | flying chase; ends itself after ~76 s -> 17/3 B13_Building_Interior | - |
 | - | 17/3 | B13_Building_Interior (no chapter) | yes (2 s) | moved 3899 u, Smith fight | - |
 | 31 | 17/4 | B13_Sky | yes (2 s) | flying fight above the city | - |

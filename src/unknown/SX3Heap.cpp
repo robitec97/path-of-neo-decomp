@@ -18,6 +18,11 @@ PON_REF(0x00170432, &AlignUpU32);
 void SetPhysicalWriteCombine(u32 address, u32 size, bool writeCombine);
 PON_REF(0x001608A3, &SetPhysicalWriteCombine);
 
+#ifdef PON_PORT
+extern "C" void __stdcall OutputDebugStringA(const char* text);   // port diagnostic in release() below
+extern "C" int sprintf(char* out, const char* format, ...);
+#endif
+
 // ---- test fixtures --------------------------------------------------------------
 // `this` is 0x4F000100 in the harness. "holes": six hole records at 0x4E000000
 // whose links only point forward (no cycles), blocks at 0x4D00x000 / 0x4D00x040.
@@ -441,6 +446,15 @@ PON_FUNC(0x00047C05) BOOL CSX3Heap::release(void* p) {
         return FALSE;
     u32 block = (u32)p - m_align;
     u32 size = *(u32*)block;
+#ifdef PON_PORT
+    // Port diagnostic (lv-late, 2026-11-05; found the B13_Street trap): a release of a block that was not captured
+    // (zero size header, or no live allocation left) is logged; the host adds the native stack.
+    if (size == 0 || m_allocCount == 0) {
+        static char s_msg[160];
+        sprintf(s_msg, "PON-BT CSX3Heap::release: heap %d block %08X size %u count %u", m_id, block, size, m_allocCount);
+        OutputDebugStringA(s_msg);
+    }
+#endif
     if (addHole(block, size)) {
         m_used -= size;
         m_allocCount--;

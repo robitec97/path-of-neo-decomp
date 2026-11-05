@@ -438,6 +438,25 @@ unsigned insertPreemptPoints(Module& m) {
     return n;
 }
 
+// `from` and the functions it calls through bodies defined here that the bindings leave alone
+// (inline bodies), up to a few levels.
+std::set<Function*> innerClosure(Function* from, const std::map<std::string, Binding>& binds) {
+    std::set<Function*> seen{from};
+    std::vector<std::pair<Function*, int>> todo{{from, 0}};
+    while (!todo.empty()) {
+        auto [f, depth] = todo.back();
+        todo.pop_back();
+        for (auto& bb : *f)
+            for (auto& inst : bb)
+                if (auto* cb = dyn_cast<CallBase>(&inst))
+                    if (auto* callee = dyn_cast<Function>(cb->getCalledOperand()->stripPointerCasts()))
+                        if (depth < 4 && !callee->isDeclaration() && !binds.count(callee->getName().str()) &&
+                            seen.insert(callee).second)
+                            todo.push_back({callee, depth + 1});
+    }
+    return seen;
+}
+
 struct PonPort : PassInfoMixin<PonPort> {
     PreservedAnalyses run(Module& m, ModuleAnalysisManager&) {
         const char* path = getenv("PON_BIND");
@@ -481,6 +500,34 @@ struct PonPort : PassInfoMixin<PonPort> {
             } else if (b.action == "alias") {
                 auto* target = dyn_cast_or_null<Function>(m.getNamedValue(b.args.at(0)));
                 if (!target) report_fatal_error(Twine("pon-port: alias target missing: ") + b.args.at(0));
+                // A defined (inline) function the target itself calls (through inline bodies): the
+                // linker folded a base constructor/destructor with a derived one whose
+                // reconstruction calls the base (hkShapePhantomCinfo / hkCachingShapePhantomCinfo,
+                // sgTextureProcedure / mgTextureProcedure_SpecularFalloff). Every other caller
+                // goes to the target, as in the original; the target keeps the inline body
+                // (redirecting those calls too would make it call itself).
+                if (auto* gf = dyn_cast<Function>(gv); gf && !gf->isDeclaration()) {
+                    std::set<Function*> inner = innerClosure(target, binds);
+                    bool calledInside = false;
+                    for (Function* f : inner)
+                        for (auto& bb : *f)
+                            for (auto& inst : bb)
+                                if (auto* cb = dyn_cast<CallBase>(&inst))
+                                    calledInside |= cb->getCalledOperand()->stripPointerCasts() == gf;
+                    if (calledInside) {
+                        inner.insert(gf);
+                        unsigned moved = 0;
+                        for (Use& u : make_early_inc_range(gf->uses()))
+                            if (auto* cb = dyn_cast<CallBase>(u.getUser()))
+                                if (cb->isCallee(&u) && !inner.count(cb->getFunction())) {
+                                    u.set(target);
+                                    moved++;
+                                }
+                        errs() << "pon-port: " << gf->getName() << ": " << moved << " calls to " << target->getName()
+                               << " (which calls it itself)\n";
+                        continue;
+                    }
+                }
                 calleeMap[gv] = target;
                 valueMap[gv] = b.args.size() > 1 ? addrConst(m, parseAddr(b.args[1]), ptrTy) : (Constant*)target;
                 gone.insert(gv);
@@ -560,6 +607,16 @@ struct PonPort : PassInfoMixin<PonPort> {
                         if (n != c) u.set(n);
                     }
                 }
+        // An alias of a function that the bindings redirect (`alias` NAME: clang's `??_E` next
+        // to a `??_G` the i386 link binds to another function's address) follows it.
+        for (auto& a : m.aliases()) {
+            if (gone.count(&a)) continue;
+            if (auto* f = dyn_cast<Function>(a.getAliasee()->stripPointerCasts()))
+                if (gone.count(f)) {
+                    auto it = calleeMap.find(f);
+                    if (it != calleeMap.end()) a.setAliasee(it->second);
+                }
+        }
         for (GlobalValue* gv : gone) {
             if (!gv->use_empty()) {
                 // Only dead constants can still refer to it.

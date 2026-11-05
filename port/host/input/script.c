@@ -67,6 +67,9 @@
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
+#if defined(__APPLE__) || defined(__linux__)
+#include <execinfo.h>
+#endif
 
 #include "platform.h"
 
@@ -268,6 +271,18 @@ void pon_script_merge(u16* buttons, u8 analog[8], s16 axes[4]) {
 
 // Called by core.c for every log line (outside the log lock).
 void pon_script_on_log(const char* line) {
+#if defined(__APPLE__) || defined(__linux__)
+    // Debugging (lv-late): a log line containing "PON-BT" (e.g. a guest OutputDebugStringA) gets the
+    // game functions of the native stack that logged it ("bt" lines); so does the heap's "not a heap block".
+    if (strstr(line, "PON-BT") || strstr(line, "not a heap block")) {
+        void* frames[48];
+        int n = backtrace(frames, 48);
+        char** syms = backtrace_symbols(frames, n);
+        for (int i = 1; i < n && syms; i++)
+            if (strstr(syms[i], "w2c_game_")) pon_log("bt", "%s", syms[i]);
+        free(syms);
+    }
+#endif
     if (!g_active) return;
     pthread_mutex_lock(&g_lock);
     if (g_until[0] && strstr(line, g_until)) {
@@ -325,6 +340,24 @@ static volatile int g_actors_pending;
 static float g_actors_radius;
 
 static void log_actors(void) {
+    if (g_actors_radius < 0) {
+        // `actors -1` (lv-late, debugging): the resource manager's actor entries (g_resourceManager
+        // 0x0030FDE8 +0xA8, SULinkNode<SX3ActorEntry>: next +0, the entry from +8: hash, kind, heap,
+        // flags, ResActor* +8 whose +0x4C object ~SX3ActorEntry destroys through its vtable)
+        u32 rm = rd32(0x0030FDE8);
+        int n = 0, bad = 0;
+        for (u32 node = rm ? rd32(rm + 0xA8) : 0; node >= 0x10000 && n < 1000; node = rd32(node), n++) {
+            u32 actor = rd32(node + 0x10), obj = actor >= 0x10000 ? rd32(actor + 0x4C) : 0;
+            u32 vt = obj >= 0x10000 ? rd32(obj) : 0;
+            bool ok = actor >= 0x10000 && obj >= 0x10000 && vt >= 0x10000;
+            bad += !ok;
+            pon_log("actors", "res %3d node %08X hash %08X kind %u heap %u flags %04X actor %08X obj %08X vt %08X%s", n,
+                    node, rd32(node + 8), rd8(node + 0xC), rd8(node + 0xD), rd16(node + 0xE), actor, obj, vt,
+                    ok ? "" : "  <-- no object");
+        }
+        pon_log("actors", "res: %d actor entries, %d without an object", n, bad);
+        return;
+    }
     u32 gp = rd32(0x002EEC54);
     if (!gp) return;
     u32 player = rd32(gp + 0x144);

@@ -255,6 +255,16 @@ def stage_bind():
                 binds[s.ir] = ("func", f"{a:08X}") if s.kind == "F" else ("export", f"{a:08X}")
                 func_at[a] = s.ir
                 report["generated or inline function bound to its original address"].append(f"0x{a:08X} {s.ir}")
+            elif func_at[a] != s.ir and not s.ir.startswith("??_9"):   # (vcall thunks: clang's are exact)
+                # An inline body whose name the i386 link binds to an original address that has a
+                # reconstructed (validated) function under another name: the Xbox rebuild calls
+                # that function, so the port must too. The inline body may even come from another
+                # struct of the same name in another header (hkShapePhantomCinfo: the game's view
+                # vs Havok's; its empty implicit constructor left the B13_Street trap,
+                # docs/findings/port_levels_late.md).
+                binds[s.ir] = ("alias", func_at[a], f"{a:08X}")
+                report["inline definition replaced by the function at its original address"].append(
+                    f"0x{a:08X} {s.ir} -> {func_at[a]}")
         elif s.kind == "V":
             binds[s.ir] = ("data", f"{a:08X}")       # e.g. a vftable: the original one is used
 

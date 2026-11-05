@@ -401,6 +401,53 @@ static void trace_draw(const char* what, u32 type, u32 count) {
             rs[XRS_COLORWRITEENABLE]);
 }
 
+// Debugging (lv-late, 2026-11-05): PON_D3D_TRACE_DUMP=1 with PON_D3D_TRACE=FRAME saves each 2D
+// texture of the traced frame the first time a draw uses it ($PON_DATA/trace_<GL name>_<w>x<h>.png,
+// render targets as they are at that draw) and logs the first vertices of each drawUP.
+bool d3d_save_texture_png(GLuint tex, u32 w, u32 h, const char* path);   // d3d_device.c
+static bool trace_dump_on(void) {
+    static int on = -1;
+    if (on < 0) on = getenv("PON_D3D_TRACE_DUMP") && atoi(getenv("PON_D3D_TRACE_DUMP")) && getenv("PON_DATA");
+    return on && trace_on();
+}
+
+static void trace_dump_textures(const BoundTexture tex[4], const bool ok[4]) {
+    static GLuint done[512];
+    static int ndone;
+    GLint prev = 0;
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &prev);
+    if (ok[0]) {
+        const u32* t = g_d3d.tss[0];
+        pon_log("trace", "  s0 address %u %u %u border %08X filter %u/%u/%u", t[XTSS_ADDRESSU], t[XTSS_ADDRESSV],
+                t[XTSS_ADDRESSW], t[XTSS_BORDERCOLOR], t[XTSS_MAGFILTER], t[XTSS_MINFILTER], t[XTSS_MIPFILTER]);
+    }
+    for (int s = 0; s < 4; s++) {
+        if (!ok[s] || tex[s].target != GL_TEXTURE_2D || !tex[s].tex || ndone >= 512) continue;
+        bool seen = false;
+        for (int i = 0; i < ndone; i++) seen |= done[i] == tex[s].tex;
+        if (seen) continue;
+        done[ndone++] = tex[s].tex;
+        char path[1024];
+        snprintf(path, sizeof path, "%s/trace_%u_%ux%u.png", getenv("PON_DATA"), tex[s].tex, tex[s].width,
+                 tex[s].height);
+        glActiveTexture(D3D_SCRATCH_UNIT);
+        bool saved = d3d_save_texture_png(tex[s].tex, tex[s].width, tex[s].height, path);
+        pon_log("trace", "t%d (GL %u, format %02X) saved to %s%s", s, tex[s].tex, tex[s].format, path,
+                saved ? "" : " (failed)");
+    }
+    glActiveTexture((GLenum)prev);
+}
+
+static void trace_vertices(u32 data, u32 stride, u32 count) {
+    for (u32 v = 0; v < count && v < 4; v++) {
+        char line[256];
+        int n = 0;
+        for (u32 k = 0; k < stride / 4 && k < 12; k++)
+            n += snprintf(line + n, sizeof line - (size_t)n, " %g", rdf32(data + v * stride + k * 4));
+        pon_log("trace", "  v%u:%s", v, line);
+    }
+}
+
 // Everything before the vertex upload: target, state, textures, program. false: skip.
 static bool draw_begin(void) {
     if (!g_d3d.created) return false;
@@ -408,6 +455,7 @@ static bool draw_begin(void) {
     BoundTexture tex[4];
     bool ok[4];
     for (int s = 0; s < 4; s++) ok[s] = d3d_bind_texture(s, &tex[s]);
+    if (trace_dump_on()) trace_dump_textures(tex, ok);
     u32 w, h;
     if (!d3d_bind_target(&w, &h)) {
         pon_log_once("d3d-no-target", "d3d: draw without a render target");
@@ -448,6 +496,7 @@ static void draw_arrays(u32 type, u32 start, u32 count, u32 up_data, u32 up_stri
     }
     g_d3d_draw_up = up_data != 0;
     trace_draw(up_data ? "drawUP" : "draw", type, count);
+    if (up_data && trace_dump_on()) trace_vertices(up_data, up_stride, count);
     if (!draw_begin()) return;
     setup_attributes(start, count, up_data, up_stride);
     if (type == 8) {

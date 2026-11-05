@@ -16,6 +16,42 @@ natively on other platforms.
 | Audio issue in the xemu boot test | dropped (2026-11-01): the owner thinks it was the emulator, not the game |
 | Controller | an Xbox controller on the Mac through SDL3's gamepad API (2026-11-01) |
 
+## Status (end of 2026-11-05)
+
+**Every level plays on the Mac and hands over to the next one** (B1 to B13_Mega_Smith and the
+credits; Level Select and the levels' own ends, chapter-end save, upgrade screen, Continue Game).
+The owner's copy: `~/Applications/Path of Neo.app` and `~/tools/pon-port/play/` (built from a clean
+git worktree, `~/tools/pon-port/agents/play-tree`, outside iCloud; the 2026-11-03 build kept as
+`PathOfNeo.2026-11-03-2053`).
+
+Fixed today:
+- Level switches froze (main thread spinning on the loading screen's lock while holding the guest
+  lock): `SX3ResourceLock` sleeps under PON_PORT (lv-b5), and **guest-thread preemption** for the
+  whole class (loop back-edges, watchdog; "Guest memory and threads").
+- B13_Street after Bane (black screen, white Smiths, trap at unload): the port linked clang's empty
+  inline `hkShapePhantomCinfo` constructor instead of the original's 0x001AD310, the warp phantoms'
+  info kept stack garbage and its destructor freed it, corrupting SXAlloc heap 0 (lv-late). General
+  fix in the bind stage: a name the i386 link binds to an address with a reconstructed function is
+  bound to that function (19 names; callers inside the target keep the inline body). Verified 4 of 4
+  on the slowed repro.
+- Havok: hkGsk +0x0C left uninitialised by the six hkGskAgent callers (replay3; re-VALIDATED).
+- Soak: ~3.5 h measured play, 36 loads, 6 save cycles: no leak, no slowdown.
+- Test aids: `PON_MOVIE_SKIP=N`, script `finish`/`nextlevel`/`loadlevel`/`rimscan`/`actors -1`,
+  `port_level.py --finish(-chain)`, `PON_SOAK_STATS`, `tools/port_soak.py`, the app's Finder icon.
+
+Findings: docs/findings/port_levels_{b5,mid,late}.md, port_soak.md, port_replay.md ("Later levels
+(2026-11-05)"). Running at the end of the day: the stackfill sweep (every test with the stack filled,
+docs/findings/port_stackfill.md).
+
+Open / next:
+1. stackfill results: fix and re-validate what it finds, then rebuild the owner's copy.
+2. Owner feedback from real play (B7/B8 mission screens: if a finished mission is offered again,
+   watch 0x002F3064 / 0x002F3068; B9_Movie_Theatre projector and B12_TV_Superstore start look as
+   believed on the Xbox, not compared in xemu).
+3. Replay of the levels not yet covered (build replay builds with `PON_NO_PREEMPT_POINTS=1`).
+4. The project folder is on iCloud and the disk is 96% full: macOS evicts ~2,500 project files every
+   few minutes. Build from the worktree in ~/tools, or set "Keep Downloaded" on the folder.
+
 ## Status (end of 2026-11-03)
 
 **The owner played the Mac build** with keyboard and a real Xbox Series X

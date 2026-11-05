@@ -31,6 +31,10 @@ INITIAL_REGS = {UC_X86_REG_EAX: 0xA5A50001, UC_X86_REG_EBX: 0xB0B00002, UC_X86_R
                 UC_X86_REG_EDX: 0xD0D00007}
 THIS_PTR = ARENA_BASE + 0x0F000000 + 0x100
 
+# MSVC's `vector constructor iterator` (array, element size, count, constructor) in the game
+# region: framederef= treats its array argument like the object of a constructor.
+VECTOR_CTOR_ITERATOR = 0x00011087
+
 ARG_MASKS = {"bool": 0xFF, "u8": 0xFF, "s8": 0xFF, "char": 0xFF, "u16": 0xFFFF, "s16": 0xFFFF}
 
 DEFAULT_SPEC = dict(conv="cdecl", this="ptr", args=[], ret="int", seeds=64, execute=[], poke=[], out=[], stub=[],
@@ -260,6 +264,8 @@ class Differential:
                 m.noreturn = self.noreturn
                 m.deref = deref
                 m.shallow = shallow
+                if spec.get("framederef") and spec.get("stackfill"):
+                    m.frame_deref = int(spec["framederef"], 0)
                 if entry == address:
                     m.site_args = site_args
                     m.is_original = True
@@ -307,6 +313,49 @@ class Differential:
             if len(d1) % 4 and d1[-(len(d1) % 4):] != d2[-(len(d2) % 4):]:
                 return f"{label} tail bytes differ"
         return None
+
+    @staticmethod
+    def _frame_deref_diff(f1, f2, words, fill, starts1=(), starts2=(), saved=(), eh=0, body=()):
+        """framederef=: bytes behind a compared argument (or ECX/EDX) that points into the
+        frame in both builds, which the original has set and the reconstruction still holds
+        as the stack fill: a candidate for a field the original sets before the call and
+        the reconstruction leaves uninitialised. Only bytes below the next frame address
+        passed to a call (in either build) count: beyond it lies another object. Bytes past
+        the object's end up to there are other locals (the frames' layouts differ), so a
+        report is a candidate to triage."""
+        out = []
+        for key in sorted(set(f1) & set(f2), key=str):
+            if isinstance(key, int) and key >= words:
+                continue
+            (p1, d1), (p2, d2) = f1[key], f2[key]
+            s1, s2 = p1 & 3, p2 & 3          # the snapshots start at the aligned word
+            lim = min(len(d1) - s1, len(d2) - s2, min((q - p1 for q in starts1 if q > p1), default=len(d1)),
+                      min((q - p2 for q in starts2 if q > p2), default=len(d2)))
+            offs = [o for o in range(lim) if d1[o + s1] != fill and d2[o + s2] == fill]
+            # A word holding an entry register's value is a register save or a `push ecx`
+            # that reserved a local (MSVC); one holding an address in the function's own code
+            # is a stale return address (an earlier call's, __EH_prolog's): not fields.
+            def stale(o, p1=p1, d1=d1):
+                w = (p1 + o) - (p1 & ~3) & ~3
+                if not 0 <= w <= len(d1) - 4:
+                    return False
+                v = struct.unpack_from("<I", d1, w)[0]
+                return v in saved or any(lo <= v < hi for lo, hi in body)
+            offs = [o for o in offs if not stale(o)]
+            # The original's EH registration record (MSVC C++ EH; the reconstruction has none):
+            # next, handler and the state word the function updates at each scope change.
+            offs = [o for o in offs if not eh <= p1 + o < eh + 12]
+            if offs:
+                label = f"*{key}" if isinstance(key, str) else f"*arg{key}"
+                runs = []                       # offsets as ranges: 0x10-0x17,0x30
+                for o in offs:
+                    if runs and runs[-1][1] == o - 1:
+                        runs[-1][1] = o
+                    else:
+                        runs.append([o, o])
+                text = ",".join(f"0x{a:X}" if a == b else f"0x{a:X}-0x{b:X}" for a, b in runs)
+                out.append(f"{label}+{text} set only by the original")
+        return "; ".join(out) or None
 
     def _after_noreturn(self, address):
         """Instructions after a call to a noreturn callee, up to the next jump target:
@@ -490,6 +539,18 @@ class Differential:
                     diffs.append(f"{who} clobbered {REG_NAMES[reg]}")
 
         c1, c2 = s1["calls"], s2["calls"]
+        frame_notes = []
+        # framederef=: frame addresses passed to any compared call (argument words, ECX/EDX)
+        # in each build; an object passed at p ends at the next such address above it.
+        starts1, starts2 = set(), set()
+        constructed1, constructed2 = set(), set()
+        for a, b in zip(c1, c2):
+            if len(a) > 6 and len(b) > 6:
+                # the compared words, or the words the original's call site pushed (a stubbed
+                # virtual call's count is often unknown)
+                k = max(self._arg_words(a), m1.site_args.get(a[6].get("_ret", (0, b""))[0], 0))
+                starts1.update(v for key, (v, _d) in a[6].items() if not isinstance(key, int) or key < k)
+                starts2.update(v for key, (v, _d) in b[6].items() if not isinstance(key, int) or key < k)
         for i in range(max(len(c1), len(c2))):
             if i >= len(c1) or i >= len(c2):
                 k = 4
@@ -518,6 +579,30 @@ class Differential:
             if bad:
                 diffs.append(f"call #{i}: {fmt_call(a, k)}: {bad}")
                 break
+            if len(a) > 6 and len(b) > 6:
+                # An object built by a stubbed constructor: its bytes are the frame's earlier
+                # contents in the original, the fill in the reconstruction; skip it at the
+                # constructor's call and after.
+                fa, fb = dict(a[6]), dict(b[6])
+                eh = fa.pop("_eh", (0, b""))[0]
+                site = fa.pop("_ret", (0, b""))[0]
+                fb.pop("_eh", None)
+                fb.pop("_ret", None)
+                if a[0] in m1.returns_this and "ecx" in fa and "ecx" in fb:
+                    constructed1.add(fa["ecx"][0])
+                    constructed2.add(fb["ecx"][0])
+                if a[0] == VECTOR_CTOR_ITERATOR and 0 in fa and 0 in fb:     # (array, size, count, ctor)
+                    constructed1.add(fa[0][0])
+                    constructed2.add(fb[0][0])
+                for key in list(fa):
+                    if key in fb and (fa[key][0] in constructed1 or fb[key][0] in constructed2):
+                        del fa[key], fb[key]
+                bad = self._frame_deref_diff(fa, fb, k, int(spec["stackfill"], 0) & 0xFF, starts1, starts2,
+                                             {v for v in m1.entry_regs.values() if v >= 0x10000}
+                                             | set(INITIAL_REGS.values()), eh,
+                                             self.image.body(res.address))
+                if bad:      # listed after the other differences (a candidate, see the method)
+                    frame_notes.append(f"call #{i}: {fmt_call(a, k)}: framederef {bad} (returns to 0x{site:08X})")
 
         for start, _end in regions:
             diffs += self._mem_diff(start, s1["mem"][start], s2["mem"][start], same)
@@ -534,7 +619,7 @@ class Differential:
         o1 = INIT_ESP - (m1.entry_esp + 4)
         o2 = INIT_ESP - (m2.entry_esp + 4)
         diffs += self._mem_diff(INIT_ESP, s1["stack"][o1:], s2["stack"][o2:], same, label="stack")
-        return diffs
+        return diffs + frame_notes
 
     @staticmethod
     def _mem_diff(base, b1, b2, same, label="mem"):

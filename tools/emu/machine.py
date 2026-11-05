@@ -27,6 +27,7 @@ Polled words and guard pages
   into a guard page (spec `guard=`) stops the run like a trap, alike in both
   builds, before the write happens.
 """
+import os
 import random
 import struct
 
@@ -59,7 +60,9 @@ INIT_ESP = STACK_TOP - 0x10000  # leaves room for the caller frame / arguments
 # render, 0x00141D69); reaching the limit in both builds (a walk through lazily filled
 # memory that never ends) is inconclusive. Unicorn's mem_map slows down with the number
 # of regions, so such a run takes minutes (2048 pages: ~5 s, 8192: ~4.5 minutes).
-MAX_LAZY_PAGES = 8192
+# PON_MAX_LAZY_PAGES lowers it for a sweep (the stackfill sweep used 2048: with a filled stack,
+# random pointer walks no longer stop in the zero-filled stack and run to the limit).
+MAX_LAZY_PAGES = int(os.environ.get("PON_MAX_LAZY_PAGES", "8192"))
 INSN_LIMIT = 2_000_000
 
 MODES = ("zero", "small", "pointers", "random")
@@ -128,6 +131,7 @@ class Machine:
         self.trap = None             # set when a fault/interrupt stops the run
         self.noreturn = set()        # callees that never return (config/noreturn.tsv)
         self.deref = {}              # callee -> [(where, offset, bytes)]: memory compared at the call
+        self.frame_deref = 0         # framederef=N: bytes kept behind each argument pointing into the frame
         self.polls = {}              # {address: [values]}: the dword's value at each successive read
         self._poll_reads = {}        # {address: reads so far}
         self.guards = set()          # pages whose first write stops the run (trap 'guard')
@@ -447,7 +451,32 @@ class Machine:
             except Exception:
                 data = None
             snaps.append((where, offset, data))
-        return (target, ecx, edx, window, arg_bytes, tuple(snaps))
+        if not self.frame_deref:
+            return (target, ecx, edx, window, arg_bytes, tuple(snaps))
+        record_ecx, record_edx = ecx, edx
+        # framederef=N (with stackfill=): up to N bytes behind every argument word and
+        # ECX/EDX that point into the running frame (between the call's arguments and
+        # the entry ESP): objects built in the frame and passed by address.
+        frame = {}
+        # ECX/EDX also when the signature misses them (a thiscall seen as cdecl) but the
+        # callee's code reads the register before writing it.
+        if ecx is None and reads_register(self.image, target, "ecx"):
+            ecx = self.uc.reg_read(UC_X86_REG_ECX)
+        if edx is None and reads_register(self.image, target, "edx"):
+            edx = self.uc.reg_read(UC_X86_REG_EDX)
+        for key, v in (("ecx", ecx), ("edx", edx), *enumerate(window)):
+            if v is not None and esp + 4 <= v < self.entry_esp:
+                try:
+                    a = v & ~3      # from the aligned word (the stale-word test reads whole words)
+                    frame[key] = (v, bytes(self.uc.mem_read(a, min(self.frame_deref + (v - a), self.entry_esp - a))))
+                except Exception:
+                    pass
+        try:        # fs:[0]: the original's EH registration record (next, handler, state) in the frame
+            frame["_eh"] = (self.read_u32(KPCR), b"")
+        except Exception:
+            pass
+        frame["_ret"] = (ret, b"")          # the call site (its return address), for the report
+        return (target, record_ecx, record_edx, window, arg_bytes, tuple(snaps), frame)
 
     def _adapt_call(self, target, esp):
         """Turn the reconstruction's call of a /GL custom-convention callee that runs
@@ -593,6 +622,50 @@ class Machine:
 
 
 _md = Cs(CS_ARCH_X86, CS_MODE_32)
+_reg_reads = {}
+_REG_FAMILY = {"ecx": {"ecx", "cx", "cl", "ch"}, "edx": {"edx", "dx", "dl", "dh"}}
+
+
+def reads_register(image, target, reg, limit=96):
+    """Does the callee's code read `reg` (ecx/edx) before writing it? Linear scan from
+    the entry (a leading `jmp` is followed once, as for a thunk; conditional branches fall
+    through), stopping at a jmp, call or return; a `push ecx` reserving a local and
+    `xor r, r` are not reads. For framederef= only (an argument the signature does not
+    name)."""
+    key = (target, reg)
+    if key not in _reg_reads:
+        names, found = _REG_FAMILY[reg], False
+        md = Cs(CS_ARCH_X86, CS_MODE_32)
+        md.detail = True
+        addr, followed = target, False
+        try:
+            while True:
+                off = addr - image.base
+                if not 0 <= off < len(image.data):
+                    break
+                insns = list(md.disasm(image.data[off:off + 16 * limit], addr, limit))
+                if insns and insns[0].mnemonic == "jmp" and insns[0].op_str.startswith("0x") and not followed:
+                    addr, followed = int(insns[0].op_str, 16), True
+                    continue
+                for ins in insns:
+                    ops = ins.op_str.replace(" ", "")
+                    if ins.mnemonic == "push" and ops == "ecx" and reg == "ecx":
+                        continue
+                    read, written = ins.regs_access()
+                    rn = {ins.reg_name(r) for r in read}
+                    wn = {ins.reg_name(r) for r in written}
+                    if ins.mnemonic in ("xor", "sub") and len(set(ops.split(","))) == 1:
+                        rn = set()
+                    if rn & names:
+                        found = True
+                        break
+                    if wn & names or ins.mnemonic in ("jmp", "call", "ret") or ins.mnemonic.startswith("int"):
+                        break
+                break
+        except Exception:
+            found = False
+        _reg_reads[key] = found
+    return _reg_reads[key]
 
 
 def scan_ret_bytes(code, addr, limit=0x4000):

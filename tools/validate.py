@@ -43,8 +43,15 @@ Each PON_FUNC needs a PON_TEST comment in the comment block directly above it:
   stackfill 0xNN: the stack below the entry starts filled with this byte instead of zeros
            (both builds), so a local the original sets and the reconstruction leaves
            uninitialised differs even where the original stores 0
+  framederef N (with stackfill): at every compared call, the first N bytes behind each
+           argument (and ECX/EDX) that points into the frame in both builds: a byte the
+           original has set while the reconstruction's still holds the fill fails (a
+           candidate: bytes past the object's end are other locals, laid out differently)
 
 Mutation experiments: run with --no-record so the shared results stay clean.
+--stackfill 0xNN applies stackfill=0xNN to every selected test (replacing a spec's own value)
+and implies --no-record: a sweep for locals the original sets and the reconstruction leaves
+uninitialised (docs/findings/port_stackfill.md); --framederef N adds framederef=N.
   use      name of a `// PON_FIXTURE name: ...` defined in the same file (spec text)
 
 A spec may continue over several `// PON_TEST:` lines. Keys holding one value (conv, this,
@@ -180,8 +187,24 @@ def main():
                     help="do not write build/validation_results.json (mutation experiments)")
     ap.add_argument("-j", "--jobs", type=int, default=1,
                     help="validate in N worker processes (each records its own results)")
+    ap.add_argument("--stackfill", metavar="0xNN",
+                    help="apply stackfill=0xNN to every selected test (replaces a spec's own value); "
+                         "implies --no-record")
+    ap.add_argument("--framederef", metavar="N",
+                    help="with --stackfill: apply framederef=N to every selected test")
     ap.add_argument("--no-db", action="store_true", help=argparse.SUPPRESS)   # worker of -j: parent rebuilds the db
     args = ap.parse_args()
+    if args.stackfill is not None:
+        try:
+            fill = int(args.stackfill, 0)
+        except ValueError:
+            fill = -1
+        if not 0 <= fill <= 0xFF:
+            ap.error(f"--stackfill {args.stackfill}: a byte value (e.g. 0xA7) is expected")
+        args.stackfill = f"0x{fill:02X}"
+        args.no_record = True       # the specs run differ from the sources: never recorded
+    if args.framederef is not None and args.stackfill is None:
+        ap.error("--framederef needs --stackfill")
     # -j workers share the parent's stdout: one write per result line, or block-buffered
     # output of two workers merges lines.
     sys.stdout.reconfigure(line_buffering=True)
@@ -232,6 +255,10 @@ def main():
             print(f"{key} {name}: bad PON_TEST in {src}:{line}: {e}")
             bad += 1
             continue
+        if args.stackfill is not None:
+            spec["stackfill"] = args.stackfill
+        if args.framederef is not None:
+            spec["framederef"] = args.framederef
         try:
             res = diff.run(addr, symmap.objects[path], symbol, spec)
             summary = res.summary()
@@ -287,6 +314,8 @@ def run_workers(selected, args):
             continue
         cmd = [sys.executable, "-I", os.path.abspath(__file__), "--no-db"]
         cmd += ["-v"] * args.verbose + ["--no-record"] * args.no_record
+        cmd += ["--stackfill", args.stackfill] if args.stackfill is not None else []
+        cmd += ["--framederef", args.framederef] if args.framederef is not None else []
         cmd += [f"0x{a:08X}" for a in chunk]
         procs.append(subprocess.Popen(cmd))
     codes = [p.wait() for p in procs]

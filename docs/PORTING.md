@@ -20,7 +20,7 @@ natively on other platforms.
 
 **Every level plays on the Mac and hands over to the next one** (B1 to B13_Mega_Smith and the
 credits; Level Select and the levels' own ends, chapter-end save, upgrade screen, Continue Game).
-The owner's copy: `~/Applications/Path of Neo.app` and `~/tools/pon-port/play/` (built from a clean
+The owner's copy: `/Applications/Path of Neo.app` and `~/tools/pon-port/play/` (built from a clean
 git worktree, `~/tools/pon-port/agents/play-tree`, outside iCloud; the 2026-11-03 build kept as
 `PathOfNeo.2026-11-03-2053`).
 

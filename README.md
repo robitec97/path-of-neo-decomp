@@ -1,245 +1,449 @@
-# The Matrix: Path of Neo (Xbox, Europe): reconstruction and native Mac port
+# The Matrix: Path of Neo — Decompilation & Native Port
 
-From-scratch reverse engineering of the original Xbox release, driven by
-[REA](https://github.com/morluto/rea) on top of Ghidra. All of Shiny's game
-code has been rebuilt as C++ that behaves like the original, and every
-function has been checked against the original binary by differential
-emulation. That source now runs **natively on Apple silicon Macs**: the
-original data is read from the owner's own disc image at run time, and the
-Xbox libraries are replaced by a platform layer on SDL3 and OpenGL. No game
-data is redistributed; the repository is private and for personal use.
+A from-scratch reverse engineering, 100% behaviourally validated C++ reconstruction, and native cross-platform port of **The Matrix: Path of Neo** (Original Xbox, 2005, Shiny Entertainment).
 
-## Status (2026-11-03)
+The reconstructed game runs **natively on Apple Silicon Macs** (and cross-compiles to **Linux x64/arm64** and **Windows x64**) using SDL3 and OpenGL 4.1 — no Xbox emulator required at runtime.
 
-| Milestone | State |
-|---|---|
-| Shiny's game code (`.text` `0x00011000`-`0x0017BBAC`) | **8,491 / 8,491 functions VALIDATED (100%)** since 2026-10-17: every seed passes and every instruction of the original runs ([`docs/PROGRESS.md`](docs/PROGRESS.md)) |
-| Boot test on the Xbox (xemu) | the rebuilt code linked into the original XBE plays the opening through to player control (2026-10-20, [`docs/BOOT_TEST.md`](docs/BOOT_TEST.md)) |
-| Havok physics (library, reconstructed for the port) | every function the port reaches is reconstructed and VALIDATED against the original (`src/havok/`; `hkWorld.cpp` finished with mutation checks on 2026-11-03) |
-| Native macOS port (Apple silicon) | **playable**: intro movies with sound, menus, NEW GAME / LOAD, Neo walking, running, fighting, shooting, collisions with walls and characters; 13 of the 15 levels tried so far (B1_Lobby_Dream to B5_Lobby) play at 30 fps without errors, B5_Ascent_Rooftop and B5_Helicopter open, B6-B13 not yet tried (docs/findings/port_levels.md); saves; 30 fps as on the Xbox, frame pacing locked to the display, fullscreen, a settings file, rendering at 2x (up to 4x) resolution. Keyboard or Xbox controller (SDL3; the owner played with a real Xbox controller on 2026-11-03) |
-| Linux and Windows | builds from the Mac (`tools/build_port_cross.py`): linux-arm64 in a VM and windows-x64 under Wine reach player control in the first level; linux-x64 reaches the menus. Not yet run on real hardware |
-| Port checks | scripted unattended runs (`tools/port_run.py`, `tools/port_scripts/`) and a differential replay tool that runs the original x86 code on the port's memory and compares (`tools/port_replay.py`) |
-| Libraries replaced in the port | C runtime and zlib, files and saves, Direct3D 8 + XGRAPHICS on OpenGL 4.1, the 93 NV2A shaders translated to GLSL, DirectSound on a software mixer, CRI Sofdec movies on pl_mpeg, XInput on SDL3 gamepads and the keyboard |
+> **Legal Notice — Non-Commercial Preservation Project / Bring Your Own Disc Image**
+>
+> **This repository contains zero copyrighted game assets, binaries, or disc data.**
+> To build and play the port, you **must supply your own legally obtained `.iso` disc image** of the original Xbox game (*The Matrix: Path of Neo*, European release). At runtime, the port reads game assets and original data tables directly from your `.iso` image.
+>
+> This is a strictly **non-commercial** technical research and game preservation project. No money, donations, or credit are taken for the original game — all rights, copyrights, and trademarks belong entirely to their respective original owners. See [License & Legal Disclaimer](#license--legal-disclaimer) for takedown / contact details.
 
-Plans, decisions and the detailed status of the port: [`docs/PORTING.md`](docs/PORTING.md).
+---
 
-## How it works
+## Table of Contents
 
-1. **Analysis.** `default.xbe` is wrapped in a PE that REA/Ghidra accept, with
-   every byte at its original address (below). Names come from XDK symbol
-   signatures, RTTI and evidence-backed manual names.
-2. **Reconstruction.** `src/` is compiled by clang for the i386 MSVC ABI.
-   `tools/validate.py` runs each reconstructed function and the original
-   side by side in an x86 emulator (unicorn), with the same inputs and stubbed
-   callees, and compares every call, argument, memory write and result
-   ([`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md)). The harness has its
-   own tests: deliberately broken reconstructions must fail.
-3. **Mac port.** The same source goes through clang's MSVC-ABI front end to
-   LLVM IR. An LLVM pass (`tools/port/PonPort.cpp`) binds every function and
-   global to its original address, and the IR is compiled to a 32-bit
-   WebAssembly module, which `wasm2c` turns into C compiled natively for arm64.
-   The game keeps its 32-bit Xbox layouts and addresses inside one 4 GB guest
-   memory; function pointers equal the original addresses, so the original
-   vtables and callback tables work unchanged. The host (`port/host`, C on
-   SDL3) loads the XBE's data from the disc image and implements the Xbox
-   libraries the game calls.
+- [Project Status & Supported Platforms](#project-status--supported-platforms)
+- [Required Game Disc (`.iso`)](#required-game-disc-iso)
+- [Quickstart: macOS (Apple Silicon)](#quickstart-macos-apple-silicon)
+- [Quickstart: Linux & Windows](#quickstart-linux--windows)
+- [Fast Setup with an AI Coding Agent](#fast-setup-with-an-ai-coding-agent)
+- [Settings & Save Data](#settings--save-data)
+- [Controls](#controls)
+- [How It Works](#how-it-works)
+- [Roadmap & Future Work](#roadmap--future-work)
+- [For Contributors: Reconstruction & Validation](#for-contributors-reconstruction--validation)
+- [Repository Layout & Documentation](#repository-layout--documentation)
+- [Credits & Third-Party Code](#credits--third-party-code)
+- [License & Legal Disclaimer](#license--legal-disclaimer)
 
-## Play the Mac port
+---
 
-Needs an Apple silicon Mac, Homebrew (`brew install llvm lld wabt sdl3
-pkg-config`), the Python environment of `tools/requirements.txt`, and a disc
-image of the European release (plain XISO or redump-style full image).
+## Project Status & Supported Platforms
 
-```sh
-PY=~/tools/venv-pon/bin/python
-$PY -I tools/build_port.py                  # -> ~/tools/pon-port/build/PathOfNeo and PathOfNeo.app
-PON_ISO=/path/to/disc.iso ~/tools/pon-port/build/PathOfNeo
-```
+### Platform Support Matrix
 
-The build directory is `$PON_PORT_BUILD` (default `~/tools/pon-port/build`,
-outside iCloud). The log and the save games go to
-`~/Library/Application Support/PathOfNeo/` (`pon.log`, `U/`, `settings.ini`).
-
-### Settings
-
-`settings.ini` in that folder is created with the defaults and comments on the
-first run; edit it while the game is not running. An environment variable
-overrides a value for one run.
-
-| Key | Default | Meaning | Environment |
+| Platform | Architecture | Current Status | Notes |
 |---|---|---|---|
-| `fullscreen` | `false` | fullscreen (Cmd+F or Option+Enter toggles it; the last choice is kept) | `PON_FULLSCREEN` |
-| `window_width`, `window_height` | `1280`, `960` | window size in points (the last size is kept) | |
-| `render_scale` | `2` | internal resolution: the game's 640x480 picture and its effects at N times the size (1 = original, up to 4) | `PON_RENDER_SCALE` |
-| `widescreen` | `false` | the game's 16:9 mode | `PON_WIDESCREEN=1` |
-| `language` | `en` | `en`, `de`, `fr`, `es` or `it` | `PON_LANGUAGE` |
-| `audio_volume` | `1.0` | master volume | `PON_AUDIO_VOLUME` |
-| `disc_image` | empty (`~/tools/pon-xbox/pon.iso`) | the disc image | `PON_ISO`, `--iso PATH` |
-| `mouse_look`, `mouse_sensitivity` | `false`, `1.0` | the mouse turns the camera (right stick); left button X, right button Y, middle button right stick click; the pointer is captured while the window is in front | `PON_MOUSE_LOOK=1` |
+| **macOS** | Apple Silicon (`arm64`) | **Playable end-to-end** | Full game playable from `B1_Lobby_Dream` through `B13_Mega_Smith` and Credits; chapter transitions, saves, upgrades, 30 fps vsync, up to 4× resolution, widescreen, keyboard/mouse & Xbox controller tested; ~3.5 h soak-tested with no memory leaks. |
+| **Linux** | `x86_64`, `arm64` | **Builds & boots (VM-tested)** | Cross-compiled via `tools/build_port_cross.py` (single binary, glibc ≥ 2.31, X11/XWayland, OpenGL 4.1 GLX, ALSA/PulseAudio/PipeWire). Verified to reach gameplay (`linux-arm64` in a Lima VM) and main menu (`linux-x64`). *Not yet tested on bare-metal Linux PCs.* |
+| **Windows** | `x86_64` | **Builds & boots (Wine-tested)** | Cross-compiled via `tools/build_port_cross.py` (`PathOfNeo.exe` + `.pdb`, Windows 10/11, OpenGL 4.1, system DLLs only). Verified to reach gameplay in `B1_Lobby_Dream` under Wine 11. *Not yet tested on bare-metal Windows PCs.* |
+| **Original Xbox / xemu** | `i386` | **Boots to gameplay** | Reconstructed C++ links back into the original XBE (`tools/link_xbe.py`) and plays through to player control in xemu ([`docs/BOOT_TEST.md`](docs/BOOT_TEST.md)). |
 
-The picture keeps its shape (4:3, or 16:9 in widescreen mode) with black bars;
-the mouse pointer is hidden in fullscreen. Cmd+Q quits.
+### Engineering Milestones
 
-| Keyboard | Xbox controller |
+| Area | Status |
 |---|---|
-| Enter / Space | A |
-| Backspace | B |
-| E / R | X / Y |
-| F / C | Black / White |
-| Esc | START |
-| Tab | BACK |
-| Arrow keys | D-pad |
-| W A S D | left stick |
-| I J K L | right stick |
-| Left Ctrl / Left Shift | left / right trigger |
-| Q / V | left / right stick click |
+| **Shiny's game code** (`.text` `0x00011000`–`0x0017BBAC`) | **8,491 / 8,491 functions VALIDATED (100%)** — 1,478,536 / 1,478,536 bytes proven equivalent via differential x86 emulation ([`docs/PROGRESS.md`](docs/PROGRESS.md)). |
+| **Total validated functions** (incl. Havok physics, initializers, helpers) | **10,398 / 10,398 functions VALIDATED**, plus a full stack-fill sweep across all 10,398 functions ([`docs/findings/port_stackfill.md`](docs/findings/port_stackfill.md)). |
+| **Replaced Xbox libraries** | Custom C runtime + zlib 1.1.4, virtual XDVDFS disc & save filesystem, Direct3D 8 + XGRAPHICS on OpenGL 4.1, all **93 NV2A shaders** translated to GLSL, DirectSound software mixer (PCM + Xbox ADPCM, 3D audio, I3DL2 reverb), CRI Sofdec (`.sfd`) MPEG-1 playback via `pl_mpeg`, and XInput via SDL3 gamepads + keyboard/mouse. |
+| **Stability & regression testing** | Automated scripted regression tests (`tools/port_regress.py`), differential replay against the original x86 binary (`tools/port_replay.py`), and ~3.5 h soak tests (`tools/port_soak.py`, 36 level loads, 6 save/load cycles — zero leaks or slowdown). |
 
-An Xbox controller connected to the Mac is read through SDL3's gamepad API (the owner played with one on 2026-11-03: works).
+---
 
-## Target
+## Required Game Disc (`.iso`)
 
-| | |
+You must provide your own `.iso` image of the **Original Xbox European (PAL) release** of *The Matrix: Path of Neo*:
+
+| Property | Expected Value |
 |---|---|
-| Disc image | `Matrix, The - Path of Neo (Europe) (En,Fr,De,Es,It).iso` (redump layout, XDVDFS game partition at `0x18300000`) |
-| Executable | `/default.xbe`, 3,051,520 bytes, SHA-256 `7237512d0d2b8828d64b043a0ded9a056bae09f3595b46f1b3c68896ffc5a817` |
-| Title | `The Matrix: PON`, title ID `0x4947007C`, retail XBE, XDK libraries 1.0.5849 |
-| Build path | `Z:\M3\Code\Matrix\xbox\Project\Xbox_Submission_RESTOFWORLD\Default.exe` (from the XBE debug path) |
+| **Release** | `Matrix, The - Path of Neo (Europe) (En,Fr,De,Es,It).iso` (PAL) |
+| **Image format** | Either a **plain XISO** or a **Redump-style full disc image** (XDVDFS game partition offset is auto-detected) |
+| **Executable** | `/default.xbe` — 3,051,520 bytes, Title ID `0x4947007C`, retail XDK 5849 |
+| **Required `default.xbe` SHA-256** | `7237512d0d2b8828d64b043a0ded9a056bae09f3595b46f1b3c68896ffc5a817` |
 
-## Layout
+> **Note:** At startup, the port verifies the SHA-256 hash of `/default.xbe` inside your `.iso`. Patched XBEs or other regional releases (such as US/NTSC) have different memory layouts and are not supported yet (see [Roadmap](#roadmap--future-work)).
 
-```
-tools/xdvdfs.py        read-only XDVDFS lister/extractor (plain XISO and redump images)
-tools/xbe.py           XBE header/section/certificate/library/kernel-import parser
-tools/xbe2pe.py        wraps the XBE in a PE32 that REA admits (see below)
-tools/rtti.py          MSVC RTTI recovery: classes, bases, vftables
-tools/build_names.py   merges name sources into config/names.tsv + config/function_seeds.tsv
-tools/rea_session.py   runs a batch of REA MCP calls in ONE Ghidra session, applying names first
-tools/refresh.py       full REA pass (inventory + decompile all game functions) until discovery converges
-tools/find_missed_functions.py   code no function covers -> function seeds
-tools/build_function_db.py       analysis/functions/function_db.csv + docs/PROGRESS.md
-tools/overview.py      one line per function in a range (callees, strings, globals): find file boundaries
-tools/fn.py            one function: metadata, REA pseudocode, annotated disassembly; --pick to choose work
-tools/build.py         compiles src/ to i386 MSVC-ABI COFF objects (clang)
-tools/validate.py      differential validation of reconstructed functions (tools/emu/)
-tools/workqueue.py     address ranges and claims for parallel agents
-tools/link_xbe.py      links the rebuilt objects into the original XBE (boot test)
-tools/xemu_*.py        drive xemu: run, keys, screenshots, gdb, DirectSound traces
-tools/platform_surface.py   what the rebuilt code calls outside itself (the port's to-do list)
-tools/build_port.py    builds the Mac port: MSVC-ABI IR -> wasm32 -> wasm2c -> native (tools/port/PonPort.cpp)
-src/                   reconstructed source: Shiny's code (Matrix/, SG/, SU/, ...) and Havok (havok/)
-include/               shared headers: pon/ (annotations, CRT), xbox/ (kernel, XAPI)
-port/host/             the Mac platform layer: runtime, threads, memory, disc image, files and saves,
-                       d3d/ (Direct3D 8 on OpenGL 4.1, shaders), dsound/, movie/, input/
-port/libc/             the C runtime compiled into the game core (zlib 1.1.4 inflate, tests)
-port/third_party/      borrowed code with licences (README.md lists versions and licences)
-tests/harness/         proves the harness rejects wrong reconstructions
-config/                names.manual.tsv (hand-kept), names.tsv + function_seeds.tsv (generated),
-                       xboxkrnl_exports.tsv (kernel ordinal -> name), callee_types.tsv, ...;
-                       config/<table>.d/<File>.tsv extend a table per translation unit
-                       (parallel work, see docs/RECONSTRUCTION.md)
-analysis/disc/         disc_tree.csv: every file on the disc
-analysis/binary/       pe_wrapper.json: address map of the PE wrapper
-analysis/rea/          REA Evidence and snapshots
-analysis/port/         platform_surface.json
-extracted/             files carved from the image (default.xbe, the PE wrapper)
-docs/                  setup, reconstruction rules, findings ledger, boot test, porting plan;
-                       docs/findings/: per-file notes from parallel work
-logs/                  tool logs
-```
+### Where to Put Your `.iso`
 
-## Why a PE wrapper
+You can keep your `.iso` anywhere on your disk (just **never commit it** to git — `*.iso` is already in `.gitignore`). The port looks for your disc image in this order (first match wins):
 
-REA 6.4.0 rejects XBE files ("unsupported binary format"). `tools/xbe2pe.py`
-produces `extracted/pe/default.pe.exe`, a low-alignment PE32 where
-`file offset = VA - 0xF000`:
+1. **Command-line flag:** `PathOfNeo --iso /path/to/pon.iso`
+2. **Environment variable:** `PON_ISO=/path/to/pon.iso`
+3. **Config file (`settings.ini`):** `disc_image = /path/to/pon.iso`
+4. **Platform default path:**
+   - **macOS:** `~/tools/pon-xbox/pon.iso`
+   - **Linux:** `~/.local/share/PathOfNeo/pon.iso` (or `$XDG_DATA_HOME/PathOfNeo/pon.iso`)
+   - **Windows:** `%APPDATA%\PathOfNeo\pon.iso`
 
-- the XBE header and all 14 XBE sections sit at their **original virtual
-  addresses with identical bytes** (the tool verifies this), so every address
-  REA/Ghidra reports is a real Xbox address;
-- the kernel thunk table at `0x0027E600` is used unchanged as the IAT of an
-  `xboxkrnl.exe` import descriptor, so the 117 kernel imports get names;
-- the only memory not in the original image is a small synthetic `.idata`
-  section appended after the last XBE section;
-- `.rdata`, `.data`, `DOLBY` and the inserted `$$X*IMAGE` sections are mapped
-  as non-executable data (the XBE flags mark nearly everything executable).
+---
 
-## Names
+## Quickstart: macOS (Apple Silicon)
 
-REA's Ghidra renames last only for one session, so names live in files:
+Everything builds natively on an Apple Silicon MacBook / Mac (macOS 13+).
 
-- `config/names.manual.tsv` — hand-kept names, each with an evidence comment.
-- `config/names.tsv` — generated: manual + XDK library symbols
-  (XbSymbolDatabase) + RTTI vftables/descriptors + virtual functions named
-  `Class::vfNN` after the class that introduces them.
-- `config/function_seeds.tsv` — generated: function starts exported by the PE
-  wrapper so Ghidra creates functions it would otherwise miss (code reached
-  only through pointers, like the main thread's start routine).
+> **Tip:** Clone this repo and keep your build output **outside iCloud-synced folders** (such as `~/Desktop` or `~/Documents` if Desktop & Documents sync is enabled). macOS can evict files in iCloud folders mid-build and stall compilation.
 
-`tools/rea_session.py --names config/names.tsv` applies the names after
-`open_binary`. Findings are logged in [`docs/FINDINGS.md`](docs/FINDINGS.md).
+### 1. Install Prerequisites
 
-## Reproduce
+Install Xcode Command Line Tools (if you don't already have them):
 
 ```sh
-ISO="Matrix, The - Path of Neo (Europe) (En,Fr,De,Es,It).iso"
-python3 -I tools/xdvdfs.py "$ISO" --csv analysis/disc/disc_tree.csv
+xcode-select --install
+```
+
+Install the required build tools via [Homebrew](https://brew.sh):
+
+```sh
+brew install llvm lld wabt sdl3 pkg-config
+```
+
+Create a small Python virtual environment (outside the repo to keep `git status` clean) with the build/validation dependencies (`unicorn`, `capstone`, `pytest`):
+
+```sh
+python3 -m venv ~/venvs/pon
+~/venvs/pon/bin/pip install -r tools/requirements.txt
+```
+
+### 2. Clone the Repository
+
+```sh
+git clone https://github.com/robitec97/matrix-decompile-v2.git
+cd matrix-decompile-v2
+```
+
+### 3. Extract `default.xbe` & Build the PE Wrapper (One-Time Setup)
+
+The build pipeline needs `extracted/disc/default.xbe` (also used to generate the app icon) and `extracted/pe/default.pe.exe` (for symbol/section binding). Both are read-only extracts from your `.iso` and are gitignored.
+
+Replace `/path/to/pon.iso` with the actual path to your European Xbox `.iso`:
+
+```sh
+ISO="/path/to/pon.iso"
+
 python3 -I tools/xdvdfs.py "$ISO" --extract /default.xbe --out extracted/disc
-python3 -I tools/xbe.py extracted/disc/default.xbe
-~/tools/ghidra_12.1.4_PUBLIC/Ghidra/Extensions/ghidra-xbe/os/mac_x86_64/XbSymbolDatabaseCLI \
-    extracted/disc/default.xbe > analysis/symbols/xbsymboldb.txt
-python3 -I tools/xbe2pe.py extracted/disc/default.xbe extracted/pe/default.pe.exe --manifest analysis/binary/pe_wrapper.json
-python3 -I tools/rtti.py extracted/pe/default.pe.exe analysis/binary/pe_wrapper.json --out analysis/structures/rtti.json
-python3 -I tools/build_names.py
+mkdir -p extracted/pe
 python3 -I tools/xbe2pe.py extracted/disc/default.xbe extracted/pe/default.pe.exe \
-    --manifest analysis/binary/pe_wrapper.json --exports config/function_seeds.tsv
-
-# one Ghidra session for a whole batch of REA calls (see analysis/rea/*.calls.json)
-python3 -I tools/rea_session.py analysis/rea/batch3.calls.json --names config/names.tsv --out analysis/rea/batch3.jsonl
+    --exports config/function_seeds.tsv
 ```
 
-`tools/rea_session.py` sets `GHIDRA_INSTALL_DIR`, `JAVA_HOME` and a 30-minute
-`REA_GHIDRA_STARTUP_TIMEOUT_MS` if they are not already set.
-
-Tool installation is described in [`docs/SETUP.md`](docs/SETUP.md).
-
-## Reconstruct
-
-Goal: behaviourally equivalent C++ for all of Shiny's code (`.text`
-`0x00011000`-`0x0017BBAC`), each function proven against the original by
-differential emulation (done: 100%). For the port, the Havok library is
-reconstructed and validated the same way; in the Xbox build, the libraries
-(XDK, CRT, Havok) stay the original code. Process, conventions and harness
-semantics: [`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md). Status:
-[`docs/PROGRESS.md`](docs/PROGRESS.md) (generated). Parallel agents follow
-[`docs/AGENT_BRIEFING.md`](docs/AGENT_BRIEFING.md) and, for the port,
-[`docs/PORT_AGENTS.md`](docs/PORT_AGENTS.md).
+*(Optional)* Verify your `default.xbe` matches the expected hash:
 
 ```sh
-PY=~/tools/venv-pon/bin/python            # unicorn, capstone, pytest (tools/requirements.txt)
-$PY -I tools/fn.py --pick 20               # smallest functions not reconstructed yet
-$PY -I tools/fn.py 0x00046AC8              # pseudocode + annotated disassembly
-$PY -I tools/validate.py -v 0x00046AC8     # build src/ and validate against the original
-$PY -m pytest tests/harness -q             # harness self-test (mutants must fail)
-$PY -I tools/refresh.py                    # re-run REA analysis after seeding/naming changes
+shasum -a 256 extracted/disc/default.xbe
+# Expected: 7237512d0d2b8828d64b043a0ded9a056bae09f3595b46f1b3c68896ffc5a817
 ```
 
-## Documentation
+### 4. Build the Native Mac Port
 
-| File | Contents |
+```sh
+~/venvs/pon/bin/python -I tools/build_port.py
+```
+
+The first build takes ~2–3 minutes and writes its outputs to `~/tools/pon-port/build` (override with `PON_PORT_BUILD=/your/build/dir`):
+
+- `~/tools/pon-port/build/PathOfNeo` — standalone executable
+- `~/tools/pon-port/build/PathOfNeo.app` — self-contained, ad-hoc signed macOS app bundle (bundles `libSDL3` and the game's Finder/Dock icon)
+
+### 5. Play!
+
+**Option A — Launch from Terminal:**
+
+```sh
+~/tools/pon-port/build/PathOfNeo --iso "/path/to/pon.iso"
+```
+
+**Option B — Launch `PathOfNeo.app` from Finder / Applications:**
+
+1. Copy `~/tools/pon-port/build/PathOfNeo.app` to `/Applications/` (optional).
+2. Either place (or symlink) your `.iso` at the default macOS path:
+   ```sh
+   mkdir -p ~/tools/pon-xbox
+   ln -s "/path/to/pon.iso" ~/tools/pon-xbox/pon.iso
+   ```
+   **OR** edit `~/Library/Application Support/PathOfNeo/settings.ini` (created on first run) and set:
+   ```ini
+   disc_image = /path/to/pon.iso
+   ```
+3. Double-click `PathOfNeo.app` to play!
+
+> **Note on Intel Macs (`x86_64`):** The Mac port has been developed and tested on Apple Silicon (`/opt/homebrew`). Intel Macs using `/usr/local` can override `PON_LLVM`, `PON_LLD`, and `PON_WABT_RT`, though Intel macOS builds are currently untested.
+
+---
+
+## Quickstart: Linux & Windows
+
+Linux (`linux-x64`, `linux-arm64`) and Windows (`windows-x64`) binaries are cross-compiled from the portable C game core generated by `tools/build_port.py`.
+
+> **Current build host requirement:** Today, `tools/build_port.py` generates the C game core on macOS, and `tools/build_port_cross.py` cross-compiles the Linux and Windows binaries using `zig cc` and static SDL3. Native self-hosted building directly on Linux/Windows machines is planned (see [Roadmap](#roadmap--future-work)).
+
+### 1. Cross-Compile from macOS
+
+First complete Steps 1–4 of the [macOS Quickstart](#quickstart-macos-apple-silicon) so `$PON_PORT_BUILD` (`~/tools/pon-port/build`) has the generated C core, then install the extra cross-build tools:
+
+```sh
+brew install cmake ninja xz zstd
+```
+
+Build one or all targets (downloads and SHA-256-verifies Zig 0.17.0, SDL3 3.4.14, and Ubuntu 24.04 Linux headers automatically into `~/tools/pon-port/cross`, override with `PON_CROSS`):
+
+```sh
+~/venvs/pon/bin/python -I tools/build_port_cross.py --target linux-x64
+~/venvs/pon/bin/python -I tools/build_port_cross.py --target linux-arm64
+~/venvs/pon/bin/python -I tools/build_port_cross.py --target windows-x64
+
+# Or build all three at once:
+~/venvs/pon/bin/python -I tools/build_port_cross.py --target all
+```
+
+*(The first build per target takes ~4 minutes to compile SDL3 from source; subsequent builds take ~1 minute.)*
+
+Build outputs are placed in `~/tools/pon-port/cross/out/<target>/`.
+
+### 2. Run on Linux (`x86_64` or `arm64`)
+
+**Requirements:** glibc ≥ 2.31 (Ubuntu 20.04+, Debian 11+, SteamOS/Steam Deck, etc.), X11 or XWayland, OpenGL 4.1 (GLX), ALSA/PulseAudio/PipeWire, and **> 4 GB RAM + swap** (for the 4 GB virtual guest address space).
+
+1. Copy `PathOfNeo` and `names.tsv` from `out/linux-x64/` (or `out/linux-arm64/`) to your Linux machine.
+2. Place your European `.iso` at `~/.local/share/PathOfNeo/pon.iso`, **or** pass `--iso`:
+   ```sh
+   chmod +x ./PathOfNeo
+   ./PathOfNeo --iso /path/to/pon.iso
+   ```
+
+### 3. Run on Windows (`x86_64`)
+
+**Requirements:** Windows 10 or 11 (64-bit), GPU driver supporting OpenGL 4.1 core profile, and **> 4 GB RAM + page file**. The executable links SDL3 statically and imports only standard Windows system DLLs (UCRT).
+
+1. Copy `PathOfNeo.exe`, `PathOfNeo.pdb` (optional, for readable crash backtraces), and `names.tsv` from `out/windows-x64/` to your Windows PC.
+2. Place your European `.iso` at `%APPDATA%\PathOfNeo\pon.iso` — **or** launch from PowerShell / Command Prompt:
+   ```powershell
+   .\PathOfNeo.exe --iso "C:\path\to\pon.iso"
+   ```
+   *(Because `PathOfNeo.exe` is a GUI app with no console window, logs are written to `%APPDATA%\PathOfNeo\pon.log`.)*
+
+---
+
+## Fast Setup with an AI Coding Agent
+
+Want your favorite AI coding agent (**Claude Code**, **Antigravity**, **Cursor**, **Codex**, **Windsurf**, etc.) to install dependencies, verify your `.iso`, build the native port, and configure everything for you automatically?
+
+### Before You Prompt
+
+1. Clone this repository into a local folder **outside iCloud** (for example `~/Developer/matrix-decompile-v2`).
+2. Put your legally obtained European Xbox `.iso` of *The Matrix: Path of Neo* somewhere on your machine (for example `~/tools/pon-xbox/pon.iso` on macOS, or `~/Games/pon.iso` — remember, `*.iso` is gitignored and must never be committed).
+3. Open the cloned repository in your coding agent, replace `<PATH_TO_YOUR_ISO>` below, and paste this prompt:
+
+````text
+Help me build and run the native port of The Matrix: Path of Neo from this repository.
+
+My legally obtained European Xbox disc image (.iso) is located at:
+<PATH_TO_YOUR_ISO>
+
+Target platform(s): macOS Apple Silicon (change this if you also want linux-x64, linux-arm64, or windows-x64 via tools/build_port_cross.py)
+
+Please follow these steps without modifying any game source code in src/ or port/:
+1. Check prerequisites:
+   - macOS: Xcode Command Line Tools (`clang++`), Homebrew packages (`llvm`, `lld`, `wabt`, `sdl3`, `pkg-config`; plus `cmake`, `ninja`, `xz`, `zstd` if cross-compiling Linux/Windows).
+   - A Python 3 virtual environment outside this repo (e.g., `~/venvs/pon`) with `tools/requirements.txt` installed.
+   Ask me before installing anything missing if needed.
+2. Verify that my .iso is readable by `tools/xdvdfs.py` and extract `/default.xbe` into `extracted/disc/default.xbe`.
+   Confirm its SHA-256 matches `7237512d0d2b8828d64b043a0ded9a056bae09f3595b46f1b3c68896ffc5a817` (European PAL release).
+3. Run `mkdir -p extracted/pe` and generate the PE wrapper:
+   `python3 -I tools/xbe2pe.py extracted/disc/default.xbe extracted/pe/default.pe.exe --exports config/function_seeds.tsv`
+4. Build the port using the venv Python and a build directory outside iCloud (default `~/tools/pon-port/build` or `PON_PORT_BUILD`):
+   `~/venvs/pon/bin/python -I tools/build_port.py`
+   (If I also requested Linux or Windows targets, run `tools/build_port_cross.py --target <target>` afterward.)
+5. Configure the disc image path so I can launch `PathOfNeo.app` directly (either symlink my .iso to `~/tools/pon-xbox/pon.iso` or set `disc_image = <PATH_TO_YOUR_ISO>` in `~/Library/Application Support/PathOfNeo/settings.ini`).
+6. Keep `git status` clean (never commit `.iso` or `extracted/` files) and give me the exact command / app path to launch and play.
+````
+
+---
+
+## Settings & Save Data
+
+All user data — `settings.ini`, save games (`U/`), and logs (`pon.log`) — is stored in a per-OS data directory (override with `PON_DATA=/path/to/dir`):
+
+| Platform | Data Directory |
 |---|---|
-| [`docs/SETUP.md`](docs/SETUP.md) | tool installation: Ghidra natives on Apple silicon, REA registration, git |
-| [`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md) | how functions are reconstructed and validated; the harness options |
-| [`docs/FINDINGS.md`](docs/FINDINGS.md), [`docs/findings/`](docs/findings/) | what was learned about the game, file by file |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | generated validation status |
-| [`docs/BOOT_TEST.md`](docs/BOOT_TEST.md) | the rebuilt game in xemu |
-| [`docs/PORTING.md`](docs/PORTING.md) | the port: decisions, how the core is built, guest memory, status, phases, risks |
+| **macOS** | `~/Library/Application Support/PathOfNeo/` |
+| **Linux** | `~/.local/share/PathOfNeo/` (or `$XDG_DATA_HOME/PathOfNeo/`) |
+| **Windows** | `%APPDATA%\PathOfNeo\` |
 
-## Credits
+`settings.ini` is created automatically with defaults and comments on the first run. Edit it while the game is closed; environment variables override individual settings for a single launch.
 
-[REA](https://github.com/morluto/rea), [Ghidra](https://github.com/NationalSecurityAgency/ghidra),
-[LLVM](https://llvm.org), [wabt](https://github.com/WebAssembly/wabt) (`wasm2c`),
-[SDL3](https://github.com/libsdl-org/SDL), [unicorn](https://www.unicorn-engine.org) and
-[capstone](https://www.capstone-engine.org); code borrowed by the port (Chupathingy's Xbox
-texture code, pl_mpeg, stb_dxt, zlib, an ADPCM detail from OpenCE) is listed with its
-licence in [`port/third_party/README.md`](port/third_party/README.md). The Matrix: Path of
-Neo is by Shiny Entertainment (2005); this project contains no game data.
+| `settings.ini` Key | Default | Description | Env Override |
+|---|---|---|---|
+| `fullscreen` | `false` | Start in fullscreen (toggle in-game with `Cmd+F` / `Option+Enter`; remembered on exit) | `PON_FULLSCREEN` |
+| `window_width`, `window_height` | `1280`, `960` | Window size in points (automatically shrinks to fit smaller laptop screens; remembered on exit) | — |
+| `render_scale` | `2` | Internal rendering resolution multiplier (`1` = native 640×480, `2` = 1280×960, up to `4`) | `PON_RENDER_SCALE` |
+| `widescreen` | `false` | Enable the game's 16:9 widescreen mode | `PON_WIDESCREEN=1` |
+| `language` | `en` | Game text & speech language: `en`, `de`, `fr`, `es`, or `it` | `PON_LANGUAGE` |
+| `audio_volume` | `1.0` | Master volume (`0.0` = mute, `1.0` = normal, up to `4.0`) | `PON_AUDIO_VOLUME` |
+| `disc_image` | *(platform default)* | Path to your `.iso` (`~/` is expanded) | `PON_ISO` (or `--iso PATH`) |
+| `mouse_look` | `false` | Use mouse movement to control the camera (right stick); pointer is captured while focused | `PON_MOUSE_LOOK=1` |
+| `mouse_sensitivity` | `1.0` | Camera speed multiplier when `mouse_look = true` (`0.1`–`10.0`) | — |
+
+The viewport automatically preserves aspect ratio (4:3 or 16:9) with letterboxing/pillarboxing, and hides the cursor in fullscreen.
+
+---
+
+## Controls
+
+### Gamepad (Recommended)
+
+Any controller supported by **SDL3's Gamepad API** (Xbox Series X/S, Xbox One, DualSense, DualShock 4, etc.) works out of the box, including **rumble/haptics** and hot-plugging.
+
+| Modern Controller | Original Xbox Mapping |
+|---|---|
+| `A` / `B` / `X` / `Y` (or PlayStation equivalents) | `A` / `B` / `X` / `Y` |
+| `LB` / `RB` | `White` / `Black` |
+| `LT` / `RT` | Left / Right Trigger (analog) |
+| Left / Right Stick (+ clicks) | Left / Right Stick (+ clicks) |
+| D-Pad | D-Pad |
+| Menu / View | `START` / `BACK` |
+
+### Keyboard & Optional Mouse Look
+
+Port 0 merges keyboard input with the first connected gamepad so you can seamlessly switch between them.
+
+| Keyboard | Xbox Controller |
+|---|---|
+| `W` `A` `S` `D` | Left stick (move) |
+| `I` `J` `K` `L` | Right stick (camera) |
+| Arrow keys | D-Pad |
+| `Space` / `Enter` | `A` |
+| `Backspace` | `B` |
+| `E` / `R` | `X` / `Y` |
+| `F` / `C` | `Black` / `White` |
+| `Left Ctrl` / `Left Shift` | Left / Right trigger |
+| `Q` / `V` | Left / Right stick click |
+| `Esc` | `START` (pause / confirm) |
+| `Tab` | `BACK` |
+| `Cmd+F` or `Option+Enter` / `Alt+Enter` | Toggle fullscreen |
+| `Cmd+Q` / Window close | Quit (saves settings cleanly) |
+
+When **`mouse_look = true`** (or `PON_MOUSE_LOOK=1`): moving the mouse controls the right stick (camera), **Left Click** = `X` (attack), **Right Click** = `Y`, and **Middle Click** = Right stick click.
+
+---
+
+## How It Works
+
+The project combines three layers:
+
+1. **Binary Analysis (`tools/xbe2pe.py`, `tools/rtti.py`, REA/Ghidra).**
+   `default.xbe` is wrapped in a low-alignment PE32 (`extracted/pe/default.pe.exe`, `file offset = VA - 0xF000`) where the XBE header and all 14 sections sit at their exact original Xbox virtual addresses with identical bytes, and all 117 `xboxkrnl.exe` thunks are mapped to real names. Symbols are recovered from XDK signatures (`XbSymbolDatabase`), MSVC RTTI (`rtti.py`), and evidence-backed manual naming (`config/names.manual.tsv`).
+2. **Behaviourally Validated C++ Reconstruction (`src/`, `tools/validate.py`).**
+   Every reconstructed source file compiles with `clang++` targeting `i386-pc-windows-msvc` (matching MSVC 7.1's ABI, vtables, and struct layouts). `tools/validate.py` executes each reconstructed function side-by-side against the original Xbox machine code inside Unicorn (`tools/emu/`), with deterministic memory seeds and stubbed callees, verifying identical return values, memory writes, callee calls, arguments, and stack cleanup across every function.
+3. **Portable 32-bit Native Core via `wasm2c` (`tools/build_port.py`, `port/`).**
+   Because the original Xbox engine relies heavily on 32-bit pointers, raw field offsets, and original binary data tables loaded from `default.xbe`, compiling directly to 64-bit native code would break thousands of layout assumptions. Instead:
+   - The reconstruction is compiled through clang's `i386-pc-windows-msvc` front end to LLVM IR (preserving exact MSVC ABI and vtables).
+   - A custom LLVM pass (`tools/port/PonPort.cpp`) binds globals and functions to their original Xbox addresses, adapts mismatched call signatures, and inserts cooperative guest-thread preemption checks at loop back-edges.
+   - The IR compiles to a 32-bit WebAssembly module (`wasm32`) whose function table places every function at its original Xbox virtual address, so original vtables and callbacks work unmodified.
+   - `wasm2c` translates the module to portable C, which is compiled natively (`arm64` / `x86_64`) and linked with the native host platform layer (`port/host/`, C + SDL3 + OpenGL 4.1).
+   - At runtime, the host allocates a single 4 GB guest address space, loads `default.xbe`'s data sections from your `.iso`, runs the original C++ static initializers, and enters `main()`.
+
+---
+
+## Roadmap & Future Work
+
+Work already exists for cross-platform support (Linux and Windows already cross-compile and boot in VM/Wine), and the portable `wasm2c` + SDL3 architecture opens up several clear next steps:
+
+### Platforms & Build System
+- [ ] **Real-hardware Linux & Windows testing** — Verify OpenGL drivers (NVIDIA, AMD, Intel, Mesa), real gamepads, audio backends (PipeWire/PulseAudio/WASAPI), and crash reporting on physical Linux and Windows PCs.
+- [ ] **Self-hosted builds on Linux & Windows** — Allow running the full `build_port.py` pipeline natively on Linux and Windows hosts without needing a Mac to generate the C game core.
+- [ ] **Linux & Windows desktop polish** — Native Wayland support (currently X11/XWayland), display-synced VBlank on Linux/Windows (currently a 60 Hz timer), Windows HiDPI scaling, Unicode file paths on Windows, embedded Windows `.exe` icon/metadata, and release packaging (AppImage/Flatpak, Windows archive).
+- [ ] **Intel macOS (`x86_64`)** — Auto-detect Homebrew prefix (`/opt/homebrew` vs `/usr/local`) and validate on Intel Macs.
+- [ ] **Handhelds & additional targets** — Steam Deck / Linux handheld tuning (the glibc 2.31 target already matches SteamOS); exploring Android, iOS, or browser/WebGPU builds leveraging the existing `wasm32` core.
+
+### Graphics, Audio & Gameplay Enhancements
+- [ ] **Modern graphics backends (Metal / Vulkan / DX12)** — Replace OpenGL 4.1 (deprecated on macOS) for better long-term OS support, faster shader compilation, static vertex buffer caching, and stencil-as-color support.
+- [ ] **60 FPS & framerate options** — Investigate unlocking or smoothing the game's native 30 fps simulation/render pacing.
+- [ ] **Higher-fidelity audio** — Deeper I3DL2 / DSP effects fidelity, optional HRTF, and testing live audio-device switching and OS sleep/wake recovery.
+- [ ] **Input & PC-style controls** — Remappable keyboard/mouse bindings and refined mouse camera feel.
+- [ ] **Visual parity checks** — Side-by-side xemu comparisons for subtle scene details (e.g. `B9_Movie_Theatre` projector, `B12_Television_Superstore` intro lighting, shadow buffers at high `render_scale`).
+
+### Broader Game Compatibility
+- [ ] **Other regional releases (US / NTSC-U, etc.)** — Support additional `default.xbe` builds beyond the European PAL release.
+- [ ] **Quality-of-life & modding hooks** — Optional in-game toggles (level select unlock, debug overlays), custom texture replacement, and save utilities.
+
+---
+
+## For Contributors: Reconstruction & Validation
+
+If you want to inspect functions, modify reconstructed C++ in `src/`, validate changes against the original binary, or run automated port tests:
+
+```sh
+PY=~/venvs/pon/bin/python
+
+# Inspect a function (metadata, Ghidra pseudocode, annotated disassembly)
+$PY -I tools/fn.py 0x00046AC8
+
+# Compile src/ (i386 MSVC COFF objects) and differentially validate a function
+$PY -I tools/validate.py -v 0x00046AC8
+
+# Run the validation harness self-tests (ensures deliberately broken code fails)
+$PY -m pytest tests/harness -q
+
+# Rebuild only the host layer after editing port/host/
+$PY -I tools/build_port.py --from host
+
+# Run automated scripted regression checks on the Mac port
+$PY -I tools/port_regress.py
+```
+
+For full binary analysis reproduction (Ghidra 12.1.4 + REA 6.4.0 + `ghidra-xbe`), see [`docs/SETUP.md`](docs/SETUP.md) and [`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md).
+
+---
+
+## Repository Layout & Documentation
+
+### Key Directories
+
+| Path | Contents |
+|---|---|
+| `src/` | Reconstructed C++ source: Shiny's engine/game code (`Matrix/`, `SG/`, `SU/`, `NoisePilot3/`, `AnimEd/`, …) and Havok physics (`havok/`) |
+| `include/` | Shared headers: `pon/` (annotations, CRT types), `xbox/` (kernel, XAPI) |
+| `port/host/` | Native platform layer (SDL3 + OpenGL 4.1): runtime, threads, memory, XDVDFS ISO reader, files/saves, `d3d/` + NV2A shader translators, `dsound/` mixer, `movie/` player, `input/`, `os/` |
+| `port/libc/` | Freestanding C runtime & zlib 1.1.4 compiled into the 32-bit core (+ unit tests) |
+| `port/third_party/` | Third-party code with original licences (`port/third_party/README.md`) |
+| `tools/` | Build pipeline (`build.py`, `build_port.py`, `build_port_cross.py`, `port/PonPort.cpp`), ISO/XBE/PE utilities (`xdvdfs.py`, `xbe.py`, `xbe2pe.py`), differential validator (`validate.py`, `emu/`), xemu helpers, and automated port test scripts (`port_run.py`, `port_level.py`, `port_regress.py`, `port_soak.py`, `port_replay.py`) |
+| `config/` | Symbol tables, manual names (`names.manual.tsv`), generated names/seeds, kernel exports, calling convention overrides |
+| `analysis/` | Disc file tree, PE wrapper manifest, RTTI recovery, function database, platform surface analysis |
+| `tests/harness/` | Mutation tests proving the differential validation harness catches bad reconstructions |
+| `docs/` | Detailed technical docs and per-module findings |
+
+### Documentation Index
+
+| Document | Topic |
+|---|---|
+| [`docs/PORTING.md`](docs/PORTING.md) | Port architecture, decisions, guest memory map, threading/preemption, cross-compilation details |
+| [`docs/RECONSTRUCTION.md`](docs/RECONSTRUCTION.md) | Reconstruction methodology, `PON_*` annotations, differential validation harness |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Generated per-function validation status (8,491 / 8,491 Shiny functions) |
+| [`docs/BOOT_TEST.md`](docs/BOOT_TEST.md) | Linking reconstructed objects back into the original XBE & running in xemu |
+| [`docs/SETUP.md`](docs/SETUP.md) | Reverse-engineering toolchain setup (Ghidra, REA, `ghidra-xbe`) |
+| [`docs/FINDINGS.md`](docs/FINDINGS.md) & [`docs/findings/`](docs/findings/) | Technical reverse-engineering notes, renderer/audio/platform/soak/level-testing reports |
+
+---
+
+## Credits & Third-Party Code
+
+- **Tooling:** [REA](https://github.com/morluto/rea), [Ghidra](https://github.com/NationalSecurityAgency/ghidra), [LLVM / Clang / LLD](https://llvm.org), [wabt (`wasm2c`)](https://github.com/WebAssembly/wabt), [Zig](https://ziglang.org), [SDL3](https://github.com/libsdl-org/SDL), [Unicorn](https://www.unicorn-engine.org), and [Capstone](https://www.capstone-engine.org).
+- **Third-party code in `port/`:** Xbox texture swizzling/format helpers adapted from [Chupathingy](https://github.com/ChupathingyCE/chupathingyce) (`GPL-3.0`), NV2A vertex/pixel shader translation logic adapted from [xemu](https://github.com/xemu-project/xemu) (`port/host/d3d/shaders/vsh.c` and `psh.c`, `GPL-2.0-or-later`), [`pl_mpeg`](https://github.com/phoboslab/pl_mpeg) (`MIT`), [`stb_dxt`](https://github.com/nothings/stb) (`MIT` / public domain), [`zlib` 1.1.4](https://zlib.net) (`zlib`), Khronos OpenGL headers (`MIT`), and Xbox ADPCM layout details from [OpenCE](https://github.com/OpenCommunityEdition/OpenCE) (`CC0-1.0`). Full versions, commits, and licences are listed in [`port/third_party/README.md`](port/third_party/README.md).
+
+---
+
+## License & Legal Disclaimer
+
+### Open-Source License (Port, Tooling & Documentation)
+
+All original port, platform-layer, build/validation tooling, test, and documentation files in this repository (`port/`, `tools/`, `tests/`, `docs/`) are licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [`LICENSE`](LICENSE). Third-party components retain their respective original licences and copyright notices (see [`port/third_party/README.md`](port/third_party/README.md)).
+
+### Original Game Rights, Non-Commercial Use & Takedown Contact
+
+- **All rights belong to the original owners:** *The Matrix*, *The Matrix: Path of Neo*, and all related characters, trademarks, copyrights, and third-party middleware (including Havok) are the sole property of their respective original owners (Warner Bros. Entertainment Inc., Shiny Entertainment, Atari, Havok, and affiliated rights holders).
+- **No credit and no profit:** This project is an independent, **100% non-commercial** software preservation and reverse-engineering research effort. The maintainer receives **no money, sponsorships, donations, or compensation of any kind** and takes **no credit** for the original game, its design, artwork, audio, story, or intellectual property.
+- **No ownership claimed on reconstructed code & zero assets included:** No copyright or open-source license is claimed over reconstructed original game/middleware code in `src/`. No copyrighted game binaries, `.iso` images, textures, audio, videos, shaders, Xbox BIOS/keys, or Microsoft XDK files are included or distributed here — users must provide their own legally owned disc image.
+- **Takedown & policy compliance:** If you are a rights holder or representative and believe anything in this repository infringes your rights or violates any policy or rule unintentionally, **please contact the repository maintainer at any time** (via a GitHub issue or direct GitHub contact), and this repository or any affected content will be taken down promptly and without hesitation.

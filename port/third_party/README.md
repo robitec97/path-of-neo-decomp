@@ -1,12 +1,13 @@
 # Third-party code in the port
 
-Code from other projects, with its licence file next to it. The repository is
-private and the port is for the owner's personal use (docs/PORTING.md,
-"Decisions"), so GPL/AGPL code is acceptable.
+Code from other projects, with its licence file next to it. The port, tooling,
+and host platform layer are released under **GPL-3.0** (see root [`LICENSE`](../../LICENSE)),
+which is compatible with all third-party licences listed below.
 
 | Directory | Project | Version / commit | URL | Licence |
 |---|---|---|---|---|
 | `chupathingy/` (xbox_texels.c/.h, adapted) | Chupathingy (`port/linux/src/xbox_textures.c`) | 9990568507eede8b81edd5437a4860de5465c408 | https://github.com/ChupathingyCE/chupathingyce | GPL-3.0 |
+| `port/host/d3d/shaders/` (`vsh.c`, `psh.c`, adapted/rewritten) | xemu (`hw/xbox/nv2a/pgraph/glsl/{vsh,vsh-prog,psh}.c`) | dc10b4ce | https://github.com/xemu-project/xemu | GPL-2.0-or-later |
 | `stb/` (stb_dxt.h) | stb_dxt v1.12 | 003501f6d7a8668ce8b6d875e34dd97ad0d5d5b5 | https://github.com/nothings/stb | MIT or public domain |
 | `pl_mpeg/` (pl_mpeg.h) | pl_mpeg (MPEG-1 video decoder, MPEG-PS demuxer) | c871f2be022ece7ef4f64230b4fb8e1fb9eb6023 | https://github.com/phoboslab/pl_mpeg | MIT |
 | (in `port/host/dsound/dsound_mixer.c`: the Xbox ADPCM block layout, 64 samples with the last nibble as padding) | OpenCE (`port/linux/src/dsound_sdl.c`) | 81a768bc81fadfdaa8a1a78141e7fc2efe69a07f | https://github.com/OpenCommunityEdition/OpenCE | CC0-1.0 (up to that commit) |

@@ -1,19 +1,50 @@
+<div align="center">
+
 # The Matrix: Path of Neo — Decompilation & Native Port
 
-A from-scratch reverse engineering, 100% behaviourally validated C++ reconstruction, and native cross-platform port of **The Matrix: Path of Neo** (Original Xbox, 2005, Shiny Entertainment).
+**The 2005 Xbox game, rebuilt function by function in C++ and running natively on Apple Silicon — no emulator.**
 
-The reconstructed game runs **natively on Apple Silicon Macs** (and cross-compiles to **Linux x64/arm64** and **Windows x64**) using SDL3 and OpenGL 4.1 — no Xbox emulator required at runtime.
+[![Functions validated: 10,398 / 10,398](https://img.shields.io/badge/functions_validated-10%2C398_%2F_10%2C398-00c853?style=flat-square)](docs/PROGRESS.md) [![macOS: playable end-to-end](https://img.shields.io/badge/macOS-playable_end--to--end-00c853?style=flat-square&logo=apple)](#quickstart-macos-apple-silicon) [![Linux and Windows: builds and boots](https://img.shields.io/badge/Linux_%7C_Windows-builds_%26_boots-ffb300?style=flat-square)](#quickstart-linux--windows) [![License: GPL-3.0 for port and tooling](https://img.shields.io/badge/license-GPL--3.0_(port_%26_tooling)-2962ff?style=flat-square)](#license--legal-disclaimer)
 
-> **Legal Notice — Non-Commercial Preservation Project / Bring Your Own Disc Image**
+<a href="https://youtu.be/1A9TGHN7NAY"><img src="docs/media/video-banner.jpg" width="820" alt="Watch the video: The Matrix: Path of Neo decompiled and running natively on Mac"></a>
+
+**[▶ Watch the 2-minute video](https://youtu.be/1A9TGHN7NAY)** — gameplay, and how the decompilation and port work
+
+[**Play it on a Mac**](#quickstart-macos-apple-silicon) · [Linux & Windows](#quickstart-linux--windows) · [Set up with an AI agent](#fast-setup-with-an-ai-coding-agent) · [Controls](#controls) · [How it works](#how-it-works) · [Contribute](#for-contributors-reconstruction--validation)
+
+</div>
+
+A from-scratch reverse engineering, 100% behaviourally validated C++ reconstruction, and native cross-platform port of **The Matrix: Path of Neo** (Original Xbox, 2005, Shiny Entertainment). It runs on Apple Silicon Macs and cross-compiles to Linux (x64/arm64) and Windows (x64), using SDL3 and OpenGL 4.1.
+
+> [!IMPORTANT]
+> **Bring your own disc image.** This repository contains no game binaries, asset files, or disc data. To build and play, you must supply your own legally obtained `.iso` of the original Xbox game (**European PAL release**); the port reads everything from it at runtime.
 >
-> **This repository contains zero copyrighted game assets, binaries, or disc data.**
-> To build and play the port, you **must supply your own legally obtained `.iso` disc image** of the original Xbox game (*The Matrix: Path of Neo*, European release). At runtime, the port reads game assets and original data tables directly from your `.iso` image.
->
-> This is a strictly **non-commercial** technical research and game preservation project. No money, donations, or credit are taken for the original game — all rights, copyrights, and trademarks belong entirely to their respective original owners. See [License & Legal Disclaimer](#license--legal-disclaimer) for takedown / contact details.
+> This is a strictly **non-commercial** research and preservation project. All rights to the original game belong to their respective owners — see [License & Legal Disclaimer](#license--legal-disclaimer), including takedown contact.
 
----
+## Screenshots
 
-## Table of Contents
+All captured from the native macOS port.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><a href="docs/media/lobby-dream.jpg"><img src="docs/media/lobby-dream.jpg" alt="Lobby Dream"></a><br><sub>Lobby Dream</sub></td>
+    <td align="center" width="33%"><a href="docs/media/bamboo-forest.jpg"><img src="docs/media/bamboo-forest.jpg" alt="Bamboo Forest"></a><br><sub>Bamboo Forest</sub></td>
+    <td align="center" width="33%"><a href="docs/media/pause-code-vision.jpg"><img src="docs/media/pause-code-vision.jpg" alt="Pause menu"></a><br><sub>Pause menu</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="docs/media/chinese-market.jpg"><img src="docs/media/chinese-market.jpg" alt="Chinese Market"></a><br><sub>Chinese Market</sub></td>
+    <td align="center" width="33%"><a href="docs/media/big-brawl.jpg"><img src="docs/media/big-brawl.jpg" alt="Big Brawl"></a><br><sub>Big Brawl</sub></td>
+    <td align="center" width="33%"><a href="docs/media/great-hall.jpg"><img src="docs/media/great-hall.jpg" alt="Great Hall"></a><br><sub>Great Hall</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="docs/media/senate-floor.jpg"><img src="docs/media/senate-floor.jpg" alt="Senate Floor"></a><br><sub>Senate Floor</sub></td>
+    <td align="center" width="33%"><a href="docs/media/sky.jpg"><img src="docs/media/sky.jpg" alt="Sky"></a><br><sub>Sky</sub></td>
+    <td align="center" width="33%"><a href="docs/media/mega-smith.jpg"><img src="docs/media/mega-smith.jpg" alt="Mega Smith"></a><br><sub>Mega Smith</sub></td>
+  </tr>
+</table>
+
+<details>
+<summary><b>Table of contents</b></summary>
 
 - [Project Status & Supported Platforms](#project-status--supported-platforms)
 - [Required Game Disc (`.iso`)](#required-game-disc-iso)
@@ -28,6 +59,8 @@ The reconstructed game runs **natively on Apple Silicon Macs** (and cross-compil
 - [Repository Layout & Documentation](#repository-layout--documentation)
 - [Credits & Third-Party Code](#credits--third-party-code)
 - [License & Legal Disclaimer](#license--legal-disclaimer)
+
+</details>
 
 ---
 
@@ -82,80 +115,60 @@ You can keep your `.iso` anywhere on your disk (just **never commit it** to git 
 
 ## Quickstart: macOS (Apple Silicon)
 
-Everything builds natively on an Apple Silicon MacBook / Mac (macOS 13+).
+**You need:** an Apple Silicon Mac (macOS 13+), [Homebrew](https://brew.sh), Xcode Command Line Tools (`xcode-select --install`), and your [European `.iso`](#required-game-disc-iso).
 
-> **Tip:** Clone this repo and keep your build output **outside iCloud-synced folders** (such as `~/Desktop` or `~/Documents` if Desktop & Documents sync is enabled). macOS can evict files in iCloud folders mid-build and stall compilation.
+Run these in one Terminal window, so that `ISO` stays set.
 
-### 1. Install Prerequisites
-
-Install Xcode Command Line Tools (if you don't already have them):
-
-```sh
-xcode-select --install
-```
-
-Install the required build tools via [Homebrew](https://brew.sh):
+**1. Install the build tools**
 
 ```sh
 brew install llvm lld wabt sdl3 pkg-config
 ```
 
-Create a small Python virtual environment (outside the repo to keep `git status` clean) with the build/validation dependencies (`unicorn`, `capstone`, `pytest`):
-
-```sh
-python3 -m venv ~/venvs/pon
-~/venvs/pon/bin/pip install -r tools/requirements.txt
-```
-
-### 2. Clone the Repository
+**2. Get the code and a Python environment** (kept outside the repo)
 
 ```sh
 git clone https://github.com/robitec97/path-of-neo-decomp.git
 cd path-of-neo-decomp
+python3 -m venv ~/venvs/pon
+~/venvs/pon/bin/pip install -r tools/requirements.txt
 ```
 
-### 3. Extract `default.xbe` & Build the PE Wrapper (One-Time Setup)
-
-The build pipeline needs `extracted/disc/default.xbe` (also used to generate the app icon) and `extracted/pe/default.pe.exe` (for symbol/section binding). Both are read-only extracts from your `.iso` and are gitignored.
-
-Replace `/path/to/pon.iso` with the actual path to your European Xbox `.iso`:
+**3. Extract the game's executable from your disc image** (change the path in the first line)
 
 ```sh
 ISO="/path/to/pon.iso"
-
 python3 -I tools/xdvdfs.py "$ISO" --extract /default.xbe --out extracted/disc
 mkdir -p extracted/pe
 python3 -I tools/xbe2pe.py extracted/disc/default.xbe extracted/pe/default.pe.exe \
     --exports config/function_seeds.tsv
 ```
 
-*(Optional)* Verify your `default.xbe` matches the expected hash:
-
-```sh
-shasum -a 256 extracted/disc/default.xbe
-# Expected: 7237512d0d2b8828d64b043a0ded9a056bae09f3595b46f1b3c68896ffc5a817
-```
-
-### 4. Build the Native Mac Port
+**4. Build** (about 2–3 minutes the first time)
 
 ```sh
 ~/venvs/pon/bin/python -I tools/build_port.py
 ```
 
-The first build takes ~2–3 minutes and writes its outputs to `~/tools/pon-port/build` (override with `PON_PORT_BUILD=/your/build/dir`):
-
-- `~/tools/pon-port/build/PathOfNeo` — standalone executable
-- `~/tools/pon-port/build/PathOfNeo.app` — self-contained, ad-hoc signed macOS app bundle (bundles `libSDL3` and the game's Finder/Dock icon)
-
-### 5. Play!
-
-**Option A — Launch from Terminal:**
+**5. Play!**
 
 ```sh
-~/tools/pon-port/build/PathOfNeo --iso "/path/to/pon.iso"
+~/tools/pon-port/build/PathOfNeo --iso "$ISO"
 ```
 
-**Option B — Launch `PathOfNeo.app` from Finder / Applications:**
+A gamepad is recommended, but [keyboard and mouse](#controls) work too.
+
+> [!TIP]
+> Clone **outside iCloud-synced folders** (such as `~/Desktop` or `~/Documents` if their sync is on). macOS can evict files mid-build and stall compilation.
+
+### More about the steps
+
+- **Step 3** is a one-time setup. `default.xbe` is also used for the app icon, and `default.pe.exe` for symbol and section binding. Both are read-only extracts from your `.iso` and are gitignored. To check that you have the right release, run `shasum -a 256 extracted/disc/default.xbe` and compare the result with the [expected SHA-256](#required-game-disc-iso).
+- **Step 4** writes to `~/tools/pon-port/build` (override with `PON_PORT_BUILD=/your/build/dir`):
+  - `PathOfNeo` — standalone executable
+  - `PathOfNeo.app` — self-contained, ad-hoc signed app bundle (includes `libSDL3` and the game's Finder/Dock icon)
+
+### Launch it as a Mac app
 
 1. Copy `~/tools/pon-port/build/PathOfNeo.app` to `/Applications/` (optional).
 2. Either place (or symlink) your `.iso` at the default macOS path:
@@ -181,7 +194,7 @@ Linux (`linux-x64`, `linux-arm64`) and Windows (`windows-x64`) binaries are cros
 
 ### 1. Cross-Compile from macOS
 
-First complete Steps 1–4 of the [macOS Quickstart](#quickstart-macos-apple-silicon) so `$PON_PORT_BUILD` (`~/tools/pon-port/build`) has the generated C core, then install the extra cross-build tools:
+First complete steps 1–4 of the [macOS Quickstart](#quickstart-macos-apple-silicon) so `$PON_PORT_BUILD` (`~/tools/pon-port/build`) has the generated C core, then install the extra cross-build tools:
 
 ```sh
 brew install cmake ninja xz zstd
@@ -236,6 +249,9 @@ Want your favorite AI coding agent (**Claude Code**, **Antigravity**, **Cursor**
 2. Put your legally obtained European Xbox `.iso` of *The Matrix: Path of Neo* somewhere on your machine (for example `~/tools/pon-xbox/pon.iso` on macOS, or `~/Games/pon.iso` — remember, `*.iso` is gitignored and must never be committed).
 3. Open the cloned repository in your coding agent, replace `<PATH_TO_YOUR_ISO>` below, and paste this prompt:
 
+<details>
+<summary><b>Show the prompt</b></summary>
+
 ````text
 Help me build and run the native port of The Matrix: Path of Neo from this repository.
 
@@ -259,6 +275,8 @@ Please follow these steps without modifying any game source code in src/ or port
 5. Configure the disc image path so I can launch `PathOfNeo.app` directly (either symlink my .iso to `~/tools/pon-xbox/pon.iso` or set `disc_image = <PATH_TO_YOUR_ISO>` in `~/Library/Application Support/PathOfNeo/settings.ini`).
 6. Keep `git status` clean (never commit `.iso` or `extracted/` files) and give me the exact command / app path to launch and play.
 ````
+
+</details>
 
 ---
 
@@ -330,6 +348,17 @@ When **`mouse_look = true`** (or `PON_MOUSE_LOOK=1`): moving the mouse controls 
 ---
 
 ## How It Works
+
+```mermaid
+flowchart LR
+    SRC["Reconstructed C++<br/>(src/)"] --> CLANG["Clang, 32-bit<br/>MSVC front end"]
+    CLANG --> PASS["LLVM pass<br/>(PonPort.cpp)"]
+    PASS --> WASM["wasm32<br/>module"]
+    WASM --> W2C["Portable C<br/>(wasm2c)"]
+    W2C --> APP["Native game<br/>arm64 / x86_64"]
+    HOST["Host layer<br/>(port/host/)<br/>SDL3 + OpenGL 4.1"] --> APP
+    ISO["Your .iso"] -. "read at runtime" .-> APP
+```
 
 The project combines three layers:
 
@@ -413,7 +442,7 @@ For full binary analysis reproduction (Ghidra 12.1.4 + REA 6.4.0 + `ghidra-xbe`)
 | `config/` | Symbol tables, manual names (`names.manual.tsv`), generated names/seeds, kernel exports, calling convention overrides |
 | `analysis/` | Disc file tree, PE wrapper manifest, RTTI recovery, function database, platform surface analysis |
 | `tests/harness/` | Mutation tests proving the differential validation harness catches bad reconstructions |
-| `docs/` | Detailed technical docs and per-module findings |
+| `docs/` | Detailed technical docs and per-module findings (`docs/media/`: README images) |
 
 ### Documentation Index
 
@@ -445,5 +474,5 @@ All original port, platform-layer, build/validation tooling, test, and documenta
 
 - **All rights belong to the original owners:** *The Matrix*, *The Matrix: Path of Neo*, and all related characters, trademarks, copyrights, and third-party middleware (including Havok) are the sole property of their respective original owners (Warner Bros. Entertainment Inc., Shiny Entertainment, Atari, Havok, and affiliated rights holders).
 - **No credit and no profit:** This project is an independent, **100% non-commercial** software preservation and reverse-engineering research effort. The maintainer receives **no money, sponsorships, donations, or compensation of any kind** and takes **no credit** for the original game, its design, artwork, audio, story, or intellectual property.
-- **No ownership claimed on reconstructed code & zero assets included:** No copyright or open-source license is claimed over reconstructed original game/middleware code in `src/`. No copyrighted game binaries, `.iso` images, textures, audio, videos, shaders, Xbox BIOS/keys, or Microsoft XDK files are included or distributed here — users must provide their own legally owned disc image.
+- **No ownership claimed on reconstructed code & zero assets included:** No copyright or open-source license is claimed over reconstructed original game/middleware code in `src/`. No copyrighted game binaries, `.iso` images, textures, audio, videos, shaders, Xbox BIOS/keys, or Microsoft XDK files are included or distributed here (the screenshots and video banner in `docs/media/` only illustrate the port running) — users must provide their own legally owned disc image.
 - **Takedown & policy compliance:** If you are a rights holder or representative and believe anything in this repository infringes your rights or violates any policy or rule unintentionally, **please contact the repository maintainer at any time** (via a GitHub issue or direct GitHub contact), and this repository or any affected content will be taken down promptly and without hesitation.

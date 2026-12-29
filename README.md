@@ -110,8 +110,8 @@ python3 -m venv ~/venvs/pon
 ### 2. Clone the Repository
 
 ```sh
-git clone https://github.com/robitec97/matrix-decompile-v2.git
-cd matrix-decompile-v2
+git clone https://github.com/robitec97/path-of-neo-decomp.git
+cd path-of-neo-decomp
 ```
 
 ### 3. Extract `default.xbe` & Build the PE Wrapper (One-Time Setup)
@@ -232,7 +232,7 @@ Want your favorite AI coding agent (**Claude Code**, **Antigravity**, **Cursor**
 
 ### Before You Prompt
 
-1. Clone this repository into a local folder **outside iCloud** (for example `~/Developer/matrix-decompile-v2`).
+1. Clone this repository into a local folder **outside iCloud** (for example `~/Developer/path-of-neo-decomp`).
 2. Put your legally obtained European Xbox `.iso` of *The Matrix: Path of Neo* somewhere on your machine (for example `~/tools/pon-xbox/pon.iso` on macOS, or `~/Games/pon.iso` — remember, `*.iso` is gitignored and must never be committed).
 3. Open the cloned repository in your coding agent, replace `<PATH_TO_YOUR_ISO>` below, and paste this prompt:
 
